@@ -1,5 +1,6 @@
 import * as T from "three";
 import { opened } from "./first/woods.js";
+import { advance, spare } from "./spare.js";
 import { LAST, span, when } from "./time.js";
 
 // Every vertex of the town carries the number of its owner: a building, a fence, a
@@ -138,7 +139,8 @@ export const felling = {
   add(fn) {
     falls.push(fn);
     felling.version++;
-    for (const update of stands) update();
+    // In small steps, for there are many. The promise is there once all have their dates.
+    return spare.through((function* () { for (const update of stands) yield* update(); })());
   },
   // Trees of one mesh as [x, y, vertices]. The dates change with every new answer.
   // Stumps have an owner of their own, and go with it unless something takes them before.
@@ -146,26 +148,30 @@ export const felling = {
     const owner = new T.BufferAttribute(new Uint16Array(geometry.attributes.position.count), 1);
     geometry.setAttribute("owner", owner);
     const [from, to] = lives.span(whole), first = from > -EVER ? from : -Infinity;
-    const update = () => {
+    const update = function* () {
       let at = 0;
       for (const [x, y, n] of rows) {
+        yield;
         const year = felling.year(x, y);
         owner.array.fill(year < Math.min(to, EVER) ? lives.until(year, first) : whole, at, (at += n));
       }
       owner.needsUpdate = true;
     };
-    update();
+    advance(update());
     if (kept) stands.push(update);
   },
   // Cards with one place each, as [x, z, -y, height].
   cards(geometry, items) {
     const end = new T.InstancedBufferAttribute(new Float32Array(items.length / 4), 1);
     geometry.setAttribute("end", end);
-    const update = () => {
-      for (let i = 0; i < end.array.length; i++) end.array[i] = felling.year(items[4 * i], -items[4 * i + 2]);
+    const update = function* () {
+      for (let i = 0; i < end.array.length; i++) {
+        if (i % 50 === 0) yield;
+        end.array[i] = felling.year(items[4 * i], -items[4 * i + 2]);
+      }
       end.needsUpdate = true;
     };
-    update();
+    advance(update());
     stands.push(update);
   },
 };

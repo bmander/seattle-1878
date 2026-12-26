@@ -4,26 +4,13 @@
 import * as T from "three";
 import { clearing } from "../../clearing.js";
 import { dated, faces, sift } from "../../sift.js";
+import { room } from "./room.js";
 
-const at = new T.Vector3();
-
-// The room that a mesh takes up, from the corners or the ends of its pieces.
-function room({ attributes }) {
-  const box = new T.Box3();
-  if (attributes.root) {
-    const { array } = attributes.root;
-    for (let i = 0; i < array.length; i += 4) {
-      const [x, y, z, h] = array.subarray(i, i + 4);
-      box.expandByPoint(at.set(x - h, z, -y - h));
-      box.expandByPoint(at.set(x + h, z + h, h - y));
-    }
-    return box;
-  }
-  // All in the axes of the map. The position of a timber is that of its model.
-  for (const { array } of attributes.from ? [attributes.from, attributes.to] : [attributes.spot ?? attributes.position])
-    for (let i = 0; i < array.length; i += 3) box.expandByPoint(at.set(array[i], array[i + 2], -array[i + 1]));
-  if (attributes.size) box.expandByScalar(attributes.size.array.reduce((a, b) => Math.max(a, b), 0.12));
-  return box;
+// The room that a mesh takes up. The crew has measured it already where it has made the mesh.
+function roomOf({ geometry: { attributes }, userData }) {
+  const { root, from, to, size, spot, position } = attributes, list = (a) => a?.array;
+  const [a, b, c, d, e, f] = userData.box ?? room({ root: list(root), from: list(from), to: list(to), size: list(size), spot: list(spot ?? position) });
+  return new T.Box3(new T.Vector3(a, b, c), new T.Vector3(d, e, f));
 }
 
 // Streets and walks have sides, which are seen from nearby only.
@@ -64,7 +51,7 @@ export const ENDS = 260, END = { "Later posts": 9, "Later timber": 12 };
 // The sides of streets are drawn up to `foot` metres away.
 export function living(square, foot) {
   const parts = square.group.children.map((mesh) => ({
-    mesh, box: room(mesh.geometry),
+    mesh, box: roomOf(mesh),
     stands: mesh === square.faces ? streets(square, foot) : mesh.geometry.isInstancedBufferGeometry ? things(mesh) : wires(mesh),
   }));
   square.group.userData.cull = (view) => {

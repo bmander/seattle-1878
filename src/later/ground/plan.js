@@ -76,11 +76,23 @@ function rails(record) {
 }
 
 // At once, or in small steps so that no picture waits for it.
-export const plan = (records, ground) => whole(planning(records, ground));
-export function* planning(records, ground) {
-  const zones = [], ways = [], tracks = [], others = [], terraces = [];
+//
+// Most of the time goes into asking the old ground for its height: along each street, up its
+// banks and around the yards. What came of that is in `measured`, lists of numbers in the order
+// in which they were needed. Who plans the same records on the same ground gives them as `known`,
+// and is done in a tenth of the time. See known.js.
+export const plan = (records, ground, known) => whole(planning(records, ground, known));
+export function* planning(records, ground, known = null) {
+  const zones = [], ways = [], tracks = [], others = [], terraces = [], measured = [];
   let serial = 0;
-  const measured = records.filter((r) => r.kind === "yard" && r.outline && r.spots).flatMap((r) => {
+  // The next list, if it is known, or null for one that is to be measured and kept.
+  const next = () => {
+    if (!known) return null;
+    if (measured.length === known.length) throw Error("The ground was measured for other streets");
+    return known[measured.push(known[measured.length]) - 1];
+  };
+  const keep = (list) => (measured.push(list), list);
+  const spotted = records.filter((r) => r.kind === "yard" && r.outline && r.spots).flatMap((r) => {
     const [from, to] = life(r);
     return plate(r, from, to, 0).map(({ poly }) => ({ from, to, poly, box: box(poly) }));
   });
@@ -158,8 +170,8 @@ export function* planning(records, ground) {
       return LIFT.dirt + (under === null || !d ? level : max(level - d, min(level + d, under)));
     };
     // On each side as far as the longest bank.
-    const outer = box(ring.flatMap(([x, y]) => [x, y, 0])), [l, b, r, t] = outer;
-    for (let side = 0; side < 4; side++) {
+    const far = next(), outer = far ?? box(ring.flatMap(([x, y]) => [x, y, 0])), [l, b, r, t] = outer;
+    for (let side = 0; side < 4 && !far; side++) {
       const upright = side % 2 === 0, [from, to] = upright ? [b, t] : [l, r], way = side < 2 ? -1 : 1, edge = outer[side];
       let far = 0;
       for (let k = 0; k <= 40; k++) {
@@ -171,11 +183,12 @@ export function* planning(records, ground) {
       }
       outer[side] = edge + way * (far + 0.3);
     }
+    if (!far) keep(outer);
     const [w, s, e, h] = outer;
     let rest = [[w, s, EDGE, e, s, EDGE, e, h, EDGE, w, h, EDGE]];
     for (const { poly } of flat) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
     // The bank ends where the measured land of a yard with spots begins.
-    for (const { from, to, box: [a, c, d, f], poly } of measured)
+    for (const { from, to, box: [a, c, d, f], poly } of spotted)
       if (from <= start && end <= to && a < e && d > w && c < h && f > s) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
     Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] });
     terraces.push(body);
@@ -190,13 +203,13 @@ export function* planning(records, ground) {
   // through them, and over the last metres inside the outline it returns to the old ground.
   function relief(record, flat) {
     const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = record.step ?? 2.5;
-    const surface = through(record.spots), known = new Map();
+    const surface = through(record.spots, next() ?? keep(weights(record.spots))), nodes = new Map();
     const node = (i, j) => {
       const key = i * 100003 + j;
-      let z = known.get(key);
+      let z = nodes.get(key);
       if (z === undefined) {
         const x = i * step, y = j * step, under = ground.ground(x, y), k = ease(-apart(ring, x, y, true) / fade), wanted = surface(x, y);
-        known.set(key, z = under === null ? (k > 0 ? wanted : SEA) : under + (wanted - under) * k);
+        nodes.set(key, z = under === null ? (k > 0 ? wanted : SEA) : under + (wanted - under) * k);
       }
       return z;
     };
@@ -244,7 +257,10 @@ export function* planning(records, ground) {
   // that were cut the one with the cars goes on evenly.
   const carries = (w) => tracks.some((track) => [0.2, 0.5, 0.8].every((k) => toward(track, ...w.at(w.length * k).slice(0, 2))[0] < w.half));
   const value = (w) => (w.bank ? (carries(w) ? 400 : 200) : 0) + (w.level !== null ? 100 : 0) + worth[w.surface] + min(30, w.half);
-  for (const way of ways) way.value = value(way);
+  for (const way of ways) {
+    yield;
+    way.value = value(way);
+  }
   ways.sort((a, b) => a.value - b.value || (a.record.id < b.record.id ? -1 : 1));
   ways.forEach((way, i) => {
     way.order = i;
@@ -256,7 +272,12 @@ export function* planning(records, ground) {
   // side and even along its length. It leaves the slope by no more than DIG metres.
   for (const way of ways) {
     if (way.surface === "path") continue;
-    const n = max(1, Math.round(way.length / 4)), step = way.length / n, raw = [];
+    const n = max(1, Math.round(way.length / 4)), step = way.length / n, raw = [], told = next();
+    if (told) {
+      if (told.length) way.profile = { step, z: told };
+      yield;
+      continue;
+    }
     let any = false;
     for (let k = 0; k <= n; k++) {
       const [x, y, u, v] = way.at(k * step);
@@ -277,6 +298,7 @@ export function* planning(records, ground) {
       for (let k = -4; k <= 4; k++) if (raw[i + k] != null) sum += raw[i + k] * (5 - abs(k)), all += 5 - abs(k);
       return sum / all;
     }) };
+    keep(way.profile?.z ?? []);
   }
   function graded(way, x, y, i, under) {
     const { step, z } = way.profile, fade = ground.town(x, y);
@@ -428,7 +450,11 @@ export function* planning(records, ground) {
   for (const way of cuts) {
     way.reach = [];
     for (const hand of [1, -1]) {
-      const n = max(1, Math.round(way.length)), step = way.length / n, far = [];
+      const n = max(1, Math.round(way.length)), step = way.length / n, far = [], told = next();
+      if (told) {
+        way.reach.push({ step, far: told });
+        continue;
+      }
       for (let k = 0; k <= n; k++) {
         const [x, y, u, v] = way.at(k * step);
         let d = 0;
@@ -440,7 +466,7 @@ export function* planning(records, ground) {
         yield;
       }
       // Even along the street, and never narrower than the bank.
-      way.reach.push({ step, far: far.map((_, k) => max(...far.slice(max(0, k - 4), k + 5))) });
+      way.reach.push({ step, far: keep(far.map((_, k) => max(...far.slice(max(0, k - 4), k + 5)))) });
     }
     const z = (x, y) => min((soil(x, y, way.start) ?? Infinity) + LIFT.dirt, bankAt(x, y, way.start));
     const body = { record: way.record, start: way.start, end: way.end, kind: "bank", mat: M.gravel, rank: RANK.yard + serial++, piles: false, z, bank: { x: [], y: [], step: way.record.step } };
@@ -488,6 +514,7 @@ export function* planning(records, ground) {
     }
   }
   zones.forEach((z, i) => (z.id = i));
+  if (known && measured.length !== known.length) throw Error("The ground was measured for more streets");
 
   const index = grid(25);
   for (const z of zones) index.add(z, z.box);
@@ -644,7 +671,7 @@ export function* planning(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, curved, cuts };
+  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, curved, cuts, measured };
 }
 
 export const middle = (poly) => {
@@ -711,9 +738,11 @@ function apart(ring, x, y, signed = false) {
   return inside ? (signed ? -least : 0) : least;
 }
 
-// A smooth surface through spots [x, y, z]: one hyperbola on each, and a mean.
-function through(spots) {
-  const n = spots.length, near = (x, y, [a, b]) => Math.sqrt((x - a) ** 2 + (y - b) ** 2 + 16);
+// A smooth surface through spots [x, y, z]: one hyperbola on each, and a mean. First how much
+// each of them weighs.
+const near = (x, y, [a, b]) => Math.sqrt((x - a) ** 2 + (y - b) ** 2 + 16);
+function weights(spots) {
+  const n = spots.length;
   const rows = spots.map(([x, y, z]) => [...spots.map((p) => near(x, y, p)), 1, z]);
   rows.push([...spots.map(() => 1), 0, 0]);
   for (let i = 0; i <= n; i++) {
@@ -731,6 +760,10 @@ function through(spots) {
     for (let j = i + 1; j <= n; j++) v -= rows[i][j] * w[j];
     w[i] = v / rows[i][i];
   }
+  return w;
+}
+function through(spots, w) {
+  const n = spots.length;
   return (x, y) => spots.reduce((s, p, i) => s + w[i] * near(x, y, p), w[n]);
 }
 

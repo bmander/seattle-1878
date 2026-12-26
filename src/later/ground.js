@@ -8,26 +8,31 @@
 //   ground.pick(ray)        { distance, point, face, object, record } of the first surface
 //   ground.top(x, y, year)  { z, kind, record } of what one stands on there, or null
 //   ground.cleared(x, y, year)
+//
+// What takes long is done by the crew, see src/crew/later.js: it measures the old ground and
+// makes the squares. The page plans the streets from its measures and hands the squares to the
+// graphics card.
 import * as T from "three";
-import { bytes } from "../city.js";
-import { apartFrom, nameOf, streetFile, streetsFrom, STREETS } from "../files.js";
-import { clearedOn, clearing, dig, dugFrom, felled, lay, lift, TRENCH } from "../clearing.js";
+import { crew as workers, createCrew } from "../crew.js";
+import { packed } from "../bytes.js";
+import { apartFrom, nameOf, streetFile, STREETS } from "../files.js";
+import { clearedOn, clearing, dig, felled, lay, lift } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
-import { sorting, steps } from "./ground/mesh.js";
-import { unpack } from "./ground/pack.js";
-import { unpack as unpackSquare } from "./ground/ready.js";
 import { FROM, planning, SQUARE } from "./ground/plan.js";
 import { crossings } from "./ground/names.js";
 import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { lives } from "../lives.js";
-import { advance, spare } from "../spare.js";
+import { spare } from "../spare.js";
+import { begin, prepare } from "./begin.js";
+import { glance } from "./glance.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
 // poles and piles seen.
 const REACH = 1850, DROP = 2600, NEAR = 260, MID = 1150, FOOT = 750;
-const PATIENCE = 10; // Seconds for a square to come before the page makes it.
+const PATIENCE = 10; // Seconds for a file to come before the crew makes its square.
+const FETCHES = 6; // Files on their way at the same time.
 // They count only while the page has time to look: what came while it was busy is not late.
 async function patience() {
   for (let i = 0; i < PATIENCE; i++) await new Promise((done) => setTimeout(done, 1000));
@@ -35,42 +40,50 @@ async function patience() {
 }
 const still = () => {};
 
-// ready: whether the ground is the one from which the build has made its squares.
-export async function createGround({ viewer, city, terrain, when, invalidate, data = null, pose = null, ready = false }) {
+// ready: whether the ground is the one from which the build has made its squares. fitted: whether a
+// building of 1878 stands otherwise than in the files. The crew does not know of it, and the page
+// does all by itself. begun: what begin() in begin.js has given for this ground, if it was called.
+export async function createGround({ viewer, city, terrain, when, invalidate, ready = false, fitted = false, phase = 0, begun = null }) {
   const soon = () => Math.max(when.now, when.goal) >= FROM;
-  // The squares that the build has made, by name: null while one is on its way, its bytes, or
-  // false if it did not come.
+  const crew = fitted ? createCrew({}) : workers;
+  let order = { ready, phase };
+  crew.lend("later.town", { city, town: terrain, first: (...at) => viewer.first?.height(...at) ?? null });
+  const first = begun ?? begin(crew, order);
+  if (!begun) prepare(crew, order);
+  let made = await first.catch((error) => {
+    // Files of two builds, or one that is missing. Then all is measured anew.
+    if (!ready) throw error;
+    console.warn("The later ground of the build does not fit:", error.message);
+  });
+  made ??= await begin(crew, order = { ready: false, phase });
+  const { records, field, streets } = made, known = new Set(streets?.squares), ground = base(terrain, city);
+  // The files of squares, by name: null while one is on its way, its bytes, or false if it did not come.
   const files = new Map();
-  const streets = ready ? await bytes("later/streets.json").then((b) => JSON.parse(new TextDecoder().decode(b)), () => null) : null, known = new Set(streets?.squares);
+  let coming = 0;
   function ask(name) {
-    if (!known.has(name) || files.has(name)) return;
+    if (files.has(name) || coming >= FETCHES) return;
     files.set(name, null);
-    Promise.race([bytes(streetFile(name, streets.version)), patience()]).catch((error) => {
-      console.warn("The page makes the streets of " + name + " itself:", error.message);
+    coming++;
+    Promise.race([packed(streetFile(name, streets.version)), patience()]).catch((error) => {
+      console.warn("The crew makes the streets of " + name + " itself:", error.message);
       return false;
     }).then((file) => {
+      coming--;
       files.set(name, file);
-      spare.wake();
+      pass();
     });
   }
-  // They come while the streets are planned. In 1878 none shows, and none is fetched.
-  if (pose && streets && soon()) streetsFrom(streets.squares, SQUARE, [pose.x, pose.y]).forEach(ask);
-  const { records, field, yards } = unpack(data ?? await bytes("later/ground.gz"));
-  const texture = lay(field), ground = base(terrain, city), plan = await spare.through(planning(records, ground));
-  const all = [...(await spare.through(sorting(plan, { yards }))).values()];
-  dig(...await spare.through(plan.trenches(TRENCH)));
+  const texture = lay(field), plan = await spare.through(planning(records, ground, made.measured));
+  crew.lend("later.plan", plan);
+  dig(...made.trenches);
+  const all = made.squares.map(([i, j, first, last]) => ({ i, j, first, last, middle: [(i + 0.5) * SQUARE, (j + 0.5) * SQUARE], group: null, far: Infinity, order: null }));
   const looks = materials(viewer.material.uniforms), group = new T.Group();
   viewer.scene.add(group);
   // Trees go where a later house or street has cleared the land.
-  viewer.fell?.(clearedOn);
+  await viewer.fell?.(clearedOn);
   // The brush and the trees of the lots go with the ground they stand on.
-  for (const [id, { at }] of Object.entries(city.things ?? {})) {
-    if (!/^(yard|tree)@/.test(id) || !at) continue;
-    const z = ground.ground(...at);
-    if (z !== null) lives.end(id, dugFrom(...at, z));
-  }
+  for (const [id, year] of Object.entries(made.gone)) lives.end(id, year);
   group.name = "Later ground";
-  for (const square of all) square.middle = [(square.i + 0.5) * SQUARE, (square.j + 0.5) * SQUARE];
   // A box along x, its two ends first, and a prism of five sides, one metre each. See living.js.
   const unit = shape(new T.BoxGeometry(1, 1, 1).translate(0.5, 0, 0)), round = prism();
   const card = new T.BufferGeometry();
@@ -94,11 +107,12 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
   }
 
   // Things are drawn as long as the eye is within reach of their square. See living.js.
-  function mesh(kind, geometry, look, square, sphere, reach) {
+  function mesh(kind, geometry, look, square, sphere, reach, box) {
     geometry.boundingSphere = sphere;
     const m = kind === "wires" ? new T.LineSegments(geometry, look) : new T.Mesh(geometry, look);
     m.name = "Later " + kind;
     m.userData.reach = reach;
+    m.userData.box = box;
     // pick() knows the lives. The rays of the town would hit what is not there.
     m.raycast = still;
     m.matrixAutoUpdate = false;
@@ -112,25 +126,10 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     g.setIndex(model.index);
     rows.lists.forEach((list, i) => g.setAttribute(names[i], new T.InstancedBufferAttribute(list, sizes[i])));
     g.instanceCount = rows.count;
-    mesh(kind, g, look, square, sphere, reach);
+    mesh(kind, g, look, square, sphere, reach, rows.box);
   }
-  // Works on a square until the time is up. True once it stands.
-  function raise(square, until) {
-    const name = nameOf(square), file = files.get(name);
-    let step;
-    try {
-      step = advance(square.work ??= file ? unpackSquare(square, file) : steps(square, plan), until);
-    } catch (error) {
-      if (!file) throw error;
-      console.warn(error.message);
-      files.set(name, false);
-      square.work = null;
-      return false;
-    }
-    if (!step.done) return false;
-    const made = step.value;
-    square.work = null;
-    if (file) files.delete(name);
+  // What the crew has made of a square joins the scene.
+  function raise(square, made) {
     square.group = new T.Group();
     const [x, y] = square.middle, z = Number.isFinite(made.low) ? (made.low + made.high) / 2 : 0;
     const sphere = new T.Sphere(new T.Vector3(x, z, -y), Math.hypot(SQUARE * 0.76, (made.high - made.low) / 2 + 15));
@@ -138,7 +137,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       const g = new T.BufferGeometry();
       ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(made.faces.lists[i], [3, 2, 4, 2][i])));
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
-      square.faces = mesh("faces", g, looks.faces, square, sphere, Infinity);
+      square.faces = mesh("faces", g, looks.faces, square, sphere, Infinity, made.faces.box);
       square.tops = made.faces.tops / 3;
     }
     const names = ["from", "to", "size", "look", "life"], sizes = [3, 3, 2, 4, 2];
@@ -151,11 +150,10 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       const g = new T.BufferGeometry();
       g.setAttribute("position", new T.BufferAttribute(made.wires.lists[0], 3));
       g.setAttribute("life", new T.BufferAttribute(made.wires.lists[1], 2));
-      mesh("wires", g, looks.wires, square, sphere, NEAR);
+      mesh("wires", g, looks.wires, square, sphere, NEAR, made.wires.box);
     }
     living(square, FOOT);
     group.add(square.group);
-    return true;
   }
   function raze(square) {
     for (const m of square.group.children) {
@@ -166,39 +164,72 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
     square.group = square.faces = null;
   }
 
-  // The squares within reach that are not built yet, the farthest first.
-  let wanted = [];
+  // The squares within reach that do not stand yet, the first to be made last.
+  let wanted = [], gone = false;
+  const view = glance();
+  // Whether a square has anything at the date, or at the one to which the years glide.
+  const due = ({ first, last }) => [when.now, when.goal].some((year) => year >= first && year < last);
+  const room = ({ i, j }) => [i * SQUARE, j * SQUARE, (i + 1) * SQUARE, (j + 1) * SQUARE];
   function update(now = when.now) {
     clearing.today.value = now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z;
+    view.from(viewer.camera);
     wanted = [];
     for (const square of all) {
       const far = apartFrom([square.i, square.j], SQUARE, x, y);
       square.far = far;
       if (square.group) {
         if (far > DROP) raze(square);
-      } else if (far < REACH) {
+      } else if (far < REACH && !square.broken) {
+        square.due = due(square);
+        square.rank = view.rank(far, room(square), square.due);
+        // Those behind one's back can wait until the crew has made them, and cost no traffic.
+        square.fetch = square.due && known.has(nameOf(square)) && (far <= STREETS || view.sees(room(square)));
         wanted.push(square);
-        if (far <= STREETS && !square.work && soon()) ask(nameOf(square));
       }
     }
-    wanted.sort((p, q) => q.far - p.far);
-    if (wanted.length) spare.wake();
+    wanted.sort((p, q) => q.rank - p.rank);
+    if (wanted.length) pass();
   }
-  // Nothing of this stands in 1878. Then it is only built ahead, while the eye rests.
-  // What is still on its way is passed over.
-  const next = () => wanted.findLast((square) => square.work || files.get(nameOf(square)) !== null);
-  const quit = spare.add({
-    waiting: () => !!next(),
-    soon,
-    far: () => next().far,
-    work(until) {
-      const square = next();
-      if (!raise(square, until)) return;
-      wanted.splice(wanted.indexOf(square), 1);
-      if (when.now >= FROM) spare.show(invalidate, !wanted.length);
-    },
-  });
+  // Orders the next squares, no more than the crew has hands for, so that the first of the next
+  // view need not wait. In 1878 nothing of this shows. Then no file is fetched for it, and the
+  // squares are only made ahead, while the eye rests.
+  let ordered = 0;
+  function pass() {
+    if (gone) return;
+    const shows = soon();
+    if (!shows && spare.moving) return void spare.later(pass);
+    for (let k = wanted.length - 1; k >= 0 && ordered < 2 * crew.hands + 1; k--) {
+      const square = wanted[k], name = nameOf(square);
+      if (square.order) continue;
+      if (shows && square.fetch) ask(name);
+      const file = files.get(name);
+      if (file === null) continue;
+      // It waits for one of those that are on their way.
+      if (file === undefined && shows && square.fetch) continue;
+      files.delete(name);
+      const data = { ...order, i: square.i, j: square.j, packed: file || null };
+      square.order = crew.call("later.square", data, { rank: square.rank, transfer: file ? [file.buffer] : [] });
+      ordered++;
+      square.order.then((made) => {
+        if (gone) return;
+        raise(square, made);
+        wanted = wanted.filter((other) => other !== square);
+        if (due(square)) spare.show(invalidate, !wanted.some((other) => other.due));
+      }).catch((error) => {
+        if (gone) return;
+        console.error("The streets of " + name, error);
+        // Once more without the file, which may have gone down with a worker.
+        if (file) return void files.set(name, false);
+        square.broken = true;
+        wanted = wanted.filter((other) => other !== square);
+      }).finally(() => {
+        square.order = null;
+        ordered--;
+        pass();
+      });
+    }
+  }
 
   const hitting = {};
   function pick(ray) {
@@ -227,13 +258,15 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
 
   let met;
   return {
-    group, plan, update, pick, looks: Object.values(looks),
+    group, plan, update, pick, laid: { order, crew, floors: made.floors }, looks: Object.values(looks),
     get crossings() { return (met ??= crossings(plan.ways)); },
     // Squares within reach that do not stand yet.
     get waiting() { return wanted.length; },
-    // Whether all of them stand that are so many metres from the eye.
-    settled: (reach) => !wanted.length || wanted.at(-1).far > reach,
-    left: (reach) => wanted.filter((square) => square.far <= reach).length,
+    // Whether all of them stand that have anything at the date so many metres from the eye.
+    settled: (reach) => !wanted.some((square) => square.due && square.far <= reach),
+    left: (reach) => wanted.filter((square) => square.due && square.far <= reach).length,
+    // The same for all that is in the view of a camera, as far as streets are drawn at all.
+    whole: (camera) => !wanted.some((square) => square.due && view.sees(room(square), camera)),
     extend: (town) => walk(town, plan, ground, () => when.now),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
     top(x, y, year = when.now) {
@@ -241,7 +274,8 @@ export async function createGround({ viewer, city, terrain, when, invalidate, da
       return found && { z: found.z, kind: found.zone.kind, record: found.zone.record };
     },
     dispose() {
-      quit();
+      gone = true;
+      for (const name of ["later.town", "later.plan"]) crew.lend(name);
       for (const square of all) if (square.group) raze(square);
       group.removeFromParent();
       for (const look of Object.values(looks)) look.dispose();
@@ -264,7 +298,13 @@ export function join(ground, town, fleet) {
       town.update(pose, camera);
       fleet?.update(undefined, camera);
     },
+    // Whether all that shows at the date within so many metres of the eye has been built.
     settled: (reach) => town.settled(reach) && ground.settled(reach) && (fleet?.settled ?? true),
+    // Whether all has been built that shows at the date in the view of a camera, however far off,
+    // which is viewer.camera for the present view. True also where nothing of the later town is in
+    // view. It goes by the last picture or update(), so it is right once the camera has come to
+    // rest and one picture has been drawn. Files that nobody but the page waits for do not count.
+    whole: (camera) => town.whole(camera) && ground.whole(camera) && (fleet?.settled ?? true),
     // What is made until then. The houses farther off come along, see far() in index.js.
     left: (reach) => town.left(8 * reach) + ground.left(reach),
     pick(ray) {

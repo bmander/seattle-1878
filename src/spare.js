@@ -5,7 +5,7 @@
 const STILL = 160, SLICE = 10, SHARE = 4, OFTEN = 300, SELDOM = 4000, COVERED = 40; // Milliseconds.
 
 export function spareTime({ clock = () => performance.now(), wait = setTimeout, stop = clearTimeout } = {}) {
-  const jobs = [];
+  const jobs = [], calls = new Set();
   let drawn = -Infinity, shown = -Infinity, took = 0, own = false, timing = false, timer = null, share = SHARE;
   const after = (ms) => {
     if (timer !== null) stop(timer);
@@ -15,7 +15,7 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
     timer = null;
     // Without a graphics card a picture takes its time only after the page has asked for it.
     if (timing) (timing = false), (took = clock() - shown);
-    const moving = !spare.covered && clock() - drawn < STILL, until = clock() + (spare.covered ? COVERED : moving ? share : SLICE);
+    const { moving } = spare, until = clock() + (spare.covered ? COVERED : moving ? share : SLICE);
     // What shows comes first, and of that the nearest.
     const rank = (job) => (job.far?.() ?? 0) + (job.soon() ? 0 : 1e9);
     do {
@@ -59,6 +59,14 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
       invalidate();
     },
     wake,
+    // Whether pictures follow each other, so that only what shows at the date may take time.
+    get moving() { return !spare.covered && clock() - drawn < STILL; },
+    // Calls once the eye rests, however often it is asked until then.
+    later(call) {
+      if (calls.has(call)) return;
+      calls.add(call);
+      const quit = spare.add({ waiting: () => true, soon: () => false, work: () => (quit(), calls.delete(call), call()) });
+    },
     // A job has waiting(), soon() for what shows at the date, and work(until), which returns
     // after each finished piece. far() tells how far off the next one is, to choose between jobs.
     add(job) {
@@ -68,11 +76,11 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
     },
     // Runs a generator in slices, before all jobs and after the generators that came
     // before it, and gives what it returns. An urgent one goes ahead of those that are not. One
-    // with far() takes its place among the jobs.
+    // with far() takes its place among the jobs. From 1e9 on it is for what does not show.
     through(work, { urgent = false, far = () => (urgent ? -2 : -1) } = {}) {
       return new Promise((done, fail) => {
         const quit = spare.add({
-          waiting: () => true, soon: () => true, far,
+          waiting: () => true, soon: () => far() < 1e9, far: () => far() % 1e9,
           work(until) {
             try {
               const step = advance(work, until, clock);

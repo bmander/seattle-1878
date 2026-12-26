@@ -67,6 +67,12 @@ export function* sorting(plan, extra = {}) {
   return all;
 }
 
+// The years between which a square has anything.
+export function yearsOf({ zones, tracks, walls, fences, poles, lamps, yards }) {
+  const all = [...zones, ...fences, ...poles, ...lamps, ...[...tracks, ...walls].map(([way]) => way), ...yards.map((yard) => ({ start: yard[5], end: yard[6] }))];
+  return all.reduce(([from, to], { start, end }) => [min(from, start), max(to, end)], [Infinity, -Infinity]);
+}
+
 // Poles of the telegraph and the telephone from 1883, of the electric light from 1886,
 // at the kerbs of the streets with shops, and those that the records have.
 function* poles(plan) {

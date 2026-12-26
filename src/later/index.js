@@ -1,41 +1,52 @@
 // The town after 1878 in the scene. Every building has a shell that is made once and
 // lies in squares of 200 m, and detail that is made when the eye comes near. Neither is
 // made again when the date changes: the shader leaves out what does not stand.
+// The crew makes both, see src/crew/later.js. The page hands them to the graphics card.
 import { hearths } from "../smoke.js";
 import * as T from "three";
-import { bytes } from "../bytes.js";
 import { facade, packYear, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
-import { CELL, Kit, Sink, floors, raise, shelling, squares, surveying } from "./town.js";
+import { CELL, NEAR, arraysOf, cellsOf, floors, keyOf, squares, surveying } from "./town.js";
+import { createCrew } from "../crew.js";
+import { apartFrom } from "../files.js";
+import { finish, houses as housesFile } from "./begin.js";
+import { glance } from "./glance.js";
 import { called, footprint } from "./plan.js";
 import { showing } from "../chunks.js";
 import { faces } from "../sift.js";
-import { advance, spare } from "../spare.js";
+import { spare } from "../spare.js";
 import { span } from "../time.js";
 
 // A part of a sink as a geometry of its own.
-export function geometryOf(sink, first = 0, count = sink.count - first, start = 0, length = sink.indices - start) {
-  const g = new T.BufferGeometry(), to = first + count, bytes = (a) => new Uint8Array(a.slice(first, to).buffer);
-  g.setAttribute("position", new T.BufferAttribute(sink.position.slice(3 * first, 3 * to), 3));
-  g.setAttribute("face", new T.BufferAttribute(sink.face.slice(4 * first, 4 * to), 4));
-  g.setAttribute("look", new T.BufferAttribute(bytes(sink.look), 4));
-  g.setAttribute("bays", new T.BufferAttribute(bytes(sink.bays), 4));
-  g.setAttribute("rest", new T.BufferAttribute(bytes(sink.rest), 4));
-  g.setAttribute("life", new T.BufferAttribute(new Uint16Array(sink.life.slice(first, to).buffer), 2));
-  const index = count > 65535 ? new Uint32Array(length) : new Uint16Array(length);
-  for (let i = 0; i < length; i++) index[i] = sink.index[start + i] - first;
+export const geometryOf = (...part) => geometryFrom(arraysOf(...part));
+function geometryFrom({ position, face, look, bays, rest, life, index, box, sphere: [x, y, z, r] }) {
+  const g = new T.BufferGeometry(), set = (name, list, size) => g.setAttribute(name, new T.BufferAttribute(list, size));
+  set("position", position, 3);
+  for (const [name, list] of Object.entries({ face, look, bays, rest })) set(name, list, 4);
+  set("life", life, 2);
   g.setIndex(new T.BufferAttribute(index, 1));
-  g.computeBoundingSphere();
-  g.computeBoundingBox();
+  g.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), r);
+  g.boundingBox = new T.Box3(new T.Vector3(...box.slice(0, 3)), new T.Vector3(...box.slice(3)));
   return g;
 }
 
-export async function loadRecords(url = "later/city.gz") {
-  const data = await bytes(url).catch(() => null);
-  return data ? JSON.parse(new TextDecoder().decode(data)) : [];
+// The records of the houses, each on a line of its own, see lines() in bundle.mjs.
+export function* reading(data) {
+  const text = new TextDecoder().decode(data), list = [];
+  for (let from = text.indexOf("\n") + 1, to; (to = text.indexOf("\n", from)) > 0; from = to + 1) {
+    list.push(JSON.parse(text.slice(from, text[to - 1] === "," ? to - 1 : to)));
+    yield;
+  }
+  return list;
+}
+async function loadRecords() {
+  const data = await housesFile().catch(() => null);
+  return data ? spare.through(reading(data)) : [];
 }
 
-const NEAR = 50, DETAIL = 170, STEP = 20;
+const DETAIL = 170, STEP = 20;
+const BATCH = 150; // Houses in one order for shells: some hundredths of a second.
+const MARGIN = 40; // Metres by which houses may stand out of their square.
 const spot = (x, y, size) => Math.floor(x / size) * 100003 + Math.floor(y / size);
 
 // Town and landscape are drawn one after the other with depths of their own. A square
@@ -66,10 +77,13 @@ function pair(geometry, skin, blind, town, far) {
   };
 }
 
-export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records, under }) {
+// laid: { order, crew, floors } of createGround(), which says how the crew has laid out the town.
+// Without it, as in the tests, the page does all for the records that it is given.
+export async function createLater({ viewer, city, terrain, when, invalidate = () => {}, records, under, laid }) {
   records ??= await loadRecords();
-  const land = terrain.outland, ground = floors(terrain, under);
-  const found = await spare.through(surveying(records, ground)), byId = new Map(found.map((e) => [e.r.id, e])), sites = new Map();
+  const land = terrain.outland, ground = floors(terrain, under), { order, crew, floors: levels } = laid ?? { order: {}, crew: createCrew({}), floors: null };
+  crew.lend("later.houses", { records, height: ground, floors: levels });
+  const found = await spare.through(surveying(records, ground, { floors: levels, seeds: false })), byId = new Map(found.map((e) => [e.r.id, e])), sites = new Map();
   const u = viewer.material.uniforms, now = { value: 0 };
   const shared = { now, visibility: u.visibility, seaPass: u.seaPass, glyphs: { value: drawGlyphs(T) } };
   const skin = facade(shared, false), lace = facade(shared), blind = unseen(shared);
@@ -116,17 +130,22 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     }
     return false;
   }
-  for (const e of found) {
-    // Of an open one the builder says where the walls are, and one can go in.
-    for (const { rect, ring, round } of e.r.open ? [] : footprint(e.r)) {
-      if (rect) solid(e, ...rect);
-      else if (ring) solid(e, 0, 0, 2 * Math.max(...ring.map(([u]) => Math.abs(u))), 2 * Math.max(...ring.map(([, v]) => Math.abs(v))));
-      else solid(e, 0, 0, 2 * round, 2 * round);
+  await spare.through((function* () {
+    for (const e of found) {
+      yield;
+      // Of an open one the builder says where the walls are, and one can go in.
+      for (const { rect, ring, round } of e.r.open ? [] : footprint(e.r)) {
+        if (rect) solid(e, ...rect);
+        else if (ring) solid(e, 0, 0, 2 * Math.max(...ring.map(([u]) => Math.abs(u))), 2 * Math.max(...ring.map(([, v]) => Math.abs(v))));
+        else solid(e, 0, 0, 2 * round, 2 * round);
+      }
     }
     // One can walk around every building, wherever it stands.
-    const i = Math.floor(e.q.x / STEP), j = Math.floor(e.q.y / STEP);
-    for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) nearby.add((i + a) * 100003 + j + b);
-  }
+    for (const [i, j] of new Map(found.map(({ q: { x, y } }) => [spot(x, y, STEP), [Math.floor(x / STEP), Math.floor(y / STEP)]])).values()) {
+      yield;
+      for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) nearby.add((i + a) * 100003 + j + b);
+    }
+  })());
   function extend(old) {
     const height = old.height;
     function valid(x, y) {
@@ -149,122 +168,133 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return { ...old, valid, clear };
   }
 
-  // ---- shells, one square after another
-  const hollow = found.filter((e) => e.r.hollow), chunks = squares(found.filter((e) => !e.r.hollow));
-  for (const e of hollow) chunks.push((e.chunk = { ...squares([e])[0], hollow: true }));
-  const kit = new Kit(new Sink(1 << 15)), detail = new Kit(new Sink(1 << 14));
-  let waiting = [...chunks], done;
-  const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
-  function* shape(chunk) {
-    const { sink } = kit;
-    yield* shelling(kit, chunk);
+  // ---- shells, some squares at a time
+  const [chunks, cells] = await spare.through((function* () {
+    const parts = squares(found);
     yield;
+    return [parts, cellsOf(found)];
+  })());
+  const byKey = new Map(chunks.map((c) => [c.key, c])), view = glance();
+  let waiting = [...chunks], ordered = 0, gone = false, done, eye = [NaN, NaN];
+  const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
+  for (const c of chunks) c.room = [c.i * CELL - MARGIN, c.j * CELL - MARGIN, (c.i + 1) * CELL + MARGIN, (c.j + 1) * CELL + MARGIN];
+  function shape(chunk, { arrays, houses }) {
+    chunk.members.forEach((e, i) => Object.assign(e, houses[i]));
     chunk.piece = null;
-    if (sink.indices) {
-      const geometry = geometryOf(sink);
+    if (arrays) {
+      const geometry = geometryFrom(arrays);
       chunk.piece = chunk.hollow ? pair(geometry, outer.skin, outer.blind, group, far) : pair(geometry, skin, blind, group, far);
       const { min, max } = geometry.boundingBox;
       chunk.box = geometry.boundingBox;
       chunk.min = min;
       chunk.max = max;
+      stats.triangles += arrays.index.length / 3;
+      stats.vertices += arrays.position.length / 3;
     }
     for (const e of chunk.members) for (const box of e.solids) solid(e, ...box);
     for (const e of chunk.members) for (const at of e.smokes) smokes.add(at, () => stands(e));
-    stats.triangles += sink.indices / 3;
-    stats.vertices += sink.count;
   }
-  // The last comes first: of the squares with a house that stands at the date the nearest to
-  // the eye, also when it hops away while the town is still being built. Then all others.
-  let eye = [NaN, NaN], sorted = null, work = null;
-  const away = (c) => Math.hypot((c.i + 0.5) * CELL - eye[0], (c.j + 0.5) * CELL - eye[1]) || 0;
-  function next() {
-    const key = [...eye, when.now, when.goal].join();
-    if (sorted !== key) {
-      sorted = key;
-      for (const c of waiting) c.due = c.members.some((e) => stands(e) || standing(e, when.goal));
-      waiting.sort((a, b) => a.due - b.due || away(b) - away(a));
+  // The last comes first, see glance.js: of the squares with a house that stands at the date.
+  // Then all others. Houses are quickly made and seen from afar. So those within two kilometres
+  // come along with the streets within 250 metres.
+  function rank() {
+    const key = when.now + "," + when.goal;
+    for (const c of waiting) {
+      if (c.dated !== key) (c.dated = key), (c.due = c.members.some((e) => stands(e) || standing(e, when.goal)));
+      c.away = apartFrom([c.i, c.j], CELL, ...eye) || 0;
+      c.rank = view.rank(c.away, c.room, c.due, 1 / 8);
     }
-    return waiting.at(-1);
+    waiting.sort((a, b) => b.rank - a.rank);
   }
-  const quit = spare.add({
-    waiting: () => !!work || waiting.length > 0,
-    soon: () => (work?.chunk ?? next()).due,
-    // Houses are quickly made and seen from afar. So those within two kilometres come along
-    // with the streets within 250 metres.
-    far: () => away(work?.chunk ?? next()) / 8,
-    work(until) {
-      if (!work) {
-        const chunk = next();
-        waiting.pop();
-        work = { chunk, steps: shape(chunk) };
+  // No more orders than the crew has hands for, so that the first of the next view need not wait.
+  function pass() {
+    while (!gone && ordered < 2 * crew.hands) {
+      const first = waiting.findLast((c) => !c.ordered);
+      if (!first) return;
+      if (!first.due && spare.moving) return void spare.later(pass);
+      const batch = [];
+      for (let k = waiting.length - 1, houses = 0; k >= 0 && houses < BATCH; k--) {
+        const c = waiting[k];
+        if (c.ordered) continue;
+        if (c.due !== first.due) break;
+        c.ordered = true;
+        batch.push(c);
+        houses += c.members.length;
       }
-      const { chunk, steps } = work;
-      if (!advance(steps, until).done) return;
-      work = null;
-      if (!waiting.length) done(stats);
-      if (chunk.members.some(stands)) spare.show(invalidate, !next()?.due);
-    },
-  });
+      ordered++;
+      crew.call("later.shells", { ...order, keys: batch.map((c) => c.key) }, { rank: first.rank }).then((made) => {
+        if (!gone) for (const one of made) shape(byKey.get(one.key), one);
+      }).catch((error) => gone || console.error("The houses of " + batch.map((c) => c.key).join(" "), error)).then(() => {
+        ordered--;
+        if (gone) return;
+        waiting = waiting.filter((c) => !batch.includes(c));
+        if (batch.some((c) => c.members.some(stands))) spare.show(invalidate, !waiting.some((c) => c.due));
+        if (waiting.length) pass();
+        else done(stats);
+      });
+    }
+  }
 
   // Whether every house that stands at the date and so many metres from the eye is there, with
-  // the detail near by. What has never been looked at has no eye yet.
-  function settled(reach) {
-    const near = (chunk) => !!chunk?.due && away(chunk) < reach;
-    return !wanted.length && !near(work?.chunk) && !near(next());
-  }
-
+  // the detail near by.
+  const settled = (reach) => !wanted.length && !left(reach);
   // How many squares of such houses are still to come, for the bar of the opening.
   function left(reach) {
-    next();
-    return waiting.filter((c) => c.due && away(c) < reach).length + (work?.chunk.due ? 1 : 0);
+    rank();
+    return waiting.filter((c) => c.due && c.away < reach).length;
+  }
+  // Whether all houses are there that a camera sees, with the detail of those near by.
+  function whole(camera) {
+    rank();
+    return !waiting.some((c) => c.due && view.sees(c.room, camera)) && !wanted.some(({ room }) => view.sees(room, camera));
   }
 
   // ---- detail near the eye
-  const fine = new Map(), cells = new Map();
-  for (const e of found) {
-    const k = e.r.hollow ? "in" + e.r.id : spot(e.q.x, e.q.y, NEAR);
-    if (!cells.has(k)) cells.set(k, { x: (Math.floor(e.q.x / NEAR) + 0.5) * NEAR, y: (Math.floor(e.q.y / NEAR) + 0.5) * NEAR, members: [] });
-    cells.get(k).members.push(e);
-  }
+  const fine = new Map(), hollow = [...cells.values()].filter((c) => c.members[0].r.hollow);
+  for (const c of cells.values()) c.room = [c.x - NEAR / 2 - MARGIN, c.y - NEAR / 2 - MARGIN, c.x + NEAR / 2 + MARGIN, c.y + NEAR / 2 + MARGIN];
   // How far a cell with its overhanging buildings is from the eye.
   const apart = (c, x, y) => Math.hypot(Math.max(0, Math.abs(c.x - x) - NEAR / 2), Math.max(0, Math.abs(c.y - y) - NEAR / 2));
-  function refine(cell) {
-    const sink = detail.sink;
-    sink.reset();
-    for (const e of cell.members) raise(detail, e, true);
-    if (sink.indices && cell.members[0].r.hollow) return pair(geometryOf(sink), outer.lace, outer.blind, group, far);
-    return sink.indices ? pair(geometryOf(sink), lace, blind, group, far) : { place() {}, drop() {} };
+  function refine(cell, arrays) {
+    if (!arrays) return { place() {}, drop() {} };
+    const geometry = geometryFrom(arrays);
+    return cell.members[0].r.hollow ? pair(geometry, outer.lace, outer.blind, group, far) : pair(geometry, lace, blind, group, far);
   }
-  let at = null, wanted = [];
+  let at = null, wanted = []; // The cells that are on their way.
   function stream(x, y, high) {
-    if (!at || Math.hypot(x - at[0], y - at[1]) > 6) {
-      at = [x, y];
-      wanted = [];
-      const n = Math.ceil(DETAIL / NEAR) + 1, i = Math.floor(x / NEAR), j = Math.floor(y / NEAR);
-      if (high < DETAIL)
-        for (const e of hollow) {
-          const key = "in" + e.r.id, cell = cells.get(key);
-          if (!fine.has(key) && apart(cell, x, y) < DETAIL) wanted.push([apart(cell, x, y), key, cell]);
-        }
-      if (high < DETAIL)
-        for (let a = -n; a <= n; a++)
-          for (let b = -n; b <= n; b++) {
-            const key = (i + a) * 100003 + j + b, cell = cells.get(key);
-            if (cell && !fine.has(key) && apart(cell, x, y) < DETAIL) wanted.push([apart(cell, x, y), key, cell]);
-          }
-      wanted.sort((a, b) => b[0] - a[0]);
-      for (const [key, piece] of fine)
-        if (high >= DETAIL + 40 || apart(cells.get(key), x, y) > DETAIL + 40) piece.drop(), fine.delete(key);
+    if (at && Math.hypot(x - at[0], y - at[1]) <= 6) return;
+    at = [x, y];
+    const near = new Set(), n = Math.ceil(DETAIL / NEAR) + 1, take = (cell) => {
+      if (cell && !fine.has(cell.key) && apart(cell, x, y) < DETAIL && cell.members.some(stands)) near.add(cell);
+    };
+    if (high < DETAIL) {
+      hollow.forEach(take);
+      for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) take(cells.get(keyOf(x + a * NEAR, y + b * NEAR)));
     }
-    const t = performance.now();
-    while (wanted.length && performance.now() - t < (spare.covered ? 200 : 5)) {
-      const [, key, cell] = wanted.pop();
-      if (!cell.members.some(stands)) continue;
-      const piece = refine(cell);
-      piece.chunk = cell.members[0].chunk;
-      fine.set(key, piece);
+    for (const [key, piece] of fine)
+      if (high >= DETAIL + 40 || apart(cells.get(key), x, y) > DETAIL + 40) piece.drop(), fine.delete(key);
+    for (const cell of wanted) if (!near.has(cell)) cell.order.cancel();
+    const before = wanted;
+    wanted = [...near];
+    for (const cell of wanted) {
+      const first = view.rank(apart(cell, x, y), cell.room);
+      if (before.includes(cell)) {
+        cell.order.ahead(first);
+        continue;
+      }
+      const asked = (cell.order = crew.call("later.detail", { ...order, key: cell.key }, { rank: first }));
+      asked.catch((error) => {
+        if (error.name === "AbortError") throw error;
+        console.error("The detail of " + cell.key, error);
+        return null;
+      }).then((arrays) => {
+        if (gone || cell.order !== asked) return;
+        const piece = refine(cell, arrays);
+        piece.chunk = cell.members[0].chunk;
+        fine.set(cell.key, piece);
+        wanted = wanted.filter((c) => c !== cell);
+        spare.show(invalidate, !wanted.length);
+      }, () => {});
     }
-    if (wanted.length) invalidate();
   }
   const stop = when.on(() => (at = null));
 
@@ -273,7 +303,9 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     const { x, y: z, z: back } = camera.position, y = -back, joined = camera.far > 1e5;
     smokes.update(when.now);
     now.value = Math.max(0, Math.min(65534, (when.now - 1850) * 1000));
-    if (waiting.length && !(Math.hypot(x - eye[0], y - eye[1]) < 60)) eye = [x, y];
+    eye = [x, y];
+    view.from(camera);
+    if (waiting.length) rank(), pass();
     const floor = ground(x, y);
     stream(x, y, Number.isFinite(floor) ? z - floor : 0);
     for (const c of chunks) {
@@ -323,8 +355,17 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       list.push([0, 1, 2].flatMap((k) => { const j = array[i + k]; return [p.getX(j), -p.getZ(j), p.getY(j)]; }));
     return list;
   }
+  // From where the page looks now, before it draws the first of them.
+  if (viewer.camera) {
+    view.from(viewer.camera);
+    eye = [viewer.camera.position.x, -viewer.camera.position.z];
+  }
+  rank();
+  pass();
+  if (!chunks.length) done(stats);
+  if (laid) ready.then(() => finish(crew));
   return {
-    update, settled, left, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
+    update, settled, left, whole, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
     // The same object each time, by which the outlines and the panel know the building again.
@@ -333,8 +374,10 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       return sites.get(id) ?? null;
     },
     dispose() {
-      quit();
+      gone = true;
       stop();
+      for (const cell of wanted) cell.order.cancel();
+      crew.lend("later.houses");
       for (const c of chunks) c.piece?.drop();
       for (const piece of fine.values()) piece.drop();
       viewer.scene.remove(group);
