@@ -1571,7 +1571,9 @@ main.photo #activeFits{display:none}
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  text-shadow: 0 1px 4px #000;
+  padding: 9px 14px 6px;
+  border-radius: 10px;
+  background: #101720d0;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -1591,8 +1593,7 @@ main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
   margin-bottom: 7px;
   overflow: hidden;
   border-radius: 2px;
-  background: #101720a0;
-  box-shadow: 0 0 0 1px #10172040;
+  background: #63747f;
 }
 #load i::before {
   content: "";
