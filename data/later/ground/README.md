@@ -39,7 +39,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
 `step` sets how many metres apart the ground of a yard with spots, a bank or a steep street is drawn. It is
-optional, and larger where the detail does not show, for the picture has a limit of triangles.
+optional, and larger where the detail does not show, for the picture has a limit of triangles. A street with a `step` is not
+broken along the lines of the old ground.
 A street with a `bank` is cut to it where the ground stands higher. Set its `start` before the houses
 beside it, for they stand on the ground of their first day.
 In the burnt district nine corners fall in gaps between the sheets, and their heights are

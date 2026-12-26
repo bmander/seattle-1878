@@ -160,9 +160,9 @@ export function* steps(square, plan, note) {
     fan(k, 4, sides);
   };
 
-  // The lines of the ground and others every 12 m, or as far apart as the record says.
-  const closer = (step) => (box) => {
-    const { across, along, corners } = ground.lines(box), more = (list, from, to) => {
+  // The lines of the ground and others every 12 m. A record with a step has its own lines alone.
+  const closer = (own) => (box) => {
+    const step = own ?? 12, { across, along, corners } = own ? { across: [], along: [], corners: null } : ground.lines(box), more = (list, from, to) => {
       const out = [...list];
       for (let v = ceil(from / step) * step; v < to; v += step) if (!list.some((w) => abs(w - v) < 0.5)) out.push(v);
       return out.sort((p, q) => p - q);
@@ -198,7 +198,7 @@ export function* steps(square, plan, note) {
       for (const part of inside(piece.poly)) {
         // A deck and a street at a height of its own over the bay are flat.
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
-        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : zone.way && plan.curved(zone.way) ? closer(zone.way.record.step ?? 12) : ground.lines)) {
+        for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : zone.way && plan.curved(zone.way) ? closer(zone.way.record.step) : ground.lines)) {
           if (area(cell) < 2e-4) continue;
           const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
