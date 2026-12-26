@@ -33,7 +33,8 @@ for (const name of ["one", "two", "three", "none"]) {
     // The same picture with another byte at its end, a new viewer and a piece with a new name.
     writeFileSync(dir + CHANGED, Buffer.concat([readFileSync(dir + CHANGED), Buffer.from([0])]));
     writeFileSync(dir + "viewer.js", readFileSync(dir + "viewer.js", "utf8") + "\n// The next release\n");
-    writeFileSync(dir + "index.html", readFileSync(dir + "index.html", "utf8").replaceAll(/viewer\.js\?v=\w+/g, "viewer.js?v=next"));
+    writeFileSync(dir + "index.html", readFileSync(dir + "index.html", "utf8").replaceAll(/(viewer|crew)\.js\?v=\w+/g, "$1.js?v=next"));
+    writeFileSync(dir + "crew.js", readFileSync(dir + "crew.js", "utf8") + '\nif (name === "asked") postMessage({ of: "two" });\n');
     renameSync(dir + "licenses.txt", dir + "licences.txt");
   }
   // A thread with a piece at its start and one that it asks for later, each with the name of its release.
@@ -134,8 +135,10 @@ const scenes = {
     let page = await visit();
     const first = at.count(), twice = first.names.filter((path, i) => first.names.indexOf(path) !== i);
     console.log(`first visit: ${told(first)}`);
+    assert(first.names.includes("crew.js"), "The walk has its crew");
     assert.deepEqual(twice.filter((path) => path !== "index.html"), [], "Nothing comes twice");
-    const { files } = await notes();
+    const { files } = await notes(), lacks = first.seen.filter(([path, status]) => status === 200 && /^(code\/|crew|viewer)/.test(path) && !Object.keys(files).some((key) => key.startsWith(path + "?")));
+    assert.deepEqual(lacks, [], "All code is kept, also what only the crew has asked for");
     const sent = first.seen.filter(([path, status]) => status === 200 && !/^offline|^index\.html$|\.html$/.test(path)).map(([path]) => path), kept = new Set(Object.keys(files).map((key) => key.split("?")[0]));
     console.log(`  kept ${kept.size} files, ${(Object.values(files).reduce((s, [n]) => s + n, 0) / 1e6).toFixed(1)} MB; not kept: ${sent.filter((path) => !kept.has(path)).join(", ") || "none"}`);
     await page.close();
@@ -176,6 +179,7 @@ const scenes = {
     console.log(`first visit after a release: ${told(next)} (${next.names.join(", ").slice(0, 400)})`);
     if (!other) {
       assert(next.names.includes(CHANGED) && next.names.includes("viewer.js"), "What changed comes anew");
+      console.log("  the crew of the new release: " + (next.names.includes("crew.js") ? "fetched" : "not asked for"));
       assert(!next.names.some((path) => /^(coast|code|first)\//.test(path)), "What did not change does not");
     }
     await page.close();
@@ -267,6 +271,14 @@ const scenes = {
       assert.deepEqual(await ask(old), ["one", "one", size("one", CHANGED)], "So does a thread of it, with its pieces");
       assert.deepEqual(await ask(old, true), ["one", "one", size("one", CHANGED)], "And one that is older than the service worker");
       assert.deepEqual(await ask(page), ["two", "two", size("two", CHANGED)], "And one of the new page");
+      // The real crew of each page, which says that it is ready, and in the next release also whose it is.
+      const crew = (page) => page.evaluate(() => new Promise((done) => {
+        const worker = new Worker(document.getElementById("viewer").dataset.crew, { type: "module", name: "asked" }), heard = [];
+        worker.onmessage = ({ data }) => heard.push(Object.keys(data)[0]);
+        worker.onerror = () => done("did not start");
+        setTimeout(() => { worker.terminate(); done(heard.sort()); }, 2500);
+      }));
+      assert.deepEqual([await crew(old), await crew(page)], [["ready"], ["of", "ready"]], "Each page has the crew of its release");
       assert.equal((await get(old, unseen))[0], 404, "The open page gets no file of the next release");
       assert.deepEqual(await get(page, unseen), [200, size("two", unseen)]);
     }

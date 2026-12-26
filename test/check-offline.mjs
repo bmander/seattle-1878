@@ -13,7 +13,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // A browser and a server. files is what the server has, http what the browser still holds.
 function world({ space = 1e6, away = 1000, longer = 400 } = {}) {
-  const stores = new Map(), it = { time: 1e6, files: {}, http: new Map(), asked: [], open: [], down: false, slow: 0, full: false, claimed: 0, stores };
+  const stores = new Map(), it = { time: 1e6, files: {}, http: new Map(), asked: [], open: [], down: false, slow: 0, full: false, claimed: 0, unchanged: 0, lane: null, stores }, tagged = (data) => ({ headers: { etag: `"${encodeURI(data)}"` } });
   class Store {
     all = new Map();
     async match(what) { return this.all.get(what.url ?? what)?.clone(); }
@@ -26,21 +26,31 @@ function world({ space = 1e6, away = 1000, longer = 400 } = {}) {
   }
   const caches = { open: async (name) => stores.get(name) ?? stores.set(name, new Store()).get(name) };
   const clients = { matchAll: async () => it.open, get: async (id) => it.open.find((c) => c.id === id), claim: async () => { it.claimed++; } };
-  async function fetch(what, { cache } = {}) {
+  async function fetch(what, { cache, headers = {} } = {}) {
     const url = (what.url ?? what).split("#")[0], path = url.slice(scope.length).split("?")[0] || "index.html", old = it.http.get(url);
-    if (cache === "only-if-cached") return old !== undefined ? new Response(old) : Promise.reject(TypeError("not here"));
-    if (old !== undefined && cache !== "no-cache") return new Response(old);
+    if (cache === "only-if-cached") return old !== undefined ? new Response(old, tagged(old)) : Promise.reject(TypeError("not here"));
+    if (old !== undefined && !["no-cache", "no-store"].includes(cache)) return new Response(old);
     it.asked.push(path);
-    if (it.slow && path === "index.html") await wait(it.slow);
-    if (it.down) throw TypeError("Failed to fetch");
     const data = it.files[path];
+    // One request for an address waits for the other, unless it goes past the browser's store.
+    if (it.slow && path === "index.html") {
+      const before = cache === "no-store" ? null : it.lane;
+      const turn = (async () => { await before; await wait(it.slow); })();
+      if (cache !== "no-store") it.lane = turn;
+      await turn;
+    }
+    if (it.down) throw TypeError("Failed to fetch");
     if (data === undefined) return new Response(null, { status: 404 });
-    it.http.set(url, data);
-    return new Response(data);
+    if (headers["if-none-match"] === tagged(data).headers.etag) {
+      it.unchanged++;
+      return new Response(null, { status: 304 });
+    }
+    if (cache !== "no-store") it.http.set(url, data);
+    return new Response(data, tagged(data));
   }
   // A release with these files. The browser's own copies stay for ten minutes.
   it.publish = async (files) => {
-    const list = JSON.stringify({ needs: ["viewer.js"], files: Object.fromEntries(await Promise.all(Object.entries(files).map(async ([path, text]) => [path, await hashOf(bytes(text))])))});
+    const list = JSON.stringify({ needs: ["viewer.js"], crew: ["piece.js"].filter((path) => files[path]), files: Object.fromEntries(await Promise.all(Object.entries(files).map(async ([path, text]) => [path, await hashOf(bytes(text))])))});
     const release = await hashOf(bytes(list));
     it.files = { ...files, [listOf(release)]: list, "index.html": `<head><meta name="release" content="${release}">`, "scan.jpg": "scan" };
     return release;
@@ -90,6 +100,7 @@ await check("the first visit gives what it has", async () => {
   assert.equal(await w.text("q", "viewer.js?v=1"), "one");
   assert.equal(await w.text("q", "a.bin"), "a");
   assert.deepEqual(w.asked, ["index.html"], "The second visit asks for the page alone");
+  assert.equal(w.unchanged, 1, "And the server need not send it");
   assert.equal(await w.text("q", "b.bin"), "b");
   await w.rest();
   w.http.clear();
@@ -197,6 +208,46 @@ await check("a release while a page loads", async () => {
   await w.publish(TWO);
   assert.equal(await w.text("q", "b.bin"), 404, "What the server said a moment ago does not count");
 });
+await check("a visit beside earlier questions", async () => {
+  const w = world(), one = await w.publish(ONE);
+  await w.first("p", one, ["viewer.js"]);
+  w.slow = 150;
+  const two = await w.publish(TWO);
+  assert.equal(await w.visit("q"), one);
+  await w.rest();
+  w.asked.length = 0;
+  await w.keeper.told({ id: "q" }, { release: one, page: scope, files: [] });
+  assert.deepEqual(w.asked, [], "The worker knows the page that it gave");
+  // A file of another page asks as well, and a third release comes before the next visit.
+  w.http.clear();
+  w.time += 20000;
+  const file = w.text("q", "b.bin");
+  await wait(20);
+  const three = await w.publish({ ...TWO, "viewer.js": "three", "b.bin": "b" }), from = performance.now();
+  assert.equal(await w.visit("r"), three, "The visit asks for itself");
+  assert(performance.now() - from < 240, "And does not wait for the question before");
+  assert.equal(await file, 404);
+  await w.rest();
+  w.slow = 0;
+  assert.equal(await w.visit("s"), three);
+  // An answer that comes after a later one does not count.
+  const v = world(), first = await v.publish(ONE);
+  await v.first("p", first, ["viewer.js"]);
+  const second = await v.publish(TWO);
+  v.slow = 300;
+  const early = v.visit("q");
+  await wait(20);
+  const last = await v.publish({ ...TWO, "viewer.js": "three" });
+  v.slow = 0;
+  assert.equal(await v.visit("r"), last);
+  await v.rest();
+  await early;
+  await wait(400);
+  assert(v.keys().includes("index/" + last) && !v.keys().includes("index/" + second));
+  v.down = true;
+  await v.keeper.told({ id: "r" }, { release: last, page: scope, files: [] });
+  assert.equal(await v.visit("s"), last);
+});
 await check("a page that cannot start", async () => {
   const w = world(), one = await w.publish(ONE);
   await w.first("p", one, ["a.bin"]);
@@ -256,6 +307,13 @@ await check("what is none of its business", async () => {
   await w.rest();
   assert(!w.keys().some((k) => k.startsWith("file/")), "Neither scans nor the files of other pages are kept");
 });
+await check("a piece that only the crew has asked for", async () => {
+  const w = world(), one = await w.publish({ ...ONE, "piece.js": "piece" });
+  w.http.set(scope + "piece.js", "piece");
+  await w.first("p", one, ["viewer.js"]);
+  assert(w.keys().some((k) => k.startsWith("file/piece.js")));
+  assert.deepEqual(w.asked, [listOf(one)]);
+});
 await check("the threads of a page", async () => {
   const w = world(), one = await w.publish(ONE);
   await w.first("p", one, ["viewer.js"]);
@@ -293,13 +351,15 @@ await check("the list of the release", async () => {
   assert(existsSync("dist/offline.js"));
   if (!KEEP) return assert.equal(release, null);
   assert.deepEqual(readdirSync("dist/offline"), [release + ".json"]);
-  const { files, needs } = JSON.parse(readFileSync("dist/" + listOf(release)));
+  const { files, needs, crew } = JSON.parse(readFileSync("dist/" + listOf(release)));
   for (const [path, hash] of Object.entries(files)) assert.equal(await hashOf(readFileSync("dist/" + path)), hash, path);
   const code = readdirSync("dist/code").map((f) => "code/" + f), tiles = readdirSync("dist/coast").map((f) => "coast/" + f);
   for (const path of ["viewer.js", "opening.js", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
   assert(!Object.keys(files).some((path) => /^books|^survey\/(thumb|details)|\.html$/.test(path)), "Scans and pages are not");
   const first = [...html.matchAll(/modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
   assert.deepEqual(needs.toSorted(), ["viewer.js", ...first, ...FIRST_FILES].toSorted(), "Without these the walk cannot start");
+  // The crew comes from its script to its pieces.
+  assert(crew.some((path) => /^code\/later-/.test(path)) && crew.every((path) => Object.hasOwn(files, path)), "The pieces of the crew: " + crew);
   const whole = Object.keys(files).reduce((sum, path) => sum + statSync("dist/" + path).size, 0);
   assert(whole < 60e6, `All of a release has room: ${whole} bytes`);
   // page.js waits for the walk to show by this class.
