@@ -151,6 +151,24 @@
   border: 2px solid var(--gold);
   border-radius: 50%;
 }
+/* Where the hand should be for the balance. */
+#barGrip b {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #17202a99;
+}
+#barGrip b[hidden] {
+  display: none;
+}
+#barGrip[data-on="true"] i {
+  background: #ffffff40;
+  border-color: #fff;
+}
 #barGrip button {
   position: absolute;
   z-index: 1;

@@ -2,7 +2,7 @@ import { distance, outside } from "../exchange/exchangeFloors.js";
 import { MPH } from "../engines/engines.js";
 import { inventory, money } from "../inventory.js";
 import { gaugeRow, make, panelRows, partOf } from "../machinery/hands.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, tool } from "../machinery/post.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, push as slide, tool } from "../machinery/post.js";
 import { lookRound } from "../machinery/seat.js";
 import { shop } from "../machinery/workshop.js";
 import { clamp, wrap } from "../maths.js";
@@ -12,12 +12,13 @@ import { barGrip } from "./barGrip.js";
 import { BASE, Bicycle, edge, THUD, TURN, WALLED } from "./bicycle.js";
 import { bicycleModel } from "./bicycleModel.js";
 import { bicycleSounds } from "./bicycleSound.js";
+import { Guide, needed } from "./guide.js";
 import { Round } from "./round.js";
 import { COUNTER, early, floor, LETTER, OPENED, RACK, stands } from "./telegraphPlan.js";
 // Carrying telegrams for the Western Union: the counter, the bicycle at the door, the houses
 // of the town, and the counter again. round.js knows what one carries, bicycle.js what the
-// machine can do, and barGrip.js has the hand that rides it. One can also push it up the hills,
-// leave it leaning, or jump off and run after it.
+// machine can do, barGrip.js has the hand that rides it, and guide.js knows where that hand
+// should be. One can also push it up the hills, leave it leaning, or jump off and run after it.
 const { abs, atan2, ceil, cos, hypot, max, min, round, sign, sin } = Math;
 const $ = (id) => document.getElementById(id);
 const DOOR = 4.5, GRASP = 2, SEEN = 160; // metres: from which one hands over, takes the bicycle, sees it
@@ -29,16 +30,31 @@ const RUNS = 4.5, STUMBLES = 3.5; // m/s² with which one comes to a stand after
 const falls = { wall: "A collision", step: "A high step", slid: "A skid", tipped: "A tumble", landing: "A hard landing" };
 const controls = [
   { id: "brake", name: "Brake", kind: "hold", keys: ["Space"], does: "The lever at the right hand presses a spoon on the front tyre" },
+  { id: "left", name: "Bend left", kind: "hold", keys: ["A"], does: "The dot leads into a bend to the left for as long as this is held" },
+  { id: "right", name: "Bend right", kind: "hold", keys: ["D"], does: "The dot leads into a bend to the right for as long as this is held" },
+  { id: "help", name: "Balance help", kind: "slide", keys: ["↑", "↓"], range: [0, 1], rate: 0.4, does: "None: the hand has the bar and the pedals. Full: the hand only says left or right, faster or slower" },
 ];
+// With this much help whoever follows the dot stays up, even late and shaky, and whoever does not
+// falls. From a little under a half on the machine stays up by itself, and the hand says more and
+// more where to go instead of how.
+const HELP = 0.35, STORE = "sea1878.balance.v1";
 
 export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound, api, stock = inventory }) {
-  const work = new Round(stock), machine = new Bicycle(), sounds = bicycleSounds(sound), calls = offers(() => clock), fold = folding();
+  const work = new Round(stock), machine = new Bicycle(), guide = new Guide(machine), sounds = bicycleSounds(sound), calls = offers(() => clock), fold = folding();
   // Where it stands: the rear wheel on the ground, and the way it faces. hold tells who has it.
   const bike = { x: RACK.at[0], y: RACK.at[1], yaw: RACK.yaw, lean: RACK.tilt, turn: 0.12, lies: 0 };
   // hold is none, led, riding, or loose while it rolls without anybody. lies is 1 when it lies on
   // its left side, -1 on its right.
   let hold = "none", fresh = false, model = null, letter = null, clock = 0, tick = 0, inputs = new Map(), z = 0, level = 0, moving = false, down = null, told = "", was = null, jolt = 0, gone = 0, last = null, jump = null;
   const held = new Set(), on = new Set();
+  let help = HELP;
+  try { const kept = parseFloat(globalThis.localStorage?.getItem(STORE)); if (kept >= 0 && kept <= 1) help = kept; } catch { /* Private windows refuse storage. */ }
+  function assist(v) {
+    help = clamp(v);
+    try { globalThis.localStorage?.setItem(STORE, help.toFixed(2)); } catch { /* It holds until the page closes. */ }
+    if (hold === "riding") refresh();
+  }
+  const bend = () => +(held.has("a") || on.has("left")) - +(held.has("d") || on.has("right"));
   const grip = barGrip({ canvas, stir: api.invalidate, go: begin });
 
   const ground = (x, y, other = z) => { const h = terrain().height(x, y); return Number.isFinite(h) ? h : other; };
@@ -84,13 +100,14 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     panel();
     document.querySelector("main").classList.add("aboard");
     calls.end();
-    say("Hold the button, drag it to where you want to begin, and let go. Space brakes.", 9);
+    say("W, A, S and D scoot it about. To ride, hold the button, drag it up, and let go. " + (needed(help) ? "Then keep the dot in the ring. A and D ask for a bend, and Space brakes." : "Then point to the left or the right, up for faster and down for slower."), 12);
     grip.offer();
     api.changed();
   }
   // The feet are on the pedals, and the eye looks ahead.
   function begin() {
     machine.begin(grip.push(), level);
+    guide.reset();
     Object.assign(pose, { yaw: bike.yaw, pitch: -0.3 });
   }
   function cease() {
@@ -253,20 +270,21 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
 
   // --- The panel. ---
   function panel() {
-    const box = $("cab"), rows = panelRows(controls, { set() {}, work: hand, text: String });
+    const box = $("cab"), rows = panelRows(controls, { set: (id, v) => assist(v), work: hand, text: (c, v) => (v > 0.995 ? "full" : v < 0.005 ? "none" : `${round(v * 100)}%`) });
     inputs = rows.inputs;
     box.hidden = false;
     box.replaceChildren(
       make("div", { className: "cabHead" }, make("strong", { textContent: "Bicycle" }),
         make("div", { className: "gauges" }, ...[["speed", "Pace"], ["hill", "Hill"], ["breath", "Breath"], ["feet", "Pedals"], ["lean", "Lean"]].map(([id, name]) => gaugeRow(inputs, id, name))),
         make("div", { className: "cabTools" }, fold.button(box), tool("Get off", "E", dismount))),
-      make("div", { className: "cabBody" }, rows.switches));
+      make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
-  const slope = () => level;
+  const slope = () => level, hill = () => clamp(level, -0.4, 0.4);
   function refresh() {
     const read = (id, v) => inputs.get("read-" + id)?.(v), s = slope();
-    for (const { id } of controls) inputs.get(id)?.(on.has(id));
+    const now = { brake: on.has("brake"), left: bend() > 0, right: bend() < 0, help };
+    for (const { id } of controls) inputs.get(id)?.(now[id]);
     read("speed", abs(machine.v) < 0.05 ? "standing" : `${(abs(machine.v) * MPH).toFixed(0)} mph`);
     read("hill", abs(s) < 0.01 ? "level" : `${round(abs(s) * 100)}% ${s > 0 ? "up" : "down"}`);
     read("breath", machine.short ? "out of breath" : `${round(machine.wind * 100)}%`);
@@ -274,14 +292,25 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     const tilt = round((abs(bike.lean) * 180) / Math.PI);
     read("lean", tilt ? `${tilt}° ${bike.lean > 0 ? "left" : "right"}` : "upright");
   }
-  function hand(id, press) { if (press) on.add(id); else on.delete(id); api.invalidate(); }
+  function hand(id, press) {
+    if (press) on.add(id);
+    else on.delete(id);
+    if (press && id !== "brake") plant();
+    api.invalidate();
+  }
+  // Whoever has come to a stand on the ride puts both feet down for it, and has the button again.
+  function plant() { if (!down && grip.live && machine.foot && !machine.kick && abs(machine.v) < 0.3) grip.offer(); }
   const dismount = () => (!down && (machine.flying || machine.v > STEPS) ? leap() : leave());
   const keys = keyboard({
     pose, held, work: hand, find: (k) => byKey(controls, k), free: ["escape", "f", "0", "i"], stir: api.invalidate,
     press(k) { if (k !== "e") return; dismount(); return true; },
   });
   function key(e, press) {
-    if (hold === "riding") return keys(e, press);
+    if (hold === "riding") {
+      const done = keys(e, press);
+      if (press && !e.repeat && ["w", "a", "s", "d"].some((k) => held.has(k))) plant();
+      return done;
+    }
     if (!press || hold !== "led" || e.repeat || e.key.toLowerCase() !== "b" || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return false;
     park();
     return true;
@@ -332,20 +361,36 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     grip.offer();
     api.changed();
   }
-  // What hands and feet do.
-  const hands = () => (hold === "loose" ? {} : { stands: !grip.live, push: grip.push(), brake: +on.has("brake"), bar: grip.bar() });
+  // What hands and feet do. The keys walk it about until a hand is at the button.
+  function hands() {
+    if (hold === "loose") return {};
+    const at = grip.bar(), free = at === null, k = (x) => +(free && held.has(x));
+    const feet = { push: grip.push(), brake: +on.has("brake") };
+    if (grip.live) return { bar: guide.bar(at, help), ...guide.feet(feet.push, feet.brake, help, hill()) };
+    return { stands: true, ...feet, bar: at, go: k("w") - k("s"), turn: free ? bend() : 0 };
+  }
 
   // --- The ride. ---
+  // Round on the spot, about the rear wheel, if nothing is in the way of the front one.
+  function swing(yaw) {
+    const town = terrain(), [u, v] = nose(), [c, d] = nose({ ...bike, yaw });
+    if (!town.clear(u, v, c, d)) return;
+    bike.yaw = wrap(yaw);
+    machine.stand(ground(bike.x, bike.y), ground(c, d));
+  }
   function drive(dt) {
     const town = terrain(), [u, v] = nose(), rear = ground(bike.x, bike.y), front = ground(u, v, rear);
     // The hill is taken over a few metres, or every plank would count as one.
     const [a, b] = [nose(bike, -1.2), nose(bike, 2.4)], rise = (ground(...b, front) - ground(...a, rear)) / 3.6;
     level += (rise - level) * (1 - Math.exp(-dt * 5));
-    const way = machine.step(dt, { slope: clamp(level, -0.4, 0.4), ...hands() });
+    const way = machine.step(dt, { slope: hill(), ...hands() });
     if (machine.over) return fall(machine.slides ? "slid" : "tipped");
     bike.turn = machine.steer;
     bike.lean = machine.lean;
-    if (!way) return 0;
+    if (!way) {
+      if (machine.pivot) swing(bike.yaw + machine.pivot * dt);
+      return 0;
+    }
     const next = { yaw: wrap(bike.yaw + machine.rate * dt) };
     next.x = bike.x + way * cos(next.yaw);
     next.y = bike.y + way * sin(next.yaw);
@@ -360,7 +405,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     machine.v = after * sign(machine.v);
     if (!after) {
       // It turns on the spot where one has a foot down, so nobody is caught at a wall.
-      if (!free && hold === "riding") { const spin = next.yaw + clamp(machine.steer * 3, -1, 1) * dt * 0.9; const [c, d] = nose({ ...bike, yaw: spin }); if (town.clear(u, v, c, d)) { bike.yaw = spin; machine.stand(rear, ground(c, d, front)); } }
+      if (!free && hold === "riding") swing(next.yaw + clamp(machine.steer * 3, -1, 1) * sign(way) * dt * 0.9);
       return 0;
     }
     Object.assign(bike, next);
@@ -408,6 +453,9 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     get hold() { return hold; },
     get lies() { return down?.side || bike.lies; },
     get grip() { return grip; },
+    guide,
+    get help() { return help; },
+    set help(v) { assist(v); },
     get model() { return model; },
     get lively() { return moving; },
     release() { held.clear(); on.clear(); },
@@ -452,13 +500,15 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
       if (waits && room?.ready) letter ??= envelope(room);
       if (letter && letter.visible !== waits) { letter.visible = waits; moved = true; }
       let way = 0;
+      if (hold === "riding") slide(controls, { held, value: () => help, set: (id, v) => assist(v) }, dt);
+      if (hold === "riding" && !down && grip.live) grip.mark(guide.look(dt, { hand: grip.bar(), help, bend: bend(), push: grip.push(), slope: hill() }), needed(help));
       if (jump) { run(dt); moved = true; }
       if (hold === "loose" || hold === "riding" && !down) {
         const alone = hold === "loose", n = max(1, ceil(max(dt / 0.02, (abs(machine.v) * dt) / 0.12)));
         for (let i = 0; i < n && !down && !bike.lies; i++) way += drive(dt / n) || 0;
         gone += way;
         const state = [bike.x, bike.y, bike.yaw, bike.lean, bike.turn, machine.spoon, machine.rear.z, machine.front.z, jolt > 1e-4, level.toFixed(3)].join();
-        moving = !!way || alone;
+        moving = !!way || !!machine.pivot || alone;
         if (alone) { show(way); moved = true; } else if (state !== was || jolt > 1e-4 || held.size) { was = state; show(way); seat(dt); moved = true; }
       } else if (hold === "riding") {
         lie(dt);
