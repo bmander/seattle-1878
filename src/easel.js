@@ -8,8 +8,8 @@ const LOAD = 3e6, ROUNDS = 4; // bytes of corners that go to the card in one rou
 const WIDE = 4; // pieces of work that the card has at a time
 const PATIENCE = 10000; // milliseconds that a hand can hold up the shaders in all
 
-// While somebody turns the picture of the entry, no shader begins. The card would have no time
-// for that picture until it is done.
+// While somebody walks or looks around no shader begins. Many a browser makes them one after the
+// other, and the picture would stand still for each.
 let turning = -Infinity;
 export const turned = () => void (turning = performance.now() + 700);
 
@@ -50,7 +50,7 @@ export function easel(canvas, lowPower) {
     if (wait && !resting) return void idle.push([meshes, surface]);
     const world = { children: [] };
     for (const mesh of meshes) for (const look of [mesh.material ?? []].flat()) {
-      const key = look.uuid + layout(mesh);
+      const key = looks(look) + layout(mesh);
       if (known.has(key)) continue;
       known.add(key);
       world.children.push(stub(mesh, look));
@@ -109,7 +109,7 @@ export function easel(canvas, lowPower) {
     }
     loading.push(mark());
   }
-  // Whether a hand turns the picture of the entry, but not for ever.
+  // Whether somebody walks or looks around, but not for ever.
   function held() {
     const now = performance.now(), since = Math.min(100, now - asked);
     asked = now;
@@ -157,6 +157,9 @@ export function easel(canvas, lowPower) {
   };
 }
 
+// What makes the program of a material and how the card draws with it. Many share these, such as
+// all signs of the town.
+const looks = (m) => m.isShaderMaterial ? [m.vertexShader, m.fragmentShader, JSON.stringify(m.defines), m.side, m.transparent, m.blending, m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, m.polygonOffset, m.alphaToCoverage].join() : m.uuid;
 const kindOf = (a) => (a.data ?? a).array.constructor;
 const layout = (mesh) => mesh.type + !!mesh.isInstancedMesh + !!mesh.instanceColor + Object.entries(mesh.geometry.attributes)
   .map(([name, a]) => [name, a.itemSize, kindOf(a).name, a.normalized, a.meshPerAttribute, a.gpuType].join()).join(";");

@@ -97,6 +97,16 @@ export function unpack(b, mat) {
   signs(m, g);
   return g;
 }
+// The town before any of it is there. It has the names and no corners.
+export function noTown(mat) {
+  const group = new T.Group();
+  for (const name of ["base", "outer"]) {
+    const geometry = new T.BufferGeometry().setIndex(new T.BufferAttribute(new Uint32Array(0), 1));
+    for (const [key, size] of [["position", 3], ["owner", 1], ["kind", 1]]) geometry.setAttribute(key, new T.BufferAttribute(new Float32Array(0), size));
+    group.add(Object.assign(new T.Mesh(geometry, mat), { name, visible: false }));
+  }
+  return { group, whole: false, mesh: (name) => group.getObjectByName(name), set() {} };
+}
 // The town of the base, ready to be drawn: whole, or without what is gone by REBUILT. set() lets
 // it follow the date and the phase of the mill.
 export function* townOf(late, gone, info, mat) {
@@ -222,7 +232,7 @@ export function stream(viewer, info, invalidate, town, gables) {
         viewer.scene.add(t.group);
         received++;
         t.retry = 0;
-        invalidate();
+        spare.show(invalidate, !tiles.some((other) => other.want && !other.group));
       }
     } catch (e) {
       if (!ctrl.signal.aborted) {

@@ -14,7 +14,7 @@ export async function bytes(url, signal) {
 export async function packed(url, signal) {
   return await early(url) ?? load(url, signal);
 }
-// The opening has asked for the first files long ago. Null for one that it has not.
+// The entry has asked for the first files long ago. Null for one that it has not.
 export const early = async (url) => await globalThis.overture?.take(address(url))?.catch(() => null) ?? null;
 export async function unzipped(a) {
   if (a[0] !== 31) return a;

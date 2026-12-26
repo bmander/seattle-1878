@@ -4,6 +4,7 @@ import { body, glass, fittings, measures, tankFace, trim } from "./engineBody.js
 import { cabLines, controls, inside } from "./engineCab.js";
 import { gear, gearLines, gearTrim, trailTrim } from "./engineGear.js";
 import { bellSwing, psi } from "./engines.js";
+import { whole } from "../spare.js";
 import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop.js";
 // The three engines, bolt by bolt. The A. A. Denny follows a photograph of about
 // 1880, as far as one can read it: see docs/engines.md. The Baldwins follow common practice
@@ -11,7 +12,9 @@ import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop
 const { PI, sin, min, max, abs } = Math;
 const both = [-1, 1];
 
-export function buildEngine(spec) {
+export const buildEngine = (spec) => whole(assembled(spec));
+// The same in steps.
+export function* assembled(spec) {
   const e = measures(spec), { look, F, W, C, bh, cabBack, cabFront } = e;
   const uniforms = {
     lamp: { value: new T.Vector3() }, fire: { value: new T.Vector3() },
@@ -42,9 +45,11 @@ export function buildEngine(spec) {
 
   // --- What shows from afar, and what must move. ---
   add(body(e), "body");
+  yield;
   const middle = look.truck ? (look.truck[0] + look.truck[1]) / 2 : 0;
   const drive = look.truck ? pivot(look.axles[1]) : group, trail = look.truck ? pivot(middle) : null;
   const turn = gear(e, add, drive, trail);
+  yield;
   // The bell swings in its yoke.
   const { s: bs, z: bz, size } = e.bell, big = (x) => x * size;
   const sh = shop([bs, 0, bz]);
@@ -57,11 +62,13 @@ export function buildEngine(spec) {
   sh.rod("iron", [bs, big(0.19), bz], [bs, big(0.25), bz], big(0.014));
   const bell = add(sh, "bell");
 
+  yield;
   // --- The controls. ---
   const outside = new Set(group.children), hands = controls(e, add, group, metal), c = cabLines(e), [gs, , gz] = c.gauge;
   label(dial(spec.pressure / psi), [gs - 0.006, 0, gz], [0, -1, 0], [0, 0, 1], 2 * c.G, 2 * c.G, 0.6);
   label(cover(spec.name, spec.cloth), hands.book.at, hands.book.right, hands.book.up, 0.16, 0.222, 0.7);
 
+  yield;
   // --- Names and builder's plates. ---
   const gilt = { shade: "#1a0f08" }, plateAt = look.boiler[2] + (look.smoke - look.boiler[2]) * 0.42;
   const makers = lettering(look.number, 256, 256, { ground: "#8d6424", ink: "#1b1510", size: 0.44, round: true });

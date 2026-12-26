@@ -85,6 +85,7 @@ export function* createFirst(bytes, viewer) {
   const land = surface(data), { heights, years, cover } = data;
   const position = new Float32Array(3 * N), rise = new Float32Array(3 * N), index = [], days = new Float32Array(2 * N);
   for (let j = 0, k = 0; j < high; j++) for (let i = 0; i < wide; i++, k++) {
+    if (k % 40000 === 39999) yield;
     position.set([X + i * cell, heights[2 * k] / 100, -(Y + j * cell)], 3 * k);
     rise.set([heights[2 * k + 1] / 100, years[2 * k] / 500 - 50, years[2 * k + 1] / 500 - 50], 3 * k);
     if (!land.inside(i, j)) continue;
@@ -105,14 +106,18 @@ export function* createFirst(bytes, viewer) {
   geometry.setAttribute("cover", new T.BufferAttribute(pick(cover, 3), 3, true));
   // The slope over 4 m, in the frame of the map, in 1856 and before the mill.
   const up = new Float32Array(3 * list.length), lean = new Float32Array(2 * list.length), older = new Float32Array(3 * N), h = (k) => heights[2 * k] / 100;
-  for (let k = 0; k < N; k++) older.set(before(X + (k % wide) * cell, Y + Math.floor(k / wide) * cell, h(k)), 3 * k);
+  for (let k = 0; k < N; k++) {
+    if (k % 20000 === 19999) yield;
+    older.set(before(X + (k % wide) * cell, Y + Math.floor(k / wide) * cell, h(k)), 3 * k);
+  }
   yield;
   const slope = (z, k) => new T.Vector3((z(k - 1) - z(k + 1)) / (2 * cell), (z(k - wide) - z(k + wide)) / (2 * cell), 1).normalize();
-  list.forEach((k, i) => {
+  for (const [i, k] of list.entries()) {
+    if (i % 10000 === 9999) yield;
     const n = slope(h, k), m = slope((q) => h(q) - (older[3 * q] || 0), k);
     up.set([n.x, n.y, n.z], 3 * i);
     lean.set([m.x, m.y], 2 * i);
-  });
+  }
   yield;
   geometry.setAttribute("older", new T.BufferAttribute(pick(older, 3), 3));
   geometry.setAttribute("lean", new T.BufferAttribute(lean, 2));

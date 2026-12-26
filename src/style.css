@@ -405,6 +405,7 @@ footer {
   text-align: center;
 }
 #loading {
+  z-index: 4;
   top: 45%;
 }
 #show {
@@ -1496,43 +1497,31 @@ main.photo #activeFits{display:none}
 @media(max-width:710px) {#settings {top:calc(max(17px,env(safe-area-inset-top)) + 52px)}}
 @media(max-height:520px) {#settings {top:64px;max-height:calc(100% - 72px)}}
 
-/* The picture with which a visit without a link opens, see src/entry/. It lies below the controls
-   of the walk, and the walk takes its place. */
+/* What stands before the walk until it draws, see src/entry/: a photo of the first view, or for a
+   visit with a link the sky alone. */
 #entry {
   position: absolute;
   inset: 0;
+  z-index: 3;
   overflow: hidden;
-  touch-action: none;
-  cursor: grab;
-  background: #8f97a2;
+  background: linear-gradient(#949fc0, #b8c3db);
   transition: opacity 0.45s;
 }
-#entry:active {
-  cursor: grabbing;
+/* The sides of a screen wider than the photo. */
+#entry:has(img) {
+  background: #8d9296;
 }
-main:not(.entry) > #entry:not(.over),
-main:not(.entry) #coming {
+#entry[hidden] {
   display: none;
 }
 #entry.over {
   opacity: 0;
   pointer-events: none;
 }
-#entry canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-#entry.drawn canvas {
-  opacity: 1;
-}
-/* The poster lies as the lens of the walk sees it, walkFov() in lens.js, so the canvas shows the
-   same. The lens keeps the height of a wide screen, the width of a narrow one, and the height
-   again of a very narrow one. The sizes follow from POSTER in entry/faces.js. */
-#entryPoster {
+/* The photo lies as the lens of the walk sees it, walkFov() in lens.js. The lens keeps the height
+   of a wide screen, the width of a narrow one, and the height again of a very narrow one. The
+   numbers follow from entry/size.js. */
+#entryPhoto {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1540,54 +1529,104 @@ main:not(.entry) #coming {
   transform: translate(-50%, -50%);
 }
 @media (max-aspect-ratio: 10130/10000) {
-  #entryPoster {
+  #entryPhoto {
     width: 354.545%;
     height: auto;
   }
 }
 @media (max-aspect-ratio: 4534/10000) {
-  #entryPoster {
+  #entryPhoto {
     width: auto;
     height: 100.156%;
   }
 }
-/* A quiet word that the walk is still coming, over the lines of the hours and the years. */
-#coming {
+.hud,
+#fade {
+  transition: opacity 0.7s;
+}
+.waiting .hud,
+.waiting #fade {
+  opacity: 0;
+}
+.waiting .hud * {
+  visibility: hidden;
+}
+/* How much of the walk has come. Once it shows, a small line above its controls. */
+#load {
+  --share: 0;
   position: absolute;
-  bottom: calc(100% + 12px);
+  z-index: 4;
   left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 14px 6px 10px;
-  font-size: 13px;
-  white-space: nowrap;
-  background: var(--pan);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  bottom: calc(var(--foot, 90px) + 14px);
+  width: min(190px, 70%);
+  color: #f7f5ee;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
   transform: translateX(-50%);
-  animation: comingShows 0.6s 1.2s backwards;
+  pointer-events: none;
 }
-#coming i {
-  zoom: 0.8;
+#load[hidden],
+main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
+  display: none;
 }
-#coming.told {
-  border-color: var(--gold);
-  animation: none;
+.waiting #load {
+  bottom: max(9%, env(safe-area-inset-bottom) + 24px);
+  width: min(420px, 80%);
+  font-size: 15px;
 }
-@keyframes comingShows {
+#load i {
+  display: block;
+  position: relative;
+  height: 3px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #101720a0;
+  box-shadow: 0 0 0 1px #10172040;
+}
+#load i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(var(--share));
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+/* All is there and nothing to count yet. The compositor moves this also while the page is busy. */
+#load.busy i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff0, #fffc, #fff0) no-repeat;
+  animation: loadBusy 1.4s linear infinite;
+}
+@keyframes loadBusy {
   from {
-    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
   }
 }
-/* What somebody has pressed before it could answer. */
-.waits {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  cursor: progress;
+@keyframes loadPulse {
+  50% {
+    opacity: 0.25;
+  }
 }
-#strip {
-  background: center / auto 100% no-repeat;
+@media (prefers-reduced-motion: reduce) {
+  #entry,
+  .hud,
+  #fade,
+  #load i::before {
+    transition: none;
+  }
+  #load.busy i::after {
+    background: #fff8;
+    animation: loadPulse 2.4s ease-in-out infinite;
+  }
 }
 #note .fingers {
   display: none;
@@ -1598,247 +1637,6 @@ main:not(.entry) #coming {
   }
   #note .fingers {
     display: inline;
-  }
-}
-
-/* The opening of a visit with a link. The town grows on the screen, with the line of the years as the bar of the load. */
-#opening {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  overflow: hidden;
-  color: #fff7e9;
-  /* Evening over the bay, until the first picture is there. */
-  background: linear-gradient(#949fc0, #b8c3db 24%, #7d879f 26%, #58627a);
-  transition: opacity 1.1s;
-}
-#opening[hidden] {
-  display: none;
-}
-#opening.over {
-  opacity: 0;
-  pointer-events: none;
-}
-#opening canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-#opening.drawn canvas {
-  opacity: 1;
-}
-/* The first picture comes within the page and lies just where the canvas will draw it. A wide
-   screen is 2 of its 2.7 parts high, and a narrow one all of it. See POSTER in views.js. */
-#openingPoster {
-  position: absolute;
-  top: -5.35%;
-  left: 50%;
-  height: 135%;
-  transform: translateX(-50%);
-}
-@media (orientation: portrait) {
-  #openingPoster {
-    top: 0;
-    height: 100%;
-  }
-}
-.hud,
-#fade {
-  transition: opacity 0.7s;
-}
-.opening .hud,
-.opening #fade {
-  opacity: 0;
-}
-.opening .hud * {
-  visibility: hidden;
-}
-.openingHead {
-  position: absolute;
-  left: 3.3%;
-  top: max(26px, env(safe-area-inset-top) + 14px);
-  max-width: min(460px, 90%);
-  text-shadow: 0 0 16px #1a2438cc, 0 1px 4px #1a2438a0;
-}
-.openingHead h1 {
-  margin: 0;
-  font: 17px ui, sans-serif;
-  letter-spacing: 0;
-}
-.openingHead strong {
-  display: block;
-  margin: 2px 0 10px -0.03em;
-  font: clamp(46px, 7vw, 84px)/1 display, Georgia, serif;
-  font-variant-numeric: tabular-nums;
-}
-#opening p {
-  margin: 0;
-  color: inherit;
-  font-size: 17px;
-  line-height: 1.45;
-  text-wrap: balance;
-}
-#opening #openingCount {
-  color: var(--gold);
-  font-variant-numeric: tabular-nums;
-}
-.openingFoot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: max(18px, env(safe-area-inset-bottom) + 6px);
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-#opening .openingFoot > p {
-  padding: 0 16px;
-  max-width: 46em;
-  font-size: 15px;
-  text-align: center;
-  text-shadow: 0 0 8px #0a1220, 0 1px 3px #0a1220;
-}
-/* What the page is at. The compositor turns the ring, also while the page itself is busy. */
-.openingWork {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px 8px 12px;
-  font-size: 15px;
-  background: #101720e6;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-}
-.openingWork i,
-#coming i {
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid #ffd69740;
-  border-top-color: var(--gold);
-  border-radius: 50%;
-  will-change: transform;
-  animation: openingTurn 1s linear infinite;
-}
-@keyframes openingTurn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@keyframes openingPulse {
-  50% {
-    opacity: 0.25;
-  }
-}
-.openingYears {
-  display: grid;
-  grid-template-columns: 172px 1fr;
-  align-items: center;
-  gap: 0 18px;
-  width: min(900px, 94%);
-  height: 60px;
-  padding: 0 28px 0 24px;
-  background: #101720e6;
-  border: 1px solid var(--border);
-  border-radius: 30px;
-}
-.openingYears b {
-  display: block;
-  font: 21px/1.1 display, Georgia, serif;
-  font-variant-numeric: tabular-nums;
-}
-.openingYears small {
-  color: var(--gold);
-  font-size: 13px;
-  white-space: nowrap;
-}
-#openingRail {
-  --at: 0%;
-  position: relative;
-  height: 36px;
-}
-#openingRail i {
-  position: absolute;
-  inset: 11px 0 auto;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--gold) var(--at), #5e747c 0);
-}
-#openingRail u {
-  position: absolute;
-  left: var(--at);
-  top: 4px;
-  width: 17px;
-  height: 17px;
-  margin-left: -8px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 5px #ffd69730;
-}
-#openingRail span {
-  position: absolute;
-  top: 20px;
-  transform: translateX(-50%);
-  font-size: 12px;
-  color: #b9bdc0;
-}
-#openingRail .fire {
-  top: -9px;
-  color: #ffa988;
-}
-#openingRail .fire::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 19px;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 50%;
-  background: #ff7a4a;
-}
-@media (max-width: 710px) {
-  .openingYears {
-    grid-template-columns: 1fr;
-    height: 92px;
-    padding: 9px 24px 6px;
-    border-radius: 18px;
-  }
-  .openingYears div:first-child {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-  }
-  #opening .openingHead p {
-    font-size: 16px;
-  }
-  #openingRail .y1884 {
-    display: none;
-  }
-}
-@media (max-height: 520px) {
-  .openingHead strong {
-    font-size: 42px;
-  }
-  .openingFoot {
-    gap: 6px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #opening,
-  #opening canvas,
-  #entry,
-  #entry canvas,
-  .hud,
-  #fade {
-    transition: none;
-  }
-  .openingWork i,
-  #coming i {
-    will-change: opacity;
-    animation: openingPulse 2.4s ease-in-out infinite;
   }
 }
 

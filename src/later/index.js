@@ -242,7 +242,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // Whether every house that stands at the date and so many metres from the eye is there, with
   // the detail near by.
   const settled = (reach) => !wanted.length && !left(reach);
-  // How many squares of such houses are still to come, for the bar of the opening.
+  // How many squares of such houses are still to come, for the bar of src/entry/.
   function left(reach) {
     rank();
     return waiting.filter((c) => c.due && c.away < reach).length;

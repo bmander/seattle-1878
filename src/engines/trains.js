@@ -1,6 +1,6 @@
 import * as T from "three";
 import { carMaterial, carShape, coalShape } from "./carModel.js";
-import { buildEngine } from "./engineModel.js";
+import { assembled, buildEngine } from "./engineModel.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
@@ -35,7 +35,7 @@ function setTruck(node, line, at, yaw) {
 const built = new Map();
 export function* engines() {
   for (const spec of specs) {
-    built.set(spec, buildEngine(spec));
+    built.set(spec, yield* assembled(spec));
     yield;
   }
 }

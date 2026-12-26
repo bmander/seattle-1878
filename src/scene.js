@@ -367,6 +367,12 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   lives.load(city);
   felling.load(city);
   const camera = new T.PerspectiveCamera(45, 1, 0.25, 650);
+  // The card makes the programs of the land while the page goes on with the rest of it.
+  function ahead(world) {
+    const land = [];
+    world.traverse((mesh) => mesh.material && land.push(mesh));
+    send(land);
+  }
   uniforms.invProjection.value = camera.projectionMatrixInverse;
   const { meta } = campus;
   material.uniforms.palette.value.forEach((colour, i) => colour.set(...(meta.palette[i]?.slice(1) || [0, 0, 0])));
@@ -376,6 +382,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   material.uniforms.roads.value = roadStrips(roads, renderer);
   yield;
   decode(campus, meta, scene, material, city.campusOwners);
+  ahead(scene);
   yield;
   // Campus trees that the wharf panoramas do not show, from trees.json.
   const cut = new Map(city.campusCuts.map(([x, y, s]) => [`${x},${y}`, s]));
@@ -391,6 +398,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   }
   yield;
   yield* woodland(terrain.woods, material, scene);
+  ahead(scene);
   yield;
   const grown = [...scene.children];
   const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
@@ -403,6 +411,8 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
   yield;
   scene.add(...cover);
+  ahead(scene);
+  ahead(far);
   terrain.outland = ground;
   const thicket = nearWood(stock, stand, material, scene);
   const shadows = caster(scene, light, software);

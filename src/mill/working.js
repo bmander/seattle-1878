@@ -91,7 +91,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // The machines are made ahead while the eye rests, with their shaders. Who comes sooner
   // finds them growing part by part.
   spare.add({
-    waiting: () => !spare.covered && !model?.ready && evening(when.now),
+    waiting: () => !model?.ready && evening(when.now),
     soon: () => false,
     work() {
       model ??= millModel(viewer.scene, city.waterfront);

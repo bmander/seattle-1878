@@ -41,7 +41,6 @@ export function timeline({ photos, cameras = {}, position }) {
   slider.max = LAST;
 
   const marks = $("events");
-  marks.replaceChildren(); // The page has shown them already, see src/entry/.
   for (const decade of [1860, 1870]) {
     const mark = document.createElement("span");
     mark.className = "decade";
