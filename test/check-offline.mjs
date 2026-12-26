@@ -2,7 +2,7 @@
 // a browser is in offline.mjs.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES } from "../src/files.js";
+import { FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, STARS, WEATHER } from "../src/files.js";
 import { hashOf } from "../src/offline/hash.js";
 import { keeper } from "../src/offline/keeper.js";
 import { KEEP, listOf, ours, releaseIn, storeOf } from "../src/offline/settings.js";
@@ -354,7 +354,7 @@ await check("the list of the release", async () => {
   const { files, needs, crew } = JSON.parse(readFileSync("dist/" + listOf(release)));
   for (const [path, hash] of Object.entries(files)) assert.equal(await hashOf(readFileSync("dist/" + path)), hash, path);
   const code = readdirSync("dist/code").map((f) => "code/" + f), tiles = readdirSync("dist/coast").map((f) => "coast/" + f);
-  for (const path of ["viewer.js", "entry/photo.webp", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, ...EXTRAS, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
+  for (const path of ["viewer.js", "entry/photo.webp", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, WEATHER, STARS, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
   assert(!Object.keys(files).some((path) => /^books|^survey\/(thumb|details)|\.html$/.test(path)), "Scans and pages are not");
   const first = [...html.matchAll(/modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
   assert.deepEqual(needs.toSorted(), ["viewer.js", ...first, ...FIRST_FILES].toSorted(), "Without these the walk cannot start");

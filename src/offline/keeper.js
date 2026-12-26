@@ -195,6 +195,7 @@ export function keeper({ caches, clients, fetch, scope, wait, longer, space, awa
   }
   const held = (files) => Object.values(files).reduce((sum, [bytes]) => sum + bytes, 0);
 
+  const taking = new Set();
   // A page whose walk shows tells its release and what it has fetched. The browser still has
   // those files, so they are taken from there, and what it has dropped is left.
   async function told(client, { release, files, page }) {
@@ -216,15 +217,18 @@ export function keeper({ caches, clients, fetch, scope, wait, longer, space, awa
     await clients.claim();
     for (const { id, type } of await clients.matchAll({ type: "all", includeUncontrolled: true })) if (type === "worker" && !all.pages[id]) adoptThread(id, all.pages);
     const paths = [...new Set(files.map(pathOf))].filter((path) => path !== null && Object.hasOwn(here, path));
-    const wanted = files.filter((address) => paths.includes(pathOf(address)) && !all.files[pathOf(address) + "?" + here[pathOf(address)]]);
+    const keyOf = (address) => pathOf(address) + "?" + here[pathOf(address)];
+    // The page tells it again once the worker has claimed it. What is on its way is not taken twice.
+    const wanted = files.filter((address) => paths.includes(pathOf(address)) && !all.files[keyOf(address)] && !taking.has(keyOf(address))), mine = wanted.map(keyOf);
+    for (const key of mine) taking.add(key);
     await Promise.all(Array.from({ length: 4 }, async () => {
       while (wanted.length) {
         const address = wanted.shift(), path = pathOf(address), reply = await held(address).catch(() => null);
         if (!reply?.ok) continue;
         const data = await reply.arrayBuffer().catch(() => null);
-        if (data && await hashOf(data) === here[path]) await keep(path + "?" + here[path], data, headersOf(reply, data));
+        if (data && await hashOf(data) === here[path]) await keep(keyOf(address), data, headersOf(reply, data));
       }
-    }));
+    })).finally(() => mine.forEach((key) => taking.delete(key)));
     if (all.newest === release) all.shown = release;
     await tidy();
   }

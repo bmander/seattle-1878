@@ -7,6 +7,7 @@ import { block, store, warehouse } from "./blocks.js";
 import { boathouse, carbarn, depot, mill, outhouse, power, shed, stable, tank } from "./works.js";
 import { church, school } from "./civic.js";
 import { landmark } from "./landmarks/index.js";
+import { roomOf } from "../meshes.js";
 import { whole } from "../spare.js";
 import { SUMMER as FIRST } from "../time.js";
 import { START } from "../years.js";
@@ -82,33 +83,29 @@ export function* surveying(records, height, { floors = null, seeds = true } = {}
   }
   return list;
 }
-// Buildings are drawn by squares, so that those out of view cost nothing. A house that one can
-// walk into is drawn by itself.
-export const squares = (list) => whole(squaring(list));
-export function* squaring(list) {
+// The houses by squares of a size, each { key, i, j, hollow, members }. A house that one can walk
+// into has one of its own.
+function* grouped(list, size) {
   const cells = new Map();
   for (const e of list) {
     yield;
-    const i = Math.floor(e.q.x / CELL), j = Math.floor(e.q.y / CELL), key = e.r.hollow ? "in" + e.r.id : i + "," + j;
+    const i = Math.floor(e.q.x / size), j = Math.floor(e.q.y / size), key = e.r.hollow ? "in" + e.r.id : i + "," + j;
     if (!cells.has(key)) cells.set(key, { key, i, j, hollow: !!e.r.hollow, members: [] });
-    e.chunk = cells.get(key);
-    e.chunk.members.push(e);
-  }
-  return [...cells.values()];
-}
-// Detail is drawn by smaller squares. A house that one can walk into has one of its own.
-export const NEAR = 50;
-export const cellsOf = (list) => whole(celling(list));
-export function* celling(list) {
-  const cells = new Map(), middle = (v) => (Math.floor(v / NEAR) + 0.5) * NEAR;
-  for (const e of list) {
-    yield;
-    const key = e.r.hollow ? "in" + e.r.id : keyOf(e.q.x, e.q.y);
-    if (!cells.has(key)) cells.set(key, { key, x: middle(e.q.x), y: middle(e.q.y), members: [] });
     cells.get(key).members.push(e);
   }
   return cells;
 }
+// Buildings are drawn by squares, so that those out of view cost nothing.
+export const squares = (list) => whole(squaring(list));
+export function* squaring(list) {
+  const chunks = [...(yield* grouped(list, CELL)).values()];
+  for (const chunk of chunks) for (const e of chunk.members) e.chunk = chunk;
+  return chunks;
+}
+// Detail is drawn by smaller squares.
+export const NEAR = 50;
+export const cellsOf = (list) => whole(celling(list));
+export const celling = (list) => grouped(list, NEAR);
 export const keyOf = (x, y) => Math.floor(x / NEAR) + "," + Math.floor(y / NEAR);
 // The shells of one square, alone in the sink. Each building knows its triangles.
 export const shell = (kit, chunk) => whole(shelling(kit, chunk));
@@ -128,27 +125,12 @@ export function* shelling(kit, chunk) {
     e.tall = top;
   }
 }
-// A part of a sink as arrays of its own, for a geometry. Two years lie in one number of `life`.
-export function arraysOf(sink, first = 0, count = sink.count - first, start = 0, length = sink.indices - start) {
-  const to = first + count, bytes = (a) => new Uint8Array(a.slice(first, to).buffer);
-  const index = count > 65535 ? new Uint32Array(length) : new Uint16Array(length), position = sink.position.slice(3 * first, 3 * to);
-  for (let i = 0; i < length; i++) index[i] = sink.index[start + i] - first;
+// What lies in a sink as arrays of its own, for a geometry. Two years lie in one number of `life`.
+export function arraysOf({ count, indices, position: corners, face, look, bays, rest, life, index }) {
+  const bytes = (a) => new Uint8Array(a.slice(0, count).buffer), position = corners.slice(0, 3 * count);
   return {
-    position, face: sink.face.slice(4 * first, 4 * to), look: bytes(sink.look), bays: bytes(sink.bays), rest: bytes(sink.rest),
-    life: new Uint16Array(sink.life.slice(first, to).buffer), index, ...roomOf(position),
+    position, face: face.slice(0, 4 * count), look: bytes(look), bays: bytes(bays), rest: bytes(rest),
+    life: new Uint16Array(life.slice(0, count).buffer), index: (count > 65535 ? Uint32Array : Uint16Array).from(index.subarray(0, indices)), ...roomOf(position),
   };
-}
-// The box around corners, as [least x, y, z, most x, y, z], and the sphere about its middle.
-export function roomOf(position) {
-  const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < position.length; i += 3) for (let k = 0; k < 3; k++) {
-    const v = position[i + k];
-    if (v < box[k]) box[k] = v;
-    if (v > box[k + 3]) box[k + 3] = v;
-  }
-  const [x, y, z] = [0, 1, 2].map((k) => (box[k] + box[k + 3]) * 0.5);
-  let far = 0;
-  for (let i = 0; i < position.length; i += 3) far = Math.max(far, (position[i] - x) ** 2 + (position[i + 1] - y) ** 2 + (position[i + 2] - z) ** 2);
-  return { box, sphere: [x, y, z, Math.sqrt(far)] };
 }
 export { Kit, Sink };

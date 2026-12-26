@@ -7,8 +7,9 @@
 import { unweave, weave } from "./weave.js";
 
 const text = new TextDecoder(), letters = new TextEncoder();
-const headOf = (bytes) => JSON.parse(text.decode(bytes.subarray(0, bytes.indexOf(10))));
-const joined = (head, parts) => {
+// A line of JSON and then the numbers: this is the form of all such files.
+export const headOf = (bytes) => JSON.parse(text.decode(bytes.subarray(0, bytes.indexOf(10))));
+export const joined = (head, parts) => {
   const first = letters.encode(JSON.stringify(head) + "\n"), out = new Uint8Array(first.length + parts.reduce((sum, p) => sum + p.length, 0));
   out.set(first);
   let at = first.length;

@@ -1,5 +1,6 @@
-// The lens of the walk and how it turns, for the walk itself and for the picture that stands in
-// for it at first. That one has to come ahead of everything else, so nothing is imported here.
+// The lens of the walk, how it turns, and the keys that move one. The entry has a part of it in the
+// page itself, so nothing is imported here.
+export const MOVES = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "s", "a", "d", "shift"]);
 
 // Unzoomed vertical field of view in degrees. It is the same everywhere in town.
 export const walkFov = (aspect) => Math.min(101, Math.max(57, (360 / Math.PI) * Math.atan(0.55 / aspect)));

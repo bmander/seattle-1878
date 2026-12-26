@@ -37,7 +37,6 @@ export function downloads({ linked, year: until }, tell) {
   }
   function start([url, size]) {
     if (url.startsWith("viewer.js")) document.addEventListener("load", (e) => e.target.id === "viewer" && note(url, size), true); // Its element comes later.
-    else if (url.endsWith(".jpg")) ahead(url, size, { rel: "preload", as: "image", crossOrigin: "anonymous" });
     else if (url.endsWith(".js")) {
       // The rest of the viewer. An older browser keeps the file until the walk asks for it.
       if (document.createElement("link").relList.supports("modulepreload")) ahead(url, size, { rel: "modulepreload" });
@@ -56,7 +55,7 @@ export function downloads({ linked, year: until }, tell) {
   const then = Promise.allSettled(held.values());
   for (const row of rest) {
     const file = then.then(() => start(row));
-    if (!/\.(js|jpg)$/.test(row[0])) hold(row[0], file);
+    if (!row[0].endsWith(".js")) hold(row[0], file);
   }
   return (url) => {
     const file = held.get(url);

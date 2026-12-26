@@ -159,7 +159,17 @@ export function easel(canvas, lowPower) {
 
 // What makes the program of a material and how the card draws with it. Many share these, such as
 // all signs of the town.
-const looks = (m) => m.isShaderMaterial ? [m.vertexShader, m.fragmentShader, JSON.stringify(m.defines), m.side, m.transparent, m.blending, m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, m.polygonOffset, m.alphaToCoverage].join() : m.uuid;
+const keys = new WeakMap(), serials = new Map();
+// The text of its shaders is long and its meshes are many, so the key is a number for each look.
+function looks(m) {
+  if (!m.isShaderMaterial) return m.uuid;
+  const had = keys.get(m);
+  if (had?.version === m.version) return had.key;
+  const look = [m.vertexShader, m.fragmentShader, JSON.stringify(m.defines), m.side, m.transparent, m.blending, m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, m.polygonOffset, m.alphaToCoverage].join();
+  if (!serials.has(look)) serials.set(look, serials.size + ":");
+  keys.set(m, { version: m.version, key: serials.get(look) });
+  return serials.get(look);
+}
 const kindOf = (a) => (a.data ?? a).array.constructor;
 const layout = (mesh) => mesh.type + !!mesh.isInstancedMesh + !!mesh.instanceColor + Object.entries(mesh.geometry.attributes)
   .map(([name, a]) => [name, a.itemSize, kindOf(a).name, a.normalized, a.meshPerAttribute, a.gpuType].join()).join(";");

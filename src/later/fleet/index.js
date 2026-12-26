@@ -16,7 +16,7 @@ const NEAR = 0.8; // metres between the rail on record and a deck that carries i
 const AWAY = 250; // metres from which a thing is drawn with the landscape
 const { atan2, hypot, max, min } = Math;
 
-async function records() {
+export async function records() {
   const response = await fetch("later/fleet.json").catch(() => null);
   return response?.ok ? (await response.json()).fleet : [];
 }
@@ -165,20 +165,19 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     }
   }
   const eye = new T.Vector3();
-  let last = null, missing = true, sight = null, next = {}, coming = 0;
+  let last = null, sight = null, next = { missing: true }, coming = 0;
   // Called before each frame. It puts all things in their places. The crew draws the models that
   // are missing, those first that look largest, and each joins the scene in spare time.
   function update(now, camera) {
     if (typeof now !== "number") now = when?.now;
     sight = camera ?? viewer?.camera;
     next = look(now, sight);
-    ({ missing } = next);
     if (next.drawn || next.order) spare.wake();
     last = now;
-    return missing;
+    return next.missing;
   }
   const quit = spare.add({
-    waiting: () => !!sight && missing && !!(next.drawn || (next.order && coming < 2 * crew.hands)),
+    waiting: () => !!sight && !!(next.drawn || (next.order && coming < 2 * crew.hands)),
     soon: () => true,
     work() {
       next = look(last, sight);
@@ -195,7 +194,6 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         });
         next = look(last, sight);
       }
-      ({ missing } = next);
     },
   });
   // Of the models that are missing the one that is wanted most of those that are drawn, and of those
@@ -253,7 +251,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     group, update, things, join,
     get now() { return last; },
     // Whether all that shows from here is there.
-    get settled() { return !missing; },
+    get settled() { return !next.missing; },
     // The ground has changed: the heights are read again.
     settle() { for (const thing of things) thing.year = null; invalidate(); },
     dispose() {

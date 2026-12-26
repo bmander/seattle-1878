@@ -2,7 +2,7 @@
 // posts, each with the dates of its life.
 import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
-import { SEAM, EDGE, KERB, CUT, box, slice, area } from "./clip.js";
+import { SEAM, EDGE, CUT, box, slice, area } from "./clip.js";
 import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;

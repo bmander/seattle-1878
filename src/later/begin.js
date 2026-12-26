@@ -4,6 +4,7 @@ import { bytes, early, unzipped } from "../bytes.js";
 import { clearedOn, lay } from "../clearing.js";
 import { LATER_FILES, STREETS_FILE, knownFile } from "../files.js";
 import { felling, lives } from "../lives.js";
+import { until } from "../spare.js";
 
 const CITY = "later/city.gz", FILES = "later.files", held = {}; // What the page has already.
 const share = (crew, files) => crew.share(FILES, Object.assign(held, files));
@@ -52,5 +53,5 @@ export function finish(crew) {
 // that the first picture with one of them would hold up the page.
 export async function drawable(viewer, looks) {
   viewer.prepare?.(looks);
-  for (let i = 0; i < 100 && viewer.ready?.() === false; i++) await new Promise((done) => setTimeout(done, 50));
+  await until(() => viewer.ready?.() !== false, 5000);
 }

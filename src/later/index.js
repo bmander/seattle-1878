@@ -4,11 +4,11 @@
 // The crew makes both, see src/crew/later.js. The page hands them to the graphics card.
 import { hearths } from "../smoke.js";
 import * as T from "three";
-import { facade, packYear, unseen } from "./facade.js";
+import { facade, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { CELL, NEAR, arraysOf, celling, floors, keyOf, squaring, surveying } from "./town.js";
 import { createCrew } from "../crew.js";
-import { apartFrom } from "../files.js";
+import { apartFrom, roomFrom } from "../files.js";
 import { drawable, finish, houses as housesFile } from "./begin.js";
 import { glance } from "./glance.js";
 import { called, footprint } from "./plan.js";
@@ -17,8 +17,8 @@ import { faces } from "../sift.js";
 import { spare } from "../spare.js";
 import { span } from "../time.js";
 
-// A part of a sink as a geometry of its own.
-export const geometryOf = (...part) => geometryFrom(arraysOf(...part));
+// What lies in a sink as a geometry of its own.
+export const geometryOf = (sink) => geometryFrom(arraysOf(sink));
 function geometryFrom({ position, face, look, bays, rest, life, index, box, sphere: [x, y, z, r] }) {
   const g = new T.BufferGeometry(), set = (name, list, size) => g.setAttribute(name, new T.BufferAttribute(list, size));
   set("position", position, 3);
@@ -179,7 +179,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   const byKey = new Map(chunks.map((c) => [c.key, c])), view = glance();
   let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN];
   const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
-  for (const c of chunks) c.room = [c.i * CELL - MARGIN, c.j * CELL - MARGIN, (c.i + 1) * CELL + MARGIN, (c.j + 1) * CELL + MARGIN];
+  for (const c of chunks) c.room = roomFrom([c.i, c.j], CELL, MARGIN);
   function shape(chunk, { arrays, houses }) {
     chunk.members.forEach((e, i) => Object.assign(e, houses[i]));
     chunk.piece = null;
@@ -249,21 +249,16 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     rank();
     return waiting.filter((c) => c.due && c.away < reach).length;
   }
-  // Whether all houses are there that a camera sees, with the detail of those near by.
-  function whole(camera) {
-    rank();
-    return !waiting.some((c) => c.due && view.sees(c.room, camera)) && !wanted.some(({ room }) => view.sees(room, camera));
-  }
 
   // ---- detail near the eye
-  const fine = new Map(), hollow = [...cells.values()].filter((c) => c.members[0].r.hollow);
-  for (const c of cells.values()) c.room = [c.x - NEAR / 2 - MARGIN, c.y - NEAR / 2 - MARGIN, c.x + NEAR / 2 + MARGIN, c.y + NEAR / 2 + MARGIN];
+  const fine = new Map(), hollow = [...cells.values()].filter((c) => c.hollow);
+  for (const c of cells.values()) c.room = roomFrom([c.i, c.j], NEAR, MARGIN);
   // How far a cell with its overhanging buildings is from the eye.
-  const apart = (c, x, y) => Math.hypot(Math.max(0, Math.abs(c.x - x) - NEAR / 2), Math.max(0, Math.abs(c.y - y) - NEAR / 2));
+  const apart = (c, x, y) => apartFrom([c.i, c.j], NEAR, x, y);
   function refine(cell, arrays) {
     if (!arrays) return { place() {}, drop() {} };
     const geometry = geometryFrom(arrays);
-    return cell.members[0].r.hollow ? pair(geometry, outer.lace, outer.blind, group, far) : pair(geometry, lace, blind, group, far);
+    return cell.hollow ? pair(geometry, outer.lace, outer.blind, group, far) : pair(geometry, lace, blind, group, far);
   }
   let at = null, wanted = []; // The cells that are on their way.
   function stream(x, y, high) {
@@ -298,6 +293,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         piece.chunk = cell.members[0].chunk;
         fine.set(cell.key, piece);
         wanted = wanted.filter((c) => c !== cell);
+        cell.order = null; // It holds the arrays, and the cell stays for good.
         spare.show(invalidate, !wanted.length);
       }, () => {});
     }
@@ -374,7 +370,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   if (!chunks.length) done(stats);
   if (laid) ready.then(() => finish(crew));
   return {
-    update, settled, left, whole, pick, extend, group, records, looks: [skin, lace, blind, ...Object.values(outer)], ready, stats, built,
+    update, settled, left, pick, extend, group, records, ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
     // The same object each time, by which the outlines and the panel know the building again.

@@ -24,10 +24,7 @@ export function glance() {
   };
   return {
     from,
-    sees(room, camera) {
-      if (camera) from(camera);
-      return shows(room);
-    },
+    sees: shows,
     // For the crew: the lowest comes first. far is in metres, and weight what one of them counts.
     rank: (far, room, due = true, weight = 1) => (due ? 0 : LATER) + far * weight + (far < FEET || shows(room) ? 0 : BEHIND),
   };

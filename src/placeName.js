@@ -1,6 +1,9 @@
 import corners from "../public/survey/corners.json" with { type: "json" };
-import { gridBearing, wind } from "./bearing.js";
-export { wind };
+import { gridBearing } from "./coords.js";
+
+const winds = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"];
+// The compass point nearest to a bearing in degrees.
+export const wind = (bearing) => winds[((Math.round(bearing / 45) % 8) + 8) % 8];
 
 // Koch's view and the maps of 1884 to 1893 reach far beyond the town of 1878.
 export const GROWN = 1884.6;

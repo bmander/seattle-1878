@@ -11,7 +11,7 @@
 //   later.plan     the plan of the streets
 //   later.houses   { records, height, floors } for surveying() in town.js
 import { bytes, unzipped } from "../bytes.js";
-import { STREETS_FILE, knownFile } from "../files.js";
+import { LAND_FILE, STREETS_FILE, TOWN_FILES, knownFile } from "../files.js";
 import { surface, unpackFirst } from "../first/surface.js";
 import { base } from "../later/ground/base.js";
 import { measure, unpack as unpackKnown } from "../later/ground/known.js";
@@ -20,7 +20,7 @@ import { unpack } from "../later/ground/pack.js";
 import { planning } from "../later/ground/plan.js";
 import { unpack as unpackSquare } from "../later/ground/ready.js";
 import { rooms } from "../later/ground/room.js";
-import { Kit, Sink, arraysOf, cellsOf, floors, keyOf, raise, shelling, squares, standing, surveying } from "../later/town.js";
+import { Kit, Sink, arraysOf, cellsOf, floors, raise, shelling, squares, standing, surveying } from "../later/town.js";
 import { townFrom } from "../first/townFrom.js";
 
 // A thing is made when it is first asked for.
@@ -46,7 +46,7 @@ const known = (files) => once("known", async () => {
   return unpackKnown(await file(name, files));
 });
 const town1878 = (phase, files) => once("town " + phase, async () => {
-  const [grounds, index, hill, shore, first] = await Promise.all(["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz", "first/land.gz"].map((name) => file(name, files)));
+  const [grounds, index, hill, shore, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
   return { ...townFrom({ grounds, index, hill, shore }, phase), first: surface(unpackFirst(first)).height };
 });
 

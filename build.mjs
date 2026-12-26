@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { deflateRawSync, gunzipSync, gzip, gzipSync } from "node:zlib";
+import { gunzipSync, gzip, gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { marked } from "marked";
 import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey/fitGeometry.js";
@@ -24,13 +24,12 @@ import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
 import { gather, landmarks, lines, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
-import { cut, ownersOf } from "./src/halves.js";
 import { lives } from "./src/lives.js";
-import { pack as packMeshes, packHill, packRelief } from "./src/repack.js";
-import { pack as packTables, unpack as unpackTables } from "./src/tables.js";
+import { meshFiles, packTown } from "./src/pack.mjs";
+import { unpack as unpackTables } from "./src/tables.js";
 import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES, STARS, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -135,41 +134,28 @@ await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true,
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
 for (const folder of ["books", "sound", "coast", "survey", "distance"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
-// The meshes of 1878 packed closer, see repack.js. The large one of the town goes into two files,
-// see halves.js, and the index gets the years of each tile, so that the page can leave out what
-// has nothing to show. Kept in build/ like the streets below.
+// The meshes of 1878 packed closer, see pack.mjs. Kept in build/ like the streets below.
 {
-  const city = readJSONgz("public/coast/index.gz"), years = (lives.load(city), lives.uniforms.lives.value.image.data);
-  const reliefs = ["distance/shore.gz", "distance/ranges.gz"], meshes = ["grounds.bin", "distance/beacon.gz", ...reliefs, ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)], key = createHash("sha256").update(read("src/repack.js")).update(read("src/halves.js")).update(read("src/tables.js")).update(read("src/weave.js")).update(String(REBUILT)).update(years).update(read(baked));
-  for (const file of meshes) key.update(file).update(read("public/" + file));
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/pack.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
+  const city = readJSONgz(baked), years = (lives.load(city), lives.uniforms.lives.value.image.data);
+  const files = meshFiles(readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)), key = createHash("sha256").update(text).update(years).update(read(baked));
+  for (const file of files) key.update(file).update(read("public/" + file));
   const name = "build/meshes/" + key.digest("hex").slice(0, 10);
   if (!existsSync(name + "/ready")) {
     console.log("Packing the meshes of 1878…");
     for (const folder of ["coast", "distance"]) mkdir(`${name}/${folder}`, { recursive: true });
-    const shrink = promisify(gzip), keep = async (file, data) => write(`${name}/${file}`, await shrink(data, { level: 9 })), tileYears = {};
-    // Hundredths of a year are enough, and never too short.
-    const bound = (v, round) => Math.abs(v) < 1e4 ? round(100 * v) / 100 : null;
-    const one = async (file) => {
-      const data = read("public/" + file), whole = new Uint8Array(data[0] === 31 ? gunzipSync(data) : data);
-      if (file === "distance/beacon.gz") return keep(file, packHill(whole));
-      if (reliefs.includes(file)) return keep(file, packRelief(whole));
-      if (file === "coast/base.bin") return Promise.all(cut(whole, (owner) => years[2 * owner + 1] > REBUILT).map((half, i) => keep(i ? GONE_FILE : file, packMeshes(half))));
-      const tile = file.match(/^coast\/(.*_[12])\.bin$/)?.[1];
-      if (tile) {
-        const owners = new Set(JSON.parse(new TextDecoder().decode(whole.subarray(0, whole.indexOf(10)))).signOwners ?? []);
-        for (const { index, own } of ownersOf(whole)) for (const corner of index) owners.add(own[corner]);
-        const span = [bound(Math.min(...[...owners].map((o) => years[2 * o])), Math.floor), bound(Math.max(...[...owners].map((o) => years[2 * o + 1])), Math.ceil)];
-        if (span.some((v) => v !== null)) tileYears[tile] = span;
-      }
-      return keep(file, packMeshes(whole));
-    };
-    // Few at a time, for each is large when unpacked.
-    for (let i = 0; i < meshes.length; i += 8) await Promise.all(meshes.slice(i, i + 8).map(one));
-    // The rest of the index says what the bake wrote, see tables.js.
-    await keep("coast/index.gz", packTables({ ...city, tileYears }, (data) => deflateRawSync(data, { level: 6 }).length));
+    const shrink = promisify(gzip);
+    await packTown({
+      city, years, files,
+      read(file) {
+        const data = read("public/" + file);
+        return new Uint8Array(data[0] === 31 ? gunzipSync(data) : data);
+      },
+      keep: async (file, data) => write(`${name}/${file}`, await shrink(data, { level: 9 })),
+    });
     write(name + "/ready", "");
   }
-  for (const file of [...meshes, GONE_FILE, "coast/index.gz"]) copy(`${name}/${file}`, dir + file);
+  for (const file of [...files, GONE_FILE, "coast/index.gz"]) copy(`${name}/${file}`, dir + file);
 }
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
 // The street cars, and the tracks that their lines are strung from.
@@ -187,7 +173,7 @@ let streets;
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
   const key = createHash("sha256").update(text).update(ground);
-  for (const file of ["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  for (const file of TOWN_FILES) key.update(read("public/" + file));
   const version = key.digest("hex").slice(0, 10), name = "build/streets/" + version;
   if (!existsSync(name + ".json")) {
     console.log("Laying the streets of the later town…");
@@ -207,15 +193,15 @@ let streets;
 
 // The ground as it lay before the town was filled and graded, for src/first/.
 mkdir(dir + "first", { recursive: true });
-const { bytes: first } = bakeFirst();
-write(dir + "first/land.gz", first);
+const first = bakeFirst();
+write(dir + LAND_FILE, first);
 
 // What takes the longest in laying out the later ground and its houses, see known.js. It is kept
 // in build/ as well, and its version goes with the list of the streets.
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(ground).update(first).update(JSON.stringify(later.records));
-  for (const file of ["grounds.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  for (const file of TOWN_FILES) key.update(read("public/" + file));
   const version = key.digest("hex").slice(0, 10), name = `build/known/${version}.gz`;
   if (!existsSync(name)) {
     console.log("Measuring the ground of the later town…");
@@ -234,7 +220,7 @@ write(dir + "first/land.gz", first);
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/survey/sightings.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(JSON.stringify(later.records)).update(ground);
-  for (const file of ["grounds.bin", "coast/base.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  for (const file of [...TOWN_FILES, "coast/base.bin"]) key.update(read("public/" + file));
   const name = "build/sightings/" + key.digest("hex").slice(0, 16);
   if (!existsSync(name + ".gz")) {
     console.log("Finding the buildings in every photograph…");

@@ -108,3 +108,7 @@ export function advance(work, until = Infinity, clock = () => performance.now())
 }
 // The same at once, for the tests and for a picture that must be whole.
 export const whole = (work) => advance(work).value;
+// Until something is so, but no longer than some milliseconds.
+export async function until(so, most) {
+  for (const end = performance.now() + most; !so() && performance.now() < end;) await new Promise((done) => setTimeout(done, 20));
+}

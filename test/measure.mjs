@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { context } from "esbuild";
+import { still } from "../src/entry/still.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [mode, first, ...rest] = process.argv.slice(2);
@@ -170,15 +171,7 @@ async function agree(folder) {
   // Without its viewer the page stays with the photo.
   const entry = await browser.newPage(), walk = await browser.newPage({ reducedMotion: "reduce" });
   await entry.route("**/viewer.js*", (route) => route.abort());
-  await walk.addInitScript(() => {
-    let study;
-    Object.defineProperty(window, "study", { configurable: true, get: () => study, set(value) {
-      study = value;
-      const { viewer } = study, { draw } = viewer;
-      viewer.draw = (pose, film, moving, flight, cameras) => viewer.aim(pose, flight, cameras);
-      study.draw = draw;
-    } });
-  });
+  await walk.addInitScript(still);
   await entry.goto(`http://127.0.0.1:${port}/`);
   await entry.waitForFunction(() => document.getElementById("entryPhoto").src.includes("photo.webp"));
   await entry.addStyleTag({ content: "#load { display: none } #entry { --shade: linear-gradient(#0000, #0000) }" });

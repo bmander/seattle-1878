@@ -16,6 +16,7 @@ import { viewHash } from "../viewHash.js";
 import { HIGH, WIDE } from "./size.js";
 import { keyOf } from "./key.mjs";
 import { filmed } from "./film.js";
+import { still } from "./still.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const folder = process.argv[2] ?? "src/entry";
@@ -29,16 +30,7 @@ const site = await context({}), { port } = await site.serve({ servedir: "dist", 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: TILE, height: TILE }, reducedMotion: "reduce" });
 page.on("pageerror", (error) => { throw error; });
-// The loop of the walk draws nothing. It would only hold up the building of the town.
-await page.addInitScript(() => {
-  let study;
-  Object.defineProperty(window, "study", { configurable: true, get: () => study, set(value) {
-    study = value;
-    const { viewer } = study, { draw } = viewer;
-    viewer.draw = (pose, film, moving, flight, cameras) => viewer.aim(pose, flight, cameras);
-    study.draw = draw;
-  } });
-});
+await page.addInitScript(still);
 await page.goto(`http://127.0.0.1:${port}/?debug=1&intro=0${viewHash({ x, y, yaw, pitch, zoom: 1 }, 1, START, START_HOUR)}`);
 // All that stands at the date has to be there, the farthest house as well.
 await page.waitForFunction(() => {

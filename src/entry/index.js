@@ -2,13 +2,13 @@
 // view from Denny Hill, or for a visit with a link the plain sky of its hour, and how much of the walk has come.
 // It starts the downloads, and keeps the keys and the hand that are down for the walk.
 import { asked } from "../asked.js";
+import { MOVES } from "../lens.js";
 import { downloads } from "./downloads.js";
 import { skyAt } from "./sky.js";
 
 const $ = (id) => document.getElementById(id);
 const main = document.querySelector("main"), layer = $("entry"), bar = $("load");
 const query = new URLSearchParams(location.search), asks = asked(location);
-const MOVES = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"];
 const megabytes = (n) => (n / 1e6).toFixed(1);
 
 function entry() {
@@ -42,7 +42,7 @@ function entry() {
   const listening = new AbortController(), listen = (event, fn) => addEventListener(event, fn, { signal: listening.signal });
   listen("keydown", (e) => {
     const key = e.key.toLowerCase();
-    if (MOVES.includes(key) && !e.metaKey && !e.altKey && !e.ctrlKey) keys.add(key);
+    if (MOVES.has(key) && !e.metaKey && !e.altKey && !e.ctrlKey) keys.add(key);
   });
   listen("keyup", (e) => keys.delete(e.key.toLowerCase()));
   listen("blur", () => keys.clear());

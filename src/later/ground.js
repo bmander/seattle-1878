@@ -15,7 +15,7 @@
 import * as T from "three";
 import { crew as workers, createCrew } from "../crew.js";
 import { packed } from "../bytes.js";
-import { apartFrom, nameOf, streetFile, STREETS } from "../files.js";
+import { STREETS, apartFrom, nameOf, roomFrom, streetFile } from "../files.js";
 import { clearing, dig, felled, lift, patch, patched } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
 import { FROM, planning, SQUARE } from "./ground/plan.js";
@@ -173,7 +173,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   const view = glance();
   // Whether a square has anything at the date, or at the one to which the years glide.
   const due = ({ first, last }) => [when.now, when.goal].some((year) => year >= first && year < last);
-  const room = ({ i, j }) => [i * SQUARE, j * SQUARE, (i + 1) * SQUARE, (j + 1) * SQUARE];
+  const room = ({ i, j }) => roomFrom([i, j], SQUARE);
   function update() {
     clearing.today.value = when.now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z;
@@ -243,6 +243,9 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   // Whether streets are still to come in a part of the map, so that a house there has to wait.
   const awaits = ([w, s, e, n]) => wanted.some((q) => q.due && w < (q.i + 1) * SQUARE && e > q.i * SQUARE && s < (q.j + 1) * SQUARE && n > q.j * SQUARE);
 
+  // How many squares are still to come that have anything at the date so many metres from the eye.
+  const left = (reach) => wanted.filter((square) => square.due && square.far <= reach).length;
+
   const hitting = {};
   function pick(ray) {
     let best = null;
@@ -279,15 +282,13 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   let met;
   spare.through(search, { far: () => 0 }).then((all) => (met ??= all));
   return {
-    group, plan, update, pick, laid: { order, crew, floors: made.floors, awaits }, looks: Object.values(looks),
+    group, plan, update, pick, laid: { order, crew, floors: made.floors, awaits },
     get crossings() { return (met ??= whole(search)); },
     // Squares within reach that do not stand yet.
     get waiting() { return wanted.length; },
     // Whether all of them stand that have anything at the date so many metres from the eye.
-    settled: (reach) => !wanted.some((square) => square.due && square.far <= reach),
-    left: (reach) => wanted.filter((square) => square.due && square.far <= reach).length,
-    // The same for all that is in the view of a camera, as far as streets are drawn at all.
-    whole: (camera) => !wanted.some((square) => square.due && view.sees(room(square), camera)),
+    settled: (reach) => !left(reach),
+    left,
     extend: (town) => walk(town, plan, ground, () => when.now, patched),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
     top(x, y, year = when.now) {
@@ -321,11 +322,6 @@ export function join(ground, town, fleet) {
     },
     // Whether all that shows at the date within so many metres of the eye has been built.
     settled: (reach) => town.settled(reach) && ground.settled(reach) && (fleet?.settled ?? true),
-    // Whether all has been built that shows at the date in the view of a camera, however far off,
-    // which is viewer.camera for the present view. True also where nothing of the later town is in
-    // view. It goes by the last picture or update(), so it is right once the camera has come to
-    // rest and one picture has been drawn. Files that nobody but the page waits for do not count.
-    whole: (camera) => town.whole(camera) && ground.whole(camera) && (fleet?.settled ?? true),
     // What is made until then. The houses farther off come along, see far() in index.js.
     left: (reach) => town.left(8 * reach) + ground.left(reach),
     pick(ray) {

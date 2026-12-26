@@ -2,7 +2,6 @@ import { MathUtils } from "three";
 import { SUMMER as FIRST, LAST, WALK } from "./time.js";
 import { fromScene, toScene, gridBearing } from "./coords.js";
 import { walkFov } from "./lens.js";
-export { walkFov };
 
 const { clamp, degToRad, radToDeg, euclideanModulo } = MathUtils;
 

@@ -7,7 +7,8 @@ const lat0 = 47.60791294304874,
 const a = (32.5 * Math.PI) / 180,
   c = Math.cos(a),
   s = Math.sin(a);
-export { gridBearing } from "./bearing.js";
+// Geographic bearing of the walking grid’s positive X axis, in degrees.
+export const gridBearing = 90 - 32.5;
 export function toScene({ lat, lng, alt }) {
   const east = (lng - lon0) * 75191,
     north = (lat - lat0) * 111182;

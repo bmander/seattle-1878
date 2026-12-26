@@ -3,9 +3,10 @@
 // packs them in columns, each number as what it differs from its neighbour. Nothing is lost
 // but the sign of a zero: unpack() gives the very object of the bake. In the file a line of JSON comes first, with a
 // note where each list was, and then the numbers in planes of bytes.
+import { joined, unfolded } from "./repack.js";
 import { whole } from "./spare.js";
 
-const text = new TextDecoder(), letters = new TextEncoder();
+const text = new TextDecoder();
 const FEW = 24; // Shorter lists stay as they are.
 const NOTE = "$"; // No key of the index has this name.
 
@@ -83,11 +84,7 @@ export function pack(whole, size) {
       return [name, [at.length < v.length ? list(at) : 0, list(at.map((i) => v[i][name]))]];
     })) };
   }
-  const first = letters.encode(JSON.stringify(put(whole)) + "\n"), all = new Uint8Array(first.length + at);
-  all.set(first);
-  let from = first.length;
-  for (const data of out) all.set(data, from), (from += data.length);
-  return all;
+  return joined(put(whole), out);
 }
 
 export const unpack = (bytes) => whole(unpacking(bytes));
@@ -101,7 +98,7 @@ export function* unpacking(bytes) {
     for (let i = 0, k = 0; i < n; i++) for (let j = 0; j < wide; j++, k++) {
       let u = 0;
       for (let b = planes - 1; b >= 0; b--) u = u * 256 + bytes[start + b * many + k];
-      const step = u & 1 ? -(u + 1) / 2 : u / 2, up = i ? q[k - wide] : 0;
+      const step = unfolded(u), up = i ? q[k - wide] : 0;
       q[k] = step + (guess === 0 ? 0 : guess === 1 ? up : guess === 2 ? (j ? q[k - 1] : up) : up + (j ? q[k - 1] - (i ? q[k - wide - 1] : 0) : 0));
     }
     return (k) => (q[k] === none ? null : q[k] / scale);

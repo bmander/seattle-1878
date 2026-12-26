@@ -111,7 +111,7 @@ export function createCrew({ hands = 1, start, list = jobs, through = spare.thro
     // One more is hired only when all have their hands full.
     if (waiting.length && workers.length < hands && workers.every(({ orders }) => orders.size)) hire();
     if (alone || !workers.every(({ ready }) => ready)) return;
-    for (let most = 1; most < AHEAD; most++) fill(most);
+    fill(AHEAD - 1);
   }
 
   return {

@@ -17,8 +17,13 @@ const nowhere = new T.DataTexture(new Float32Array([0, -9]), 1, 1, T.RGFormat, T
 nowhere.needsUpdate = true;
 // Old ground is only taken away where the new one lies already. A bit for each square of the later
 // ground says whether that stands, or whether there is nothing to wait for.
-export const PATCH = { size: 250, west: -2, south: -5, wide: 5, high: 9 };
-const HALF = 24, all = 2 ** HALF - 1, patches = { value: [all, all] };
+const HALF = 24, SIZE = 250, squareAt = (v) => Math.floor(v / SIZE), west = squareAt(TRENCH.x), south = squareAt(TRENCH.y);
+export const PATCH = {
+  size: SIZE, west, south,
+  wide: squareAt(TRENCH.x + TRENCH.wide * TRENCH.cell) - west + 1, high: squareAt(TRENCH.y + TRENCH.high * TRENCH.cell) - south + 1,
+};
+if (PATCH.wide * PATCH.high > 2 * HALF) throw Error("More squares than two numbers have bits");
+const all = 2 ** HALF - 1, patches = { value: [all, all] };
 function bitOf(i, j) {
   const u = i - PATCH.west, v = j - PATCH.south, k = v * PATCH.wide + u;
   return u < 0 || v < 0 || u >= PATCH.wide || v >= PATCH.high ? null : [Math.floor(k / HALF), 1 << (k % HALF)];

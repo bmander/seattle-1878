@@ -1,8 +1,6 @@
 // The files of the meshes of 1878 as numbers for the graphics card. Nothing here knows three.js or
 // the page, so that the crew can do it beside the page, see crew/town.js.
-import { places, unfolded, unpackHill } from "./repack.js";
-
-const headOf = (bytes) => JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10))));
+import { headOf, places, unfolded, unpackHill } from "./repack.js";
 
 // The town, a tile or the campus. File layout: metadata line, then byte planes of quantized
 // positions, material, two window coordinates, ambient visibility and signed delta triangle
@@ -66,9 +64,9 @@ export function readHill(data) {
   return { head, corners, index, plants: new Float32Array(data.slice(offset).buffer) };
 }
 
-// The middle of a mesh and how far it reaches from there, as three.js works it out for its
-// boundingSphere, but in a tenth of the time.
-export function ballAbout(p) {
+// The box around corners, as [least x, y, z, most x, y, z], and the sphere about its middle, as
+// three.js works them out, but in a tenth of the time.
+export function roomOf(p) {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
   for (let j = 0; j < 3; j++) {
     let least = Infinity, most = -Infinity;
@@ -84,5 +82,6 @@ export function ballAbout(p) {
     const a = x - p[i], b = y - p[i + 1], c = z - p[i + 2], d = a * a + b * b + c * c;
     if (d > far) far = d;
   }
-  return [x, y, z, Math.sqrt(far)];
+  return { box: [...low, ...high], sphere: [x, y, z, Math.sqrt(far)] };
 }
+export const ballAbout = (p) => roomOf(p).sphere;

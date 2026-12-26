@@ -11,6 +11,7 @@
 // Unzipped it is a line of JSON and then the numbers, for each list first the low bytes of all,
 // then the next.
 import { half, dig, dugFrom, TRENCH } from "../../clearing.js";
+import { headOf, joined } from "../../repack.js";
 import { surveying } from "../town.js";
 import { sorting, yearsOf } from "./mesh.js";
 
@@ -37,8 +38,6 @@ export function* measure({ plan, yards, things, buildings, height }) {
   return { measured: plan.measured, trenches: [half(heights), half(days)], squares, gone, floors: Float32Array.from(buildings, (r) => floor.get(r) ?? 0) };
 }
 
-const text = new TextDecoder();
-
 const shapes = [["lengths", Uint16Array], ["values", Float64Array], ["heights", Uint16Array], ["within", Uint16Array], ["from", Uint16Array], ["to", Uint16Array], ["floors", Float32Array]];
 // The two numbers of each cell lie together on the graphics card, but not in the file.
 const part = (list, k) => list.filter((_, i) => i % 2 === k);
@@ -62,12 +61,12 @@ export function pack({ measured, trenches: [heights, days], squares, gone, floor
     for (let i = 0; i < n; i++) for (let k = 0; k < wide; k++) out[k * n + i] = bytes[i * wide + k];
     return out;
   });
-  return Buffer.concat([Buffer.from(JSON.stringify(head) + "\n"), ...parts]);
+  return joined(head, parts);
 }
 
 export function unpack(data) {
-  const nl = data.indexOf(10), { squares, gone, counts } = JSON.parse(text.decode(data.subarray(0, nl))), made = {};
-  let at = nl + 1;
+  const { squares, gone, counts } = headOf(data), made = {};
+  let at = data.indexOf(10) + 1;
   shapes.forEach(([name, Type], s) => {
     const n = counts[s], wide = Type.BYTES_PER_ELEMENT, bytes = new Uint8Array(n * wide), list = (made[name] = new Type(bytes.buffer));
     if (at + n * wide > data.length) throw Error("Incomplete survey of the later ground");

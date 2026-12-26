@@ -134,5 +134,5 @@ export function bakeFirst() {
   trees.push(...cut);
   const rows = Int16Array.from(trees.flatMap(([a, b, z, h, end]) => [a * 10, b * 10, z * 100, h * 100, (end - 1850) * 1000].map(Math.round)));
   const parts = [heights, years, cover, kind, rows].map((a) => Buffer.from(a.buffer));
-  return { bytes: gzipSync(packFirst(new Uint8Array(Buffer.concat(parts))), { level: 9 }), heights, years, cover, kind, trees };
+  return gzipSync(packFirst(new Uint8Array(Buffer.concat(parts))), { level: 9 });
 }
