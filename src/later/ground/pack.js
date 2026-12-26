@@ -15,11 +15,11 @@ export function unpack(bytes) {
   // kind 0 tree, 1 shrub: x, y, height. kind 2 pickets, 3 boards: from and to.
   // 4 white pickets on a base board, 5 high boards: those of records, with posts on the right.
   // 6 rails on posts, 7 boards of a man's height. From 10 on what a record plants: 10 round tree, 11 shrub, 12 fir, 13 dead
-  // trunk, 14 stump, each with its height and its width, 0 where the kind decides.
+  // trunk, 14 stump, each with its height and its width, 0 where the kind decides. Trunks are to the centimetre.
   for (let i = 0; i < count; i++) {
     const o = i * YARD, kind = view.getUint8(o), v = [1, 2, 3, 4].map((k) => view.getInt16(o + 2 * k, true));
     const end = view.getUint16(o + 12, true);
-    yards.push([kind, v[0] / 4, v[1] / 4, kind < 2 || kind > 9 ? v[2] / 100 : v[2] / 4, v[3] / 4, FIRST + view.getUint16(o + 10, true) / 200, end === 65535 ? Infinity : FIRST + end / 200]);
+    yards.push([kind, v[0] / 4, v[1] / 4, kind < 2 || kind > 9 ? v[2] / 100 : v[2] / 4, kind > 12 ? v[3] / 100 : v[3] / 4, FIRST + view.getUint16(o + 10, true) / 200, end === 65535 ? Infinity : FIRST + end / 200]);
   }
   return { records, field, yards };
 }

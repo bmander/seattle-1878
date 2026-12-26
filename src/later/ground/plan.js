@@ -80,6 +80,10 @@ export const plan = (records, ground) => whole(planning(records, ground));
 export function* planning(records, ground) {
   const zones = [], ways = [], tracks = [], others = [], terraces = [];
   let serial = 0;
+  const measured = records.filter((r) => r.kind === "yard" && r.outline && r.spots).flatMap((r) => {
+    const [from, to] = life(r);
+    return plate(r, from, to, 0).map(({ poly }) => ({ from, to, poly, box: box(poly) }));
+  });
   for (const record of records) {
     yield;
     const [start, end] = life(record);
@@ -170,6 +174,9 @@ export function* planning(records, ground) {
     const [w, s, e, h] = outer;
     let rest = [[w, s, EDGE, e, s, EDGE, e, h, EDGE, w, h, EDGE]];
     for (const { poly } of flat) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
+    // The bank ends where the measured land of a yard with spots begins.
+    for (const { from, to, box: [a, c, d, f], poly } of measured)
+      if (from <= start && end <= to && a < e && d > w && c < h && f > s) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
     Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] });
     terraces.push(body);
     const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]) };
@@ -206,6 +213,11 @@ export function* planning(records, ground) {
   function land(x, y, year, under) {
     const yard = terraces.find(({ start, end, covers }) => start <= year && year < end && covers(x, y)), z = yard ? yard.z(x, y) : under;
     return z === null ? null : min(z, bankAt(x, y, year));
+  }
+  // The old ground, or the uneven land of a yard with spots, which its own heights shape.
+  function soil(x, y, year) {
+    const yard = terraces.find(({ start, end, covers, inside }) => inside && start <= year && year < end && covers(x, y));
+    return yard ? yard.z(x, y) - LIFT.dirt : ground.ground(x, y);
   }
   // The land under a street on the day it was made.
   const before = (way, x, y) => land(x, y, way.start, ground.ground(x, y));
@@ -421,7 +433,7 @@ export function* planning(records, ground) {
         const [x, y, u, v] = way.at(k * step);
         let d = 0;
         for (let e = 0; e < BANK; e += 0.25) {
-          const a = x - v * hand * (way.half + e), b = y + u * hand * (way.half + e), under = ground.ground(a, b);
+          const a = x - v * hand * (way.half + e), b = y + u * hand * (way.half + e), under = soil(a, b, way.start);
           if (under !== null && under > bankAt(a, b, way.start) + 0.02) d = e + 0.6;
         }
         far.push(min(d, BANK - 0.1));
@@ -430,8 +442,8 @@ export function* planning(records, ground) {
       // Even along the street, and never narrower than the bank.
       way.reach.push({ step, far: far.map((_, k) => max(...far.slice(max(0, k - 4), k + 5))) });
     }
-    const z = (x, y) => min((ground.ground(x, y) ?? Infinity) + LIFT.dirt, bankAt(x, y, way.start));
-    const body = { record: way.record, start: way.start, end: way.end, kind: "bank", mat: M.gravel, rank: RANK.yard + serial++, piles: false, z, bank: { x: [], y: [] } };
+    const z = (x, y) => min((soil(x, y, way.start) ?? Infinity) + LIFT.dirt, bankAt(x, y, way.start));
+    const body = { record: way.record, start: way.start, end: way.end, kind: "bank", mat: M.gravel, rank: RANK.yard + serial++, piles: false, z, bank: { x: [], y: [], step: way.record.step } };
     for (const hand of [0, 1]) for (let i = 0; i < way.dirs.length; i++) {
       const long = way.arc[i + 1] - way.arc[i], n = max(1, Math.round(long / 4)), sign = hand ? -1 : 1, dir = way.dirs[i], origin = way.points[i];
       const at = (k, room) => {
@@ -580,15 +592,18 @@ export function* planning(records, ground) {
         }
       }
     }
+    const graded = new Uint8Array(wide * high);
     for (const { outer: [l, b, r, t], z, start, end, inside } of terraces)
       for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++) {
         yield;
         for (let i = max(0, floor((l - west) / cell) - 1); i <= min(wide - 1, floor((r - west) / cell) + 1); i++) {
           const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
           const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
-          if (inside && within <= 0) continue;
-          heights[k] = z(x, y), heights[k + 1] = within;
-          days[k] = start - first, days[k + 1] = min(end - first, 99);
+          if (inside ? within <= 0 : terraces.some((o) => o.inside && o.start <= start && end <= o.end && o.covers(x, y))) continue;
+          // A yard that follows another on the same ground keeps its years.
+          const follows = graded[k / 2] && days[k] < start - first && days[k + 1] >= start - first - 0.01, before = follows ? heights[k] : Infinity;
+          heights[k] = min(before, z(x, y)), heights[k + 1] = within, graded[k / 2] = 1;
+          days[k] = follows ? days[k] : start - first, days[k + 1] = min(end - first, 99);
         }
       }
     return [heights, days];

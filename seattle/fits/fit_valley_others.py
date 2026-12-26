@@ -4,12 +4,12 @@
     python3 -m seattle.fits.fit_valley_others store      writes them to data/cameras.json
 
 CL looks from First Hill to the north-west, CB and CN from Denny Hill to the south-east,
-BZ and CT from Denny Hill as well. CL and CN are right as Viewfinder solved them. The corners
+BZ from Denny Hill as well. CL and CN are right as Viewfinder solved them. The corners
 of houses on the Sanborn map of 1888 are here to check that, across the print only.
 
-CB, BZ and CT were raised to clear the ground of the walk near the camera, and that puts
+CB and BZ were raised to clear the ground of the walk near the camera, and that puts
 the valley 3 to 25 px too low in them. Here they go back to the height of the photograph.
-BZ and CT need nothing else. CB also gets a small turn, a roll and a longer lens, from its
+BZ needs nothing else. CB also gets a small turn, a roll and a longer lens, from its
 marks and the corners. The page cannot take the entry of CB as it is: from there the camera
 looks at the underside of the hill of the walk. BZ can, with a `near` of 30 m.
 """
@@ -51,11 +51,11 @@ CORNERS = {
         ('1211 Sixth, northeast', 165.5, -8.7, 8, 729), ('the same, southwest', 154.9, -13.7, 8, 758),
         ('1408 Fifth, northeast', 109.1, 201.0, -8, 552), ('the same, southwest', 99.7, 194.2, -8, 594),
     ],
-    'BZ': [], 'CT': [],
+    'BZ': [],
 }
 # The peak of the university stands 7 px beside its place in CB.
 ASTRAY = {340}
-CHECKED, LOWERED = ('CL', 'CN'), ('BZ', 'CT')
+CHECKED, LOWERED = ('CL', 'CN'), ('BZ',)
 
 
 def solve(record, corners):
