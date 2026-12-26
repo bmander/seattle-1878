@@ -6,7 +6,7 @@
 // Nothing here keeps it upright. That is left to whoever has the bar in hand.
 import { clamp } from "../maths.js";
 import { join, whipple } from "./balance.js";
-const { abs, atan, atan2, ceil, cos, exp, max, min, PI, sign, sin, sqrt, tan } = Math;
+const { abs, atan, atan2, ceil, cos, exp, floor, max, min, PI, sign, sin, sqrt, tan } = Math;
 const inch = 0.0254, G = 9.81;
 
 export const WHEEL = 15 * inch; // the radius, with the tyre
@@ -51,9 +51,13 @@ export const FAR = 0.9; // radians to which the bar goes round
 // The foot on the street: up to a walk, and off it a little faster. With it he can push.
 const DOWN = 1, UPON = 1.6, SHOVE = 30; // m/s, m/s, N
 const KICK = 1.8, HASTE = 5; // m/s with which he pushes off on the level, and m/s² until then
+// Astride it he can walk it about, a foot at a time: seconds for a step, m/s in the middle of
+// one, ahead and back, radians a second round on the spot, and the angle of the bar in a bend.
+const PACE = 0.5, AHEAD = 0.9, BACK = 0.6, ROUND = 1, BENT = 0.7;
 const LEAP = 0.3; // radians a second to which the machine tips when somebody jumps off it
 export const THUD = 3; // metres a second down on the street, about half a metre of fall: too hard
 const FAST = 125, REST = 90; // turns of the pedals in a minute: the feet go to the rests, and come back
+export const keeps = (v, slope) => (ROLL + slope * WEIGHT + AIR * v * v) / MOST.force; // the share of it that keeps a pace
 export const steepest = (MOST.force - ROLL) / WEIGHT; // the slope on which it stops, whatever he does
 export const runaway = (ROLL + SPOON) / WEIGHT; // the slope down which the brake alone cannot hold it
 
@@ -76,6 +80,7 @@ export class Bicycle {
     this.slides = this.over = false; // the tyres have let go, and it lies on its side
     this.foot = 1; // on the street at the left, 1, at the right, -1, or up, 0
     this.spoon = this.gone = this.kick = 0;
+    this.stride = this.pivot = 0; // steps with the feet on the street, and how fast they turn it on the spot
     this.load = balance;
     this.rear = wheel();
     this.front = wheel();
@@ -85,7 +90,10 @@ export class Bicycle {
     for (const [w, z] of [[this.rear, rear], [this.front, front]]) Object.assign(w, wheel(), { z, under: z });
   }
   // Pushes off from the street. Uphill that gives less, and who holds back wants none of it.
-  begin(push, slope) { this.kick = KICK * clamp(1 - 4 * slope) * clamp(1 + push); }
+  begin(push, slope) {
+    this.kick = KICK * clamp(1 - 4 * slope) * clamp(1 + push);
+    this.stride = this.pivot = 0; // or a turn on the spot would go on at the next stop
+  }
   // The rider has jumped off to one side, 1 for the left, and it goes on without him.
   abandon(side) {
     this.load = alone;
@@ -96,11 +104,29 @@ export class Bicycle {
   get rpm() { return (abs(this.v) / TURN) * 60; }
   // Whether it flies, with both wheels.
   get flying() { return this.rear.air > 0.02 && this.front.air > 0.02; }
+  // Feet on the street, and the saddle in the way of both. Every step heaves it on a little, and
+  // then it nearly stands again while the other foot comes. go is 1 ahead and -1 back, and turn
+  // is 1 for the nose to the left. The answer is the angle for the bar. Backward that is the other one.
+  scoot(dt, go, turn, slope) {
+    let wants = 0;
+    this.pivot = 0;
+    if (go || turn) {
+      const steps = floor(this.stride);
+      this.stride += dt / PACE;
+      if (floor(this.stride) > steps) this.foot = this.foot === 1 ? -1 : 1;
+      const heave = sin(PI * this.stride) ** 2;
+      if (go) wants = go * (go > 0 ? AHEAD : BACK) * clamp(1 - 3 * slope * go, 0.3, 1) * heave;
+      else this.pivot = turn * ROUND * heave;
+    } else this.stride = 0;
+    this.v += (wants - this.v) * (1 - exp(-dt * 12));
+    if (!go && abs(this.v) < 0.02) this.v = 0;
+    return turn * (go || 1) * BENT;
+  }
   // One step of time. slope is the rise of the street for a metre, and push what the feet do,
   // from -1, against the pedals, to 1. bar is the angle at which the hands hold it, to the left,
-  // or null when nobody turns it. brake is 0 or 1. With stands he has both feet on the street. The
-  // answer is the way it has gone, in metres.
-  step(dt, { slope = 0, push = 0, brake = 0, bar = null, stands = false }) {
+  // or null when nobody turns it. brake is 0 or 1. With stands he has both feet on the street,
+  // and go and turn are where they walk it, see scoot(). The answer is the way it has gone, in metres.
+  step(dt, { slope = 0, push = 0, brake = 0, bar = null, stands = false, go = 0, turn = 0 }) {
     this.time += dt;
     const { mass } = this.load, weight = mass * G, roll = ROLLS * weight;
     this.spoon += (brake - this.spoon) * (1 - exp(-dt * 14));
@@ -122,7 +148,10 @@ export class Bicycle {
     const down = this.flying ? 0 : -slope * weight, drag = (this.flying ? 0 : roll) + (this.ridden ? AIR : THIN) * v * v, back = drives * legs * pulse + shoe;
     const kick = min(this.kick, HASTE * dt);
     this.kick -= kick;
-    if (stands) this.v = 0;
+    if (stands) {
+      const bent = this.scoot(dt, brake ? 0 : go, turn, slope);
+      bar ??= bent;
+    }
     else if (v <= 0) {
       // From a stand it rolls when more pulls at it than holds it. Else a foot can push it back.
       this.rests = false;
@@ -162,7 +191,7 @@ export class Bicycle {
     let tip = (M[1][1] * a - M[0][1] * b) / det;
     const turn = (M[0][0] * b - M[1][0] * a) / det;
     // The foot holds it a little to its side, and up while he pushes off.
-    if (this.foot) tip = 60 * (this.foot * (this.tread > 0 ? 0.015 : 0.07) - lean) - 15 * tips;
+    if (this.foot) tip = 60 * (this.foot * (this.tread > 0 ? 0.015 : this.stride ? 0.04 : 0.07) - lean) - 15 * tips;
     else if (air) tip = 0;
     this.tips = tips + tip * dt;
     this.lean = lean + this.tips * dt;
