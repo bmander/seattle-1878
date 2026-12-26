@@ -1,0 +1,215 @@
+// The bicycle at Second and Cherry: one for every year, what each of them can do, what it leans
+// against, and that nobody takes it to another day.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import * as T from "three";
+import "./kit/page.mjs";
+import { surface, unpackFirst } from "../src/first/surface.js";
+import { pockets } from "../src/inventory.js";
+import { Bicycle, header } from "../src/telegraph/bicycle.js";
+import { bicycleModel } from "../src/telegraph/bicycleModel.js";
+import { bicycleAt, bicycles } from "../src/telegraph/bicycles.js";
+import { Guide } from "../src/telegraph/guide.js";
+import { FIR, inRuin, leaning, leansOn, rack, RUIN, ruinModel } from "../src/telegraph/leaning.js";
+import { FIRE, FIRST, LAST, SUMMER, when } from "../src/time.js";
+import { check, finish, log, near } from "./kit/check.mjs";
+import { angle } from "../src/telegraph/barGrip.js";
+import { cyclist } from "./kit/cyclist.mjs";
+import { laterTown } from "./kit/later.mjs";
+
+// Every quarter of a year, and both sides of each change.
+const years = [];
+for (let y = SUMMER; y <= LAST; y += 0.25) years.push(y);
+for (const at of [...leaning.map((q) => q.until), ...bicycles.map((q) => q.from), FIRE]) if (at > FIRST && at < LAST) years.push(at - 0.003, at + 0.003);
+years.sort((a, b) => a - b);
+
+await check("a machine for every year", () => {
+  assert.deepEqual([1851.6, 1866, 1869.5, 1880, 1888, 1889.6, 1893].map((y) => bicycleAt(y).id), ["draisine", "draisine", "velocipede", "ordinary", "safety", "safety", "pneumatic"]);
+  for (const kind of bicycles) {
+    assert(kind.machine > 12 && kind.machine < 33, `${kind.id} weighs ${kind.machine}`);
+    assert(kind.tilt > 0 && kind.tilt < 0.4 && kind.leans > 0.05 && kind.leans < 0.2, `${kind.id}: the head and the lean at a wall`);
+  }
+});
+await check("each of them can be ridden", () => {
+  const dt = 1 / 30, late = 0.45;
+  for (const kind of bicycles) for (const help of [0.35, 1]) for (let seed = 1; seed < 4; seed++) {
+    const b = new Bicycle(kind), g = new Guide(b), seen = [];
+    let hand = 0;
+    b.gone = seed * 137;
+    b.begin(0, 0);
+    for (let t = 0; t < 16 && !b.over; t += dt) {
+      seen.push(g.look(dt, { hand, help, bend: (t > 6 && t < 9) - (t > 12 && t < 14) }));
+      hand += ((seen[Math.max(0, seen.length - 1 - Math.round(late / dt))] ?? 0) - hand) * (1 - Math.exp(-dt / 0.08));
+      for (let i = 0; i < 2; i++) b.step(dt / 2, { push: Math.max(-1, Math.min(1, (3.5 - b.v) * 0.8)), bar: g.bar(hand, help) });
+    }
+    assert(!b.over && b.gone > seed * 137 + 30, `${kind.id} with help ${help} fell at ${b.time.toFixed(1)} s`);
+  }
+});
+await check("only the high wheel throws one over the bar", () => {
+  const stop = (kind, o) => {
+    const b = Object.assign(new Bicycle(kind), { v: 5, foot: 0 }), hand = cyclist({ late: 0, lag: 0.02 });
+    let yaw = 0;
+    while (b.v && !b.over && b.time < 20) { b.step(1 / 60, { ...o, bar: angle(hand(b, -yaw, 1 / 60)) }); yaw += b.rate / 60; }
+    return b;
+  };
+  for (const kind of bicycles) {
+    const high = kind.id === "ordinary", b = stop(kind, { brake: 1, push: -1 });
+    log(`${kind.id}: over the bar from ${header(kind).toFixed(2)} of the weight`);
+    assert.equal(b.pitched, high, kind.id);
+    assert(!stop(kind, { brake: 1 }).over, `${kind.id}: the brake alone`);
+    // Whoever leaves the riding to the guide does not go over either.
+    const g = new Guide(new Bicycle(kind)), m = Object.assign(g.machine, { v: 5, foot: 0 }), hand = cyclist({ late: 0, lag: 0.02 });
+    for (let t = 0, yaw = 0; t < 15; t += 1 / 60) { g.look(1 / 60, { hand: 0, help: 1, push: -1 }); m.step(1 / 60, { ...g.feet(-1, 0, 1, 0), bar: angle(hand(m, -yaw, 1 / 60)) }); yaw += m.rate / 60; }
+    assert(!m.pitched && m.v < 0.3, `${kind.id} by the guide: ${m.v}`);
+  }
+});
+
+const corner = (scene, kind, year) => {
+  const model = bicycleModel(scene, kind), { at: [x, y], yaw, tilt } = rack(year, kind);
+  model.put({ x, y, yaw, rear: 0, front: 0, lean: tilt, turn: 0.12 });
+  return { model, box: new T.Box3().setFromObject(model.group, true) };
+};
+await check("each has its size, and touches what it leans against", () => {
+  const scene = new T.Scene();
+  for (const kind of bicycles) {
+    const model = bicycleModel(scene, kind), { base, wheels: [rear, front] } = kind;
+    model.put({ x: 0, y: 0, yaw: 0, rear: 0, front: 0 });
+    const { min, max } = new T.Box3().setFromObject(model.group, true);
+    let corners = 0;
+    model.group.traverse((q) => { corners += q.geometry?.attributes.position.count ?? 0; });
+    log(`${kind.id}: ${corners / 3} triangles, ${(max.x - min.x).toFixed(2)} by ${(max.z - min.z).toFixed(2)} by ${max.y.toFixed(2)} m`);
+    assert(corners / 3 < 22000 && Math.abs(min.y) < 0.01, `${kind.id} stands on the ground`);
+    near(max.x - min.x, base + rear.r + front.r, 0.12, `${kind.id}: its length`);
+    model.dispose();
+  }
+  assert.equal(scene.children.length, 0);
+  for (const year of years) {
+    const { model, box } = corner(scene, bicycleAt(year), year), { x } = leansOn(year);
+    near(box.min.x, x, 0.015, `${year}: the grip at the ${leansOn(year).id}`);
+    model.dispose();
+  }
+});
+
+const beside = ({ at, outline }) => { const p = at ?? outline; return p && Math.hypot(p[0] + 236, p[1] + 519) < 60; };
+const { records, streets, later } = await laterTown(when, beside), first = unpackFirst(new Uint8Array(gunzipSync(readFileSync("dist/first/land.gz")))), world = surface(first).extend(later.extend(streets), { top: () => null, blocked: () => false });
+await check("there is something to lean it against in every year", () => {
+  const record = (id) => records.find((q) => q.id === id), [house, block] = ["LB0038", "LB0002"].map(record), ends = Object.fromEntries(leaning.map((q) => [q.id, q.until]));
+  // The fir, and no other tree close to it. A tree of the bake is x, y, the ground, its height, and its last year.
+  const [x, y] = FIR.at, trees = first.trees.filter(([a, b, , , end]) => Math.hypot(a - x, b - y) < 3.3 && end > SUMMER);
+  assert(trees.length === 1 && Math.hypot(trees[0][0] - x, trees[0][1] - y) < 0.05, JSON.stringify(trees));
+  near(trees[0][4], ends.fir, 0.01, "It falls when the fence comes");
+  // Then the fence, the house, the wreck and the block, one after the other.
+  near(house.start, ends.fence, 0.05, "The house");
+  near(house.end ?? house.gone[1], FIRE, 0.01, "It burns");
+  near(ends.house, FIRE, 0.01, "And the wreck is there");
+  assert(Math.abs((block.start ?? block.built[0]) - ends.ruin) < 0.3, `The block is of ${block.start ?? block.built}`);
+  const reach = ({ at, size, turn }) => (assert.equal(turn, 90), at[0] + size[1] / 2);
+  near(reach(house), leaning.find((q) => q.id === "house").x, 0.35, "The wall of the house");
+  near(reach(block), leaning.find((q) => q.id === "block").x, 0.35, "The wall of the block");
+});
+await check("it stands on the street, with room before it", () => {
+  for (const year of years) {
+    when.set(year);
+    const kind = bicycleAt(year), { at: [x, y] } = rack(year, kind), front = y + kind.base;
+    assert(world.valid(x, y) && world.valid(x, front), `${year}: something stands on the wheels`);
+    near(world.height(x, y), world.height(x, front), 0.09, `${year}: both wheels on one level`);
+    assert(world.valid(x + 1, y) && Math.abs(world.height(x + 1, y) - world.height(x, y)) < 0.25, `${year}: one comes to it, ${world.height(x + 1, y)} and ${world.height(x, y)}`);
+    if (year > leaning[3].until) near(world.height(x, y), -42.99, 0.05, `${year}: on the new walk`);
+  }
+});
+await check("the wreck of the fire", () => {
+  const { mesh, put } = ruinModel(new T.Scene()), wall = leansOn(1889.7), count = mesh.geometry.attributes.position.count / 3;
+  assert(put(wall, -43.8) && !put(wall, -43.8), "It is put there once");
+  const { min, max } = new T.Box3().setFromObject(mesh, true);
+  log(`${count} triangles, ${(max.y + 43.8).toFixed(2)} m high`);
+  assert(count < 40000 && max.y + 43.8 > 1.1 && max.y + 43.8 < 2.2);
+  assert(max.x < wall.x + 0.08 && min.x > wall.x - RUIN.l[1] - 0.3 && min.y < -44.6, "Behind its face, and down into the ground");
+  // The bar has bricks behind it, and nobody walks through them.
+  const kind = bicycleAt(1889.7), ray = new T.Raycaster(new T.Vector3(wall.x + 1, -43.8 + kind.rest[1] - 0.05, -wall.y), new T.Vector3(-1, 0, 0)), [hit] = ray.intersectObject(mesh);
+  assert(hit && Math.abs(hit.point.x - wall.x) < 0.06, `The bar leans on ${hit?.point.x}`);
+  assert(inRuin(1889.7, wall.x - 0.3, wall.y) && !inRuin(1889.7, wall.x + 0.5, wall.y) && !inRuin(1887, wall.x - 0.3, wall.y) && !inRuin(1892, wall.x - 0.3, wall.y));
+});
+
+// The page around it, with whatever is asked of it.
+const nodes = {}, make = () => {
+  const q = { hidden: true, textContent: "", style: {}, children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, append(...c) { q.children.push(...c); }, replaceChildren(...c) { q.children = c; }, setAttribute() {}, blur() {}, click() {}, closest: () => null };
+  return q;
+};
+Object.assign(globalThis, { innerWidth: 1000, innerHeight: 1000, addEventListener() {}, HTMLElement: class {} });
+Object.assign(document, { createElement: make, getElementById: (id) => (nodes[id] ??= make()), querySelector: (s) => (s === "main" ? (nodes.main ??= make()) : null) });
+nodes.errand = Object.assign(make(), { children: [make(), make(), make()] });
+nodes.barGrip = Object.assign(make(), { children: [make(), make(), make()] });
+await check("it is always at the corner, and no journey takes it along", async () => {
+  const { messenger } = await import("../src/telegraph/messenger.js");
+  const pose = { x: -228, y: -517, z: 0, yaw: 0, pitch: 0, photo: null }, ground = { height: () => 0, valid: () => true, clear: () => true }, viewer = { scene: new T.Scene(), terrain: {} };
+  when.set(1853);
+  const place = messenger({ viewer, canvas: { style: {}, addEventListener() {} }, terrain: () => ground, pose, reducedMotion: { matches: false }, stock: pockets(() => null), api: { invalidate() {}, changed() {}, still() {}, fly() {}, zoom() {}, spot() {}, rotate() {} } });
+  let now = 0;
+  const run = (seconds = 1) => { for (let t = 0; t < seconds; t += 1 / 30) place.step(1 / 30, (now += 33.4)); };
+  const offered = () => (nodes.aboard?.hidden === false ? nodes.aboard.children[0].textContent : ""), press = () => { nodes.aboard.onclick(); run(); };
+  const key = (k) => place.key({ key: k, target: {}, preventDefault() {} }, true), there = () => [place.bike.x, place.bike.y], ruins = () => viewer.scene.children.filter((q) => q.name === "Ruin" && q.visible).length;
+  const names = {};
+  for (const year of [1851.7, 1868, 1872, 1883, 1887.4, 1889.7, 1890.5, 1892.5]) {
+    assert.notEqual(when.set(year), false);
+    run();
+    const kind = bicycleAt(year);
+    assert.deepEqual([place.kind.id, place.hold, ...there()], [kind.id, "none", ...rack(year, kind).at], String(year));
+    assert(place.model.group.visible && place.model.kind === kind, `${year}: it is seen: ${place.model?.group.visible}, ${place.model?.kind.id}`);
+    assert.equal(ruins(), +(leansOn(year).id === "ruin"), `${year}: the wreck`);
+    assert.equal(viewer.scene.children.filter((q) => q.name === "Bicycle").length, 1, "One bicycle");
+    Object.assign(pose, { x: there()[0] + 0.8, y: there()[1] + 0.4 });
+    run();
+    names[kind.id] = offered();
+  }
+  assert.deepEqual(names, { draisine: "Take the hobby horse", velocipede: "Take the velocipede", ordinary: "Take the high wheel", safety: "Take the bicycle", pneumatic: "Take the bicycle" });
+  // Whoever leads it or sits on it stays on this day.
+  when.set(1883);
+  run();
+  Object.assign(pose, { x: there()[0] + 0.8, y: there()[1] });
+  run();
+  press();
+  const stays = (how) => {
+    const { goal } = when;
+    assert.equal(place.hold, how);
+    for (const go of [() => when.set(1853), () => when.set(1889, { animate: true }), () => when.to(when.at - 1)]) assert.equal(go(), false);
+    run();
+    assert(when.goal === goal && place.hold === how && nodes.cabWord.textContent.includes("The high wheel cannot come along"), nodes.cabWord.textContent);
+  };
+  stays("led");
+  Object.assign(pose, { x: -215, y: -500 });
+  run();
+  press();
+  stays("riding");
+  assert(when.to(Math.floor(when.at) + 0.4) !== false, "The hours are free");
+  place.leave();
+  run();
+  // Over a photograph it waits where one left it, though the date is another there.
+  const { goal } = when, before = there();
+  pose.photo = {};
+  assert.notEqual(when.set(1878), false);
+  run();
+  assert(!place.model.group.visible && place.hold === "none");
+  pose.photo = null;
+  assert.notEqual(when.set(goal), false);
+  run();
+  near(Math.hypot(there()[0] - before[0], there()[1] - before[1]), 0, 0.01, "It has not moved");
+  assert(place.model.group.visible);
+  // It stays there over the nights and the work that pass, and not over a journey, there and back.
+  const left = there();
+  when.pass(86400 * 1.5);
+  when.set(when.goal + 0.02, { passes: true });
+  run();
+  assert.deepEqual(there(), left);
+  const day = when.goal;
+  when.set(1853), run(), when.set(day), run();
+  assert.deepEqual(there(), rack(day, bicycleAt(day)).at);
+  // Between the years there is none to take.
+  when.set(1892.5, { animate: true });
+  run();
+  assert(!place.model?.group.visible && place.hold === "none");
+  when.set(1892.5);
+  run();
+  assert(place.model.group.visible && place.kind.id === "pneumatic" && key("b") === false);
+});
+finish("The bicycles");

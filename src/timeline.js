@@ -66,7 +66,8 @@ export function timeline({ photos, cameras = {}, position }) {
   slider.oninput = () => {
     const width = slider.clientWidth || 600, year = +slider.value;
     const by = events.find((e) => Math.abs(e.at - year) * width < 5 * SPAN);
-    go(by ? by.at : year);
+    // The knob goes back if one cannot go there.
+    if (go(by ? by.at : year) === false) slider.value = when.goal;
   };
   // Afterwards the arrow keys walk again. Whoever comes here by Tab moves the date with them.
   slider.onpointerup = slider.onpointercancel = () => slider.blur();

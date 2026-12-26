@@ -1,4 +1,4 @@
-// The houses after 1878 that one can go into. Until somebody comes near only their doors are
+// The houses after 1878 that one can go into, and a bicycle that is there in all years. Until somebody comes near only their doors are
 // here, and what is within is not even fetched. See expect() in workplaces.js.
 import { distance as toExchange } from "../exchange/exchangeFloors.js";
 import { END, START, stations as chairs } from "../exchange/exchangePlan.js";
@@ -13,6 +13,7 @@ import { when } from "../time.js";
 // Metres from which one is fetched. The farthest thing that any of them draws is the front of
 // the exchange, from 260 m.
 export const NEAR = 500;
+const LEANS = 130; // and that for a bicycle, in the years in which it is all that is there
 
 export function doors(driver) {
   const { viewer: { scene }, pose } = driver;
@@ -31,9 +32,10 @@ export function doors(driver) {
       load: () => import("../exchange/operating.js"), make: ({ operating }) => ({ exchange: operating(driver) }),
     },
     {
-      // The counter in the same room. Whoever still carries a telegram needs it wherever they are.
+      // The counter in the same room, and the bicycle that leans on that corner in every year.
+      // Whoever still carries a telegram needs it wherever they are.
       name: "telegraph", has: (id) => id === "telegraph",
-      needed: () => near((year) => year >= START && year < END, toExchange)() || !!(inventory.find("telegram") || inventory.find("receipt")),
+      needed: () => near((year) => year >= START && year < END, toExchange)() || toExchange(pose.x, pose.y, pose.z) < LEANS || !!(inventory.find("telegram") || inventory.find("receipt")),
       load: () => import("../telegraph/messenger.js"), make: ({ messenger }) => ({ telegraph: messenger(driver) }),
     },
     {

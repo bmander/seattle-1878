@@ -82,7 +82,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // To the pile, in the lane between the stacks, on a day on which it lies there.
   function toPile() {
     leave(true);
-    if (!evening(when.now) || when.now < ordered) when.set(bill.next ? ordered : sawn);
+    if ((!evening(when.now) || when.now < ordered) && when.set(bill.next ? ordered : sawn) === false) return;
     const [x, y] = outside((LANE[0] + LANE[1]) / 2, 1.6);
     api.stand([x, y], angle + PI / 2);
     api.changed();
@@ -205,7 +205,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       site?.act("anew");
     },
     take() {
-      if (!mill.accept(bill)) return;
+      if (abs(when.now - ordered) > DAYS && when.barred(ordered) || !mill.accept(bill)) return;
       if (abs(when.now - ordered) > DAYS) when.set(ordered);
       say(`The order for ${bill.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
     },
@@ -231,7 +231,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // The rest of the lot takes the crew some days, and the date moves on with them. Not for
   // somebody who has gone to another year in the meantime.
   function filled({ data, pieces, feet }) {
-    if (when.now > ordered - DAYS && when.now < sawn) when.set(sawn, { animate: !reducedMotion.matches });
+    if (when.now > ordered - DAYS && when.now < sawn) when.set(sawn, { animate: !reducedMotion.matches, passes: true });
     if (at) say(`The bill is filled. It is ${day(sawn)}, and all ${pieces.toLocaleString("en-US")} pieces for ${data.name} are sawn, ${round(feet).toLocaleString("en-US")} feet. They go to the pile at the east end of the wharf.`, 12);
   }
 

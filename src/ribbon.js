@@ -155,7 +155,7 @@ export function ribbon() {
     speed = 0;
   }
   const go = (at, animate = false) => {
-    when.to(clamp(at, 0, last), { animate });
+    if (when.to(clamp(at, 0, last), { animate }) === false) stop();
     mine = when.moves;
   };
   // By so many days. Steps that follow each other quickly add up.
