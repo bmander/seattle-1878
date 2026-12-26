@@ -159,8 +159,8 @@ async function load(queries) {
   await site.dispose();
 }
 
-// The photo of the entry, src/entry/, beside the walk where that has all. Both without the film,
-// since its noise says nothing. Edges are smooth in the one and not in the other without a
+// The photo of the entry, src/entry/, beside the walk where that has all, with the light of its
+// film. The controls and the shade behind them are left out. Edges are smooth in the one and not in the other without a
 // graphics card, so squares of 8 pixels are compared.
 const SCREENS = [["wide", 1280, 720], ["very wide", 1920, 540], ["square", 800, 800], ["phone", 390, 844], ["narrow", 360, 860]];
 const MEAN = 3, FAR = 24, SHARE = 0.01; // of 255: the mean difference, and that which only this share of the squares may pass
@@ -181,7 +181,7 @@ async function agree(folder) {
   });
   await entry.goto(`http://127.0.0.1:${port}/`);
   await entry.waitForFunction(() => document.getElementById("entryPhoto").src.includes("photo.webp"));
-  await entry.addStyleTag({ content: "#load { display: none }" });
+  await entry.addStyleTag({ content: "#load { display: none } #entry { --shade: linear-gradient(#0000, #0000) }" });
   await walk.goto(`http://127.0.0.1:${port}/?debug=1`);
   await walk.waitForFunction(() => window.study?.later?.settled(Infinity) && !study.streamer.stats.waiting, null, { timeout: 90000, polling: 200 });
   for (const [name, width, height] of SCREENS) {
@@ -195,7 +195,7 @@ async function agree(folder) {
       study.cameras.draw(true);
       for (let calm = 0; calm < 3; await new Promise(requestAnimationFrame)) calm = (streamer.update(pose), viewer.aim(pose), streamer.stats.waiting) ? 0 : calm + 1;
       viewer.resize();
-      study.draw(pose, 0, false, null, null);
+      study.draw(pose, 1, false, null, null);
       return viewer.renderer.domElement.toDataURL("image/png").split(",")[1];
     });
     if (folder) for (const [data, kind] of [[a, "photo"], [b, "walk"]]) writeFileSync(join(folder, `${file(name)}-${kind}.png`), Buffer.from(data, "base64"));

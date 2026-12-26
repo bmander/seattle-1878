@@ -9,6 +9,9 @@
   font-display: swap;
 }
 :root {
+  /* Behind the controls at the rims, over the walk and over the photo before it. */
+  --shade: linear-gradient(#060d1c86, transparent 23%, transparent 77%, #03091474),
+    radial-gradient(ellipse at left top, #0a122274, transparent 45%);
   color-scheme: dark;
   --gold: #ffd697;
   --border: #fff3dc35;
@@ -49,12 +52,22 @@ main,
   pointer-events: none;
 }
 #fade {
-  background:
-    linear-gradient(#060d1c86, transparent 23%, transparent 77%, #03091474),
-    radial-gradient(ellipse at left top, #0a122274, transparent 45%);
+  background: var(--shade);
 }
 [hidden] {
   display: none !important;
+}
+/* The date of the photograph whose camera funnel is under the mouse. */
+#cameraLabel {
+  position: absolute;
+  padding: 5px 11px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: #0d141ce8;
+  color: var(--gold);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 button,
 input,
@@ -1497,7 +1510,14 @@ main.photo #activeFits{display:none}
 }
 /* The sides of a screen wider than the photo. */
 #entry:has(img) {
-  background: #8d9296;
+  background: #8f9bad;
+}
+#entry:has(img)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* The film of the walk has dark corners. */
+  background: var(--shade), radial-gradient(farthest-corner, #0000, #00000004 50%, #0000000c 70.7%, #00000016 86.6%, #00000023);
 }
 #entry[hidden] {
   display: none;
