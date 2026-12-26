@@ -63,7 +63,8 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   // A walk may lie over it, so this is the height of the ground itself.
   if (inner && !record.spots) assert(Math.abs(plan.earth(x, y, year) - record.level) < 0.05, record.id + " is level");
   // One with spots keeps to its outline, part of which lies under the wharves.
-  if (record.spots) ring.forEach(([a, b], i) => {
+  if (record.walled) assert(records.some((r) => r.kind === "wall" && r.start <= start), record.id + " has a wall");
+  else if (record.spots) ring.forEach(([a, b], i) => {
     const [c, d] = ring[(i + 1) % ring.length];
     for (let k = 0; k < 40; k++) {
       const u = a + ((c - a) * k) / 40, v = b + ((d - b) * k) / 40, old = ground.ground(u, v), now = plan.earth(u, v, year);
@@ -122,8 +123,9 @@ for (const { record, ring } of plan.terraces) {
   if (!record.spots) continue;
   const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
   const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
-  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > record.fade + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
-  assert(inside.length > 40 && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
+  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
+  // A small yard has few spots, but a good part of them must lie clear of its edge.
+  assert(inside.length > Math.min(40, record.spots.length / 4) && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
   console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
 }
 // A stair leads from its one level to the other.

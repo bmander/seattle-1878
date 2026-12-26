@@ -178,7 +178,7 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface walks crossings level bank lots spots fade step outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint wires".split(" ");
+  const keep = "id kind name line width surface unpaved walks crossings level bank lots spots fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint wires".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
   const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));

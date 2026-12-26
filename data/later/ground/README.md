@@ -31,7 +31,9 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-denny-swale-1892.json`: the lots between Pike and Olive, Sixth and Ninth, from the feet of the houses in
   photograph CT and the heights printed in 1893.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
-  ground on which it shows no firs.
+  ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
+- `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
+  photograph CR. `python3 -m seattle.fits.fit_yesler_mansion --write` makes the whole file. Its paths are in `streets.json`.
 - `yards-king-street-1888.json`: the wharf before the coal dock, the planks of the outer track, the terrace with white
   fences on Eighth Street, the lots on Seventh and the yard of Turner Hall, read from photograph CC.
 - `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
