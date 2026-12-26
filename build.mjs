@@ -35,6 +35,7 @@ import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles } from "./src/later/ground/squares.mjs";
 import { bake } from "./src/opening/bake.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
+import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz";
@@ -371,3 +372,7 @@ for (const name of readdirSync(dir, { recursive: true })) {
     write(dir + name, html.replace("<title", `<link rel="icon" href="${up}${icon}"><link rel="apple-touch-icon" href="${up}${touch}"><title`));
   }
 }
+
+// The service worker and the list of what it may keep. This stays the last step, since it notes
+// the contents of all files of the walk.
+await offline(dir);
