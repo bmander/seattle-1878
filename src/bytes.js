@@ -1,9 +1,10 @@
 import { gunzipSync } from "fflate";
 
 // Where a file of the walk is. The version keeps an old copy from being used after a change.
+// One for all that build.mjs packs, since a change to repack.js changes all of it.
 export function address(url) {
   const version =
-    url === "grounds.bin" ? "third3" : /^(coast|distance|first)\/.*(bin|gz)$/.test(url) ? "yard5" : "";
+    /^(grounds\.bin|(coast|distance|first)\/.*(bin|gz))$/.test(url) ? "yard6" : "";
   return version ? url + "?v=" + version : url;
 }
 // A file of the walk, unpacked. Some servers have already unpacked it.
