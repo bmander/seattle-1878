@@ -795,7 +795,7 @@ async function init() {
   };
   when.on(redate);
   viewer.resize();
-  cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
+  cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate,()=>workplaces.busy);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site),
     (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
     async (site) => {
