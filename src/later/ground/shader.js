@@ -144,7 +144,8 @@ void main(){
  }else if(k==${M.cross}){
   col=boards(st.yx,.29,4.4,seed,grit,vec3(.052,.044,.039))*(1.-.3*smoothstep(.5,.9,noise(at.xy*1.3)));
  }else if(k==${M.dirt}||k==${M.gravel}){
-  col=earth(st,min(hw-.3,hw>7.?5.2:3.4),grit,hw>7.?1.:.5);
+  // No grass at the sides where there are shops.
+  col=earth(st,kind.z>.5?hw+3.:min(hw-.3,hw>7.?5.2:3.4),grit,hw>7.?1.:.5);
   if(k==${M.gravel})col=mix(col,vec3(.046,.042,.041)*(.5+.5*grit+.4*noise(at.xy*9.)),.7);
   float fine=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
   col*=1.+(1.-smoothstep(8.,27.,depth))*(fine-.78)*.57;
@@ -259,6 +260,7 @@ void main(){
  if(k==${P.iron})col=vec3(.07,.075,.08);
  if(k==${P.glass})col=vec3(.2,.3,.3);
  if(k==${P.white})col=vec3(.8,.78,.75);
+ if(k==${P.stone})col=vec3(.6,.58,.54);
  col=lit(col,n,grit)*(.6+.45*fibre+.3*(tint-.5));
  if(k==${P.pile}){
   // Weed and barnacles up to the tide.

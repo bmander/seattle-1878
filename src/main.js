@@ -27,6 +27,7 @@ import { driving } from "./engines/driving.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks, threshold } from "./places.js";
 import { createViewer } from "./scene.js";
+import { inventoryPanel } from "./inventoryPanel.js";
 import { settingsMenu } from "./settings.js";
 import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
@@ -601,6 +602,7 @@ function wire() {
     if (!pose.photo && !aboard() && (years.key(e) || hours.key(e))) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
+    if (k === "i") $("inventoryButton").click();
     if (k === "m") $("map").click();
     if (k === "t") $("live").click();
     if (k === "r") stand(landmarks[0]);
@@ -719,6 +721,7 @@ function* wholeTown(base, gone) {
 }
 async function init() {
   settings = settingsMenu();
+  inventoryPanel();
   face = opening?.dial ?? compass($("compass"));
   if (params.get("ccd") === "0") $("film").checked = false;
   // The opening is on the screen already, unless the link leaves it out.

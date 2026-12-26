@@ -13,7 +13,7 @@
 | DY | across Front Street | the front on Front Street to its north end | about 1886 |
 | DZ | Mill Street, from the east | the building the day before the fire | June 5, 1889 |
 | EA | the railroad on Mill Street | the Post Building, the Miles store and the tower, by W. F. Boyd | about 1887 |
-| EB | Mill Street, from the south-east | the first horse car, by Theodore Peiser | autumn of 1884 |
+| EB | South Second at Mill, from the south-east | the first horse car, by Theodore Peiser | autumn of 1884 |
 | EC | the crossing | the turntable of the cable cars, by Frank La Roche | spring of 1889 |
 | ED | the walk on Mill Street | deep snow, from the album of Thomas Prosch | winter of 1884 to 1885 |
 | EE | the crossing | the ruins | June 1889 |
@@ -30,6 +30,8 @@
 `python3 -m seattle.fits.fit_yesler_leary` solves all eleven cameras and the building at once, from about 280 points.
 
 Most of these photographers did not tilt the camera to get the tower in. They raised its lens, so that walls stay upright on the plate. The middle of the lens then lies far below the middle of the picture, by up to a third of its width. With the lens held to the middle the two streets would meet at 46 degrees. With its place left free they meet at 58, and the map has 60. An entry in `data/later/photographs.json` can now have a `centre` for this, in parts of the width and the height.
+
+This building alone does not hold DZ and EB, which stand far from it. Their poses in the walk come from [the fit with the Occidental Hotel](first-street-car.md).
 
 | | Median error at 900 pixels wide | Lens below the middle, parts of the height |
 |---|---|---|
