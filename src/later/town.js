@@ -84,9 +84,11 @@ export function* surveying(records, height, { floors = null, seeds = true } = {}
 }
 // Buildings are drawn by squares, so that those out of view cost nothing. A house that one can
 // walk into is drawn by itself.
-export function squares(list) {
+export const squares = (list) => whole(squaring(list));
+export function* squaring(list) {
   const cells = new Map();
   for (const e of list) {
+    yield;
     const i = Math.floor(e.q.x / CELL), j = Math.floor(e.q.y / CELL), key = e.r.hollow ? "in" + e.r.id : i + "," + j;
     if (!cells.has(key)) cells.set(key, { key, i, j, hollow: !!e.r.hollow, members: [] });
     e.chunk = cells.get(key);
@@ -96,9 +98,11 @@ export function squares(list) {
 }
 // Detail is drawn by smaller squares. A house that one can walk into has one of its own.
 export const NEAR = 50;
-export function cellsOf(list) {
+export const cellsOf = (list) => whole(celling(list));
+export function* celling(list) {
   const cells = new Map(), middle = (v) => (Math.floor(v / NEAR) + 0.5) * NEAR;
   for (const e of list) {
+    yield;
     const key = e.r.hollow ? "in" + e.r.id : keyOf(e.q.x, e.q.y);
     if (!cells.has(key)) cells.set(key, { key, x: middle(e.q.x), y: middle(e.q.y), members: [] });
     cells.get(key).members.push(e);

@@ -6,7 +6,8 @@ import { carMaterial } from "../../engines/carModel.js";
 import { lettering } from "../../machinery/drawings.js";
 import { spare } from "../../spare.js";
 import { alive } from "../../time.js";
-import { engineMaterial, plate, shop } from "../../machinery/workshop.js";
+import { engineMaterial, plate } from "../../machinery/workshop.js";
+import { crew } from "../../crew.js";
 import { model } from "./models.js";
 import { radians, setOut, waterAt } from "./place.js";
 
@@ -33,7 +34,8 @@ function together(list) {
     return [g, m];
   });
 }
-// Two forms of one model, and the painted names, shared by all records that ask for it.
+// Two forms of one model, and the painted names, shared by all records that ask for it. The crew
+// draws them, see src/crew/fleet.js.
 function maker(material, plain) {
   const shapes = new Map(), painted = new Map();
   const paint = (words, wide, high, ink, bow) => {
@@ -44,37 +46,36 @@ function maker(material, plain) {
     }
     return painted.get(key);
   };
-  function shape(key, spec, fine) {
-    const id = key + (fine ? "+" : "-");
-    if (!shapes.has(id)) {
-      const b = shop(), signs = [];
-      const hull = spec.draw(b, spec, fine, (sign) => signs.push(sign));
-      const mesh = b.mesh(material);
-      shapes.set(id, { geometry: mesh.geometry, signs: fine ? together(signs.map((sign) => letter(sign, hull))) : [] });
-    }
-    return shapes.get(id);
+  const idOf = ({ key }, fine) => key + (fine ? "+" : "-");
+  function finish({ position, normal, look, sphere: [x, y, z, r], signs }) {
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.BufferAttribute(position, 3));
+    g.setAttribute("normal", new T.BufferAttribute(normal, 4, true));
+    g.setAttribute("look", new T.BufferAttribute(look, 4));
+    g.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), r);
+    return { geometry: g, signs: together(signs.map(({ text, wide, high, ink, bow, at, right, up }) => {
+      const mesh = plate(paint(text, wide, high, ink, bow), at, right, up, wide, high);
+      return [mesh.geometry, mesh.material];
+    })) };
   }
-  function letter({ text, at, side = 1, face, wide, high, ink, u, t, h, tilt, bow }, hull) {
-    // On the side of a car, or on its end where face tells which.
-    let up = [0, 0, 1], right = face ? [0, face, 0] : [-side, 0, 0];
-    const by = h ?? hull;
-    if (u !== undefined && by?.point) {
-      // Painted on the planks: it lies as the side of the ship does.
-      const p = by.point(u, t, side), q = by.point(u + wide / by.long / 2, t, side), r = by.point(u - wide / by.long / 2, t, side), v = by.point(u, t + 0.05, side);
-      const unit = (a, c) => { const d = a.map((x, i) => x - c[i]), n = hypot(...d); return d.map((x) => x / n); };
-      right = side > 0 ? unit(r, q) : unit(q, r);
-      up = unit(v, p);
-      at = [p[0], p[1] + side * 0.09, p[2]];
-    }
-    // Words that climb to the right, by radians.
-    if (tilt) [right, up] = [right.map((x, i) => x * Math.cos(tilt) + up[i] * Math.sin(tilt)), up.map((x, i) => x * Math.cos(tilt) - right[i] * Math.sin(tilt))];
-    const mesh = plate(paint(text, wide, high, ink, bow), at, right, up, wide, high);
-    return [mesh.geometry, mesh.material];
+  // Orders a form. then() is called when it is there. One that fails is not asked for again.
+  function order(thing, fine, rank, then) {
+    const id = idOf(thing, fine), { name, more } = thing;
+    shapes.set(id, null);
+    crew.call("fleet.draw", { name, more, fine }, { rank }).then((made) => {
+      if (gone) return;
+      shapes.set(id, finish(made));
+      then();
+    }).catch((error) => gone || (console.error("The model of " + name, error), shapes.set(id, false), then()));
   }
+  let gone = false;
   return {
-    shape,
+    // The form if it is there, null while it is on its way, false if it failed, or undefined.
+    shape: (thing, fine) => shapes.get(idOf(thing, fine)),
+    order,
     dispose() {
-      for (const { geometry, signs } of shapes.values()) { geometry.dispose(); for (const [g] of signs) g.dispose(); }
+      gone = true;
+      for (const { geometry, signs } of [...shapes.values()].filter(Boolean)) { geometry.dispose(); for (const [g] of signs) g.dispose(); }
       for (const m of painted.values()) { m.uniforms.drawn.value?.dispose(); m.dispose(); }
     },
   };
@@ -99,17 +100,17 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
   for (const record of list ?? await records()) {
     const add = (name, at, turn, level, rise = 0) => {
       const { key, spec } = model(name, record.spec);
-      if (spec) things.push({ record, key, spec, at, turn, level, rise, reach: spec.far ?? max(260, spec.long * 40), near: spec.near ?? max(28, spec.long * 1.6), mesh: null, year: null, up: false });
+      if (spec) things.push({ record, name, more: record.spec, key, spec, at, turn, level, rise, reach: spec.far ?? max(260, spec.long * 40), near: spec.near ?? max(28, spec.long * 1.6), mesh: null, year: null, up: false });
     };
     if (record.cars) for (const car of setOut(record, (name) => model(name).spec)) add(car.name, car.at, car.turn, car.level, car.rise);
     else add(record.model, record.at, radians(record.turn));
   }
 
   // Things that somebody else moves. own() tells where one is now, as { x, y, z, yaw, pitch },
-  // or null while it is not there or its mover draws it.
+  // or null while it is not there or its mover draws it. name and more are those of model().
   function join(list) {
-    for (const { record, key, spec, own } of list)
-      things.push({ record, key, spec, own, at: [0, 0], turn: 0, reach: spec.far, near: spec.near, mesh: null, year: null, up: false });
+    for (const { record, name, more, key, spec, own } of list)
+      things.push({ record, name, more, key, spec, own, at: [0, 0], turn: 0, reach: spec.far, near: spec.near, mesh: null, year: null, up: false });
   }
   function follow({ mesh, there, spot: { x, y, z, yaw, pitch } }) {
     mesh.rotation.set(0, yaw, pitch, "YZX");
@@ -145,7 +146,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     return true;
   }
   const show = (thing, fine) => {
-    const { mesh, there } = thing, { geometry, signs } = make.shape(thing.key, thing.spec, fine);
+    const { mesh, there } = thing, { geometry, signs } = make.shape(thing, fine);
     mesh.geometry = geometry;
     if (there) there.geometry = geometry;
     thing.fine = fine;
@@ -164,36 +165,49 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     }
   }
   const eye = new T.Vector3();
-  let last = null, missing = true, sight = null;
-  // Called before each frame. It puts all things in their places. A model that is missing is
-  // drawn in the time between the frames, the one that looks largest first.
+  let last = null, missing = true, sight = null, next = {}, coming = 0;
+  // Called before each frame. It puts all things in their places. The crew draws the models that
+  // are missing, those first that look largest, and each joins the scene in spare time.
   function update(now, camera) {
     if (typeof now !== "number") now = when?.now;
     sight = camera ?? viewer?.camera;
-    missing = !!look(now, sight);
-    if (missing) spare.wake();
+    next = look(now, sight);
+    ({ missing } = next);
+    if (next.drawn || next.order) spare.wake();
     last = now;
     return missing;
   }
   const quit = spare.add({
-    waiting: () => missing && !!sight,
+    waiting: () => !!sight && missing && !!(next.drawn || (next.order && coming < 2 * crew.hands)),
     soon: () => true,
     work() {
-      const next = look(last, sight);
-      if (next) draw(...next);
-      missing = !!look(last, sight);
-      if (next) spare.show(invalidate, !missing);
+      next = look(last, sight);
+      if (next.drawn) {
+        draw(...next.drawn);
+        next = look(last, sight);
+        spare.show(invalidate, !next.missing);
+      } else if (next.order) {
+        coming++;
+        make.order(...next.order, () => {
+          coming--;
+          next = look(last, sight);
+          spare.wake();
+        });
+        next = look(last, sight);
+      }
+      ({ missing } = next);
     },
   });
-  // The model that is wanted most, and whether from near by, or null.
+  // Of the models that are missing the one that is wanted most of those that are drawn, and of those
+  // to be ordered, each with whether it is for near by.
   function look(now, camera) {
-    if (!camera) return null;
+    if (!camera) return { missing: true };
     camera.getWorldPosition(eye);
     // Someone far above sees as far as someone who stands there with a glass.
     const zoom = max(1, (camera.projectionMatrix?.elements[5] ?? 1.6) / 1.6);
     // In the open country both share one range of depth already.
     const apart = far && camera.far < 1e5;
-    let wanting = null, best = Infinity;
+    const found = { missing: false, drawn: null, order: null }, best = { drawn: Infinity, order: Infinity };
     for (const thing of things) {
       const { reach, near } = thing;
       if (thing.own) {
@@ -210,13 +224,18 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         continue;
       }
       const fine = d < near * (thing.fine ? 1.15 : 1), ready = thing.mesh && thing.fine === fine;
-      if (!ready && d / reach < best) [wanting, best] = [[thing, fine], d / reach];
+      if (!ready) {
+        const shape = make.shape(thing, fine), what = shape ? "drawn" : "order";
+        // What the crew could not draw is missed no more, see order().
+        found.missing ||= shape !== false;
+        if (shape !== null && shape !== false && d / reach < best[what]) (found[what] = what === "order" ? [thing, fine, (1000 * d) / reach] : [thing, fine]), (best[what] = d / reach);
+      }
       if (thing.mesh) {
         if (thing.year !== now) { thing.set = put(thing); thing.year = now; }
         place(thing, apart && off > AWAY, d < SIGN);
       }
     }
-    return wanting;
+    return found;
   }
   // The next look() puts it in its place.
   function draw(thing, fine) {

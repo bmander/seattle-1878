@@ -49,7 +49,7 @@ import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
 import { EXTRAS, FIRST_FILES, GONE_FILE, PICTURES, gablesOf } from "./files.js";
-import { begin, prepare } from "./later/begin.js";
+import { begin, clear, prepare } from "./later/begin.js";
 import { FROM } from "./later/ground/plan.js";
 import { crew } from "./crew.js";
 import { timeline } from "./timeline.js";
@@ -328,7 +328,7 @@ function survey() {
   if (!terrains.has(phase)) {
     if (!grounds1878.has(phase)) grounds1878.set(phase, viewer.first.extend(extend(viewer.terrain, city, phase)));
     const town = grounds1878.get(phase);
-    terrains.set(phase, later?.extend?.(town) ?? town);
+    terrains.set(phase, (viewer.later ?? viewer.streets)?.extend?.(town) ?? town);
   }
   terrain = workplaces.extend(terrains.get(phase));
 }
@@ -736,7 +736,7 @@ async function init() {
   const first = asked(location), back = (first.linked || opening ? first.year : WALK) < REBUILT;
   // The crew lays out the later town meanwhile, as the build has it. See grow().
   const crewed = LATER && first.year >= FROM && { ready: true, phase: LOWER };
-  if (crewed) (begun = begin(crew, crewed)).catch(() => {});
+  if (crewed) (begun = begin(crew, crewed)).then(clear).catch(() => {});
   let [gone, grounds, base, info, shore, ranges, slope, early, probe, roads, seen, hourly, stars] = await Promise.all([
     back ? bytes(GONE_FILE) : null,
     ...FIRST_FILES.map((u) => bytes(u)),
@@ -1065,7 +1065,16 @@ async function grow() {
   const earth = await import("./later/all.js"), old = terrain.raw;
   // The build has made the streets on the low grade of Mill Street, and for no fitted building.
   const phase = millPhase({ ...pose, photo: null }), fitted = Object.keys(city.fitParams).length > 0, ready = phase === LOWER && !fitted;
-  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, phase, fitted, ready, begun: ready ? begun : null });
+  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, phase, fitted, ready, begun: ready ? begun : null, opens: (streets) => (viewer.streets = streets).update(), risen: ([w, s, e, n]) => {
+    // One stands on the new ground as soon as it lies there.
+    if (pose.x > w && pose.x < e && pose.y > s && pose.y < n) redate(when.now);
+  } });
+  // One can walk on the streets before the houses are ready.
+  viewer.streets = ground;
+  footing = earth.footing;
+  terrains.clear();
+  survey();
+  ground.update();
   opening?.built(0.4, BUILDS);
   const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, laid: ground.laid, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await earth.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
@@ -1074,7 +1083,6 @@ async function grow() {
   earth.doors(driver).forEach(workplaces.expect);
   await workplaces.due(params.has("photo") ? null : params.get("station"));
   later = viewer.later = earth.join(ground, town, fleet);
-  footing = earth.footing;
   terrains.clear();
   survey();
   fleet.settle();
