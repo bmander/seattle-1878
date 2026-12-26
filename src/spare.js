@@ -36,7 +36,7 @@ export function spareTime({ clock = () => performance.now(), wait = setTimeout, 
   };
   const spare = {
     // How long a slice between two pictures may take.
-    set share(ms) { share = ms; },
+    set share(ms = SHARE) { share = ms; },
     // While the opening covers the walk no picture has to wait, and no hand either.
     covered: false,
     // Called after every picture in motion.

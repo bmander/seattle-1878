@@ -1,14 +1,12 @@
-// The opening: its model unpacks and grows, its files are all there, and its camera ends just
-// where the walk begins.
+// The opening of a visit with a link: its model unpacks and grows, and its files are all there.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { EXTRAS, FIRST_FILES, GONE_FILE, LATER_FILES, PICTURES } from "../src/files.js";
-import { threshold } from "../src/places.js";
 import { FIRE, SUMMER as FIRST, GROWN, LAST, REBUILT, START } from "../src/years.js";
 import { tick, TICKS } from "../src/opening/grids.js";
 import { unpack } from "../src/opening/town.js";
-import { above, down, facing, matrix, poster, POSTER } from "../src/opening/views.js";
+import { above, poster, POSTER } from "../src/opening/views.js";
 
 const packed = readFileSync("dist/opening/town.gz");
 assert(packed.length < 200e3, `The model of the opening is small enough to come first: ${packed.length} bytes`);
@@ -24,7 +22,7 @@ assert(at(GROWN) > 9000, `Buildings at the end: ${at(GROWN)}`);
 
 // The file list within the page. Its sizes make the bar.
 const html = readFileSync("dist/index.html", "utf8");
-assert(!html.includes("/*OPENING*/") && !html.includes("/*APP*/"));
+for (const slot of ["GATE", "ENTRY", "ENTRYPOSTER", "OPENING", "APP"]) assert(!html.includes(`/*${slot}*/`), slot);
 const rows = [...html.matchAll(/\["([\w./-]+?)(?:\?v=\w+)?",(\d+),([\d.]+)(?:,(1|0))?(?:,([\d.]+))?\]/g)];
 const names = rows.map(([, file]) => file), tiles = rows.filter((row) => row[4] === "1" && row[1].startsWith("coast/")).length, streets = rows.filter((row) => row[1].startsWith("later/streets/"));
 const gone = rows.find((row) => row[1] === GONE_FILE);
@@ -44,7 +42,7 @@ const listed = rows.filter((row) => row[1].startsWith("code/")), mill = listed.f
 for (const some of [mill, town]) for (const [, file] of some) for (const piece of asks(file)) assert([...first, ...some.map((row) => row[1])].includes(piece), `${file} finds ${piece} there`);
 assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece starts a second viewer");
 assert(!listed.some((row) => first.includes(row[1])));
-for (const inside of ["tending", "operating", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !first.some((name) => name.includes(inside)), inside + " comes when somebody is near");
+for (const inside of ["tending", "operating", "messenger", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !first.some((name) => name.includes(inside)), inside + " comes when somebody is near");
 assert(+rows.find((row) => row[1] === "viewer.js")[2] < 800e3, "The viewer starts with less than half of its code");
 for (const [, file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");
@@ -76,21 +74,4 @@ assert(inline[1].length < 48e3, `It is small enough to wait for: ${inline[1].len
   assert(POSTER.side > 21 / 9, "Also a very wide one");
 }
 
-// Where a point of the map is on the screen, from -1 to 1.
-const project = (view, [x, y, z]) => {
-  const m = matrix(view), at = (r) => m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r];
-  return [at(0) / at(3), at(1) / at(3)];
-};
-const [x, y] = threshold.at, [yaw, pitch] = threshold.look, eye = [x, y, -50];
-for (const [w, h] of [[1280, 800], [390, 844]]) {
-  const street = facing(eye, yaw, pitch, 60), end = down(w, h, street, 1), close = (a, b) => a.forEach((v, i) => assert(Math.abs(v - b[i]) < 1e-3, `${a} is not ${b}`));
-  close(end.cam, eye);
-  // Straight ahead is the middle, and the field of view is that of the walk.
-  close(project(end, eye.map((v, i) => v + 50 * street.axes[2][i])), [0, 0]);
-  const up = Math.tan(Math.PI / 6);
-  close(project(end, eye.map((v, i) => v + 50 * (street.axes[2][i] + up * street.axes[1][i]))), [0, 1]);
-  // No jump at the start of the way down, and always above the ground on it.
-  close([...matrix(down(w, h, street, 0))].map((v) => v / 1000), [...matrix(above(w, h, 1))].map((v) => v / 1000));
-  for (let t = 0; t <= 1; t += 0.01) assert(down(w, h, street, t).cam[2] >= eye[2] - 1e-6);
-}
-console.log(`The opening grows from ${at(FIRST)} to ${at(START)} buildings in ${packed.length} bytes and lands where the walk begins.`);
+console.log(`The opening grows from ${at(FIRST)} to ${at(START)} buildings in ${packed.length} bytes.`);

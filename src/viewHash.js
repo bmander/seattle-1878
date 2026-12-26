@@ -1,14 +1,10 @@
 import { MathUtils } from "three";
 import { SUMMER as FIRST, LAST, WALK } from "./time.js";
 import { fromScene, toScene, gridBearing } from "./coords.js";
+import { walkFov } from "./lens.js";
+export { walkFov };
 
 const { clamp, degToRad, radToDeg, euclideanModulo } = MathUtils;
-
-// Unzoomed vertical lens, shared by rendering and link restoration.
-// It is the same everywhere in town.
-export function walkFov(aspect) {
-  return Math.min(101, Math.max(57, radToDeg(2 * Math.atan(0.55 / aspect))));
-}
 
 function halfWidth(aspect) {
   return aspect * Math.tan(degToRad(walkFov(aspect)) / 2);

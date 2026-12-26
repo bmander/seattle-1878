@@ -1,15 +1,12 @@
-// The first thing on the page, ahead of the viewer. The town grows from the summer village of 1851 to the year of
-// the walk as fast as the files come in, and then the camera goes down into the street, where
-// the walk takes over from the same place. This script starts the downloads as well, so that
-// they need not wait for the viewer. A link goes straight to its view as soon as that is there.
-import { asked } from "../asked.js";
+// What a visit with a link shows while the walk loads, ahead of the viewer. The town grows from
+// the summer village of 1851 to the year of the link as fast as the files come in, and then the
+// view of the link shows. A visit without one opens with the picture of src/entry/ instead.
 import { FIRE, SUMMER as FIRST, LAST } from "../years.js";
 
 const $ = (id) => document.getElementById(id);
-const query = new URLSearchParams(location.search), { linked, year: until } = asked(location);
+const { kind, asks, downloads } = globalThis.arrival, { year: until } = asks;
 const LOADED = 0.5; // the share of the bar for the downloads. The rest is for the building, which takes as long.
 const FIRST_LOOK = 1500; // milliseconds that the walk waits at most for the first picture here
-const PATIENCE = 12000; // milliseconds after which the walk shows without the way down
 
 const EVENTS = [
   [FIRST, "Dzidzilalich, a village on the point, and forest behind it"],
@@ -28,58 +25,6 @@ const EVENTS = [
 ];
 const place = (year) => ((year - FIRST) / (LAST - FIRST)) * 100;
 
-// The files of the walk with their sizes. The bar goes by bytes.
-function downloads(until, tell) {
-  const files = FILES.filter(([, , from, street, to]) => until >= from && !(until >= to) && !(street && linked)), whole = files.reduce((sum, [, size]) => sum + size, 0), held = new Map(), got = new Map();
-  const note = (url, bytes) => {
-    got.set(url, bytes);
-    tell([...got.values()].reduce((sum, v) => sum + v, 0) / whole);
-  };
-  async function fetched(url, size) {
-    const reply = await fetch(url, { priority: "low" }); // after the town and the viewer
-    if (!reply.ok || !reply.body) throw Error(url + " missing");
-    const reader = reply.body.getReader(), parts = [];
-    let have = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parts.push(value);
-      have += value.length;
-      // A server may send a file unpacked, and so longer than it is.
-      note(url, Math.min(size, have));
-    }
-    const all = new Uint8Array(have);
-    let at = 0;
-    for (const part of parts) all.set(part, at), (at += part.length);
-    note(url, size);
-    return all;
-  }
-  function ahead(url, size, how) {
-    const link = Object.assign(document.createElement("link"), { href: url, ...how });
-    link.onload = () => note(url, size);
-    document.head.append(link);
-  }
-  for (const [url, size] of files) {
-    if (url.startsWith("viewer.js")) document.addEventListener("load", (e) => e.target.id === "viewer" && note(url, size), true); // Its element comes later.
-    else if (url.endsWith(".jpg")) ahead(url, size, { rel: "preload", as: "image", crossOrigin: "anonymous" });
-    else if (url.endsWith(".js")) {
-      // The rest of the viewer. An older browser keeps the file until the walk asks for it.
-      if (document.createElement("link").relList.supports("modulepreload")) ahead(url, size, { rel: "modulepreload" });
-      else fetched(url, size).catch(() => {});
-    } else {
-      const file = fetched(url, size);
-      // The walk asks for it again and finds out for itself.
-      file.catch(() => held.delete(url));
-      held.set(url, file);
-    }
-  }
-  return (url) => {
-    const file = held.get(url);
-    held.delete(url);
-    return file;
-  };
-}
-
 function opening() {
   const main = document.querySelector("main"), layer = $("opening"), rail = $("openingRail");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -88,8 +33,8 @@ function opening() {
     const k = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.6e6 / (innerWidth * innerHeight)));
     return [innerWidth, innerHeight].map((v) => Math.max(1, Math.round(v * k)));
   };
-  let post, worker = null, onPage = false, landed, seen, reached = 0;
-  const down = new Promise((done) => (landed = done)), shown = new Promise((done) => (seen = done));
+  let post, worker = null, onPage = false, seen, reached = 0;
+  const shown = new Promise((done) => (seen = done));
   setTimeout(seen, FIRST_LOOK);
   main.classList.add("opening");
   layer.hidden = false;
@@ -97,16 +42,14 @@ function opening() {
 
   function hear({ data }) {
     if (data.failed) return failed(data.failed);
-    if (data.landed) return landed();
     const { year, buildings, share } = data, [from, words] = EVENTS.findLast(([at]) => at <= year + 0.01);
     // With the second picture the first one has reached the screen.
     if (layer.classList.contains("drawn")) requestAnimationFrame(seen);
     layer.classList.add("drawn");
     $("openingYear").textContent = $("openingDate").textContent = Math.floor(year + 1e-6);
     $("openingCount").textContent = `${buildings.toLocaleString("en-US")} buildings`;
-    $("openingEvent").textContent = share < 1 && year - from < 2.6 ? words : "";
-    $("openingShare").textContent = share < 1 ? `Loading, ${Math.min(99, Math.round(share * 100))}%` : "Ready";
-    if (share === 1) layer.classList.add("ready");
+    $("openingEvent").textContent = year - from < 2.6 ? words : "";
+    $("openingShare").textContent = `Loading, ${Math.min(99, Math.round(share * 100))}%`;
     rail.style.setProperty("--at", place(year) + "%");
     rail.setAttribute("aria-valuenow", Math.round(share * 100));
   }
@@ -122,8 +65,7 @@ function opening() {
   function failed(why) {
     if (onPage) {
       seen();
-      console.warn("No picture for the opening:", why);
-      return landed();
+      return console.warn("No picture for the opening:", why);
     }
     onPage = true;
     worker?.terminate();
@@ -153,24 +95,18 @@ function opening() {
     failed(error);
   }
 
-  const resize = () => post({ size: size() }), skip = (e) => {
-    if (e.type === "pointerdown" || ["Escape", "Enter", " "].includes(e.key)) post({ skip: true });
-  };
+  const resize = () => post({ size: size() });
   addEventListener("resize", resize);
-  addEventListener("keydown", skip);
-  layer.addEventListener("pointerdown", skip);
 
   function report(share, next) {
     if (share < reached) return;
     reached = share;
     post({ share, next });
   }
-  const take = downloads(until, (share) => {
+  const take = downloads(asks, (share) => {
     report(LOADED * share, LOADED * Math.min(1, share + 0.03));
   });
   return {
-    // Whether the walk begins in the street, and not at the view of a link.
-    street: !linked,
     // Once the first picture is there. The shaders of the walk would hold it up.
     shown,
     // A file that is on its way already.
@@ -181,15 +117,8 @@ function opening() {
       if (words) $("openingWork").textContent = words;
       report(LOADED + (1 - LOADED) * share, LOADED + (1 - LOADED) * next);
     },
-    // The way down to [place of the eye, yaw, pitch, field of view]. Done when the walk is to show.
-    land(...street) {
-      post({ street });
-      setTimeout(landed, PATIENCE);
-      return down;
-    },
     close() {
       removeEventListener("resize", resize);
-      removeEventListener("keydown", skip);
       main.classList.remove("opening");
       layer.classList.add("over");
       setTimeout(() => {
@@ -204,6 +133,4 @@ function opening() {
   };
 }
 
-// The register used to be a part of the map.
-if (query.get("map") === "register") location.replace("register.html" + (query.has("site") ? "?site=" + encodeURIComponent(query.get("site")) : ""));
-else if (query.get("ui") !== "0" && query.get("intro") !== "0") globalThis.overture = opening(); // The name opening is taken by the element.
+if (kind === "opening") globalThis.overture = opening(); // The name opening is taken by the element.

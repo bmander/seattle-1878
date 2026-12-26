@@ -179,7 +179,7 @@ export function* planning(records, ground) {
       if (from <= start && end <= to && a < e && d > w && c < h && f > s) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
     Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] });
     terraces.push(body);
-    const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]) };
+    const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]), step: record.step };
     return [
       ...flat.map((zone) => ({ ...zone, poly: zone.poly.map((v, i) => (i % 3 === 2 ? SEAM : v)), z })),
       ...rest.map((poly) => ({ ...body, body, poly, box: box(poly), bank: seams })),
@@ -188,6 +188,7 @@ export function* planning(records, ground) {
 
   // Uneven land whose heights are known at a number of spots. A smooth surface goes
   // through them, and over the last metres inside the outline it returns to the old ground.
+  // With walled it keeps its heights up to the outline, for a wall stands there.
   function relief(record, flat) {
     const { body } = flat[0], { ring } = body, outer = box(ring.flatMap(([x, y]) => [x, y, 0])), fade = record.fade ?? 10, step = record.step ?? 2.5;
     const surface = through(record.spots), known = new Map();
@@ -195,7 +196,7 @@ export function* planning(records, ground) {
       const key = i * 100003 + j;
       let z = known.get(key);
       if (z === undefined) {
-        const x = i * step, y = j * step, under = ground.ground(x, y), k = ease(-apart(ring, x, y, true) / fade), wanted = surface(x, y);
+        const x = i * step, y = j * step, under = ground.ground(x, y), k = record.walled ? 1 : ease(-apart(ring, x, y, true) / fade), wanted = surface(x, y);
         known.set(key, z = under === null ? (k > 0 ? wanted : SEA) : under + (wanted - under) * k);
       }
       return z;
@@ -375,7 +376,7 @@ export function* planning(records, ground) {
       if (x < l - r || x > e + r || y < b - r || y > t + r) continue;
       const [d, p, q, j] = toward(other, x, y);
       if (d > far) continue;
-      const gap = height(other, p, q, j) - own(way, p, q, i);
+      const gap = height(other, p, q, j) - own(way, p, q, toward(way, p, q)[3]);
       if (abs(gap) > 11) continue;
       const w = 1 - ease(d / max(4, min(far, abs(gap) * 9)));
       const pull = w / (1.0001 - w) * (1 + other.order * 0.01);
@@ -417,7 +418,9 @@ export function* planning(records, ground) {
         poly[2] = marks[0], poly[8] = marks[1];
         if (area(poly) > 0.05) zones.push({ ...common, i, dir, origin, arc, poly, box: box(poly), half: to - from, ...more });
       };
-      lay(r, l, [right ? SEAM : EDGE, left ? SEAM : EDGE], { kind: "road", mat: M[surface], rank: RANK.road + way.order, z: z(LIFT[surface]) });
+      // A stretch of a planked street can still be earth.
+      const [from, to] = way.record.unpaved ?? [0, 0], bare = arc + 0.5 * (way.arc[i + 1] - arc);
+      lay(r, l, [right ? SEAM : EDGE, left ? SEAM : EDGE], { kind: "road", mat: bare > from && bare < to ? M.gravel : M[surface], rank: RANK.road + way.order, z: z(LIFT[surface]) });
       const walk = { kind: "walk", mat: M.walk, rank: RANK.walk + way.order, z: z(LIFT[surface] + KERBED) };
       if (left) lay(l, half, [KERB, EDGE], walk);
       if (right) lay(-half, r, [EDGE, KERB], walk);
@@ -467,14 +470,18 @@ export function* planning(records, ground) {
     if (way.record.crossings === false) continue;
     if (other.surface === "path" || way.surface === "path" || !(way.walks[0] || way.walks[1]) || !other.walks.some(Boolean) || roll < 2 || turn < 0.6) continue;
     // Not where the street merely ends short of the other or its line bends.
-    if (s < -1 || s > way.length + 1 || t < 1 || t > other.length - 1) continue;
+    const open = other.record.crossings === true && (t < 1 || t > other.length - 1);
+    if (s < -1 || s > way.length + 1 || (!open && (t < 1 || t > other.length - 1))) continue;
     const [u, v, i] = way.at(max(0, min(way.length, s))).slice(2);
     for (const side of [0, 1]) {
       const walk = way.walks[side];
       if (!walk) continue;
       const o = (side ? -1 : 1) * (way.half - walk / 2), w = min(1.7, walk) / 2, long = roll / turn;
       // Skewed streets: the ends follow the kerb of the other.
-      const [p, q] = other.dirs[j], lean = (u * p + v * q) / (u * q - v * p);
+      const [p, q] = other.dirs[j], along = t + o * (u * q - v * p);
+      // A street with `crossings` that begins or ends here has planks on the side on which it runs.
+      if (open && (along < walk || along > other.length - walk)) continue;
+      const lean = (u * p + v * q) / (u * q - v * p);
       const at = (e, h) => [x + u * (e - h * lean) - v * h, y + v * (e - h * lean) + u * h];
       const from = other.half - other.walks[0], to = other.half - other.walks[1], up = u * q - v * p > 0;
       const near = -(up ? from : to) / turn, far = (up ? to : from) / turn;
@@ -621,6 +628,9 @@ export function* planning(records, ground) {
     return best && high;
   }
 
+  // The day in the middle of a life on which a yard with a wall round it was laid out at a place.
+  const walling = (x, y, start, end) => terraces.find((o) => o.record.walled && o.start > start + 0.01 && o.start < end - 0.01 && o.covers(x, y))?.start ?? null;
+
   // What is left of a zone under those that lie on top of it, in pieces with a life each.
   function pieces(zone) {
     if (zone.pieces) return zone.pieces;
@@ -644,7 +654,7 @@ export function* planning(records, ground) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, curved, cuts };
+  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, walling, curved, cuts };
 }
 
 export const middle = (poly) => {
