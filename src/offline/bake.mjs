@@ -1,0 +1,42 @@
+// The last step of the build: the service worker, the list of the files of this release with
+// their hashes, and what the page needs to know of both.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { build } from "esbuild";
+import { hashOf } from "./hash.js";
+import { KEEP, listOf, MOST, releaseIn, WORKER } from "./settings.js";
+
+// Scans and studies are copied as they are. They are large, and seldom looked at twice. The worker
+// lets them pass, like the pages and whatever else is not in the list.
+const scan = (file) => existsSync("public/research/" + file) || /^(books|survey)\//.test(file) && existsSync("public/" + file);
+
+export async function list(dir) {
+  const files = readdirSync(dir, { recursive: true }).map((f) => f.replaceAll("\\", "/")).sort(), hashes = {};
+  for (const file of files) {
+    if (file === WORKER || file.startsWith("offline/") || file.endsWith(".html") || scan(file) || !statSync(dir + file).isFile()) continue;
+    hashes[file] = await hashOf(readFileSync(dir + file));
+  }
+  return hashes;
+}
+// The page as it was before this step.
+const plain = (html) => html.replace(/<meta name="release"[^>]*>/, "").replace(/<script id="offline">[^]*?<\/script>/, "");
+
+// dir ends with a slash. The tests ask for other limits.
+export async function offline(dir, { keep = KEEP, most = {} } = {}) {
+  const small = async (entry, define = {}) => {
+    const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/offline/" + entry], bundle: true, minify: true, write: false, format: "iife", target: "es2022", define });
+    return text.trim();
+  };
+  const html = plain(readFileSync(dir + "index.html", "utf8"));
+  rmSync(dir + "offline", { recursive: true, force: true });
+  writeFileSync(dir + WORKER, await small(keep ? "worker.js" : "leave.js", { MOST: JSON.stringify({ ...MOST, ...most }) }));
+  writeFileSync(dir + "index.html", html);
+  if (!keep) return null;
+  const files = JSON.stringify(await list(dir)), release = await hashOf(new TextEncoder().encode(files + html));
+  mkdirSync(dir + "offline");
+  writeFileSync(dir + listOf(release), files);
+  const script = await small("page.js", { RELEASE: JSON.stringify(release) });
+  const page = html.replace("<title", () => `<meta name="release" content="${release}"><title`).replace("</body>", () => `<script id="offline">${script}</script></body>`);
+  if (releaseIn(page) !== release || !page.includes('id="offline"')) throw Error("index.html has no place for the script of src/offline/.");
+  writeFileSync(dir + "index.html", page);
+  return release;
+}
