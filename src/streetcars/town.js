@@ -24,7 +24,7 @@ export function town({ scene, records, height, fleet }) {
   for (const car of traffic.all) Object.assign(car, { model: null, far: Infinity });
   // The far forms stay with the fleet. It asks for them before each picture.
   fleet.join(traffic.all.flatMap((car) => car.record.cars.map((name, i) => ({
-    record: car.record, ...model(name, i ? null : car.record.spec),
+    record: car.record, name, more: i ? null : car.record.spec, ...model(name, i ? null : car.record.spec),
     own: () => (car.model || !car.machine ? null : car.at[i] ?? null),
   }))));
 
