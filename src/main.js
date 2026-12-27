@@ -36,6 +36,8 @@ import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
+import { iris } from "./iris.js";
+import { moon } from "./moon.js";
 import { starMesh } from "./stars.js";
 import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
@@ -54,7 +56,7 @@ import { dateline } from "./dateline.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
-import { FIRST_FILES, GONE_FILE, LAND_FILE, PICTURES, SIGHTINGS, STARS, TOWN_FILES, WEATHER, gablesOf } from "./files.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, MOON, PICTURES, SIGHTINGS, STARS, TOWN_FILES, WEATHER, gablesOf } from "./files.js";
 import { crosshair, gameMode } from "./gameMode.js";
 import { begin, clear, prepare } from "./later/begin.js";
 import { FROM } from "./later/ground/plan.js";
@@ -448,6 +450,9 @@ function frame(now) {
     pose.zoom = easedZoom(pose.zoom, zoomTarget, dt);
     invalidate();
   }
+  // The iris follows the light in the view, see iris.js. Without a graphics card it goes there at once.
+  const adapting = iris.step(viewer.software ? Infinity : beat, viewer.camera, !!pose.photo);
+  if (adapting) invalidate();
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
   if (free && turn) {
@@ -480,7 +485,7 @@ function frame(now) {
     const live = viewer.live = workplaces.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
-      (!pose.photo && pose.zoom !== zoomTarget) ||
+      (!pose.photo && pose.zoom !== zoomTarget) || adapting ||
       !!((r || f || turn) && !aboard() || input.active && !live) ||
       viewer.software && !!live;
     // Without a graphics card the picture in motion is as small as it may be.
@@ -1051,6 +1056,8 @@ async function init() {
       survey();
     }
     const small = bytes(gablesOf(city)), stars = bytes(STARS).catch((e) => console.error(e));
+    // Nothing waits for the face of the moon.
+    picture(MOON).then((face) => { moon.show(face); invalidate(); }).catch((e) => console.error(e));
     if (back) await burnt.ask();
     gables.add(...unpack(await small, viewer.material).children);
     wind = plume(viewer.scene);
