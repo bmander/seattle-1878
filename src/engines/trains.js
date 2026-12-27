@@ -1,6 +1,6 @@
 import * as T from "three";
 import { carMaterial, carShape, coalShape } from "./carModel.js";
-import { buildEngine } from "./engineModel.js";
+import { assembled, buildEngine } from "./engineModel.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
@@ -31,12 +31,21 @@ function setTruck(node, line, at, yaw) {
   node.rotation.y = wrap(line.heading(at, 1) - yaw);
 }
 
+// Builds the engines one by one ahead of trains(), since each takes a while.
+const built = new Map();
+export function* engines() {
+  for (const spec of specs) {
+    built.set(spec, yield* assembled(spec));
+    yield;
+  }
+}
 export function trains(scene, place, height) {
   const material = carMaterial(), all = new T.Group();
   all.name = "Trains";
   scene.add(all);
   const list = specs.map((spec) => {
-    const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = buildEngine(spec);
+    const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = built.get(spec) ?? buildEngine(spec);
+    built.delete(spec);
     all.add(model.group);
     // Where there is a yard the cars are filled and emptied, so their coal is a thing by itself.
     const yard = spec.yard ? new Yard(place.railways, place.yards, spec) : null, build = yard ? { ...spec.cars, load: false } : spec.cars;

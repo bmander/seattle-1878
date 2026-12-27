@@ -26,8 +26,9 @@ export function calendar(job) {
   };
   return {
     // The whole of the building, from the empty lot on.
+    empty: frame - DAY,
     rise() {
-      when.set(frame - DAY);
+      when.set(this.empty);
       go(done);
     },
     // here: whether one stands before the lot.

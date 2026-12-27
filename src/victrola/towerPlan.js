@@ -16,7 +16,7 @@ const ca = cos(angle), sa = sin(angle);
 export const outside = (x, y) => [SITE.at[0] + x * ca - y * sa, SITE.at[1] + x * sa + y * ca];
 export const inside = (X, Y) => { const a = X - SITE.at[0], b = Y - SITE.at[1]; return [a * ca + b * sa, b * ca - a * sa]; };
 // The years of the two records. In the last days of July 1889 the shops take the place of the stairs.
-export const START = 1881.165, SWAP = 1889.61, GONE = 1893.5;
+export const START = 1881.165, SWAP = 1889.61, GONE = 1919; // the row stood longer than the walk lasts
 
 // The openings that the shell has, see later/landmarks/stetson-post.js.
 export const gate = { x: [-2.69, -1.43], sill: 0.02, head: 2.32 };

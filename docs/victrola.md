@@ -1,8 +1,8 @@
 # Play the Victrola
 
-The middle house of the [Stetson and Post Block](research/stetson-post.md), on Second Street at Marion, has a tower. Its front door stands open from the first evening of the house in 1881 until 1893. Go up the long stair from Second, or from 1889 on over the terrace of the shops from Marion, and then up through the hall, the landing and the attic into the tower. A ladder leads through a hatch to a little room under the bell of the roof, with a round light on each side. The machine stands there with its records. `?station=victrola` leads there at once.
+The middle house of the [Stetson and Post Block](research/stetson-post.md), on Second Street at Marion, has a tower. Its front door stands open from the first evening of the house in 1881 to the end of the walk in 1903. Go up the long stair from Second, or from 1889 on over the terrace of the shops from Marion, and then up through the hall, the landing and the attic into the tower. A ladder leads through a hatch to a little room under the bell of the roof, with a round light on each side. The machine stands there with its records. `?station=victrola` leads there at once.
 
-**It does not belong there.** The first Victrola was sold in 1906, thirteen years after the last evening of the walk, and the records are from 1907 to 1924. The rooms on the way up, with all their furniture, are a guess as well: we know the house only from outside.
+**It does not belong there.** The first Victrola was sold in 1906, three years after the last evening of the walk, and the records are from 1907 to 1924. The rooms on the way up, with all their furniture, are a guess as well: we know the house only from outside.
 
 ## On the way up
 

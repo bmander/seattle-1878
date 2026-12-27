@@ -9,6 +9,8 @@ import { file, records } from "../src/victrola/records.js";
 import { distance, stands, storey, towerFloors, within } from "../src/victrola/towerFloors.js";
 import { angle, attic, bay, bellAt, FLOOR, flights, floors, front, gate, GONE, hall, inside, lamps, levels, machine as its, outside, parlour, parlourThings, rack, SITE, solids, stand, START, SWAP, tower, trunk, windows } from "../src/victrola/towerPlan.js";
 import "./kit/page.mjs";
+import { alive } from "../src/time.js";
+import { LAST } from "../src/years.js";
 import { laterTown } from "./kit/later.mjs";
 
 const { abs, hypot, max, min, round } = Math, X = (p) => tower.mid[0] + p, Y = (q) => tower.mid[1] + q;
@@ -42,7 +44,7 @@ const places = {
   "corner of the tower stairs": [X(-1.1), Y(1.1), flights.third.top], gallery: [X(0.9), Y(1.1), levels.gallery], "north end of the gallery": [X(-1.1), Y(-0.9), levels.gallery],
   "west light of the bell": [X(0), Y(-0.4), levels.bell], machine: stand.at,
 };
-for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6, 4, -17, 4]], [1892, "Marion Street", [17.7, 4], [-6, 21, -11, 6]]]) {
+for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6, 4, -17, 4]], [1892, "Marion Street", [17.7, 4], [-6, 21, -11, 6]], [1903.4, "Marion Street", [17.7, 4], [-6, 21, -11, 6]]]) {
   date.now = year;
   const height = streets.height(...outside(...from)), list = reach([...from, height], box);
   for (const [name, p] of Object.entries(places)) assert(gap(list, p) < 0.25, `${year}: no way on foot to the ${name}, only to ${gap(list, p).toFixed(2)} m`);
@@ -84,6 +86,8 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
     const [a, b] = bellAt(levels.bell + z);
     assert(abs(x - tower.mid[0]) < a && abs(y - tower.mid[1]) < b, `Through the roof at ${[x, y, z]}`);
   }
+  // The door is open just as long as the walk shows the block, or one would look into an empty shell.
+  for (const year of [1880, 1882, 1889, 1890, 1893.4, 1893.6, 1897, LAST]) assert.equal(stands(year), SITE.records.some((id) => alive(all.find((r) => r.id === id), year)), `The house and its records differ in ${year}`);
   assert(!stands(START - 0.01) && stands(START) && stands(GONE - 0.01) && !stands(GONE) && SWAP > START && SWAP < GONE);
   assert.equal(distance(...outside(-2, 0), FLOOR + 1), 0);
   const [p, q] = inside(...outside(3, -4));

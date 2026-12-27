@@ -2,6 +2,7 @@
 and fog. Run from the project directory. Sources in public/distance/credits.txt.
 
     python3 -m seattle.tools.weather        writes public/distance/weather.gz
+    python3 -m seattle.tools.weather lend   only the years after LAST, from the file as it is, without downloads
     python3 -m seattle.tools.weather check  tries the method on days whose weather is known
 
 It needs h5py besides requirements.txt, and about 10 GB of downloads, of which it keeps little.
@@ -28,7 +29,8 @@ Seattle T. S. Phelps wrote that the night before, January 25, 1856, set in heavi
 misty, and that they fought beneath an overcast and lowering sky.
 
 The years from 1851 to 1855 are not worked out. Each is lent whole by the year twelve years
-later, 1863 to 1867, with its weather as it stands in the file.
+later, 1863 to 1867, with its weather as it stands in the file. In the same way the years from 1894
+to 1903 are lent by those from 1882 to 1891, though for them the work could be done.
 
 The file has four tables, one after the other, from midnight of January 1, 1851, Pacific
 standard time. Eight times a day: the share of the sky under cloud in percent, the temperature
@@ -52,6 +54,7 @@ OLYMPIA, ESQUIMALT, SEATTLE, AIRPORT = "USC00456109", "CAN01012700", "USW0002428
 HOURLY = "727930-24233"  # the airport again
 FIRST, LAST = date(1856, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
 LENT, LATER = range(1851, 1856), 12  # years before FIRST, and how many years later the lender is
+LOANED, EARLIER = range(1894, 1904), 12  # years after LAST, and how many years earlier the lender is
 BOOK = range(1948, 1979)  # the years of the airport that are searched
 THERMOMETERS = range(1894, 1899)  # when Seattle, Olympia and Esquimalt all read theirs
 SEASON = 20  # days before and after
@@ -367,6 +370,32 @@ def lent(tables):
     return out
 
 
+def loaned(tables):
+    """The same with the years after LAST, which earlier ones lend. 1900 had no 29 February."""
+    begin, days = date(LENT[0], 1, 1).toordinal(), []
+    for y in LOANED:
+        for k in range(date(y, 1, 1).toordinal(), date(y, 12, 31).toordinal() + 1):
+            d = date.fromordinal(k)
+            days.append(date(y - EARLIER, d.month, d.day).toordinal() - begin)
+    out = []
+    for k, table in enumerate(tables):
+        rows = table.reshape(LAST - begin + 1, -1)
+        if k == 1:
+            rows = np.cumsum(table, dtype=np.uint8).reshape(rows.shape)
+        rows = np.concatenate([rows, rows[days]]).ravel()
+        out.append(np.diff(rows, prepend=np.uint8(0)) if k == 1 else rows)
+    return out
+
+
+def lend():
+    path = PUBLIC/"distance"/"weather.gz"
+    raw = np.frombuffer(gzip.decompress(path.read_bytes()), np.uint8)
+    n, there = LAST - date(LENT[0], 1, 1).toordinal() + 1, len(raw)//48
+    tables = [t.reshape(there, -1)[:n].ravel() for t in np.split(raw, [8*there, 16*there, 24*there])]
+    path.write_bytes(gzip.compress(b"".join(t.tobytes() for t in loaned(tables)), 9, mtime=0))
+    print(f"{there} days before, {len(gzip.decompress(path.read_bytes()))//48} now")
+
+
 def bake():
     got = past(FIRST, LAST, library())
     three = lambda v: v.reshape(-1, 3).mean(1)
@@ -376,7 +405,7 @@ def bake():
     tables = [np.rint(100*three(got["cloud"])).astype(np.uint8), steps(4*(three(got["warm"]) + 25)),
               np.rint(np.minimum(255, three(got["lies"]))).astype(np.uint8),
               (got["rain"] + 8*got["snows"] + 16*got["fog"]).astype(np.uint8).ravel()]
-    tables = lent(tables)
+    tables = loaned(lent(tables))
     data = gzip.compress(b"".join(t.tobytes() for t in tables), 9, mtime=0)
     (PUBLIC/"distance"/"weather.gz").write_bytes(data)
     n, source = LAST - FIRST + 1, got["source"]
@@ -386,4 +415,4 @@ def bake():
 
 
 if __name__ == "__main__":
-    check() if "check" in sys.argv[1:] else bake()
+    check() if "check" in sys.argv[1:] else lend() if "lend" in sys.argv[1:] else bake()

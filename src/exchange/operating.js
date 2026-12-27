@@ -15,7 +15,7 @@ import { handbook } from "./exchangeHandbook.js";
 import { closeScan, openScan } from "./scanBook.js";
 import { pictureOf, scan, scans } from "./scans.js";
 import { exchangeModel } from "./exchangeModel.js";
-import { END, FLOOR, LINES, OPENED, PAIRS, SIT, SITE, START, stations } from "./exchangePlan.js";
+import { FLOOR, LINES, OPENED, PAIRS, SIT, SITE, stands as open, stations } from "./exchangePlan.js";
 import { exchangeSounds } from "./exchangeSound.js";
 import { advice, events, readings, refusals } from "./exchangeWords.js";
 import { Exchange } from "./exchangeWorks.js";
@@ -28,7 +28,7 @@ const RUN = 40, SEEN = 32, BUILD = 40, CLOSE = 3, AHEAD = 150, FRONT = 260; // m
 const REACH = 0.34; // how far one can lean from the chair
 const UP = [1.35, 2.2, 0]; // where one stands after getting up
 const [chair, shelf] = stations;
-const stands = (year = when.now) => year >= START && year < END;
+const stands = (year = when.now) => open(year);
 // The directory of 1887 has the second name. The first is remembered.
 const operator = () => (when.now < 1885 ? "Miss Harriett Hanson is remembered as the first operator here." : when.now > 1886.5 ? "The directory of 1887 has Miss Alma B. Estabrook at this board." : "The operator does the work.");
 

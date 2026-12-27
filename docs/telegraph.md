@@ -1,8 +1,32 @@
-# Telegraph messenger
+# The bicycle and the telegraph messenger
+
+## The bicycle at Second and Cherry
+
+A bicycle leans at the southwest corner of Second and Cherry in every year of the walk, whether or not one carries a telegram. E takes it by the bar, E again gets on, and B leans it at the side of the street.
+
+| From | Machine | What it can do |
+| --- | --- | --- |
+| 1851 | A hobby horse, which one pushes along with the feet | The slowest. A cord pulls a block against the rear tyre |
+| 1869 | A velocipede, with cranks on the front wheel and iron tyres | Heavy, and hard to stop |
+| 14 November 1879 | A high wheel of 52 inches | Quick. The brake and the feet together throw the rider over the bar |
+| 1887 | A Rudge safety, with a chain and solid tyres | As described below |
+| 1892 | A safety with air in its tyres | The fastest, and the best grip |
+
+| Until | What it leans against |
+| --- | --- |
+| End of 1866 | A fir, left when the others fell |
+| October 1879 | The picket fence of the lot |
+| 6 June 1889 | The house of the telegraph and the telephone |
+| November 1890 | What the fire left of that house: a stump of brick and some charred posts. From March 1890, when Second Street is raised, it stands behind the new walk |
+| 1893 | The Bailey Block |
+
+**It does not travel through time.** Whoever leads it or sits on it stays on that day, and the slider, the ribbon, the map and the links say so. The hours of the day are free, and midnight may pass. Lean it somewhere first, and then go. It is gone from that place afterwards, there and back too, and the one of the new date waits at Second and Cherry. A photograph is no journey: the bicycle stays where one left it, and is not in the picture. Nor is it one when days pass over the work on the Miller house.
+
+## Telegrams
 
 The Western Union had its office at the southwest corner of Second and Cherry, in one room with the [telephone exchange](telephone-exchange.md). From the beginning of 1887 to the spring of 1888 its counter has telegrams for people in town. Walk in from Second Street, or open [the counter](http://127.0.0.1:3000/?station=telegraph), a link that opens in the spring of 1887.
 
-E at the counter asks for a telegram. The envelope goes into the inventory, and a card at the left shows the address with an arrow and the distance. A bicycle leans at the wall beside the door. E takes it, E again gets on, and B leans it at the side of the street. At the address E hands over the envelope and gets a signed sheet. The counter pays two cents for the sheet. One telegram goes at a time. All sixteen addresses come once before any comes again.
+E at the counter asks for a telegram. The envelope goes into the inventory, and a card at the left shows the address with an arrow and the distance. The bicycle leans at the wall beside the door. At the address E hands over the envelope and gets a signed sheet. The counter pays two cents for the sheet. One telegram goes at a time. All sixteen addresses come once before any comes again.
 
 ## Bicycle controls
 
@@ -15,7 +39,7 @@ From the push on the pointer rides without a button held down.
 | Place of the pointer | |
 | --- | --- |
 | To the sides of the cross | The angle of the handlebar |
-| Above it | The torque on the pedals, at most 69 N m |
+| Above it | The torque on the pedals, at most 69 N m on the safety |
 | Below it | The torque against the pedals. At a stand, a push backward |
 
 A white dot shows where the hand has to be to keep the bicycle up, and the ride is to keep it in the ring. It is ahead of time by what the eye, the hand and the page need. That is taken as 0.4 s at first, and then measured from how late the ring follows the dot. A and D, or their buttons, ask for a bend to the left or the right, and the dot then leads into it. *Balance help* in the panel, or the arrows up and down, set how much of the riding is done for the hand. The browser keeps the setting.
@@ -29,7 +53,7 @@ A white dot shows where the hand has to be to keep the bicycle up, and the ride 
 
 In the middle the bar is straight and the feet are idle. On a touch screen the ring moves by as much as the finger does, and stays where it is when the finger is lifted. Space, or the button in the panel, presses the brake lever. Shift and the arrow keys look around.
 
-E gets off at any time. Up to 1.2 m/s one steps off and has the bicycle by the bar. Beyond that one jumps, and it goes on alone until it falls or runs into something. It lies there until somebody fetches it, and a new telegram does not bring it back. After a fall the button is there again.
+E gets off at any time. Up to 1.2 m/s one steps off and has the bicycle by the bar. Beyond that one jumps, and it goes on alone until it falls or runs into something. It lies there until somebody fetches it, and a new telegram does not bring it back. Another date does. After a fall the button is there again.
 
 ## Inventory
 
@@ -42,12 +66,15 @@ The bag at the top of the page, or I, opens it. It holds the telegram or the sig
 | Known | The office, from [Polk's directory of 1887](https://archive.org/details/cihm_15967): "Western Union Telegraph Co, George D Snow manager, s w cor 2d and Cherry". The Sanborn map of 1884 letters the same room "W.U. TEL. OFF." The directory also names two messengers, John O'Brien and Harry Thornton, and every person and address on our envelopes |
 | Read | The bicycle, in the [Rudge catalogue of 1887](https://archive.org/details/rudge-bicycles-1887) of Stoddard, Lovering & Co. in Boston: the Bicyclette, $140, with two wheels of 30 inches, solid rubber tyres of 7/8 inch, 40 direct spokes in each, cranks of up to 6 inches, a chain to the rear wheel and a spoon brake on the front tyre. Its shape is traced from the engraving there, and so are the slope of the steering head, 15.6° from the vertical, and its trail of 83 mm, on which the balance depends. The engraving is also in the [Scientific American](https://archive.org/details/sim_scientific-american_1887-06-25_56_26) of 25 June 1887. The pay of two cents a message is that of [messenger boys paid by the piece](https://exeterhistory.blogspot.com/2015/03/the-messenger-boy.html). [Boys of the American District Telegraph](https://archive.org/details/reportcommittee02labogoog) told the Senate of about four dollars a week for days of ten hours, which is of the same order |
 | In doubt | Whether anybody rode such a machine in Seattle in 1887. It was on sale in the country. At the [races of July 1888](https://www.historylink.org/File/3532) Seattle rode high wheels. Whether the office paid by the piece, and in cents, which were scarce on the Pacific coast, we do not know either |
-| Our estimate | The weight of the machine, 23 kg, and its gear of 54 inches, from others of its kind. How the masses of machine and rider lie, how firmly the hands hold the bar, how strong the first push is, how far one runs after a jump, what a rider of 55 kg can do with legs and brake, and how solid rubber holds on planks and dirt |
-| Invented | That the messengers of Seattle rode at all, that these people had a telegram, who signs for it, and the numbers of the messages |
+| Known | The first bicycle in the Territory came to Seattle by steamer on 14 November 1879. W. H. Pumphrey showed it in his store, and Jules Lipsky [bought it for his son](https://seattlebikeblog.com/2012/11/14/seattles-first-bicycle). It was a small one for a child. So all that leans here before that day is invented, and that a high wheel stood here from then on is a guess |
+| Our estimate | The sizes and weights of the hobby horse, the velocipede, the high wheel and the safety of 1892, after the usual ones of their kinds, and how they roll, hold and brake. When each gives way to the next: the winter of 1868 to 1869, in which the East rode velocipedes, and 1892 for tyres with air. The weight of the Rudge, 23 kg, and its gear of 54 inches, from others of its kind. How the masses of machine and rider lie, how firmly the hands hold the bar, how strong the first push is, how far one runs after a jump, what a rider of 55 kg can do with legs and brake, and how solid rubber holds on planks and dirt |
+| Invented | The fir and the wreck at the corner, and that a bicycle leaned there. That the messengers of Seattle rode at all, that these people had a telegram, who signs for it, and the numbers of the messages |
 
 The rider, the clerk and a lamp for the night are not modelled.
 
 ## Bicycle mechanics
+
+The numbers here are those of the safety of 1887. `bicycles.js` has them for all five.
 
 Nothing keeps the bicycle upright but the rider. Lean and steer follow the equations of Carvallo and Whipple, in the form of [Meijaard, Papadopoulos, Ruina and Schwab](https://doi.org/10.1098/rspa.2007.1857). `balance.js` makes them from the sizes and masses, and with the bicycle of that paper it gives the numbers of the paper. `bicycle.js` puts the rest around them, without a screen.
 
@@ -56,6 +83,7 @@ Nothing keeps the bicycle upright but the rider. Lean and steer follow the equat
 * **Foot.** Below 1 m/s a foot goes to the street, and above 1.6 m/s it leaves it. The first push from a stand gives 1.8 m/s on the level, and less up a hill.
 * **Pedals.** There is no freewheel. The pedals turn with the rear wheel, 4.31 m for a turn. The torque comes and goes with the angle of the cranks. The most is 100 N on the ground and 260 watts, for about 45 seconds. What stays below 58 N and 110 watts costs no breath. Above 125 turns a minute the feet leave the pedals for the rests, and come back below 90.
 * **Braking.** The legs hold back with 50 N at a walk, and with less the faster they go round, until nothing is left at 125 turns. The spoon gives 80 N. Together that holds the machine on a 13 % street at a walking pace. On such a street it runs away once it is fast, and the spoon alone cannot hold it on more than about 12 %.
+* **Over the bar.** What holds the machine back also lifts the rear wheel. On the high wheel a fifth of the weight is enough for that, and the spoon with the feet goes beyond it. The spoon alone does not. With *Balance help* the guide brakes it gently. None of the other brakes comes near.
 * **Tyres.** They hold 0.39 of the weight, for bend and brake together. If a bend needs more, they slide and hold less still, and the machine goes down unless the bar comes back in time.
 * **Flight.** Each wheel has its own height and speed upward. If the street falls away faster than the wheel can fall, it leaves the ground. In the air it neither drives, brakes nor steers, and a lean goes on as it began. A landing at more than 3 m/s ends in a fall, which is a drop of about half a metre.
 * **The dot.** `guide.js` turns the bar into the side to which the machine leans, by 1.9 times what holds that lean and more while it still falls. For the dot it first rides the bicycle on in thought, over the time until the hand will be there, with the hand on the dots that it has been shown and has not reached yet. Without that forecast a person could not follow: a simulated hand that is 0.45 s late keeps up with it, and without it falls every time. How late the hand is comes from the time shift at which ring and dot are most alike over the last seconds, between 0.15 and 0.8 s.
@@ -66,4 +94,4 @@ A fall costs a few seconds and nothing else.
 
 ## Code
 
-`src/telegraph/telegraphPlan.js` has the places, the dates and the pay, `addresses.js` the people, `round.js` the way of a telegram through the inventory, `barGrip.js` the hand on the screen, `guide.js` the balance and its dot, `bicycleModel.js` the machine and `bicycleSound.js` its sounds. `messenger.js` is the place itself. `node test/check-telegraph.mjs` tries the forces and the balance, looks for a way on foot to every door, and carries one telegram to Frye's Opera House, down Cherry Street with a rider who sees everything a fifth of a second late (`test/kit/cyclist.mjs`).
+`src/telegraph/bicycles.js` has the machines with their years, `leaning.js` what they lean against, `rudge.js` and `otherBicycles.js` their drawings, and `when.guard()` in `src/time.js` keeps the date where it is. `telegraphPlan.js` has the places of the errand, the dates and the pay, `addresses.js` the people, `round.js` the way of a telegram through the inventory, `barGrip.js` the hand on the screen, `guide.js` the balance and its dot, `bicycle.js` the mechanics, `bicycleModel.js` the machine in the scene and `bicycleSound.js` its sounds. `messenger.js` is the place itself. `node test/check-bicycles.mjs` rides all five, asks for every quarter of a year what stands at the corner and whether the bar touches it, and tries to take one to another day. `node test/check-telegraph.mjs` tries the forces and the balance, looks for a way on foot to every door, and carries one telegram to Frye's Opera House, down Cherry Street with a rider who sees everything a fifth of a second late (`test/kit/cyclist.mjs`).

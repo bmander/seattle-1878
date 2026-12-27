@@ -25,11 +25,6 @@ export function rest({ needed, fetch, show, later = setTimeout }) {
     step() {
       if (!coming && needed()) parts.ask();
     },
-    // It was there from the beginning.
-    done() {
-      there = true;
-      coming = Promise.resolve();
-    },
   };
   return parts;
 }

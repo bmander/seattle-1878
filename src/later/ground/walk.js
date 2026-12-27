@@ -1,12 +1,14 @@
-// The walk's terrain with the later ground on it, at the date that now() tells.
+// The walk's terrain with the later ground on it, at the date that now() tells. Where that ground
+// is still to come, as lies(x, y) says, one walks on the old one.
 import { felled } from "../../clearing.js";
 import { SEA } from "./base.js";
 
-export function walk(town, plan, ground, now) {
+export function walk(town, plan, ground, now, lies = () => true) {
   // One step asks for the same place several times.
   let last = null;
   function on(x, y) {
     const year = now();
+    if (!lies(x, y)) return null;
     if (last && last.x === x && last.y === y && last.year === year) return last.found;
     let found = plan.top(x, y, year);
     if (found && !(found.z > SEA)) found = null;

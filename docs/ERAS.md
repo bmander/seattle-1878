@@ -1,4 +1,4 @@
-# Seattle through time · 1851 to 1893
+# Seattle through time · 1851 to 1903
 
 The walk began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
@@ -12,7 +12,7 @@ Order of authority: photograph, document of the time, Sanborn map, print.
 ## Time
 
 Decimal years everywhere, `1889.43` being the fire of June 6, 1889. The slider runs from
-1851.5 to 1893.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
+1851.5 to 1903.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
 
 A life is four bounds and, if one knows better, two best dates:
 
@@ -72,6 +72,10 @@ A worker owns the files of its own district or part and touches no others.
              "sources": ["photograph F", "Sanborn 1888", "https://…"]}
 
 Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sources": […]}`.
+
+## After the map of 1893
+
+The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the walk shows the town of 1893 with the few changes that somebody has looked up, and the date says so. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
 
 ## Reading a photograph
 
