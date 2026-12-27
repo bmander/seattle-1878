@@ -300,7 +300,7 @@ function sawyer(m, { thick = 2, lever = 0.5 } = {}) {
   home(m);
   return { t, cuts, times };
 }
-const emptied = (m) => () => !m.yard.table.length && !m.yard.line.length && !m.yard.loose.some((o) => o.where !== "fuel");
+const emptied = (m) => () => !m.yard.table.length && !m.yard.aside.length && !m.yard.line.length && !m.yard.loose.some((o) => o.where !== "fuel");
 await check("a player saws a log from end to end", () => {
   const m = new Mill();
   until(m, "the crew's own log is done", () => !m.carriage.log && !m.carriage.coming, 300);
@@ -372,6 +372,8 @@ await check("a player works the whole mill alone", () => {
     if (pause > 0) return;
     pause = 0.5;
     const t = yard.table[0], o = yard.trimming;
+    // Nobody has time to rip a board twice.
+    if (yard.left) m.act("scrap");
     if (t?.settled && !t.plain && !yard.edgers.busy) {
       const [a, b] = clear(t.poly);
       ctl.width = widths.findLast((w) => w * inch <= b - a + 0.006) ?? 2;
@@ -561,6 +563,7 @@ await check("boards are edged, trimmed and dressed to size", () => {
   const m = alone(new Mill(), "fire", "engine", "finish", "logs", "saw"), { yard, ctl } = m;
   for (const [w, L, dress] of [[10, 16, 0], [6, 10, 1], [8, 8, 0]]) {
     until(m, "a board waits", () => yard.table[0]?.settled && !yard.edgers.busy && !yard.table[0].plain, 120);
+    until(m, "nothing is left over", () => !yard.aside.length, 20, () => { m.act("scrap"); });
     const t = yard.table[0], [a, b] = clear(t.poly), width = (v) => { ctl.width = v; until(m, "the saw moves", () => abs(yard.edgers.width - v * inch) < 0.002, 5); };
     width(24);
     assert.match(advice(m, "edger"), /without bark/);
@@ -600,6 +603,60 @@ await check("boards are edged, trimmed and dressed to size", () => {
     if (dress) assert(thickness(t) < deep - 0.004 && t.poly.some((p) => p[2] === 2), "the planer takes a little off");
     assert(m.tally.sizes[key] > had, key);
   }
+});
+// What the edger leaves of a wide board waits until somebody says what becomes of it.
+await check("what is left over is ripped again or scrapped", () => {
+  const m = alone(new Mill(), "fire", "engine", "finish", "logs", "trim"), { yard, ctl } = m;
+  // One plank as wide as the rolls take it, square, and nothing else.
+  for (const o of [...yard.table, m.carriage.log]) yard.drop(o);
+  yard.table.length = 0;
+  Object.assign(m.carriage, { log: null, s: bench.home, v: 0 });
+  Object.assign(ctl, { carriage: 0, dogs: 0 });
+  until(m, "the rolls are empty", emptied(m), 200);
+  assert.equal(m.act("again"), "nothingLeft");
+  assert.equal(m.act("scrap"), "nothingLeft");
+  m.wanted.splice(0, 4, { text: "Studs", thick: 2, wide: 4, long: 16, want: 9, have: 0, dressed: false, vessel: null });
+  const plank = (wide) => {
+    const a = (wide * inch) / 2, t = yard.add("board", "rolls", [[-a, -inch, 1], [a, -inch, 1], [a, inch, 1], [-a, inch, 1]], 16.6 * foot, [26, 1.5, rolls.z + inch], { deep: 2 * inch, feet: 16, stage: "table" });
+    yard.table.push(t);
+    return t;
+  };
+  const rip = (w) => {
+    ctl.width = w;
+    until(m, "the board waits", () => yard.table[0]?.settled && !yard.edgers.busy && yard.gap(yard.table[0]) && abs(yard.edgers.width - w * inch) < 0.002, 60);
+    press(m, "edge");
+    until(m, "it is through", () => !yard.edgers.busy, 40);
+  };
+  const { made, waste, kerf } = yard.wood, t = plank(20), volume = area(t.poly) * t.long;
+  // Four studs out of twenty inches, and each time the rest goes round again.
+  for (let left = 3; left > 0; left--) {
+    rip(4);
+    until(m, "the rest lies behind the edger", () => yard.left, 20);
+    const o = yard.left;
+    assert.equal(o.where, "aside");
+    near(breadth(o), (4 * left + 4) * inch - (4 - left) * 0.006, 0.002, "all but one stud is left in one piece");
+    assert.match(advice(m, "edger"), /left over, enough for 2 by 4/);
+    press(m, "again");
+    assert.equal(m.act("again"), "nothingLeft");
+    until(m, "it lies before the edger", () => yard.table[0] === o && o.settled, 30);
+  }
+  rip(4);
+  until(m, "a strip is left", () => yard.left, 20);
+  press(m, "scrap");
+  until(m, "all is on the pile", emptied(m), 200);
+  assert.equal(m.wanted.find((q) => q.text === "Studs").have, 4, "four studs are counted");
+  near(yard.wood.made + yard.wood.waste + yard.wood.kerf - made - waste - kerf, volume, 0.004 * volume, "nothing is lost on the way round");
+  // Four pieces are all that finds room there. Nothing goes to the slabs unasked.
+  for (let i = 0; i < 4; i++) { plank(12); rip(4); until(m, "it lies there", () => yard.left && yard.aside.length === i + 1, 20); }
+  plank(12);
+  until(m, "the next board waits", () => yard.table[0]?.settled && !yard.edgers.busy && yard.gap(yard.table[0]), 60);
+  assert.equal(m.act("edge"), "leftovers");
+  run(m, 20);
+  assert.equal(yard.aside.length, 4);
+  // The crew comes back and sorts it out.
+  m.crew.edger = true;
+  until(m, "all of it is used", emptied(m), 400);
+  assert(m.wanted.every((q) => q.text !== "Studs"), "the order is filled out of what was left over");
 });
 await check("the finishing engine turns everything behind the saw", () => {
   const m = alone(new Mill(), "fire", "engine");
@@ -652,6 +709,8 @@ await check("a player brings up a log", () => {
 });
 
 // ------------------------------------------------------------------- The crew
+
+const board = ({ thick, wide, long, dressed = false }, more = {}) => ({ size: { thick, wide, long, dressed, wany: false, ...more } });
 
 // How much of the smaller section two timbers share, where they lie side by side.
 function shared(a, b) {
@@ -726,6 +785,41 @@ await check("the crew works for an hour", () => {
   assert(lb[0] > 62 && lb[1] < 83 && water[0] > 0.25 && water[1] < 0.85 && slabs[0] > 60 && slabs[1] < 2000, said);
   assert(main[0] > 47 && main[1] < 60 && small[0] > 65 && small[1] < 103 && disc[0] > 340 && timbers[1] < 200, said);
   assert(m.tally.yield > 0.35 && m.tally.yield < 0.7, said);
+});
+// Many sizes are open at once. What comes off a log goes to whoever wants it.
+await check("a log is cut for all that is wanted", () => {
+  const m = new Mill(5), first = [...m.wanted];
+  assert(first.length === 4 && m.order === first[0] && new Set(first.map((q) => q.text)).size === 4);
+  assert(first.every((q) => tallyLines(m).includes(`${q.thick} × ${q.wide} in, ${q.long} ft: ${q.have} of ${q.want}`)), "all of them stand on the board");
+  // A board counts for its own order, wherever that stands on the list, and a filled one makes room.
+  const last = first[3];
+  last.have = last.want - 1;
+  m.piled(board(last));
+  assert(!m.wanted.includes(last) && m.wanted.length === 4 && m.take().some(([type, q]) => type === "order" && q === last));
+  // One log yields more than one thickness, and more than one order gets something from it.
+  let log = null, thick = new Set(), most = 0, served = new Set();
+  for (let i = 0; i < 1500 * 20; i++) {
+    m.step(1 / 20);
+    if (m.carriage.log !== log) { log = m.carriage.log; most = max(most, thick.size); thick = new Set(); }
+    for (const [type, detail] of m.take()) {
+      if (type === "through" && detail.kind !== "slab") thick.add(round(detail.thick / inch * 2) / 2);
+      if (type === "order") served.add(detail.text);
+    }
+    assert(m.wanted.length === 4 && new Set(m.wanted.map((q) => q.text)).size === 4);
+  }
+  assert(most >= 3, `${most} thicknesses from one log`);
+  assert(served.size >= 5, [...served].join(", "));
+  // Whatever is wanted is thought of, and what is under way is not sawn twice.
+  const needs = m.needs();
+  assert([...needs].every(([q, n]) => n >= 0 && n <= q.want - q.have));
+  // What a truck takes from the pile was counted long ago.
+  m.yard.stack.carting = true;
+  run(m, 2.5);
+  const carted = m.timbers.find((t) => t.size && t.way?.then === "gone"), q = m.wanted[0];
+  assert(carted, "a truck is loaded");
+  const before = m.needs(0).get(q);
+  Object.assign(carted.size, { thick: q.thick, wide: q.wide, long: q.long, wany: false, dressed: q.dressed });
+  assert.equal(m.needs(0).get(q), before);
 });
 await check("every place can be taken and given back", () => {
   for (const place of stations) {
@@ -819,7 +913,7 @@ await check("nothing jumps", () => {
   const m = new Mill(), wrong = [];
   const place = (t) => {
     const x = t.poly.map((p) => p[0] * cos(t.turn) - p[1] * sin(t.turn)), y = t.poly.map((p) => p[0] * sin(t.turn) + p[1] * cos(t.turn));
-    return [t.at[0], t.at[1] + (min(...x) + max(...x)) / 2, t.at[2] + (min(...y) + max(...y)) / 2, t.long];
+    return [t.at[0], t.at[1] + (min(...x) + max(...x)) / 2, t.at[2] + (min(...y) + max(...y)) / 2, t.long, area(t.poly)];
   };
   let last = new Map();
   for (let i = 0; i < 400 * 60; i++) {
@@ -828,7 +922,8 @@ await check("nothing jumps", () => {
     for (const t of m.timbers) {
       if (t.stage === "piled" || t.stage === "slabs" || t.stick) continue;
       const p = t.seen = place(t), q = last.get(t.id);
-      if (q && q[3] === p[3] && hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.07) wrong.push(`${m.clock.toFixed(1)} s: ${t.kind} ${t.where} ${t.stage ?? ""}`);
+      // Where something was sawn off, the middle is another.
+      if (q && q[3] === p[3] && abs(q[4] - p[4]) < 1e-9 && hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.07) wrong.push(`${m.clock.toFixed(1)} s: ${t.kind} ${t.where} ${t.stage ?? ""}`);
     }
     for (const [id, p] of last) if (!now.has(id) && p[2] > -0.5) wrong.push(`${m.clock.toFixed(1)} s: a timber vanishes at ${p.map((v) => v.toFixed(1))}`);
     last = new Map(m.timbers.map((t) => [t.id, t.seen ?? place(t)]));
@@ -934,7 +1029,6 @@ await check("the mill can saw every size on the bill", () => {
     assert.equal(new Set(data.lines.map((q) => [q.thick, q.wide, q.long, q.dressed].join())).size, data.lines.length);
   }
 });
-const board = ({ thick, wide, long, dressed = false }, more = {}) => ({ size: { thick, wide, long, dressed, wany: false, ...more } });
 await check("a bill is taken, laid aside and filled", () => {
   const m = new Mill(), bill = new Bill(miller), yard = m.order;
   yard.have = 3;
@@ -960,7 +1054,7 @@ await check("a bill is taken, laid aside and filled", () => {
   assert(m.leaveRest() && !m.leaveRest() && !other.next && other.tallied === other.pieces && m.order === yard && m.take().at(-1)[0] === "bill");
   m.accept(new Bill(miller));
   m.reset();
-  assert(!m.bill && !m.waiting && m.order.have === 4);
+  assert(!m.bill && m.order.have === 4);
 });
 await check("the paper offers what can be done", () => {
   const bill = new Bill(miller), acts = (taken, page = 0) => [...billPages(bill, taken)[page].html.matchAll(/data-act="(\w+)"/g)].map((q) => q[1]);

@@ -95,6 +95,8 @@ export function strikesFor(type, detail) {
     case "through": return [[detail?.kind === "slab" ? "slab" : "drop", 1, 0.1]];
     case "stall": return [["ping", 0.6, 0.1]];
     case "slab": return [["slab", 0.45, 0.6]];
+    case "again": return [["drop", 0.7, 5]]; // when it has come round
+    case "scrap": return [["slab", 0.45, 5]];
     case "edged": return [["drop2", 1, 0]];
     case "trimmed": return [["end", 1, 0.1], ["run", 0.6, 0.3]];
     case "piled": return [["pile", 1, 0]];

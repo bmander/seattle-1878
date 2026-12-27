@@ -2,6 +2,7 @@ import { controlsAt, thicknesses } from "./millControls.js";
 import { psi } from "./millEngine.js";
 import { foot, inch } from "./millPlan.js";
 import { breadth, clear, DOG, sawn, thickness } from "./sawing.js";
+import { clean, suits, wantedThick } from "./uses.js";
 // What is said in the mill: why something cannot be done, what broke, and what to do next.
 const { abs, floor, max, min, round } = Math;
 
@@ -37,6 +38,9 @@ export const refusals = {
   ahead: "The rolls ahead are not clear.",
   setting: "Wait until the saw has moved to its mark.",
   narrow: "The board is not so wide.",
+  leftovers: "There is no more room behind the edger. Send back what lies there, or scrap it.",
+  nothingLeft: "Nothing is left over behind the edger.",
+  tableFull: "There is no room before the edger yet.",
   sawOut: "Let the saw swing back first.",
   underSaw: "The board lies ready. Pull the saw across.",
   short: "The board is not so long.",
@@ -58,6 +62,9 @@ const by = (id, k = 0) => `(${keys[id][k]})`, held = (id) => `(hold ${keys[id][0
 const more = (id) => by(id, 0), less = (id) => by(id, 1), either = (id) => `(${keys[id].join(" ")})`;
 const inches = (m) => { const v = round((m / inch) * 4) / 4; return `${v} in`; };
 const size = (o) => `${o.thick} by ${o.wide}`;
+const list = (all) => (all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all.at(-1)}` : `${all[0]}`);
+// For whom a piece is, as a gauge shows it.
+const whom = (q) => (q ? `${q.thick} x ${q.wide} x ${q.long}, ${q.have} of ${q.want}` : "for the stock");
 
 export function advice(mill, station) {
   return mill.wrecked ? "" : says[station]?.(mill) ?? "";
@@ -123,7 +130,7 @@ const says = {
     return yard.deck.length > 2 ? "Three logs are waiting on the deck. That is enough." : `Bring in the next log with the pike pole. ${by("pick")}`;
   },
   saw(mill) {
-    const { carriage: c, saws, ctl, yard, order } = mill, t = c.log;
+    const { carriage: c, saws, ctl, yard } = mill, t = c.log, wanted = wantedThick(mill.needs());
     if (c.stuck) return `The saw is stuck in the cut. Pull the lever back to free it. ${less("carriage")}`;
     if (saws.ratio < 0.6 && !t?.split) return waits(mill);
     if (c.coming || c.turning) return "";
@@ -141,12 +148,12 @@ const says = {
       return `Let the first log roll over. ${by("load")}`;
     }
     const { thick, wide, least, upper, bark } = yard.offer(), N = sawn(t, 1, 0), both = N && sawn(t, -1, 0), deep = breadth(t);
-    const last = both && (deep < (order.thick + 1) * inch || deep < 0.11);
+    const last = both && (deep < (ctl.thick + 1) * inch || deep < 0.11);
     if (last && thick <= 0.002) return yard.clearEast ? `That is all of this log. Let the dogs go, and the off-bearers take it. ${by("dogs")}` : `Only one piece is left. Run it out past the saw. ${more("carriage")}`;
     if (!yard.clearWest) return `Run the carriage back, until the log is clear of the saw. ${less("carriage")}`;
     if (thick <= 0.002) {
       if (N && !both && deep < 1.25 * t.r) return ctl.dogs ? `Turn the log now, so that the flat side lies on the blocks. Draw the dogs. ${by("dogs")}` : `Turn it over with the cant hook. ${by("turn")}`;
-      if (N && ctl.thick !== order.thick && order.thick < 5 && thicknesses.includes(order.thick)) return `The order wants ${size(order)}. Turn the gauge to ${order.thick} inches. ${either("thick")}`;
+      if (N && wanted.length && !wanted.includes(ctl.thick) && thicknesses.includes(wanted[0])) return `Nobody has ordered ${ctl.thick} inches. Wanted are ${list(wanted)}. Turn the gauge, or saw it for the stock. ${either("thick")}`;
       return `Set the log over for the next cut. ${by("set")}`;
     }
     if (yard.full) return refusals.full;
@@ -157,16 +164,20 @@ const says = {
     return ctl.carriage > 0.05 ? "" : `Push the lever forward, and not too far. ${more("carriage")}`;
   },
   edger(mill) {
-    const { yard, line, ctl, order } = mill, t = yard.table[0];
+    const { yard, line, ctl } = mill, t = yard.table[0], o = yard.left;
     if (line.ratio < 0.5) return refusals.still;
+    if (o) {
+      const q = mill.fits(o, 2), [, room] = mill.measure(o);
+      return q ? `${floor(room)} inches are left over, enough for ${size(q)}. Send the piece back ${by("again")}, or scrap it ${by("scrap")}.` : `${floor(room)} inches are left over, and no order wants them. Scrap the piece ${by("scrap")}, or send it back for the stock ${by("again")}.`;
+    }
     if (yard.edgers.busy) return "";
     if (!t) return "No board is waiting. The next one comes from the saw.";
     if (!t.settled) return "";
     const [a, b, thick] = clear(t.poly), room = floor((b - a) / inch + 0.3);
-    if (t.plain) return "This one is square already. It goes straight on.";
+    if (t.plain) return "This one is square already, and as wide as it should be. It goes straight on.";
     if (!yard.gap(t)) return refusals.ahead;
-    const fits = mill.fits(thick / inch, room);
-    if (fits && ctl.width !== fits.wide) return `There are ${room} inches without bark. The ${fits === order ? "order" : "bill"} wants ${size(fits)}. ${either("width")}`;
+    const { q: fits } = mill.ripping(t);
+    if (fits && ctl.width !== fits.wide) return `There are ${room} inches without bark. ${size(fits)} is wanted. ${either("width")}`;
     if (ctl.width > room) return `Only ${room} inches of it are without bark. Set the saws closer. ${either("width")}`;
     if (!fits && ctl.width <= room - 3) return `There are ${room} inches without bark. Set the saws wider. ${either("width")}`;
     return `Drop the feed rolls on the board. ${by("edge")}`;
@@ -179,10 +190,10 @@ const says = {
     if (t.stage === "square") return `Square the end. Pull the saw across. ${by("pull")}`;
     if (t.stage === "length") return `Now cut it to length. ${by("pull")}`;
     if (!t.squared) return `Run the board on to the saw. ${by("run")}`;
-    const have = t.long / foot + 0.03, whole = 2 * floor(have / 2), wide = t.wide ?? round(breadth(t) / inch), order = mill.fits(t.deep / inch, wide, have);
-    if (mill.order.dressed && !ctl.dress && abs(wide - mill.order.wide) < 0.1 && abs(t.deep / inch - mill.order.thick) < 0.3) return `The order wants dressed boards. Send them through the planer. ${by("dress")}`;
-    if (mill.bill && ctl.dress && !mill.order.dressed) return `The bill wants this size rough. Let the boards pass by the planer. ${by("dress")}`;
-    if (order && ctl.length !== order.long) return `The ${order === mill.order ? "order" : "bill"} wants ${order.long} feet. Move the stop. ${either("length")}`;
+    const have = t.long / foot + 0.03, whole = 2 * floor(have / 2), order = t.wany ? null : mill.fits(t.wide ? t : { ...t, wide: floor(breadth(t) / inch + 0.15) }, 0);
+    if (order?.dressed && !ctl.dress) return `This size is wanted dressed. Send it through the planer. ${by("dress")}`;
+    if (order && !order.dressed && ctl.dress) return `This size is wanted rough. Let it pass by the planer. ${by("dress")}`;
+    if (order && ctl.length !== order.long) return `${size(order)} is wanted ${order.long} feet long. Move the stop. ${either("length")}`;
     if (ctl.length > have) return `The board is only ${whole} feet long. Move the stop. ${either("length")}`;
     if (!order && ctl.length < whole && whole - ctl.length < 8) return `The board makes ${whole} feet. Move the stop. ${either("length")}`;
     return `Run the board on to the stop. ${by("run")}`;
@@ -191,21 +202,21 @@ const says = {
 
 // Three or four gauges for the head of the panel.
 export function readings(mill, station) {
-  const { boiler, main, small, saws, order, yard, ctl } = mill;
-  const steam = ["Steam", `${round(boiler.pressure / psi)} lb`], done = ["Order", `${order.thick} x ${order.wide} x ${order.long}, ${order.have} of ${order.want}`];
+  const { boiler, main, small, saws, yard, ctl } = mill;
+  const steam = ["Steam", `${round(boiler.pressure / psi)} lb`];
   const speed = (name, turns) => [name, `${round(turns * 60)} rpm`];
   if (station === "fire") return [steam, ["Water", boiler.water < 0 ? "out of sight" : boiler.water > 1 ? "over the glass" : `${round(boiler.water * 10)} tenths`], ["Fire", boiler.fire.fuel < 0.4 ? "thin" : boiler.fire.green > 0.25 ? "green" : boiler.fire.fuel > 1.05 ? "heaped" : "bright"], ["Slabs", `${round(boiler.pile * 2.2046 / 10) * 10} lb`]];
   if (station === "engine") return [steam, speed("Engine", main.turns), speed("Saw", saws.turns), ["Oil", main.hot > 0.3 ? "hot bearings" : main.oil > 0.55 ? "good" : main.oil > 0.22 ? "low" : "dry"]];
   if (station === "finish") return [steam, speed("Engine", small.turns), speed("Line shaft", mill.line.turns)];
   if (station === "logs") return [["On the deck", `${yard.deck.filter((t) => t !== yard.slip.hooked).length} of 3`], ["Chains", yard.slip.v > 0.02 ? "running" : "still"], speed("Saw", saws.turns)];
   if (station === "saw") {
-    const { thick, least, wide } = yard.offer(), t = yard.carriage.log;
-    return [speed("Saw", saws.turns), ["Next cut", !t ? "no log" : thick > 0.002 ? `${inches(thick)}, ${round(wide / inch)} deep` : "none set"], ["Left on", t ? inches(min(least, max(breadth(t), 0))) : "nothing"], done];
+    const { thick, least, wide, bark } = yard.offer(), t = yard.carriage.log, face = t ? min(wide, mill.faceAt(t, breadth(t) - 1e-4)) : 0;
+    return [speed("Saw", saws.turns), ["Next cut", !t ? "no log" : thick > 0.002 ? `${inches(thick)}, ${round(wide / inch)} deep` : "none set"], ["Left on", t ? inches(min(least, max(breadth(t), 0))) : "nothing"], ["Good for", thick > 0.002 && !bark ? whom(suits(mill.needs(), thick / inch, clean(thick / inch, face / inch), t.long / foot)) : "nothing yet"]];
   }
   if (station === "edger") {
     const t = yard.table[0], [a, b] = t ? clear(t.poly) : [0, 0];
-    return [["Waiting", `${yard.table.length}`], ["Without bark", t ? inches(b - a) : "no board"], ["Thick", t ? inches(thickness(t)) : "no board"], done];
+    return [["Waiting", `${yard.table.length}${yard.aside.length ? `, ${yard.aside.length} left over` : ""}`], ["Without bark", t ? inches(b - a) : "no board"], ["Thick", t ? inches(thickness(t)) : "no board"], ["Good for", t ? whom(t.turn ? null : mill.ripping(t).q) : "nothing yet"]];
   }
   const t = yard.trimming;
-  return [["Board", t ? `${inches(t.deep)} x ${t.wide ?? round(breadth(t) / inch)} in` : "none"], ["Long", t ? `${floor(t.long / foot)} ft ${floor(((t.long / foot) % 1) * 12)} in` : "none"], ["Planer", ctl.dress ? "in use" : "passed by"], done];
+  return [["Board", t ? `${inches(t.deep)} x ${t.wide ?? round(breadth(t) / inch)} in` : "none"], ["Long", t ? `${floor(t.long / foot)} ft ${floor(((t.long / foot) % 1) * 12)} in` : "none"], ["Planer", ctl.dress ? "in use" : "passed by"], ["Good for", t ? whom(t.wany ? null : mill.fits(t.wide ? t : { ...t, wide: floor(breadth(t) / inch + 0.15) }, 0)) : "nothing yet"]];
 }

@@ -49,7 +49,7 @@ function pages() {
       `Set the log toward the saw, ${kbd("V")}, until it stands a few inches over the line, and push the lever forward, ${kbd("↑")}. The first slab falls. Pull it back, ${kbd("↓")}, and the carriage runs home.`,
       `Take the dogs out, ${kbd("G")}, turn the log so that the flat side goes down or to the knees, ${kbd("T")}, dog it again, and slab the next side.`,
       `Set the gauge to the thickness you want, ${kbd("←", "→")}. From now on it is one set, ${kbd("V")}, and one cut for every board.`,
-      `<strong>At the edger, ${kbd("6")}.</strong> The boards still have bark on both edges. Choose the width, ${kbd("←", "→")}, and feed, ${kbd("F")}.`,
+      `<strong>At the edger, ${kbd("6")}.</strong> The boards still have bark on both edges. Choose the width, ${kbd("←", "→")}, and feed, ${kbd("F")}. What is left of a wide board lies down behind the saws. Send it back for another pass, ${kbd("R")}, or scrap it, ${kbd("C")}.`,
       `<strong>At the swing saw, ${kbd("7")}.</strong> Run the board on, ${kbd("F")}, square its end, ${kbd("C")}, run it to the stop, ${kbd("F")}, and cut, ${kbd("C")}. If the planer is on, ${kbd("J")}, it goes through that as well. Then it lies on the pile, and the board on the wall counts it.`,
     ])],
     ["fire", "The boiler", `
@@ -76,11 +76,11 @@ function pages() {
       <p><strong>Tall logs.</strong> The lower saw reaches ${round((saw.lower.z + saw.lower.r - carriage.bed) / 0.0254)} inches over the blocks. For anything deeper tighten the belt of the upper one, ${kbd("J")}.</p>
       <p><strong>A hot saw wobbles</strong> and cuts crooked. Let it run free for a while.</p>
       <p><strong>Dogs.</strong> Never cut without them, ${kbd("G")}. Less than two inches left on the knees is iron, and iron costs teeth.</p>
-      <p><strong>Getting the most from a log.</strong> Slab one side, turn, slab the next, and you have a corner to measure from. Slab all four, and the edger has nothing left to do.</p>
-      <p><strong>The kerf</strong> is five sixteenths of an inch. Thin boards waste the most. This crew gets about two fifths of a log as lumber, and as much again goes under the boiler.</p>
+      <p><strong>Getting the most from a log.</strong> Slab one side, turn, slab the next, and you have a corner to measure from. Slab all four, and the edger has nothing left to do. Or saw planks right through and let the edger rip them: one of twenty inches makes four of 2 × 4.</p>
+      <p><strong>The kerf</strong> is five sixteenths of an inch. Thin boards waste the most. This crew gets about three fifths of a log as lumber. The rest is sawdust, and slabs for the boiler.</p>
       <h4>Orders</h4>
-      <p>The board by the pile says what is wanted: thickness, width, length and how many. Set the three gauges alike. Lumber is counted in board feet. One is a foot square and an inch thick, so a piece of 2 × 12, 16 feet long, makes 32.</p>
-      <p><strong>A whole house.</strong> ${kbd("P")} shows the bill of lumber for a house on Fourth Street, in all its sizes. Take it, and the board tells you the size in hand. A board of another size on the bill counts too.</p>`],
+      <p>The board by the pile says what is wanted: thickness, width, length and how many. Several orders are open at once, and no log is sawn for one of them alone. Cut for whatever it yields best. The tally man counts every piece to the order that it fits, and what fits none goes into the stock of the yard. The panel shows what the piece before you is good for. Lumber is counted in board feet. One is a foot square and an inch thick, so a piece of 2 × 12, 16 feet long, makes 32.</p>
+      <p><strong>A whole house.</strong> ${kbd("P")} shows the bill of lumber for a house on Fourth Street, in all its sizes. Take it, and all its sizes are open. The board shows the first few, the paper all of them.</p>`],
     ["hands", "Everything you can take hold of", `<p>Press the key, or take hold of the thing itself. Drag what slides. While this book is open the mill waits for you.</p>${sheet("fire")}${sheet("engine")}${sheet("finish")}`],
     ["hands2", "The same, along the line of the logs", `${sheet("logs")}${sheet("saw")}${sheet("edger")}${sheet("trim")}
       <h4>Everywhere</h4>${table(["Name", "Key", "What it does"], [...everywhere.map((c) => [c.name, kbd(...c.keys), c.does]), ["Work alone", kbd("X"), "Every place is yours, or the crew’s again."], ["The places", kbd("1") + " – " + kbd("7"), "Goes there."]], "controls")}`],
@@ -93,6 +93,7 @@ function pages() {
       ["A bang, and the saw has lost its teeth", "It met iron, a knee or a dog.", "Mend it and begin again. Set by the gauge and count what is left on the blocks."],
       ["The chains do not run", "The big engine stands, or its belt is off.", `See to the engine, ${kbd("2")}.`],
       ["The rolls are full", "Nobody edges and trims, or the finishing engine stands.", `Edger, ${kbd("6")}, swing saw, ${kbd("7")}, engine, ${kbd("5")}.`],
+      ["The edger will not take a board", "Four pieces lie behind it, left over.", `Send them back, ${kbd("R")}, or scrap them, ${kbd("C")}.`],
       ["The gauge falls", "A thin fire, too much green wood at once, or the pump is on.", `Pump off for a while, ${kbd("I")}. Damper open, ${kbd("K")}, one armful at a time.`],
       ["The glass is empty", "Nobody fed the boiler.", `Pump on, ${kbd("I")}, damper shut, ${kbd("K")}, and no more wood.`],
     ], "trouble")],
@@ -103,7 +104,7 @@ function pages() {
       <p>In June 1875 a newspaper wrote that Colman’s refit had left only the building. ${link("https://www.loc.gov/resource/sn84022793/1875-06-17/ed-1/?sp=3", "Puget Sound Dispatch, June 17, 1875")}. What stood inside in 1878 we do not know. We let the old division of work stand.</p>
       <p>The length of the mill, its roof and its chimney are measured from photographs. Pictures of 1878 show saw logs in the cove beside it. The mill burned on July 26, 1879.</p>
       <h4>Supposed</h4>
-      <p>Everything on this floor: which openings the walls had, where the machines stood, that the logs came in on the north side, one boiler, eighty pounds of steam, the sizes of both engines, ${main.rpm} and ${round(small.rpm)} turns a minute, the gearing, the slip, the carriage and every lever on it. They follow the common practice of American mills of the 1870s. The orders are made up. The house on Fourth Street was built, but its bill of lumber is ours.</p>
+      <p>Everything on this floor: which openings the walls had, where the machines stood, that the logs came in on the north side, one boiler, eighty pounds of steam, the sizes of both engines, ${main.rpm} and ${round(small.rpm)} turns a minute, the gearing, the slip, the carriage and every lever on it. They follow the common practice of American mills of the 1870s. The orders are made up, and so is how many of them are open at once. That the sawyer cut each log for what it would yield, and that a tally man sorted it out, was common practice. The house on Fourth Street was built, but its bill of lumber is ours.</p>
       <h4>Worked out</h4>
       <p>The walk reckons the fire, the steam, the water, the engines and their wheels, the slip of the belt, the power that each cut takes, and the shape of every log and board. This crew is quicker than any that ever lived, and nobody here can lose a finger. In a mill of that time many did.</p>`],
   ]);

@@ -84,6 +84,7 @@ export const carriage = {
 };
 export const rolls = { l: [1.0, 2.05], z: 0.72, green: [21.7, 32.3], edged: [34.5, 50.3], dry: [52.3, 60.2], slabs: { s: 26, l: 5.35 } };
 export const edger = { s: 33.4, l: [0.6, 2.5], z: 0.72, guide: 1.05 }; // the fixed saw. The other stands off by the width.
+export const aside = { s: 41.3, l: 2.66, z: 0.07, most: 4 }; // where the edger's leftovers lie on two bearers: east end, south edge, height, and how many
 export const swing = { s: 42.0, l: 1.5, hang: 3.5, r: 0.38 }; // the cutoff saw hangs from the roof
 export const planer = { s: 51.3, l: [0.6, 2.5] };
 export const pile = { s: 56.4, l: [3.4, 5.4] };
