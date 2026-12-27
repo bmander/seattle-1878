@@ -43,9 +43,11 @@ function pane(kit, p, shape, out, share, trim) {
 
 // One window in the wall from a to b: x metres from a to its middle, y the height of its sill.
 // ring is the width of the boards round it, bars the panes across and up, lit a lamp behind it.
-export function opening(kit, a, b, { x, y, w, h, head = "flat", ring = 0.14, trim = "white", out = 0.06, bars = [2, 4], sash = trim, sill = true, lit = 0.25, sides = 6, hood = 0 }) {
+// clear: there is no pane, for one can look through a hole in the wall.
+export function opening(kit, a, b, { x, y, w, h, head = "flat", ring = 0.14, trim = "white", out = 0.06, bars = [2, 4], sash = trim, sill = true, lit = 0.25, sides = 6, hood = 0, clear = false }) {
   const p = kit.onWall(a, b), shape = outline(w, h, head, sides), t = "plain/" + trim, at = ([u, z], o) => p(x + u, y + z, o);
-  pane(kit, (u, z, o) => at([u, z], o), shape, 0.03, lit, trim);
+  if (clear) kit.rand();
+  else pane(kit, (u, z, o) => at([u, z], o), shape, 0.03, lit, trim);
   kit.fine(() => {
     const outer = blown(shape, ring);
     if (ring) shape.forEach((q, i) => {

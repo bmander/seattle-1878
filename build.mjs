@@ -132,7 +132,7 @@ write(dir + "later/city.gz", lines(later.records));
 copy("data/later/samples/gallery.json", dir + "later/gallery.json");
 await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "gallery.js", plugins: [landmarks] });
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
-for (const folder of ["books", "sound", "coast", "survey", "distance"])
+for (const folder of ["books", "sound", "coast", "survey", "distance", "victrola"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
 // The meshes of 1878 packed closer, see pack.mjs. Kept in build/ like the streets below.
 {

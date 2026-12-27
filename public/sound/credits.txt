@@ -135,3 +135,34 @@ LOCOMOTIVES
 The three engines that can be driven are not recordings. The walk computes
 their exhaust, whistle, bell, wheels, valves and fire while you drive, in
 src/engineVoice.js. Pitch, loudness and tone are estimates.
+
+THE VICTROLA
+The records in the little room under the tower of the Stetson and Post Block
+are real: eight sides that Victor recorded from 1907 to 1924. They are in the
+public domain in the United States, where recordings published before 1926
+have all entered it, and so is the music on them. We made them mono, cut the
+silence at both ends and brought them to one loudness. Nothing else is
+changed. The Victrola itself is a guest from a later time: the first was sold
+in 1906, thirteen years after the last evening of the walk.
+
+Vesti la giubba, Enrico Caruso, 1907, Victor 88061
+  https://archive.org/details/78_pagliacci-vesti-la-giubba-act-i-on-with-the-play_enrico-caruso-ruggiero-leonc_gbia0253551a
+Golden Slippers, Fisk University Jubilee Quartet, 1909, Victor 16453
+  Library of Congress, National Jukebox, by way of Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:Golden_Slippers_(1909,_Fisk_University_Jubilee_Singers).mp3
+Paddy Duffy's Cart, American Quartet, 1911
+  Library of Congress, National Jukebox
+  https://archive.org/details/loc-jukebox-131189-paddy-duffy-s-cart
+The Memphis Blues, Victor Military Band, 1914
+  Library of Congress, National Jukebox
+  https://archive.org/details/loc-jukebox-275361-the-memphis-blues
+Livery Stable Blues, Original Dixieland Jass Band, 1917, Victor 18255
+  https://archive.org/details/LiveryStableBlues
+After You've Gone, Marion Harris, 1918
+  Library of Congress, National Jukebox
+  https://archive.org/details/after-youve-gone-library-of-congress
+Waltz in D flat major, Sergei Rachmaninoff, 1921
+  https://archive.org/details/78_valse-in-d-flat-major-minuet-waltz_sergei-rachmaninoff-chopin_gbia0287011a
+Somebody Loves Me, Paul Whiteman and His Orchestra, 1924, Victor 19414
+  Library of Congress, National Jukebox
+  https://archive.org/details/loc-jukebox-70632-somebody-loves-me
