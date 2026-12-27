@@ -156,6 +156,9 @@ def west_gable(f,w,d,z,h,r):
     c.door(.46,z)
     a.start()
     a.b(4,0,-.11,h-.14,w+.31,.27,.161)
+
+def west_cover(a,w,z):
+    a.start()
     # Slightly pitched cover above the street walk, supported at the
     # ends. Outermost band and posts are visible against the grocery.
     X=w/2+.083
@@ -163,7 +166,7 @@ def west_gable(f,w,d,z,h,r):
     a.b(4,0,-2.04,z+3.09,w+.19,.153,.28)
     for x in [-2.93,-1.13,1.05,2.93]:
         a.b(4,x,-1.965,z,.123,.143,3.18)
-        a.t.place['boxes'].append([*a.xy(x,-1.965),.156,.156,a.a])
+        a.t.post(*a.xy(x,-1.965),.156,a.a)
         a.start(1)
         a.b(16,x,-1.965,z,.173,.186,.38)
         a.b(4,x,-1.965,z+2.86,.189,.201,.264)
@@ -234,6 +237,9 @@ def west_pair(t,plans_cache):
             a.b(4,X,-.168,z,.204,.244,.394)
             a.b(4,X,-.172,z+2.875,.214,.243,.169)
         a.b(16,0,-.249,z+3.154,w,.093,.052)
+    boards(t,27.84,40.96,-10.93,-8.31,-51.32)
+
+def east_cover(t):
     # Continuous light fascia and a dark underside in K. Locate the
     # supports on the outer edge, leaving the inner run clear.
     a=Front(t,*place.world(40.96,-10.92),place.angle+pi)
@@ -245,7 +251,7 @@ def west_pair(t,plans_cache):
     for x in [.29,3.54,6.24,9.47,12.46]:
         a.start()
         a.b(4,x,-2.33,z,.128,.139,3.17)
-        t.place['boxes'].append([*a.xy(x,-2.33),.167,.167,a.a])
+        t.post(*a.xy(x,-2.33),.167,a.a)
         a.start(1)
         for bottom,height,width in [(0,.355,.186),(.34,.06,.205),(2.95,.185,.204)]:
             a.b(4,x,-2.33,z+bottom,width,width,height)
@@ -255,7 +261,6 @@ def west_pair(t,plans_cache):
         x=.066+i*(w-.132)/20
         a.line(16,(x,-2.45,z+3.292),(x,0,z+3.49),.052,None,4)
     a.b(4,w/2,-2.56,z+3.325,w,.073,.081)
-    boards(t,27.84,40.96,-10.93,-8.31,z)
 
 def corner_awning(t):
     """S144. The lean cover over the walk in I, on posts at its edge."""
@@ -290,6 +295,11 @@ def build(t):
         u,v,w,d,z,h,r=plans_cache[key]
         with t.owners.of(key):fn(Front(t,*place.world(u,v),place.angle+pi),w,d,z,h,r)
     west_pair(t,plans_cache)
+    # D, of about 1874, looks along this walk and has no posts on it. E and K have the cover.
+    with t.owners.of('cover:mill'):
+        u,v,w,_,z,*_=plans_cache['S389']
+        west_cover(Front(t,*place.world(u,v),place.angle+pi),w,z)
+        east_cover(t)
     boards(t,52.2,62.0,-10.86,-7.98,DECK)
     boards(t,62.0,67.7,-10.86,-7.98,-51.4)
     boards(t,67.7,74.1,-10.52,-7.98,-51.25)

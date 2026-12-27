@@ -31,6 +31,8 @@ from seattle.kit import kinds
 from seattle.builders.residences import Front
 
 folder = DATA/'buildings'
+# The functions an expression may use, of angles in degrees.
+ANGLES = {'__builtins__': {}, 'sin': lambda a: sin(a*pi/180), 'cos': lambda a: cos(a*pi/180)}
 FACING = {'south': 0, 'east': pi/2, 'north': pi, 'west': -pi/2}
 
 
@@ -45,6 +47,7 @@ class Structure(Front):
         t = self.t
         self.start(1)
         if hasattr(t, 'transform'):
+            t.owners.hang(t.tile, len(t.bins[t.tile][2]))
             t.bins[t.tile][2].append([words, *t.transform(self.x+x, self.y+y), z, 'S', w, h, t.angle])
 
 
@@ -59,7 +62,7 @@ class Building:
     def number(self, value, sizes):
         """Evaluate expressions of the sizes anywhere inside a value."""
         if isinstance(value, str):
-            return eval(expression(value), {'__builtins__': {}}, sizes)
+            return eval(expression(value), dict(ANGLES), sizes)
         if isinstance(value, list):
             return [self.number(v, sizes) for v in value]
         if isinstance(value, dict) and 'first' in value:
@@ -72,7 +75,7 @@ class Building:
     def pieces(self, sizes=None):
         sizes = sizes or self.sizes
         for name, record in self.data['pieces'].items():
-            words = {k: record[k] for k in ('kind', 'text', 'note') if k in record}
+            words = {k: record[k] for k in ('kind', 'text', 'note', 'thing') if k in record}
             yield name, words | {k: self.number(v, sizes) for k, v in record.items() if k not in words}
 
     def built(self):
@@ -87,7 +90,8 @@ class Building:
     def frame(self, sizes=None):
         """World position of the left end of the front, and its direction."""
         u, v = self.number(self.data['at'], sizes or self.sizes)
-        return *place.world(u, v), place.angle+FACING[self.data['facing']]
+        turn = self.number(self.data.get('turn', 0), sizes or self.sizes)
+        return *place.world(u, v), place.angle+FACING[self.data['facing']]+turn*pi/180
 
     def points(self, sizes=None):
         """World positions of every named point."""
@@ -125,14 +129,21 @@ class Building:
         for name, piece in self.pieces():
             if name in self.data['footprint']:
                 (l, r), (n, m) = piece['x'], piece['y']
+                across, back, turn = piece.get('on', (0, 0, 0))
+                b = a+turn*pi/180
                 p, q = (l+r)/2, (n+m)/2
-                row = x+p*cos(a)-q*sin(a), y+p*sin(a)+q*cos(a), r-l, m-n, a
+                row = (x+across*cos(a)-back*sin(a)+p*cos(b)-q*sin(b),
+                       y+across*sin(a)+back*cos(a)+p*sin(b)+q*cos(b), r-l, m-n, b)
                 rows.append([round(v, 5) for v in row])
         return rows
 
-    def draw(self, t):
+    def draw(self, t, dated=True):
+        """Draw the pieces, or those that share the life of the building."""
+        self.put(t, [p for _, p in self.built() if dated or 'thing' not in p])
+
+    def put(self, t, pieces):
         front = Structure(t, *self.frame())
-        for _, piece in self.built():
+        for piece in pieces:
             l, m, turn = piece.get('on', (0, 0, 0))
             wall = Structure(t, *front.xy(l, m), front.a+turn*pi/180)
             kinds[piece['kind']].draw(wall, piece)
@@ -155,7 +166,11 @@ class Building:
                     barrier(*spot, .14, .14)
         # Two buildings can share a corner. What one of them draws there comes and goes with it.
         with t.owners.of(self.key):
-            self.draw(t)
+            self.draw(t, dated=False)
+        for _, piece in self.built():
+            if 'thing' in piece:
+                with t.owners.of(piece['thing']):
+                    self.put(t, [piece])
 
     def piece(self, pick):
         """The piece a pick belongs to. Names of pieces may have spaces."""

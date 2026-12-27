@@ -10,7 +10,7 @@ import { gather, modelNames } from "../src/later/bundle.mjs";
 import { addresses, byId, within } from "../src/telegraph/addresses.js";
 import { join, whipple } from "../src/telegraph/balance.js";
 import { angle, barGrip, effort, reach } from "../src/telegraph/barGrip.js";
-import { Bicycle, ease, edge, header, runaway, steepest, THUD, torque } from "../src/telegraph/bicycle.js";
+import { Bicycle, blocks, ease, header, runaway, steepest, torque } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
 import { bicycleAt, bicycleOf } from "../src/telegraph/bicycles.js";
 import { rack } from "../src/telegraph/leaning.js";
@@ -333,36 +333,101 @@ await check("a bend taken too fast", () => {
   while (!b.over && b.time < 5) b.step(1 / 60, { bar: b.steer });
   assert(b.over && b.slides);
 });
+// Somebody who comes along a street of a given shape, held upright, unless lean is given. The guide moves his weight.
+function along(street, { id = "safety", v = 5, lean = null, dt = 1 / 100, metres = 20, seconds = 6, skill = true, high = 0 } = {}) {
+  const kind = bicycleOf(id), b = Object.assign(new Bicycle(kind), { v, foot: 0 }), g = new Guide(b), { base } = kind, way = { b, gap: 0, long: 0, hit: 0, most: 0, dip: 0, least: 0 };
+  b.stand(street(0) + high, street(base) + high);
+  if (lean) b.lean = lean;
+  for (let s = 0; s < metres && b.time < seconds && !b.over;) {
+    if (lean === null) b.lean = b.tips = b.steer = b.turns = 0;
+    const far = 0.3 + 0.25 * b.v, front = street(s + base), slope = Math.max(-0.4, Math.min(0.4, (street(s + base) - street(s)) / base)), gone = b.step(dt, { bar: g.bar(0, 1), slope });
+    if (b.over) break;
+    s += gone;
+    way.hit = Math.max(way.hit, b.ride(dt, street(s), street(s + base), gone, skill ? g.weight(0, 1, slope, street(s + base + far) - front - slope * far) : 0));
+    way.gap = Math.max(way.gap, b.rear.z - street(s));
+    way.most = Math.max(way.most, b.rear.most, b.front.most);
+    way.dip = Math.max(way.dip, b.dip);
+    way.least = Math.min(way.least, b.pitch);
+    if (b.flying) way.long += gone;
+    assert(b.rear.z >= b.rear.under - 1e-9 && b.front.z >= b.front.under - 1e-9, "Never under the street");
+    way.s = s;
+  }
+  return way;
+}
+const drop = (h) => (s) => (s > 4 ? -h : 0);
 await check("in the air", () => {
-  const over = (v, street) => {
-    const b = start(v), way = { gap: 0, long: 0, hit: 0 };
-    b.stand(street(0), street(BASE));
-    for (let s = 0; s < 14 && b.time < 6;) {
-      const gone = b.step(1 / 100, { bar: 0 });
-      b.lean = b.tips = 0;
-      s += gone;
-      way.hit = Math.max(way.hit, b.roll(b.rear, 1 / 100, street(s), gone), b.roll(b.front, 1 / 100, street(s + BASE), gone));
-      way.gap = Math.max(way.gap, b.rear.z - street(s));
-      if (b.flying) way.long += gone;
-      assert(b.rear.z >= street(s) - 1e-9 && b.front.z >= street(s + BASE) - 1e-9, "Never under the street");
-    }
-    return way;
-  };
-  const level = over(6, () => 0), crest = (v) => over(v, (s) => -0.14 * Math.max(0, s - 4)), drop = (h) => over(4, (s) => (s > 4 ? -h : 0));
-  assert(level.gap === 0 && level.hit === 0 && over(9, (s) => 0.14 * Math.max(0, s - 4)).gap < 1e-9, "It stays down on the level and at the foot of a hill");
-  assert(crest(2).long === 0 && crest(8).long > 0.3 && crest(12).long > 1.7 * crest(8).long, "Over a crest it flies, and farther the faster");
-  assert(crest(8).gap > 0.02 && crest(8).gap < 0.1);
-  near(drop(0.4).hit, Math.sqrt(2 * 9.81 * 0.4), 0.25, "It falls like anything else");
-  assert(drop(0.2).hit < THUD && drop(1).hit > THUD);
+  const level = along(() => 0), crest = (v) => along((s) => -0.14 * Math.max(0, s - 4), { v, metres: 14, skill: false });
+  assert(level.gap < 1e-6 && level.hit === 0 && level.long === 0 && Math.abs(level.b.dip) < 1e-6 && Math.abs(level.b.press) < 1e-6, "It stays down on the level, and at rest");
+  assert(crest(2).long === 0 && crest(12).long > 0.3 && crest(12).long > crest(8).long, "Over a crest it flies, and farther the faster");
+  // Free fall is free fall: he and the machine lose no more and no less than the earth takes, and what turns goes on turning.
+  const b = Object.assign(new Bicycle(), { v: 8, foot: 0 }), { m, rider, all } = b.body, moves = () => (m * b.rises + rider * b.boys) / all;
+  b.stand(100, 100);
+  Object.assign(b, { rises: 3, boys: 3 });
+  for (let i = 0; i < 60; i++) b.ride(1 / 60, -900, -900, 0.1);
+  near(moves(), 3 - 9.81, 1e-6, "The weight");
+  assert(b.flying && b.dip < 0, "And his legs grow long");
   // A ramp throws it up.
-  assert(over(8, (s) => (s < 6 ? 0.12 * s : 0)).long > 2);
-  // Nothing holds the street from up there.
-  const b = start(6, { lean: 0.1, tips: 0.4 });
-  b.rear.air = b.front.air = 1;
-  b.step(0.5, { bar: 0.5, brake: 1, push: -1, slope: -0.2 });
-  assert(b.flying && b.rate === 0 && b.v > 5.9 && b.v < 6);
-  near(b.lean, 0.3, 1e-6, "It goes on tipping as it did");
-  assert(edge(0.05, 5) > 4 && edge(0.25, 2) === 0 && edge(0.25, 5) === null && edge(-0.8, 5) === 5);
+  assert(along((s) => (s < 6 ? 0.12 * s : 0), { v: 8 }).long > 2);
+  // Nothing holds the street from up there, and no foot reaches it.
+  const c = start(6, { lean: 0.1, tips: 0.4 });
+  c.rear.air = c.front.air = 1;
+  c.step(0.5, { bar: 0.5, brake: 1, push: -1, slope: -0.2 });
+  assert(c.flying && c.rate === 0 && c.v > 5.9 && c.v < 6);
+  near(c.lean, 0.3, 1e-6, "It goes on tipping as it did");
+  const slow = start(0.8, { foot: 0 });
+  slow.rear.air = slow.front.air = 1;
+  slow.step(0.1, { bar: 0 });
+  assert(slow.foot === 0);
+});
+await check("coming down again", () => {
+  // Both wheels at once, from any height, and out of a lean the worse the higher.
+  const lands = (high, lean = null, o = {}) => along(() => 0, { high, lean, v: 6, ...o });
+  for (const h of [0.5, 2, 5]) assert(!lands(h).b.over, `Straight down from ${h} m`);
+  near(lands(0.5).hit, Math.sqrt(2 * 9.81 * 0.5), 0.15, "As fast as anything falls");
+  assert(!lands(0.5, 0.1).b.over && lands(10, 0.1).b.over && lands(10, 0.2).b.over);
+  const [soft, hard] = [lands(0.5), lands(3)];
+  assert(soft.dip > 0.05 && hard.dip > 0.35 && hard.dip < 0.7 && Math.abs(hard.b.dip) < 0.02 && Math.abs(hard.b.press) < 0.3, "He goes down on his legs, and comes up again");
+  assert(hard.most > 1.5 * soft.most);
+  // A wheel of wire folds in the end, and one of ash much later.
+  const folds = (id, h) => lands(h, null, { id }).b.broken;
+  assert(!folds("safety", 0.6) && folds("safety", 6) && !folds("velocipede", 2) && folds("pneumatic", 8));
+  // Against a hill it costs pace, and down one it gives some.
+  const on = (slope) => { const b = start(8); b.stand(1, 1 + slope * BASE); let s = 0; while (b.flying || b.time < 0.2) { const gone = b.step(1 / 100, { bar: 0, slope }); s += gone; b.ride(1 / 100, slope * s, slope * (s + BASE), gone); b.lean = b.tips = 0; } for (let i = 0; i < 6; i++) b.ride(1 / 100, slope * s, slope * (s + BASE), 0.001); return b.v; };
+  assert(on(0.2) < on(0) && on(0) < on(-0.2), [0.2, 0, -0.2].map((q) => on(q).toFixed(2)).join());
+  // The same at every rate of the pictures.
+  const rates = [60, 120, 240].map((fps) => along(drop(1), { v: 9, dt: 1 / fps, seconds: 2 }));
+  for (const q of rates) assert(Math.abs(q.most / rates[2].most - 1) < 0.1 && Math.abs(q.least - rates[2].least) < 0.06 && !q.b.over, `${q.most} and ${q.least}`);
+  // Nobody is on it, and it springs up again.
+  const loose = start(4);
+  loose.abandon(1);
+  loose.stand(1, 1);
+  let hop = 0, met = false;
+  for (let i = 0; i < 110; i++) { if (loose.ride(1 / 100, 0, 0, loose.step(1 / 100, {}))) met = true; if (met) hop = Math.max(hop, loose.rear.z); }
+  assert(hop > 0.03 && hop < 0.3, `${hop}`);
+});
+await check("lengthwise", () => {
+  // Off a ledge the front wheel goes first. Slowly that throws him over, and at a pace he is past it before.
+  const off = (h, v, o) => along(drop(h), { v, ...o }).b;
+  assert(off(1, 2).pitched && !off(1, 9).over && !off(0.15, 4).over);
+  assert(off(2, 6, { skill: false }).pitched && !off(2, 6).over, "With his weight in the right place it goes better");
+  // Up a curb, by how high it is.
+  const up = (h, v, id) => along((s) => (s > 4 ? h : 0), { v, id }).b;
+  assert(!up(0.05, 5).over && !up(0.1, 5).over && up(0.05, 5).v > up(0.1, 5).v && up(0.25, 6).pitched);
+  assert(up(0.1, 5, "ordinary").pitched, "The high wheel wants less");
+  // Into a wall. No pace is given at which one goes over: it comes out at that of a run.
+  const wall = (v, id) => { const b = Object.assign(new Bicycle(bicycleOf(id)), { v, foot: 0 }); b.strike(); for (let i = 0; i < 150 && !b.over; i++) b.ride(1 / 100, 0, 0, 0); return b.pitched; };
+  for (const id of ["draisine", "velocipede", "ordinary", "safety", "pneumatic"]) {
+    let v = 0.5;
+    while (!wall(v, id) && v < 20) v += 0.1;
+    log(`${id}: over the bar at a wall from ${v.toFixed(1)} m/s`);
+    assert(id === "ordinary" ? v < 2.5 : v > 2.2 && v < 6, `${id}: ${v}`);
+  }
+  assert(blocks({ under: 0, z: 0 }, { r: 0.38 }, 0.3) && !blocks({ under: 0, z: 0 }, { r: 0.38 }, 0.2) && !blocks({ under: 0, z: 0.2 }, { r: 0.38 }, 0.3));
+  // The brake is not told either when the rear wheel lifts.
+  const b = start(6), nose = [];
+  b.spoon = 1;
+  for (let i = 0; i < 20; i++) { b.lean = b.tips = 0; b.ride(1 / 60, 0, 0, b.step(1 / 60, { bar: 0, brake: 1 })); nose.push(b.pitch); }
+  assert(Math.min(...nose) < 0 && Math.min(...nose) > -0.03, "It dives a little");
 });
 
 await check("the model has the sizes of the catalogue", () => {
@@ -456,14 +521,14 @@ await check("an errand through the streets, with a bicycle", async () => {
     assert(place.machine.v === 0 && place.machine.gone === 0, "Astride it stands, on the hill too");
     hand.onButton("down", 500, 450);
     hand.onButton("up", 500, 450);
-    // They look some way ahead along the line, and farther the faster they go.
+    // They look some way ahead along the line, and farther the faster they go, and slow down for a corner.
     const line = points.slice(1).flatMap(([x, y], i) => { const [u, v] = points[i], n = Math.ceil(Math.hypot(x - u, y - v) * 2); return Array.from({ length: n }, (_, j) => [u + ((x - u) * (j + 1)) / n, v + ((y - v) * (j + 1)) / n]); });
     for (let i = 0; ;) {
       const { bike, machine } = place, from = (q) => Math.hypot(q[0] - bike.x, q[1] - bike.y);
       while (i < line.length - 1 && from(line[i]) < 3 + machine.v) i++;
       const [x, y] = line[i], d = from(line.at(-1));
       if (d < last + 6 && !machine.v) break;
-      const to = Math.atan2(y - bike.y, x - bike.x) - bike.yaw, off = Math.atan2(Math.sin(to), Math.cos(to)), aim = d < last + 6 ? 0 : Math.min(machine.rear.slope < -0.05 ? 3 : 4, 2.4 + d * 0.18);
+      const to = Math.atan2(y - bike.y, x - bike.x) - bike.yaw, off = Math.atan2(Math.sin(to), Math.cos(to)), aim = d < last + 6 ? 0 : Math.min(machine.hill < -0.05 || Math.abs(off) > 0.4 ? 3 : 4, 2.4 + d * 0.18);
       hand.move(500 - rider(machine, off, dt), 450 - 150 * Math.max(-1, Math.min(1, (aim - machine.v) * 0.9)));
       brake(machine.v > aim + 0.6);
       const was = [bike.x, bike.y], stood = place.lies;

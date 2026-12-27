@@ -1,0 +1,25 @@
+{
+ "about": ["Shop in the row on Mill Street", "A low shop near the west end of the row, with a front a little lower than its neighbour's. Only D shows it."],
+ "district": "Mill Street",
+ "at": ["east-wide", "front"],
+ "facing": "south",
+ "sizes": {"east": -21.372, "front": 7.241, "wide": 7.507, "floor": -51.3, "crown": -46.549, "out": 2.037, "cover": -48.599, "a": 2.78, "b": 6.574},
+ "priors": {"east": [-21, 5], "front": [7.0, 1], "wide": [8, 4], "floor": [-51.3, 0.15], "crown": [-46.6, 1], "out": [2.0, 0.5], "cover": [-48.5, 0.5], "a": [3, 3], "b": [7, 3]},
+ "touches": {"east": ["S1071", "east-wide"], "front": ["S1070", "front"], "out": ["S1070", "out"]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown"], "paint": 2, "trim": 4},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 10], "z": ["floor", "crown-1.15"], "paint": 1, "trim": 4},
+  "body roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 10], "eave": "crown-1.15", "ridge": "crown-.12", "over": 0.12, "ends": 0.15, "gable": 1},
+  "shop": {"kind": "bays", "piers": [0.13, 2.6, 3.8, 5.6, "wide-.13"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [2]},
+  "cover": {"kind": "awning", "x": [0, "wide"], "top": "cover", "out": "out", "rise": 0.25, "foot": "floor", "posts": ["wide-b", "wide-a"], "trim": 4}
+ },
+ "footprint": ["front", "body"],
+ "guessed": ["Depth of 10 m", "Roof behind the front", "Doors and windows", "Trade"],
+ "fit": ["D"],
+ "picks": {
+  "D": {
+   "front left bottom to front left top": [[648, 640], [645, 604]], "front left top to front right top": [[660, 599], [695, 590]],
+   "cover left outer to cover right outer": [[640, 670], [720, 652]], "cover post 1": [585, null], "cover post 2": [618, null]
+  }
+ }
+}

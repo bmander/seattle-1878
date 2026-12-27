@@ -44,6 +44,10 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
   photographs DN and DP. `yards-ninth.json`: stumps, brush and fences between Eighth and Ninth in photograph CL,
   and the fences on Terry in DR and DS.
+- `yards-cherry-terry-1891.json`: fences, trees, poles and yards about Cherry, Terry and Boren, read from photograph DT, and the
+  raised lot of the Haller house with its stone wall. The paths are in `streets.json`, two board fences in `fences.json`.
+- `yards-marion-terry-1891.json`: fences, firs, poles and open lots about Marion, Terry and Columbia, read from
+  photographs DR and DS. The walks are in `streets.json`, the board fences in `fences.json`.
 - `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
 - `yards-horton.json`: the street trees, the firs and the clipped evergreens at the home of Dexter Horton, read from photograph BQ.
 - `yards-denny-east-1892.json`: the hill cut down along Fourth, Fifth and Virginia, the lots by Seventh and Ninth,

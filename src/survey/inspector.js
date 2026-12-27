@@ -6,6 +6,7 @@ import { sourceName } from "./sources.js";
 import { chapter, el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 import { pathOf } from "./silhouette.js";
 import { distanceTo } from "./sightedBy.js";
+import { mapsPanel } from "./mapsPanel.js";
 import { SUMMER as FIRST, LAST, lifeWords, span } from "../time.js";
 
 // When it stood, in words. Each end is a button that takes the walk there.
@@ -89,7 +90,8 @@ export function sightThumb(photo, outline) {
 
 // `goTo(year, site)` takes the walk to a date, `actions.go(site)` before the building,
 // `actions.map(site)` shows it on the map, `actions.model(on)` in place of its photograph, and
-// `actions.dismiss()` hears that the reader has closed the panel.
+// `actions.dismiss()` hears that the reader has closed the panel. `actions.print(site)` gives the
+// footprint of a building, a row of footprints.js, or nothing.
 export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
   const panel = document.getElementById("building");
   const markers = document.getElementById("buildingPins");
@@ -202,11 +204,13 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
     sights.tabIndex = 0;
     const research = researchPanel(site, points, references, (i, id) => openPhoto(i, id, site));
     if (life) research.append(reasons(life));
+    const print = actions.print(site), maps = print && mapsPanel(print);
     const tabs = el("div", "buildingTabs");
     const read = el("button", "", "Research");
     const survey = el("button", "", "Points");
     const seen = el("button", "", "Sighted by");
-    const pages = [[read, research], [seen, sights], ...(points.length ? [[survey, body]] : [])];
+    // Each with what fills it once somebody chooses it.
+    const pages = [[read, research], [seen, sights, look], ...(maps ? [[el("button", "", "Maps"), maps.page, maps.look]] : []), ...(points.length ? [[survey, body]] : [])];
     function switchPage(chosen) {
       for (const [tab, page] of pages) {
         page.hidden = page !== chosen;
@@ -214,10 +218,10 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
       }
     }
     panel.append(heading, tabs);
-    for (const [tab, page] of pages) {
+    for (const [tab, page, fill] of pages) {
       tab.setAttribute("aria-controls", page.id);
       tab.onclick = () => {
-        if (page === sights) look();
+        fill?.();
         switchPage(page);
       };
       tabs.append(tab);

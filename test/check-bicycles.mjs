@@ -4,19 +4,21 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import "./kit/page.mjs";
 import { surface, unpackFirst } from "../src/first/surface.js";
+import { town1878 } from "../src/first/town1878.mjs";
 import { pockets } from "../src/inventory.js";
 import { Bicycle, header } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
 import { bicycleAt, bicycles } from "../src/telegraph/bicycles.js";
 import { Guide } from "../src/telegraph/guide.js";
 import { FIR, inRuin, leaning, leansOn, rack, RUIN, ruinModel } from "../src/telegraph/leaning.js";
+import { SEA, tide } from "../src/tide.js";
 import { FIRE, FIRST, LAST, SUMMER, when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
 import { angle } from "../src/telegraph/barGrip.js";
 import { cyclist, follower } from "./kit/cyclist.mjs";
 import { read } from "./kit/files.mjs";
 import { laterTown } from "./kit/later.mjs";
-import { visit, nodes } from "./kit/messenger.mjs";
+import { make, visit, nodes } from "./kit/messenger.mjs";
 
 // Every quarter of a year, and both sides of each change.
 const years = [];
@@ -42,7 +44,7 @@ await check("only the high wheel throws one over the bar", () => {
   const stop = (kind, o) => {
     const b = Object.assign(new Bicycle(kind), { v: 5, foot: 0 }), hand = cyclist({ late: 0, lag: 0.02 });
     let yaw = 0;
-    while (b.v && !b.over && b.time < 20) { b.step(1 / 60, { ...o, bar: angle(hand(b, -yaw, 1 / 60)) }); yaw += b.rate / 60; }
+    while (b.v && !b.over && b.time < 20) { b.ride(1 / 60, 0, 0, b.step(1 / 60, { ...o, bar: angle(hand(b, -yaw, 1 / 60)) })); yaw += b.rate / 60; }
     return b;
   };
   for (const kind of bicycles) {
@@ -52,7 +54,7 @@ await check("only the high wheel throws one over the bar", () => {
     assert(!stop(kind, { brake: 1 }).over, `${kind.id}: the brake alone`);
     // Whoever leaves the riding to the guide does not go over either.
     const g = new Guide(new Bicycle(kind)), m = Object.assign(g.machine, { v: 5, foot: 0 }), hand = cyclist({ late: 0, lag: 0.02 });
-    for (let t = 0, yaw = 0; t < 15; t += 1 / 60) { g.look(1 / 60, { hand: 0, help: 1, push: -1 }); m.step(1 / 60, { ...g.feet(-1, 0, 1, 0), bar: angle(hand(m, -yaw, 1 / 60)) }); yaw += m.rate / 60; }
+    for (let t = 0, yaw = 0; t < 15; t += 1 / 60) { g.look(1 / 60, { hand: 0, help: 1, push: -1 }); m.ride(1 / 60, 0, 0, m.step(1 / 60, { ...g.feet(-1, 0, 1, 0), bar: angle(hand(m, -yaw, 1 / 60)) }), g.weight(-1, 1, 0, 0)); yaw += m.rate / 60; }
     assert(!m.pitched && m.v < 0.3, `${kind.id} by the guide: ${m.v}`);
   }
 });
@@ -186,5 +188,78 @@ await check("it is always at the corner, and no journey takes it along", async (
   when.set(1892.5);
   run();
   assert(place.model.group.visible && place.kind.id === "pneumatic" && key("b") === false);
+});
+
+// The planked slope at the foot of Marion, Front Street, the gap in the log wall, the beach and the bay.
+await check("down Marion, off the ramp and into the bay", async () => {
+  when.set(1878.6973);
+  tide.tideline.value = SEA;
+  const { town } = town1878(), Y = -317.7, at = (x) => town.height(x, Y);
+  for (let x = -298.8; x > -306; x -= 0.05) assert(Math.abs(at(x - 0.05) - at(x)) < 0.03 && town.valid(x, Y), `A step in the ramp at ${x.toFixed(2)}`);
+  assert(at(-305) - at(-298) > 1.6);
+  assert(town.bay(-345, Y) && !town.valid(-345, Y) && !town.bay(-334, Y) && !town.bay(-315, Y) && !town.bay(-200, Y));
+  // The ground is the dearest part of a picture, so a ride may not ask for it at will.
+  let asked = 0, most = 0;
+  const counted = { ...town, height: (x, y) => (asked++, town.height(x, y)) };
+  // Somebody astride there, who faces the bay and lets go of the button at a pace.
+  const go = async (x, v, dt = 1 / 60) => {
+    const [button] = (nodes.barGrip = Object.assign(make(), { children: [make(), make(), make()] })).children;
+    const pose = { x, y: Y, z: at(x), yaw: Math.PI, pitch: 0, photo: null }, { place, run } = await visit({ pose, world: counted, stock: pockets(() => null) });
+    place.help = 1;
+    Object.assign(place.bike, { x, y: Y, yaw: Math.PI });
+    place.mount();
+    const e = { pointerId: 1, pointerType: "mouse", button: 0, clientX: 500, clientY: 450, preventDefault() {} };
+    button.onpointerdown(e), button.onpointerup(e);
+    Object.assign(place.machine, { v, foot: 0 });
+    let high = 0, flown = 0, eye = -Infinity;
+    for (let t = 0; t < 12 && !place.lies; t += dt) {
+      const { bike, machine } = place, was = bike.x;
+      asked = 0;
+      run(dt / 2, dt);
+      if (dt < 0.02) most = Math.max(most, asked);
+      if (machine.flying && bike.x > -324) { flown += was - bike.x; high = Math.max(high, machine.rear.z - at(bike.x)); }
+    }
+    for (let t = 0; t < 1; t += 1 / 60) { run(1 / 120, 1 / 60); eye = Math.max(eye, pose.z + 1.67); }
+    return { place, pose, run, high, flown, eye, x: place.bike.x, said: nodes.cabWord.textContent };
+  };
+  // At any pace he flies off the ramp and gets over Front Street. The bank below is steep, and whoever
+  // falls there slides on down. However that ends, he gets up again, dry or wet.
+  const ends = [];
+  for (const v of [8, 10, 12, 14, 16]) {
+    const { flown, high, said, place, run } = await go(-290, v), heard = new Set([said.split(".")[0]]);
+    let least = place.bike.x;
+    for (let t = 0; t < 12 && place.lies; t += 1 / 60) { run(1 / 120, 1 / 60); heard.add(nodes.cabWord.textContent.split(".")[0]); least = Math.min(least, place.bike.x); }
+    log(`off the ramp at ${v} m/s: ${flown.toFixed(1)} m through the air and ${high.toFixed(2)} m high. ${[...heard].join(". ")}, at ${least.toFixed(1)}`);
+    assert(flown > 1 && high > 0.05 && least < -315, "It flies");
+    assert(!place.lies && town.valid(place.bike.x, place.bike.y) && Number.isFinite(place.pose?.z ?? place.bike.x), "Nothing happens to him");
+    assert.equal(place.hold, place.bike.broken ? "none" : "riding", "Nobody rides on a wheel that has folded");
+    ends.push(least);
+    place.leave(true);
+  }
+  // A slow computer draws few pictures, and does not make him ride worse.
+  for (const v of [7, 11, 14.5, 15]) { const { place, said, x } = await go(-290, v, 0.15); assert(x < -320, `${said} at ${x.toFixed(1)} from ${v} m/s`); place.leave(true); place.park(); }
+  log(`at most ${most} heights for a picture`);
+  assert(most < 30, `${most}`);
+  assert(ends.filter((x) => x < -326).length >= 4 && ends.some((x) => x < -336), ends.map((x) => x.toFixed(0)).join());
+  const swim = await go(-334.6, 3);
+  assert(swim.said.startsWith("Into the bay") && town.bay(swim.x, swim.place.bike.y), `${swim.said} at ${swim.x}`);
+  assert(swim.eye < SEA + 2 && swim.pose.z + 1.67 > SEA && swim.place.model.group.position.y < SEA - 0.3, "The bicycle sinks, and the head stays over the water");
+  swim.run(5);
+  assert(!swim.place.lies && swim.place.hold === "riding" && town.valid(swim.place.bike.x, swim.place.bike.y) && Math.cos(swim.place.bike.yaw) > 0.9, "Ashore, with the back to the water");
+  swim.place.leave(true);
+  // Whoever gets off in the water is ashore too, and no foot walks it in.
+  const wades = await go(-334.6, 3);
+  wades.place.leave();
+  assert(wades.place.hold === "led" && town.valid(wades.pose.x, wades.pose.y) && town.valid(wades.place.bike.x, wades.place.bike.y));
+  wades.place.park();
+  // At low tide it rolls on over the bare ground, and falls in farther out, or stands on the mud.
+  tide.tideline.value = SEA - 2;
+  const far = await go(-334.6, 5);
+  log(`into the bay at ${swim.x.toFixed(1)} by high tide, and at ${far.x.toFixed(1)} two metres lower: ${far.said}`);
+  assert(far.said.startsWith("Into the bay") && far.x < swim.x - 5 && town.outland.bed(far.x, far.place.bike.y) < SEA - 2);
+  far.place.leave();
+  assert(far.place.hold === "led" && town.valid(far.pose.x, far.pose.y) && town.valid(far.place.bike.x, far.place.bike.y), "Nobody is left on the mud");
+  far.place.park();
+  tide.tideline.value = SEA;
 });
 finish("The bicycles");
