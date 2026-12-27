@@ -141,6 +141,7 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [The Yesler-Leary Building](yesler-leary.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
+- [The Russell at Third and Cherry](russell.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)
