@@ -168,7 +168,7 @@ export function townPainter({ city, town, plan, ground, show }) {
     if (!paper) {
       fill(g, view, decks.filter((d) => stands(d, year) && meets(d.box, box)).map((d) => d.shape), "#66655f");
       pave(g, view, [...old, ...ways].filter((way) => meets(way.box, box) && stands(way, year)));
-    } else drawSheets(g, view, paper, () => view.draw());
+    } else drawSheets(g, view, paper, view.again);
     if (show.rights) {
       g.beginPath();
       for (const line of rights) trail(g, view, line);

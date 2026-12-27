@@ -14,7 +14,7 @@ import { Bicycle, FAR, keeps } from "./bicycle.js";
 // way. It does not if the bend that is wanted is the one in which the bar would come to rest at
 // the angle of the hand. Then bar and wish agree as soon as the machine lies in the bend. That has
 // to be so from the help on with which it stays up by itself, a little under a half.
-const { exp, max, min, round, sqrt } = Math;
+const { atan, exp, max, min, round, sqrt } = Math;
 const LEANS = 0.2; // radians into a bend that somebody asks for, from a trot on
 const EASE = 0.35; // seconds in which one goes over into it, so that a hand can follow
 const FIRM = 1.9, CALM = 0.9; // the bar for a lean, as a share of what holds it, and for a second of falling
@@ -86,6 +86,17 @@ export class Guide {
     // Whoever has the pedals to himself can still push it back from a stand.
     return { push: push + help * (treads - push), brake: max(brake, v > 0.05 || help > 0.5 ? help * stops * (kind.gentle ?? 1) : 0) };
   }
+  // Where he wants his weight, from 1, back, to -1. As long as the rear wheel stands, a nose that sinks
+  // wants it back and one that rises wants it ahead. In the air it is the other way round: there the
+  // machine turns against him. He brings the nose to the slope where he comes down, below, and goes back before a brink,
+  // less the faster, for then the front wheel hangs over it for a shorter time:
+  // kink is how much the ground some way ahead lies off the line of the street. The hand
+  // that holds back does that too, and in the air it brings the nose up.
+  weight(push, help, slope, kink, below = slope) {
+    const { v, front, flying, pitch, nods } = this.machine, nose = clamp((pitch - atan(flying ? below : slope)) * 3 + nods * 0.6, -1, 1);
+    const own = flying ? push : max(0, -push), knows = flying ? nose : front.air > 0.02 ? -nose : kink < -0.12 ? min(1, 5 / max(v, 1)) : 0;
+    return own + help * (knows - own);
+  }
   watch(hand) {
     while (this.beat <= this.time) {
       this.beat += BEAT;
@@ -104,7 +115,8 @@ export class Guide {
     this.time += dt;
     while (shown.length > 1 && shown[1][0] <= this.time - late) shown.shift();
     if (help >= GONE) return null;
-    const then = Object.assign(new Bicycle(this.machine.kind), this.machine);
+    const then = Object.assign((this.then ??= new Bicycle(this.machine.kind)), this.machine);
+    then.press = 0; // a blow is over before the hand is there
     let { want } = this;
     for (let t = 0, i = 0; t < late; t += STEP) {
       while (i < shown.length - 1 && shown[i + 1][0] <= this.time - late + t) i++;
