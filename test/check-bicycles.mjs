@@ -44,7 +44,7 @@ await check("only the high wheel throws one over the bar", () => {
   const stop = (kind, o) => {
     const b = Object.assign(new Bicycle(kind), { v: 5, foot: 0 }), hand = cyclist({ late: 0, lag: 0.02 });
     let yaw = 0;
-    while (b.v && !b.over && b.time < 20) { b.step(1 / 60, { ...o, bar: angle(hand(b, -yaw, 1 / 60)) }); yaw += b.rate / 60; }
+    while (b.v && !b.over && b.time < 20) { b.ride(1 / 60, 0, 0, b.step(1 / 60, { ...o, bar: angle(hand(b, -yaw, 1 / 60)) })); yaw += b.rate / 60; }
     return b;
   };
   for (const kind of bicycles) {
@@ -54,7 +54,7 @@ await check("only the high wheel throws one over the bar", () => {
     assert(!stop(kind, { brake: 1 }).over, `${kind.id}: the brake alone`);
     // Whoever leaves the riding to the guide does not go over either.
     const g = new Guide(new Bicycle(kind)), m = Object.assign(g.machine, { v: 5, foot: 0 }), hand = cyclist({ late: 0, lag: 0.02 });
-    for (let t = 0, yaw = 0; t < 15; t += 1 / 60) { g.look(1 / 60, { hand: 0, help: 1, push: -1 }); m.step(1 / 60, { ...g.feet(-1, 0, 1, 0), bar: angle(hand(m, -yaw, 1 / 60)) }); yaw += m.rate / 60; }
+    for (let t = 0, yaw = 0; t < 15; t += 1 / 60) { g.look(1 / 60, { hand: 0, help: 1, push: -1 }); m.ride(1 / 60, 0, 0, m.step(1 / 60, { ...g.feet(-1, 0, 1, 0), bar: angle(hand(m, -yaw, 1 / 60)) }), g.weight(-1, 1, 0, 0)); yaw += m.rate / 60; }
     assert(!m.pitched && m.v < 0.3, `${kind.id} by the guide: ${m.v}`);
   }
 });
@@ -217,11 +217,21 @@ await check("down Marion, off the ramp and into the bay", async () => {
     for (let t = 0; t < 1; t += 1 / 60) { run(1 / 120, 1 / 60); eye = Math.max(eye, pose.z + 1.67); }
     return { place, pose, run, high, flown, eye, x: place.bike.x, said: nodes.cabWord.textContent };
   };
-  const jump = await go(-290, 12);
-  log(`off the ramp: ${jump.flown.toFixed(1)} m through the air and ${jump.high.toFixed(2)} m high, down at ${jump.x.toFixed(1)}: ${jump.said}`);
-  assert(jump.flown > 3 && jump.high > 0.3, "It flies");
-  assert(jump.said.startsWith("Into the bay") && jump.x < -338, "Over Front Street, the brink and the beach, into the bay");
-  jump.place.leave(true);
+  // At any pace he flies off the ramp and gets over Front Street. The bank below is steep, and whoever
+  // falls there slides on down. However that ends, he gets up again, dry or wet.
+  const ends = [];
+  for (const v of [8, 10, 12, 14, 16]) {
+    const { flown, high, said, place, run } = await go(-290, v), heard = new Set([said.split(".")[0]]);
+    let least = place.bike.x;
+    for (let t = 0; t < 12 && place.lies; t += 1 / 60) { run(1 / 120, 1 / 60); heard.add(nodes.cabWord.textContent.split(".")[0]); least = Math.min(least, place.bike.x); }
+    log(`off the ramp at ${v} m/s: ${flown.toFixed(1)} m through the air and ${high.toFixed(2)} m high. ${[...heard].join(". ")}, at ${least.toFixed(1)}`);
+    assert(flown > 1 && high > 0.05 && least < -315, "It flies");
+    assert(!place.lies && town.valid(place.bike.x, place.bike.y) && Number.isFinite(place.pose?.z ?? place.bike.x), "Nothing happens to him");
+    assert.equal(place.hold, place.bike.broken ? "none" : "riding", "Nobody rides on a wheel that has folded");
+    ends.push(least);
+    place.leave(true);
+  }
+  assert(ends.filter((x) => x < -326).length >= 4 && ends.some((x) => x < -336), ends.map((x) => x.toFixed(0)).join());
   const swim = await go(-334.6, 3);
   assert(swim.said.startsWith("Into the bay") && town.bay(swim.x, swim.place.bike.y), `${swim.said} at ${swim.x}`);
   assert(swim.eye < SEA + 2 && swim.pose.z + 1.67 > SEA && swim.place.model.group.position.y < SEA - 0.3, "The bicycle sinks, and the head stays over the water");

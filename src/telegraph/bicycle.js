@@ -3,7 +3,7 @@
 // That is left to whoever has the bar in hand.
 import { clamp } from "../maths.js";
 import { bicycleOf } from "./bicycles.js";
-const { abs, atan, ceil, cos, exp, floor, max, min, PI, sign, sin, sqrt, tan } = Math;
+const { abs, asin, atan, ceil, cos, exp, floor, max, min, PI, sign, sin, sqrt, tan } = Math;
 const G = 9.81;
 
 const AIR = 0.3, THIN = 0.08; // drag in N for a square metre a second, upright, and of the machine alone
@@ -29,11 +29,15 @@ const KICK = 1.8, HASTE = 5; // m/s with which he pushes off on the level, and m
 // one, ahead and back, radians a second round on the spot, and the angle of the bar in a bend.
 const PACE = 0.5, AHEAD = 0.9, BACK = 0.6, ROUND = 1, BENT = 0.7;
 const LEAP = 0.3; // radians a second to which the machine tips when somebody jumps off it
-// A landing. No height is too much: what it does follows from here. The machine stops, and springs
-// back by BOUNCE of its speed. The rider goes on down into his knees and elbows, a spring with KNEES
-// for its pace and STEADY for its damping, until after DEEP he meets the machine. All of it presses
-// on the tyres, within GIVES for the machine itself. Straight up that does no harm, and out of a lean it throws one down.
-const BOUNCE = 0.3, KNEES = 12, STEADY = 0.8, DEEP = 0.45, GIVES = 0.01; // 1, 1/s, 1, m, s
+// The rider on his legs and arms. For small things they are a spring with KNEES for its pace and
+// STEADY for its damping. They bear no more than MUSCLE and pull no more than PULLS, as multiples of
+// his weight. After DEEP he meets the machine, and after LONG his arms are straight: FLESH, N/m and N s/m.
+const KNEES = 12, STEADY = 0.8, MUSCLE = 4, PULLS = 1, DEEP = 0.4, LONG = 0.25, FLESH = 4e4, SOFT = 900;
+// He can also bring his weight back or ahead on it, and does so before a brink. In the air that turns
+// the machine under him the other way: nothing else there does.
+const REACH = 0.3, SHIFTS = 1.6, QUICK = 14; // metres, m/s and 1/s
+const DEAD = 0.35; // how much of a blow stays in a wheel and the street, as a share of what would not let it spring at all
+const TICK = 0.002; // seconds for one step of all this. The quickest of it takes some sixty for a swing
 const FAST = 125, REST = 90; // turns of the pedals in a minute: the feet go to the rests, and come back
 const weightOf = ({ balance }) => balance.mass * G;
 export const keeps = (v, slope, kind) => ((kind.rolls + slope) * weightOf(kind) + AIR * v * v) / kind.most.force; // the share of it that keeps a pace
@@ -42,15 +46,23 @@ export const runaway = (kind) => kind.rolls + kind.spoon / weightOf(kind); // th
 
 // What may hold it back, as a share of its weight, before the rear wheel lifts. On a high wheel
 // it is a fifth, and brake and legs together are more. On a safety the rider sits behind the
-// front wheel, and no brake of the time comes near.
+// front wheel, and no brake of the time comes near. ride() knows nothing of this number: there it follows.
 export const header = ({ base, balance }) => (base - balance.x) / -balance.z;
-const TIPS = 5; // how fast it goes over, as a share of the rest in a second
 
-// Each wheel goes up and down by itself, as if half the weight sat on it. That is very nearly
-// so for a machine whose weight reaches as far out as its hubs. The rider is over the rear one with
-// his legs and over the front one with his arms: dip is how far he is down in them, dips how fast,
-// and knees with what they push back, in m/s².
-const wheel = () => ({ z: 0, vz: 0, under: 0, slope: 0, air: 0, dip: 0, dips: 0, knees: 0 });
+// A wheel: how high it is and how fast it goes up, the ground under it and how that rises for a
+// metre, seconds in the air, the most that it bore in the last step, in N, and how fast it came down.
+const wheel = () => ({ z: 0, vz: 0, under: 0, slope: 0, air: 0, most: 0, hit: 0 });
+// The ground for a round wheel. Slopes up to SMOOTH it follows. Over an edge its hub goes in an arc,
+// steep at first and level at the top. An edge higher than WALL of its radius it cannot climb. Out of
+// the upright a wheel bears less, by SIDE for a radian of lean.
+const SMOOTH = 0.5, WALL = 0.7, SIDE = 2;
+export const blocks = (w, { r }, ground) => ground - max(w.under, w.z) > WALL * r;
+function follow(w, r, ground, way, hill) {
+  // What it already flies over it does not have to climb.
+  const from = max(w.under, min(w.z, ground)), rise = ground - from, go = abs(way), up = from - w.under + (rise <= SMOOTH * go ? rise : min(rise, go * max(SMOOTH, sqrt((2 * rise) / r))));
+  w.slope = go > 1e-4 ? clamp(up / way, -1, 1.5) : hill;
+  return up;
+}
 
 export class Bicycle {
   constructor(kind = bicycleOf("safety")) { this.kind = kind; this.crank = 0; this.reset(); }
@@ -60,18 +72,34 @@ export class Bicycle {
     this.wind = 1; // breath, from 1 to 0
     this.rests = false; // the feet on the rests of the front fork
     this.stalled = false; // the hill was too much
-    this.slides = this.over = this.pitched = false; // the tyres have let go, it lies on its side, and that by way of the bar
+    this.slides = this.over = this.pitched = this.looped = false; // the tyres have let go, it lies on its side, and that by way of the bar, or over the rear wheel
+    this.broken = 0; // 1 when the rear wheel has folded, 2 when the front one has
     this.foot = 1; // on the street at the left, 1, at the right, -1, or up, 0
-    this.spoon = this.gone = this.kick = this.heave = 0;
+    this.spoon = this.gone = this.kick = 0;
     this.stride = this.pivot = 0; // steps with the feet on the street, and how fast they turn it on the spot
-    this.blow = this.press = 0; // what the tyres have yet to take of a landing, m/s, and what they bear beyond the weight, m/s²
+    this.pulls = this.hill = this.graded = 0; // what drive and brake pull at the street, in N, the hill, and the pace that it gave in the last step
     this.load = this.kind.balance;
+    this.body = this.kind.ridden;
     this.rear = wheel();
     this.front = wheel();
+    this.stand(0, 0);
   }
-  // Puts both wheels on the ground.
+  // Puts both wheels on the ground, and everything at rest.
   stand(rear, front) {
-    for (const [w, z] of [[this.rear, rear], [this.front, front]]) Object.assign(w, wheel(), { z, under: z });
+    const { base, wheels: [{ r }, { r: f }] } = this.kind, { rear: R, front: F, body: { x, h, ahead, over } } = this, hill = (front - rear) / base;
+    R.z = R.under = rear;
+    F.z = F.under = front;
+    R.slope = F.slope = this.hill = hill;
+    R.vz = R.air = R.most = R.hit = F.vz = F.air = F.most = F.hit = 0;
+    this.press = 0; // what the tyres bear beyond the weight, in m/s²
+    this.jammed = false; // the front wheel is at a wall
+    this.nods = this.rises = this.boys = this.dip = 0; // how fast the nose goes up, the machine and the rider, and how far he is down on his legs
+    this.back = this.backs = 0; // how far he has brought his weight back, in metres, and how fast
+    this.pitch = 0; // nose up, in radians
+    for (let i = 0; i < 3; i++) this.pitch = asin(clamp(hill + ((f - r) * (1 - cos(this.pitch))) / base, -0.9, 0.9));
+    const sn = sin(this.pitch), cs = cos(this.pitch);
+    this.high = rear + r + x * sn - (r - h) * cs; // the middle of the machine
+    this.boy = this.high + ahead * sn + over * cs; // and that of the rider
   }
   // Pushes off from the street. Uphill that gives less, and who holds back wants none of it.
   begin(push, slope) {
@@ -81,13 +109,11 @@ export class Bicycle {
   // The rider has jumped off to one side, 1 for the left, and it goes on without him.
   abandon(side) {
     this.load = this.kind.alone;
-    this.foot = this.kick = 0;
-    for (const w of [this.rear, this.front]) w.dip = w.dips = w.knees = 0;
+    this.foot = this.kick = this.dip = 0;
+    this.body = this.kind.loose;
     this.tips -= side * LEAP;
   }
   get ridden() { return this.load === this.kind.balance; }
-  get rider() { return this.ridden ? 1 - this.kind.alone.mass / this.kind.balance.mass : 0; } // his share of the weight
-  get dip() { return (this.rear.dip + this.front.dip) / 2; }
   get rpm() { return (abs(this.v) / this.kind.turn) * 60; }
   // Whether it flies, with both wheels.
   get flying() { return this.rear.air > 0.02 && this.front.air > 0.02; }
@@ -133,6 +159,9 @@ export class Bicycle {
     if (this.wind === 0) this.short = 6; // seconds in which he has to get his breath
     this.short = max(0, this.short - dt);
     const down = this.flying ? 0 : -slope * weight, drag = (this.flying ? 0 : roll * (1 + this.press / G)) + (this.ridden ? AIR : THIN) * v * v, back = drives * legs * pulse + shoe;
+    this.pulls = tread - back;
+    this.hill = slope;
+    this.graded = 0;
     const kick = min(this.kick, HASTE * dt);
     this.kick -= kick;
     if (stands) {
@@ -144,10 +173,10 @@ export class Bicycle {
       this.rests = false;
       const more = tread + down - roll - shoe - drives * legs;
       this.v = kick + (more > 0 ? (more / mass) * dt : legs > down && !brake ? 0.6 * push : 0);
-    } else this.v = max(0, v + kick + ((tread + down - drag - back) / mass) * dt);
-    // Held back harder than that for more than a moment, he goes over the bar.
-    this.heave += ((stands || !this.v ? 0 : back / weight) - this.heave) * (1 - exp(-dt * TIPS));
-    if (this.ridden && this.heave > header(kind)) this.over = this.pitched = true;
+    } else {
+      this.graded = (down / mass) * dt;
+      this.v = max(0, v + kick + ((tread + down - drag - back) / mass) * dt);
+    }
     this.stalled = push > 0 && this.v === 0;
     const way = this.v * dt;
     this.gone += way;
@@ -160,13 +189,12 @@ export class Bicycle {
   // small angles, so the weight gets the sine of the lean, the bend the tangent of the bar, and
   // both the end of what the tyres can hold.
   sway(dt, { bar, long, slope, rock }) {
-    this.settle(dt);
     const { v, lean, tips, steer, turns } = this, { M, C, K0, K2, bend } = this.load, u = abs(v), light = this.load.mass / this.kind.balance.mass;
-    if (!this.ridden) this.foot = 0;
+    const up = this.front.air > 0.02, air = this.flying;
+    if (!this.ridden || air) this.foot = 0; // no foot reaches the street from up there
     else if (this.foot ? v > UPON : u < DOWN && abs(lean) < 0.5) this.foot = this.foot ? 0 : lean < 0 ? -1 : 1;
     // What the tyres would have to hold across the street, and what the drive leaves of it.
     const curve = (bend * tan(steer)) / max(0.3, cos(lean)), wants = abs(v * v * curve), most = G * sqrt(max(0.01, (this.kind.grip * cos(atan(slope)) * (1 + this.press / G)) ** 2 - long * long));
-    const up = this.front.air > 0.02, air = this.flying;
     if (wants > most) this.slides = true;
     else if (wants < most * SLIDES) this.slides = false;
     const share = up ? 0 : this.slides ? min(1, (most * SLIDES) / wants) : 1;
@@ -191,58 +219,73 @@ export class Bicycle {
     if (abs(this.steer) > FAR) { this.steer = FAR * sign(this.steer); this.turns = 0; }
     if (abs(this.lean) > OVER) this.over = true;
   }
-  // The weight comes to rest after a landing.
-  settle(dt) {
-    const { rider } = this, took = this.blow * (1 - exp(-dt / GIVES));
-    this.blow -= took;
-    let bears = took / dt;
-    if (rider) for (const w of [this.rear, this.front]) {
-      w.knees = KNEES * (KNEES * w.dip + 2 * STEADY * w.dips);
-      w.dips -= w.knees * dt;
-      w.dip += w.dips * dt;
-      const met = w.dip > DEEP ? max(0, w.dips) : 0;
-      w.dips -= met;
-      w.dip = min(w.dip, DEEP);
-      bears += (rider * (w.knees + met / dt)) / 2;
+  // Up and down, and lengthwise. rear and front are the ground under the wheels now, and way is how
+  // far it went for that. The street pushes at a wheel as far as that is pressed in, and square to
+  // itself, so a rise takes pace and a fall gives it. The rider hangs on by legs and arms. The rest
+  // follows: the hop over a crest, the nose that sinks when only the front wheel has nothing under
+  // it, landings, and going over the bar. shift is where he wants his weight, from 1, all the way
+  // back, to -1. All this runs some ten times for a picture, and makes no garbage.
+  ride(dt, rear, front, way, shift = 0) {
+    const { body, rear: R, front: F, pulls } = this, { base, stiff, wheels } = this.kind, { r } = wheels[0], f = wheels[1].r, { m, x, h, rider, over, all } = body;
+    const upR = follow(R, r, rear, way, this.hill), upF = follow(F, f, front, way, this.hill), n = ceil(dt / TICK), t = dt / n, sR = R.slope, sF = F.slope, vR = upR / dt, vF = upF / dt;
+    const restF = (G * (m * x + rider * (x + body.ahead))) / base / stiff, restR = (G * all) / stiff - restF, soft = 2 * DEAD * sqrt((stiff * m) / 2), airR = R.air, airF = F.air;
+    // At a wall the hub stays where it is, and the whole weight turns about it.
+    const arm = body.high - f, turns = body.turns + (this.jammed ? all * arm * arm : 0);
+    const lever = rider ? (((m * rider) / all) * over) / turns : 0, aim = clamp(shift, -1, 1) * REACH;
+    let { high, rises, pitch, nods, boy, boys, dip, back, backs } = this, gR = R.under + restR, gF = F.under + restF, bears = 0, slows = 0, onR = false, onF = false, mostR = 0, mostF = 0, hitR = 0, hitF = 0;
+    for (let i = 0; i < n; i++) {
+      gR += upR / n;
+      gF += upF / n;
+      // Both hubs, from the middle of the machine, ahead, and how deep the tyres are in the street.
+      const sn = sin(pitch), cs = cos(pitch), aR = -x * cs - (r - h) * sn, aF = (base - x) * cs - (f - h) * sn;
+      const inR = gR - (high - x * sn + (r - h) * cs - r), inF = gF - (high + (base - x) * sn + (f - h) * cs - f), toR = vR - rises - nods * aR, toF = vF - rises - nods * aF;
+      const nR = inR > 0 ? max(0, stiff * inR + soft * toR) : 0, nF = inF > 0 ? max(0, stiff * inF + soft * toF) : 0;
+      if (nR) { if (!onR && airR > 0.03) hitR = max(0, toR); onR = true; }
+      if (nF) { if (!onF && airF > 0.03) hitF = max(0, toF); onF = true; }
+      let holds = 0, aS = 0;
+      if (rider) {
+        const goes = backs + (clamp((aim - back) * QUICK, -SHIFTS, SHIFTS) - backs) * min(1, QUICK * t), ahead = body.ahead - back;
+        nods -= lever * (goes - backs);
+        back += goes * t;
+        backs = goes;
+        aS = ahead * cs - over * sn;
+        dip = high + ahead * sn + over * cs - boy;
+        const dips = rises + nods * aS - boys;
+        holds = rider * clamp(G + KNEES * (KNEES * dip + 2 * STEADY * dips), -PULLS * G, MUSCLE * G);
+        if (dip > DEEP) holds += max(0, FLESH * (dip - DEEP) + SOFT * dips);
+        else if (dip < -LONG) holds += min(0, FLESH * (dip + LONG) + SOFT * dips);
+        boys += (holds / rider - G) * t;
+        boy += boys * t;
+      }
+      const slow = nR * sR + nF * sF;
+      nods += ((nR * aR + nF * aF - holds * aS + (pulls - slow) * (body.high - (rider / all) * dip)) / turns) * t;
+      rises += ((nR + nF - holds) / m - G) * t;
+      pitch += nods * t;
+      high += rises * t;
+      bears += nR + nF;
+      slows += slow;
+      if (nR > mostR) mostR = nR;
+      if (nF > mostF) mostF = nF;
     }
-    this.press = max(-G, bears);
+    this.high = high; this.rises = rises; this.pitch = pitch; this.nods = nods; this.boy = boy; this.boys = boys; this.dip = dip; this.back = back; this.backs = backs;
+    const sn = sin(pitch), cs = cos(pitch);
+    R.under += upR; R.z = max(R.under, high - x * sn + (r - h) * cs - r); R.vz = rises - nods * x * cs; R.air = onR ? 0 : airR + dt; R.most = mostR; R.hit = hitR;
+    F.under += upF; F.z = max(F.under, high + (base - x) * sn + (f - h) * cs - f); F.vz = rises + nods * (base - x) * cs; F.air = onF ? 0 : airF + dt; F.most = mostF; F.hit = hitF;
+    this.press = bears / n / all - G;
+    // step() has reckoned with the hill as a whole. In its place comes what the wheels had under
+    // them. From a stand no plank stops him.
+    if (this.v > 0 && way > 0) this.v = max(0, this.v - ((slows * t) / all + this.graded) * clamp(this.v / 0.5));
+    if (this.jammed && (this.v > 0.05 || abs(nods) < 0.05 && onR)) this.jammed = false;
+    const tilt = pitch - atan(this.hill);
+    if (abs(tilt) > OVER) { this.over = true; this.pitched = tilt < 0; this.looped = tilt > 0; }
+    if (max(mostR, mostF) * (1 + SIDE * abs(this.lean)) > this.kind.strong) this.broken = mostR > mostF ? 1 : 2;
+    return max(hitR, hitF);
   }
-  // A wheel over the ground that is under it now. If the street falls away faster than the
-  // wheel can fall, it flies on. The answer is how fast it comes down again, in metres a second.
-  roll(w, dt, ground, way) {
-    const { rider } = this, fall = w.vz - (G + (w.knees * rider) / (1 - rider)) * dt, z = w.z + ((w.vz + fall) / 2) * dt;
-    if (abs(way) > 1e-5) w.slope += (clamp((ground - w.under) / abs(way), -1, 1) - w.slope) * (1 - exp(-abs(way) / 0.8));
-    w.under = ground;
-    if (z > ground + 0.003) {
-      Object.assign(w, { z, vz: fall, air: w.air + dt });
-      return 0;
-    }
-    const climb = abs(this.v) * w.slope, hit = w.air > 0.03 ? max(0, climb - fall) : 0;
-    Object.assign(w, { z: ground, vz: climb + BOUNCE * hit, air: 0 });
-    if (hit) this.land(w, hit);
-    return hit;
-  }
-  // One wheel comes down with half of the weight. The street pushes square to itself, so a slope
-  // against him takes some of the pace, and one that falls away gives some. If that push goes
-  // by behind the weight, it lifts the rear wheel.
-  land(w, hit) {
-    const push = (1 + BOUNCE) * hit, { slope } = w, square = push / 2 / (1 + slope * slope);
-    this.v = sign(this.v) * max(0, abs(this.v) - square * slope);
-    this.blow += ((1 - this.rider) * push) / 2;
-    if (this.ridden) w.dips += push;
-    if (w === this.front) this.heave += (TIPS * square * max(0, slope - header(this.kind))) / G;
+  // The front wheel meets a wall, and stops. What the rest still has of its pace turns it about the hub.
+  strike() {
+    const arm = this.body.high - this.kind.wheels[1].r, { all, turns } = this.body;
+    this.nods -= (all * abs(this.v) * arm) / (turns + all * arm * arm);
+    this.v = 0;
+    this.jammed = true;
   }
 }
-
-// What a rise before a wheel does, over so few centimetres that it is an edge. way is how far the
-// wheel goes for it: a slope up to SMOOTH is no edge, and the weight alone slows him there. The
-// answer is what is left of the speed, or null where he goes over. What falls away he flies off.
-export const CURB = 0.16;
-const SMOOTH = 0.5; // metres up for a metre ahead
-export function edge(rise, v, way = 0) {
-  if (rise > CURB) return v > 3.2 ? null : 0;
-  const sharp = max(0, rise - SMOOTH * abs(way));
-  if (sharp > 0.1 && v > 6) return null;
-  return v * (1 - 2 * sharp);
-}
-export const WALLED = 3.2; // metres a second at which one runs into something and falls

@@ -91,7 +91,8 @@ def walk(t):
     # A planked slope down to Marion, which lies below the walk. G shows the edge
     # of the walk and lower ground behind it here. The slope itself is inferred.
     y, half, n = -317.7, 1.7, 14
-    x, z = between(y, 2)+.05, top_of(t, y)-.03
+    # Its head lies flush with the boards of the walk: a lip there would trip a wheel.
+    x, z = between(y, 2)+.05, top_of(t, y)+.01
     far = -298.6
     low = t.land(far, y)+.06
     at = lambda k: (x+(far-x)*k/n, z+(low-z)*k/n)
