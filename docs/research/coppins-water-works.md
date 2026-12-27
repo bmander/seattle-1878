@@ -106,3 +106,38 @@ The first five, 701 Boren and 1120 Jefferson have models of their own in `src/la
 **1105 Cherry in DQ.** At the height that DT gives it, the roof of this house stands low on the right of DQ. That picture has a dark mass of about the same height there, but farther to the left. The place of DQ rests on the tower alone, so a near roof may be some way off to the side. This is not settled.
 
 **What is a guess.** The sides that look south and east, all colours, how far the trees beyond Boren stand from the camera, and the ground of the Haller lot.
+
+## The view to the east and north in DR and DS
+
+Sixteen buildings that these two pictures show have models of their own in `src/later/landmarks/marion-terry-1891.js`. Their corners and heights were read through the fitted cameras, with the outlines of the map of 1893 as a check. Heights are elevations in the frame of the walk, in metres.
+
+| Building | Eave | Ridge | What the picture shows |
+|---|---|---|---|
+| 804 Terry | 47.4 | 50.5 | white, a gable to Terry, a second one over a bay to the south, a porch along the west side |
+| 1007 to 1011 Marion, from behind | 48.5 | flat | a white end, three wings with light wells between them, six chimneys, two sheds on the fence |
+| 1013 Marion | 49.0 | | bare studs and braces, no roof |
+| 1014 Marion | 47.4 | 51.4 | white, with a narrow gabled wing |
+| Cottage on the alley north of Marion | 46.3 | 49.3 | twin windows in a white gable over a porch |
+| The Ranke mansion | 47.8 | 55.1 | a round tower with an open top, a square turret, a porch of two floors with arches |
+| 1015 to 1019 Madison, from behind | 47.1 | 50.6 | a white end and a dark back |
+| 813 Boren, from behind | 48.6 | 50.9 | square and dark, with a lower part to the west |
+| 1016 Columbia | 47.5 | 50.2 | a pale square house with a porch to the street |
+| 1020 to 1024 Columbia | 48.0 | 53.4 | three steep gables over bays, and a tall roof cut off flat |
+| 1110 Columbia | 47.6 | 53.4 | a broad dark gable to the west |
+| Large house on Marion near Terry | 48.0 | 53.5 | dark shingles over pale boards, four gables, two tall chimneys |
+| Its stable | 45.8 | 50.0 | the same colours, a gable with its peak cut off |
+| House at Terry and Madison | 46.9 | 50.0 | dark, with white posts of two floors to the west |
+| Hut beside Terry | 41.2 | 42.9 | small and dark, on the edge of the street |
+| Tower beyond Madison | 49.5 | 51.4 | pale and tapering, with a finial |
+
+The fences, poles, firs and open lots are in `data/later/ground/yards-marion-terry-1891.json`, the walks in `streets.json`, and the board fences in `fences.json`. Slatted boxes for street trees stand along both sides of Terry and the south side of Columbia. The trees in them are too thin to see.
+
+**The house frame.** Koch does not draw a house at 1013 Marion at the end of 1890, and the map of 1893 has it finished. In DR it is a frame without a roof. The walk has it go up in the winter of 1890 to 1891. No paper read here gives the date.
+
+**What is not there yet.** DR shows open ground where the map of 1893 has 1015 Marion, a double house at 814 Terry, a house north of 1020 Columbia, and some sheds. DS shows lumber where the map has two outhouses west of the stable on Marion. All of these come later in the walk.
+
+**The large house on Marion.** The photograph puts it about a metre east of its outline on the map. The map draws its porch as a separate line, which had been taken for a shed.
+
+**The tower beyond Madison.** No map read here has it. Only its direction from the camera is known. The walk puts it near Spring Street, and its size follows from that place.
+
+**What is a guess.** All sides that look north and east, the fronts to Marion of the row and to Madison of the other row, all colours, and how far the firs stand from the camera.

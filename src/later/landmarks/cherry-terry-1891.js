@@ -9,37 +9,10 @@
 //
 // Places are those of the walk in metres and heights are elevations, as in the picture.
 import { register } from "./index.js";
-import { mass } from "../mass.js";
 import { bargeTruss, door, opening, sides } from "./church-parts.js";
+import { boards, chimney, guard, inWalk, lights, part } from "./walk-parts.js";
 
 const roof = "roof/shingle";
-// Draws in the places of the walk, whichever way the record is turned. y makes an elevation a
-// height above the ground floor.
-const inWalk = (draw) => (kit, record) => {
-  const [u, v] = record.at, t = ((record.turn ?? 0) * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
-  kit.at({ at: [-u * c - v * s, u * s - v * c], turn: -(record.turn ?? 0) }, () => draw(kit, (z) => z - record.floor, record));
-};
-// A block from west, south, east, north, eave and ridge.
-const part = (y, [l, f, r, b], eave, ridge, more) => mass({ at: [(l + r) / 2, (f + b) / 2], size: [r - l, b - f], high: y(eave), rise: Math.max(0.05, ridge - eave), skin: roof, over: 0.3, ...more });
-const boards = (kit, paint, trim, more) => kit.facade({ on: "clapboard", paint, trim, bays: 0, corners: true, foot: "boards", ...more });
-// Windows in a side of a block: middles along it, sill and head as elevations.
-const lights = (kit, y, [l, f, r, b], side, places, sill, head, w, more) => {
-  const [S, E, N, W] = sides(l, f, r, b), wall = { south: S, east: E, north: N, west: W }[side];
-  for (const p of places) opening(kit, ...wall, { x: { south: p - l, east: p - f, north: r - p, west: b - p }[side], y: y(sill), w, h: head - sill, bars: [1, 2], ...more });
-};
-const chimney = (kit, y, at, z0, z1, wide, skin = "brick/darkbrick") => {
-  kit.chimney(at, y(z0), y(z1), { wide, deep: wide, skin });
-  kit.fine(() => kit.box([at[0] - wide / 2 - 0.08, at[1] - wide / 2 - 0.08, y(z1) - 0.3], [at[0] + wide / 2 + 0.08, at[1] + wide / 2 + 0.08, y(z1) - 0.1], "plain/black", { under: true }));
-};
-// A narrow box of slats on the kerb, for a young tree or in place of one. It tapers upward.
-const guard = (kit, p, q, high = 2.2) => kit.fine(() => {
-  const foot = kit.ground(p, q) - 0.1, k = 0.34, t = 0.2, at = (s, o, z) => { const w = k + ((t - k) * z) / high; return [p + s * w, q + o * w, foot + z]; };
-  for (const s of [-1, 1]) for (const o of [-1, 1]) kit.beam(at(s, o, 0), at(s, o, high), 0.08, 0.08, "plain/pile");
-  for (const z of [0.5, 1.05, 1.6, high - 0.1]) for (const s of [-1, 1]) {
-    kit.beam(at(-1, s, z), at(1, s, z), 0.05, 0.12, "plain/pile", { ends: false });
-    kit.beam(at(s, -1, z), at(s, 1, z), 0.05, 0.12, "plain/pile", { ends: false });
-  }
-});
 
 // 1002 Cherry, the white house of one tall floor. A long roof runs north, a gable looks west to
 // Terry over a dark skirting, and two more roofs lie behind.
