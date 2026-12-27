@@ -2,8 +2,9 @@
 // marked on it. Nothing is loaded before somebody looks, and no map before it comes into sight.
 import { drawSheets } from "../atlas/sheets.js";
 import { bytes } from "../bytes.js";
-import { fromScene } from "../coords.js";
+import { gridBearing } from "../coords.js";
 import { OLD_MAPS } from "../files.js";
+import { clamp } from "../maths.js";
 import { LAST } from "../time.js";
 import { cut, mapsOf } from "./oldMaps.js";
 import { el, sourceLink } from "./researchPanel.js";
@@ -13,29 +14,36 @@ let data;
 const load = () => (data ??= bytes(OLD_MAPS).then((a) => JSON.parse(new TextDecoder().decode(a)), (error) => { data = null; throw error; }));
 
 const ASPECT = 1.6, LOST = "This map did not load. It comes from an archive on the network.";
-// Metres on the ground to pixels of a sheet with north up, which is how it can be read.
-const [, east] = [0, 1].map((x) => fromScene({ x, y: 0, z: 0 })), origin = fromScene({ x: 0, y: 0, z: 0 });
-const turn = [(east.lng - origin.lng) * 75191, (east.lat - origin.lat) * 111182];
-function northUp([x, y], scale, wide, high) {
-  const [c, s] = turn;
-  const px = ([a, b]) => [wide / 2 + ((a - x) * c - (b - y) * s) * scale, high / 2 - ((a - x) * s + (b - y) * c) * scale];
-  const reach = Math.hypot(wide, high) / 2 / scale;
-  return { px, scale, box: () => [x - reach, y - reach, x + reach, y + reach] };
+// A plan with north up, which is how it can be read, `across` metres wide around a place.
+const bearing = (gridBearing * Math.PI) / 180, [c, s] = [Math.sin(bearing), Math.cos(bearing)];
+function northUp([x, y], across, wide, high, ratio) {
+  const scale = wide / across;
+  return {
+    wide, high, scale, ratio,
+    px: ([a, b]) => [wide / 2 + ((a - x) * c - (b - y) * s) * scale, high / 2 - ((a - x) * s + (b - y) * c) * scale],
+    world([a, b]) {
+      const east = (a - wide / 2) / scale, north = (high / 2 - b) / scale;
+      return [x + east * c + north * s, y + north * c - east * s];
+    },
+  };
 }
 
+// Both put the picture of a map into its button and return what draws it, closer or wider. The
+// button has the class "lost" while there is none.
 function plan(button, { map }, row) {
-  const canvas = el("canvas", ""), [l, b, r, t] = row.box;
-  const across = Math.max(85, Math.min(420, Math.max(r - l, t - b) * 2.6));
+  const canvas = el("canvas", ""), [l, b, r, t] = row.box, near = clamp(Math.max(r - l, t - b) * 2.6, 85, 420);
+  let across = near, due = null;
   button.prepend(canvas);
   function draw() {
+    due = null;
     const wide = canvas.clientWidth, high = canvas.clientHeight, ratio = Math.min(2, devicePixelRatio || 1);
     if (!wide || !high) return;
     canvas.width = Math.round(wide * ratio);
     canvas.height = Math.round(high * ratio);
-    const g = canvas.getContext("2d"), view = northUp(row.at, wide / (across * (button.wider ? 3 : 1)), wide, high);
+    const g = canvas.getContext("2d"), view = northUp(row.at, across, wide, high, ratio);
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const { drawn, coming } = drawSheets(g, { ...view, ratio }, map.id, again, true);
-    button.lost(!drawn && !coming);
+    const { drawn, coming } = drawSheets(g, view, map.id, again, true);
+    button.classList.toggle("lost", !drawn && !coming);
     if (!drawn) return;
     g.beginPath();
     for (const shape of row.shapes) {
@@ -50,56 +58,52 @@ function plan(button, { map }, row) {
     }
   }
   // Several tiles in one moment make one picture. A map that is no longer there draws nothing.
-  let due = null;
-  const again = () => { due ??= requestAnimationFrame(() => { due = null; draw(); }); };
+  const again = () => { due ??= requestAnimationFrame(draw); };
   new ResizeObserver(again).observe(canvas);
-  return again;
+  return (wider) => {
+    across = near * (wider ? 3 : 1);
+    again();
+  };
 }
-
 function drawing(button, found) {
   const { map, known } = found, image = el("img", ""), ring = el("i", known ? "" : "about");
   image.alt = "";
-  const came = (well) => {
-    button.lost(!well);
-    ring.hidden = !well;
-    image.style.visibility = well ? "" : "hidden";
+  image.onload = image.onerror = ({ type }) => {
+    button.classList.toggle("lost", type === "error");
+    ring.hidden = false;
   };
-  image.onerror = () => came(false);
-  image.onload = () => came(true);
-  ring.hidden = true;
   button.prepend(image, ring);
-  function draw() {
-    const { box, ring: [x, y, radius] } = cut(found, ASPECT, button.wider);
+  return (wider) => {
+    const { box, ring: [x, y, radius] } = cut(found, ASPECT, wider);
+    // It waits for the picture that it belongs to.
     ring.hidden = true;
     image.src = `${map.scan}/${box}/${Math.min(box[2], 900)},/0/default.jpg`;
     ring.style.left = 100 * x + "%";
     ring.style.top = 100 * y + "%";
     ring.style.width = 200 * radius + "%";
-  }
-  draw();
-  return draw;
+  };
 }
 
 function sheet(found, row, sight) {
-  const { map, when, known } = found, card = el("figure", "oldMap"), button = el("button", "studyPhoto mapSheet");
-  const zoom = el("b", ""), lost = el("em", "", LOST), name = `${map.name} · ${map.date}`;
-  lost.hidden = true;
-  button.wider = false;
-  button.lost = (is) => (lost.hidden = !is);
-  let draw = null;
-  const say = () => {
-    zoom.textContent = button.wider ? "Closer" : "Wider";
-    button.classList.toggle("wider", button.wider);
-    button.setAttribute("aria-label", `${name}, show ${button.wider ? "less" : "more"} of it`);
-  };
-  button.append(lost, zoom);
+  const { map, when, known } = found, card = el("figure", "oldMap"), button = el("button", "studyPhoto mapSheet"), zoom = el("b", "");
+  const name = `${map.name} · ${map.date}`;
+  let wider = false, draw = null;
+  function show() {
+    zoom.textContent = wider ? "Closer" : "Wider";
+    button.classList.toggle("wider", wider);
+    button.setAttribute("aria-label", `${name}, show ${wider ? "less" : "more"} of it`);
+    draw?.(wider);
+  }
+  button.append(el("em", "", LOST), zoom);
   button.onclick = () => {
-    button.wider = !button.wider;
-    say();
-    draw?.();
+    wider = !wider;
+    show();
   };
-  say();
-  sight(button, () => (draw = map.view ? drawing(button, found) : plan(button, found, row)));
+  show();
+  sight(button, () => {
+    draw = (map.view ? drawing : plan)(button, found, row);
+    draw(wider);
+  });
   const link = sourceLink("↗", map.source);
   link.title = "Source · " + name;
   link.setAttribute("aria-label", link.title);

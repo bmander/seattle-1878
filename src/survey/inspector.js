@@ -208,7 +208,8 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
     const read = el("button", "", "Research");
     const survey = el("button", "", "Points");
     const seen = el("button", "", "Sighted by");
-    const pages = [[read, research], [seen, sights], ...(maps ? [[el("button", "", "Maps"), maps.page]] : []), ...(points.length ? [[survey, body]] : [])];
+    // Each with what fills it once somebody chooses it.
+    const pages = [[read, research], [seen, sights, look], ...(maps ? [[el("button", "", "Maps"), maps.page, maps.look]] : []), ...(points.length ? [[survey, body]] : [])];
     function switchPage(chosen) {
       for (const [tab, page] of pages) {
         page.hidden = page !== chosen;
@@ -216,11 +217,10 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
       }
     }
     panel.append(heading, tabs);
-    for (const [tab, page] of pages) {
+    for (const [tab, page, fill] of pages) {
       tab.setAttribute("aria-controls", page.id);
       tab.onclick = () => {
-        if (page === sights) look();
-        if (page === maps?.page) maps.look();
+        fill?.();
         switchPage(page);
       };
       tabs.append(tab);

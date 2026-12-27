@@ -40,13 +40,23 @@ def known():
     return drawn, {r['id']: r['koch'] for r in later if r.get('koch')}
 
 
+def view(tie, bent, weights, found):
+    """A tie as numbers. `bent` are its corners where the weights apply, see oldMaps.js, and the last
+    three weights are those of a plane."""
+    return dict(plane=tie.plane.ravel().tolist(), at=rounded(tie.town, 2), bent=rounded(bent, 5), weights=rounded(weights, 5), known=found)
+
+
 def export(root):
     first, second = glover.tie(), koch.tie()
     drawn, seen = known()
     (root/'maps.json').write_text(json.dumps(dict(
-        glover=dict(plane=first.plane.ravel().tolist(), at=rounded(first.town, 2), weights=rounded(first.bend_weights, 4), known=drawn),
-        koch=dict(plane=second.plane.ravel().tolist(), at=rounded(second.town, 2), weights=rounded(second.weights, 5), known=seen),
+        glover=view(first, first.town, np.vstack([first.weights, np.zeros((3, 2))]), drawn),
+        koch=view(second, second.flat, second.weights, seen),
         sheets=json.loads((DATA/'sheets.json').read_text())), separators=(',', ':')))
+
+
+def fetch(path, *more):
+    return subprocess.run(['curl', '-sSf', '-m', '60', '--retry', '3', *more, ARCHIVE+path], check=True, capture_output=True, text=True).stdout
 
 
 def tile(key):
@@ -55,7 +65,7 @@ def tile(key):
     if not file.exists():
         file.parent.mkdir(parents=True, exist_ok=True)
         part = file.with_suffix('.part')
-        subprocess.run(['curl', '-sSf', '-m', '60', '--retry', '3', '-o', part, ARCHIVE+key], check=True)
+        fetch(key, '-o', part)
         part.rename(file)
     image = cv2.imread(str(file), cv2.IMREAD_UNCHANGED)
     if image.shape[2] < 4:
@@ -67,7 +77,7 @@ def tile(key):
 
 
 def sheet(year):
-    listing = subprocess.run(['curl', '-sSf', '-m', '60', '--retry', '3', f'{ARCHIVE}?prefix={year}/{ZOOM}/'], check=True, capture_output=True, text=True).stdout
+    listing = fetch(f'?prefix={year}/{ZOOM}/')
     assert '<IsTruncated>false' in listing, 'the list of tiles goes on'
     keys = re.findall(r'<Key>([^<]*\.png)</Key>', listing)
     places = np.array([[int(v) for v in key[:-4].split('/')[2:]] for key in keys])

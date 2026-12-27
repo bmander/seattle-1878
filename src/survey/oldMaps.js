@@ -1,9 +1,10 @@
 // The old maps and views of the town, and where each of them shows a place. The numbers come from
 // seattle/maps/placed.py, which ties the views of Glover and Koch to the ground.
-import { fromScene } from "../coords.js";
-import { stands } from "../footprints.js";
+import { mercator } from "../coords.js";
+import { boxOf, stands } from "../footprints.js";
+import { clamp } from "../maths.js";
 import { MAPPED } from "../time.js";
-import { credits, editions } from "./sanborn.js";
+import { credits } from "./sanborn.js";
 
 const loc = "https://www.loc.gov/", scan = "https://tile.loc.gov/image-services/iiif/service:gmd:gmd428:g4284:g4284s:";
 // `at` is the date that each of them shows. A `view` was drawn as if from the air. Its size is that of the scan.
@@ -15,36 +16,27 @@ export const oldMaps = [
   { id: "1893", at: MAPPED, name: "Sanborn map", date: "1893", source: credits.url },
   { id: "1908", at: 1908, name: "Baist’s atlas", date: "1908", source: credits.url },
 ];
-// These have their overview in the walk itself, the others only in the archive.
-export const bundled = (id) => editions.includes(+id);
 
 // How far in metres from the nearest street corner that ties a view to the ground one may trust it.
 const REACH = 350;
-const kernels = {
-  glover: (d) => Math.exp(-d / 220 ** 2),
-  koch: (d) => (d * Math.log(d + 1e-12)) / 2,
+// How a corner bends the paper around it, by the square of the distance. Glover's view is bent on the
+// ground, in metres, and Koch's on the paper, in thousands of pixels. See glover.py and koch.py.
+const bends = {
+  glover: { kernel: (d) => Math.exp(-d / 220 ** 2), where: (at) => at },
+  koch: { kernel: (d) => (d * Math.log(d + 1e-12)) / 2, where: (at, flat) => flat.map((v) => v / 1000) },
 };
-function through(m, [x, y]) {
-  const w = m[6] * x + m[7] * y + m[8];
-  return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w];
-}
 // The pixel of a place on the ground: a plane camera and what bends it to meet the corners.
-export function pixel(ties, id, at) {
-  const { plane, at: corners, weights } = ties[id], flat = through(plane, at), kernel = kernels[id];
-  // Glover's is bent on the ground, and Koch's on the paper, by the thousand pixels.
-  const paper = (p) => through(plane, p).map((v) => v / 1000), from = id === "koch" ? paper(at) : at;
-  ties[id].from ??= id === "koch" ? corners.map(paper) : corners;
-  const bend = [0, 0], add = (k, w) => { bend[0] += k * w[0]; bend[1] += k * w[1]; };
-  ties[id].from.forEach(([x, y], i) => add(kernel((x - from[0]) ** 2 + (y - from[1]) ** 2), weights[i]));
-  if (id === "koch") [1, ...from].forEach((k, i) => add(k, weights[corners.length + i]));
-  return [flat[0] + bend[0], flat[1] + bend[1]];
+export function pixel(data, id, at) {
+  const { plane: m, bent, weights } = data[id], { kernel, where } = bends[id], [x, y] = at;
+  const deep = m[6] * x + m[7] * y + m[8], flat = [(m[0] * x + m[1] * y + m[2]) / deep, (m[3] * x + m[4] * y + m[5]) / deep];
+  const [u, v] = where(at, flat), shares = [...bent.map(([a, b]) => kernel((a - u) ** 2 + (b - v) ** 2)), 1, u, v];
+  return flat.map((p, k) => shares.reduce((sum, share, i) => sum + share * weights[i][k], p));
 }
 // Whether a sheet of an edition covers a place. See placed.py for the rows.
-export function covered(sheets, id, [x, y]) {
-  const { lat, lng } = fromScene({ x, y: 0, z: -y }), { west, north, rows } = sheets[id];
-  const across = ((lng + 180) / 360) * sheets.squares - west, down = ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * sheets.squares - north;
+export function covered(sheets, id, at) {
+  const { west, north, rows } = sheets[id], [x, y] = mercator(at, sheets.squares);
   // An odd number of edges to the left is paper.
-  return ((rows[Math.floor(down)] ?? []).findLastIndex((edge) => edge <= across) + 1) % 2 === 1;
+  return (rows[Math.floor(y - north)] ?? []).filter((edge) => edge <= x - west).length % 2 === 1;
 }
 
 // Every map that shows the ground of a building, a row of footprints.js, by date. `when` is "own", or
@@ -58,8 +50,8 @@ export function mapsOf(row, data) {
       const known = when === "own" && data[map.id].known[row.id], spot = known || pixel(data, map.id, row.at);
       if (!known && !data[map.id].at.some(([x, y]) => Math.hypot(x - row.at[0], y - row.at[1]) < REACH)) continue;
       if (spot[0] < 0 || spot[1] < 0 || spot[0] > map.view[0] || spot[1] > map.view[1]) continue;
-      const [l, b, r, t] = row.box, foot = [[l, b], [r, b], [r, t], [l, t]].map((p) => pixel(data, map.id, p)), span = (k) => Math.max(...foot.map((p) => p[k])) - Math.min(...foot.map((p) => p[k]));
-      Object.assign(found, { spot, known: !!known, wide: Math.max(span(0), span(1)) });
+      const [l, b, r, t] = row.box, [left, top, right, foot] = boxOf([[l, b], [r, b], [r, t], [l, t]].map((p) => pixel(data, map.id, p)));
+      Object.assign(found, { spot, known: !!known, wide: Math.max(right - left, foot - top) });
     } else if (!covered(data.sheets, map.id, row.at)) continue;
     list.push(found);
   }
@@ -68,8 +60,10 @@ export function mapsOf(row, data) {
 
 // What to cut from the scan of a view: [x, y, width, height], and where in it the building is, from 0 to 1.
 export function cut({ map, spot, wide }, aspect, wider) {
-  const [across, down] = map.view, width = Math.round(Math.min(across, Math.max(520, Math.min(1500, wide * 5)) * (wider ? 2.6 : 1))), high = Math.round(width / aspect);
-  const radius = Math.max(wide * 0.55, 24), at = [spot[0], spot[1] - radius * 0.4];
-  const x = Math.round(Math.max(0, Math.min(across - width, at[0] - width / 2))), y = Math.round(Math.max(0, Math.min(down - high, at[1] - high / 2)));
-  return { box: [x, y, width, high], ring: [(at[0] - x) / width, (at[1] - y) / high, radius / width] };
+  const [across, down] = map.view, radius = Math.max(wide * 0.55, 24);
+  const width = Math.round(clamp(wide * 5, 520, 1500) * (wider ? 2.6 : 1)), high = Math.round(width / aspect);
+  // The spot is the foot of the building, so the middle lies a little above it.
+  const middle = [spot[0], spot[1] - radius * 0.4];
+  const x = Math.round(clamp(middle[0] - width / 2, 0, across - width)), y = Math.round(clamp(middle[1] - high / 2, 0, down - high));
+  return { box: [x, y, width, high], ring: [(middle[0] - x) / width, (middle[1] - y) / high, radius / width] };
 }
