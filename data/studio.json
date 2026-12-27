@@ -1,0 +1,126 @@
+{
+ "about": "The scenery of the studio of E. M. Sammis, by seattle/fits/fit_studio.py, in metres. x to the right along the wall, y through it, away from the camera, z up from the floor.",
+ "shape": {
+  "rail_top": 0.933,
+  "rail_foot": 0.823,
+  "skirting": 0.19,
+  "wide": 0.423,
+  "high": 0.743,
+  "border": 0.099,
+  "base": 0.09
+ },
+ "views": {
+  "seattle": {
+   "who": "Chief Seattle",
+   "scan": "pauldorpat.com, 2011",
+   "size": [
+    570,
+    875
+   ],
+   "camera": [
+    0.1213,
+    -4.682,
+    1.2227,
+    0.0267,
+    -0.1318,
+    0.0084
+   ],
+   "lens": 2.079,
+   "pedestal": [
+    -0.138,
+    -0.863,
+    1.401
+   ],
+   "feet": [
+    0.203,
+    -1.187
+   ],
+   "eyes": 1.133,
+   "rms": 0.9
+  },
+  "maynard": {
+   "who": "David S. Maynard",
+   "scan": "MOHAI 7051",
+   "size": [
+    480,
+    700
+   ],
+   "camera": [
+    -0.0786,
+    -5.8659,
+    1.3091,
+    0.1649,
+    -0.0843,
+    -0.0169
+   ],
+   "lens": 2.529,
+   "pedestal": [
+    0.24,
+    -1.066,
+    0.601
+   ],
+   "feet": [
+    0.793,
+    -0.923
+   ],
+   "eyes": 1.573,
+   "rms": 3.1
+  },
+  "woman_seated": {
+   "who": "a woman, seated",
+   "scan": "UW POR850",
+   "size": [
+    384,
+    600
+   ],
+   "camera": [
+    0.2669,
+    -7.8514,
+    2.1434,
+    0.0096,
+    -0.2087,
+    -0.0429
+   ],
+   "lens": 3.31,
+   "pedestal": [
+    -0.264,
+    -0.704,
+    1.051
+   ],
+   "feet": [
+    0.29,
+    -1.359
+   ],
+   "eyes": 1.289,
+   "rms": 2.1
+  },
+  "woman_standing": {
+   "who": "a woman, standing",
+   "scan": "UW POR851",
+   "size": [
+    366,
+    600
+   ],
+   "camera": [
+    0.3222,
+    -4.2861,
+    1.2567,
+    0.0591,
+    -0.1253,
+    0.0109
+   ],
+   "lens": 2.101,
+   "pedestal": [
+    0.072,
+    -0.509,
+    1.134
+   ],
+   "feet": [
+    0.522,
+    -0.662
+   ],
+   "eyes": 1.409,
+   "rms": 2.1
+  }
+ }
+}
