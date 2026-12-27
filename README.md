@@ -48,7 +48,7 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 ## Read more
 
 - [Using the walk](docs/walk.md): controls, the opening, the slider of years, views to share, photographs of a spot
-- [Drive the engines](docs/engines.md) and [the street cars](docs/streetcars.md), [work in Yesler’s mill](docs/mill.md), [walk into the Hotel Denny](docs/research/hotel-denny.md), [tend the power house](docs/power-house.md) of the electric cars, and [work the switchboard](docs/telephone-exchange.md) of the first telephones, or [carry telegrams](docs/telegraph.md) on a bicycle of 1887
+- [Drive the engines](docs/engines.md) and [the street cars](docs/streetcars.md), [work in Yesler’s mill](docs/mill.md), [walk into the Hotel Denny](docs/research/hotel-denny.md), [tend the power house](docs/power-house.md) of the electric cars, and [work the switchboard](docs/telephone-exchange.md) of the first telephones, or take [the bicycle at Second and Cherry](docs/telegraph.md), which is there in every year, and carry telegrams on it in 1887
 - [A still evening on May 1, 1878](docs/sound.md): the sounds and where they come from
 - [The town after 1878](docs/later-town.md), and [the form of its records](docs/ERAS.md)
 - [Fit a building to photographs](docs/fitting.md)

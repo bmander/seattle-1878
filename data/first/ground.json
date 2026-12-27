@@ -44,6 +44,10 @@
     "about": "The forest on the hill behind the town. Phelps draws its edge. When the rest was cut is a guess from photographs: AF of about 1860 has bare ground with stumps as far as Third Street, and AZ of 1869 only a few firs on the ridge.",
     "places": [[-312, -508, 26], [-261, -429, 20], [-300, -286, 26], [-193, -445, 22]],
     "trails": [[-250, -590, -23, -603, 5], [-23, -603, 265, -640, 5], [-311, -470, -311, 740, 3.5]],
-    "ground": 130, "tall": [26, 50]
+    "ground": 130, "tall": [26, 50],
+    "kept": {
+      "about": "One fir at the southwest corner of Second and Cherry that was left when the others fell, until the lot had its fence. It is invented: a bicycle leans on it, see src/telegraph/leaning.js. x, y, the height, the year in which it fell, and how far around it nothing else stands.",
+      "firs": [[-231.72, -517.7, 38, 1866.98, 3.4]]
+    }
   }
 }
