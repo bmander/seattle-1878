@@ -84,6 +84,8 @@ const town = whole(footprints(city, records));
   for (const [name, ...at] of [["Seattle", 47.6019, -122.3325], ["the farm at Alki", 47.5775, -122.412], ["Bainbridge Island", 47.65, -122.54], ["Mercer Island", 47.565, -122.227]])
     assert.equal(square(sceneAt(...at))[0], 1, `${name} lies in the water`);
   for (const { name, at } of waters.filter(({ name }) => !/River/.test(name))) assert.equal(square(at)[0], 0, `${name} is dry`);
+  // In Lake Washington the close relief ends and the coarse one begins, at x 10000. No bar may show there.
+  for (let x = 9750; x < 10100; x += 8) for (let y = 300; y < 2600; y += 50) assert.equal(square([x, y])[0], 0, `Land in Lake Washington at ${x}, ${y}`);
   assert(square([-2500, -2000])[1] > 8 && square([-790, -120])[1] === 0, "The tide flats show, and the bay is deep");
   assert.equal(new Set(town.rows.map((r) => r.id)).size, town.rows.length, "An id stands for one building");
   for (const id of prominent) assert(town.byId(id)?.named, `${id} has no name for the map`);

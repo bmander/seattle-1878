@@ -21,6 +21,8 @@ const GLOW = 260;
 // Ground that far below the high tide comes out of the water at low tide. So far east of the origin
 // there are only lakes.
 const EBB = 3.3, LAKES = 3000;
+// The relief has Lake Washington at 0.9 m, also where its shore in grades.json ends.
+const LAKE = 1.05;
 
 // A line of JSON with the parts, then the bytes of each in three planes, by rows from the upper left:
 // how much of the square is land, how light it is, and how high the land is or how close the water
@@ -68,14 +70,15 @@ function heights({ x: west, y: south, wide: w, high: h, step: size, far }, sheet
   }
   const { x: xs, y: ys } = outer.axes, [low, last, bottom, top] = [xs[0], xs.at(-1), ys[0], ys.at(-1)];
   for (let k = 0; k < z.length; k++) {
-    const [x, y] = gridUp([west + ((k % wide) + 0.5) * step, north - (floor(k / wide) + 0.5) * step]);
-    const near = x > low && x < last && y > bottom && y < top;
+    let [x, y] = gridUp([west + ((k % wide) + 0.5) * step, north - (floor(k / wide) + 0.5) * step]);
+    if (!(x > low && x < last && y > bottom && y < top)) { z[k] = distant(x, y); continue; }
+    // The outermost squares of the relief rise to meet the coarse one. The ground there is that beside them.
+    [x, y] = [max(xs[1], min(xs.at(-2), x)), max(ys[1], min(ys.at(-2), y))];
     // Between the pieces of the ground the relief knows the height, and in the bay the flats do.
-    if (z[k] === -Infinity && near && (far || outer.beyond(x, y) || x < -2500)) z[k] = outer.height(x, y) ?? -Infinity;
+    if (z[k] === -Infinity && (far || outer.beyond(x, y) || x < -2500)) z[k] = outer.height(x, y) ?? -Infinity;
     // What the relief has under water there are piers and dredgings of today.
     if (!(z[k] > SEA)) z[k] = outer.bed(x, y) ?? z[k];
     z[k] += (x * x + y * y) / 14700000 - SEA;
-    if (!near) z[k] = distant(x, y);
   }
   return z;
 }
@@ -108,8 +111,9 @@ function shade({ x: west, y: south, wide, high, step }, fine, lakes) {
       const z = fine[(j * FINE + b) * wide * FINE + i * FINE + a];
       h[k] += max(0, z) / FINE ** 2;
       if (wet(west + (i + (a + 0.5) / FINE) * step, north - (j + (b + 0.5) / FINE) * step)) continue;
-      if (z > 0.1) land[k] += 1 / FINE ** 2;
-      else if (z > -EBB && z < -0.05 && west + i * step < LAKES) bare[k] += min(1, (z + EBB) / 1.2) / FINE ** 2;
+      const east = west + i * step > LAKES;
+      if (z > (east ? LAKE : 0.1)) land[k] += 1 / FINE ** 2;
+      else if (z > -EBB && z < -0.05 && !east) bare[k] += min(1, (z + EBB) / 1.2) / FINE ** 2;
     }
   }
   const off = shores(land, wide, high, step);
