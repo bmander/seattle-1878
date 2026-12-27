@@ -151,13 +151,15 @@ export const when = {
     trip = { days: arrival(goal, light), speed: 0 };
     tell(goal);
   },
-  // Goes to a time like that of at: the whole part is the day, the rest its hour.
-  to(at, { animate = false } = {}) {
+  // Goes to a time like that of at: the whole part is the day, the rest its hour. With follows
+  // only the goal goes there if it is some days away, and the date comes after it as on a trip.
+  to(at, { animate = false, follows = false } = {}) {
     if (!known(at)) return;
     if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
     const from = this.at;
     moves++;
     glide = null;
+    if (follows && !still() && (now !== goal || Math.abs(at - from) > 1.5)) return aim(at);
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
   },
@@ -215,11 +217,14 @@ function calendar(year) {
   return new Date(first + Math.floor((year - whole) * days + 1e-6) * 864e5);
 }
 const WEEK = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
-// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour.
+// "Wed 1 May" of a day like that of when.at.
 export function weekday(day) {
   const d = new Date(start + Math.floor(day) * 864e5);
   return `${WEEK[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
 }
+// "Wed 1 May 1878", of the same.
+export const fullday = (day) => `${weekday(day)} ${new Date(start + Math.floor(day) * 864e5).getUTCFullYear()}`;
+// "7:55 pm", of an hour.
 export function oclock(hour) {
   const m = Math.floor((hour * 60 + 1e-6) % 1440), h = Math.floor(m / 60);
   return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;

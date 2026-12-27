@@ -5,9 +5,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { FIRE, FIRST, HOUR, LAST, SUMMER, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
+import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { called, eveningOf } from "../src/ribbon.js";
+import { called, geared, glass, throttle } from "../src/ribbon.js";
+import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
 
@@ -46,7 +47,7 @@ when.set(WALK);
 when.to(walk + 1 + 9 / 24);
 assert.ok(!when.evening && when.hour > 8.99 && when.hour < 9.01);
 near(when.now, WALK + 1 / 365, 2e-3);
-when.to(eveningOf(when.at - 1));
+when.to(walk + hourOf(walk, EVENING) / 24);
 assert.ok(when.evening && when.now === WALK, "One does not come back to the walk");
 when.to(-5);
 assert.equal(when.at, dayOf(SUMMER), "The walk begins in the summer of its first year");
@@ -88,6 +89,71 @@ when.pass(1e6);
 assert.ok(when.now <= LAST && dayOf(when.now) === dayOf(LAST));
 assert.deepEqual([weekday(walk), oclock(HOUR), oclock(0), oclock(12.5), oclock(HOUR + 0.05)], ["Wed 1 May", "7:55 pm", "12:00 am", "12:30 pm", "7:58 pm"]);
 assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 24)), ["night", "sunrise", "midday", "afternoon", "golden hour", "dusk"]);
+
+// The words at the upper left and over the lines: the whole date at rest, and on a trip no more than one can read.
+{
+  when.set(WALK);
+  when.rest();
+  assert.deepEqual(moment(), { time: "7:55 pm", date: "Wed 1 May 1878", about: "The walk" });
+  when.to(walk + 1.5);
+  assert.deepEqual(moment(), { time: "12:00 pm", date: "Thu 2 May 1878", about: "" }, "The walk is over on the next day");
+  when.set(WALK);
+  when.set(FIRE, { animate: true });
+  const seen = new Set();
+  for (let i = 0; when.now !== when.goal; i++) { assert.ok(i < 2000); when.step(1 / 60); seen.add(moment().date); }
+  assert.ok(seen.has("1884") && [...seen].some((date) => /^[A-Z][a-z]+ 1889$/.test(date)), [...seen].join());
+  assert.deepEqual([moment().date, moment().about], ["Thu 6 Jun 1889", "Great Fire"]);
+  when.set(1901);
+  assert.equal(moment().about, "Mostly the town of 1893");
+  when.set(WALK);
+  when.rest();
+}
+
+// The magnifier: a day is as wide as it says around the needle, time runs one way up to the rim,
+// and there it meets the tape. A place and its time are each other's inverse.
+for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) {
+  const g = glass({ half, rim, unit, pixels });
+  near(g.x(0.5), unit / 2, 1e-9, "Half a day under the glass");
+  near(g.day(half), (half / pixels) * YEAR, 1e-6, "The rim meets the tape");
+  for (let x = -half * 1.5; x < half * 1.5; x++) {
+    assert.ok(g.day(x + 1) > g.day(x), `Time runs back at ${x}`);
+    near(g.x(g.day(x)), x, 1e-6, "Place of a time");
+  }
+}
+
+// A drag sets the speed: none at its point, hours close to it, and with every bit of the way so many times more.
+{
+  const go = (px) => throttle(px, 324);
+  assert.ok(go(0) === 0 && go(3) === 0 && go(4) === 0);
+  assert.ok(go(40) > 1 / 24 && go(40) < 0.5 && go(-40) === -go(40));
+  near(go(324), 20 * YEAR, 1e-6);
+  assert.equal(go(900), go(324));
+  for (let px = 5; px < 324; px++) assert.ok(go(px + 1) > go(px));
+  for (const px of [100, 150, 200]) near((go(px + 80) + 1 / 24) / (go(px) + 1 / 24), (go(px + 100) + 1 / 24) / (go(px + 20) + 1 / 24), 1e-6);
+}
+// A slow turn of the wheel moves the hours, a fast one the rule itself, and between them it goes by degrees.
+{
+  const least = 22 / YEAR;
+  assert.equal(geared(0, 104, least), 104);
+  assert.equal(geared(120, 104, least), 104);
+  near(geared(5000, 104, least), least, 1e-9);
+  for (let v = 170; v < 630; v += 10) assert.ok(geared(v + 10, 104, least) < geared(v, 104, least));
+}
+// On a pull through the years the goal goes ahead at its hour, and the date follows. By hours it comes at once.
+{
+  when.set(WALK);
+  when.to(walk + 0.5);
+  when.to(walk + 0.75, { follows: true });
+  assert.ok(when.now === when.goal && when.hour === 18);
+  when.to(walk + 4000.75, { follows: true });
+  assert.ok(when.now === WALK && dayOf(when.goal) === walk + 4000);
+  near(when.hour, 18, 1e-9);
+  for (let i = 0; when.now !== when.goal; i++) { assert.ok(i < 2000); when.step(1 / 60); }
+  assert.equal(dayOf(when.now), walk + 4000);
+  near(when.hour, 18, 1e-9);
+  when.set(WALK);
+  when.rest();
+}
 
 // Links keep the hour, and those without one are of the evening.
 const pose = { x: 0, y: 0, height: 10, yaw: 1, pitch: 0, zoom: 1 };
