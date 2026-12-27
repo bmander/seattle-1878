@@ -22,6 +22,9 @@ export const geared = ({ hours, fine }, unit, pixels) => hours ? unit : fine ? F
 const COAST = 0.42, CREEP = 20;
 // Days from picture to picture that the glass shows at most, and over how much of a day they blur at most.
 const RUSH = 0.3, BLUR = 0.94;
+// They run together the more the closer they come to so many days from picture to picture, about 15
+// a second. Until then the nights blink, but the glass is smaller than what WCAG counts as a flash.
+const SWIFT = 0.25;
 const MARCH = 80;
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
@@ -136,9 +139,9 @@ export function ribbon(rule) {
     const mid = wide / 2, lens = glass({ half: mid, rim, unit, pixels: rule.pixels }), { flat } = lens;
     // Days that go by between two pictures. What is faster than the eye runs together, as on a
     // photograph, or the nights would flash. A faint trace of them still rushes by.
-    const run = abs(flow) / 60, blur = still() && run > 0.05 ? 1 : min((run * 32) ** 2, BLUR);
+    const run = abs(flow) / 60, blur = still() && run > 0.05 ? 1 : min((run / SWIFT) ** 2, BLUR);
     // At that pace they are all the same fair day of a March, or the seasons would flash as well.
-    const rush = run > 0.024;
+    const rush = blur > 0.59;
     const seen = floor(at) + phase, x = (t) => mid + (t - seen) * unit, day0 = seen - flat / unit, day1 = seen + flat / unit;
     const fill = (colours, a = 1) => {
       const g = pen.createLinearGradient(0, 0, 0, high);
@@ -163,9 +166,9 @@ export function ribbon(rule) {
     if (end < wide) pen.fillRect(end, 0, wide - end, high);
     // The way of the sun over the horizon, and the sun itself on the needle.
     const level = high * 0.7, y = (alt) => level - (alt / 66) * level * 0.8, slow = (most) => clamp(1 - run / most);
-    if (slow(0.05)) {
+    if (slow(SWIFT)) {
       pen.lineWidth = 1;
-      pen.strokeStyle = `rgba(255,255,255,${slow(0.05) / 2})`;
+      pen.strokeStyle = `rgba(255,255,255,${slow(SWIFT) / 2})`;
       pen.beginPath();
       let on = false;
       for (let px = mid - flat; px <= mid + flat; px += 2) {
@@ -176,15 +179,15 @@ export function ribbon(rule) {
       pen.stroke();
     }
     // The notches go by the same measure as those of the rule: the further apart, the longer.
-    for (const [long, most] of [[HOUR, 0.05], [0.25, 0.15], [1, 0.4]]) {
+    for (const [long, most] of [[HOUR, SWIFT], [0.25, SWIFT], [1, 0.4]]) {
       if (long * unit < 4 && long === HOUR) continue;
       pen.fillStyle = `rgba(255,255,255,${0.8 * max(slow(most), long === 1 && !still() ? 0.25 : 0)})`;
       for (let k = Math.ceil(max(first, day0) / long); k * long <= min(last, day1); k++) pen.fillRect(x(k * long) - 0.5, 0, 1, notch(long * unit));
     }
     pen.font = "11px ui, system-ui";
     pen.textAlign = "center";
-    pen.fillStyle = `rgba(21,34,53,${slow(0.05)})`;
-    if (slow(0.05)) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
+    pen.fillStyle = `rgba(21,34,53,${slow(SWIFT)})`;
+    if (slow(SWIFT)) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
       const name = weekday(d).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ");
       if (abs(x(d + 0.5) - mid) + pen.measureText(name).width / 2 < flat + 6) pen.fillText(name, x(d + 0.5), high - 6);
     }
