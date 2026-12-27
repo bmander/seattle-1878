@@ -122,7 +122,8 @@ function near(places, reach) {
   return (x, y) => within.has(key(Math.floor(x / size), Math.floor(y / size)));
 }
 
-export function outland({ x: xs, y: ys, h }, slope, city) {
+// bed is the ground that the tide covers and the low land at the river, see flats/bed.js.
+export function outland({ x: xs, y: ys, h }, slope, city, bed = null) {
   // The slope of Beacon Hill has many triangles. Sort them when someone goes there.
   let slopeAt;
   const edge = stitch({ x: xs, y: ys, h }, city), seam = onMesh(edge, edge.bounds), beside = rim(city);
@@ -134,24 +135,30 @@ export function outland({ x: xs, y: ys, h }, slope, city) {
       for (let k = 0; k <= n; k++) places.push([a + ((x - a) * k) / n, b + ((y - b) * k) / n]);
     });
   const lake = lakeAt(city.lakes);
+  function height(x, y) {
+    const [l, r, s, n] = slope.bounds;
+    if (x > l && x <= r && y > s && y <= n) return (slopeAt ??= onMesh(slope, slope.bounds))(x, y);
+    // Points on a line of the relief belong to the cell north or east of it.
+    const i = bin(xs, x), j = bin(ys, y), w = xs.length, k = j * w + i;
+    if (beside(xs[i + 1], ys[j + 1], xs[i], ys[j])) return seam(x, y);
+    const z = (k, i, j) => Math.max(-8, h[k]) + SEA - (xs[i] ** 2 + ys[j] ** 2) / bend;
+    if (Math.min(h[k], h[k + 1], h[k + w], h[k + w + 1]) < -500) return null;
+    const a = (x - xs[i]) / (xs[i + 1] - xs[i]), b = (y - ys[j]) / (ys[j + 1] - ys[j]);
+    return z(k, i, j) * (1 - Math.max(a, b)) + z(k + w + 1, i + 1, j + 1) * Math.min(a, b) +
+      z(k + 1, i + 1, j) * Math.max(0, a - b) + z(k + w, i, j + 1) * Math.max(0, b - a);
+  }
   return {
+    bed,
     wet: (x, y) => lake(x, y) !== null,
     // The lines along which the relief bends.
     axes: { x: xs, y: ys },
     // Where the walk leaves the town's own surfaces. The wharves keep theirs.
     beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304),
     within: near(places, 150),
+    // What lies under high water stays as the relief has it. Nothing is built by the ebb.
     height(x, y) {
-      const [l, r, s, n] = slope.bounds;
-      if (x > l && x <= r && y > s && y <= n) return (slopeAt ??= onMesh(slope, slope.bounds))(x, y);
-      // Points on a line of the relief belong to the cell north or east of it.
-      const i = bin(xs, x), j = bin(ys, y), w = xs.length, k = j * w + i;
-      if (beside(xs[i + 1], ys[j + 1], xs[i], ys[j])) return seam(x, y);
-      const z = (k, i, j) => Math.max(-8, h[k]) + SEA - (xs[i] ** 2 + ys[j] ** 2) / bend;
-      if (Math.min(h[k], h[k + 1], h[k + w], h[k + w + 1]) < -500) return null;
-      const a = (x - xs[i]) / (xs[i + 1] - xs[i]), b = (y - ys[j]) / (ys[j + 1] - ys[j]);
-      return z(k, i, j) * (1 - Math.max(a, b)) + z(k + w + 1, i + 1, j + 1) * Math.min(a, b) +
-        z(k + 1, i + 1, j) * Math.max(0, a - b) + z(k + w, i, j + 1) * Math.max(0, b - a);
+      const z = height(x, y), low = bed?.(x, y) ?? null;
+      return low !== null && low > SEA + 0.05 && (z === null || z < low) ? low : z;
     },
   };
 }

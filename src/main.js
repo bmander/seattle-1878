@@ -63,6 +63,8 @@ import { SEA } from "./later/ground/base.js";
 import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
+import { sea } from "./tide.js";
+import { tideGauge } from "./tideGauge.js";
 import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
@@ -72,7 +74,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, telling;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, gauge, telling;
 let viewer,
   driver,
   later,
@@ -423,8 +425,10 @@ function frame(now) {
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();
   if (season.step(!!pose.photo)) invalidate();
+  // The mill hauls its logs from high water as long as somebody works there.
+  if (sea.step(beat, !!pose.photo || !!workplaces.get("sawmill")?.aboard)) invalidate();
   const relit = turning && !dirty;
-  if (!pose.photo) glass(when.at);
+  if (!pose.photo) glass(when.at), gauge(when.at);
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
@@ -752,9 +756,9 @@ async function init() {
   const old = first.year < FROM || !entry;
   let early = files.get(LAND_FILE);
   early.catch(() => {});
-  let [painted, base, grounds, info, shore, ranges, slope, probe, roads, hourly] = await Promise.all([
+  let [painted, base, grounds, info, shore, ranges, slope, flats, probe, roads, hourly] = await Promise.all([
     painting,
-    ...["coast/base.bin", "grounds.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz"].map((name) => files.get(name)),
+    ...["coast/base.bin", "grounds.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz", "distance/flats.gz"].map((name) => files.get(name)),
     ...PICTURES.map(picture),
     bytes(WEATHER).catch((e) => console.error(e)),
   ]);
@@ -774,7 +778,7 @@ async function init() {
   // A photograph from before REBUILT and a list of photographs look at the town of earlier
   // years, and a fit of one's own goes by the corners of all of it.
   if (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT)) back = true;
-  viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city));
+  viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city, flats));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
@@ -903,6 +907,7 @@ async function init() {
   workplaces.opened = () => (survey(), invalidate());
   for (const q of photos) q.when = city.cameras?.[q.letter];
   glass = weatherGlass();
+  gauge = tideGauge();
   telling = dateline();
   // What stands above the footer asks for its height. The panel of some controls takes its place.
   const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {

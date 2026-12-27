@@ -42,3 +42,11 @@ packed in d3-celestial 0.7.35 by Olaf Frohn, copyright (c) 2015, BSD 3-Clause Li
 seattle/tools/stars.py keeps their places, brightness and colours.
 https://github.com/ofrohn/d3-celestial
 https://cdsarc.cds.unistra.fr/viz-bin/cat/V/137D
+
+The flats, the channels and the river at the mouth of the Duwamish are traced from the
+Seattle sheet of the U.S. Geological Survey, 1:62,500, surveyed in 1894, edition of 1895,
+public domain. The heights of the ground below high tide are estimates. The tide goes by the
+harmonic constants of station 9447130, Seattle, of NOAA's National Ocean Service, by way of
+the tide database of the Neaps project.
+https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif
+https://tidesandcurrents.noaa.gov/harcon.html?id=9447130

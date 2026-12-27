@@ -6,6 +6,7 @@ import * as T from "three";
 import { light } from "../daylight.js";
 import { air } from "../horizon.js";
 import { beam, headlamp } from "../headlamp.js";
+import { SEA, tide, tideGLSL } from "../tide.js";
 import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, surface, windowStyle } from "./styles.js";
 
 // A life is a pair of 16 bit years: thousandths of a year from 1850.
@@ -22,24 +23,32 @@ const tables =
   table("WINC", all.map((q) => [q.across, q.up, q.hood, q.kind]));
 const S = (name) => `${surface(name)}`;
 
-export const vertexShader = `
+// Where a corner is at this tide. What floats is marked by a width below zero, see build.js. What was drawn to
+// end at the water goes on down into the ground. The mirror of the bay shows nothing from below the tide.
+const letDown = tideGLSL + `
+uniform int seaPass;
 attribute vec4 face;
+vec3 letDown(vec3 p){
+ if(face.z<0.)p.y+=(face.w<0.?1.+face.w*.01:1.)*(tideline-(${SEA.toFixed(2)}));
+ else if(p.y<${(SEA + 0.01).toFixed(2)})p.y=-62.;
+ if(seaPass<0)p.y=max(p.y,tideline);
+ return p;
+}`;
+export const vertexShader = letDown + `
 attribute vec4 look;
 attribute vec4 bays;
 attribute vec4 rest;
 attribute vec2 life;
 uniform float now;
-uniform int seaPass;
 varying vec3 at;
 varying vec4 wall;
 flat varying vec4 kind;
 flat varying vec4 plan;
 flat varying vec4 more;
 void main(){
- // The mirror of the bay shows nothing from below the tide.
- vec3 p=vec3(position.x,seaPass<0?max(position.y,-54.65):position.y,position.z);
+ vec3 p=letDown(position);
  at=vec3(p.x,-p.z,p.y);
- wall=face*.01;kind=look;plan=bays;more=rest;
+ wall=face*.01;if(wall.z<0.){wall.z=-wall.z-1.;wall.w=max(wall.w,0.);}kind=look;plan=bays;more=rest;
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  // What does not stand at the date has no place on the screen.
  if(now<life.x||now>=life.y)gl_Position=vec4(2.,2.,2.,1.);
@@ -698,6 +707,7 @@ export function facade(uniforms = {}, screens = true) {
       visibility: { value: 0 },
       glyphs: { value: null },
       seaPass: { value: 0 },
+      ...tide,
       ...headlamp,
       ...light,
       ...uniforms,
@@ -710,9 +720,9 @@ export function unseen({ now, seaPass }) {
     name: "Later depths",
     side: T.DoubleSide,
     colorWrite: false,
-    uniforms: { now, seaPass },
-    vertexShader: `attribute vec2 life;uniform float now;uniform int seaPass;
-void main(){vec3 p=position;if(seaPass<0)p.y=max(p.y,-54.65);
+    uniforms: { now, seaPass, ...tide },
+    vertexShader: letDown + `attribute vec2 life;uniform float now;
+void main(){vec3 p=letDown(position);
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  if(now<life.x||now>=life.y)gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader: "void main(){gl_FragColor=vec4(0.);}",

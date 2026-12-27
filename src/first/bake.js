@@ -34,8 +34,8 @@ export function groundOf1878({ city, town }) {
 }
 // The steepest that the older ground may leave that of 1878.
 const SLOPE = 0.45;
-export function bakeFirst() {
-  const world = town1878(LOWER), { land, at } = groundOf1878(world), { land: yards } = groundOf1878(town1878(LOWER | GABLES)), { x, y, wide, high, cell } = PLAN, n = wide * high;
+export function bakeFirst(bare = false) {
+  const world = town1878(LOWER, bare), { land, at } = groundOf1878(world), { land: yards } = groundOf1878(town1878(LOWER | GABLES, bare)), { x, y, wide, high, cell } = PLAN, n = wide * high;
   const data = JSON.parse(readFileSync(new URL("../../data/first/ground.json", import.meta.url)));
   const houses = world.city.inventory.filter((s) => s.life && s.parts).flatMap((s) => {
     const start = Math.max(1853, s.life.start ?? span(s.life)[0]);
