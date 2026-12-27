@@ -151,13 +151,15 @@ export const when = {
     trip = { days: arrival(goal, light), speed: 0 };
     tell(goal);
   },
-  // Goes to a time like that of at: the whole part is the day, the rest its hour.
-  to(at, { animate = false } = {}) {
+  // Goes to a time like that of at: the whole part is the day, the rest its hour. With follows
+  // only the goal goes there if it is some days away, and the date comes after it as on a trip.
+  to(at, { animate = false, follows = false } = {}) {
     if (!known(at)) return;
     if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
     const from = this.at;
     moves++;
     glide = null;
+    if (follows && !still() && (now !== goal || Math.abs(at - from) > 1.5)) return aim(at);
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
   },

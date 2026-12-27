@@ -7,7 +7,7 @@ import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { called, glass } from "../src/ribbon.js";
+import { called, enlarged, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -119,6 +119,30 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
     assert.ok(g.day(x + 1) > g.day(x), `Time runs back at ${x}`);
     near(g.x(g.day(x)), x, 1e-6, "Place of a time");
   }
+}
+
+// A slow pull shows hours, a fast one moves the rule itself, and between them it goes by degrees.
+{
+  const least = 22 / YEAR;
+  assert.equal(enlarged(0, 104, least), 104);
+  assert.equal(enlarged(120, 104, least), 104);
+  near(enlarged(5000, 104, least), least, 1e-9);
+  for (let v = 170; v < 630; v += 10) assert.ok(enlarged(v + 10, 104, least) < enlarged(v, 104, least));
+}
+// On a pull through the years the goal goes ahead at its hour, and the date follows. By hours it comes at once.
+{
+  when.set(WALK);
+  when.to(walk + 0.5);
+  when.to(walk + 0.75, { follows: true });
+  assert.ok(when.now === when.goal && when.hour === 18);
+  when.to(walk + 4000.75, { follows: true });
+  assert.ok(when.now === WALK && dayOf(when.goal) === walk + 4000);
+  near(when.hour, 18, 1e-9);
+  for (let i = 0; when.now !== when.goal; i++) { assert.ok(i < 2000); when.step(1 / 60); }
+  assert.equal(dayOf(when.now), walk + 4000);
+  near(when.hour, 18, 1e-9);
+  when.set(WALK);
+  when.rest();
 }
 
 // Links keep the hour, and those without one are of the evening.

@@ -1,16 +1,24 @@
-// The magnifier on the tape of the years, like that on the rule of a table saw. Under the glass
-// the piece of tape at the needle is so large that one sees its hours: skies in the colours of
-// each hour, with the weather, the way of the sun and the moon of that night. Towards the rim
-// the days crowd together until they are as small as the years outside. Drag what lies under
-// it, flick it, turn the wheel over it or press a place on it.
+// The magnifier on the rule of the years, like that on the rule of a table saw. Under the glass
+// the piece of the rule at the needle is so large that one sees its hours: skies in the colours
+// of each hour, with the weather, the way of the sun and the moon of that night. Towards the rim
+// the days crowd together until they are as small as the years outside.
+// One pull moves both. What lies under the glass stays under the finger, and the faster it goes,
+// the less the glass enlarges: hours, days, months, and at last the years of the rule itself.
+// It comes back to the hours as the hand slows down.
 import { skyOf } from "./daylight.js";
 import { clamp, mix } from "./maths.js";
 import { heightAt, moonAt } from "./sun.js";
 import { weatherAt } from "./weather.js";
-import { LAST, SUMMER, YEAR, dayOf, oclock, still, weekday, when } from "./time.js";
-import { TAPE, go as journey } from "./timeline.js";
+import { LAST, SUMMER, YEAR, dayOf, decimal, oclock, still, weekday, when, yearOf } from "./time.js";
+import { RULE, go as journey, notch } from "./timeline.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
+// In pixels a second: up to the first the glass shows hours, from the second on the years of the rule.
+const SLOW = 160, FAST = 640;
+// Where a day has fewer pixels than this, the date moves by whole days and keeps its hour.
+const WHOLE = 12;
+// How many pixels a day takes under the glass at a speed. unit is that of the hours, least that of the rule.
+export const enlarged = (speed, unit, least) => unit * (least / unit) ** clamp(Math.log(max(1, speed) / SLOW) / Math.log(FAST / SLOW));
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
 
@@ -25,8 +33,8 @@ export function called(at) {
 }
 
 // The scale of a glass half as wide as half, whose rim takes so many pixels, by the pixels of a
-// day in it and those of a year on the tape. Where a time lies, in pixels from the needle, for
-// the days from it, and the other way round. At the rim both agree with the tape.
+// day in it and those of a year on the rule. Where a time lies, in pixels from the needle, for
+// the days from it, and the other way round. At the rim both agree with the rule.
 export function glass({ half, rim, unit, pixels }) {
   const flat = half - rim, near = flat / unit, far = (half / pixels) * YEAR, grow = Math.log(far / near) / rim;
   return {
@@ -42,11 +50,11 @@ export function glass({ half, rim, unit, pixels }) {
   };
 }
 
-export function ribbon(tape) {
+export function ribbon(rule) {
   const $ = (id) => document.getElementById(id);
   const box = $("timeline"), strip = $("strip");
   const pen = strip.getContext("2d"), tiles = new Map(), first = dayOf(SUMMER), last = dayOf(LAST) + 1 - 1e-5;
-  let mine = 0, held = null, speed = 0, told = "", wide = 0, high = 0, dots = 1, unit = 104, lens = null;
+  let mine = 0, held = null, speed = 0, zoom = 104, spare = 0, far = false, since = 0, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34, wheel = 0;
 
   // One strip from noon to noon, so that no night is cut in two. While the years run past, their
   // weather would flash. Then the days are fair, and those of half a month share one.
@@ -117,55 +125,90 @@ export function ribbon(tape) {
     }
     return means.get(key);
   }
-  function paint(at, rests) {
-    const mid = wide / 2, x = (t) => mid + (t - at) * unit, { flat } = lens, day0 = at - flat / unit, day1 = at + flat / unit;
+  // Days on which something begins, of a kind: hours, days, months and years.
+  const months = new Map();
+  const month = (k) => {
+    if (!months.has(k)) months.set(k, dayOf(decimal(`${floor(k / 12)}-${(k % 12) + 1}-01`)));
+    return months.get(k);
+  };
+  const kinds = [
+    { long: HOUR, at: (k) => k / 24 }, { long: 0.25, at: (k) => k / 4 }, { long: 1, at: (k) => k },
+    ...[1, 3, 12, 60, 120].map((n) => ({ long: (n * YEAR) / 12, n, at: (k) => month(k * n) })),
+  ];
+  const NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  // The words under the glass, for the finest kind that has room for them.
+  const words = [
+    [70, 1, (k) => weekday(k).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ")], [19, 1, (k) => weekday(k).split(" ")[1]],
+    [1.1, YEAR / 12, (k) => NAMES[k % 12]], [0.1, YEAR, (k) => k], [0, 5 * YEAR, (k) => k * 5],
+  ];
+
+  function paint() {
+    const mid = wide / 2, lens = glass({ half: mid, rim, unit: zoom, pixels: rule.pixels }), { flat } = lens;
+    const x = (t) => mid + (t - at) * zoom, day0 = at - flat / zoom, day1 = at + flat / zoom, fast = zoom < unit * 0.6;
+    // How much of single days, and of the wood of the rule, shows.
+    const least = rule.pixels / YEAR, share = clamp(Math.log(zoom / 14) / Math.log(45 / 14)), wood = 0.85 * (1 - clamp(Math.log(zoom / least) / Math.log(3 / least)));
+    const fill = (colours, a = 1) => {
+      const g = pen.createLinearGradient(0, 0, 0, high);
+      colours.forEach((c, i) => g.addColorStop(i / 2, css(c, a)));
+      pen.fillStyle = g;
+    };
     pen.setTransform(dots, 0, 0, dots, 0, 0);
     pen.fillStyle = "#101720";
     pen.fillRect(0, 0, wide, high);
-    const from = floor(day0 - 0.6), to = floor(day1 - 0.4);
-    for (let d = from; d <= to; d++) if (d + 1.5 > 0 && d + 0.5 < last) pen.drawImage(tile(d, !rests), x(d + 0.5), 0, unit + 0.7, high);
-    // Before and after the tape there is nothing.
+    if (share < 1) for (let px = 0; px < wide; px += 6) {
+      const t = at + lens.day(px + 3 - mid);
+      if (t < first || t > last) continue;
+      fill(mean(t).map((c, i) => mix(c, RULE.wood[i], wood)));
+      pen.fillRect(px, 0, 6.5, high);
+    }
+    pen.globalAlpha = share;
+    if (share) for (let d = floor(day0 - 0.6); d <= floor(day1 - 0.4); d++) if (d + 1.5 > first && d + 0.5 < last) pen.drawImage(tile(d, fast), x(d + 0.5), 0, zoom + 0.7, high);
+    // Before and after the rule there is nothing.
+    pen.globalAlpha = 1;
     pen.fillStyle = "#101720";
     if (day0 < first) pen.fillRect(0, 0, x(first), high);
     if (day1 > last) pen.fillRect(x(last), 0, wide, high);
     // The way of the sun over the horizon, and the sun itself on the needle.
-    const level = high * 0.66, y = (alt) => level - (alt / 66) * level * 0.84;
-    pen.lineWidth = 1;
-    pen.strokeStyle = "rgba(255,255,255,.5)";
-    pen.beginPath();
-    let on = false;
-    for (let px = mid - flat; px <= mid + flat; px += 2) {
-      const t = at + (px - mid) / unit, alt = t < first || t > last ? -1 : heightAt(t);
-      if (alt >= 0) pen[on ? "lineTo" : "moveTo"](px, y(alt));
-      on = alt >= 0;
+    const level = high * 0.7, y = (alt) => level - (alt / 66) * level * 0.8;
+    if (share) {
+      pen.lineWidth = 1;
+      pen.strokeStyle = `rgba(255,255,255,${share / 2})`;
+      pen.beginPath();
+      let on = false;
+      for (let px = mid - flat; px <= mid + flat; px += 2) {
+        const t = at + (px - mid) / zoom, alt = t < first || t > last ? -1 : heightAt(t);
+        if (alt >= 0) pen[on ? "lineTo" : "moveTo"](px, y(alt));
+        on = alt >= 0;
+      }
+      pen.stroke();
     }
-    pen.stroke();
+    // The notches go by the same measure as those of the rule: the further apart, the longer.
+    pen.fillStyle = css(mix([1, 1, 1], [0.17, 0.12, 0.07], wood / 0.85), 0.8);
+    const each = (long, place, n, fn) => {
+      const k0 = n ? floor((yearOf(floor(max(first, day0))) * 12) / n) - 1 : floor(day0 / long), k1 = n ? floor((yearOf(floor(min(last, day1))) * 12) / n) + 1 : floor(day1 / long) + 1;
+      for (let k = k0; k <= k1; k++) {
+        const t = place(k);
+        if (t >= max(first, day0) && t <= min(last, day1)) fn(k, t);
+      }
+    };
+    for (const { long, n, at: place } of kinds) if (long * zoom >= 4) each(long, place, n, (k, t) => pen.fillRect(x(t) - 0.5, 0, 1, notch(long * zoom)));
     pen.font = "11px ui, system-ui";
     pen.textAlign = "center";
-    for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
-      // The notches of the tape go on in the hours: midnight is the longest.
-      pen.fillStyle = "rgba(255,255,255,.75)";
-      for (let h = 0; h < 24; h++) if (unit > 90 || h % 2 === 0) pen.fillRect(x(d + h / 24) - 0.5, 0, 1, h === 0 ? 17 : h % 6 === 0 ? 10 : 5);
-      // Nobody can read the names of days that run past.
-      const name = weekday(d).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ");
-      if (!rests || abs(x(d + 0.5) - mid) + pen.measureText(name).width / 2 > flat + 6) continue;
-      pen.fillStyle = "#152235";
-      pen.fillText(name, x(d + 0.5), high - 7);
-    }
-    // The rim, where the glass bends days, months and years together until they meet the tape.
-    const [top, middle, low] = mean(clamp(at, 0, last)), rim = mid - flat;
-    for (let k = 0; k < rim; k++) {
-      const t = k / rim, sky = pen.createLinearGradient(0, 0, 0, high), into = t * t, a = clamp(t * 4);
-      [top, middle, low].forEach((c, i) => sky.addColorStop(i / 2, css(mix(c, TAPE.wood[i], into), a)));
-      pen.fillStyle = sky;
-      const away = lens.day(flat + k + 0.5);
-      if (at + away < last) pen.fillRect(mid + flat + k, 0, 1, high);
-      if (at - away > first) pen.fillRect(mid - flat - k - 1, 0, 1, high);
-    }
-    pen.fillStyle = "rgba(44,31,18,.6)";
-    for (const [n, days] of [[6, 1], [11, YEAR / 12], [9, YEAR]]) for (let i = 1; i <= n; i++) for (const way of [-1, 1]) {
-      const px = lens.x(way * i * days), t = at + way * i * days;
-      if (abs(px) > flat + 4 && abs(px) < mid && t > first && t < last) pen.fillRect(mid + px - 0.5, 0, 1, days > 300 ? 10 : 5);
+    pen.fillStyle = "#152235";
+    const [, long, say] = words.find(([from]) => zoom >= from), n = round((long / YEAR) * 12), days = long === 1;
+    each(long, days ? (k) => k + 0.5 : (k) => month(k * n), days ? 0 : n, (k, t) => {
+      const name = String(say(k));
+      if (abs(x(t) - mid) + pen.measureText(name).width / 2 < flat + 6) pen.fillText(name, x(t), high - 6);
+    });
+    // The rim, where the glass bends days, months and years together until they meet the rule.
+    const sky = mean(clamp(at, first, last));
+    // By the dots of the screen, or seams would show between them.
+    const dot = 1 / dots, right = round((mid + flat) * dots) / dots, left = round((mid - flat) * dots) / dots;
+    for (let k = 0; k < rim + dot; k += dot) {
+      const t = k / rim, away = lens.day(flat + k + dot / 2);
+      fill(sky.map((c, i) => mix(c, RULE.wood[i], max(wood, t * t))), clamp(t * 4));
+      if (at + away < last) pen.fillRect(right + k, 0, dot, high);
+      if (at - away > first) pen.fillRect(left - k - dot, 0, dot, high);
     }
     // Light on the glass.
     const shine = pen.createLinearGradient(0, 0, 0, high);
@@ -174,11 +217,11 @@ export function ribbon(tape) {
     shine.addColorStop(0.36, "rgba(255,255,255,0)");
     pen.fillStyle = shine;
     pen.fillRect(0, 0, wide, high * 0.36);
-    const alt = heightAt(at);
     for (const [colour, w] of [["rgba(10,16,26,.55)", 4], ["#ffd697", 2]]) {
       pen.fillStyle = colour;
       pen.fillRect(mid - w / 2, 0, w, high);
     }
+    const alt = heightAt(when.at);
     if (alt > -1) {
       pen.fillStyle = "#fff6dd";
       pen.strokeStyle = "rgba(120,70,10,.55)";
@@ -190,31 +233,28 @@ export function ribbon(tape) {
   }
   function measure() {
     const [w, h] = [strip.clientWidth, strip.clientHeight], d = min(3, window.devicePixelRatio || 1);
-    if (!w || (w === wide && h === high && d === dots && lens.pixels === tape.pixels)) return;
-    [wide, high, dots, unit] = [w, h, d, w < 300 ? 82 : 104];
-    lens = { ...glass({ half: wide / 2, rim: wide < 300 ? 22 : 34, unit, pixels: tape.pixels }), pixels: tape.pixels };
+    if (!w || (w === wide && h === high && d === dots)) return;
+    [wide, high, dots, unit, rim] = [w, h, d, ...(w < 300 ? [82, 22] : [104, 34])];
+    zoom = unit;
     strip.width = round(wide * dots);
     strip.height = round(high * dots);
     tiles.clear();
     told = "";
   }
   function show() {
-    // While the tape runs, the glass shows the hour of the day on the days that go by.
-    const { rests, shown } = tape, at = rests ? when.at : clamp(dayOf(shown) + when.hour / 24, 0, last), key = [at.toFixed(4), floor(when.hour * 60 + 1e-6), rests].join();
+    const key = [at.toFixed(4), floor(when.hour * 60 + 1e-6), zoom.toFixed(3)].join();
     if (key === told || !wide) return;
     told = key;
-    paint(at, rests);
-    if (!rests) return;
-    const time = oclock(when.hour), date = weekday(at), light = called(at);
+    paint();
+    if (at !== when.at) return;
     strip.setAttribute("aria-valuenow", (at - 0.5).toFixed(2));
-    strip.setAttribute("aria-valuetext", `${date}, ${time}, ${light}`);
+    strip.setAttribute("aria-valuetext", `${weekday(at)}, ${oclock(when.hour)}, ${called(at)}`);
   }
   function stop() {
     speed = 0;
-    tape.stop();
   }
-  const go = (at, animate = false) => {
-    if (when.to(clamp(at, 0, last), { animate }) === false) stop();
+  const go = (to, animate = false) => {
+    if (when.to(clamp(to, first, last), { animate, follows: !animate }) === false) stop();
     mine = when.moves;
   };
   // By so many days. Steps that follow each other quickly add up.
@@ -224,52 +264,87 @@ export function ribbon(tape) {
     heading = (when.gliding ? heading : when.at) + days;
     go(heading, true);
   }
-
-  strip.setAttribute("aria-valuemin", 0);
+  // Pulls the rule by so many pixels to the left. Where days are narrow, what is left of one waits.
+  function pull(px) {
+    let days = px / zoom;
+    if (zoom < WHOLE) {
+      // The hours that went by before the pull was fast do not count.
+      if (!far) go(floor(when.at) + since);
+      far = true;
+      spare += days;
+      days = Math.trunc(spare);
+      spare -= days;
+      // The hour stays at the ends of the rule as well.
+      days = clamp(days, first - floor(when.at), floor(last) - floor(when.at));
+    } else spare = 0;
+    if (days) go(when.at + days);
+    at = clamp(when.at + spare, first, last);
+  }
+  // After a pull through the years the date falls into the place of an event close by.
+  function settle() {
+    const by = far && rule.beside(yearOf(floor(when.at)), 5);
+    if (by && by.at !== when.goal) journey(by.at);
+    [far, spare, mine] = [false, 0, when.moves];
+  }
+  strip.setAttribute("aria-valuemin", first);
   strip.setAttribute("aria-valuemax", floor(last));
 
-  // speed is in days a second. It outlives the hand, and dies away.
-  strip.onpointerdown = (e) => {
+  // speed is in pixels a second. It outlives the hand, and dies away.
+  const felt = (px, dt) => (speed += (px / dt - speed) * (1 - exp(-dt / 0.03)));
+  const begin = () => ([far, spare, since] = [false, 0, when.at % 1]);
+  box.onpointerdown = (e) => {
     if (held || e.button) return;
     stop();
-    held = { id: e.pointerId, x: e.clientX, from: when.at, start: e.clientX, moved: false, t: e.timeStamp };
-    strip.setPointerCapture(e.pointerId);
-    strip.classList.add("held");
+    begin();
+    held = { id: e.pointerId, x: e.clientX, moved: false, t: e.timeStamp };
   };
-  strip.onpointermove = (e) => {
+  box.onpointermove = (e) => {
     if (e.pointerId !== held?.id) return;
-    const total = e.clientX - held.start;
-    if (!held.moved && abs(total) < 4) return;
-    held.moved = true;
-    const dt = max(1, e.timeStamp - held.t) / 1000, now = -(e.clientX - held.x) / unit / dt;
-    speed += (now - speed) * (1 - exp(-dt / 0.05));
+    const px = held.x - e.clientX;
+    if (!held.moved) {
+      if (abs(px) < 4) return;
+      held.moved = true;
+      box.setPointerCapture(e.pointerId);
+      box.classList.add("held");
+    }
+    felt(px, max(1, e.timeStamp - held.t) / 1000);
     held.x = e.clientX;
     held.t = e.timeStamp;
-    go(held.from - total / unit);
+    pull(px);
   };
   const release = (e) => {
     if (e.pointerId !== held?.id) return;
     const { moved, t } = held;
     held = null;
-    strip.classList.remove("held");
-    strip.blur();
-    if (e.type === "pointercancel" || !moved || e.timeStamp - t > 90 || still()) speed = 0;
-    if (!moved && e.type === "pointerup") press(e.clientX - strip.getBoundingClientRect().left - strip.clientLeft - wide / 2);
+    box.classList.remove("held");
+    if (!moved || e.type === "pointercancel" || e.timeStamp - t > 90 || still()) stop();
+    if (moved) {
+      if (!speed) settle();
+    } else if (e.type === "pointerup") press(e.clientX, e.target === strip);
+    // Afterwards the arrow keys walk again. Whoever comes here by Tab moves the time with them.
+    if (box.contains(document.activeElement)) document.activeElement.blur();
   };
-  // A place at the rim can be years away, and then it is a trip.
-  function press(x) {
-    const at = when.at + lens.day(x);
-    if (abs(x) <= lens.flat + 4) go(at, true);
-    else journey(tape.shown + lens.day(x) / YEAR);
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  // A place under the glass is an hour, and one on the rule or at the rim a year.
+  function press(clientX, inside) {
+    const r = box.getBoundingClientRect(), x = clientX - r.left - r.width / 2, lens = glass({ half: wide / 2, rim, unit, pixels: rule.pixels });
+    if (inside && abs(x) <= lens.flat + 4) return go(when.at + lens.day(x), true);
+    const year = when.goal + (inside ? lens.day(x) / YEAR : x / rule.pixels);
+    journey((rule.beside(year, 9) ?? { at: year }).at);
   }
-  strip.onpointerup = strip.onpointercancel = release;
-  strip.addEventListener("wheel", (e) => {
+  // The wheel pulls as well, and also goes the further the faster it turns.
+  let turned = -1e9;
+  box.addEventListener("wheel", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.ctrlKey) return;
-    stop();
-    const turn = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY;
-    go(when.at + clamp(turn * (e.deltaMode ? 24 : 1), -120, 120) / 4 / unit);
+    if (e.ctrlKey || held) return;
+    const turn = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY, px = clamp(turn * (e.deltaMode ? 24 : 1), -120, 120) / 4;
+    if (wheel <= 0) begin();
+    felt(px, clamp((e.timeStamp - turned) / 1000, 0.012, 0.3));
+    turned = e.timeStamp;
+    wheel = 0.16;
+    pull(px);
   }, { passive: false });
   strip.onkeydown = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -284,8 +359,8 @@ export function ribbon(tape) {
 
   return {
     stop,
-    // Whether a hand holds the strip, or it still runs on by itself.
-    get busy() { return !!(held || speed) || tape.busy; },
+    // Whether a hand pulls, or the rule still runs on by itself.
+    get busy() { return !!(held?.moved || speed); },
     // , and . go back and on by an hour, with shift by a day.
     key(e) {
       const way = { Comma: -1, Period: 1 }[e.code] ?? { ",": -1, "<": -1, ".": 1, ">": 1 }[e.key];
@@ -297,16 +372,37 @@ export function ribbon(tape) {
     run(dt) {
       // Out of reach, nothing that was set going goes on.
       if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) return stop();
+      measure();
+      if (!wide) return;
+      dt = min(dt, 0.1);
       // Somebody has moved the date by other means.
       if (speed && !held && mine !== when.moves) stop();
-      if (speed && !held) {
-        go(when.at + speed * min(dt, 0.1));
-        speed *= exp(-min(dt, 0.1) / 0.42);
-        if (abs(speed) < 0.02) speed = 0;
+      const least = rule.pixels / YEAR, before = at;
+      if (held?.moved) {
+        // A finger that rests sends nothing.
+        if (performance.now() - held.t > 60) speed *= exp(-dt / 0.06);
+      } else if (wheel > 0) {
+        if ((wheel -= dt) <= 0) {
+          stop();
+          settle();
+        }
+      } else if (speed) {
+        pull(speed * dt);
+        speed *= exp(-dt / 0.42);
+        // Years run out before they come down to hours, so that the hour stays.
+        if (abs(speed) < (far ? SLOW * 1.7 : 15) || when.at >= last || when.at <= first) {
+          stop();
+          settle();
+        }
+      } else {
+        // On the way to a date that was set otherwise. Hours are there at once.
+        const away = when.at - at;
+        at = abs(away) < 1.5 || still() ? when.at : at + away * (1 - exp(-dt / 0.12));
       }
-      if (when.at >= last || when.at <= 0) stop();
-      tape.run(dt);
-      measure();
+      const pace = held || speed ? abs(speed) : (abs(at - before) * least) / dt, to = enlarged(pace, unit, least);
+      zoom *= (to / zoom) ** (1 - exp(-dt / (to < zoom ? 0.035 : 0.22)));
+      if (abs(zoom - to) < to * 0.003) zoom = to;
+      rule.run(at === when.at ? when.goal : yearOf(floor(at)) + ((at % 1) - 0.5) / YEAR);
       show();
     },
   };

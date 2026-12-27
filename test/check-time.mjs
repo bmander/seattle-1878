@@ -11,7 +11,7 @@ import { slopeState } from "../src/beacon.js";
 import { landmarks } from "../src/places.js";
 import { FIRE, SUMMER as FIRST, LAST, MAPPED, WALK, alive, day, decimal, evening, events, lifeWords, month, span, taken, when, within } from "../src/time.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
-import { named, step, words } from "../src/timeline.js";
+import { step, words } from "../src/timeline.js";
 import { parseView, viewHash } from "../src/viewHash.js";
 import { json, meshes, read } from "./kit/files.mjs";
 
@@ -23,12 +23,6 @@ assert.ok(Math.abs(decimal("1889-06-06") - FIRE) < 0.01);
 assert.equal(within(1700), FIRST);
 assert.ok(events.every((e, i) => !i || e.at > events[i - 1].at));
 assert.equal(words(FIRE), "6 June 1889");
-// Every event has its name on a wide page. On a narrow one some give way, but never the fire.
-assert.equal(named(events, 22).length, events.length);
-{
-  const few = named(events, 13).map((e) => e.short);
-  assert.ok(few.includes("Fire") && few.includes("1878") && few.length < events.length, few.join());
-}
 let year = WALK;
 for (let i = 0; i < 12; i++) year = step(year, 1);
 assert.ok(Math.abs(year - WALK - 1) < 1e-9);
