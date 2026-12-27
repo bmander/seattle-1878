@@ -17,7 +17,7 @@ import { horn } from "./phonographs.js";
 // hotel/visiting.js, and at the machine that of exchange/operating.js.
 const { floor, hypot, max, min } = Math, $ = (id) => document.getElementById(id);
 const BUILD = 45, SEEN = 40, CLOSE = 4, HEARD = 90; // metres from the house: built, drawn, its lamps flicker, the music heard
-const OPEN = 1903.2; // the date of ?station=, if the slider has none with the house: all the cylinders are out
+const OPEN = 1903.2; // the date of ?station=, if the rule has none with the house: all the cylinders are out
 const stands = (year = when.now) => open(year);
 // What the floors leave of the music on every storey, and its top in Hz.
 const THROUGH = [[0.1, 900], [0.18, 1400], [0.34, 2600], [0.62, 5000], [1, 12000], [0.07, 700]];
@@ -63,7 +63,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
   // What stands in the rack in this year. The keys of the records are the same in every year.
   const shelf = () => shelves[machine.kind].filter((s) => there.includes(s.record));
   const figures = () => { const n = shelf().length; return n > 1 ? `The figures 1 to ${n}` : "The figure 1"; };
-  // The slider of years changes what is there, even while somebody stands before it.
+  // The rule of years changes what is there, even while somebody stands before it.
   function restock() {
     const year = when.now, now = stock(year), name = `${kindAt(year)} ${now.length}`;
     if (name === kept) return false;

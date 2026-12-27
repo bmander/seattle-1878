@@ -1,7 +1,7 @@
 // What there is to hear beside the machine. The house is there from 1881 on, and what one could
 // play in a house changed under its roof. Until December 1896 there is a tinfoil phonograph with
 // one sheet of foil, then an Edison Home Phonograph with cylinders of wax, and the row of boxes
-// grows with the slider of years. Recordings from before 1923 have been in the public domain in
+// grows with the rule of years. Recordings from before 1923 have been in the public domain in
 // the United States since 2022. public/sound/credits.txt names the files and their sources.
 //
 //   out       from when on it stands there, as a year with its fraction: when it was made or sold,

@@ -17,8 +17,17 @@ const DARK = 200; // rows at either edge that the sun never reaches
 const LINE = 0.13; // half the width of a track, in degrees
 // Seconds that a frame stays on the film: in motion, among whole years and at rest.
 const KEEP = 0.06, CRISP = 0.045, FADE = 0.45;
+// Days that lie side by side on it, if FADE is long enough for them. One by one they would only blink.
+const MANY = 24;
+// How long a frame stays while so many days go by in it.
+function keeps(days, dt) {
+  const pace = days / dt;
+  // Years that follow each other within a few frames would blur into one another.
+  const brief = MathUtils.lerp(KEEP, CRISP, MathUtils.smoothstep(pace / YEAR, 1.5, 10));
+  return Math.max(brief, Math.min(FADE, MANY / pace));
+}
 // The days on the film while so many go by in every frame.
-const holds = (days, dt) => days * Math.max(1, KEEP / dt);
+const holds = (days, dt, keep = KEEP) => days * Math.max(1, keep / dt);
 
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 // How much of the sun came through in every column of a day. The file has how much of the
@@ -69,11 +78,9 @@ export class Film {
   // gaps in it change with the weather of the years.
   frame(from, to, dt) {
     const days = Math.abs(to - from), pace = days / dt / YEAR, whole = MathUtils.smoothstep(pace, 1.25, 1.5);
-    // Years that follow each other within a few frames would blur into one another.
-    const brief = MathUtils.lerp(KEEP, CRISP, MathUtils.smoothstep(pace, 1.5, 10));
-    const keep = Math.exp(-dt / (days < 0.2 ? FADE : brief)), { data } = this;
+    const long = keeps(days, dt), keep = Math.exp(-dt / long), { data } = this;
     this.dim(keep);
-    if (whole < 1) this.expose(from, to, holds(days, dt), 1 - whole);
+    if (whole < 1) this.expose(from, to, holds(days, dt, long), 1 - whole);
     if (!whole) return;
     const year = this.#yearTo(to), k = whole * (1 - keep);
     for (let i = 0; i < data.length; i++) data[i] += k * year[i];
@@ -150,16 +157,19 @@ function light(value) {
   daylight.value.set(1 + 0.2 * value, 1 + 0.17 * value, 1 + 0.12 * value);
 }
 
-let last = when.days, held = 0;
+let last = when.days, held = 0, pulled = false;
 export const sunTrail = {
   uniforms,
-  // Follows the date by one frame, in which it travelled from a day to where it is now.
+  // Follows the date by one frame, in which it travelled from a day to where it is now, or to
+  // where a hand has pulled it.
   // True as long as the sky has something to show.
-  step(dt, from) {
+  step(dt, from, to) {
     // A photograph or a link sets its date at once. No time goes by in the sky.
     // What passes by itself, or during a hop, is not worth a new film.
-    const jumped = Math.abs(from - last) > 0.02, { days } = when, gone = Math.abs(days - from);
+    // When a hand takes the date or lets go of it, the two may be apart by a day or a trip.
+    const jumped = Math.abs(from - last) > 0.02 && pulled === (to !== undefined), days = to ?? when.days, gone = Math.abs(days - from);
     last = days;
+    pulled = to !== undefined;
     if (jumped && exposed.value) return this.rest();
     if (!gone && !exposed.value) return false;
     if (gone) {
@@ -174,8 +184,9 @@ export const sunTrail = {
       fade.value *= Math.exp(-dt / FADE);
       held *= Math.exp(-dt / 0.3);
     }
-    const to = gone ? MathUtils.smoothstep(Math.log10(held / 2), -1.2, 0.8) : 0;
-    light(rush.value + (to - rush.value) * (1 - Math.exp(-dt / (to > rush.value ? 0.1 : 0.38))));
+    // From a day or so a second on, day and night run together, and at a month a second nothing else is left.
+    const by = gone ? MathUtils.smoothstep(Math.log10(held / 2), -1.5, 0) : 0;
+    light(rush.value + (by - rush.value) * (1 - Math.exp(-dt / (by > rush.value ? 0.1 : 0.38))));
     if (!gone && held < 0.001 && rush.value < 0.004) return this.rest();
     return true;
   },

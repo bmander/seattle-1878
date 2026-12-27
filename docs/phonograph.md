@@ -2,7 +2,7 @@
 
 The middle house of the [Stetson and Post Block](research/stetson-post.md), on Second Street at Marion, has a tower. Its front door stands open from the first evening of the house in 1881 to the end of the walk in 1903. Go up the long stair from Second, or from 1889 on over the terrace of the shops from Marion, and then up through the hall, the landing and the attic into the tower. A ladder leads through a hatch to a little room under the bell of the roof, with a round light on each side. A phonograph stands there, and beside it what there is to play. `?station=phonograph` leads there at once, and so do the older links with `?station=victrola`.
 
-**What stands there goes with the slider of years**, for in these years the machine that talks was new, and then new again:
+**What stands there goes with the rule of years**, for in these years the machine that talks was new, and then new again:
 
 | | |
 |---|---|
