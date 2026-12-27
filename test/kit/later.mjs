@@ -23,5 +23,5 @@ export async function laterTown(when, near) {
   const viewer = { scene: new T.Scene(), far: new T.Scene(), material: { uniforms: { visibility: { value: 0 }, seaPass: { value: 0 } } } };
   const later = await createLater({ viewer, city, terrain: town, when: { on: () => () => {}, get now() { return when.now; } }, records: records.filter(near), under: (x, y, year) => plan.top(x, y, year)?.z });
   await later.ready;
-  return { records, streets, later };
+  return { records, streets, later, plan };
 }

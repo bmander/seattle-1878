@@ -39,7 +39,8 @@ export function walk(town, plan, ground, now, lies = () => true) {
     }
     return true;
   }
-  return { ...town, height, valid, clear, surface: on };
+  // The ground out of doors, for a house can lay its own floors over it.
+  return { ...town, height, valid, clear, surface: on, earth: height };
 }
 
 // Where one stands after the date has changed: here, or on the nearest ground when a
