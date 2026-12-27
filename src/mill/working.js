@@ -33,7 +33,7 @@ const greetings = {
   logs: ["Bring up the logs", "The log slip. The boom lies in front of you."],
   saw: ["Take the head saw", "The sawyer’s place. Mind the blade."],
   finish: ["Take the finishing engine", "The small engine turns the edger, the rolls, the swing saw and the planer."],
-  edger: ["Work the edger", "The edger takes the bark off both sides of a board."],
+  edger: ["Work the edger", "The edger takes the bark off a board, and rips a wide one. What is left over waits for your word."],
   trim: ["Work the swing saw", "Here the boards get their length and go to the pile."],
 };
 const RUN = 88, SEEN = 50, CLOSE = 9, GONE = 14; // metres from the hall: at work, seen to move, drawn in every frame, and out of the mill for good
@@ -202,7 +202,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     letGo();
     openBook(billBook(bill, mill.bill === bill, deal, when.now, site, sure), api.invalidate);
   }
-  const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`;
+  const piece = (q) => `${q.thick} × ${q.wide}, ${q.long} feet`, low = (text) => text.replace(/^./, (a) => a.toLowerCase());
   let sure = false; // whether one has been asked if all of it may go
   // What the paper can ask of the mill. All else is for the lot.
   const deeds = {
@@ -215,9 +215,9 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     take() {
       if (abs(when.now - ordered) > DAYS && when.barred(ordered) || !mill.accept(bill)) return;
       if (abs(when.now - ordered) > DAYS) when.set(ordered);
-      say(`The order for ${bill.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
+      say(`The order for ${bill.data.name} is in hand. ${bill.open.length} sizes are open, and any board that fits one of them counts.`, 9);
     },
-    aside() { if (mill.layAside()) say(`The bill waits. The mill saws for the yard again: ${piece(mill.order)}.`, 7); },
+    aside() { if (mill.layAside()) say(`The bill waits. The mill saws for the ${mill.open.length} orders of the yard again.`, 7); },
     rest() { mill.leaveRest(); },
     works() {
       bill.asked = true;
@@ -353,8 +353,8 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       if (type === "wreck" && engaged()) mourn();
       if (type === "bill") filled(detail);
       if (!at) continue;
-      if (type === "order") say(`The order is filled. Next: ${mill.order.text.replace(/^./, (a) => a.toLowerCase())}, ${mill.order.want} pieces of ${mill.order.thick} × ${mill.order.wide}, ${mill.order.long} feet.`, 9);
-      if (type === "lot") say(`That is enough of ${piece(detail)}${detail.lot > detail.want ? `. The crew sees to the other ${detail.lot - detail.want} and stacks them on the wharf` : ". It goes out to the wharf"}.${mill.bill ? ` Next: ${piece(mill.order)}.` : ""}`, 8);
+      if (type === "order") { const next = mill.open.at(-1); say(`An order is filled: ${low(detail.text)}. New on the board: ${low(next.text)}, ${next.want} pieces of ${piece(next)}.`, 9); }
+      if (type === "lot") say(`That is enough of ${piece(detail)}${detail.lot > detail.want ? `. The crew sees to the other ${detail.lot - detail.want} and stacks them on the wharf` : ". It goes out to the wharf"}.${mill.bill ? ` ${mill.open.length} ${mill.open.length > 1 ? "sizes are" : "size is"} still open.` : ""}`, 8);
       if (type === "noFuel" && !mill.crew.fire) say("There are no slabs left. The saws make the fuel.");
       if (type === "stall" && !mill.crew.saw) say("The saw has stalled in the cut. Run the carriage back to free it. (↓)", 6);
       if (type === "loose" && !mill.crew.saw) say("The log rolls on the blocks. Nothing holds it but the dogs.", 6);

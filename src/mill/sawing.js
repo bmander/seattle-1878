@@ -1,5 +1,6 @@
 import { clamp } from "../maths.js";
-import { carriage as bench, edger, foot, inch, pile, plan, planer, rolls, saw, SEA, slip, swing } from "./millPlan.js";
+import { widths } from "./millControls.js";
+import { aside, carriage as bench, edger, foot, inch, pile, plan, planer, rolls, saw, SEA, slip, swing } from "./millPlan.js";
 // The wood of the mill and its way through it: logs in the bay, on the slip and on the
 // carriage, what the saws make of them, the rolls, the edger, the swing saw, the planer
 // and the pile. Metres in the frame of the mill. No drawing here.
@@ -198,6 +199,7 @@ export class Yard {
     this.deck = []; // from the stop outward, with the one on the chains last
     this.foot = null; // the log that is being poled in, or lies ready
     this.table = []; // before the edger, the lowest first
+    this.aside = []; // behind the edger, what it left of wide boards, the lowest first
     this.loose = []; // whatever is carried, or falls
     this.line = []; // from the edger to the pile, the foremost first
     this.slabs = [];
@@ -241,8 +243,10 @@ export class Yard {
   }
   // A new log, afloat at the western edge.
   float(near = false) {
-    const { s, l } = slip.pond, { random } = this, order = this.mill.order;
-    const t = this.log([0, 0, 0], random() < 0.65 && order && order.long >= 14 ? order.long : undefined);
+    const { s, l } = slip.pond, { random } = this, long = this.mill.open.map((q) => q.long).filter((v) => v >= 14);
+    // The boom men look for what is wanted. If no log is long enough for the oldest order, they send for one.
+    const short = long.length && ![...this.pond, ...this.deck].some((t) => t.feet >= long[0]);
+    const t = this.log([0, 0, 0], short ? long[0] : random() < 0.65 && long.length ? long[floor(random() * long.length)] : undefined);
     t.at[0] = near ? s[0] + 4 + random() * (s[1] - s[0] - 8) : s[0] - 6;
     t.at[1] = l[0] + 2.5 + random() * (near ? 14 : 10);
     t.at[2] = SEA - 0.12 * t.r;
@@ -480,16 +484,19 @@ export class Yard {
   }
   // Is there room behind the saw for what comes next?
   get full() {
+    const next = this.carriage.log ? this.offer() : NOTHING;
+    return !this.takes(next.bark ? 0 : min(next.thick, next.wide));
+  }
+  // Is there room for one more before the edger?
+  takes(deep) {
     const { table } = this;
-    let h = 0, n = 0;
+    let h = this.drawn, n = 0;
     for (const t of table) h += t.deep;
     for (const t of this.loose) if (t.next === "table") {
       n++;
       h += t.deep;
     }
-    if (!table.length && !n) return false;
-    const next = this.carriage.log ? this.offer() : NOTHING;
-    return table.length + n >= TABLE || TOP + h + (next.bark ? 0 : min(next.thick, next.wide)) > LOW;
+    return (!table.length && !n) || (table.length + n < TABLE && TOP + h + deep <= LOW);
   }
   ride(dt) {
     const c = this.carriage, { mill } = this, { ctl, saws } = mill, t = c.log;
@@ -646,6 +653,12 @@ export class Yard {
     t.t = 0;
     this.loose.push(t);
   }
+  // It comes down on what lies there already.
+  bed(t) {
+    let z = TOP + this.height;
+    for (const o of this.loose) if (o !== t && (o.stage === "fall" || o.stage === "lie") && o.level >= z - 1e-6) z = o.level + o.deep;
+    return z;
+  }
   get height() {
     let h = this.drawn;
     for (const t of this.table) h += t.deep;
@@ -682,9 +695,7 @@ export class Yard {
           t.stage = "fall";
           t.t = 0;
           t.path = [t.at[1], t.at[2]];
-          // It comes down on what lies there already.
-          t.level = TOP + this.height;
-          for (const o of loose) if (o !== t && (o.stage === "fall" || o.stage === "lie") && o.level >= t.level - 1e-6) t.level = o.level + o.deep;
+          t.level = this.bed(t);
         }
       } else if (t.stage === "fall") {
         t.t = min(1, t.t + dt / 0.75);
@@ -758,6 +769,11 @@ export class Yard {
   }
   landed(t, then) {
     if (then === "slabs") t.landing = false;
+    else if (then === "return") {
+      // Let go over the rolls, it falls like a board from the saw.
+      Object.assign(t, { stage: "fall", t: 0, path: [t.at[1], t.at[2]], level: this.bed(t) });
+      this.loose.push(t);
+    }
     else if (then === "sink" || then === "gone") {
       if (then === "sink") this.mill.boiler.pile += t.weight ?? this.mass(t);
       this.drop(t);
@@ -823,12 +839,12 @@ export class Yard {
       z += t.deep;
       t.settled = t.at[0] >= to - 1e-6 && abs(t.at[2] - rest) < 1e-6 && first === TOP;
     }
-    // Four-square pieces and heavy timbers have no business with the edger. They run straight through.
+    // Heavy timbers have no business with the edger, nor what is square and as wide as it should be. They run straight through.
     const t = table[0];
     if (t?.settled && !this.edgers.busy && this.gap(t) && mill.line.ratio > 0.5) {
       if (t.plain === undefined) {
         const heavy = t.deep > HEAVY, even = square(t.poly, heavy ? 0.07 : 0.03);
-        t.plain = even || heavy;
+        t.plain = heavy || (even && !mill.divides(t));
         t.wany = !even;
       }
       if (t.plain) this.enter(t, null);
@@ -844,14 +860,16 @@ export class Yard {
     if (mill.line.ratio < 0.5) return "still";
     if (!t.settled) return "coming";
     if (!this.gap(t)) return "ahead";
+    if (this.aside.length >= aside.most) return "leftovers";
     const w = mill.ctl.width * inch;
     if (abs(this.edgers.width - w) > 0.004) return "setting";
     const [a, b, thick] = clear(t.poly), xs = t.poly.map((p) => p[0]), x0 = min(...xs), x1 = max(...xs);
     if (w > x1 - x0 + 0.003) return "narrow";
     // As much clean wood between the saws as there is.
     let from = (a + b - w) / 2;
-    // A wide board keeps close to the fence, or it would not clear the south frame.
-    if (b - a > w) from = min(from, max(a, x0 + 0.08));
+    // Of a wide board only the bark is taken off beside the fence, so that what is left over
+    // stays in one piece. If that would not make a board, both edges get their share.
+    if (b - a > w) from = b - a - w - THIN > widths[0] * inch ? a : min(from, max(a, x0 + 0.08));
     from = clamp(from, x0, max(x0, x1 - w));
     const inner = clip(clip(t.poly, 1, 0, from + w), -1, 0, -from);
     const polys = [inner, clip(t.poly, 1, 0, from - THIN), clip(t.poly, -1, 0, -(from + w + THIN))].filter((p, i) => !i || (p.length && area(p) > 1e-5));
@@ -884,7 +902,12 @@ export class Yard {
     for (const [i, p] of polys.entries()) {
       after += area(p);
       if (!i) continue;
-      const s = settle(p, 0, t.at), o = this.add("edging", "rolls", s.poly, t.long, s.at, { wood: t.wood, seed: t.seed, pith: t.pith && [t.pith[0] + s.pith[0], t.pith[1] + s.pith[1]] });
+      const s = settle(p, 0, t.at), [a, b, deep] = clear(s.poly), more = (b - a) / inch >= widths[0];
+      const o = this.add(more ? "board" : "edging", "rolls", s.poly, t.long, s.at, { wood: t.wood, seed: t.seed, feet: t.feet, deep, pith: t.pith && [t.pith[0] + s.pith[0], t.pith[1] + s.pith[1]] });
+      if (more) {
+        this.setAside(o);
+        continue;
+      }
       this.waste(o);
       o.where = "slabs";
       // On from under the rear roll, up, and round the edger.
@@ -899,6 +922,45 @@ export class Yard {
     t.split = null;
     t.rev++;
     this.say("edged");
+  }
+
+  // What is wide enough for another board is laid down beside the rolls. Somebody has to
+  // say whether it is worth another pass.
+  setAside(o) {
+    let z = aside.z;
+    for (const p of this.aside) z += p.deep;
+    this.aside.push(o);
+    o.where = "aside";
+    const e = o.at[0] + 0.5, s = aside.s - o.long / 2, l = aside.l - south(o), up = max(1.1, z + 0.4);
+    this.fly(o, [[e, o.at[1], o.at[2]], [e, o.at[1], up], [s, l, up], [s, l, z - low(o)]], 2.2, "aside");
+  }
+  // The uppermost of them, once it lies still.
+  get left() {
+    const o = this.aside.at(-1);
+    return o && !o.way ? o : null;
+  }
+  again() {
+    const o = this.left;
+    if (!o) return this.aside.length ? "coming" : "nothingLeft";
+    if (!this.takes(o.deep)) return "tableFull";
+    this.aside.pop();
+    Object.assign(o, { where: "rolls", next: "table", flop: 0, plain: undefined });
+    const [s, l] = o.at, to = plan.bridge.s[0] - 0.4 - o.long / 2, z = 2.05;
+    // Over the head of the edgerman, and down on the rolls this side of the foot bridge.
+    this.fly(o, [[s, l, z], [to, 3.0, z], [to, flat, z], [to, flat, 1.75]], 2.8, "return");
+    this.say("again");
+    return true;
+  }
+  scrap() {
+    const o = this.left;
+    if (!o) return this.aside.length ? "coming" : "nothingLeft";
+    this.aside.pop();
+    Object.assign(o, { kind: "edging", where: "slabs" });
+    this.waste(o);
+    const [s, l] = o.at, z = max(1.3, o.at[2] + 0.4);
+    this.fly(o, [[s, l, z], [s - 1.1, 4.2, z], [rolls.slabs.s, 4.3, z], ...this.heapPlace(o)], 2.5, "slabs");
+    this.say("scrap");
+    return true;
   }
 
   // --- From there to the pile ---
@@ -1055,6 +1117,8 @@ export class Yard {
     const p = this.planers, e = east(t);
     if (e < planer.s - 0.3) return;
     if (t.planing === undefined) {
+      // The trimmer knows which boards are to be planed, and sees to the lever as they come.
+      if (mill.crew.trim && t.dressing !== undefined) mill.ctl.dress = +t.dressing;
       t.planing = !!this.mill.ctl.dress && !t.wany && t.deep < 0.17 && breadth(t) < 0.64;
       if (t.planing) {
         const x0 = south(t) + 0.004, x1 = north(t) - 0.004, y0 = low(t) + 0.003, y1 = high(t) - 0.003;
