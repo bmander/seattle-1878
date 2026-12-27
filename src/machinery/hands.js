@@ -1,4 +1,5 @@
 import * as T from "three";
+import { crosshair } from "../gameMode.js";
 import { clamp } from "../maths.js";
 // What the cabs of the engines and the places in the mill have in common: hands that
 // point, press and pull, the panel below, and one voice for the crew.
@@ -109,9 +110,11 @@ export function notches(work) {
 export function hands({ viewer, canvas, model, control, work, pull, invalidate, point, far = 2.6 }) {
   const ray = new T.Raycaster(), spot = new T.Vector2();
   let drag = null, hover = null, own = null, tipSize = [0, 0];
+  // Where the hand is on the page: under the cursor, or in Game Mode in the middle.
+  const place = (e) => crosshair() ?? [e.clientX, e.clientY];
   function reachFor(e) {
-    const r = canvas.getBoundingClientRect();
-    spot.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height);
+    const r = canvas.getBoundingClientRect(), [x, y] = place(e);
+    spot.set((2 * (x - r.left)) / r.width - 1, 1 - (2 * (y - r.top)) / r.height);
     ray.setFromCamera(spot, viewer.camera);
     ray.near = 0;
     ray.far = far;
@@ -141,9 +144,9 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
       tip.replaceChildren(make("b", { textContent: c.name }), ...(c.keys.length ? [" ", make("kbd", { textContent: c.keys.join(" ") })] : []), make("span", { textContent: ["slide", "dial"].includes(c.kind) ? " drag" : "" }), make("small", { textContent: c.does }));
       tipSize = [tip.offsetWidth, tip.offsetHeight];
     }
-    const [w, h] = tipSize;
-    tip.style.left = clamp(e.clientX + 16, 8, innerWidth - w - 8) + "px";
-    tip.style.top = clamp(e.clientY - h - 14, 8, innerHeight - h - 8) + "px";
+    const [w, h] = tipSize, [x, y] = place(e);
+    tip.style.left = clamp(x + 16, 8, innerWidth - w - 8) + "px";
+    tip.style.top = clamp(y - h - 14, 8, innerHeight - h - 8) + "px";
   }
   const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
   const pulled = (c) => c.kind === "slide" || c.kind === "dial";
@@ -153,7 +156,7 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
     const grab = reachFor(e);
     if (!grab) return;
     mine(e);
-    canvas.setPointerCapture(e.pointerId);
+    if (!crosshair()) canvas.setPointerCapture(e.pointerId);
     const c = control(grab.name);
     drag = { id: e.pointerId, c, x: e.clientX, y: e.clientY, way: 0 };
     if (!pulled(c)) work(c.id, true);
@@ -163,8 +166,9 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
     if (!model()) return;
     if (drag?.id === e.pointerId) {
       mine(e);
-      if (pulled(drag.c)) pull(drag.c, e.clientX - drag.x, e.clientY - drag.y);
-      drag.way += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
+      const [dx, dy] = crosshair() ? [e.movementX, e.movementY] : [e.clientX - drag.x, e.clientY - drag.y];
+      if (pulled(drag.c)) pull(drag.c, dx, dy);
+      drag.way += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX;
       drag.y = e.clientY;
     } else if (!drag && !e.buttons && e.pointerType !== "touch") tipFor(reachFor(e), e);

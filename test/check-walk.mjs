@@ -87,6 +87,49 @@ await check("two fingers on the glass", () => {
   assert.equal(hops.length,1);
   console.log("Verified touch zoom, pan, capture loss and double-tap travel");
 });
+// In Game Mode the mouse has no cursor: it turns the view the way it goes, without a button, and
+// clicks what is in the middle.
+await check("the mouse without a cursor", () => {
+  let middle = [400, 300], enabled = true;
+  const pans = [], picks = [], hops = [], aims = [];
+  const canvas = {setPointerCapture() { assert(!middle, "The browser refuses to capture a locked pointer"); }};
+  const input = walkInput(canvas, {
+    enabled: () => enabled, hover() {}, zoom: () => 1, setZoom() {},
+    pan: (x,y) => pans.push([x,y]), crosshair: () => middle, aim: (...at) => aims.push(at),
+    pick: (x,y) => { picks.push([x,y]); return [x,y]; }, travel: dest => hops.push(dest),
+  });
+  const send = (type, more) => canvas["onpointer"+type]({pointerType:"mouse",pointerId:1,isPrimary:true,
+    button:0,clientX:7,clientY:9,movementX:0,movementY:0,timeStamp:0,...more});
+  assert(!input.active);
+  send("move",{movementX:12,movementY:-5});
+  assert.deepEqual(pans,[[-12,5]]);
+  assert.deepEqual(aims,[middle]);
+  assert(input.active);
+  send("move");
+  assert.equal(pans.length,1);
+  // A hand that shakes during the click still clicks.
+  for (const detail of [1,2]) {
+    send("down");
+    send("move",{movementX:20});
+    send("up");
+    canvas.onclick({detail});
+  }
+  canvas.ondblclick({button:0});
+  assert.deepEqual(picks,[middle,middle]);
+  assert.deepEqual(hops,[middle]);
+  enabled = false;
+  send("move",{movementX:3});
+  assert.equal(pans.length,3);
+  // With the cursor back, only a drag turns the view.
+  enabled = true;
+  middle = null;
+  send("move",{clientX:50,movementX:43});
+  assert.equal(pans.length,3);
+  send("down",{clientX:50});
+  send("move",{clientX:70});
+  assert.deepEqual(pans.at(-1),[20,0]);
+  console.log("Verified looking, clicking and hopping with the crosshair, and dragging afterwards");
+});
 // Compare the saved field of view with actual Three.js rays, including
 // portrait displays. The lens does not depend on where one stands.
 await check("links and fields of view", () => {

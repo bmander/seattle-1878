@@ -54,6 +54,7 @@ import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
 import { FIRST_FILES, GONE_FILE, LAND_FILE, PICTURES, SIGHTINGS, STARS, TOWN_FILES, WEATHER, gablesOf } from "./files.js";
+import { crosshair, gameMode } from "./gameMode.js";
 import { begin, clear, prepare } from "./later/begin.js";
 import { FROM } from "./later/ground/plan.js";
 import { crew } from "./crew.js";
@@ -70,7 +71,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, face, years, hours, glass, telling;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, telling;
 let viewer,
   driver,
   later,
@@ -413,6 +414,7 @@ function frame(now) {
   // A second of the town for every second, on the map as well. A photograph keeps its own
   // hour, and what goes by meanwhile is made up for on the way back.
   const gone = Math.max(0, now - last) / 1000;
+  game.step();
   if (pose.photo) behind.passed += gone;
   else when.pass(gone);
   if ($("atlas").open || $("spotList").open) {last=now; workplaces.hold(now); requestAnimationFrame(frame); return;}
@@ -495,6 +497,7 @@ function frame(now) {
     viewer.draw(eased(pose), +$("film").checked, share, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
+    if (workplaces.busy) game.look();
     dirty = changed = false;
     looks++;
     drew = true;
@@ -583,6 +586,8 @@ function wire() {
   input = walkInput(canvas, {
     enabled: () => !flight && !pose.photo,
     hover: cameras.hover,
+    crosshair,
+    aim: cameras.aim,
     zoom: () => pose.zoom,
     setZoom(value) {
       // Track finger spacing directly. Wheel and reset still ease in.
@@ -612,6 +617,20 @@ function wire() {
     travel(dest) {
       if (Math.hypot(dest[0]-pose.x, dest[1]-pose.y) < 0.1) return;
       hop(...dest);
+    },
+  });
+  game = gameMode({
+    canvas,
+    busy: () => waiting() || !!pose.photo || !!document.querySelector("dialog[open], #cabWreck:not([hidden]), #barGrip:not([hidden])"),
+    open: () => !!document.querySelector("#settings:not([hidden]), #building:not([hidden])"),
+    close() {
+      settings.close();
+      inspector.close();
+    },
+    changed() {
+      input.reset();
+      cameras.hover(...(crosshair() ?? []));
+      invalidate();
     },
   });
   window.onkeydown = (e) => {

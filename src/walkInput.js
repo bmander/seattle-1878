@@ -2,8 +2,11 @@
 const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 const slop = e => e.pointerType === "touch" ? 10 : 6;
 
-export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, travel }) {
+// In Game Mode crosshair() gives the point in the middle that the mouse stands for, see gameMode.js,
+// and aim() hears of it before the view turns.
+export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, travel, crosshair = () => null, aim }) {
   const points = new Map();
+  let turned = -Infinity; // when the mouse has last turned the view without a button
   let tapping = false, pinch, lastTap, mouseTarget, firstClick;
 
   function reset() {
@@ -24,7 +27,8 @@ export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, tr
     const touch = e.pointerType === "touch";
     if (points.size && (!touch || points.values().next().value.pointerType !== "touch")) return;
     if (!points.size && !e.isPrimary) return;
-    canvas.setPointerCapture(e.pointerId);
+    // A mouse without a cursor cannot leave the canvas, and the browser refuses to capture it.
+    if (!crosshair()) canvas.setPointerCapture(e.pointerId);
     points.set(e.pointerId, e);
     tapping = points.size === 1;
     mouseTarget = null;
@@ -37,6 +41,15 @@ export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, tr
   };
 
   canvas.onpointermove = e => {
+    const middle = e.pointerType !== "touch" && crosshair();
+    if (middle) {
+      if (!enabled() || !e.movementX && !e.movementY) return;
+      turned = performance.now();
+      aim(...middle);
+      // The view goes where the mouse goes. A drag pulls the scene along instead.
+      pan(-e.movementX, -e.movementY);
+      return;
+    }
     const prev = points.get(e.pointerId);
     if (!prev) {
       if (!points.size && e.pointerType !== "touch") hover(e.clientX, e.clientY);
@@ -76,11 +89,11 @@ export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, tr
   canvas.onpointerup = e => {
     const prev = points.get(e.pointerId);
     if (!prev) return;
-    const tap = tapping && distance(prev, e) < slop(e);
+    const middle = crosshair(), tap = tapping && (middle || distance(prev, e) < slop(e));
     release(e);
     if (!tap || !enabled()) return resetTap();
     const touch = e.pointerType === "touch";
-    const dest = pick(e.clientX, e.clientY, touch);
+    const dest = pick(...(middle ?? [e.clientX, e.clientY]), touch);
     if (!touch) {
       mouseTarget = dest;
       return;
@@ -108,5 +121,5 @@ export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, tr
     if (firstClick && mouseTarget && e.button === 0 && enabled()) travel(mouseTarget);
     firstClick = false;
   };
-  return { reset, get active() { return points.size > 0; } };
+  return { reset, get active() { return points.size > 0 || performance.now() - turned < 150; } };
 }
