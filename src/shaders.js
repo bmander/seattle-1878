@@ -3,7 +3,9 @@ import { cut, DEEP, ditch, firstGLSL } from "./clearing.js";
 import { openedGLSL } from "./first/woods.js";
 import { grass } from "./grass.js";
 import { air, wild } from "./horizon.js";
+import { afloatGLSL } from "./afloat.js";
 import { lifeGLSL } from "./lives.js";
+import { tideGLSL } from "./tide.js";
 import { ajarGLSL } from "./studio/doorway.js";
 import { grain } from "./noise.js";
 import { cardGLSL, seasonGLSL } from "./season.js";
@@ -12,6 +14,7 @@ export const vertex = `
 attribute vec4 ink;
 attribute float owner;
 ${lifeGLSL}
+${afloatGLSL}
 varying vec4 props;
 varying vec3 at;
 varying float bare; // the ground and what else has no owner
@@ -20,6 +23,7 @@ void main(){
  props=ink;
  bare=owner<.5?1.:0.;
  at=vec3(position.x,-position.z,position.y);
+ at.z=settled(owner,at,mod(floor(ink.x+.5),64.));
  gl_Position=projectionMatrix*viewMatrix*vec4(position.x,at.z,position.z,1.);
  // What does not stand at this date shrinks to a point outside the picture.
  if(!standing(owner))gl_Position=vec4(2.,2.,2.,1.);
@@ -39,6 +43,7 @@ ${ditch}
 ${firstGLSL}
 ${seasonGLSL}
 ${ajarGLSL}
+${tideGLSL}
 bool present(float depth,out int k){
  k=int(props.x+.5);
  // The lives in the vertex shader say what stands at a date, in a photograph as in
@@ -68,7 +73,7 @@ bool present(float depth,out int k){
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))return false;
  // The ground and the boardwalks of 1878 give way to the later streets.
  if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
- if(k==45 || at.z< -54.65 || ajar(at))return false;
+ if(k==45 || at.z<tideline || ajar(at))return false;
  // Before the town was graded and filled another ground lay here, with nothing planted.
  if((bare>.5||(k>=37&&k<=40)||k==52||k==53)&&firstGround(at.xy))return false;
  // The leaves of the solid crowns come and fall, see season.js.

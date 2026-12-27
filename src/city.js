@@ -6,6 +6,7 @@ import { readMeshes } from "./meshes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
+import { bin } from "./maths.js";
 import { tileFile } from "./files.js";
 import { REBUILT } from "./years.js";
 import { joined, numbered } from "./halves.js";
@@ -578,16 +579,6 @@ export function extend(terrain, info, phase=0) {
     x >= l - p && x <= r + p && y >= b - p && y <= t + p;
   const old = (x, y) =>
     (x >= -71 && x < 109 && y >= -111 && y < 115) || (x >= -147 && x < -71 && y >= -92 && y <= 58);
-  const bin = (a, x) => {
-    let i = 0,
-      j = a.length - 1;
-    while (j - i > 1) {
-      const m = (j + i) >> 1;
-      if (a[m] <= x) i = m;
-      else j = m;
-    }
-    return i;
-  };
   // The tops of the rough planks sit about four inches above grade.
   // Blend the rise across the foot's contact patch at the walkway edge.
   const boards = info.walks.map((walk) => {

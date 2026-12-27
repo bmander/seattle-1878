@@ -22,6 +22,9 @@ import { KINDS, season } from "./season.js";
 import { rainfall } from "./rainfall.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
+import { sea, tide as water } from "./tide.js";
+import { bedMap } from "./flats/mesh.js";
+import { afloat, launch } from "./afloat.js";
 import { off } from "./switches.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
@@ -316,6 +319,9 @@ export function* paint(canvas) {
       ...trench,
       ...early,
       ...doorway,
+      ...water,
+      ...bedMap,
+      ...afloat,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },
@@ -364,7 +370,7 @@ const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2)
   vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
 }));
 // Makes the walk in steps for spare.js, so that the page goes on while it does.
-export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city) {
+export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city, flats) {
   const { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
@@ -410,12 +416,13 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
   yield;
   const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = yield* horizon(
-    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)));
+    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)), flats);
   yield;
   scene.add(...cover);
   ahead(scene);
   ahead(far);
   terrain.outland = ground;
+  launch(city, ground.bed);
   const thicket = nearWood(stock, stand, material, scene);
   const shadows = caster(scene, light, software);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
@@ -551,7 +558,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     if (!flight && !pose.photo && ((pose.x < -370 && pose.y < -282) || (onStrand(pose) && pose.x < -345))) {
       mirror.copy(camera);
       mirror.layers.disable(1);
-      mirror.position.y = 2 * -54.65 - camera.position.y;
+      mirror.position.y = 2 * sea.level - camera.position.y;
       mirror.rotation.set(-pose.pitch, pose.yaw - Math.PI / 2, -(pose.roll ?? 0), "YXZ");
       mirror.updateMatrixWorld();
       u.reflectionVP.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);

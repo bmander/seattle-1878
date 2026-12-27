@@ -6,6 +6,7 @@ import { grass } from "../grass.js";
 import { headlamp } from "../headlamp.js";
 import { light as hours } from "../daylight.js";
 import { light, place } from "../later/ground/shader.js";
+import { tide } from "../tide.js";
 import { before, DONE, LEFT, PLAN, SAWDUST, TRODDEN } from "./land.js";
 import * as works from "./works.js";
 import { surface, unpackFirst } from "./surface.js";
@@ -40,7 +41,7 @@ varying vec3 share;
 const fragmentShader = `
 ${light}${grass}${covered}${firstGLSL}
 void main(){
- if(at.z< -54.65||!firstGround(at.xy))discard;
+ if(at.z<tideline||!firstGround(at.xy))discard;
  vec3 v=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at,n=normalize(up);
  float depth=length(v),close=1.-smoothstep(8.,30.,depth);
  float grit=noise(at.xy*4.),patches=unevenness(),fine=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
@@ -125,7 +126,7 @@ export function* createFirst(bytes, viewer) {
   geometry.setIndex(order);
   geometry.computeBoundingSphere();
   const material = new T.ShaderMaterial({
-    uniforms: { ...headlamp, ...hours, ...clearing, ...early, visibility: viewer.material.uniforms.visibility },
+    uniforms: { ...tide, ...headlamp, ...hours, ...clearing, ...early, visibility: viewer.material.uniforms.visibility },
     vertexShader, fragmentShader, side: T.DoubleSide,
   });
   const mesh = new T.Mesh(geometry, material);

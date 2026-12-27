@@ -1,5 +1,6 @@
 import * as T from "three";
 import { sawdust } from "./chips.js";
+import { sea } from "../tide.js";
 import { drawing, shop } from "../machinery/workshop.js";
 import { thicknesses } from "./millControls.js";
 import { buildFinish } from "./millFinish.js";
@@ -309,7 +310,7 @@ export function buildSaws(kit) {
   const flick = { set: 0, load: 0, hook: 0, pick: 0, edge: 0, run: 0 };
   function show(mill, time, dt) {
     const { ctl, carriage: c, saws, line } = mill, ease = 1 - Math.exp(-dt * 13), soft = 1 - Math.exp(-dt * 5);
-    boom.position.y = SEA + 0.03 + 0.025 * sin(time * 0.7);
+    boom.position.y = SEA + sea.drop + 0.03 + 0.025 * sin(time * 0.7);
     // Chains. When a log is hooked, the hooks come up behind it.
     const run = mill.slip.chain, on = mill.slip.hooked;
     if (on) {

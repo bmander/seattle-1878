@@ -200,6 +200,14 @@ export class Kit {
     draw(this);
     this.deep--;
   }
+  // What draw() makes lies on the water and goes up and down with the tide. share(z) tells how much of it a
+  // place at a height goes along, for a gangway with one end on the land.
+  afloat(draw, share = true) {
+    const was = this.floats;
+    this.floats = share;
+    draw(this);
+    this.floats = was;
+  }
   at({ at: [u, v] = [0, 0], z = 0, turn = 0 }, draw) {
     const { ox, oy, oz, c, s } = this, t = (turn * Math.PI) / 180;
     this.ox = ox + u * c - v * s;
@@ -252,8 +260,11 @@ export class Kit {
     s.position[3 * i + 2] = -(this.oy + u * this.s + v * this.c);
     s.face[4 * i] = a * 100;
     s.face[4 * i + 1] = b * 100;
-    s.face[4 * i + 2] = wide * 100;
-    s.face[4 * i + 3] = high * 100;
+    // What floats has its width less than zero, and its height too where only a share of it goes with the
+    // water, see letDown() in facade.js. Nothing else asks a gangway for its height.
+    const share = this.floats === true ? 1 : this.floats?.(z) ?? 0;
+    s.face[4 * i + 2] = share ? -(wide + 1) * 100 : wide * 100;
+    s.face[4 * i + 3] = share && share < 1 ? (share - 1) * 100 : high * 100;
     s.look[i] = k.look;
     s.bays[i] = k.bays;
     s.rest[i] = k.rest;

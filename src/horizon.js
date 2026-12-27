@@ -10,6 +10,9 @@ import { lakeAt, lakes } from "./lakes.js";
 import { KINDS, cardGLSL } from "./season.js";
 import { meanSkyGLSL } from "./meanSky.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
+import { bedOf, unpack as unpackBed } from "./flats/bed.js";
+import { drawBed, mudflats } from "./flats/mesh.js";
+import { SEA, tide } from "./tide.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
@@ -593,7 +596,7 @@ function hem({ xs, ys, grid }, material) {
   return mesh;
 }
 // Builds what lies around the town, in steps for spare.js.
-export function* horizon(shore, ranges, probe, world, slope, city, plants) {
+export function* horizon(shore, ranges, probe, world, slope, city, plants, flats) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
   probe = new T.Texture(probe);
@@ -842,7 +845,6 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants) {
     }),
   );
   sea.rotation.x = -Math.PI / 2;
-  sea.position.y = -54.65;
   sea.renderOrder = -1;
   scene.add(sea);
   // The lakes have the water of the bay without its mirror, which lies at the tide.
@@ -851,6 +853,11 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants) {
   still.side = T.DoubleSide;
   yield;
   scene.add(...lakes(city.lakes, unpackRelief(shore), still));
+  yield;
+  // The ground that the tide lays bare.
+  const bed = unpackBed(flats), bedAt = bedOf(bed), mud = yield* mudflats(bed, { sky: cloud, air, uniforms });
+  scene.add(mud.seen);
+  drawBed(bedAt);
   yield;
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
@@ -879,6 +886,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants) {
     for (const k of [0, 5, 8, 9]) camera.projectionMatrix.elements[k] = eye.projectionMatrix.elements[k];
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     sea.visible = world.seaPass.value >= 0;
+    sea.position.y = tide.tideline.value;
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();
   }
@@ -887,5 +895,5 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants) {
   function plant(items) {
     for (const group of [scene, near]) first.push(addGrove(group, trees, items));
   }
-  return { scene, render, slopes, stand, stock, plant, cover: [...cover, near], ground: outland(nearRelief(shore, city), patch.ground, city) };
+  return { scene, render, slopes, stand, stock, plant, cover: [...cover, mud.depths, near], ground: outland(nearRelief(shore, city), patch.ground, city, bedAt) };
 }
