@@ -8,7 +8,7 @@ import { toScene } from "../src/coords.js";
 import { evidence } from "../src/survey/buildings.js";
 import { photos } from "../src/survey/controls.js";
 import { initial as fitStart, camera as fitCamera, projection as fitProject } from "../src/survey/fitGeometry.js";
-import { blocked, labelPoint, makeHighlight, makeWires } from "../src/survey/funnels.js";
+import { blocked, funnels, labelPoint, makeHighlight, makeWires } from "../src/survey/funnels.js";
 import { frustum, photoLens, toWorld } from "../src/survey/photoGeometry.js";
 import { buildingFaces, silhouette, outlines } from "../src/survey/silhouette.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "../src/survey/spotPhotos.js";
@@ -124,6 +124,40 @@ await check("the funnel under the mouse", () => {
   camera.updateProjectionMatrix();
   update();
   assert.equal(labelPoint(camera,visible.find(r=>r.i===0)),null);
+});
+// From inside a funnel, clicks and the mouse go through it to what lies beyond.
+await check("inside a funnel", () => {
+  const camera = new t.PerspectiveCamera(60,1,.075,1800), scene = new t.Scene(), opened = [];
+  const station=d=>({cam:[0,d,0],axes:[[1,0,0],[0,0,1],[0,1,0]],aspect:1.4,fov:60,centre:[.5,.7]});
+  const label={}, elements={photos:{checked:true},cameraLabel:label}, before=globalThis.document;
+  globalThis.document={querySelector:()=>({hidden:false}),getElementById:id=>elements[id]};
+  try {
+    const domElement={clientWidth:800,clientHeight:800,style:{}};
+    const wires=funnels({camera,renderer:{domElement},scene},[station(0),station(20)],i=>opened.push(i),()=>{});
+    const at=z=>{ camera.position.z=z; wires.draw(); return wires.visible.map(r=>r.inside); };
+    label.style={};
+    // Before the lens of the first, both take clicks. The nearer one comes first.
+    assert.deepEqual(at(3),[false,false]);
+    assert(wires.enter(400,400) && opened.pop()===0);
+    wires.hover(400,400);
+    assert.equal(domElement.style.cursor,"pointer");
+    // Inside it, a click opens the second one through it, and beside that one nothing.
+    assert.deepEqual(at(-4),[true,false]);
+    assert.equal(wires.pick(400,400).row.i,1);
+    assert(wires.enter(400,400) && opened.pop()===1);
+    assert(!wires.enter(400,790) && !opened.length);
+    wires.hover(400,790);
+    assert(label.hidden && domElement.style.cursor==="");
+    assert(wires.lines.visible && wires.lines.geometry.drawRange.count===32);
+    // Turned round to the lens, still nothing. Past the picture it takes clicks again.
+    camera.rotation.y=Math.PI;
+    assert.deepEqual(at(-4),[true]);
+    assert(!wires.enter(400,400));
+    assert.deepEqual(at(-9),[false]);
+    assert(wires.enter(400,400) && opened.pop()===0);
+  } finally {
+    globalThis.document=before;
+  }
 });
 // A photo search uses the entire solved catalog, including cameras behind
 // the walker. The ground point must coincide with the rendered lens.
