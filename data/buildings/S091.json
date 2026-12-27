@@ -1,0 +1,34 @@
+{
+ "about": ["Seattle Bakery and Grocery", "A shop with a plain boarded front, a little higher than the drug store's, and canvas blinds under the roof over the walk. D shows it from near by. A narrow gap parts it from the drug store. The front is turned toward the Place: its lines rise less steeply in D than those of the drug store. No view shows the east end."],
+ "district": "Mill Street",
+ "at": ["west", "front"],
+ "facing": "south",
+ "turn": "turn",
+ "sizes": {"west": 8.411, "front": 6.887, "turn": 21.566, "wide": 9.0, "floor": -51.3, "crown": -46.619, "out": 1.659, "cover": -48.476, "coverl": 0.109, "post": 0.167, "step": 2.228, "blind": -50.427, "boardl": 0.418},
+ "priors": {"west": [8.3, 1], "front": [7.0, 1], "turn": [10, 15], "wide": [9, 1.5], "floor": [-51.3, 0.15], "crown": [-46.3, 1], "out": [2.0, 1], "cover": [-48.5, 0.5], "coverl": [0, 0.5], "post": [0.2, 1], "step": [3, 1], "blind": [-50, 1], "boardl": [0.5, 1]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown"], "paint": 2, "trim": 4},
+  "wedge": {"kind": "prism", "at": [[0, 0.3], ["wide", 0.3], ["wide*sin(turn)*sin(turn)", "wide*sin(turn)*cos(turn)"]], "z": ["floor", "crown-1.15"], "paint": 1},
+  "body": {"kind": "walls", "on": [0, 0, "-turn"], "x": [0, "wide*cos(turn)"], "y": ["wide*sin(turn)", 11], "z": ["floor", "crown-1.15"], "paint": 1, "trim": 4},
+  "body roof": {"kind": "hip", "on": [0, 0, "-turn"], "x": [0, "wide*cos(turn)"], "y": ["wide*sin(turn)", 11], "eave": "crown-1.15", "ridge": "crown-.2", "over": 0.15},
+  "shop": {"kind": "bays", "piers": [0.2, 1.55, 3.2, 4.9, 6.0, "wide-.13"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [1, 4]},
+  "cover": {"kind": "awning", "x": ["coverl", "wide"], "top": "cover", "out": "out", "rise": 0.25, "foot": "floor", "posts": ["post", "post+step", "post+2*step", "wide-.15"], "trim": 4},
+  "blinds": {"kind": "sign", "x": ["post", "post+step*1.42"], "z": ["blind", "cover-.3"], "out": "out-.06", "paint": 4},
+  "second blind": {"kind": "sign", "x": ["post+step*1.56", "post+step*2.9"], "z": ["blind", "cover-.3"], "out": "out-.06", "paint": 4},
+  "bakery board": {"kind": "sign", "x": ["boardl", "boardl+5.7"], "z": ["cover+.02", "cover+.6"], "out": "out", "text": "SEATTLE BAKERY & GROCERY", "paint": 2}
+ },
+ "footprint": ["front", "body"],
+ "guessed": ["Depth of 11 m", "East end, and so the width", "Roof behind the front", "Doors and windows, beyond the open door at the west end"],
+ "fit": ["D", "AM", "AI", "M"],
+ "picks": {
+  "D": {
+   "front left bottom to front left top": [[1340, 508], [1337, 440]], "front left top to front right top": [[1345, 421], [1575, 389]],
+   "cover left outer to cover right outer": [[1275, 560.5], [1560, 538.5]], "cover left outer": [1260, 562], "cover post 1": [1270.5, null], "cover post 2": [1423, null],
+   "blinds left bottom to blinds right bottom": [[1285, 725], [1565, 716]], "bakery board left bottom": [1280, null]
+  },
+  "AM": {"front left bottom to front left top": [[895, 655], [895, 625]], "front left top": [null, 620]},
+  "AI": {"front left bottom to front left top": [[1218, 937], [1218, 900]], "front left top": [null, 896.5]},
+  "AD": {"front left bottom to front left top": [[1818, 1670], [1818, 1625]]},
+  "M": {"front left bottom to front left top": [[611, 530], [611, 514]]}
+ }
+}

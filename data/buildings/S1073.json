@@ -1,0 +1,29 @@
+{
+ "about": ["Last shops in the row on Mill Street", "The west end of the row, before the open ground of the mill. A shop and a lower front beside it. Only D shows them."],
+ "district": "Mill Street",
+ "at": ["east-wide", "front"],
+ "facing": "south",
+ "sizes": {"east": -28.879, "front": 7.241, "wide": 11.301, "end": 3.119, "floor": -51.3, "crown": -46.318, "low": -47.431, "out": 2.037, "cover": -48.727, "a": 1.464},
+ "priors": {"east": [-30, 8], "front": [7.0, 1], "wide": [12, 6], "end": [3, 2], "floor": [-51.3, 0.15], "crown": [-46.6, 1], "low": [-47.7, 1], "out": [2.0, 0.5], "cover": [-48.5, 0.5], "a": [2, 3]},
+ "touches": {"east": ["S1072", "east-wide"], "front": ["S1070", "front"], "out": ["S1070", "out"]},
+ "pieces": {
+  "low front": {"kind": "walls", "x": [0, "end"], "y": [0, 0.3], "z": ["floor", "low"], "paint": 2, "trim": 4},
+  "front": {"kind": "walls", "x": ["end", "wide"], "y": [0, 0.3], "z": ["floor", "crown"], "paint": 2, "trim": 4},
+  "low body": {"kind": "walls", "x": [0, "end"], "y": [0.3, 7], "z": ["floor", "low-.6"], "paint": 1, "trim": 4},
+  "low roof": {"kind": "lean", "x": [0, "end"], "y": [0.3, 7], "front": "low-.15", "back": "low-.75", "base": "low-.65", "over": 0.05},
+  "body": {"kind": "walls", "x": ["end", "wide"], "y": [0.3, 10], "z": ["floor", "crown-1.15"], "paint": 1, "trim": 4},
+  "body roof": {"kind": "gable", "x": ["end", "wide"], "y": [0.3, 10], "eave": "crown-1.15", "ridge": "crown-.12", "over": 0.12, "ends": 0.15, "gable": 1},
+  "low shop": {"kind": "bays", "piers": [0.13, 0.95, "end-.13"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 1.0, "trim": 22, "doors": [1]},
+  "shop": {"kind": "bays", "piers": ["end+.13", "end+2.6", "end+3.8", "end+6", "wide-.13"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [2]},
+  "cover": {"kind": "awning", "x": [0, "wide"], "top": "cover", "out": "out", "rise": 0.25, "foot": "floor", "posts": [0.12, "(wide-a)*.33", "(wide-a)*.67", "wide-a"], "trim": 4}
+ },
+ "footprint": ["low front", "front", "low body", "body"],
+ "guessed": ["Depth of 10 m", "Roofs behind the fronts", "Doors and windows, beyond the pale piers of the low front", "Trade"],
+ "fit": ["D"],
+ "picks": {
+  "D": {
+   "low front left bottom to low front left top": [[560, 683], [560, 656]], "low front left top to low front right top": [[561, 652.5], [580, 648.5]], "front left bottom to front left top": [[581.5, 648], [581, 614]], "front left top to front right top": [[585, 611], [640, 595.5]],
+   "cover left outer to cover right outer": [[580, 684], [640, 670]], "cover post 4": [566, null]
+  }
+ }
+}

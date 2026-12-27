@@ -39,6 +39,7 @@ export const titles = {
   "yesler-mill-and-wharf": "The mill and Yesler’s wharf",
   "pioneer-place": "Pioneer Place and the commercial district",
   "mill-street-south": "Pioneer Place | Mill Street south side",
+  "mill-street-shops": "Pioneer Place | The shops on the north side of Mill Street",
   "occidental-grocery": "Pioneer Place | The Occidental Grocery and the gallery of Sammis",
   "mill-street-commercial": "Mill Street toward Commercial",
   "mill-early-gables": "Two earlier gables near Mill",
@@ -113,6 +114,7 @@ export function chapters(site) {
   if (["S095","S098","S104","S144","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
     add("mill-street-south","mill-street-commercial");
   if (["S095","S098","S144","S146","S387","S388","S389"].includes(id)) add("occidental-grocery");
+  if (["S091","S092","S1070","S1071","S1072","S1073"].includes(id)) add("mill-street-shops");
   if (district === "Mill & Commercial") add("pioneer-place");
   if (["S382","S383","S384","S385","S381"].includes(id)) add("commercial-first-studies");
   if (["P01","P02"].includes(id)) add("mill-early-gables","mill-capped-gable");

@@ -1,24 +1,44 @@
-"""The bakery and the Pioneer Drug Store on Mill Street."""
+"""The row on the north side of Mill Street: the bakery, the drug store and the shops west of them.
+
+Their shapes are in data/buildings, measured in D, AM, AI, AD and M (docs/research/mill-street-shops.md).
+"""
 import math
 
+from seattle.building import described
+
+WALK, OUT = -51.32, 2.5  # height of the planks, and how far they come out from the walls
+
+def former(t):
+ """The two stores drawn here before. The town after them depends on their random numbers."""
+ X,Y,_=t.CP[170]
+ t.rotate(X,Y,math.radians(-32.5))
+ for u,w,sign in [(9.3,9,''),(0,9.45,'')]:
+  t.house(X+u,Y+1.72+5.5,w,11,'S',1,'shop',sign,t.choice([2,1,24,20]),parapet=-46.76)
+ t.rotate()
+
+def walk(t,x,y,angle,w,d):
+ """Planks before a wall that starts at x, y, under the cover and a step beyond it."""
+ from seattle.builders.residences import Front
+ f=Front(t,*Front(t,x,y,angle).xy(0,-d),angle)
+ t.owners.note('planks');t.planks.append([*(round(q,3) for q in f.xy(w/2,d/2)),round(w,3),round(d,3),angle,WALK])
+ f.b(22,w/2,d/2,WALK-.25,w,d-.02,.21)
+ f.b(16,w/2,.04,WALK-.32,w,.082,.28)
+ f.start(1)
+ n=round(w/.23)
+ for j in range(n):f.b(22,(j+.5)*w/n,d/2,WALK-.04,w/n-.009,d,.04,19+(j*13)%8)
+ t.rotate();t.chunk()
+
 def build(t):
- chunk,box,rotate,transform=t.chunk,t.box,t.rotate,t.transform
- CP,choice,house=t.CP,t.choice,t.house
- # Mill St follows the second street grid. Shop posts are on the line of the Stoves post.
- X,Y,Z=CP[170]
- rotate(X,Y,math.radians(-32.5))
- for u,w,sign in [(9.3,9,'SEATTLE BAKERY'),(0,9.45,'PIONEER DRUG STORE')]:
-  house(X+u,Y+1.72+5.5,w,11,'S',1,'shop',sign,choice([2,1,24,20]),parapet=-46.76)
-  if u==0:
-   # Stoves lettering lies above the drugstore awning.
-   chunk()
-   box(2,X-.8,Y+1.06,-46.84,3.86,.16,.81)
-   t.bins[t.tile][2].append(['S T O V E S',*transform(X-.8,Y+.96),-46.43,'S',3.76,.72,t.angle])
-   for j in [-1,1]:box(22,X-.8+j*1.84,Y+1.15,-47.42,.103,.12,1.52)
-  if u==9.3:
-   for j in range(3):
-    box(24,X+u+1.36+2.69*(j-1),Y+.13,-50.17,2.73,.05,2.1)
-    for k in range(13):box(1,X+u+1.36+2.69*(j-1),Y+.102,-50.17+.16*k,2.73,.021,.017)
-    box(16,X+u+1.36+2.69*(j-1),Y+.13,-50.18,2.74,.08,.06)
- chunk();box(2,X,Y,-51.65,.162,.162,Z+51.65)
- rotate()
+ t.retired(former,t)
+ row=described('Mill Street')
+ for b in row:
+  def register(x,y,w,d,name):
+   t.footprints.append([x,y,w,d,t.angle])
+   t.named.append([name,*t.footprints[-1]])
+   t.block(x,y,w,d)
+  b.place(t,register,lambda x,y,w,d:t.post(x,y,w,t.angle,b.key))
+ of={b.key:b for b in row}
+ west,bakery=of['S1073'],of['S091']
+ with t.owners.of('walk:mill-shops'):
+  walk(t,*west.frame(),bakery.sizes['west']-west.sizes['east']+west.sizes['wide'],OUT)
+  walk(t,*bakery.frame(),bakery.sizes['wide']+.1,OUT-.35)

@@ -1,0 +1,61 @@
+{
+ "about": ["Pioneer Drug Store and stove shop", "One long false front over two shops, with a roof on four posts over the walk. The boards read STOVES, PIONEER DRUG STORE and MATTHEW A. KELLY, and from about 1877 WADDELL & MILES, first on the edge of the roof (M) and then above STOVES (N, O). A stove and a mortar stood over them. D looks along the front from near by. AM, AI, AD and M see it from Commercial Street."],
+ "district": "Mill Street",
+ "at": ["west", "front"],
+ "facing": "south",
+ "sizes": {"west": -1.684, "front": 6.979, "wide": 9.62, "floor": -51.322, "crown": -46.617, "out": 2.016, "cover": -48.528, "over": 0.266, "post": 0.239, "step": 3.23, "stover": 4.445, "stovelow": -47.151, "kellyl": 4.881, "kellyr": 8.816, "kellylow": -47.022, "kellyhigh": -46.754, "drugl": 4.814, "drughigh": -47.8, "stovex": 2.658, "stoveout": 2.284, "stovetop": -46.855, "mortarx": 5.45, "mortarin": 0.15, "mortartop": -45.97},
+ "priors": {"west": [-1.5, 2], "front": [6.8, 2], "wide": [9.3, 2], "floor": [-51.3, 0.15], "crown": [-46, 1], "out": [1.85, 1], "cover": [-48.5, 1], "over": [0.15, 0.3], "post": [0.12, 1], "step": [3.1, 1], "stover": [3.8, 1], "stovelow": [-46.8, 1], "kellyl": [4.3, 1.5], "kellyr": [8.4, 1.5], "kellylow": [-46.6, 1], "kellyhigh": [-46.2, 1], "drugl": [4.3, 1.5], "drughigh": [-47.8, 0.3], "stovex": [2.6, 1], "stoveout": [2.0, 1], "stovetop": [-46.9, 0.5], "mortarx": [5.4, 1], "mortarin": [0.35, 0.7], "mortartop": [-45.9, 0.5]},
+ "pieces": {
+  "front": {"kind": "walls", "x": [0, "wide"], "y": [0, 0.3], "z": ["floor", "crown"], "paint": 2, "trim": 4},
+  "body": {"kind": "walls", "x": [0, "wide"], "y": [0.3, 11], "z": ["floor", "crown-1.15"], "paint": 1, "trim": 4},
+  "body roof": {"kind": "gable", "x": [0, "wide"], "y": [0.3, 11], "eave": "crown-1.15", "ridge": "crown-.12", "over": 0.12, "ends": 0.15, "gable": 1},
+  "stove shop": {"kind": "bays", "piers": [0.13, 2.05, 3.1, 4.25], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [2]},
+  "drug shop": {"kind": "bays", "piers": [4.4, 6.2, 7.1, "wide-.13"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [2]},
+  "cover": {"kind": "awning", "x": [0, "wide+over"], "top": "cover", "out": "out", "rise": 0.25, "foot": "floor", "posts": ["post", "post+step", "post+2*step", "post+3*step"], "trim": 4},
+  "stoves board": {"kind": "sign", "x": [0.05, "stover"], "z": ["stovelow", "crown-.03"], "out": 0.06, "text": "S T O V E S", "paint": 2},
+  "Kelly board": {"kind": "sign", "x": ["kellyl", "kellyr"], "z": ["kellylow", "kellyhigh"], "out": 0.06, "text": "MATTHEW A. KELLY", "paint": 13},
+  "drug board": {"kind": "sign", "x": ["drugl", "wide-.05"], "z": ["cover+.02", "drughigh"], "out": "out", "text": "PIONEER DRUG STORE", "paint": 2},
+  "stove dealers": {"kind": "sign", "x": [0.05, "drugl-.12"], "z": ["cover+.04", "drughigh-.08"], "out": "out", "text": "WADDELL & MILES", "paint": 2, "thing": "sign:waddell"},
+  "stove dealers, later": {"kind": "sign", "x": [0.05, "stover"], "z": ["crown-.05", "crown+.3"], "out": 0.12, "text": "WADDELL & MILES", "paint": 2, "thing": "sign:waddell-high"},
+  "stove": {"kind": "stove", "x": "stovex", "y": "-stoveout", "z": ["cover+.3", "stovetop"], "wide": 0.68},
+  "stove shelf": {"kind": "sign", "x": ["stovex-.55", "stovex+.55"], "z": ["cover+.16", "cover+.3"], "out": "stoveout+.4", "lean": -0.8, "paint": 16},
+  "mortar": {"kind": "mortar", "x": "mortarx", "y": "mortarin", "z": ["crown-.1", "mortartop"], "wide": 0.66}
+ },
+ "footprint": ["front", "body"],
+ "guessed": ["Depth of 11 m", "Roof behind the front, which no view shows for certain", "Doors and windows, beyond the piers and the one window that show"],
+ "fit": ["D", "AM", "AI", "M"],
+ "picks": {
+  "D": {
+   "front left top to front right top": [[1150, 473], [1310, 432]], "front right bottom to front right top": [[1322.5, 440], [1327, 510]], "front right top": [1321, 430],
+   "cover left outer to cover right outer": [[1040, 597], [1160, 574]], "cover right outer": [1186, 567],
+   "cover post 1": [931, null], "cover post 2": [1010, null], "cover post 3": [1095, null],
+   "stoves board right top": [1145, 474.5], "stoves board right bottom": [1149, 507], "stoves board left bottom to stoves board right bottom": [[1045, 532], [1145, 508]],
+   "Kelly board left top": [1160, 480], "Kelly board right bottom": [1288, 467], "Kelly board left top to Kelly board right top": [[1175, 476], [1270, 451]], "Kelly board left bottom to Kelly board right bottom": [[1175, 493], [1275, 470]],
+   "drug board left bottom": [1035, 596], "stove top": [960, 496], "mortar top": [1187, 421]
+  },
+  "AM": {
+   "front left bottom to front left top": [[636, 645], [636, 615]], "front right bottom to front right top": [[883.5, 652], [883.5, 625]], "front left top to front right top": [[700, 611], [870, 618]],
+   "cover left outer to cover right outer": [[770, 666.5], [890, 672]], "cover right outer": [898, 672.5],
+   "cover post 1": [633, null], "cover post 2": [723.5, null], "cover post 3": [808.5, null], "cover post 4": [893.5, null],
+   "stoves board right bottom": [744, 629.5], "stoves board left bottom to stoves board right bottom": [[645, 624], [740, 629]],
+   "Kelly board left top": [757, 616.5], "Kelly board right bottom": [866, 630], "drug board left bottom": [758, 664], "stove top": [707, 624], "mortar top": [773.5, 597]
+  },
+  "AI": {
+   "front left bottom to front left top": [[914, 940], [914, 900]], "front right bottom to front right top": [[1208, 937], [1208, 900]], "front left top to front right top": [[925, 893], [1205, 893]],
+   "cover left outer to cover right outer": [[1060, 958], [1205, 958]], "cover right outer": [1219, 958],
+   "cover post 1": [914.5, null], "cover post 2": [1018, null], "cover post 3": [1116, null], "cover post 4": [1215, null],
+   "stoves board right bottom": [1041.5, 911], "Kelly board left top": [1059, 895], "Kelly board right bottom": [1181, 906], "drug board left bottom": [1060, 956], "stove top": [994, 898], "mortar top": [1077, null]
+  },
+  "AD": {
+   "front left bottom to front left top": [[1381, 1660], [1381, 1615]], "front right bottom to front right top": [[1803, 1670], [1803, 1625]], "front left top to front right top": [[1600, 1613], [1790, 1614]],
+   "cover post 1": [1381, null], "cover post 2": [1530, null], "cover post 3": [1673, null],
+   "stoves board right bottom": [1572, 1638]
+  },
+  "M": {
+   "front right bottom to front right top": [[604, 530], [604, 512]], "front left top to front right top": [[470, 507.5], [600, 508]],
+   "cover left outer to cover right outer": [[465, 541.5], [610, 541]], "cover right outer": [613.5, 541],
+   "cover post 1": [461.5, null], "cover post 2": [511, null], "cover post 3": [560, null], "cover post 4": [612, null],
+   "Kelly board left top": [531, 509.5], "Kelly board right bottom": [591, 514], "stove top": [497.5, null], "mortar top": [540.5, null]
+  }
+ }
+}

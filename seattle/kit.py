@@ -7,7 +7,8 @@ facing it, y into the building, z is the elevation. A piece is a record in
 data/buildings/*.json. Its numbers may be expressions of the building's sizes.
 A piece with "on": [x, y, degrees] sits on another wall: its own frame starts
 there, turned counterclockwise. One with "walk": false can be picked but is not
-built: a board of another year.
+built: a board of another year. One with "thing": name comes and goes with that
+entry of data/chronology/things.json, and not with the building.
 """
 GLASS, DARK, SHINGLE, BRICK, SHADOW = 46, 5, 15, 17, 22
 
@@ -406,7 +407,8 @@ class Opening:
 
 class Awning:
     """A roof on posts over the walk. Fields: x limits, top and out of the outer
-    edge, rise back to the wall, foot of the posts, posts."""
+    edge, rise back to the wall, foot of the posts, posts (how many, or the
+    places of those that do not stand evenly)."""
     def points(self, p):
         q = {f'post {i}': (x, y, (p['foot']+p['top'])/2) for i, (x, y) in enumerate(self.posts(p), 1)}
         return q | {f'{side} {row}': (x, y, z) for side, x in zip(('left', 'right'), p['x'])
@@ -415,6 +417,8 @@ class Awning:
     def posts(self, p):
         """Places of the posts along the outer edge."""
         (l, r), n = p['x'], p['posts']
+        if isinstance(n, list):
+            return [(x, .1-p['out']) for x in n]
         return [(l+.12+(r-l-.24)*i/(n-1), .1-p['out']) for i in range(n)]
 
     def edges(self, p):
@@ -500,5 +504,134 @@ class Railing:
                 box(f, 16, (x-.045, x+.045), (y-.045, y+.045), (p['z'], p['z']+.95))
 
 
+class Prism:
+    """Walls around any outline, with a level top. Fields: at (corners [x, y],
+    counterclockwise from above), z limits. For ground between walls that are not square."""
+    def points(self, p):
+        return {f'{i} {end}': (x, y, z) for i, (x, y) in enumerate(p['at'], 1) for end, z in zip(('bottom', 'top'), p['z'])}
+
+    def edges(self, p):
+        n = len(p['at'])
+        return [(f'{i} top', f'{i % n+1} top') for i in range(1, n+1)]
+
+    def draw(self, f, p):
+        (lo, hi), at = p['z'], p['at']
+        f.start()
+        for (x, y), (u, v) in zip(at, at[1:]+at[:1]):
+            f.face(p.get('paint', 1), (x, y, lo), (u, v, lo), (u, v, hi), (x, y, hi))
+        f.face(p.get('roof', SHINGLE), *[(x, y, hi) for x, y in at])
+
+
+class Block:
+    """A solid that narrows upward: a chopping block, a pedestal. Fields: x and y of
+    its middle, wide and deep at the top, foot (how much wider it is below), z limits."""
+    def points(self, p):
+        w = p['wide']/2
+        return {f'{side} {end}': (p['x']+s*(w+g), p['y'], z) for side, s in (('left', -1), ('right', 1))
+                for end, z, g in zip(('bottom', 'top'), p['z'], (p.get('foot', 0)/2, 0))}
+
+    def edges(self, p):
+        return RECTANGLE[1:]
+
+    def draw(self, f, p):
+        x, y, w, d, paint = p['x'], p['y'], p['wide']/2, p.get('deep', p['wide'])/2, p.get('paint', 4)
+        low, top = [[(x+s*(w+g), y+r*(d+g), z) for s, r in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                    for z, g in zip(p['z'], (p.get('foot', 0)/2, 0))]
+        f.start()
+        for i in range(4):
+            f.face(paint, low[i-1], low[i], top[i], top[i-1])
+        f.face(paint, *top)
+
+
+class Rail:
+    """A level bar. Fields: x limits, z, out from the wall, thick."""
+    def points(self, p):
+        return {side: (x, -p['out'], p['z']) for side, x in zip(('left', 'right'), p['x'])}
+
+    def edges(self, p):
+        return [('left', 'right')]
+
+    def draw(self, f, p):
+        h = p.get('thick', .09)/2
+        f.start(1)
+        box(f, p.get('paint', 4), p['x'], (-p['out']-.03, .03-p['out']), (p['z']-h, p['z']+h))
+
+
+class Mortar:
+    """The sign of a druggist, a mortar with its pestle on a stand. Fields: x, y, z limits, wide across the rim."""
+    def points(self, p):
+        return {'top': (p['x'], p['y'], p['z'][1]), 'foot': (p['x'], p['y'], p['z'][0])}
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        x, y, (lo, hi), r, m = p['x'], p['y'], p['z'], p['wide']/2, p.get('paint', 16)
+        h = hi-lo
+        f.start(1)
+        for a, b, s, e in ((0, .1, .72, .66), (.1, .3, .5, .52), (.3, .92, .55, .93), (.92, 1, 1, 1)):
+            f.line(m, (x, y, lo+a*h), (x, y, lo+b*h), s*r, e*r, 9)
+        f.line(m, (x+.1*r, y, hi-.1), (x-1.5*r, y, hi+.5*r), .05, .05, 5)
+
+
+class Stove:
+    """A cooking stove set up as a sign. Fields: x, y, z limits (feet, top of its pipe), wide."""
+    def points(self, p):
+        return {'top': (p['x'], p['y'], p['z'][1]), 'foot': (p['x'], p['y'], p['z'][0])}
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        x, y, (lo, hi), w = p['x'], p['y'], p['z'], p['wide']/2
+        h = hi-lo
+        f.start(1)
+        for s in (-1, 1):
+            for r in (-1, 1):
+                f.line(DARK, (x+s*w*.8, y+r*w*.6, lo), (x+s*w*.7, y+r*w*.5, lo+.2*h), .03, None, 4)
+        box(f, DARK, (x-w, x+w), (y-w*.7, y+w*.7), (lo+.18*h, lo+.6*h), 13)
+        box(f, SHADOW, (x-w*1.15, x+w*1.15), (y-w*.85, y+w*.85), (lo+.6*h, lo+.66*h), 13)
+        box(f, SHADOW, (x-w*.55, x+w*.55), (y-w*.7-.03, y-w*.7), (lo+.26*h, lo+.52*h), 13)
+        f.line(DARK, (x+w*.5, y+.1, lo+.66*h), (x+w*.5, y+.1, hi), .075, None, 6)
+
+
+class Antlers:
+    """A pair of antlers over a butcher's front. Fields: x, y, z limits, wide."""
+    def points(self, p):
+        return {'top': (p['x'], p['y'], p['z'][1]), 'foot': (p['x'], p['y'], p['z'][0])}
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        x, y, (lo, hi), w, m = p['x'], p['y'], p['z'], p['wide']/2, p.get('paint', 4)
+        f.start(1)
+        for s in (-1, 1):
+            at = [(x+s*u*w, y-.1*v, lo+v*(hi-lo)) for u, v in ((.05, 0), (.6, .16), (.95, .5), (.9, .82), (.62, 1))]
+            for i, (a, b) in enumerate(zip(at, at[1:])):
+                f.line(m, a, b, .045-.007*i, .038-.007*i, 4)
+            for (u, _, v), rise in zip(at[1:4], (.34, .3, .2)):
+                f.line(m, (u, y-.05, v), (u-s*.22*w, y-.2, v+rise*(hi-lo)), .026, .012, 4)
+
+
+class Beast:
+    """A painted ox on a board, seen from the side. Fields: x limits, z limits, out from the wall."""
+    def points(self, p):
+        return Opening.points(self, p)
+
+    def edges(self, p):
+        return []
+
+    def draw(self, f, p):
+        (l, r), (lo, hi), y = p['x'], p['z'], -p['out']
+        f.start(1)
+        for shape in (((.12, .4), (.8, .36), (.95, .95), (.2, .97)), ((.8, .36), (.97, .5), (.95, .95)), ((.12, .4), (.2, .97), (.08, .8)),
+                      ((0, .62), (.1, .5), (.18, .95), (.06, .92)),
+                      ((.16, 0), (.25, 0), (.29, .45), (.14, .45)), ((.38, .04), (.45, .04), (.47, .42), (.34, .42)),
+                      ((.66, .04), (.73, .04), (.78, .42), (.66, .42)), ((.84, 0), (.92, 0), (.96, .52), (.8, .45))):
+            f.face(p.get('paint', 12), *[(l+u*(r-l), y, lo+v*(hi-lo)) for u, v in shape])
+
+
 kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), eight=Eight(), spire=Spire(), piles=Piles(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
-             chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning(), stairs=Stairs(), ramp=Ramp(), railing=Railing())
+             chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning(), stairs=Stairs(), ramp=Ramp(), railing=Railing(),
+             prism=Prism(), block=Block(), rail=Rail(), mortar=Mortar(), stove=Stove(), antlers=Antlers(), beast=Beast())

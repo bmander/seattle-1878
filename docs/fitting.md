@@ -26,6 +26,7 @@ A building measured from photographs has one file in `data/buildings/`, named by
 - `points`, the surveyed points that are part of the building. They follow it instead of holding a camera in place
 - `touches`, a size that must meet a neighbour, written as the neighbour and an expression of its sizes: `"south": ["S398", "south+wide"]`
 - `limits`, picks with `{"min": 564}` or `{"max": …}` in place of a coordinate. They count only when the model passes them
+- `"thing"` on a piece, a name in `data/chronology/things.json` whose years it follows, such as a board that hung for only part of the life of the shop
 - `"walk": false` on a piece, usually a board of another year. It takes picks and helps the fit but is not built
 - `guessed`, what no photograph settles, and `fit`, the photographs that take part. Picks in any other photograph only test the result
 
@@ -61,6 +62,8 @@ I moved 11 m, with its lens a fifth shorter. All its points are on the row of th
 **Commercial Street in 1865.** `data/later/records/landmarks-early.json` holds what stands in the foreground of [AV](http://127.0.0.1:3000/?photo=AV) and was gone before the 1880s: the wagon shop, the house of Thomas Mercer, Joseph Williamson, Welch & Greenfield and the house behind them, the shed and balcony beside the store of S. B. Hinds, and Sires’ Hotel. A shop with a false front of about 1868 is in AG and AH. The names come from the [numbered key](https://pauldorpat.com/wp-content/uploads/2018/02/CLIP-Sammis-Legend-WEB-copy.jpg) to AV. The models are in `src/later/landmarks/commercial-1865.js`. The two photographs make the row about 4 m longer than the ground between the livery and S405, so the shops are set a little closer together than they measure. The place of the hotel can be 10 m out. The store of Hinds is taken to be S139 and the bakery and saloon to be S405, from their measures. The steep roof of S139 is measured in AV.
 
 **Yesler’s cookhouse.** The same file has the cookhouse, the house of E. A. Clark, the low house beyond it and the store to the north, from [DE](http://127.0.0.1:3000/?photo=DE). No map has them. The place is from documents and the scale from a newspaper of 1866, as [the chapter](research/yesler-cookhouse.md) explains.
+
+**The shops on Mill Street.** S091, S092 and S1070 to S1073 are solved with D, AM, AI and M. D moved 0.5 m with its lens 1.4% longer, and its surveyed points went from 1.3 to 1.4 px. They count double (`FIRM` in `seattle/cameras.py`). AI keeps its surveyed camera (`HELD` in `seattle/block.py`). [The chapter](research/mill-street-shops.md) has the errors and the changing boards.
 
 **The Stimson mills in Ballard.** `python3 -m seattle.fits.fit_ballard` solves the camera of [DG](http://127.0.0.1:3000/?photo=DG) and the heights of both mills. The plan is that of the Sanborn map of 1893. The error is 7 px at 900 px wide. [The chapter](research/ballard.md) has the rest.
 

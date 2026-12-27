@@ -1007,20 +1007,32 @@
  },
  {
   "id": "S091",
-  "name": "Seattle Bakery",
+  "name": "Seattle Bakery and Grocery",
   "district": "Waterfront",
   "stage": "estimate",
   "controls": [],
   "views": [
-   "L"
+   "L",
+   "D",
+   "AM",
+   "AI",
+   "AD",
+   "M"
   ],
-  "notes": "",
+  "notes": "A shop with a plain boarded front, a little higher than the drug store's, and canvas blinds under the roof over the walk. D shows it from near by. A narrow gap parts it from the drug store. The front is turned toward the Place: its lines rise less steeply in D than those of the drug store. No view shows the east end. Guessed: Depth of 11 m. East end, and so the width. Roof behind the front. Doors and windows, beyond the open door at the west end.",
   "parts": [
    [
-    -345.92227,
-    -582.2104,
-    9,
-    11,
+    -346.56909,
+    -586.08706,
+    9.0,
+    0.3,
+    -0.19083
+   ],
+   [
+    -343.6424,
+    -581.59569,
+    8.36995,
+    7.69185,
     -0.56723
    ]
   ],
@@ -1028,7 +1040,7 @@
  },
  {
   "id": "S092",
-  "name": "Drugstore and stove sign",
+  "name": "Pioneer Drug Store and stove shop",
   "district": "Waterfront",
   "stage": "control",
   "controls": [
@@ -1038,14 +1050,29 @@
     "feature": "stoves second post"
    }
   ],
-  "views": [],
-  "notes": "",
+  "views": [
+   "D",
+   "AM",
+   "AI",
+   "AD",
+   "M",
+   "N",
+   "O"
+  ],
+  "notes": "One long false front over two shops, with a roof on four posts over the walk. The boards read STOVES, PIONEER DRUG STORE and MATTHEW A. KELLY, and from about 1877 WADDELL & MILES, first on the edge of the roof (M) and then above STOVES (N, O). A stove and a mortar stood over them. D looks along the front from near by. AM, AI, AD and M see it from Commercial Street. Guessed: Depth of 11 m. Roof behind the front, which no view shows for certain. Doors and windows, beyond the piers and the one window that show.",
   "parts": [
    [
-    -353.76581,
-    -577.21351,
-    9.45,
-    11,
+    -355.34315,
+    -582.33706,
+    9.62,
+    0.3,
+    -0.56723
+   ],
+   [
+    -352.388,
+    -577.69841,
+    9.62,
+    10.7,
     -0.56723
    ]
   ],
@@ -7586,6 +7613,152 @@
     4.5,
     8,
     1.5708
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1070",
+  "name": "City Market",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "D",
+   "AM",
+   "AI",
+   "AD",
+   "M",
+   "N",
+   "O"
+  ],
+  "notes": "A butcher's shop next to the drug store, under the same roof over the walk. CITY MARKET stands on both sides of a bull on the false front in AM and AI. In D the letters have faded, and in M, some years later, they are gone. Antlers stand on top. Meat hung from a rail between the posts, and a block stood by the walk. Guessed: Depth of 10 m. Roof behind the front. Doors and windows.",
+  "parts": [
+   [
+    -362.69338,
+    -577.3438,
+    7.858,
+    0.3,
+    -0.56723
+   ],
+   [
+    -360.00688,
+    -573.12684,
+    7.858,
+    9.7,
+    -0.56723
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1071",
+  "name": "Two shops west of the City Market",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "D"
+  ],
+  "notes": "Two low shops behind one height of boards, divided in the middle. Only D shows them. The lettering on the boards has faded. Guessed: Depth of 10 m. Roofs behind the fronts. Doors and windows. Trades.",
+  "parts": [
+   [
+    -372.67822,
+    -570.98631,
+    7.56,
+    0.3,
+    -0.56723
+   ],
+   [
+    -367.74944,
+    -574.12629,
+    4.128,
+    0.3,
+    -0.56723
+   ],
+   [
+    -369.99172,
+    -566.76935,
+    7.56,
+    9.7,
+    -0.56723
+   ],
+   [
+    -365.06294,
+    -569.90933,
+    4.128,
+    9.7,
+    -0.56723
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1072",
+  "name": "Shop in the row on Mill Street",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "D"
+  ],
+  "notes": "A low shop near the west end of the row, with a front a little lower than its neighbour's. Only D shows it. Guessed: Depth of 10 m. Roof behind the front. Doors and windows. Trade.",
+  "parts": [
+   [
+    -379.02945,
+    -566.93657,
+    7.507,
+    0.3,
+    -0.56723
+   ],
+   [
+    -376.34295,
+    -562.71962,
+    7.507,
+    9.7,
+    -0.56723
+   ]
+  ],
+  "mesh": "town"
+ },
+ {
+  "id": "S1073",
+  "name": "Last shops in the row on Mill Street",
+  "district": "Waterfront",
+  "stage": "estimate",
+  "controls": [],
+  "views": [
+   "D"
+  ],
+  "notes": "The west end of the row, before the open ground of the mill. A shop and a lower front beside it. Only D shows them. Guessed: Depth of 10 m. Roofs behind the fronts. Doors and windows, beyond the pale piers of the low front. Trade.",
+  "parts": [
+   [
+    -390.41102,
+    -559.68571,
+    3.119,
+    0.3,
+    -0.56723
+   ],
+   [
+    -385.64543,
+    -562.72173,
+    8.182,
+    0.3,
+    -0.56723
+   ],
+   [
+    -388.53047,
+    -556.73384,
+    3.119,
+    6.7,
+    -0.56723
+   ],
+   [
+    -382.95894,
+    -558.50477,
+    8.182,
+    9.7,
+    -0.56723
    ]
   ],
   "mesh": "town"
