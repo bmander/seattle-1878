@@ -881,7 +881,6 @@ async function init() {
   // Another floor may have come under one's feet.
   workplaces.opened = () => (survey(), invalidate());
   for (const q of photos) q.when = city.cameras?.[q.letter];
-  hours = ribbon();
   glass = weatherGlass();
   telling = dateline();
   // What stands above the footer asks for its height. It has none while it is hidden.
@@ -890,6 +889,7 @@ async function init() {
     if (footer.offsetHeight) document.querySelector("main").style.setProperty("--foot", innerHeight - footer.getBoundingClientRect().top + "px");
   }).observe(footer);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
+  hours = ribbon(years);
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
   const others = viewer.scene.children.filter(({ name, geometry }) => ["house", "college"].includes(name) || geometry?.attributes.kind);

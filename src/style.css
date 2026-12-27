@@ -170,9 +170,7 @@ footer {
   width: min(860px, 93%);
 }
 #timeline,
-#hours,
 #days {
-  height: 58px;
   margin-bottom: 11px;
   padding: 0 24px;
   background: var(--pan);
@@ -209,23 +207,49 @@ footer {
 #days .line {
   top: -6px;
 }
-/* The hours of the day, between the two. */
-#hours {
-  height: 50px;
-  margin-bottom: 7px;
-  padding: 5px;
+/* The tape of the years, and on its middle the magnifier with the hours. The dates below them
+   stay in sight. The heights are those in timeline.js. */
+#timeline {
+  position: relative;
+  height: 68px;
+  margin-top: 8px;
+  padding: 0;
+  border-radius: 20px;
 }
-#skies {
-  height: 100%;
+#years {
+  position: absolute;
+  inset: 0;
+  border-radius: 19px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 34px calc(100% - 34px), #0000);
+  mask-image: linear-gradient(90deg, #0000, #000 34px calc(100% - 34px), #0000);
 }
-#strip {
+#year {
   display: block;
   width: 100%;
-  height: 100%;
-  border-radius: 20px;
+  height: 66px;
+}
+#year:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+  border-radius: 19px;
+}
+#strip {
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: clamp(200px, 46%, 396px);
+  height: 53px;
+  transform: translateX(-50%);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 5px 16px #000a, 0 0 0 1px #101720;
   cursor: grab;
   touch-action: none;
 }
+#years.held,
 #strip.held {
   cursor: grabbing;
 }
@@ -233,7 +257,7 @@ footer {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
-/* A line of dates: the years, and the days of the house. */
+/* A line of dates: the days of the house. */
 .line {
   position: relative;
   height: 100%;
@@ -280,30 +304,12 @@ footer {
   border-radius: 50%;
   background: var(--gold);
 }
-#taken i {
-  position: absolute;
-  top: 9px;
-  height: 7px;
-}
-#taken .best {
-  width: 2px;
-  margin-left: -1px;
-  background: #ffe9c6;
-}
-#taken .range {
-  top: 14px;
-  height: 2px;
-  background: #ffe9c640;
-}
 .dots > * {
   position: absolute;
   top: 34px;
   transform: translateX(-50%);
   font: 11px/16px ui;
   color: #c4ccd2;
-}
-.dots .decade {
-  opacity: 0.55;
 }
 .dots button {
   min-width: 0;
@@ -326,18 +332,17 @@ footer {
 .dots [aria-current] {
   color: var(--gold);
 }
-/* Of two events that lie close together one has its name above the line. */
-#events [data-event="1852"],
-#events [data-event="fire"] {
-  top: 1px;
-  z-index: 2;
+#events button {
+  top: 36px;
+  min-width: 14px;
+  height: 30px;
+  padding: 13px 2px 0;
 }
-#events [data-event="1852"]::before,
-#events [data-event="fire"]::before {
-  top: 24px;
+#events button::before {
+  display: none;
 }
-#events [data-event="fire"]::before {
-  background: #ff9d6b;
+#events .bare span {
+  visibility: hidden;
 }
 #walkZoom {
   margin-top: 8px;
@@ -442,28 +447,14 @@ a {
   footer {
     bottom: max(12px, env(safe-area-inset-bottom));
   }
-  #timeline {
-    border-radius: 18px;
-    padding: 0 20px;
-    margin-bottom: 8px;
-  }
   #days {
     border-radius: 18px;
     padding: 0 30px 0 16px;
     grid-template-columns: 134px 1fr;
   }
-  #hours {
-    border-radius: 18px;
-  }
-  #strip {
-    border-radius: 13px;
-  }
   /* Room for a finger. */
-  .dots button {
+  #dayMarks button {
     padding: 0 0 12px;
-  }
-  #events [data-event="koch"] span {
-    display: none;
   }
   dialog {
     padding: 23px 17px;

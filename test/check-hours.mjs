@@ -5,9 +5,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
+import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { called } from "../src/ribbon.js";
+import { called, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -107,6 +107,18 @@ assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 2
   assert.equal(moment().about, "Mostly the town of 1893");
   when.set(WALK);
   when.rest();
+}
+
+// The magnifier: a day is as wide as it says around the needle, time runs one way up to the rim,
+// and there it meets the tape. A place and its time are each other's inverse.
+for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) {
+  const g = glass({ half, rim, unit, pixels });
+  near(g.x(0.5), unit / 2, 1e-9, "Half a day under the glass");
+  near(g.day(half), (half / pixels) * YEAR, 1e-6, "The rim meets the tape");
+  for (let x = -half * 1.5; x < half * 1.5; x++) {
+    assert.ok(g.day(x + 1) > g.day(x), `Time runs back at ${x}`);
+    near(g.x(g.day(x)), x, 1e-6, "Place of a time");
+  }
 }
 
 // Links keep the hour, and those without one are of the evening.
