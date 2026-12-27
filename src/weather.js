@@ -2,7 +2,7 @@
 // diaries of Olympia and Esquimalt, a reanalysis of old barometers and the hours of later days
 // that were like them. Everything that asks about cloud, rain or warmth asks here.
 import { clamp, smooth } from "./maths.js";
-import { dayOf, decimal } from "./time.js";
+import { FIRST, dayOf, decimal } from "./time.js";
 
 const { floor, max, min } = Math;
 const LATE = 2.334 / 15; // hours of the sun behind the clock of the file
@@ -63,8 +63,16 @@ export function inWords(w) {
   }[kind(w)];
 }
 // What the numbers of a day rest on. The first diary of Olympia is of 1 July 1877.
-const LENT = dayOf(1856), OLYMPIA = dayOf(decimal("1877-07-01")), ESQUIMALT = dayOf(decimal("1872-01-01"));
-export const source = (at) => at >= OLYMPIA ? "Worked out from the weather diary of Olympia"
+const LENT = dayOf(1856), LOANED = dayOf(1894), TWELVE = 12, OLYMPIA = dayOf(decimal("1877-07-01")), ESQUIMALT = dayOf(decimal("1872-01-01"));
+// The day whose weather another one has, whole: twelve years later for those before 1856, and as
+// many earlier from 1894 on. Null for a day that has its own. See lent() and loaned() in weather.py.
+export function lender(at) {
+  if (at >= LENT && at < LOANED) return null;
+  const from = Date.UTC(FIRST, 0, 1), d = new Date(from + Math.floor(at) * 864e5);
+  return (Date.UTC(d.getUTCFullYear() + (at < LENT ? TWELVE : -TWELVE), d.getUTCMonth(), d.getUTCDate()) - from) / 864e5;
+}
+export const source = (at) => at >= LOANED ? "Borrowed from twelve years earlier. Nothing is worked out for the years after 1893"
+  : at >= OLYMPIA ? "Worked out from the weather diary of Olympia"
   : at >= ESQUIMALT ? "Worked out from the weather diary of Esquimalt, across the strait"
   : at >= LENT ? "Worked out from old barometer readings, before any diary"
   : "Borrowed from twelve years later. Nothing is worked out for the years before 1856";

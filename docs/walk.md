@@ -68,7 +68,7 @@ The dates are the usual ones at Puget Sound and do not follow the weather of eac
 
 ### The weather
 
-The sky, the air and the ground show the weather of the hour. Clouds close the sky and take away the sun. It rains and snows, and some mornings are lost in fog. The ground stays wet for some hours after rain, and snow lies on the ground, the roofs and the firs until it has melted. Beside the time and the date stands the temperature with a small drawing of the sky. Hold the pointer over it for the word, the degrees Celsius and the source. The glass marks rain with lines and snow with dots.
+The sky, the air and the ground show the weather of the hour. Clouds close the sky and take away the sun. It rains and snows, and some mornings are lost in fog. The ground stays wet for some hours after rain, and snow lies on the ground, the roofs and the firs until it has melted. Beside the time and the date stands the temperature with a small drawing of the sky. Hold the pointer over it for the word, the degrees Celsius and the source. Click it for the records: what the observers at Seattle, Olympia and Esquimalt wrote down that day, or that nobody did, and apart from it what the walk shows at this hour, which is always inferred. The glass marks rain with lines and snow with dots.
 
 Nobody wrote down these hours in Seattle, so they are worked out from three things. The observer at Olympia noted the rain and the highest and lowest temperature of every day from July 1877 on, and the one at Esquimalt on Vancouver Island from 1872. The Twentieth Century Reanalysis computes the weather of every day from old barometer readings alone. And the airport of Seattle has reported every hour since 1948. `seattle/tools/weather.py` looks for the day at the airport that is most like each day of the walk at the same time of the year, and takes over its hours: clouds, rain, fog and the course of the temperature. How warm and how cold the day became comes from the diaries and the reanalysis themselves, by a rule that was fitted to the thermometers in Seattle from 1894 to 1898.
 
@@ -76,14 +76,14 @@ So a wet week of 1878 is a wet week, but the hour of a single shower is borrowed
 
 * On days of the 1950s, 62 percent come out rightly as clear, mixed or overcast, against 46 percent for any day of the season. Clear and overcast are confused on 5 percent. Wet and dry are right on 76 percent, against 55.
 * In 1897 and 1898 the highest temperature of the day is off by 1.3 °C on average and the lowest by 1.0 °C.
-* From 1851 to 1855 nothing is worked out. Each year has the weather of the year twelve years later.
+* From 1851 to 1855 nothing is worked out. Each year has the weather of the year twelve years later. In the same way 1894 to 1903 have that of 1882 to 1891. Seattle had an observer by then, and the walk does not follow those entries, but the records show them.
 * From 1856 to 1871 there is only the reanalysis. In the years after, it has rain or none as the diaries do on about 80 percent of the days.
 
 Some days show that it fits. Snow lies on 10 January 1880, as in the photographs of that day, and 6 June 1889, the day of the Great Fire, is warm and dry. The first of May 1878 was not left to the method alone. The walk was painted for an evening with gaps in the clouds, and Olympia noted only a few drops that day, so the day that stands in for it is the most similar one with such an evening, the third of 1,148. The Battle of Seattle, 26 January 1856, has a day without a gap in the clouds, for T. S. Phelps wrote that it was fought beneath an overcast and lowering sky.
 
 * `src/weather.js` reads the file and tells the weather of any hour. `src/daylight.js` turns it into light and air for the shaders.
 * `src/rainfall.js` draws the drops and flakes over the finished picture, so that a walker who stands still sees them fall without the town being drawn again. A map of what lies overhead keeps them out from under the roofs.
-* `src/weatherGlass.js` is the sign beside the date. `node test/check-weather.mjs` tests all of this.
+* `src/weatherGlass.js` is the sign beside the date and `src/weatherPanel.js` the records that it opens. `src/diaries.js` reads them from `public/distance/diaries.gz`, which `python3 -m seattle.tools.weather diaries` fetches from the archive of NOAA. It holds the entries as they are there, with the marks of those that the archive doubts. `node test/check-weather.mjs` tests all of this.
 
 The rain makes no sound, there is no wind, and the bay does not grow rough. Without a graphics card, or with reduced motion set in the system, the drops stand still. Photographs are always compared in the still evening, whatever the weather.
 

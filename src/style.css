@@ -1420,6 +1420,11 @@ main.photo #activeFits{display:none}
   display:flex;align-items:center;align-self:center;gap:6px;margin-left:2px;padding-left:11px;
   border-left:1px solid var(--border);pointer-events:auto;cursor:default;
 }
+#weather {
+  gap:6px;min-width:0;min-height:0;padding-right:0;border-width:0 0 0 1px;border-radius:0;background:none;cursor:pointer;
+}
+#weather b {border-bottom:1px dotted #ffd69799}
+#weather:hover b,#weather[aria-expanded=true] b {color:var(--gold)}
 #weather svg,#tide svg {width:20px;height:20px;flex:none;color:var(--gold)}
 #tide svg {fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #tide.falling .way {transform:rotate(180deg);transform-origin:12px 7.5px}
@@ -1436,6 +1441,27 @@ main.photo #activeFits{display:none}
   #weather,#tide {gap:4px;margin-left:0;padding-left:6px}
   #weather svg,#tide svg {width:16px;height:16px}
 }
+
+/* What was written down about the weather of the day. weatherPanel.js puts it below its sign. */
+#weatherPanel {
+  position:absolute;z-index:7;left:3.3%;width:min(370px,93.4vw);overflow:auto;
+  padding:15px 18px 16px;border-radius:15px;pointer-events:auto;outline:none;
+  background:#101922f5;border:1px solid var(--border);box-shadow:0 10px 44px #050b1245;
+  font-size:13px;line-height:1.45;
+}
+#weatherPanel h2 {font:22px/1.2 display,Georgia,serif;margin:0 34px 0 0;color:#fff7e9}
+#weatherPanel .shut {position:absolute;top:8px;right:8px;min-width:36px;min-height:36px;border:0;background:none;font-size:20px}
+#weatherPanel h3 {
+  font:11px/1.4 ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin:14px 0 5px;
+}
+#weatherPanel p {margin:6px 0 0;color:#ced2d7}
+#weatherPanel table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#weatherPanel :is(th,td) {padding:4px 8px 4px 0;text-align:left;vertical-align:top;font-weight:normal;border-top:1px solid #fff3dc1c}
+#weatherPanel thead :is(th,td) {border:0;color:#fff7e9}
+#weatherPanel tbody th {color:#bac8d0}
+#weatherPanel :is(th,td) small {display:block;font-size:11px;color:#adb8be}
+#weatherPanel .credit {font-size:12px;margin-top:13px;padding-top:10px;border-top:1px solid var(--border)}
+#weatherPanel .credit a {color:var(--gold)}
 
 /* Settings open over the view, below the button that holds them. */
 #settingsButton[aria-expanded=true] {color:var(--gold);border-color:var(--gold)}
