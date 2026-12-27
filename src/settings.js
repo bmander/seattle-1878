@@ -1,7 +1,7 @@
 // The settings menu beside the map button. Each control is an ordinary input
 // that other modules read, so a shortcut key only has to click it.
 const store = "sea1878.settings.v1";
-const kept = ["sound", "loudness", "photos", "film"];
+const kept = ["sound", "loudness", "photos", "film", "game"];
 
 function read() {
   try {

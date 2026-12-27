@@ -30,6 +30,7 @@
 <label title="Hear the town at this hour"><span>Sounds of the town<small id="soundStatus" role="status"></small></span><input id="sound" type="checkbox" role="switch" checked autocomplete="off"></label>
 <label>Volume<input id="loudness" type="range" min="0" max="100" value="75" autocomplete="off"></label>
 <h2>View</h2>
+<label><span>Game Mode<small>The view follows the mouse without dragging. Esc frees the cursor</small></span><input id="game" type="checkbox" role="switch" autocomplete="off"></label>
 <label><span>Photo funnels<small>Where each photographer stood</small></span><kbd>P</kbd><input id="photos" type="checkbox" role="switch" checked autocomplete="off"></label>
 <label><span>Photo grain<small>Noise and softness of an early digital camera</small></span><kbd>C</kbd><input id="film" type="checkbox" role="switch" checked autocomplete="off"></label>
 <label><span>Live tile map<small>Which pieces of the city are loaded</small></span><kbd>T</kbd><input id="live" type="checkbox" role="switch" autocomplete="off"></label>
@@ -46,12 +47,13 @@
 <div id="years"><canvas id="year" tabindex="0" role="slider" aria-label="Date" title="Drag to move through the years, with Shift through the weeks"></canvas></div>
 <canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas>
 </div>
-<div id="note"><span>Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</span><span class="fingers">Tap a building for research &nbsp; · &nbsp; Double-tap ground to hop &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Pinch to zoom</span></div>
+<div id="note"><span class="drags">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</span><span class="steers">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Mouse to look &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Esc for the cursor</span><span class="waits">Click the scene to look around with the mouse</span><span class="fingers">Tap a building for research &nbsp; · &nbsp; Double-tap ground to hop &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Pinch to zoom</span></div>
 </footer>
 </div>
 <button id="errand" title="Inventory (I)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4 M6 10L12 4 18 10"/></svg><b></b><small></small></button>
 <button id="aboard" hidden></button>
 <div id="barGrip" hidden><button tabindex="-1">Start</button><i aria-hidden="true"></i><b aria-hidden="true" hidden></b></div>
+<div id="crosshair" aria-hidden="true"></div>
 <div id="cabTip" role="tooltip" hidden></div>
 <div id="cabWord" role="status" hidden></div>
 <section id="cabWreck" role="alert" hidden></section>
@@ -127,6 +129,7 @@
 <a class="github" href="https://github.com/bmander/seattle-1878" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>View on GitHub</a></div>
 <h3>Getting around</h3>
 <dl class="keys"><div><dt>Drag</dt><dd>Look around</dd></div>
+<div class="mouse"><dt>Game Mode</dt><dd>Look around without dragging, from the settings</dd></div>
 <div class="mouse"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk, with <kbd>Shift</kbd> to run</dd></div>
 <div class="mouse"><dt>Double-click</dt><dd>Hop to that spot</dd></div>
 <div class="touch"><dt>Double-tap</dt><dd>Hop to that spot</dd></div>

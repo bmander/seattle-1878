@@ -235,7 +235,9 @@ export function funnels({camera,renderer,scene},photos,open,dirty,busy=()=>false
     return !!choice;
   }
   shown.onchange=dirty;
-  return {visible,lines,draw,pick,enter,hover(x,y){
+  // For a mouse that turns the view: the next picture lights what is there then.
+  function aim(x,y) { mouse=[x,y]; }
+  return {visible,lines,draw,pick,enter,aim,hover(x,y){
     mouse=x===undefined?null:[x,y];
     if(light())dirty();
   }};
