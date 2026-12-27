@@ -8,6 +8,8 @@ import { WALK, dayOf, when } from "./time.js";
 
 // High tide in the axes of the town, where everything has been built and every photograph fitted.
 export const SEA = -54.65;
+// So far down goes in the shaders what stands in the water, lower than the lowest tide and the ground there.
+export const ROOTS = -62;
 const { cos, sin, atan2, hypot, abs, floor, exp, max, min } = Math, RAD = Math.PI / 180;
 const { high: HIGH, mean: MEAN } = tables.datums;
 export const FOOT = 0.3048;
@@ -101,24 +103,29 @@ export const tideGLSL = `
 uniform float tideline;
 #endif
 `;
-let was = null, rate = 0, still = false;
+const STEP = 0.008; // metres by which the water may lag, for every change draws the whole picture again
+let was = null, last = 0, rate = 0, still = false, comes = false;
 export const sea = {
   get level() { return tide.tideline.value; },
   // How far it is above the high tide of the town, or below that, which is less than zero.
   get drop() { return tide.tideline.value - SEA; },
   // Follows the time by one frame. The photographs were all fitted to a town at high tide, and there
   // it stays. Where the days run past, the water would leap up and down. It then comes to rest at its
-  // mean. True as long as something changes by more than a millimetre.
+  // mean. True when the picture changes.
   step(dt, photo = false) {
     const { at } = when, first = was === null, gone = first ? 0 : abs(at - was) / max(dt, 0.004), leap = first || photo !== still;
     was = at;
     still = photo;
-    rate = max(min(gone, 4), rate * exp(-dt / 0.3));
+    // Somebody who sets the hour makes one leap. Only what goes on in the next frame is days that run.
+    rate = max(min(gone, last, 4), rate * exp(-dt / 0.3));
+    last = gone;
     const run = when.now !== when.goal ? 1 : max(0, min(1, (rate - 0.5) / 1.5));
     const z = tideAt(at), to = photo ? SEA : SEA + z + (MEAN - HIGH - z) * run, u = tide.tideline;
-    const next = leap ? to : u.value + (to - u.value) * (1 - exp(-dt / (0.06 + 0.5 * run)));
-    if (abs(to - u.value) < 1e-3 && !leap) return false;
-    u.value = next;
+    const next = u.value + (to - u.value) * (1 - exp(-dt / (0.06 + 0.5 * run)));
+    const off = abs(to - u.value);
+    if (off < STEP && !comes && !leap) return false;
+    comes = !leap && off > 1.5 * STEP;
+    u.value = comes ? next : to;
     return true;
   },
 };

@@ -4,9 +4,9 @@
 import * as T from "three";
 import { grain } from "../noise.js";
 import { SEA, tide, tideGLSL } from "../tide.js";
-import { DEEP, XS, YS } from "./bed.js";
+import { DEEP, SHORE, XS, YS } from "./bed.js";
 
-const WIDE = XS.length, HIGH = YS.length, SQUARE = 40;
+const WIDE = XS.length, HIGH = YS.length, SQUARE = 40, LAND = Math.fround(SHORE);
 
 // Hollows that the grid is too coarse for, in metres below it. All they do is lower the ground, so
 // what the mesh hides stays hidden.
@@ -27,8 +27,10 @@ varying vec3 p;
 varying float beach;
 void main(){p=position;beach=sand;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 
-export const mudShader = (sky, air) => sky + grain + air + tideGLSL + hollow + `
+const mudShader = (sky, air) => sky + grain + air + tideGLSL + hollow + `
 void main(){
+  // Most of it lies under water most of the time, and asks for no more than this.
+  if(p.y<tideline)discard;
   vec2 q=vec2(p.x,-p.z);
   float deep=hollow(q),z=p.y-deep;
   if(z<tideline)discard;
@@ -87,31 +89,40 @@ void main(){
   gl_FragColor=vec4(mist(col,delta,h),1.);
 }`;
 
+// The corners of the grid, which both meshes share.
+function corners({ heights, beach }) {
+  const position = new Float32Array(3 * WIDE * HIGH);
+  for (let j = 0, k = 0; j < HIGH; j++) for (let i = 0; i < WIDE; i++, k++) {
+    position[3 * k] = XS[i];
+    position[3 * k + 1] = SEA + heights[k];
+    position[3 * k + 2] = -YS[j];
+  }
+  return { heights, places: new T.BufferAttribute(position, 3), sand: new T.BufferAttribute(beach, 1, true) };
+}
 // The mesh in squares, so that what is out of sight costs nothing. pick(x, y) says which squares.
-function squares({ heights, beach }, material, name, pick) {
-  const position = new Float32Array(3 * WIDE * HIGH), group = new T.Group(), { min, max } = Math;
-  for (let j = 0, k = 0; j < HIGH; j++) for (let i = 0; i < WIDE; i++, k++) position.set([XS[i], SEA + heights[k], -YS[j]], 3 * k);
-  const places = new T.BufferAttribute(position, 3), sand = new T.BufferAttribute(beach, 1, true);
+function squares({ heights, places, sand }, material, name, pick) {
+  const group = new T.Group(), { min, max } = Math;
   // Under the land there is none but at its edge, and none where no tide goes.
   const flat = (k) => heights[k] === LAND, inner = (i, j) => {
     for (let b = max(0, j - 1); b <= min(HIGH - 1, j + 2); b++) for (let a = max(0, i - 1); a <= min(WIDE - 1, i + 2); a++) if (!flat(b * WIDE + a)) return false;
     return true;
   };
   for (let J = 0; J < HIGH - 1; J += SQUARE) for (let I = 0; I < WIDE - 1; I += SQUARE) {
-    const index = [], box = new T.Box3();
+    const index = [];
+    let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
     for (let j = J; j < min(HIGH - 1, J + SQUARE); j++) for (let i = I; i < min(WIDE - 1, I + SQUARE); i++) {
       const k = j * WIDE + i, z = max(heights[k], heights[k + 1], heights[k + WIDE], heights[k + WIDE + 1]);
       if (z < DEEP || (z === LAND && inner(i, j)) || !pick(XS[i], YS[j])) continue;
       index.push(k, k + 1, k + WIDE + 1, k, k + WIDE + 1, k + WIDE);
-      box.expandByPoint(new T.Vector3(XS[i], SEA - 7, -YS[j])).expandByPoint(new T.Vector3(XS[i + 1], SEA + 3, -YS[j + 1]));
+      west = min(west, XS[i]), east = max(east, XS[i + 1]), south = min(south, YS[j]), north = max(north, YS[j + 1]);
     }
     if (!index.length) continue;
     const shape = new T.BufferGeometry();
     shape.setAttribute("position", places);
     shape.setAttribute("sand", sand);
     shape.setIndex(index);
-    shape.boundingBox = box;
-    shape.boundingSphere = box.getBoundingSphere(new T.Sphere());
+    shape.boundingBox = new T.Box3(new T.Vector3(west, SEA - 7, -north), new T.Vector3(east, SEA + 3, -south));
+    shape.boundingSphere = shape.boundingBox.getBoundingSphere(new T.Sphere());
     const mesh = new T.Mesh(shape, material);
     mesh.name = name;
     group.add(mesh);
@@ -119,16 +130,16 @@ function squares({ heights, beach }, material, name, pick) {
   group.name = name;
   return group;
 }
-const LAND = Math.fround(-0.12);
 
 // sky and air are the shaders of horizon.js, uniforms what they ask for.
-export function mudflats(bed, { sky, air, uniforms }) {
-  const seen = squares(bed, new T.ShaderMaterial({
+export function* mudflats(bed, { sky, air, uniforms }) {
+  const grid = corners(bed), seen = squares(grid, new T.ShaderMaterial({
     name: "Flats", side: T.DoubleSide, uniforms: { ...uniforms, ...tide }, vertexShader, fragmentShader: mudShader(sky, air),
   }), "Tide flats", () => true);
-  const depths = squares(bed, new T.ShaderMaterial({
+  yield;
+  const depths = squares(grid, new T.ShaderMaterial({
     name: "Depths of the flats", side: T.DoubleSide, colorWrite: false, uniforms: { ...tide }, vertexShader,
-    fragmentShader: grain + tideGLSL + hollow + "void main(){if(p.y-hollow(vec2(p.x,-p.z))<tideline)discard;gl_FragColor=vec4(0.);}",
+    fragmentShader: grain + tideGLSL + hollow + "void main(){if(p.y<tideline||p.y-hollow(vec2(p.x,-p.z))<tideline)discard;gl_FragColor=vec4(0.);}",
   }), "Hidden by flats", (x, y) => x > -2900 && y > -3200 && y < 2400);
   depths.traverse((mesh) => (mesh.renderOrder = -10));
   return { seen, depths };

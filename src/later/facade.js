@@ -6,7 +6,7 @@ import * as T from "three";
 import { light } from "../daylight.js";
 import { air } from "../horizon.js";
 import { beam, headlamp } from "../headlamp.js";
-import { SEA, tide, tideGLSL } from "../tide.js";
+import { ROOTS, SEA, tide, tideGLSL } from "../tide.js";
 import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, surface, windowStyle } from "./styles.js";
 
 // A life is a pair of 16 bit years: thousandths of a year from 1850.
@@ -30,7 +30,7 @@ uniform int seaPass;
 attribute vec4 face;
 vec3 letDown(vec3 p){
  if(face.z<0.)p.y+=(face.w<0.?1.+face.w*.01:1.)*(tideline-(${SEA.toFixed(2)}));
- else if(p.y<${(SEA + 0.01).toFixed(2)})p.y=-62.;
+ else if(p.y<${(SEA + 0.01).toFixed(2)})p.y=${ROOTS}.;
  if(seaPass<0)p.y=max(p.y,tideline);
  return p;
 }`;

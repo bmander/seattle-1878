@@ -1,22 +1,20 @@
 """The flats at the mouth of the Duwamish, traced from the first map of the Geological Survey.
 
-    python3 -m seattle.tools.tideflats trace   reads the map and writes data/tideflats.json
-    python3 -m seattle.tools.tideflats shore   takes the fill of later years out of shore.gz
+    python3 -m seattle.tools.tideflats
 
-Then run town.py and node src/flats/bake.mjs. The map is the Seattle sheet at 1:62,500, surveyed in
+reads the map and writes data/tideflats.json. Then run farfield.py, which takes the fill of later years
+out of the relief by lay(), town.py and node src/flats/bake.mjs. The map is the Seattle sheet at 1:62,500, surveyed in
 1894 and printed in 1895. It hatches what falls dry at low water, leaves the channels between
-white, and draws the river and the marsh behind them. trace needs rasterio, pyproj and
+white, and draws the river and the marsh behind them. It needs rasterio, pyproj and
 scikit-image besides what the other tools need. See docs/research/tides.md.
 """
-import gzip
 import json
-import sys
 from math import cos, radians, sin
 from urllib.request import urlretrieve
 
 import numpy as np
 
-from seattle.paths import PUBLIC, ROOT
+from seattle.paths import ROOT
 
 FILE = ROOT/"data/tideflats.json"
 SHEET = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_%s_1894_62500_geo.tif"
@@ -54,7 +52,8 @@ def trace():
     for number in PRINTS:
         path = cache/f"seattle_{number}_1894.tif"
         if not path.exists():
-            urlretrieve(SHEET % number, path)
+            urlretrieve(SHEET % number, path.with_suffix(".part"))
+            path.with_suffix(".part").rename(path)
         with rasterio.open(path) as sheet:
             east, north = Transformer.from_crs("EPSG:4326", sheet.crs, always_xy=True).transform(lon, lat)
             i, j = ~sheet.transform*(east, north)
@@ -95,7 +94,7 @@ def trace():
     data = dict(
         about=["The flats at the mouth of the Duwamish, the channels in them and the river, as rings of [x, y] in the axes of the town. A place within two rings of one kind is out of it again.",
                "Traced by seattle/tools/tideflats.py from the Seattle sheet of the U.S. Geological Survey, 1:62,500, surveyed 1894, edition of 1895. Public domain."],
-        source=SHEET % PRINTS[0], flats=[[place(q) for q in FLATS], [place(q) for q in ISLET]], works=WORKS, channels=rings(channels), river=rings(river))
+        source=SHEET % PRINTS[0], flats=[[place(q) for q in FLATS], [place(q) for q in ISLET]], channels=rings(channels), river=rings(river))
     rows = [f'"{k}": ' + ("[\n"+",\n".join(" "+json.dumps(r, separators=(",", ":")) for r in v)+"\n]" if k in ("channels", "river", "flats") else json.dumps(v)) for k, v in data.items()]
     FILE.write_text("{\n"+",\n".join(rows)+"\n}\n")
     print(len(data["channels"]), "channels,", sum(map(len, data["channels"])), "points,", len(data["river"]), "rings of the river,", sum(map(len, data["river"])), "points")
@@ -115,23 +114,8 @@ def lay(x, y, h):
     data = json.loads(FILE.read_text())
     flats = within(data["flats"], x, y)
     plain = (y < -2950) & (y > -8950) & (x > -4760) & (x < -1000) & (h < 6)
-    return np.where((flats & (h < 12)) | plain | (within([data["works"]], x, y) & (h < 8)), -7, h)
-
-
-def shore():
-    path = PUBLIC/"distance/shore.gz"
-    raw = gzip.decompress(path.read_bytes())
-    head, body = raw.split(b"\n", 1)
-    info = json.loads(head)
-    xs, ys, step = np.array(info["x"], float), np.array(info["y"], float), info["step"]
-    n = len(xs)*len(ys)
-    data = np.frombuffer(body, "u1").reshape(2, n).T.copy().view("<i2").reshape(len(ys), len(xs))
-    x, y = np.meshgrid(xs, ys)
-    new = np.where(data == -32768, data, np.rint(lay(x, y, data*step)/step)).astype("<i2")
-    print((new != data).sum(), "points of the relief lowered")
-    path.write_bytes(gzip.compress(head+b"\n"+new.view("u1").reshape(-1, 2).T.tobytes(), 6, mtime=0))
+    return np.where((flats & (h < 12)) | plain | (within([WORKS], x, y) & (h < 8)), -7, h)
 
 
 if __name__ == "__main__":
-    for job in sys.argv[1:]:
-        dict(trace=trace, shore=shore)[job]()
+    trace()

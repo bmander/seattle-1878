@@ -1,17 +1,13 @@
 // The tide beside the weather: how high the water stands, and whether it comes or goes. The title has
 // the high and low waters of the day, as a tide table gives them.
 import { FOOT, feet, pace, table, tideAt } from "./tide.js";
+import { oclock } from "./time.js";
 
 const SLACK = 0.06; // metres an hour below which the water stands
 const minus = (n) => n.toFixed(1).replace(/^-(0\.0)$/, "$1").replace("-", "−");
-// The time of day as the clocks of the town had it.
-export function clock(at) {
-  const minutes = Math.round((at - Math.floor(at)) * 1440) % 1440, h = Math.floor(minutes / 60);
-  return `${h % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
-}
 export function told(at) {
   const high = feet(tideAt(at)), run = pace(at), way = Math.abs(run) < SLACK ? "slack" : run > 0 ? "rising" : "falling";
-  return { high, way, rows: table(at).map((row) => ({ ...row, feet: feet(row.z), clock: clock(row.at) })) };
+  return { high, way, rows: table(at).map((row) => ({ ...row, feet: feet(row.z), clock: oclock((row.at % 1) * 24) })) };
 }
 export function tideGauge() {
   const box = document.getElementById("tide"), text = box.querySelector("b");

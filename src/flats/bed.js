@@ -3,11 +3,10 @@
 // lies is on the map of 1894, see seattle/tools/tideflats.py. How high it lies nobody measured there.
 // The height of the waters is that of the tide tables, and the slopes between the lines of the map are
 // an estimate, see docs/research/tides.md. Heights are in metres above the high tide of the town.
+import { bin, clamp, smooth } from "../maths.js";
 import { SEA } from "../tide.js";
 
 const { max, min, floor, sin, round } = Math;
-const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // The lines of the grid. They lie close along the town, and farther apart where only the flats are.
 function lines(...parts) {
@@ -24,7 +23,7 @@ export const YS = lines([-8960, -5600, 32], [-5600, -4000, 20], [-4000, -1480, 1
 // Where the flats fall away into the deep bay, as the map has it, and before the town, where wharves
 // and fill cover the line on the map, as the ships lay in the photographs.
 const EDGE = [[-6000, -500], [-4000, -700], [-3480, -900], [-3080, -990], [-2680, -1120], [-2440, -1240], [-2000, -1330], [-1700, -1320], [-1480, -1200], [-1200, -1080], [-900, -1060], [-700, -1080], [-540, -1080], [-420, -1010], [-300, -930], [600, -900]];
-export const edge = (x) => {
+const edge = (x) => {
   const i = clamp(EDGE.findLastIndex(([a]) => a <= x), 0, EDGE.length - 2), [a, p] = EDGE[i], [b, q] = EDGE[i + 1];
   return p + ((q - p) * (x - a)) / (b - a);
 };
@@ -35,6 +34,8 @@ function noise(x, y) {
   const i = floor(x), j = floor(y), s = smooth(0, 1, x - i), t = smooth(0, 1, y - j);
   return (hash(i, j) * (1 - s) + hash(i + 1, j) * s) * (1 - t) + (hash(i, j + 1) * (1 - s) + hash(i + 1, j + 1) * s) * t;
 }
+// The ground at the very line of high water, and what lies under the land, where the grid has it too.
+export const SHORE = -0.12;
 // The height of the ground and how much of it is beach. off is the way to the high-water line, below
 // zero on the land behind the flats, and channel and river are how far a place lies within them.
 export function height(x, y, off, channel, river) {
@@ -42,7 +43,7 @@ export function height(x, y, off, channel, river) {
   if (off < 0) return [0.18 + 0.42 * smooth(0, 70, -off) + 0.00022 * max(0, -3200 - y) + 0.3 * (noise(x / 140, y / 120) - 0.5) * smooth(10, 90, -off), 0];
   // The beach falls as fast as the bank of the town does, and more gently before the mud.
   const s = edge(x) - y, flats = smooth(-250, 350, s), fall = 0.085 - 0.055 * flats;
-  const beach = -0.12 - fall * min(off, 65) - (off > 65 ? 0.06 * (off - 65) : 0);
+  const beach = SHORE - fall * min(off, 65) - (off > 65 ? 0.06 * (off - 65) : 0);
   // The mud rises from the lowest water to the foot of the marsh.
   const swells = 0.55 * (noise(x / 330, y / 240) - 0.5) + 0.24 * (noise(x / 95, y / 80) - 0.5);
   const mud = s > 0 ? LOW + 0.05 + (LOW + 0.55) * -1 * (s / (s + off)) ** 0.62 + swells * smooth(0, 250, s) * smooth(0, 200, off) : LOW - 0.045 * -s;
@@ -69,11 +70,10 @@ export function unpack(bytes) {
   const n = WIDE * HIGH, heights = new Float32Array(n);
   if (bytes.length !== 3 * n) throw Error("Truncated flats");
   for (let k = 0, last = 0; k < n; k++) heights[k] = (last += ((bytes[k] | (bytes[n + k] << 8)) << 16) >> 16) / 100;
-  return { heights, beach: bytes.subarray(2 * n) };
+  return { heights, beach: bytes.slice(2 * n) };
 }
 // Heights lower than this are of no use to anybody: there is no such tide.
 export const DEEP = -6.2;
-const bin = (a, v) => { let i = 0, j = a.length - 1; while (j - i > 1) { const m = (i + j) >> 1; if (a[m] <= v) i = m; else j = m; } return i; };
 // The bottom at a place in the axes of the town, or null outside.
 export const bedOf = ({ heights }) => (x, y) => {
   if (!(x >= XS[0] && x <= XS.at(-1) && y >= YS[0] && y <= YS.at(-1))) return null;

@@ -35,7 +35,7 @@ const water = (kit) => -54.65 - kit.oz;
 // The whole of a thing that lies on the water.
 const swims = (draw) => (kit, record, plan) => kit.afloat(() => draw(kit, record, plan));
 // What stands in the ground beside it, or hangs from there.
-const fixed = (kit, draw, share = null) => kit.afloat(draw, share);
+const fixed = (kit, draw) => kit.afloat(draw, null);
 // Planks on logs, that lie in the water.
 function float(kit, [l, f, r, b], top, skin = "deck/weathered") {
   kit.box([l, f, top - 0.12], [r, b, top], skin, { under: true });
@@ -235,7 +235,7 @@ register("marion-boat-shed", swims((kit, record, plan) => {
   // The gangway from the dock.
   const deck = -51.6 - kit.oz, foot = [e[0] - 1, -d / 2 + 1.4], land = [-w / 2 - 9.2, d / 2 + 1.6], z = (t) => 0.15 + (deck - 0.15) * t, way = (t, o) => { const x = land[0] - foot[0], y = land[1] - foot[1], l = Math.hypot(x, y); return [foot[0] + x * t - (y / l) * o, foot[1] + y * t + (x / l) * o]; };
   // Its upper end stays on the dock, and it gets steeper as the float goes down.
-  fixed(kit, () => {
+  kit.afloat(() => {
     kit.quad([...way(0, 0.6), z(0)], [...way(0, -0.6), z(0)], [...way(1, -0.6), z(1)], [...way(1, 0.6), z(1)], "deck/weathered", 0, 0);
     kit.quad([...way(1, 0.6), z(1) - 0.1], [...way(1, -0.6), z(1) - 0.1], [...way(0, -0.6), z(0) - 0.1], [...way(0, 0.6), z(0) - 0.1], "deck/weathered");
     kit.fine(() => {

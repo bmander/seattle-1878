@@ -3,10 +3,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { afloat, launch, lowest } from "../src/afloat.js";
+import { afloat, floats, launch, lowest } from "../src/afloat.js";
 import { DEEP, XS, YS, bedOf, unpack } from "../src/flats/bed.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { lives } from "../src/lives.js";
+import { within } from "../src/outskirts.js";
 import { FIRST, LAST, WALK, dayOf, decimal, when } from "../src/time.js";
 import { FOOT, SEA, feet, pace, sea, table, tide, tideAt, turnsBetween } from "../src/tide.js";
 import { told } from "../src/tideGauge.js";
@@ -53,7 +54,7 @@ for (let at = 0; at < dayOf(LAST); at += 10) near(tideAt(at + 1e-6), tideAt(at -
 near(feet(0) * FOOT, 3.463, 1e-9, "The high tide of the town in the tables");
 {
   const at = dayOf(decimal("1878-07-02")) + 0.49, now = told(at);
-  assert.ok(now.high < -1 && now.rows.length >= 3 && now.rows.every((r) => /^\d+:\d\d [ap]\.m\.$/.test(r.clock)), JSON.stringify(now));
+  assert.ok(now.high < -1 && now.rows.length >= 3 && now.rows.every((r) => /^\d+:\d\d [ap]m$/.test(r.clock)), JSON.stringify(now));
   assert.equal(now.way, Math.abs(pace(at)) < 0.06 ? "slack" : pace(at) > 0 ? "rising" : "falling");
 }
 
@@ -62,6 +63,17 @@ when.set(WALK);
 sea.step(0.016, false);
 for (let i = 0; i < 400; i++) sea.step(0.05, false);
 near(sea.level, SEA + tideAt(when.at), 0.01, "The water at the start");
+// Somebody who sets another hour sees the water go there, and not by way of its mean.
+{
+  const from = sea.level, to = when.at + 0.3;
+  when.to(to);
+  const goal = SEA + tideAt(when.at);
+  for (let i = 0; i < 40; i++) {
+    sea.step(0.016, false);
+    assert.ok(sea.level > Math.min(from, goal) - 0.02 && sea.level < Math.max(from, goal) + 0.02, `The water at ${sea.level} between ${from} and ${goal}`);
+  }
+  near(sea.level, goal, 0.01, "The water at another hour");
+}
 // A photograph has the town at high tide at once, and the walk gets its own tide back.
 sea.step(0.016, true);
 assert.equal(tide.tideline.value, SEA);
@@ -75,11 +87,12 @@ const map = JSON.parse(readFileSync(new URL("../data/tideflats.json", import.met
 assert.equal(ground.heights.length, XS.length * YS.length);
 assert.ok(ground.heights.every((z) => z >= -16.01 && z < 3), "The heights of the ground");
 assert.equal(bed(XS[0] - 1, 0), null);
-const within = (rings, x, y) => rings.reduce((odd, ring) => odd !== ring.reduce((on, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return on !== (b > y !== d > y && x < a + ((c - a) * (y - b)) / (d - b)); }, false), false);
+const tester = (rings) => { const tests = rings.map(within); return (x, y) => tests.reduce((odd, test) => odd !== test(x, y), false); };
+const onFlats = tester(map.flats), inChannel = tester(map.channels);
 let flats = 0, dry = 0, wet = 0, water = 0;
 for (let y = -3800; y < -900; y += 25) for (let x = -4400; x < -300; x += 25) {
-  if (!within(map.flats, x, y)) continue;
-  const z = at(x, y), channel = within(map.channels, x, y);
+  if (!onFlats(x, y)) continue;
+  const z = at(x, y), channel = inChannel(x, y);
   // Every high tide covers them but at the very edge.
   assert.ok(z < 0.75, `The flats at ${x}, ${y} are at ${z}`);
   if (channel) water++, (wet += z < -2.5);
@@ -108,6 +121,6 @@ lives.load(city);
 launch(city, bed);
 const rest = (id) => afloat.rests.value.image.data[lives.number(id)], ships = city.owners.filter((id) => id.startsWith("ship:"));
 assert.ok(ships.length > 15);
-for (const id of ships) assert.ok(rest(id) < 0 && rest(id) > -90, `${id} goes down to ${rest(id)}`);
+for (const id of ships) assert.ok(floats(lives.number(id)) && rest(id) < 0 && rest(id) > -90, `${id} goes down to ${rest(id)}`);
 assert.ok(rest("raft:yesler") < -90 && rest("beach") < -150 && rest("wharf:commercial") === 0 && lowest("S063", [0, 0], bed) === 0);
 console.log(`The tide from 1851 to 1903, ${(flats * 625e-6).toFixed(1)} square kilometres of flats, and ${ships.length} ships that go up and down.`);

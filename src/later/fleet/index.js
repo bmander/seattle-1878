@@ -9,13 +9,13 @@ import { alive } from "../../time.js";
 import { engineMaterial, plate } from "../../machinery/workshop.js";
 import { crew } from "../../crew.js";
 import { model } from "./models.js";
+import { aground } from "../../afloat.js";
 import { sea } from "../../tide.js";
 import { TIDE, radians, setOut, waterAt } from "./place.js";
 
 const SIGN = 170; // metres within which one can read a name
 const NEAR = 0.8; // metres between the rail on record and a deck that carries it
 const AWAY = 250; // metres from which a thing is drawn with the landscape
-const AGROUND = 0.6; // metres of a hull that stand in the mud when the water has gone
 const { atan2, hypot, max, min } = Math;
 
 export async function records() {
@@ -128,7 +128,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     if (spec.floats) {
       z = waterAt(x, y, record.lake);
       // On the bay it goes with the tide, and sits on the ground when that falls dry.
-      if (z === TIDE) z = max(sea.level, min(TIDE, (viewer?.terrain?.outland?.bed?.(x, y) ?? -99) + (spec.draft ?? AGROUND)));
+      if (z === TIDE) z = max(sea.level, min(TIDE, aground(viewer?.terrain?.outland?.bed, x, y, spec.draft)));
     }
     else {
       const a = ground(x + c * half, y + d * half), b = ground(x - c * half, y - d * half);

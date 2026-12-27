@@ -4,6 +4,7 @@
 // depth in the cell, so that nothing is left out that shows, however fast one turns.
 import * as T from "three";
 import { trench, trenchedFrom } from "./clearing.js";
+import { floats } from "./afloat.js";
 import { lives } from "./lives.js";
 import { doorway, gated } from "./studio/doorway.js";
 
@@ -20,7 +21,8 @@ export function panels({ geometry }) {
   const near = (i, j) => Math.abs(p[3 * i] - p[3 * j]) + Math.abs(p[3 * i + 1] - p[3 * j + 1]) + Math.abs(p[3 * i + 2] - p[3 * j + 2]) < 1e-5;
   for (let t = 0; t < end; t += 3) {
     const kind = ink.array[4 * index[t]];
-    if (kind > 24 || kind !== ink.array[4 * index[t + 3]] || !SOLID.has(kind)) continue;
+    // A ship is not always where its corners are, for it goes down with the tide.
+    if (kind > 24 || kind !== ink.array[4 * index[t + 3]] || !SOLID.has(kind) || floats(owner.getX(index[t]))) continue;
     a.fromArray(p, 3 * index[t]), b.fromArray(p, 3 * index[t + 1]), d.fromArray(p, 3 * index[t + 2]);
     if (n.crossVectors(u.subVectors(b, a), v.subVectors(d, a)).length() < AREA) continue;
     // The corner of each that the other has not.

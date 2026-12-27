@@ -7,7 +7,7 @@ import { grass } from "../../grass.js";
 import { light as hours } from "../../daylight.js";
 import { air, dusk } from "../../horizon.js";
 import { cardGLSL } from "../../season.js";
-import { tide, tideGLSL } from "../../tide.js";
+import { ROOTS, SEA, tide, tideGLSL } from "../../tide.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
 
@@ -231,7 +231,7 @@ ${place}
 void main(){
  // A pile in the bay goes down into the ground there, however low the tide.
  vec3 foot=from;
- if(abs(look.x-${P.pile}.)<.5&&foot.z<-54.7)foot.z=-62.;
+ if(abs(look.x-${P.pile}.)<.5&&foot.z<${(SEA - 0.05).toFixed(2)})foot.z=${ROOTS}.;
  vec3 run=to-foot;
  float l=max(.001,length(run));
  vec3 d=run/l,side=abs(d.z)>.9?vec3(1.,0.,0.):normalize(cross(d,vec3(0.,0.,1.))),up=cross(side,d);

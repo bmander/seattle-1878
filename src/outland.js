@@ -1,6 +1,7 @@
 // The ground beyond the grid of the town: the relief of shore.gz and the slope
 // of beacon.gz, as horizon.js and beacon.js draw them, and how far one may walk.
 import { lakeAt } from "./lakes.js";
+import { bin } from "./maths.js";
 import { unpackRelief as unpacked } from "./repack.js";
 const SEA = -54.65, bend = 14700000;
 
@@ -20,15 +21,6 @@ export function unpackRelief(data) {
   return { x, y, h };
 }
 
-function bin(a, v) {
-  let i = 0, j = a.length - 1;
-  while (j - i > 1) {
-    const m = (i + j) >> 1;
-    if (a[m] <= v) i = m;
-    else j = m;
-  }
-  return i;
-}
 
 // Height on a mesh, from its triangles sorted into squares. The lists of all
 // squares stand in one array, so that a slope of 150,000 triangles is sorted

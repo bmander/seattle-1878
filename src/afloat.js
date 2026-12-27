@@ -4,17 +4,22 @@
 import * as T from "three";
 import { bedGLSL } from "./flats/mesh.js";
 import { lives } from "./lives.js";
-import { SEA, tideGLSL } from "./tide.js";
+import { ROOTS, SEA, tideGLSL } from "./tide.js";
 
 const WIDE = 256, EACH = -99, BEACH = -199, SUNK = 0.6; // metres that a hull stands in the mud with
 // For each owner how low it can go, in metres above high tide: 0 for what does not float at all, and EACH
 // where every corner asks the ground for itself. The log rafts and two boats of foreshore.py belong to the
 // beach below Front Street (BEACH), and a few logs off the peninsula to nobody. Those go by their place.
 export const afloat = { rests: { value: new T.DataTexture(new Float32Array(WIDE), WIDE, 1, T.RedFormat, T.FloatType) } };
-export const lowest = (id, [x, y], bedAt) => (id === "beach" ? BEACH : id.startsWith("raft:") ? EACH : id.startsWith("ship:") ? Math.min(-0.001, (bedAt(x, y) ?? SEA - 20) - SEA + SUNK) : 0);
+// Where a hull comes to rest in the mud, or lower than any water where no ground is known.
+export const aground = (bedAt, x, y, deep = SUNK) => (bedAt?.(x, y) ?? SEA - 40) + deep;
+export const lowest = (id, [x, y], bedAt) => (id === "beach" ? BEACH : id.startsWith("raft:") ? EACH : id.startsWith("ship:") ? Math.min(-0.001, aground(bedAt, x, y) - SEA) : 0);
+
+// Whether something of an owner, by its number, goes up and down with the water.
+export const floats = (owner) => afloat.rests.value.image.data[owner] < 0;
 
 export function launch(city, bedAt) {
-  const some = Object.entries(city.things ?? {}).filter(([id, { at }]) => at && /^((ship|raft):|beach$)/.test(id)).map(([id, { at }]) => [lives.number(id), lowest(id, at, bedAt)]);
+  const some = Object.entries(city.things ?? {}).filter(([, { at }]) => at).map(([id, { at }]) => [lives.number(id), lowest(id, at, bedAt)]).filter(([, low]) => low < 0);
   const rows = 1 + Math.floor(some.reduce((most, [i]) => Math.max(most, i), 0) / WIDE), data = new Float32Array(WIDE * rows);
   for (const [i, low] of some) if (i) data[i] = low;
   afloat.rests.value.dispose();
@@ -36,6 +41,6 @@ float settled(float owner,vec3 at,float kind){
   if(low<-90.)low=min(-.001,bottom(at.xy)+.25);
   return at.z+max(tideline-(${SEA.toFixed(2)}),low);
  }
- return pile&&at.z<${(SEA - 0.05).toFixed(2)}?min(at.z,-62.):at.z;
+ return pile&&at.z<${(SEA - 0.05).toFixed(2)}?min(at.z,${ROOTS}.):at.z;
 }`;
 afloat.rests.value.needsUpdate = true;

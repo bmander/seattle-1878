@@ -845,7 +845,6 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     }),
   );
   sea.rotation.x = -Math.PI / 2;
-  sea.position.y = SEA;
   sea.renderOrder = -1;
   scene.add(sea);
   // The lakes have the water of the bay without its mirror, which lies at the tide.
@@ -856,7 +855,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   scene.add(...lakes(city.lakes, unpackRelief(shore), still));
   yield;
   // The ground that the tide lays bare.
-  const bed = unpackBed(flats), bedAt = bedOf(bed), mud = mudflats(bed, { sky: cloud, air, uniforms });
+  const bed = unpackBed(flats), bedAt = bedOf(bed), mud = yield* mudflats(bed, { sky: cloud, air, uniforms });
   scene.add(mud.seen);
   drawBed(bedAt);
   yield;
