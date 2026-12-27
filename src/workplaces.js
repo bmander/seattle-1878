@@ -2,10 +2,11 @@
 // here, and a new place needs one line in this list and an open() where it is made.
 //
 // A place has step(dt, now), called every frame, which tells whether the picture has changed.
-// All else is up to it: aboard while somebody is at its controls, key(event, down) and
-// pick(hit), which tell whether they have dealt with it, release() when the page loses the
-// keyboard, leave(quiet), stands(year), redate(year), extend(terrain), within, lively, and
-// has(id) with show(id) for the links.
+// All else is up to it: aboard while its controls are within reach or it carries somebody,
+// key(event, down) and pick(hit), which tell whether they have dealt with it, release() when the
+// page loses the keyboard, leave(quiet), stands(year), redate(year), extend(terrain), within,
+// lively, and has(id) with show(id) for the links. What carries one can have walk(f, r, dt), for
+// steps forward and to the right in it.
 const order = [
   { name: "railway", ride: true },
   { name: "tramway", ride: true },
@@ -18,8 +19,9 @@ const order = [
   { name: "hotel", title: "The Hotel Denny", rests: true },
   { name: "phonograph", title: "The Stetson and Post Block" },
 ];
-// ride: one goes along with it, and it moves the eye. rests: it stands still under the map and
-// the list of spots, where the others go on without any time. title: the headline within.
+// ride: one climbs up and goes along with it, and it moves the eye. The others see by themselves
+// how near one is. rests: it stands still under the map and the list of spots, where the others
+// go on without any time. title: the headline within.
 
 const AGAIN = 30000; // Milliseconds after which a place that did not come is fetched anew.
 const open = {}; // by name, as they are made. Some come only with the later town, or never
@@ -50,8 +52,9 @@ export const workplaces = {
   // Fetches what is needed from here, and what a link names. They are open once this is done.
   due: (id) => Promise.all([...coming].filter((place) => place.needed() || id && place.has?.(id)).map(fetched)),
   opened: null, // called when such a place has opened
-  // Whether one rides something, and whether one is at any controls at all.
-  get riding() { return all.some(({ ride, place }) => ride && place.aboard); },
+  // What one rides, if anything, and whether any controls are within reach.
+  get vehicle() { return all.find(({ ride, place }) => ride && place.aboard)?.place ?? null; },
+  get riding() { return !!this.vehicle; },
   get busy() { return all.some(({ place }) => place.aboard); },
   get lively() { return this.riding || all.some(({ place }) => place.lively); },
   get title() { return all.find(({ title, place }) => title && place.within)?.title; },
@@ -68,8 +71,8 @@ export const workplaces = {
   hold(now) {
     for (const { place, rests } of all) if (!rests) place.step(0, now);
   },
-  // The first that answers has it. Keys belong to whoever is at some controls, and only then
-  // to the house, whose hammer needs no place.
+  // The first that answers has it. Keys belong to the controls within reach first, and only then
+  // to the house, whose hammer needs no place, and to the walk.
   press(e) {
     const held = all.filter(({ place }) => place.aboard);
     return [...held, ...all.filter((q) => !held.includes(q))].some(({ place }) => place.key?.(e, true));
@@ -82,9 +85,9 @@ export const workplaces = {
   release() {
     for (const { place } of all) place.release?.();
   },
-  // Quietly, since one is somewhere else already.
+  // Quietly off whatever one rides, since one is somewhere else already.
   leave() {
-    for (const { place } of all) place.leave?.(true);
+    for (const { ride, place } of all) if (ride) place.leave?.(true);
   },
   // Whoever works in a house lets go before it is gone.
   close(year) {

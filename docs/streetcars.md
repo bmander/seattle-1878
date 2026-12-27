@@ -14,7 +14,7 @@ James Street and eight outer lines, from Ballard to Georgetown, follow in 1890 t
 
 ## At the levers
 
-Point at a lever and pull it, or use its key or the panel. WASD moves about the platform and leans out. Shift with the arrow keys turns the head. A line at the top says what to do next. The rule book (U) explains the car. E steps down, but only at a stand. The slider of the years is out of reach while you drive.
+Point at a lever and pull it, or use its key or the panel. WASD walks about the car and leans out. The panel is there while you stand at the levers. Walk in among the benches and it goes, but the car runs on as you left the levers. Shift with the arrow keys turns the head. A line at the top says what to do next. The rule book (U) explains the car. E steps down, but only at a stand. The slider of the years is out of reach while you drive.
 
 **A horse car** has two horses, and they can only pull. They cannot push the car back or hold it. The brake does that.
 

@@ -318,7 +318,6 @@ export const controls = () => [
   { id: "manual", name: "Rule book", keys: ["U"], kind: "press", head: true, does: "Hangs on the bulkhead behind you." },
   { id: "headlamp", name: "Headlamp", keys: ["X"], kind: "switch", apart: true, does: "Burns oil." },
   { id: "ends", name: "Lead them round", keys: ["Q"], kind: "press", apart: true, does: "Unhitch the horses, and lead them to the other end of the car. Only at a stand." },
-  { id: "leave", name: "Step down", keys: ["E"], kind: "press", apart: true, head: true, does: "Only at a stand." },
 ];
 export const words = (car, { id }, value) => {
   if (id === "brake") return value < 0.01 ? "off" : value > 0.99 ? "hard on" : `${round(value * 100)}%`;

@@ -24,7 +24,6 @@ export const controls = [
   { id: "handbook", name: "Printed rules", keys: ["K"], kind: "press", does: "What books and companies of the time printed about the work at a switchboard." },
   { id: "shelf", name: "Bookshelf", keys: ["O"], kind: "press", does: "The shelf on the wall, with four books of the time. They are the scans of the real ones, and you can leaf through all of them." },
   { id: "manual", name: "How to work it", keys: ["U"], kind: "press", head: true, does: "The whole way of a call, step by step." },
-  { id: "leave", name: "Step away", keys: ["E"], kind: "press", head: true, does: "Get up from the chair." },
 ];
 export const plain = Object.fromEntries(controls.map((c) => [c.id, c]));
 

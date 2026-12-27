@@ -140,7 +140,8 @@ function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
-// Whether one drives an engine, a street car or the wagon.
+// Whether one is up on an engine, a street car, the wagon or the bicycle. It has the date and the
+// place then. All else is the same as on foot.
 const aboard = () => workplaces.riding;
 // Stand at one of the landmarks or named views, framed as it was meant.
 function stand({ at, look, lens, photo }) {
@@ -358,7 +359,7 @@ function redate(year) {
     spotted = chosen;
   }
   workplaces.redate(year);
-  if (!pose.photo && !workplaces.busy) {
+  if (!pose.photo && !aboard()) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
     const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = level(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
@@ -449,7 +450,7 @@ function frame(now) {
     pose.zoom = easedZoom(pose.zoom, zoomTarget, dt);
     invalidate();
   }
-  // Aboard an engine the levers have the keys, and the engine moves the eye.
+  // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
   if (!travelling && turn) {
     rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
@@ -457,8 +458,11 @@ function frame(now) {
   if (!travelling && (f || r)) {
     const c = Math.cos(pose.yaw),
       sn = Math.sin(pose.yaw),
-      d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
-    move(d * (c * f + sn * r), d * (sn * f - c * r));
+      d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r)),
+      { vehicle } = workplaces;
+    // In a cab the same steps lead about the cab.
+    if (vehicle) vehicle.walk?.(f, r, dt);
+    else move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
   if (r || f || turn || input.active) turned();
   // Where pictures are late it takes longer, but does not jump.
@@ -479,7 +483,7 @@ function frame(now) {
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !live) ||
+      !!((r || f || turn) && !aboard() || input.active && !live) ||
       viewer.software && !!live;
     // Without a graphics card the picture in motion is as small as it may be.
     const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : live ? riding : null;
@@ -589,7 +593,7 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (workplaces.busy) return null;
+      if (aboard()) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
       if (workplaces.pick(hit)) return null;
@@ -611,6 +615,8 @@ function wire() {
   window.onkeydown = (e) => {
     if (waiting() && !MOVES.has(e.key.toLowerCase())) return;
     if(flight && !flight.hop)return;
+    // Whoever comes to some controls with a key down goes on walking by it.
+    if (e.repeat && keys.has(e.key.toLowerCase())) return e.preventDefault();
     if (workplaces.press(e)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
@@ -885,11 +891,12 @@ async function init() {
   for (const q of photos) q.when = city.cameras?.[q.letter];
   glass = weatherGlass();
   telling = dateline();
-  // What stands above the footer asks for its height. It has none while it is hidden.
-  const footer = document.querySelector("footer");
-  new ResizeObserver(() => {
-    if (footer.offsetHeight) document.querySelector("main").style.setProperty("--foot", innerHeight - footer.getBoundingClientRect().top + "px");
-  }).observe(footer);
+  // What stands above the footer asks for its height. The panel of some controls takes its place.
+  const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {
+    const foot = [$("cab"), footer].find((q) => q.offsetHeight);
+    if (foot) document.querySelector("main").style.setProperty("--foot", innerHeight - foot.getBoundingClientRect().top + "px");
+  });
+  for (const foot of [footer, $("cab")]) feet.observe(foot);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   hours = ribbon(years);
   wire();

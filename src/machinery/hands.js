@@ -13,8 +13,10 @@ const codes = { "↑": "arrowup", "↓": "arrowdown", "←": "arrowleft", "→":
 export const code = (k) => codes[k] ?? k.toLowerCase();
 
 // The page has one line for the crew and one button that offers what stands near. Who
-// used it last may clear it again, and nobody else.
-let speaker = null, caller = null;
+// used it last may clear it again, and nobody else. What carries the visitor has the button
+// alone, for the way down.
+let speaker = null, caller = null, carrier = null;
+export function carries(who) { carrier = who; }
 export function crewWord(who, text) {
   if (!text && speaker !== who) return;
   const node = $("cabWord");
@@ -23,6 +25,7 @@ export function crewWord(who, text) {
   node.hidden = !text;
 }
 export function beckon(who, text, act) {
+  if (carrier && who !== carrier) return;
   if (!text && caller !== who) return;
   const node = $("aboard");
   caller = text ? who : null;

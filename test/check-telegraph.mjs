@@ -487,8 +487,8 @@ await check("an errand through the streets, with a bicycle", async () => {
   walk(...a);
   const way = drive([a, b, along(66, 2.6)], 4);
   assert(way > 140 && way < 200, `${way.toFixed(0)} m`);
-  key("e", true);
-  run(1);
+  assert.equal(offered(), "Get off");
+  press();
   assert.equal(place.hold, "led");
   assert.equal(pose.roll, 0);
   // A step by foot does not take it out of one's hands.
@@ -554,7 +554,8 @@ await check("an errand through the streets, with a bicycle", async () => {
   // Off it at speed: one comes to a stand, and it goes on, falls, and lies there.
   place.machine.v = 5;
   const from = [pose.x, pose.y];
-  key("e", true);
+  assert.equal(offered(), "Get off");
+  nodes.aboard.onclick();
   assert.equal(place.hold, "loose");
   assert(!place.aboard && nodes.barGrip.hidden && pose.roll === 0);
   run(20, 1 / 60);

@@ -1,13 +1,14 @@
 import * as T from "three";
 import { gaugeRow, hands, make, notches, panelRows, partOf } from "../machinery/hands.js";
-import { closeManual, openBook } from "../machinery/manual.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, placeRow, push, tool, wreckNote } from "../machinery/post.js";
-import { lookRound, stray } from "../machinery/seat.js";
+import { openBook } from "../machinery/manual.js";
+import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, placeRow, push, reach, showPanel, tool, wreckNote } from "../machinery/post.js";
+import { lookRound } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
 import { landing } from "../hop.js";
-import { clamp, wrap } from "../maths.js";
+import { clamp } from "../maths.js";
 import { spare } from "../spare.js";
 import { when } from "../time.js";
+import { workplaces } from "../workplaces.js";
 import { covers, stands as open } from "./darkDoors.js";
 import { powerBook } from "./powerBook.js";
 import { choosers, controlsAt, keyOf, named, powerControls } from "./powerControls.js";
@@ -22,10 +23,11 @@ import { Power } from "./powerWorks.js";
 // Tending the power house of the electric cars: the eight places where a hand can stand,
 // the levers there, the panel below, and the crew, who do everything that the visitor
 // leaves alone. The way of mill/working.js. What is different: a place may see to several
-// machines of a kind, and the house has two floors.
+// machines of a kind, and then the one before which one stands is meant, and the house has two
+// floors.
 const { abs, min, hypot, round } = Math;
 const $ = (id) => document.getElementById(id);
-// How the page offers a place to somebody who walks up to it, and what the crew says.
+// How the page offers the way to a machine that somebody has clicked, and what the crew says there.
 const greetings = {
   boilers: ["Fire the boilers", "Five boilers, and you see to all of them. The arrows take you from one to the next. (→)"],
   pumps: ["Take the pumps", "The feed pumps, the heater and the fire pump. Without them the boilers go dry."],
@@ -36,15 +38,19 @@ const greetings = {
   board: ["Take the switchboard", "The switchboard. Every car in the north of the town hangs on it."],
   barn: ["Send out the cars", "The starter’s place. The slate tells which cars are out."],
 };
-const RUN = 88, SEEN = 45, BUILD = 60, CLOSE = 3, AHEAD = 300; // metres from the walls: at work, seen from inside, built, drawn in every frame, built ahead
+const RUN = 88, SEEN = 45, BUILD = 60, CLOSE = 3, AHEAD = 300, GONE = 4; // metres from the walls: at work, seen from inside, built, drawn in every frame, built ahead, and out of the house for good
 const stands = (year = when.now) => open(year);
 
 // dark: the sheets in the doors, if they are there already.
 export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, api, dark = covers(viewer.scene) }) {
   const power = new Power(), voices = powerSounds(sound), steam = engineSteam(viewer.scene), breathe = powerSteam();
-  let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
+  let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set();
   const calls = offers(() => clock), fold = folding();
   let clock = 0, tick = 0, shown = 0, near = false, turned = 0, row = null, whole = false;
+  let mine = false; // whether the visitor has had a hand in it since they came
+  let before = 0; // the machine before which one stands, of several of a kind
+  const me = {};
+  const engaged = () => at || mine;
   let restless = 0; // seconds that the crew may still take to put everything right after a visitor
   const walk = powerFloors(pose, {
     stands,
@@ -57,7 +63,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   // visitor is by then. Only then may the house rest while nobody looks.
   const regular = () => !power.wrecked && power.board.volts > 460 && power.board.feeders.every((f) => !f.open);
   function settle(dt) {
-    if (restless > 0) restless = !at && regular() ? 0 : restless - dt;
+    if (restless > 0) restless = !mine && regular() ? 0 : restless - dt;
   }
 
   // The machines are made ahead while the eye rests not far away, with their shaders. Who
@@ -74,38 +80,52 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     },
   });
 
-  // --- Taking a place and leaving it. ---
+  // --- Coming to a place, and going away from it. ---
   function put([s, l, z], look) {
-    home = outside(s, l);
-    const [x, y] = home;
+    const [x, y] = outside(s, l);
     Object.assign(pose, { x, y, z: FLOOR + z });
     if (look) Object.assign(pose, { yaw: SITE.angle + look[0], pitch: look[1] });
     api.spot(x, y);
     api.changed();
   }
   // Where one stands for the machine that the dial of the place has chosen.
-  const spotOf = (station) => station.spots?.[power.ctl[powerControls[station.id].find((c) => choosers.includes(c.id)).id] - 1] ?? station.at;
-  function take(station) {
-    if (pose.photo || !stands() || at === station) return;
+  const chooser = (station) => powerControls[station.id].find((c) => choosers.includes(c.id)).id;
+  const spotOf = (station) => station.spots?.[power.ctl[chooser(station)] - 1] ?? station.at;
+  const nearest = ({ spots }, [s, l]) => spots.reduce((a, p, i) => (hypot(p[0] - s, p[1] - l) < hypot(spots[a][0] - s, spots[a][1] - l) ? i : a), 0) + 1;
+  // By a link, a figure or a click one is there at once.
+  function go(station) {
+    if (pose.photo || !stands()) return;
     model ??= powerModel(viewer.scene, SITE);
     while (model.grow());
-    held.clear();
-    caught.clear();
-    grips.let();
     api.still();
-    if (!at) api.zoom(0.86);
-    letGo();
-    at = station;
     api.fly();
     put(spotOf(station), station.look);
-    panel();
-    document.querySelector("main").classList.add("aboard");
+    calls.wait(0);
     calls.end();
-    say(greetings[station.id][1], 5);
-    if (power.wrecked) mourn();
+    come(station);
+  }
+  function come(station) {
+    if (at !== station) {
+      letGo();
+      at = station;
+      before = 0;
+      panel();
+      say(greetings[station.id][1], 5);
+    }
+    // The dial goes with whoever walks from one machine to the next.
+    if (!at.spots) return;
+    const n = nearest(at, inside(pose.x, pose.y));
+    if (n === before) return;
+    before = n;
+    if (power.ctl[chooser(at)] === n) return;
+    letGo();
+    power.ctl[chooser(at)] = n;
   }
   // Nothing stays pressed that a hand held.
   function letGo() {
+    held.clear();
+    caught.clear();
+    grips.let();
     if (at) for (const c of controls) if (c.kind === "hold") hold(c.id, 0);
   }
   function hold(id, v) {
@@ -113,22 +133,29 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     if (!v) for (const k of Object.keys(power.ctl)) if (k === id || named(k).id === id) power.ctl[k] = 0;
     if (v) power.ctl[key] = 1;
   }
-  function leave(quiet = false) {
+  // The place is out of reach. What one has taken there waits for one.
+  function part() {
     if (!at) return;
     letGo();
+    const { id, name } = at, alone = stations.every((s) => !power.crew[s.id]);
+    at = null;
+    clearPanel(me);
+    hush();
+    api.forget("station");
+    api.invalidate();
+    if (!power.crew[id] && !alone) say(`You still have the ${name.toLowerCase()}. Walk out of the house, and the crew takes over.`, 5);
+  }
+  // Out of the house. The crew has all of it again.
+  function leave() {
+    part();
+    if (!mine) return;
+    mine = false;
     if (power.wrecked) power.mend();
     power.secure();
     restless = 1500;
-    at = null;
-    held.clear();
-    grips.let();
-    closeManual();
-    clearPanel();
+    clearWreck();
     hush();
-    api.zoom(1);
-    api.forget("station");
-    api.changed();
-    if (!quiet) calls.wait(1.5); // give them time to walk off before the place is offered again
+    api.invalidate();
   }
 
   // --- The panel. ---
@@ -139,19 +166,16 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   }
   function panel() {
     controls = controlsAt(at.id);
-    const box = $("cab");
-    box.hidden = false;
     const rows = panelRows(controls, { set, work, text: words });
     inputs = rows.inputs;
     const gauges = make("div", { className: "gauges" });
     readings(power, at.id).forEach((_, i) => gauges.append(gaugeRow(inputs, i, "")));
-    row = placeRow({ stations, at, inputs, take, workAlone });
+    row = placeRow({ stations, at, inputs, go, workAlone });
     const cold = tool("Start from cold", "N", () => { coldStart(); cold.blur(); }, { className: "plain", title: "Fires banked, nothing turns, no light. Start the whole house by yourself." });
-    box.replaceChildren(
+    showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: at.name }), gauges,
         make("div", { className: "cabTools" }, cold, row.alone,
-          tool("Power book", "U", book), fold.button(box),
-          tool("Step away", "E", () => leave()))),
+          tool("Power book", "U", book), fold.button($("cab")))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches, row.places));
     refresh();
   }
@@ -162,7 +186,6 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   }
   const book = () => {
     api.still();
-    held.clear();
     letGo();
     openBook(powerBook, api.invalidate);
   };
@@ -177,7 +200,8 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     return parts.get(name);
   }
   // Whoever touches a lever has that place. The gong anybody may strike.
-  function mine(id) {
+  function touch(id) {
+    mine = true;
     if (!power.crew[at.id] || id === "gong" || !powerControls[at.id].some((c) => c.id === id)) return;
     power.crew[at.id] = false;
     say(`You have the ${at.name.toLowerCase()} now. Y gives them back to the ${at.crew}.`.replace(/(shaft|engine|switchboard|starter) now\. Y gives them/, "$1 now. Y gives it"), 5);
@@ -186,14 +210,14 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   function plainly(name) {
     const { id, of, n } = named(name);
     if (n && power.ctl[of] !== n) {
-      mine(id);
+      touch(id);
       power.ctl[of] = n;
     }
     return id;
   }
   function set(name, v) {
     const id = plainly(name), c = controls.find((q) => q.id === id), [a, b] = c.range, key = keyOf(id, power.ctl), was = power.ctl[key];
-    mine(id);
+    touch(id);
     v = clamp(v, a, b);
     if (a < 0 && abs(v) < 0.02) v = 0;
     power.ctl[key] = v;
@@ -207,12 +231,12 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     if (!c) return;
     api.invalidate();
     if (c.kind === "hold") {
-      if (way) mine(id);
+      if (way) touch(id);
       return hold(id, way ? 1 : 0);
     }
     if (id === "manual") return book();
-    if (id === "leave") return leave();
     if (id === "crew") {
+      mine = true;
       const crew = (power.crew[at.id] = !power.crew[at.id]);
       return say(crew ? `The ${at.crew} takes over again.` : `The ${at.crew} steps back. The place is yours.`);
     }
@@ -220,7 +244,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       if (id === "tryCocks") voices.strike("valve", 0.9, 0, at.id);
       return say(looks(power, id));
     }
-    mine(id);
+    touch(id);
     if (c.kind === "dial") {
       const i = c.steps.indexOf(ctl[id]), next = c.steps[clamp(i + way, 0, c.steps.length - 1)];
       if (next === ctl[id]) return;
@@ -229,6 +253,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       if (at.spots && choosers.includes(id)) {
         const [x, y] = [pose.x, pose.y];
         put(at.spots[next - 1]);
+        before = next;
         if (hypot(pose.x - x, pose.y - y) > 0.3) api.fly();
       }
       return voices.strike("latch", 0.3, 0, at.id);
@@ -244,39 +269,42 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   }
   function workAlone() {
     const alone = stations.every(({ id }) => !power.crew[id]);
+    mine = true;
     for (const { id } of stations) power.crew[id] = alone;
     say(alone ? "The crew is back at every place." : "The whole house is yours. The crew sits down by the stove.", 6);
   }
   function coldStart() {
     letGo();
+    mine = true;
     power.cold();
     for (const { id } of stations) power.crew[id] = false;
-    $("cabWreck").hidden = true;
+    clearWreck();
     say("The fires are banked and nothing turns. Begin at the boilers. (1) The power book tells the whole way. (U)", 10);
     api.changed();
   }
 
   const keys = keyboard({
-    pose, held, caught, work, stir: api.invalidate, free: ["escape", "0"],
-    find: (k) => byKey(controls, k),
+    pose, held, caught, work, stir: api.invalidate,
+    find: (k) => (at ? byKey(controls, k) : null),
     // Held down, an arrow runs along the dial. From machine to machine one goes step by step.
     dial(c, way, again) { if (!again || (!at.spots && (turned = !turned))) work(c.id, way); },
     press(k) {
       const station = stations[+k - 1];
       if (!station && k !== "x" && k !== "n") return;
-      if (station) take(station);
+      if (station) go(station);
       else if (k === "x") workAlone();
       else coldStart();
       return true;
     },
   });
-  const key = (e, down) => !!at && keys(e, down);
+  // On the way between two places the figures still lead to each of them.
+  const key = (e, down) => !!engaged() && keys(e, down);
 
   // --- Hands on the machines themselves. ---
   const turn = notches(work);
   const grips = hands({
     viewer, canvas, control, work,
-    model: () => at && model && !pose.photo ? reach : null,
+    model: () => at && model && !pose.photo ? within : null,
     pull(c, dx, dy) {
       const { id } = named(c.id);
       if (c.kind === "slide") return set(c.id, power.ctl[named(c.id).n ? c.id : keyOf(id, power.ctl)] - dy / (c.range[0] < 0 ? 130 : 190));
@@ -285,14 +313,14 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     invalidate: api.invalidate, far: 3.4,
   });
   // Only what belongs to the place where one stands.
-  const reach = { get grabs() { return model.grabs.filter((g) => control(g.name)); }, get hot() { return model.hot; } };
+  const within = { get grabs() { return model.grabs.filter((g) => control(g.name)); }, get hot() { return model.hot; } };
 
   // --- What the crew says. ---
-  const { say, word, hush } = crew({ clock: () => clock, mute: () => power.wrecked && at, advice: () => at && (alarm(power, at.id) || advice(power, at.id)) });
+  const { say, word, hush } = crew({ clock: () => clock, mute: () => power.wrecked && engaged(), advice: () => engaged() && (alarm(power, at?.id) || at && advice(power, at.id)) });
   function hear() {
     for (const [type, detail] of power.take()) {
       voices.hear(type, detail);
-      if (!at) continue;
+      if (!engaged()) continue;
       if (type === "wreck") mourn();
       else {
         const text = events(power, type, detail);
@@ -301,43 +329,29 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     }
   }
   function mourn() {
-    const mend = () => { power.mend(); $("cabWreck").hidden = true; api.changed(); };
-    wreckNote(wrecks[power.wrecked.what], ["Mend it and go on", mend], ["Step away", () => { mend(); leave(); }]);
+    const mend = () => { power.mend(); clearWreck(); api.changed(); };
+    wreckNote(wrecks[power.wrecked.what], ["Mend it and go on", mend], ["Leave it to the crew", () => { mend(); power.secure(); restless = 1500; mine = false; }]);
   }
 
-  // Standing at a place: a step to either side, and looking round with the keys.
-  function ride(dt) {
-    if (stray({ pose, held, home, terrain: terrain() }, dt)) api.invalidate();
-    lookRound({ pose, held, rotate: api.rotate }, dt);
-  }
-
-  function offer(station, passing = false) {
-    calls.make(station && !at ? greetings[station.id][0] : "", () => {
+  // The way to a machine that one has clicked, at [s, l].
+  function offer(station, to, passing = false) {
+    calls.make(station && station !== at ? greetings[station.id][0] : "", () => {
       // Whoever comes to one of several machines wants that one.
-      if (station.spots) {
-        const [s, l] = inside(pose.x, pose.y), far = (p) => hypot(p[0] - s, p[1] - l);
-        const n = station.spots.reduce((a, p, i) => (far(p) < far(station.spots[a]) ? i : a), 0);
-        power.ctl[powerControls[station.id][0].id] = n + 1;
-      }
-      take(station);
+      if (station.spots) power.ctl[chooser(station)] = nearest(station, to);
+      go(station);
     }, passing);
   }
-  // The place one has walked up to: close by, and more or less in front.
-  function closest() {
-    let best = null, least = 1.9;
-    const [s, l] = inside(pose.x, pose.y);
-    for (const station of stations)
-      for (const [a, b, z] of station.spots ?? [station.at]) {
-        if (abs(pose.z - FLOOR - z) > 0.6) continue;
-        const far = hypot(s - a, l - b) + 0.25 * abs(wrap(pose.yaw - SITE.angle - station.look[0]));
-        if (far < least) { least = far; best = station; }
-      }
-    return best;
+  // Whether another place is within reach now, or none.
+  function attend(far) {
+    const next = far < 1 && !workplaces.riding ? reach(stations, [...inside(pose.x, pose.y), pose.z - FLOOR], pose.yaw - SITE.angle, at) : null;
+    if (!next) part();
+    else come(next);
+    if (mine && far > GONE) leave();
   }
 
   const sounds = (dt, far) => model?.ready && voices.update(power, model.places, model.group.matrixWorld, dt, clock, { far, at: at?.id ?? null });
   return {
-    power, take, leave, key, stands,
+    power, go, leave, key, stands,
     extend: walk.extend,
     get model() { return model; },
     get aboard() { return at; },
@@ -345,8 +359,6 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     // Whether one is under its roof, where the floors count and not the streets.
     get within() { return stands() && distance(pose.x, pose.y, pose.z) === 0; },
     release() {
-      held.clear();
-      caught.clear();
       letGo();
     },
     has: (id) => stations.some((s) => s.id === id),
@@ -354,7 +366,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       const station = stations.find((s) => s.id === id);
       if (!station) return;
       if (!stands()) when.set(FULL);
-      take(station);
+      go(station);
     },
     // A click on a machine from the floor.
     pick(hit) {
@@ -365,17 +377,19 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
         const far = hypot(a - s, b - l) + (z < c - 0.2 || z > c + 3.3 ? 9 : 0);
         if (far < least) { least = far; best = station; }
       }
-      if (best) offer(best);
+      if (best) offer(best, [s, l]);
       return true;
     },
     // Called every frame. Tells whether the picture has changed.
     step(dt, now) {
       const its = stands(), far = distance(pose.x, pose.y, pose.z), here = its && !pose.photo && far < 170;
-      if (!its && at) leave();
       near = false;
       if (model) model.group.visible = here && far < SEEN && model.ready;
       dark.visible = its && !model?.group.visible;
       if (!here) {
+        // A photograph takes nothing out of one's hands but the levers.
+        if (pose.photo) part();
+        else leave();
         sounds(dt, Infinity);
         calls.end();
         while (steam.busy) steam.update([], 0.5, viewer.camera);
@@ -393,13 +407,11 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       }
       if (document.querySelector("dialog[open]")) { sounds(0, far); return false; }
       clock += dt;
-      const lively = at || far < RUN && !reducedMotion.matches;
+      const lively = engaged() || far < RUN && !reducedMotion.matches;
       let moved = false;
       shown += dt;
-      if (at) {
-        push(controls, { held, caught, set, value: get }, dt);
-        ride(dt);
-      }
+      if (at) push(controls, { held, caught, set, value: get }, dt);
+      lookRound({ pose, held, rotate: api.rotate }, dt);
       if (lively || restless > 0) {
         power.step(dt);
         hear();
@@ -425,9 +437,10 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
         for (const from = performance.now(); seen && (more = model.detail(far < 12)) && performance.now() - from < 8; );
         whole = seen && far < 12 && !more;
         if (more) moved = true;
+        attend(far);
         word();
         if (at) refresh();
-        else offer(far < 1 && !document.querySelector("dialog[open]") ? closest() : null, true);
+        offer(null, null, true);
       }
       if (whole && model.shade(viewer.software ? 40 : 5, dt)) moved = true;
       sounds(dt, far);

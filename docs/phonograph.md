@@ -31,7 +31,7 @@ The letters are those of the [photographs of the walk](evidence.md). The files i
 
 ## At the machine
 
-Press E, or the button, when you stand before it.
+The panel shows when you stand before it. The record plays on when you walk away.
 
 | | |
 |---|---|
@@ -39,7 +39,6 @@ Press E, or the button, when you stand before it.
 | Space | turns the crank of the tinfoil phonograph, or lets go of the brake of the other |
 | N | sets the point into the groove or takes it out |
 | C, held | winds the spring of the Home Phonograph |
-| E | steps away. The record plays on |
 
 The hand that turns the foil is not quite even, and the voice goes up and down with it. The spring of the Home Phonograph lasts for four or five cylinders. When it is nearly down the cylinder slows, and the music sinks with it. The music follows one through the house, duller with every floor, and comes out of the round lights to the street. The speaker of the walk has to be on.
 

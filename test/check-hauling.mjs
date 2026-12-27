@@ -222,8 +222,10 @@ await check("the crew takes the wagon when one walks away", () => {
   const pages = billPages(bill, false, when.now, site).map((q) => q.html).join("");
   assert(/data-act="send"/.test(pages) && !/data-act="drive"/.test(pages) && /yours/.test(reason(job)));
   const p = wagon.way.point(wagon.way.at - 1);
-  press("e");
-  assert(!wagon.aboard && job.driven);
+  assert.equal(nodes.aboard.children[0].textContent, "Step down");
+  assert(!nodes.cab.hidden, "the reins are at hand on the seat");
+  nodes.aboard.onclick();
+  assert(!wagon.aboard && job.driven && nodes.cab.hidden);
   run(1);
   assert(viewer.terrain.vehicles(...p) && !viewer.terrain.vehicles(pose.x, pose.y));
   Object.assign(pose, { x: 0, y: 0 });
@@ -258,13 +260,14 @@ await check("the wagon goes back without its driver, and begins again after a wr
   run(1);
   lane();
   assert(nodes.cabWreck.hidden && !wagon.team.wrecked && job.carried === 1 && job.hauled === 1);
+  wagon.leave();
 });
 await check("the wagon of the crew stands where nobody is", () => {
   const { pose, wagon, site, run, job } = lot(new Bill(miller));
   // Nobody has brought lumber, and it waits before the lot all the same.
   site.act("day-1878-06-04");
   run(1);
-  assert(!job.own && wagon.model.group.visible && !job.driven && !nodes.aboard?.onclick);
+  assert(!job.own && wagon.model.group.visible && !job.driven && nodes.aboard?.hidden !== false);
   const [x, y] = wagon.way.point(wagon.way.at - 1);
   assert(hypot(x - pose.x, y - pose.y) > 6, "beside the view of the house");
   when.set(1878.6);
