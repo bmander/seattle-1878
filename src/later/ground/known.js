@@ -47,11 +47,19 @@ function both(a, b) {
   return list;
 }
 
+// Most streets are the only one at their place, and the second layer says the same as the first. In
+// the file it is the difference to that, by the sign added or taken away.
+function second(list, sign) {
+  const n = list.length / TRENCH.layers, out = list.slice();
+  for (let i = n; i < 2 * n; i++) out[i] += sign * list[i - n];
+  return out;
+}
+
 export function pack({ measured, trenches: [heights, days], squares, gone, floors }) {
   const lists = {
     // A place without ground.
     lengths: measured.map((list) => list.length), values: measured.flat().map((v) => v ?? NaN),
-    heights: part(heights, 0), within: part(heights, 1), from: part(days, 0), to: part(days, 1), floors,
+    heights: second(part(heights, 0), -1), within: second(part(heights, 1), -1), from: second(part(days, 0), -1), to: second(part(days, 1), -1), floors,
   };
   const head = { squares, gone, counts: shapes.map(([name]) => lists[name].length) };
   const parts = shapes.map(([name, Type]) => {
@@ -75,5 +83,5 @@ export function unpack(data) {
   });
   let from = 0;
   const measured = Array.from(made.lengths, (n) => Array.from(made.values.subarray(from, (from += n)), (v) => (Number.isNaN(v) ? null : v)));
-  return { squares, gone, measured, trenches: [both(made.heights, made.within), both(made.from, made.to)], floors: made.floors };
+  return { squares, gone, measured, trenches: [both(second(made.heights, 1), second(made.within, 1)), both(second(made.from, 1), second(made.to, 1))], floors: made.floors };
 }

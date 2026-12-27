@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { dig, felled, lift, patch, patched, PATCH, TRENCH, trenched } from "../src/clearing.js";
+import { DEEP, dig, felled, lift, patch, patched, PATCH, TRENCH, trenched } from "../src/clearing.js";
 import { base, SEA } from "../src/later/ground/base.js";
 import { pack } from "../src/later/ground/bake.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
@@ -335,6 +335,27 @@ assert(SEA === -54.65);
 {
   const [heights, days] = atOnce(plan.trenches(TRENCH));
   dig(heights, days);
+  // No other ground lies over a street, neither the old one nor the bank of a yard: not before a
+  // yard is laid out around it, nor before another street follows it.
+  if (!sample) {
+    const over = [];
+    let asked = 0;
+    for (const day of [1884.08, 1889.2, 1891]) for (const way of plan.ways) {
+      if (way.surface === "path" || !(way.start <= day && day < way.end)) continue;
+      for (let s = 2; s < way.length - 1; s += 4) for (const side of [-0.7, 0, 0.7]) {
+        const [a, b, u, v] = way.at(s), x = a - v * side * way.half, y = b + u * side * way.half, top = plan.top(x, y, day), old = ground.ground(x, y);
+        if (!top?.zone.way || x < TRENCH.x + 3 || y < TRENCH.y + 3 || x > TRENCH.x + TRENCH.wide * TRENCH.cell - 3 || y > TRENCH.y + TRENCH.high * TRENCH.cell - 3) continue;
+        asked++;
+        if (old !== null && old > top.z + 0.25 && !trenched(x, y, old, DEEP, day)) over.push(`the old ground on ${top.zone.record.id} at ${x.toFixed(0)}, ${y.toFixed(0)} in ${day}`);
+        for (const z of plan.index.at(x, y)) if (["yard", "bank"].includes(z.kind) && z.start <= day && day < z.end && holds(z.poly, x, y) && z.z(x, y) > top.z + 0.25 && plan.pieces(z).some((p) => p.start <= day && day < p.end && holds(p.poly, x, y)))
+          over.push(`${z.record.id} on ${top.zone.record.id} at ${x.toFixed(0)}, ${y.toFixed(0)} in ${day}`);
+      }
+    }
+    console.log(`Of ${asked} places on streets ${over.length} have other ground above them${over.length ? ", as " + over.slice(0, 4).join("; ") : ""}`);
+    assert(asked > 5000 && over.length < asked / 1000, "Ground lies over the streets");
+    // Stewart Street was cut in 1883, and the terrace of the Hotel Denny came in 1890.
+    assert(trenched(-162.2, 554.4, ground.ground(-162.2, 554.4), DEEP, 1884.08), "The hill of 1878 lies over Stewart Street");
+  }
   const at = 1890.5, spots = [];
   for (let k = 0; k < TRENCH.wide * TRENCH.high && spots.length < 200; k += 911) {
     const x = TRENCH.x + ((k % TRENCH.wide) + 0.5) * TRENCH.cell, y = TRENCH.y + (Math.floor(k / TRENCH.wide) + 0.5) * TRENCH.cell, z = town.height(x, y), top = plan.top(x, y, at);

@@ -17,6 +17,8 @@ const WHARF = -51.6; // the decks of the waterfront
 const DIG = 2.4;
 const BANK = 30; // metres that the bank of a street may run at most, with the lots cut along it
 const RISE = 0.4; // metres that such lots lie above the street
+// The land of a yard or the bank of a cut street. A street that lies lower is cut through it.
+const earthen = ({ kind }) => kind === "yard" || kind === "bank";
 const { min, max, abs, hypot, floor } = Math;
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -554,7 +556,7 @@ export function* planning(records, ground, known = null) {
       if (!(z.start <= year && year < z.end) || !holds(z.poly, x, y)) continue;
       const h = z.z(x, y);
       // The higher rank lies on top, but a deck may pass well above a street.
-      if (!best || (z.rank > best.rank ? h > high - 2 : h > high + 0.7)) best = z, high = h;
+      if (!best || (z.rank > best.rank ? h > high - 2 || (z.way && earthen(best)) : h > high + 0.7 && !(best.way && earthen(z)))) best = z, high = h;
     }
     return best ? { zone: best, z: high } : bedAt(x, y, year);
   }
@@ -581,38 +583,48 @@ export function* planning(records, ground, known = null) {
     return out;
   }
 
-  // The heights and the years of the streets in the surveyed town, for the shader that
-  // takes the old ground away from above them. Rests now and then for the page.
-  function* trenches({ x: west, y: south, wide, high, cell, first }) {
-    const heights = new Float32Array(2 * wide * high), days = new Float32Array(2 * wide * high);
-    for (let i = 0; i < wide * high; i++) heights[2 * i + 1] = -9, days[2 * i] = 99, days[2 * i + 1] = 99;
-    const [l, b, r, t] = ground.bounds;
+  // The heights and the years of the streets and the yards, for the shader that takes the old
+  // ground away from above them. There are three layers, for at one place a street may burn, another
+  // follow a year later and a yard be laid out around it: the first street, the last one and
+  // the yards. Rests now and then for the page.
+  function* trenches({ x: west, y: south, wide, high, cell, first, layers }) {
+    const layer = 2 * wide * high, heights = new Float32Array(layers * layer), days = new Float32Array(layers * layer).fill(99);
+    for (let k = 1; k < heights.length; k += 2) heights[k] = -9;
+    // Of two that lie at a place together or one after the other the lower counts, from the first
+    // day of the one to the last of the other.
+    const cover = (k, z, within, start, end, keep = false) => {
+      let from = start - first, to = min(end - first, 99);
+      const old = heights[k + 1], joins = from <= days[k + 1] + 0.01 && to >= days[k] - 0.01;
+      if ((within <= 0 && within <= old) || (keep && old > -9 && !joins)) return;
+      if (old > 0 && within > 0 && joins) z = min(z, heights[k]), from = min(from, days[k]), to = max(to, days[k + 1]);
+      heights[k] = z, heights[k + 1] = max(old, within), days[k] = from, days[k + 1] = to;
+    };
+    const street = (k, z, within, { start, end }) => {
+      cover(k, z, within, start, end, true);
+      cover(k + layer, z, within, start, end);
+    };
     for (const way of ways) {
-      // East of the surveyed town a street lies on the ground and cuts nothing.
-      if (way.surface === "path" || way.box[2] < l || way.box[0] > r || way.box[3] < b || way.box[1] > t) continue;
+      if (way.surface === "path") continue;
       for (let n = 0; n < way.dirs.length; n++) {
         const [p, q] = way.points[n], [u, v] = way.dirs[n], long = way.arc[n + 1] - way.arc[n], room = way.half + 3;
         const [e, f] = way.points[n + 1], start = n === 0, stop = n === way.dirs.length - 1;
-        for (let j = max(0, floor((b - south) / cell) - 1, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++) {
+        for (let j = max(0, floor((min(q, f) - room - south) / cell)); j <= min(high - 1, floor((max(q, f) + room - south) / cell)); j++) {
           yield;
-          for (let i = max(0, floor((l - west) / cell) - 2, floor((min(p, e) - room - west) / cell)); i <= min(floor((r - west) / cell) + 2, wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
+          for (let i = max(0, floor((min(p, e) - room - west) / cell)); i <= min(wide - 1, floor((max(p, e) + room - west) / cell)); i++) {
             const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell;
             const s = (x - p) * u + (y - q) * v, o = (y - q) * u - (x - p) * v;
             // Past a bend the next piece goes on.
             const within = min(way.half - abs(o), start ? s : s + 2, stop ? long - s : long - s + 2);
-            const k = 2 * (j * wide + i), old = heights[k + 1];
-            if (within < -3 || (within <= 0 && within <= old)) continue;
-            const z = height(way, x, y, n) + LIFT[way.surface], from = way.start - first, to = min(way.end - first, 99);
-            if (old > 0 && within > 0 && abs(heights[k] - z) < 0.2) days[k] = min(days[k], from), days[k + 1] = max(days[k + 1], to);
-            else days[k] = from, days[k + 1] = to;
-            heights[k] = z, heights[k + 1] = max(old, within);
+            const k = 2 * (j * wide + i);
+            if (within < -3 || (within <= 0 && within <= min(heights[k + 1], heights[k + layer + 1]))) continue;
+            street(k, height(way, x, y, n) + LIFT[way.surface], within, way);
           }
         }
       }
     }
     // A cut street goes on beyond the town, and its banks take the old ground with them.
     for (const way of cuts) {
-      const { box: [l, b, r, t], half } = way, room = half + BANK + 3, from = way.start - first, to = min(way.end - first, 99);
+      const { box: [l, b, r, t], half } = way, room = half + BANK + 3;
       for (let j = max(0, floor((b - room - south) / cell)); j <= min(high - 1, floor((t + room - south) / cell)); j++) {
         yield;
         for (let i = max(0, floor((l - room - west) / cell)); i <= min(wide - 1, floor((r + room - west) / cell)); i++) {
@@ -620,29 +632,24 @@ export function* planning(records, ground, known = null) {
           if (d > BANK + 3) continue;
           const [e, f] = way.points[n], [u, v] = way.dirs[n], s = (x - e) * u + (y - f) * v, o = (y - f) * u - (x - e) * v;
           const edge = min(n ? Infinity : s, n < way.dirs.length - 1 ? Infinity : way.length - way.arc[n] - s), run = reachAt(way, o > 0 ? 0 : 1, way.arc[n] + s);
-          const within = min(edge, half + max(0, run - 0.3) - abs(o)), k = 2 * (j * wide + i), old = heights[k + 1];
-          if (within < -3 || within <= old) continue;
-          heights[k] = d ? land(x, y, way.start, ground.bottom(x, y)) + LIFT.dirt : height(way, x, y, n) + LIFT[way.surface];
-          heights[k + 1] = within, days[k] = from, days[k + 1] = to;
+          const within = min(edge, half + max(0, run - 0.3) - abs(o)), k = 2 * (j * wide + i);
+          if (within < -3 || within <= heights[k + layer + 1]) continue;
+          street(k, d ? land(x, y, way.start, ground.bottom(x, y)) + LIFT.dirt : height(way, x, y, n) + LIFT[way.surface], within, way);
         }
       }
     }
-    const graded = new Uint8Array(wide * high);
     for (const { outer: [l, b, r, t], z, start, end, inside } of terraces)
       for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++) {
         yield;
         for (let i = max(0, floor((l - west) / cell) - 1); i <= min(wide - 1, floor((r - west) / cell) + 1); i++) {
-          const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (j * wide + i);
+          const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (layer + j * wide + i);
           const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
           if (inside ? within <= 0 : terraces.some((o) => o.inside && o.start <= start && end <= o.end && o.covers(x, y))) continue;
-          // Beside the yard a street that is there from the first day to the last keeps its ditch.
-          if (within <= 0 && !graded[k / 2] && heights[k + 1] > 0 && days[k] <= start - first && days[k + 1] >= min(end - first, 99) && top(x, y, start + 0.01)?.zone.way) continue;
-          // A yard that follows another on the same ground keeps its years.
-          const follows = graded[k / 2] && days[k] < start - first && days[k + 1] >= start - first - 0.01, before = follows ? heights[k] : Infinity;
-          heights[k] = min(before, z(x, y)), heights[k + 1] = within, graded[k / 2] = 1;
-          days[k] = follows ? days[k] : start - first, days[k + 1] = min(end - first, 99);
+          cover(k, z(x, y), within, start, end);
         }
       }
+    // Only the last metres inside an edge matter, and no more than a few parts of a metre. So the file is small.
+    for (let k = 0; k < heights.length; k += 2) heights[k] = Math.round(heights[k] * 64) / 64, heights[k + 1] = Math.round(min(heights[k + 1], 3) * 64) / 64;
     return [heights, days];
   }
 
@@ -673,7 +680,9 @@ export function* planning(records, ground, known = null) {
         const [outside, inside] = a < b ? carve(p.poly, k.poly, zone.kind === "walk" && k.kind === "road" ? KERB : zone.way || k.way ? CUT : SEAM) : [[p.poly], null];
         if (!inside) { next.push(p); continue; }
         const [x, y] = middle(inside), gap = abs(zone.z(x, y) - k.z(x, y));
-        if (gap > (zone.way ? 2.5 : 0.7)) { next.push(p); continue; }
+        // A street lies in the earth of a yard or on it, unless it stands on posts.
+        const bedded = k.way && earthen(zone) && !k.way.record.piles && !stilted(k, x, y);
+        if (!bedded && gap > (zone.way ? 2.5 : 0.7)) { next.push(p); continue; }
         for (const poly of outside) if (area(poly) > 1e-3) next.push({ poly, start: p.start, end: p.end });
         if (p.start < a) next.push({ poly: inside, start: p.start, end: a });
         if (p.end > b) next.push({ poly: inside, start: b, end: p.end });
