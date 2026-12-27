@@ -196,7 +196,7 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert(hidden > tried / 20, `${hidden} of ${tried} boxes are hidden`);
   // A house that is gone hides nothing, and neither does a wall with a street dug through it.
   for (const k of walls.list) assert(lives.alive(walls.panels.owners[k], WALK));
-  const count = walls.list.length, heights = new Float32Array(2 * TRENCH.wide * TRENCH.high).fill(-20), days = new Float32Array(heights.length);
+  const count = walls.list.length, heights = new Float32Array(2 * TRENCH.layers * TRENCH.wide * TRENCH.high).fill(-20), days = new Float32Array(heights.length);
   for (let i = 1; i < heights.length; i += 2) (heights[i] = 1), (days[i - 1] = -1), (days[i] = 99);
   dig(heights, days);
   walls.look(camera, both, Math.fround(WALK));
