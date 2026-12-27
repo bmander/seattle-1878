@@ -58,7 +58,7 @@ await check("the houses that one can go into", () => {
   assert.deepEqual(sheets.map((s) => s.visible), [false, false, true]);
   assert.deepEqual(at(1892, 95, 300), ["powerhouse", "hotel"]);
   assert.deepEqual(sheets.map((s) => s.visible), [true, true, true]);
-  assert(at(1892, ...SITE.at).includes("victrola") && !at(1880, ...SITE.at).includes("victrola") && !at(1894, ...SITE.at).includes("victrola"), "The row stands from 1881 to 1893");
+  assert(at(1892, ...SITE.at).includes("victrola") && !at(1880, ...SITE.at).includes("victrola") && at(1903.4, ...SITE.at).includes("victrola"), "The row stands from 1881 to the end of the walk");
   assert.deepEqual(at(1878.33, 95, 300), []);
   assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && telegraph.has("telegraph") && !telegraph.has("exchange") && hotel.has("lobby") && !hotel.has("toString") && victrola.has("victrola") && !victrola.has("lobby"));
   assert(NEAR > 260 + 100, "The front of the exchange is made at 260 m");
