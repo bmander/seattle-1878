@@ -434,7 +434,7 @@ function frame(now) {
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
-  telling(dt, hours.busy);
+  telling(dt, hours.busy, hours.fine);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),

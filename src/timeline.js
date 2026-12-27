@@ -33,15 +33,16 @@ export const dots = (marks, list, place) => list.map((e) => {
 });
 
 // The rule of the years along the bottom of the walk. It runs under a needle in the middle, where
-// the magnifier of ribbon.js lies on it, which also has the hand that pulls it. It is where one
-// wants to be. The date follows, and a gold line shows how far it has yet to go.
-export const RULE = { high: 56, band: 52, ink: "#2c1f12", wood: [[0.86, 0.72, 0.49], [0.8, 0.65, 0.42], [0.67, 0.52, 0.32]] };
+// the magnifier of ribbon.js lies on its upper edge. The hand that pulls it is there as well. It
+// is where one wants to be. The date follows, and a gold line shows how far it has yet to go.
+// The numbers stand below the glass, with their feet at foot.
+export const RULE = { high: 56, band: 52, foot: 34, ink: "#2c1f12", wood: [[0.86, 0.72, 0.49], [0.8, 0.65, 0.42], [0.67, 0.52, 0.32]] };
 // How long a notch is, by the pixels to the next one of its kind. The magnifier has the same.
 export const notch = (apart) => 4 + 13 * Math.max(0, Math.min(1, Math.log(apart / 4) / 5));
 export function timeline({ photos, cameras = {}, position }) {
   const $ = (id) => document.getElementById(id), { abs, ceil, max, min, round } = Math;
   const box = $("years"), rule = $("year"), pen = rule.getContext("2d");
-  let near = "", taken = [], shown = when.goal, wide = 0, sharp = 1, pixels = 22, cover = 0, told = "";
+  let near = "", taken = [], shown = when.goal, wide = 0, sharp = 1, pixels = 22, told = "";
   rule.setAttribute("aria-valuemin", FIRST);
   rule.setAttribute("aria-valuemax", LAST);
 
@@ -67,15 +68,14 @@ export function timeline({ photos, cameras = {}, position }) {
     const w = box.clientWidth, d = min(3, window.devicePixelRatio || 1);
     if (!w || (w === wide && d === sharp)) return;
     [wide, sharp, pixels, told] = [w, d, w < 420 ? 13 : 22, ""];
-    cover = $("strip").offsetWidth / 2;
     rule.width = round(wide * sharp);
     rule.height = round(RULE.high * sharp);
   }
   function paint() {
-    const mid = wide / 2, x = (year) => mid + (year - shown) * pixels, from = x(FIRST), to = x(LAST), { high, band } = RULE;
+    const mid = wide / 2, x = (year) => mid + (year - shown) * pixels, from = x(FIRST), to = x(LAST), { high, band, foot } = RULE;
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
     pen.clearRect(0, 0, wide, high);
-    // Boxwood, with the years cut into both edges. The lower one stays in sight below the glass.
+    // Boxwood, with the years cut into both edges.
     const wood = pen.createLinearGradient(0, 0, 0, band);
     RULE.wood.forEach((c, i) => wood.addColorStop(i / 2, `rgb(${c.map((v) => v * 255).join()})`));
     pen.fillStyle = wood;
@@ -88,8 +88,7 @@ export function timeline({ photos, cameras = {}, position }) {
       const y = k / parts, long = notch(pixels * (y % 10 === 0 ? 10 : y % 5 === 0 ? 5 : y % 1 === 0 ? 1 : 1 / parts));
       pen.fillRect(x(y) - 0.5, 0, 1, long);
       pen.fillRect(x(y) - 0.5, band - long, 1, long);
-      // No number is cut in two by the magnifier.
-      if (y % 5 === 0 && abs(x(y) - mid) > cover + 17) pen.fillText(y, x(y), band / 2 + 4);
+      if (y % 5 === 0) pen.fillText(y, x(y), foot);
     }
     // Below the edge the photographs taken close to where one stands.
     for (const { best, range } of taken) {
@@ -109,10 +108,10 @@ export function timeline({ photos, cameras = {}, position }) {
       pen.lineTo(now + 5, band + 4);
       pen.fill();
     }
-    // The needle of the magnifier goes on to the edge.
+    // The needle of the magnifier goes on at the edge, and leaves the numbers free.
     for (const [colour, w] of [["#0a101aa0", 4], ["#ffd697", 2]]) {
       pen.fillStyle = colour;
-      pen.fillRect(mid - w / 2, band / 2, w, band / 2);
+      pen.fillRect(mid - w / 2, foot + 3, w, band - foot - 3);
     }
   }
 
