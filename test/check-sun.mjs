@@ -103,7 +103,7 @@ function flashes(next, start = 0, dt = FRAME) {
 }
 let worst = 0;
 const last = (LAST - FIRST) * YEAR, seconds = 3;
-for (const pace of [0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 30, 60]) {
+for (const pace of [0.02, 0.05, 0.15, 0.3, 0.5, 1, 1.25, 1.35, 1.45, 1.6, 1.75, 1.9, 2.2, 3, 5, 9, 15, 30, 60]) {
   // On a slow screen, too, more goes by between two frames.
   for (const rate of [60, 30]) {
     // Back and forth between the first day and the last, where there is weather.
@@ -217,5 +217,38 @@ for (let i = 0; i < 30; i++) step();
 assert.ok(when.now < FIRE && exposed.value);
 when.set(WALK);
 assert.ok(when.now === WALK && step() && still() && !step());
+
+// Days that a hand pulls past draw their tracks as well, although the date itself takes them
+// whole and at once. A few days a second lie side by side, and do not blink one by one.
+for (const pace of [5, 16, 60, 400]) {
+  const start = Math.floor(when.at), hour = when.at - start;
+  let at = when.at, least = Infinity, most = 0;
+  for (let i = 0; i < 180; i++) {
+    const from = at;
+    at += pace * FRAME;
+    when.to(Math.floor(at - hour) + hour, { follows: true });
+    when.step(FRAME);
+    assert.ok(sunTrail.step(FRAME, from, at) && exposed.value);
+    if (i < 60) continue;
+    least = Math.min(least, rush.value);
+    most = Math.max(most, rush.value);
+  }
+  assert.ok(least > 0.1 && most - least < 0.05, `The mean sky counts from ${least} to ${most} at ${pace} days a second`);
+  // Let go, the tracks fade.
+  assert.ok(step() && exposed.value && rush.value > least * 0.8);
+  let left = 0;
+  while (step()) assert.ok(++left < 500, "The sky does not come to rest");
+  assert.ok(left > 30 && still());
+  when.set(WALK);
+  step();
+}
+{
+  const film = new Film(), days = 16 * FRAME, lit = [];
+  for (let i = 0; i < 180; i++) {
+    film.frame(4200 + i * days, 4200 + (i + 1) * days, FRAME);
+    if (i > 60) lit.push(film.data.reduce((sum, v) => sum + v, 0));
+  }
+  assert.ok(Math.min(...lit) > 0.2 * Math.max(...lit), "The tracks blink");
+}
 
 console.log(`Verified the sun of every day, five trips and at most ${worst.toFixed(1)} flashes a second, ${shimmer.toFixed(1)} of the mean sky.`);

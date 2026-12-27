@@ -64,7 +64,7 @@ export function ribbon(rule) {
   const $ = (id) => document.getElementById(id);
   const box = $("timeline"), line = $("throttle"), strip = $("strip");
   const pen = strip.getContext("2d"), tiles = new Map(), first = dayOf(SUMMER), last = dayOf(LAST) + 1 - 1e-5;
-  let mine = 0, held = null, speed = 0, gear = 104, flow = 0, phase = 0, tint = null, was = when.at, spare = 0, far = false, since = 0, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34, wheel = 0;
+  let mine = 0, held = null, speed = 0, gear = 104, flow = 0, phase = 0, tint = null, was = when.at, spare = 0, far = false, since = 0, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34, wheel = 0, turn = 0, driven = false;
 
   // One strip from noon to noon, so that no night is cut in two. While the years run past, their
   // weather would flash. Then the days are fair, and those of half a month share one.
@@ -242,7 +242,7 @@ export function ribbon(rule) {
     strip.setAttribute("aria-valuetext", `${weekday(at)}, ${oclock(when.hour)}, ${called(at)}`);
   }
   function stop() {
-    speed = 0;
+    speed = turn = 0;
   }
   const go = (to, animate = false) => {
     if (when.to(clamp(to, first, last), { animate, follows: !animate }) === false) {
@@ -261,8 +261,12 @@ export function ribbon(rule) {
   // Goes on by so many days, or parts of one. If whole, what is left of a day waits and the hour stays.
   function move(days, whole) {
     if (whole) {
-      // The hours that went by before it was fast do not count.
-      if (!far) go(floor(when.at) + since);
+      // The hours that went by before it was fast do not count for the date, but the glass goes on from there.
+      if (!far) {
+        const here = at;
+        go(floor(when.at) + since);
+        spare = here - when.at;
+      }
       far = true;
       spare += days;
       days = Math.trunc(spare);
@@ -278,6 +282,7 @@ export function ribbon(rule) {
     if (days) go(when.at + days);
     at = clamp(when.at + spare, first, last);
   }
+  const away = () => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard"));
   const pull = (px) => move(px / gear, gear < WHOLE);
   // After a pull through the years the date falls into the place of an event close by.
   function settle() {
@@ -347,12 +352,15 @@ export function ribbon(rule) {
     e.preventDefault();
     e.stopPropagation();
     if (e.ctrlKey || held) return;
-    const turn = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY, px = clamp(turn * (e.deltaMode ? 24 : 1), -120, 120) / 4;
-    if (wheel <= 0) begin();
+    const by = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY, px = clamp(by * (e.deltaMode ? 24 : 1), -120, 120) / 4;
+    if (wheel <= 0) {
+      begin();
+      mine = when.moves;
+    }
     speed += (px / clamp((e.timeStamp - turned) / 1000, 0.012, 0.3) - speed) * 0.4;
     turned = e.timeStamp;
     wheel = 0.16;
-    pull(px);
+    turn += px;
   }, { passive: false });
   strip.onkeydown = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -376,10 +384,37 @@ export function ribbon(rule) {
       by(way * (e.shiftKey ? 1 : HOUR));
       return true;
     },
+    // The time that the hand sets, before the frame looks at the date. Gives the days that went
+    // by, from one time to another, or null. They go by without steps where the date takes them whole.
+    drive(dt) {
+      driven = false;
+      if (!wide || away()) return null;
+      // The glass may still be on its way to a date that was set before the press.
+      if ((held?.moved || wheel > 0) && !far && abs(at - when.at) > 1.5) at = when.at;
+      const from = at;
+      // Somebody has moved the date by other means.
+      if (speed && !held && mine !== when.moves) stop();
+      if (held?.moved) {
+        const pace = throttle(held.x - held.from, reach()), whole = abs(pace) > DAILY;
+        // Back among the hours nothing draws it to an event.
+        if (!whole) far = false;
+        driven = true;
+        move(pace * dt, whole);
+      } else if (wheel > 0) {
+        driven = true;
+        pull(turn);
+        turn = 0;
+        if ((wheel -= dt) <= 0) {
+          stop();
+          settle();
+        }
+      }
+      return driven && !still() ? [from, abs(at - from) < 1e-4 ? from : at] : null;
+    },
     // Every frame.
     run(dt) {
       // Out of reach, nothing that was set going goes on.
-      if (box.closest("[hidden]") || document.querySelector("main.photo, main.aboard")) {
+      if (away()) {
         if (held) drop();
         return stop();
       }
@@ -387,19 +422,7 @@ export function ribbon(rule) {
       if (!wide) return;
       // Two pictures can have the same time.
       dt = clamp(dt, 1e-3, 0.1);
-      // Somebody has moved the date by other means.
-      if (speed && !held && mine !== when.moves) stop();
-      if (held?.moved) {
-        const pace = throttle(held.x - held.from, reach()), whole = abs(pace) > DAILY;
-        // Back among the hours it is a slow drag again, and nothing draws it to an event.
-        if (!whole) far = false;
-        move(pace * dt, whole);
-      } else if (wheel > 0) {
-        if ((wheel -= dt) <= 0) {
-          stop();
-          settle();
-        }
-      } else {
+      if (!driven) {
         // On the way to a date that was set otherwise. The hours are there at once.
         const away = when.at - at;
         at = when.gliding || abs(away) < 0.002 || still() ? when.at : at + away * (1 - exp(-dt / 0.12));

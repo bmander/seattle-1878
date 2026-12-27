@@ -420,8 +420,10 @@ function frame(now) {
   // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
   const beat = clamp(dt, 0.001, 0.1), from = when.days;
   burnt.step();
+  // Days that a hand pulls past draw the sun over the sky as well.
+  const pulled = hours.drive(beat);
   when.step(beat);
-  if (sunTrail.step(beat, from)) invalidate();
+  if (sunTrail.step(beat, ...(pulled ?? [from]))) invalidate();
   const turning = daylight.step(beat, !!pose.photo);
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();

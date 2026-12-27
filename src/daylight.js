@@ -256,7 +256,7 @@ export const daylight = {
     key = now;
     shown = at;
     photographed = photo;
-    const q = target(at, still, rate), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.4 * smooth(0.25, 1.6, rate))));
+    const q = target(at, still, rate), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.9 * smooth(0.25, 1.2, rate))));
     light.other.value = +!(still && gap < 1e-3);
     done = gap < 1e-3 && rate < 0.3;
     if (done) put(q, 1);
