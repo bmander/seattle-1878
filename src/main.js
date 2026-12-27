@@ -49,6 +49,7 @@ import { unpacking } from "./tables.js";
 import { weather } from "./weather.js";
 import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
+import { dateline } from "./dateline.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
@@ -69,7 +70,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, face, years, hours, glass;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, face, years, hours, glass, telling;
 let viewer,
   driver,
   later,
@@ -430,6 +431,7 @@ function frame(now) {
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
+  telling(dt, hours.busy);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -881,6 +883,7 @@ async function init() {
   for (const q of photos) q.when = city.cameras?.[q.letter];
   hours = ribbon();
   glass = weatherGlass();
+  telling = dateline();
   // What stands above the footer asks for its height. It has none while it is hidden.
   const footer = document.querySelector("footer");
   new ResizeObserver(() => {

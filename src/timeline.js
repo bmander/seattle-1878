@@ -1,4 +1,4 @@
-import { SUMMER as FIRST, LAST, MAPPED, day, events, month, when, within } from "./time.js";
+import { SUMMER as FIRST, LAST, day, events, month, when, within } from "./time.js";
 
 const SPAN = LAST - FIRST, MONTH = 1 / 12;
 // Above so many days a second nobody can read the months.
@@ -6,9 +6,11 @@ const BLUR = 1000;
 const NEAR = 130;
 
 const place = (year) => ((year - FIRST) / SPAN) * 100 + "%";
-const event = (year) => events.find((e) => Math.abs(e.at - year) < 0.005);
+export const event = (year) => events.find((e) => Math.abs(e.at - year) < 0.005);
 // The walk and the fire have their day. The maps and Koch’s view are known to the month.
 export const words = (year) => (event(year)?.day ? day(event(year).at) : month(year));
+// The date of a trip under way, as closely as one can read it.
+export const passing = () => when.speed > BLUR ? String(Math.floor(when.now + 1e-9)) : words(when.now);
 // The next date of a step. Whole years stop at the events between them no more
 // than a clock does, but a step that ends beside one keeps to the months.
 export const step = (year, months) => within(year + months * MONTH);
@@ -35,7 +37,7 @@ export const dots = (marks, list, place) => list.map((e) => {
 // before it ends at the date itself, which follows.
 export function timeline({ photos, cameras = {}, position }) {
   const $ = (id) => document.getElementById(id);
-  const slider = $("year"), date = $("date");
+  const slider = $("year");
   let near = "";
   slider.min = FIRST;
   slider.max = LAST;
@@ -51,13 +53,10 @@ export function timeline({ photos, cameras = {}, position }) {
   const buttons = dots(marks, events, place);
 
   function show() {
-    const year = when.now, at = event(year), whole = String(Math.floor(year + 1e-9)), text = when.speed > BLUR ? whole : words(year);
+    const year = when.now, at = event(year), text = passing();
     if (document.activeElement !== slider || +slider.value !== when.goal) slider.value = when.goal;
     slider.style.setProperty("--at", place(year));
     slider.setAttribute("aria-valuetext", at ? `${text}, ${at.name}` : text);
-    date.firstChild.textContent = text;
-    date.lastChild.textContent = at ? at.name : year > MAPPED ? "Mostly the town of 1893" : "";
-    $("thisYear").textContent = whole;
     events.forEach((e, i) => buttons[i].toggleAttribute("aria-current", e === at));
   }
   when.on(show);

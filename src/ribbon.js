@@ -3,13 +3,11 @@
 // of that night. Drag it, flick it, turn the wheel over it or press a place on it.
 import { skyOf } from "./daylight.js";
 import { clamp, mix } from "./maths.js";
-import { heightAt, hourOf, moonAt } from "./sun.js";
+import { heightAt, moonAt } from "./sun.js";
 import { weatherAt } from "./weather.js";
-import { EVENING, LAST, dayOf, oclock, still, weekday, when } from "./time.js";
+import { LAST, dayOf, oclock, still, weekday, when } from "./time.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
-// The way back to the evening shows only once so much of it has gone by.
-const SPENT = HOUR / 6;
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
 
@@ -22,11 +20,10 @@ export function called(at) {
   if (alt < 11) return am ? "early sun" : "golden hour";
   return abs(hour - 12) < 1 ? "midday" : am ? "morning" : "afternoon";
 }
-export const eveningOf = (at) => floor(at) + hourOf(floor(at), EVENING) / 24;
 
 export function ribbon() {
   const $ = (id) => document.getElementById(id);
-  const box = $("hours"), strip = $("strip"), clock = $("clock"), rest = $("rest");
+  const box = $("hours"), strip = $("strip");
   const pen = strip.getContext("2d"), tiles = new Map(), last = dayOf(LAST) + 1 - 1e-5;
   let mine = 0, held = null, speed = 0, told = "", wide = 0, high = 0, dots = 1, unit = 104;
 
@@ -145,11 +142,8 @@ export function ribbon() {
     told = key;
     paint();
     const time = oclock(when.hour), date = weekday(at), light = called(at);
-    clock.firstChild.textContent = time;
-    clock.lastChild.textContent = `${date} · ${light}`;
     strip.setAttribute("aria-valuenow", (at - 0.5).toFixed(2));
     strip.setAttribute("aria-valuetext", `${date}, ${time}, ${light}`);
-    rest.hidden = abs(at - eveningOf(at)) < SPENT;
   }
   function stop() {
     speed = 0;
@@ -166,11 +160,6 @@ export function ribbon() {
     go(heading, true);
   }
 
-  rest.onclick = () => {
-    stop();
-    go(eveningOf(when.at), true);
-    rest.blur();
-  };
   strip.setAttribute("aria-valuemin", 0);
   strip.setAttribute("aria-valuemax", floor(last));
 
@@ -224,6 +213,8 @@ export function ribbon() {
 
   return {
     stop,
+    // Whether a hand holds the strip, or it still runs on by itself.
+    get busy() { return !!(held || speed); },
     // , and . go back and on by an hour, with shift by a day.
     key(e) {
       const way = { Comma: -1, Period: 1 }[e.code] ?? { ",": -1, "<": -1, ".": 1, ">": 1 }[e.key];
