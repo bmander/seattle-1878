@@ -870,7 +870,9 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants) {
   // shared: the town keeps the depths of this pass, and so its range.
   function render(renderer, eye, shared) {
     camera.copy(eye);
-    if (!shared) camera.near = 1.2;
+    // Whoever has fallen in has the eye so low that the water would begin a step away.
+    const over = eye.position.y - sea.position.y;
+    if (!shared) camera.near = over > 0 && over < 1.2 ? Math.max(0.05, over / 2) : 1.2;
     camera.far = 205000;
     camera.updateProjectionMatrix();
     // In flight the lens of the eye lies between two others, off its own numbers.

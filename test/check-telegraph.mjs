@@ -363,6 +363,7 @@ await check("in the air", () => {
   assert(b.flying && b.rate === 0 && b.v > 5.9 && b.v < 6);
   near(b.lean, 0.3, 1e-6, "It goes on tipping as it did");
   assert(edge(0.05, 5) > 4 && edge(0.25, 2) === 0 && edge(0.25, 5) === null && edge(-0.8, 5) === 5);
+  assert(edge(0.04, 9, 0.12) === 9 && edge(0.15, 5, 0.12) < 4.5 && edge(0.25, 5, 0.12) === null, "A slope is no edge, and a curb is one");
 });
 
 await check("the model has the sizes of the catalogue", () => {
@@ -456,14 +457,14 @@ await check("an errand through the streets, with a bicycle", async () => {
     assert(place.machine.v === 0 && place.machine.gone === 0, "Astride it stands, on the hill too");
     hand.onButton("down", 500, 450);
     hand.onButton("up", 500, 450);
-    // They look some way ahead along the line, and farther the faster they go.
+    // They look some way ahead along the line, and farther the faster they go, and slow down for a corner.
     const line = points.slice(1).flatMap(([x, y], i) => { const [u, v] = points[i], n = Math.ceil(Math.hypot(x - u, y - v) * 2); return Array.from({ length: n }, (_, j) => [u + ((x - u) * (j + 1)) / n, v + ((y - v) * (j + 1)) / n]); });
     for (let i = 0; ;) {
       const { bike, machine } = place, from = (q) => Math.hypot(q[0] - bike.x, q[1] - bike.y);
       while (i < line.length - 1 && from(line[i]) < 3 + machine.v) i++;
       const [x, y] = line[i], d = from(line.at(-1));
       if (d < last + 6 && !machine.v) break;
-      const to = Math.atan2(y - bike.y, x - bike.x) - bike.yaw, off = Math.atan2(Math.sin(to), Math.cos(to)), aim = d < last + 6 ? 0 : Math.min(machine.rear.slope < -0.05 ? 3 : 4, 2.4 + d * 0.18);
+      const to = Math.atan2(y - bike.y, x - bike.x) - bike.yaw, off = Math.atan2(Math.sin(to), Math.cos(to)), aim = d < last + 6 ? 0 : Math.min(machine.rear.slope < -0.05 || Math.abs(off) > 0.4 ? 3 : 4, 2.4 + d * 0.18);
       hand.move(500 - rider(machine, off, dt), 450 - 150 * Math.max(-1, Math.min(1, (aim - machine.v) * 0.9)));
       brake(machine.v > aim + 0.6);
       const was = [bike.x, bike.y], stood = place.lies;

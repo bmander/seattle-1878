@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import * as T from "three";
 import "./kit/page.mjs";
+import { SEA } from "../src/first/land.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
+import { town1878 } from "../src/first/town1878.mjs";
 import { pockets } from "../src/inventory.js";
 import { Bicycle, header } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
@@ -16,7 +18,7 @@ import { angle } from "../src/telegraph/barGrip.js";
 import { cyclist, follower } from "./kit/cyclist.mjs";
 import { read } from "./kit/files.mjs";
 import { laterTown } from "./kit/later.mjs";
-import { visit, nodes } from "./kit/messenger.mjs";
+import { make, visit, nodes } from "./kit/messenger.mjs";
 
 // Every quarter of a year, and both sides of each change.
 const years = [];
@@ -186,5 +188,49 @@ await check("it is always at the corner, and no journey takes it along", async (
   when.set(1892.5);
   run();
   assert(place.model.group.visible && place.kind.id === "pneumatic" && key("b") === false);
+});
+
+// The planked slope at the foot of Marion, Front Street, the gap in the log wall, the beach and the bay.
+await check("down Marion, off the ramp and into the bay", async () => {
+  when.set(1878.6973);
+  const { town } = town1878(), Y = -317.7, at = (x) => town.height(x, Y);
+  for (let x = -298.8; x > -306; x -= 0.05) assert(Math.abs(at(x - 0.05) - at(x)) < 0.05 && town.valid(x, Y), `A step in the ramp at ${x.toFixed(2)}`);
+  assert(at(-305) - at(-298) > 1.6);
+  assert(town.bay(-345, Y) && !town.valid(-345, Y) && !town.bay(-334, Y) && !town.bay(-315, Y) && !town.bay(-200, Y));
+  // Somebody astride there, who faces the bay and lets go of the button at a pace.
+  const go = async (x, v) => {
+    const [button] = (nodes.barGrip = Object.assign(make(), { children: [make(), make(), make()] })).children;
+    const pose = { x, y: Y, z: at(x), yaw: Math.PI, pitch: 0, photo: null }, { place, run } = await visit({ pose, world: town, stock: pockets(() => null) });
+    place.help = 1;
+    Object.assign(place.bike, { x, y: Y, yaw: Math.PI });
+    place.mount();
+    const e = { pointerId: 1, pointerType: "mouse", button: 0, clientX: 500, clientY: 450, preventDefault() {} };
+    button.onpointerdown(e), button.onpointerup(e);
+    Object.assign(place.machine, { v, foot: 0 });
+    let high = 0, flown = 0, eye = -Infinity;
+    for (let t = 0; t < 12 && !place.lies; t += 1 / 60) {
+      const { bike, machine } = place, was = bike.x;
+      run(1 / 120, 1 / 60);
+      if (machine.flying && bike.x > -324) { flown += was - bike.x; high = Math.max(high, machine.rear.z - at(bike.x)); }
+    }
+    for (let t = 0; t < 1; t += 1 / 60) { run(1 / 120, 1 / 60); eye = Math.max(eye, pose.z + 1.67); }
+    return { place, pose, run, high, flown, eye, x: place.bike.x, said: nodes.cabWord.textContent };
+  };
+  const jump = await go(-290, 12);
+  log(`off the ramp: ${jump.flown.toFixed(1)} m through the air and ${jump.high.toFixed(2)} m high, down at ${jump.x.toFixed(1)}: ${jump.said}`);
+  assert(jump.flown > 3 && jump.high > 0.3, "It flies");
+  assert(jump.x < -326 && jump.x > -338, "Over Front Street and the brink, to the beach");
+  jump.place.leave(true);
+  const swim = await go(-334.6, 3);
+  assert(swim.said.startsWith("Into the bay") && town.bay(swim.x, swim.place.bike.y), `${swim.said} at ${swim.x}`);
+  assert(swim.eye < SEA + 2 && swim.pose.z + 1.67 > SEA && swim.place.model.group.position.y < SEA - 0.3, "The bicycle sinks, and the head stays over the water");
+  swim.run(5);
+  assert(!swim.place.lies && swim.place.hold === "riding" && town.valid(swim.place.bike.x, swim.place.bike.y) && Math.cos(swim.place.bike.yaw) > 0.9, "Ashore, with the back to the water");
+  swim.place.leave(true);
+  // Whoever gets off in the water is ashore too, and no foot walks it in.
+  const wades = await go(-334.6, 3);
+  wades.place.leave();
+  assert(wades.place.hold === "led" && town.valid(wades.pose.x, wades.pose.y) && town.valid(wades.place.bike.x, wades.place.bike.y));
+  wades.place.park();
 });
 finish("The bicycles");

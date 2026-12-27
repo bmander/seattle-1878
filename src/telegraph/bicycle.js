@@ -29,7 +29,7 @@ const KICK = 1.8, HASTE = 5; // m/s with which he pushes off on the level, and m
 // one, ahead and back, radians a second round on the spot, and the angle of the bar in a bend.
 const PACE = 0.5, AHEAD = 0.9, BACK = 0.6, ROUND = 1, BENT = 0.7;
 const LEAP = 0.3; // radians a second to which the machine tips when somebody jumps off it
-export const THUD = 3; // metres a second down on the street, about half a metre of fall: too hard
+export const THUD = 4; // metres a second down on the street, about four fifths of a metre of fall: too hard
 const FAST = 125, REST = 90; // turns of the pedals in a minute: the feet go to the rests, and come back
 const weightOf = ({ balance }) => balance.mass * G;
 export const keeps = (v, slope, kind) => ((kind.rolls + slope) * weightOf(kind) + AIR * v * v) / kind.most.force; // the share of it that keeps a pace
@@ -196,12 +196,15 @@ export class Bicycle {
   }
 }
 
-// What a rise before a wheel does, over so few centimetres that it is an edge. The answer is
-// what is left of the speed, or null where he goes over. What falls away he flies off.
+// What a rise before a wheel does, over so few centimetres that it is an edge. way is how far the
+// wheel goes for it: a slope up to SMOOTH is no edge, and the weight alone slows him there. The
+// answer is what is left of the speed, or null where he goes over. What falls away he flies off.
 export const CURB = 0.16;
-export function edge(rise, v) {
+const SMOOTH = 0.5; // metres up for a metre ahead
+export function edge(rise, v, way = 0) {
   if (rise > CURB) return v > 3.2 ? null : 0;
-  if (rise > 0.1 && v > 6) return null;
-  return v * (1 - 2 * max(0, rise));
+  const sharp = max(0, rise - SMOOTH * abs(way));
+  if (sharp > 0.1 && v > 6) return null;
+  return v * (1 - 2 * sharp);
 }
 export const WALLED = 3.2; // metres a second at which one runs into something and falls

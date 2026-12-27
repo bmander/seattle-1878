@@ -745,6 +745,14 @@ export function extend(terrain, info, phase=0) {
     if (old(x, y) && !terrain.valid(x, y)) return false;
     return !built(x, y);
   }
+  // Whether the tide stands there, with no deck, dock or wall over it. Nobody walks there, and
+  // height() has no bed for it, but one can fall in. The lakes lie higher and are not the bay.
+  function bay(x, y) {
+    if (old(x, y) || ground(x, y) !== null || (x < -360 && onPier(x, y) && wharf("yesler"))) return false;
+    if (outland?.wet(x, y) || built(x, y)) return false;
+    if (!outland?.beyond(x, y) && overWater(x, y)) return !docks.some((o) => within(x, y, o) && stands(o));
+    return height(x, y) < -54.52;
+  }
   function clear(x, y, X, Y) {
     let h = height(x, y);
     const n = Math.max(1, Math.ceil(Math.hypot(X - x, Y - y) / 0.2));
@@ -757,5 +765,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf };
+  return { height, valid, bay, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf };
 }
