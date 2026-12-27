@@ -20,7 +20,7 @@ const at = (x, y) => town.outland.height(x, y) - SEA;
   for (const [x, y] of SHORE) if (land.inside(x, y) && Math.abs(at(x, y)) > 1.6) wrong++;
   assert(wrong <= 2, `${wrong} points of the shore are far from high water`);
   for (const [x, y] of [[-6600, 520], [-7000, 560], [-6100, 480], [-7420, 200]]) assert(at(x, y) < -1.5, `${x}, ${y} is water`);
-  for (const [x, y] of [[-6655, 344], [-6905, 368], [-6500, 298], [-7000, 335]]) assert(at(x, y) > 2.5 && town.valid(x, y), `One can stand at ${x}, ${y}`);
+  for (const [x, y] of [[-7217, 466], [-6905, 368], [-6632, 337], [-7000, 335]]) assert(at(x, y) > 1.7 && town.valid(x, y), `One can stand at ${x}, ${y}`);
   // The two shoals that the coarse relief had are gone.
   for (const [x, y] of [[-3900, 1500], [-7600, -1200]]) assert(at(x, y) < -1, `A shoal at ${x}, ${y}`);
   // It joins the relief without a step.
@@ -36,11 +36,11 @@ const at = (x, y) => town.outland.height(x, y) - SEA;
   assert(stand(1851.6) > stand(1854) && stand(1854) > stand(1875) && stand(1875) > stand(1900) && stand(1900) > 1500, "The forest goes back");
 }
 {
-  assert.deepEqual([1851.9, 1878.33, 1894.5].map((year) => region({ x: -6640, y: 350 }, town, year)), ["Alki Point", "Alki Point", "Alki Point"]);
+  assert.deepEqual([1851.9, 1878.33, 1894.5].map((year) => region({ x: -7200, y: 455 }, town, year)), ["Alki Point", "Alki Point", "Alki Point"]);
   assert.equal(across(-4500, 300, 1880), "Duwamish Head");
   assert.equal(across(-4500, 300, 1891), "West Seattle");
   assert.equal(across(-335, -590, 1891), null);
-  assert.deepEqual(nearestCorner({ x: -6640, y: 350 }, 1878.33), { way: "6 km south-west of", name: "Pioneer Place" });
+  assert.deepEqual(nearestCorner({ x: -7200, y: 455 }, 1878.33), { way: "7 km south-west of", name: "Pioneer Place" });
 }
 
 const { records } = unpack(new Uint8Array(zlib.gunzipSync(pack(".")))), ground = base(town, city), plan = draw(records, ground);

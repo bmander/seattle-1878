@@ -109,7 +109,9 @@ def ground(x, y):
 
     # The beach goes up to a low crest that the storms throw up, with the flat behind it.
     beach = np.minimum(0.075 * d, 2.1)
-    foot = np.minimum(beach, 1.9) + 0.6 * np.maximum(0, d - 34)
+    # By the Coast Survey of 1854 the flat behind the point was wide enough for two rows of houses.
+    town = ease(-7340, -7300, x) * ease(-7060, -7110, x)
+    foot = np.minimum(beach, 1.9) + 0.012 * town * np.maximum(0, d - 26) + 0.6 * np.maximum(0, d - 34 - 36 * town)
     land = np.minimum(np.maximum(h, beach), foot)
     marsh = shapely.Polygon(PLACE["marsh"])
     inner = np.where(shapely.contains(marsh, points), shapely.distance(marsh.exterior, points), 0)

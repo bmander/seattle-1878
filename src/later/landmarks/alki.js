@@ -5,8 +5,8 @@
 // "hanson-olson" is the house that David Maynard built in 1858 and that still stands. Its front is
 // measured on the photograph that Paul Dorpat printed in 2020, with the people before the wall as a
 // scale. How deep it was, and its other sides, are guesses. The tent on its piles stands before it in
-// a picture of about 1900. No measure is known of the Stockade Hotel, only that its logs stood
-// upright. docs/research/alki.md has the sources.
+// a picture of about 1900. The Stockade Hotel is measured on a
+// photograph of about 1905. docs/research/alki.md has the sources.
 import { barrel, chimney, door, pane, shakes, walls, wood } from "./first-cabins.js";
 import { register } from "./index.js";
 
@@ -66,6 +66,27 @@ register("log-store", (kit, record, { q: { w, d } }) => {
     if (record.sign) { kit.bar(front, w * 0.1, w * 0.9, 2.08, 2.44, 0.05, raw); kit.letters(record.sign, [-w * 0.37, -d / 2 - 0.07], [w * 0.37, -d / 2 - 0.07], 2.15, 0.22, { ink: "black", board: "tan" }); }
     for (let i = 0; i < 4; i++) barrel(kit, [w / 2 + 0.55 + 0.6 * (i % 2), -d / 2 + 0.5 + 0.62 * Math.floor(i / 2)]);
     barrel(kit, [-w * 0.38, -d / 2 - 0.45]), wood(kit, -w / 2 - 1.4, -w / 2 - 0.5, d * 0.2);
+  });
+});
+
+// A house or a store of the town of 1853, of boards set on end, without paint. The door is on the
+// side to the beach. How they looked is a guess, for the survey has only their blocks.
+register("town-of-boards", (kit, record, { q: { w, d } }) => {
+  const long = w > d, high = 2.7, span = Math.min(w, d), rise = span * 0.36, u = w / 2, v = d / 2, paint = record.paint ?? "tan";
+  const c = [[-u, -v], [u, -v], [u, v], [-u, v]], skin = kit.facade({ on: "boards", paint, trim: "tan", bays: 0, foot: "boards", lit: 0 });
+  c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], high, skin, { gable: (i % 2 === 1) === long ? rise : 0 }));
+  kit.gable([-u, -v, u, v], high, rise, { along: long ? "u" : "v", over: 0.3, skin: "shingles/grey", trim: "weathered", deep: 0.08 });
+  const on = c.map((a, i) => kit.onWall(a, c[(i + 1) % 4])), n = Math.max(1, Math.round(w / 5.5)), way = Math.floor(n / 2);
+  // Doors and panes along the front, panes along the other sides.
+  for (let i = 0; i < n; i++) { const x = ((i + 0.5) * w) / n; if (i === way || (n > 2 && i === 0)) door(kit, on[0], x, 1.95), n < 3 && pane(kit, on[0], x + w * 0.29, 1, 0.65, 0.85), n < 3 && pane(kit, on[0], x - w * 0.29, 1, 0.65, 0.85); else pane(kit, on[0], x, 1, 0.65, 0.85); }
+  for (const s of [1, 3]) { const m = Math.max(1, Math.round(d / 4)); for (let i = 0; i < m; i++) pane(kit, on[s], ((i + 0.5) * d) / m, 1, 0.65, 0.85); }
+  pane(kit, on[2], w * 0.3, 1, 0.65, 0.85), door(kit, on[2], w * 0.68, 1.9);
+  // An iron pipe through the roof.
+  const at = long ? [u * 0.55, 0.5] : [0.5, v * 0.45];
+  kit.cylinder(at, high, high + rise + 0.9, 0.09, 0.09, { sides: 8, skin: "plain/iron" });
+  kit.fine(() => {
+    c.forEach((a, i) => { const b = c[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let x = 0.3; x < l; x += 0.31) kit.bar(on[i], x, x + 0.05, 0, high - 0.02, 0.022, "plain/" + (kit.chance(0.3) ? "plank" : paint), { ends: false }); });
+    wood(kit, -u - 1.4, -u - 0.5, v * 0.2), barrel(kit, [u + 0.5, -v + 0.6]);
   });
 });
 
@@ -201,38 +222,54 @@ register("beach-tent", (kit, record, { q: { w, d } }) => {
   kit.fine(() => { kit.rail([-u, -v], [-u, -v + 1.4], 0, { high: 1, pattern: "braces", skin: "weathered" }); kit.box([mid - 0.7, -v + 0.3, 0], [mid - 0.1, -v + 0.8, 0.45], raw); });
 });
 
-// The hotel of logs set on end, like a stockade. All but that is a guess.
+// The Stockade Hotel by a photograph of about 1905, taken at its front corner. A gallery of two storeys
+// runs round it on logs with the stumps of their boughs. Above the flared roof the ends of two gables
+// stand out, with shingles. The bays and heights are measured on the picture, the back is a guess.
 register("stockade-hotel", (kit, record, { q: { w, d } }) => {
-  const u = w / 2, v = d / 2, one = 3.3, high = 6.1, rise = d * 0.3, c = [[-u, -v], [u, -v], [u, v], [-u, v]], r = 0.17;
-  const skin = kit.facade({ on: "boards", paint: "brown", trim: "tan", storeys: 2, first: one, bays: Math.round(w / 2.7), window: "cottage", top: "cottage", ground: "door", door: Math.floor(w / 5.4), foot: "boards", lit: 0.4 });
-  const ends = kit.facade({ on: "boards", paint: "brown", trim: "tan", storeys: 2, first: one, bays: Math.round(d / 3), window: "cottage", top: "cottage", foot: "boards", lit: 0.4 });
-  c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], high, i % 2 ? ends : skin, { gable: i % 2 ? rise : 0 }));
-  kit.gable([-u, -v, u, v], high, rise, { along: "u", over: 0.7, skin: "roof/shingle", trim: "brown" });
-  // Taller logs at the corners, cut to a point.
-  for (const [x, y] of c) kit.cylinder([x, y], kit.ground(x, y) - 0.2, high + 0.2, 0.24, 0.22, { sides: 8, skin: "timber/pile" });
-  kit.fine(() => {
-    // The logs show between the windows, side by side.
-    c.forEach((a, i) => {
-      const b = c[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), n = Math.round((i % 2 ? d : w) / (i % 2 ? 3 : 2.7)), cell = l / n;
-      for (let x = r; x < l - r / 2; x += 2 * r) {
-        const k = x / cell - Math.floor(x / cell) - 0.5;
-        if (Math.abs(k * cell) < 0.62) continue;
-        const q = p(x, 0, -0.03);
-        kit.cylinder([q[0], q[1]], kit.ground(q[0], q[1]) - 0.1, high, r, r * 0.92, { sides: 6, skin: kit.chance(0.5) ? "timber/pile" : "plain/brown", cap: false });
-      }
-    });
+  const u = w / 2, v = d / 2, g = 2.9, deck = 2.85, eave = 5.5, iu = u - g, iv = v - g, log = "timber/pile";
+  const c = [[-u, -v], [u, -v], [u, v], [-u, v]], inner = [[-iu, -iv], [iu, -iv], [iu, iv], [-iu, iv]];
+  const skin = (n, open) => kit.facade({ on: "boards", paint: "brown", trim: "brown", storeys: 2, first: deck, bays: n, window: "cottage", top: "cottage", ground: open ? "door" : "same", door: open, foot: "boards", lit: 0.4 });
+  inner.forEach((a, i) => kit.wall(a, inner[(i + 1) % 4], eave + 0.9, skin(i % 2 ? 5 : 7, i % 2 ? undefined : 3)));
+  // Both floors of the gallery, on logs laid along its edge.
+  for (const [z, thick] of [[0, 0.14], [deck, 0.1]]) for (const [p, q] of [[[-u, -v], [u, -iv]], [[-u, iv], [u, v]], [[-u, -iv], [-iu, iv]], [[iu, -iv], [u, iv]]]) kit.box([...p, z - thick], [...q, z], "deck/plank", { under: true });
+  c.forEach((a, i) => {
+    const b = c[(i + 1) % 4], n = 5, at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    for (const [z, r] of [[-0.32, 0.34], [deck - 0.24, 0.24], [eave - 0.2, 0.26]]) kit.beam([...a, z], [...b, z], r, r, log);
+    kit.beam([...a, deck + 0.86], [...b, deck + 0.86], 0.13, 0.13, "timber/weathered");
+    for (let k = 0; k < n; k++) {
+      const p = at(k / n), foot = kit.ground(...p) - 0.3, r = k ? 0.2 : 0.29;
+      kit.cylinder(p, foot, eave - 0.1, r, r * 0.86, { sides: 9, skin: log });
+      // Where the boughs were cut.
+      kit.fine(() => { for (let j = 0; j < 11; j++) { const z = 0.2 + j * 0.47 + kit.between(-0.12, 0.12), t = kit.between(0, 6.28), e = r + kit.between(0.05, 0.13); kit.beam([p[0], p[1], z], [p[0] + e * Math.cos(t), p[1] + e * Math.sin(t), z + 0.06], 0.09, 0.09, log); } });
+    }
+    kit.fine(() => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.round(l / 0.9), w0 = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; for (let k = 1; k < m; k++) { const p = at(k / m); kit.beam([p[0] + w0[0] * 0.22, p[1] + w0[1] * 0.22, deck - 0.2], [p[0] - w0[0] * 0.5, p[1] - w0[1] * 0.5, deck - 0.2], 0.16, 0.14, log); } });
   });
-  // A gallery of poles along the water.
-  const g = 2.6, z = one - 0.25, m = Math.round(w / 2.7);
-  kit.box([-u, -v - g, -0.18], [u, -v, 0], "deck/plank", { under: true });
-  kit.plane([[-u - 0.2, -v - g - 0.3, z - 0.45], [u + 0.2, -v - g - 0.3, z - 0.45], [u + 0.2, -v, z], [-u - 0.2, -v, z]], "roof/shingle");
-  kit.plane([[-u - 0.2, -v, z - 0.1], [u + 0.2, -v, z - 0.1], [u + 0.2, -v - g - 0.3, z - 0.55], [-u - 0.2, -v - g - 0.3, z - 0.55]], "boards/brown");
-  for (let i = 0; i <= m; i++) { const x = -u + 0.15 + (i * (w - 0.3)) / m; kit.cylinder([x, -v - g + 0.15], kit.ground(x, -v - g) - 0.2, z - 0.42, 0.1, 0.09, { sides: 7, skin: "timber/pile" }); }
-  kit.beam([-u, -v - g + 0.15, z - 0.48], [u, -v - g + 0.15, z - 0.48], 0.16, 0.16, "timber/pile");
-  for (const s of [-1, 1]) kit.rail([s * u, -v - g + 0.15], [s * 1.2, -v - g + 0.15], 0, { high: 0.9, pattern: "rail", skin: "brown" });
-  kit.steps([0, -v - g], [0, -1], { wide: 2, top: 0 });
-  kit.chimney([u * 0.45, 0.8], high + rise * 0.6, high + rise + 1.1, { skin: "rubble/granite" }), kit.chimney([-u * 0.5, 0.8], high + rise * 0.6, high + rise + 1.1, { skin: "rubble/granite" });
-  if (record.sign) kit.fine(() => kit.letters(record.sign, [-w * 0.2, -v - g - 0.2], [w * 0.2, -v - g - 0.2], z - 0.32, 0.5, { ink: "white", board: "brown" }));
+  kit.fine(() => {
+    // The logs of the walls stand on end, side by side.
+    inner.forEach((a, i) => { const b = inner[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), n = i % 2 ? 5 : 7, cell = l / n; for (let x = 0.12; x < l; x += 0.25) if (Math.abs((x / cell) % 1 - 0.5) * cell > 0.68) kit.bar(p, x - 0.02, x + 0.03, 0, eave, 0.03, "plain/black", { ends: false }); });
+  });
+  // The roof: flat over the gallery, steeper above it, to a small square where the gables cross.
+  const rings = [[-0.45, 5.35], [g, 7], [Math.min(u, v) - 1.6, 10.9]];
+  for (let k = 0; k < 2; k++) {
+    const [s, z] = rings[k], [t, y] = rings[k + 1], q = (e) => [[-u + e, -v + e], [u - e, -v + e], [u - e, v - e], [-u + e, v - e]], lo = q(s), hi = q(t);
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; kit.plane([[...lo[i], z], [...lo[j], z], [...hi[j], y], [...hi[i], y]], "roof/shingle"); if (!k) kit.plane([[...lo[j], z - 0.08], [...lo[i], z - 0.08], [...hi[i], y - 0.12], [...hi[j], y - 0.12]], "boards/brown"), kit.beam([...lo[i], z - 0.04], [...lo[j], z - 0.04], 0.06, 0.16, "plain/brown"); }
+  }
+  const front = 5.4, side = 4.5, low = 8.9, rise = 3.1, face = kit.facade({ on: "shingles", paint: "brown", trim: "brown", bays: 2, window: "pair", foot: "boards", lit: 0.3 });
+  for (const s of [-1, 1]) {
+    // Each end with its cheeks.
+    const y = s * iv, x = s * iu;
+    kit.wall([s * front, y], [-s * front, y], low - 6.7, face, { from: 6.7, foot: 0, gable: rise });
+    kit.wall([x, -s * side], [x, s * side], low - 6.7, face, { from: 6.7, foot: 0, gable: rise });
+  }
+  const cheek = kit.facade({ on: "shingles", paint: "brown", trim: "brown", bays: 0, foot: "boards", lit: 0 });
+  kit.wall([-front, iv], [-front, -iv], low - 6.7, cheek, { from: 6.7, foot: 0 }), kit.wall([front, -iv], [front, iv], low - 6.7, cheek, { from: 6.7, foot: 0 });
+  kit.wall([-iu, -side], [iu, -side], low - 6.7, cheek, { from: 6.7, foot: 0 }), kit.wall([iu, side], [-iu, side], low - 6.7, cheek, { from: 6.7, foot: 0 });
+  kit.gable([-front, -iv, front, iv], low, rise, { along: "v", over: 0.6, skin: "roof/shingle", trim: "brown" });
+  kit.gable([-iu, -side, iu, side], low, rise, { along: "u", over: 0.6, skin: "roof/shingle", trim: "brown" });
+  // The great chimney stands in the corner between two gables.
+  kit.chimney([-front - 0.9, -side - 0.9], 7, 13.1, { wide: 1.35, deep: 1, skin: "brick/brick" });
+  kit.steps([w * 0.1, -v], [0, -1], { wide: 3, top: 0 });
+  if (record.sign) kit.fine(() => { kit.letters("THE", [-w * 0.045, -v - 0.12], [w * 0.045, -v - 0.12], 4.7, 0.55, { ink: "white", board: "brown" }), kit.letters(record.sign, [-w * 0.09, -v - 0.3], [w * 0.09, -v - 0.3], deck + 0.1, 0.62, { ink: "white", board: "brown" }); });
 });
 
 // A lantern for the ships: at first a lamp of the farm on a post, from 1887 the lens of the government.

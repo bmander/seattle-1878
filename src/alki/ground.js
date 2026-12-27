@@ -31,7 +31,7 @@ function noise(x, y) {
 const bog = within(place.marsh), MARSH = [...place.marsh, place.marsh[0]];
 // How wet a place is, from 0 to 1 in the marsh behind the beach.
 export const marsh = (x, y) => (x < -6260 || x > -5800 || y < 190 || y > 350 ? 0 : clamp(0.5 + (bog(x, y) ? 1 : -1) * reach(x, y, MARSH) / 24));
-// The grass that gave the point its name, from 0 to 1. Each opening has its middle, its half sides and its turn.
+// The open ground along the beach by the survey of 1854, from 0 to 1. Each opening has its middle, its half sides and its turn.
 export function meadow(x, y) {
   let most = 0;
   for (const [a, b, l, w, turn] of place.meadow) {
@@ -42,7 +42,7 @@ export function meadow(x, y) {
 }
 
 // The first settlers built about here, and Maynard, Hanson and Olson farmed from here.
-const TOWN = [-6560, 372], FARM = [-6890, 330];
+const TOWN = [-7200, 455], FARM = [-6890, 330];
 const shore = SHORE.filter(([x, y]) => y > 300 || x < -7060), far = (x, y, [a, b]) => hypot(x - a, y - b);
 // The year in which the trees of a place are cut. The settlers took the timber nearest the water
 // first, then Terry's logs and Renton's mill what a team could reach. The farm opened the flat from
@@ -54,9 +54,10 @@ export function cut(x, y, z, share = 0.5) {
   let year = 1869 + min(1, farm / 750) * 19 + own;
   if (share > 0.86 && farm > 120) year = NEVER;
   if (farm < 170) year = min(year, 1857.4 + farm / 150);
-  if (town < 420 && share > 0.25) year = min(year, 1853.1 + town / 330);
+  // The survey of 1854 still has trees on the knoll behind the houses.
+  if (town < 420 && share > 0.25) year = min(year, 1855.5 + town / 120);
   if (water < 95 && x > -7010 && x < -6080) year = min(year, 1851.94 + 1.1 * share + water / 160);
-  if (town < 130) year = min(year, 1851.8 + town / 200);
+  if (town < 130 && h < 4) year = min(year, 1851.8 + town / 200);
   return year;
 }
 // The same for the ground itself, which does not know each tree: when it turns to grass.
