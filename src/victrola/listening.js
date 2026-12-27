@@ -20,7 +20,7 @@ const BUILD = 45, SEEN = 40, CLOSE = 4, HEARD = 90; // metres from the house: bu
 const OPEN = 1885; // the date of ?station=, if the slider has none with the house
 const stands = (year = when.now) => open(year);
 // What the floors leave of the music on every storey, and its top in Hz.
-const THROUGH = [[0.1, 900], [0.18, 1400], [0.34, 2600], [0.62, 5000], [1, 12000]];
+const THROUGH = [[0.1, 900], [0.18, 1400], [0.34, 2600], [0.62, 5000], [1, 12000], [0.07, 700]];
 
 export const controls = [
   { id: "turn", name: "Turntable", keys: ["Space"], kind: "switch", does: "Lets go of the brake, or sets it. The platter turns 78 times a minute." },
@@ -43,7 +43,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
   // --- Standing before the machine, and going away from it. ---
   function take() {
     if (pose.photo || !stands() || at) return;
-    model ??= towerModel(viewer.scene);
+    model ??= towerModel(viewer.scene, api.invalidate);
     while (model.grow());
     held.clear();
     grips.let();
@@ -202,7 +202,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       }
       tell(news);
       if (!here || far > BUILD) { calls.end(); return false; }
-      model ??= towerModel(viewer.scene);
+      model ??= towerModel(viewer.scene, api.invalidate);
       if (model.grow()) {
         if (model.ready) model.show(machine, clock, 1);
         return true;

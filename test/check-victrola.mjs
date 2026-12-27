@@ -7,7 +7,7 @@ import * as T from "three";
 import { Machine, SPEED, armAt, grooves, pivot, ARM, REST } from "../src/victrola/machine.js";
 import { file, records } from "../src/victrola/records.js";
 import { distance, stands, storey, towerFloors, within } from "../src/victrola/towerFloors.js";
-import { angle, attic, bellAt, FLOOR, flights, floors, front, gate, GONE, hall, inside, lamps, levels, machine as its, outside, rack, SITE, solids, stand, START, SWAP, tower, trunk } from "../src/victrola/towerPlan.js";
+import { angle, attic, bay, bellAt, FLOOR, flights, floors, front, gate, GONE, hall, inside, lamps, levels, machine as its, outside, parlour, parlourThings, rack, SITE, solids, stand, START, SWAP, tower, trunk, windows } from "../src/victrola/towerPlan.js";
 import "./kit/page.mjs";
 import { laterTown } from "./kit/later.mjs";
 
@@ -38,7 +38,7 @@ function reach([x, y, z], box) {
 const gap = (list, [x, y, z]) => list.reduce((least, [a, b, c]) => (abs(c - z) < 0.2 ? min(least, hypot(a - x, b - y)) : least), 99);
 const places = {
   hall: [-1.8, 0, 0], "back of the hall": [-1.8, 2.8, 0], "landing at the back": [-2.8, 2.6, levels.upper], "window over the door": [-2.2, -4.7, levels.upper],
-  "head of the attic stairs": [-2.8, 1.6, levels.attic], attic: [0, 0, levels.attic], "way into the tower": [X(1), Y(1.4), levels.attic], "windows of the tower": [X(0.3), Y(-1.1), levels.attic],
+  "head of the attic stairs": [-2.8, 1.6, levels.attic], attic: [0, 0, levels.attic], "way into the tower": [X(1), Y(1.4), levels.attic], "windows of the tower": [X(-0.1), Y(-0.75), levels.attic], parlour: [0, -2, 0], "bay window": [X(0.9), Y(-0.8), 0], "before the fire": [2.3, -2.6, 0], "beside the organ": [1.1, -1.5, 0],
   "corner of the tower stairs": [X(-1.1), Y(1.1), flights.third.top], gallery: [X(0.9), Y(1.1), levels.gallery], "north end of the gallery": [X(-1.1), Y(-0.9), levels.gallery],
   "west light of the bell": [X(0), Y(-0.4), levels.bell], machine: stand.at,
 };
@@ -56,6 +56,7 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
       least = min(least, a - abs(p), b - abs(q));
       assert(z < levels.bell + 0.05);
     }
+    else if (x > hall.x[1] && z < 1) assert(x < parlour.x[0] ? y > parlour.door[0] && y < parlour.door[1] : y < parlour.y[0] ? x > bay.x[0] && x < bay.x[1] && y > bay.y[0] : x < parlour.x[1] && y < parlour.y[1], `Out of the parlour at ${[x, y, z]}`);
     else if (y < front + 0.1 && z < levels.attic - 0.1) assert(x > gate.x[0] && x < gate.x[1], `In the front wall at ${[x, y, z]}`);
     else if (z < levels.attic - 0.1) assert(x > hall.x[0] && x < hall.x[1] && y < hall.y[1], `Out of the hall at ${[x, y, z]}`);
     else assert(abs(p) < tower.p && abs(q) < tower.q + 0.2 || x > attic.x[0] && x < attic.x[1] && y > attic.y[0] - 0.2 && y < attic.y[1], `Out of the attic at ${[x, y, z]}`);
@@ -74,6 +75,9 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
   for (const [a, b, c, d, z] of floors) assert(a < b && c < d && Number.isFinite(z), `Floor ${[a, b, c, d, z]}`);
   for (const s of solids) assert(s.length === 6 && s.every(Number.isFinite) && s[4] < s[5] && s[0] < s[1] && s[2] < s[3], `Solid ${s}`);
   for (const [x, y, z, , on] of lamps) assert(within(...outside(x, y), FLOOR + z) && storey(...outside(x, y), FLOOR + z - 0.3) === on, `Lamp ${on}`);
+  // The windows lie in the walls of their rooms, and the things in the parlour on its floor.
+  for (const { x, half, z } of windows.parlour) assert(x - half > bay.x[0] + 0.1 && x + half < bay.x[1] - 0.1 && z[1] < bay.head);
+  for (const [name, [a, b, c, d, h]] of Object.entries(parlourThings)) assert(a < b && c < d && h <= parlour.high && b <= parlour.x[1] && d <= parlour.y[1] && (c > parlour.y[0] ? a > parlour.x[0] : a > bay.x[0] && c > bay.y[0]), `${name} stands in a wall`);
   // Whatever stands in the little room stands under its roof.
   const [hx, hy] = its.half, [mx, my] = its.at;
   for (const [x, y, z] of [[mx - hx, my - hy, 1.54], [mx - hx, my + hy, 1.54], [mx, my + hy + 0.14, 0.9], [rack.x[0], rack.y[1], 1.02], [trunk.x[1], trunk.y[1], 0.42], [lamps[4][0], lamps[4][1] + 0.13, 2.45]]) {
@@ -108,7 +112,7 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
     }
   });
   console.log(`${round(faces / 1000)} thousand triangles in ${steps} steps`);
-  assert(faces > 20000 && faces < 260000, `${faces} triangles`);
+  assert(faces > 20000 && faces < 330000, `${faces} triangles`);
   assert(box.max.y < 15.2 && box.min.y > -0.25, `From ${box.min.y} to ${box.max.y}`);
   for (const name of ["crank", "needle", "turn", "doors", ...records.map((_, i) => `record-${i + 1}`)]) assert(model.grabs.some((g) => g.name === name), `No hold for ${name}`);
   console.log("Verified the model of the house and the machine");

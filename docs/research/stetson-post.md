@@ -104,4 +104,4 @@ Second Street lies about a metre lower in the walk of the 1880s than in the phot
 
 ## The way up
 
-One can walk in at the open door of the house with the tower and climb to a little room under its bell. **Nothing is known of the inside.** The rooms, the stairs, the lamps and all that stands about are ours, fitted into the measured shell. The room holds a Victrola, which is a joke of ours with time: see [Play the Victrola](../victrola.md). From outside the model differs from the photographs in two things. The door stands open, and the round lights in the roof show a lamp.
+One can walk in at the open door of the house with the tower and climb to a little room under its bell. **Nothing is known of the inside.** The rooms, the stairs, the papers, the furniture and the lamps are ours, fitted into the measured shell. The room holds a Victrola, which is a joke of ours with time: see [Play the Victrola](../victrola.md). From outside the model differs from the photographs in three things. The door stands open, the round lights in the roof show a lamp, and curtains of ours hang in the windows of the parlour, the landing and the tower room, which are real openings.

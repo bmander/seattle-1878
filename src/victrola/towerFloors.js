@@ -1,7 +1,7 @@
 // Walking up to the room in the tower, from Second by the long stair, or from Marion over the
 // terrace once the shops stand.
 import { indoors } from "../machinery/floors.js";
-import { FLOOR, floors, front, GONE, hall, inside, levels, margin, outside, reach, solids, stairs, START, SWAP, terrace, tower } from "./towerPlan.js";
+import { bay, FLOOR, floors, front, GONE, hall, inside, levels, margin, outside, parlour, reach, solids, stairs, START, SWAP, terrace, tower } from "./towerPlan.js";
 const { abs, hypot, max } = Math;
 
 export const stands = (year) => year >= START && year < GONE;
@@ -51,15 +51,19 @@ export function distance(X, Y, Z) {
   const [x, y] = inside(X, Y);
   return hypot(max(0, hall.x[0] - x, x - 3.33), max(0, front - 1.2 - y, y - hall.y[1]), max(0, Z - FLOOR - 15, FLOOR - 1 - Z));
 }
+// Whether a place is in the front parlour or in its bay.
+const parlours = (x, y, z) => z < parlour.high && x > parlour.x[0] - 0.05 && (x < parlour.x[1] && y > parlour.y[0] && y < parlour.y[1] || x > bay.x[0] && x < bay.x[1] && y > bay.y[0] && y <= parlour.y[0]);
 // Whether one is within its walls.
 export function within(X, Y, Z) {
   const [x, y] = inside(X, Y), z = Z - FLOOR, [p, q] = [x - tower.mid[0], y - tower.mid[1]];
   if (z < -0.6 || z > 15) return false;
   if (z > levels.attic - 0.3 && abs(p) < 1.55 && abs(q) < 1.5) return true;
+  if (parlours(x, y, z)) return true;
   return z < levels.attic - 0.3 ? x > hall.x[0] && x < hall.x[1] && y > front && y < hall.y[1] : x > -3.4 && x < 3.4 && y > -3.45 && y < 3.05 && z < 10;
 }
-// The storey of the plan that one is on: 0 the hall, 1 the landing, 2 the attic, 3 the tower, 4 the bell.
+// The storey of the plan that one is on: 0 the hall, 1 the landing, 2 the attic, 3 the tower, 4 the bell, 5 the parlour.
 export function storey(X, Y, Z) {
-  const [, y] = inside(X, Y), z = Z - FLOOR + 0.3;
+  const [x, y] = inside(X, Y), z = Z - FLOOR + 0.3;
+  if (parlours(x, y, z)) return 5;
   return z < 3.5 ? 0 : z < levels.attic - 0.5 ? 1 : z > 12 ? 4 : y < -3.45 ? 3 : 2;
 }

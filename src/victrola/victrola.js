@@ -2,7 +2,9 @@ import * as T from "three";
 import { drawing, plate, shop } from "../machinery/workshop.js";
 import { chance } from "../power/powerWalls.js";
 import { cos, lining, piece, PI, raised, sin, toned } from "../hotel/hotelWood.js";
+import { cushion, oilLamp } from "./furnish.js";
 import { ARM, pivot } from "./machine.js";
+import { sheets } from "./surfaces.js";
 import { high, lamps, levels, machine as its, rack, tower, trunk } from "./towerPlan.js";
 import { records } from "./records.js";
 // The machine in the little room, and the records beside it: a floor cabinet with the horn
@@ -266,44 +268,36 @@ export function buildVictrola(kit) {
   };
 }
 
-// The lamps on the way up, and what else there is in the little room.
-function lamp(b, [x, y, z], bracket) {
-  b.turned("brass", [x, y, z - 0.17], [x, y, z - 0.04], [[0, 0.05], [0.08, 0.052], [0.3, 0.075], [0.62, 0.07], [0.8, 0.03], [1, 0.028]], 18, 1);
-  b.turned("lit", [x, y, z - 0.03], [x, y, z + 0.035], [[0, 0.011], [0.4, 0.015], [1, 0.002]], 9);
-  for (let i = 0; i < 4; i++) { const w = (i * PI) / 2 + 0.4; b.rod("brass", [x + 0.03 * cos(w), y + 0.03 * sin(w), z - 0.045], [x + 0.036 * cos(w), y + 0.036 * sin(w), z + 0.0], 0.0015, 0.0015, 4); }
-  if (!bracket) return;
-  // An arm from the wall, which lies so far to the south.
-  b.pipe("iron", [[x, y, z - 0.18], [x, y, z - 0.22], [x + bracket, y, z - 0.22]], 0.008, { bend: 0.03, n: 7 });
-  b.block("iron", [x + bracket - 0.01, x + bracket], [y - 0.03, y + 0.03], [z - 0.3, z - 0.12], 0.003);
-}
-// The one in the little room hangs from the peak, over the heads of those who listen.
-function hanging(b, at) {
-  lamp(b, at);
+// What else there is in the little room. Its lamp hangs from the peak, over the heads of those
+// who listen.
+function hanging(b, g, at) {
+  oilLamp(b, g, at, { shade: true });
   const [x, y, z] = at, top = high - 0.02;
   b.rod("brass", [x, y, top - 0.02], [x, y, top + 0.02], 0.035, 0.035, 12);
   b.rod("iron", [x, y, z + 0.3], [x, y, top], 0.004, 0.004, 6);
-  b.ring("iron", [x, y, z - 0.105], [0, 0, 1], 0.082, 0.004, 20, 5);
-  for (const s of [-1, 1]) b.pipe("iron", [[x, y + s * 0.082, z - 0.105], [x, y + s * 0.125, z + 0.05], [x, y + s * 0.09, z + 0.24], [x, y, z + 0.3]], 0.004, { bend: 0.06, n: 10 });
+  b.ring("iron", [x, y, z - 0.105], [0, 0, 1], 0.075, 0.004, 20, 5);
+  for (const s of [-1, 1]) b.pipe("iron", [[x, y + s * 0.075, z - 0.105], [x, y + s * 0.18, z + 0.0], [x, y + s * 0.13, z + 0.22], [x, y, z + 0.3]], 0.004, { bend: 0.06, n: 10 });
   // A tin cap keeps its smoke from the boards.
   b.turned("steel", [x, y, z + 0.25], [x, y, z + 0.3], [[0, 0.1], [0.4, 0.07], [1, 0.012]], 18);
 }
 export function buildThings(kit) {
-  const b = lining(), [X, Y] = tower.mid, z = Z;
-  lamp(b, lamps[0], 0.165), lamp(b, lamps[1], 0.165), lamp(b, lamps[2]), lamp(b, lamps[3], X + tower.p - lamps[3][0]), hanging(b, lamps[4]), lamp(b, lamps[5], X + tower.p - lamps[5][0]);
-  // The table under the lamp in the attic reaches up to its foot.
-  const [lx, ly, lz] = lamps[2];
-  toned(b, 0.8, () => { b.block("cream", [lx - 0.13, lx + 0.13], [ly - 0.13, ly + 0.13], [levels.attic + 0.735, levels.attic + 0.74], 0.001); b.block("walnut", [lx - 0.09, lx + 0.09], [ly - 0.09, ly + 0.09], [levels.attic + 0.74, lz - 0.17], 0.01); });
-  // A trunk behind the hatch.
+  const b = lining(), g = lining(), sheet = sheets(kit), [X, Y] = tower.mid, z = Z;
+  hanging(b, g, lamps[4].slice(0, 3));
+  // A trunk behind the hatch, with a cushion for who likes to sit.
   const [t0, t1] = trunk.x, [u0, u1] = trunk.y, h = trunk.z;
   toned(b, 0.9, () => {
-    b.block("leather", trunk.x, trunk.y, [z + 0.01, z + h * 0.66], 0.01);
-    b.block("leather", trunk.x, trunk.y, [z + h * 0.675, z + h], 0.03);
-    for (const k of [0.12, 0.5, 0.88]) { const x = t0 + (t1 - t0) * k; b.box("fir", [x - 0.02, x + 0.02], [u0 - 0.005, u1 + 0.005], [z + 0.01, z + h + 0.005]); }
-    b.block("brass", [(t0 + t1) / 2 - 0.035, (t0 + t1) / 2 + 0.035], [u0 - 0.009, u0], [z + h * 0.5, z + h * 0.78], 0.002);
+    b.block("leather", trunk.x, trunk.y, [z + 0.01, z + h * 0.62], 0.01);
+    b.block("leather", trunk.x, trunk.y, [z + h * 0.635, z + h * 0.86], 0.02);
+    for (const k of [0.12, 0.5, 0.88]) { const x = t0 + (t1 - t0) * k; b.box("ash", [x - 0.02, x + 0.02], [u0 - 0.005, u1 + 0.005], [z + 0.01, z + h * 0.86 + 0.005]); }
+    b.block("brass", [(t0 + t1) / 2 - 0.035, (t0 + t1) / 2 + 0.035], [u0 - 0.009, u0], [z + h * 0.46, z + h * 0.74], 0.002);
+    for (const x of [t0, t1]) for (const q of [z + 0.02, z + h * 0.56]) b.block("bronze", [x - 0.006, x + 0.006], [u0 - 0.006, u0 + 0.05], [q, q + 0.05], 0.001);
   });
+  cushion(b, "plush", (x, y, q) => [x, y, q], [t0 + 0.01, t1 - 0.2], [u0 + 0.01, u1 - 0.01], [z + h * 0.86, z + h + 0.04], { square: 0.2 });
   // An album that somebody has left there.
-  b.block("claret", [t0 + 0.42, t1 - 0.03], [u0 + 0.06, u0 + 0.3], [z + h + 0.004, z + h + 0.035], 0.004);
+  toned(b, 1.2, () => { b.block("moss", [t1 - 0.18, t1 - 0.01], [u0 + 0.06, u0 + 0.3], [z + h * 0.87, z + h * 0.87 + 0.035], 0.004); });
   // The rug before the machine.
-  toned(b, 0.8, () => { b.box("wine", [X - 0.46, X + 0.19], [Y - 0.68, Y + 0.45], [z, z + 0.007]); b.box("gold", [X - 0.42, X + 0.15], [Y - 0.64, Y + 0.41], [z + 0.004, z + 0.0078]); b.box("green", [X - 0.4, X + 0.13], [Y - 0.62, Y + 0.39], [z + 0.004, z + 0.0085]); b.box("claret", [X - 0.3, X + 0.03], [Y - 0.52, Y + 0.29], [z + 0.004, z + 0.0092]); });
-  kit.add(b, "Lamps and things");
+  const [x0, x1, y0, y1] = [X - 0.46, X + 0.19, Y - 0.68, Y + 0.45], q = z + 0.006;
+  sheet.face("rug", [[x0, y0, q], [x1, y0, q], [x1, y1, q], [x0, y1, q]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  for (const y of [y0, y1]) for (let i = 0; i < 44; i++) { const x = x0 + ((i + 0.5) * (x1 - x0)) / 44; b.rod("cream", [x, y, z + 0.004], [x + 0.006 * (chance(i, 3) - 0.5), y + (y === y0 ? -0.03 : 0.03), z + 0.003], 0.002, 0.002, 3); }
+  kit.add(b, "Lamps and things"), kit.clear(g, "Glass of the lamp"), sheet.done("Room under the bell");
 }

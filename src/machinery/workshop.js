@@ -57,6 +57,11 @@ const paints = {
   slate: [[0.045, 0.048, 0.055], 0.42], marble: [[0.55, 0.54, 0.5], 0.4], porcelain: [[0.62, 0.6, 0.54], 0.5], lime: [[0.5, 0.48, 0.42], 0.01, 2],
   winding: [[0.13, 0.045, 0.022], 0.4, 2], rubber: [[0.03, 0.026, 0.024], 0.3], firebrick: [[0.36, 0.22, 0.12], 0.01, 2], ashes: [[0.2, 0.19, 0.18], 0, 2],
   matched: [[0.3, 0.19, 0.1], 0.12, 1], drab: [[0.17, 0.165, 0.13], 0.2],
+  // The house with the tower. Its boards, bricks and cloth are drawn in victrola/surfaces.js:
+  // 7 matched boards on edge, 8 level boards and floors along l, 9 floors along s, 10 even, 11 brick.
+  beads: [[0.3, 0.17, 0.08], 0.16, 7], cottage: [[0.46, 0.43, 0.33], 0.2, 7], planks: [[0.3, 0.19, 0.1], 0.08, 8], limed: [[0.43, 0.37, 0.27], 0.03, 8],
+  boards: [[0.36, 0.22, 0.11], 0.12, 8], across: [[0.36, 0.22, 0.11], 0.12, 9], plaster: [[0.6, 0.55, 0.45], 0.02, 10], linen: [[0.55, 0.5, 0.39], 0.02, 10], bricks: [[0.26, 0.085, 0.05], 0.02, 11],
+  plush: [[0.24, 0.028, 0.034], 0.05, 10], moss: [[0.05, 0.12, 0.075], 0.05, 10], mahogany: [[0.19, 0.06, 0.028], 0.42, 1], gilt: [[0.6, 0.4, 0.13], 0.55], ember: [[1.3, 0.17, 0.02], 0], fern: [[0.055, 0.16, 0.04], 0.14], crate: [[0.3, 0.2, 0.11], 0.04, 1],
   // The coats of two horses, their manes and legs, and their hooves.
   bay: [[0.15, 0.062, 0.03], 0.22], brown: [[0.075, 0.04, 0.026], 0.24], mane: [[0.02, 0.016, 0.015], 0.1], hoof: [[0.07, 0.06, 0.05], 0.1],
 };
@@ -568,8 +573,13 @@ void main(){
 #else
 #ifdef DRAWN
  vec4 t=texture2D(drawn,st);
+#ifdef SHEER
+ if(t.a<.02)discard;
+ vec4 paint=vec4(t.rgb/t.a,.02);
+#else
  if(t.a<.35)discard;
  vec4 paint=vec4(t.rgb,.08);
+#endif
  float open=inside;
 #else
  float open=grain.z;
@@ -610,10 +620,19 @@ void main(){
 #endif
  vec3 col=light(paint,at,n,open);
  col+=(paint.rgb*.16+.012)*lift;
+#ifdef SHEER
+ gl_FragColor=vec4(shown(haze(col,depth)),t.a);
+#else
  gl_FragColor=vec4(shown(haze(col,depth)),1.);
+#endif
 #endif
 }`,
   });
+}
+// Thin cloth, which the material of a drawing becomes: one sees through it as its alpha says.
+export function sheer(material) {
+  material.defines.SHEER = 1;
+  return Object.assign(material, { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
 }
 // Lettering or a dial on a flat plate, seen from the side that right and up make.
 export function plate(material, at, right, up, wide, high) {
