@@ -450,8 +450,8 @@ function frame(now) {
     pose.zoom = easedZoom(pose.zoom, zoomTarget, dt);
     invalidate();
   }
-  // The iris follows the light in the view, see iris.js.
-  const adapting = iris.step(beat, pose, viewer.camera.aspect);
+  // The iris follows the light in the view, see iris.js. Without a graphics card it goes there at once.
+  const adapting = iris.step(viewer.software ? Infinity : beat, viewer.camera, !!pose.photo);
   if (adapting) invalidate();
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
@@ -1054,14 +1054,14 @@ async function init() {
       terrains.clear();
       survey();
     }
-    const small = bytes(gablesOf(city)), stars = bytes(STARS).catch((e) => console.error(e)), face = picture(MOON).catch((e) => console.error(e));
+    const small = bytes(gablesOf(city)), stars = bytes(STARS).catch((e) => console.error(e));
+    // Nothing waits for the face of the moon.
+    picture(MOON).then((face) => { moon.show(face); invalidate(); }).catch((e) => console.error(e));
     if (back) await burnt.ask();
     gables.add(...unpack(await small, viewer.material).children);
     wind = plume(viewer.scene);
     const sky = await stars;
     if (sky) viewer.far.add(starMesh(sky));
-    const near = await face;
-    if (near) moon.show(near);
     viewer.prepare();
     raised = true;
     invalidate();

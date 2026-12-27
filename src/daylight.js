@@ -172,8 +172,9 @@ export const light = {
   other: { value: 0 },
   ...each(Object.keys(FIELDS), () => new Vector3()),
   ...each(Object.keys(PLAIN), () => 0),
-  ...each(["beamWay", "sunWay", "moonWay", "moonUp", "moonFace"], () => new Vector3()),
+  ...each(["beamWay", "sunWay", "moonWay"], () => new Vector3()),
   glowWay: { value: new Vector2() },
+  moonFace: { value: new Vector2() }, // how clearly the moon shows, and the share of it in the sun
   // How dark the sky is and how strong the moonlight, for iris.js.
   night: { value: 0 }, shine: { value: 0 },
   heaven: { value: new Matrix3() },
@@ -181,6 +182,8 @@ export const light = {
   ...season.uniforms,
 };
 
+// The radius of the moon in the sky, in radians. It is about twice that of the real one, as in a painting.
+export const MOON_SIZE = 0.0088;
 // The moon lights what the sun has left. Its light is more than nature gives, as in a painting.
 const MOON = [0.135, 0.178, 0.262];
 function target(at, still, pace = 0) {
@@ -193,12 +196,10 @@ function target(at, still, pace = 0) {
   // Stars that whirl round would glitter, and so would the iris, see iris.js.
   const calm = 1 - smooth(0.3, 1.2, pace);
   q.stars *= calm;
-  q.night = own * smooth(-4, -10, sun.alt) * calm;
+  q.night = own * dark * calm;
   q.shine = shine * calm;
   q.sunWay = way(sun.alt, sun.az);
   q.moonWay = way(moon.alt, moon.az);
-  q.moonUp = way(moon.pole.alt, moon.pole.az);
-  q.waxing = moon.waxing;
   q.lit = moon.lit;
   q.moonlit = sun.alt < -2.5;
   if (q.moonlit) {
@@ -216,7 +217,7 @@ function target(at, still, pace = 0) {
 // The numbers follow the time a little late, and the more so the faster it goes. Whoever
 // throws the days past sees them run into one light and no flashes, see sunTrail.js.
 let key = "", done = false, photographed = false, rate = 0, was = when.at, shown = when.at;
-const ways = { sunWay: new Vector3(), moonWay: new Vector3(), moonUp: new Vector3(), beamWay: new Vector3() };
+const ways = { sunWay: new Vector3(), moonWay: new Vector3(), beamWay: new Vector3() };
 function put(q, k) {
   const near = (u, to) => (k === 1 || abs(to - u) < 1e-4 ? to : u + (to - u) * k);
   let gap = 0;
@@ -232,10 +233,10 @@ function put(q, k) {
   }
   light.glowWay.value.set(near(light.glowWay.value.x, q.glowWay[0]), near(light.glowWay.value.y, q.glowWay[1])).normalize();
   // The ways follow late as well, or a sun that whirls round would flicker on every wall.
-  for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["moonUp", q.moonUp], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
+  for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
   light.night.value = q.night;
   light.shine.value = q.shine;
-  light.moonFace.value.set(q.moon, q.lit, q.waxing ? 1 : -1);
+  light.moonFace.value.set(q.moon, q.lit);
   // A sun on the very horizon would cast shadows without end.
   const w = light.beamWay.value;
   if (w.y < 0.035) w.setY(0.035).normalize();

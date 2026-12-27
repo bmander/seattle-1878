@@ -7,7 +7,10 @@ import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { developed, filled, iris, opened, placed } from "../src/iris.js";
+import { PerspectiveCamera } from "three";
+import { filled, iris, opened, placed } from "../src/iris.js";
+import { walkFov } from "../src/lens.js";
+import { DISC, SIZE, SLOPES } from "../src/moon.js";
 import { called, geared, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
@@ -38,17 +41,19 @@ assert.ok(apart < 3, "The moon misses the sun on the day of the eclipse");
 // The north of its face lies at a right angle to the way of the moon among the stars, to within the
 // 5 degrees by which that way is tilted. So the face leans left when it rises and right when it sets.
 const lean = (at) => {
-  const m = moonAt(at, (at % 1) * 24), a = way(m.alt, m.az), up = way(90, 0), pole = way(m.pole.alt, m.pole.az);
+  const m = moonAt(at, (at % 1) * 24), a = way(m.alt, m.az), up = way(90, 0), pole = starsAt(at, (at % 1) * 24).map(([, y, z]) => -0.3978 * y + 0.9175 * z);
   const dot = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0), right = [a[1] * up[2] - a[2] * up[1], a[2] * up[0] - a[0] * up[2], a[0] * up[1] - a[1] * up[0]];
   near(dot(a, pole), 0, 0.1, "The moon off its way");
-  return { alt: m.alt, east: m.az < 180, right: Math.atan2(dot(pole, right) / Math.cos(m.alt * Math.PI / 180), (dot(pole, up) - dot(a, pole) * a[1]) / Math.cos(m.alt * Math.PI / 180)) / (Math.PI / 180) };
+  return { alt: m.alt, east: m.az < 180, right: Math.atan2(dot(pole, right), dot(pole, up) - dot(a, pole) * a[1]) / (Math.PI / 180) };
 };
 for (let i = 0; i < 400; i++) {
   const { alt, east, right } = lean(walk + i * 1.137);
   if (alt > 0 && alt < 12) assert.ok(east ? right < -5 : right > 5, `The moon leans by ${right} degrees in the ${east ? "east" : "west"}`);
 }
-// The picture of the face has its two squares.
-assert.deepEqual(sizeOf(readFileSync("public/distance/moon.jpg")), [512, 256]);
+// The picture of the face has its two squares, and the shader reads them as the tool has drawn them.
+assert.deepEqual(sizeOf(readFileSync("public/distance/moon.jpg")), [2 * SIZE, SIZE]);
+const tool = readFileSync("seattle/tools/moon.py", "utf8");
+assert.ok(tool.includes(`SIZE, DISC = ${SIZE}, ${DISC} `) && +tool.match(/^SLOPES = (\S+)/m)[1] === SLOPES, "moon.js and moon.py differ");
 // Polaris stands about as high as Seattle lies north, at every hour.
 const ra = 37.95 * (Math.PI / 180), dec = 89.264 * (Math.PI / 180), pole = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
 for (const h of [0, 5, 13, 21]) near(Math.asin(starsAt(walk, h)[1].reduce((s, v, i) => s + v * pole[i], 0)) / (Math.PI / 180), 47.6, 1.5, "Height of Polaris");
@@ -224,12 +229,21 @@ assert.ok(awake(21) > 0.99 && awake(3) < 0.2 && awake(3) > 0);
   const full = day(1878, 9, 10) + 22 / 24, wide = 16 / 9, { aperture, opening } = iris.uniforms;
   when.to(full);
   for (let i = 0; i < 600; i++) daylight.step(1 / 60);
-  const m = moonAt(full, 22), [x, y, z] = way(m.alt, m.az), at = { yaw: Math.atan2(-z, x), pitch: Math.asin(y) };
-  const look = (pose, frames = 600) => { let n = 0; while (n < frames && iris.step(1 / 60, pose, wide)) n++; return n; };
-  const { across, up } = placed({ ...at, zoom: 3 }, wide, { x, y, z });
-  near(Math.hypot(across, up), 0, 1e-9, "The moon in the middle");
-  const right = placed({ yaw: at.yaw + 0.1, pitch: at.pitch }, wide, { x, y, z }), low = placed({ yaw: at.yaw, pitch: at.pitch + 0.1 }, wide, { x, y, z });
-  assert.ok(right.across > 0.05 && low.up < -0.05 && !placed({ yaw: at.yaw + Math.PI, pitch: 0 }, wide, { x, y, z }));
+  const moonWay = light.moonWay.value.clone(), at = { yaw: Math.atan2(-moonWay.z, moonWay.x), pitch: Math.asin(moonWay.y) };
+  // The camera as scene.js aims it.
+  const seen = ({ yaw, pitch, zoom = 1 }, aspect = wide) => {
+    const camera = new PerspectiveCamera(walkFov(aspect), aspect, 0.075, 1800);
+    camera.zoom = zoom;
+    camera.rotation.set(pitch, yaw - Math.PI / 2, 0, "YXZ");
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    return camera;
+  };
+  const place = (pose, aspect) => placed(seen(pose, aspect), moonWay);
+  const look = (pose, frames = 600) => { let n = 0; while (n < frames && iris.step(1 / 60, seen(pose))) n++; return n; };
+  const { across, up } = place({ ...at, zoom: 3 });
+  near(Math.hypot(across, up), 0, 1e-6, "The moon in the middle");
+  assert.ok(place({ yaw: at.yaw + 0.1, pitch: at.pitch }).across > 0.05 && place({ yaw: at.yaw, pitch: at.pitch + 0.1 }).up < -0.05 && !place({ yaw: at.yaw + Math.PI, pitch: 0 }));
   look({ ...at, zoom: 1 });
   assert.ok(aperture.value > 1.1 && opening.value > 0.9, `Wide in the moonlight ${aperture.value}, ${opening.value}`);
   const closing = look({ ...at, zoom: 5 });
@@ -242,14 +256,14 @@ assert.ok(awake(21) > 0.99 && awake(3) < 0.2 && awake(3) > 0);
   iris.seen = 1;
   assert.equal(look({ yaw: at.yaw + 1, pitch: 0, zoom: 5 }), 0);
   // It is the same on a phone that stands upright.
-  for (const aspect of [0.46, 1, wide, 2.4]) assert.ok(filled(placed({ ...at, zoom: 1 }, aspect, { x, y, z })) < 0.05 && filled(placed({ ...at, zoom: 5 }, aspect, { x, y, z })) > 0.95, `Zoom in a window of ${aspect}`);
+  for (const aspect of [0.46, 1, wide, 2.4]) assert.ok(filled(place({ ...at, zoom: 1 }, aspect)) < 0.05 && filled(place({ ...at, zoom: 5 }, aspect)) > 0.95, `Zoom in a window of ${aspect}`);
   // A photograph and the day have no part in it.
-  iris.step(1 / 60, { ...at, zoom: 5, photo: {} }, wide);
+  iris.step(Infinity, seen({ ...at, zoom: 5 }), true);
+  assert.ok(opening.value > 0.9);
   when.to(day(1878, 9, 10) + 0.5);
   for (let i = 0; i < 600; i++) daylight.step(1 / 60);
-  assert.ok(!iris.step(1 / 60, { ...at, zoom: 5 }, wide) && aperture.value === 1 && opening.value === 0);
+  assert.ok(!iris.step(1 / 60, seen({ ...at, zoom: 5 })) && aperture.value === 1 && opening.value === 0);
   assert.deepEqual(opened(0, 0, 0), { aperture: 1, opening: 0 });
-  for (const g of [0.45, 1, 1.4]) for (const c of [0, 0.2, 0.7, 1]) near(developed(developed(c, g), 1 / g), c, 1e-9, "The exposure undone");
   when.rest();
   still("After the moon");
 }

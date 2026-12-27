@@ -21,6 +21,7 @@ KIT = "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a0047
 # The colour of the ground, and its height in half metres, both by longitude and latitude.
 GROUND, HEIGHT = "lroc_color_2k.jpg", "ldem_4_uint.tif"
 SIZE, DISC = 256, 124  # A square and the radius of the moon in it, in pixels. As in moon.js.
+FINE = 4               # So many points a side make one pixel.
 SLOPES = .35           # As in moon.js.
 RADIUS = 1737400
 
@@ -35,10 +36,10 @@ def fetch(name):
     return cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
 
 
-def near_side(chart, fine=4):
+def near_side(chart):
     """A chart by longitude and latitude, with 0 east in its middle, as a disc seen from afar."""
-    n = SIZE*fine
-    x, y = np.meshgrid(*[(np.arange(n) + .5 - n/2)/(DISC*fine)]*2)
+    n = SIZE*FINE
+    x, y = np.meshgrid(*[(np.arange(n) + .5 - n/2)/(DISC*FINE)]*2)
     # What lies beyond the rim takes the colour of the rim, so that none of it shows a seam.
     k = np.maximum(1, np.hypot(x, y)/.998)
     x, y = x/k, -y/k
@@ -59,9 +60,7 @@ def slopes(metres):
 
 def bake():
     ground, height = fetch(GROUND), fetch(HEIGHT)
-    if ground.ndim == 3:
-        ground = cv2.cvtColor(ground, cv2.COLOR_BGR2GRAY)
-    pale = near_side(ground.astype(np.float32))
+    pale = near_side(cv2.cvtColor(ground, cv2.COLOR_BGR2GRAY).astype(np.float32))
     y, x = np.mgrid[:SIZE, :SIZE] + .5 - SIZE/2
     on = np.hypot(x, y) < DISC*.97
     # The seas are dark and the young craters with their rays shine.

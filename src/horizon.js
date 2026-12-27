@@ -6,8 +6,7 @@ import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { light, lightGLSL } from "./daylight.js";
-import { developedGLSL, iris } from "./iris.js";
-import { MOON_SIZE, moon, moonGLSL } from "./moon.js";
+import { moon, moonGLSL } from "./moon.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { KINDS, cardGLSL } from "./season.js";
 import { meanSkyGLSL } from "./meanSky.js";
@@ -71,12 +70,10 @@ vec3 skyAt(vec3 v) {
 }
 `;
 // What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
-const bodies = developedGLSL + moonGLSL + `
+const bodies = moonGLSL + `
 uniform float starLight;
-uniform mat3 heaven;
 // The sun itself and the moon with its phase, before the sky and behind its clouds.
 vec3 bodies(vec3 col,vec3 v){
-  float wide=length(fwidth(v))/${MOON_SIZE};
   if(starLight>.01){
     // The Milky Way, by its pole and its middle.
     vec3 at=v*heaven;
@@ -92,7 +89,7 @@ vec3 bodies(vec3 col,vec3 v){
     float through=(1.-deck)*(1.-murky(320./(max(0.,v.y)+.03)));
     col=mix(col,vec3(1.,.985,.93),max(smoothstep(.0105,.0085,d),.8*exp(-d*70.))*(1.-rush)*min(1.,l+.35)*through);
   }
-  return moonOn(col,v,wide,1.-rush);
+  return moonOn(col,v,1.-rush);
 }
 `;
 // The evening haze lies low, and does not reach up to the height of the print.
@@ -598,7 +595,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 48, 24),
     new T.ShaderMaterial({
-      uniforms: { ...uniforms, ...moon.uniforms, ...iris.uniforms },
+      uniforms: { ...uniforms, ...moon.uniforms },
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 dir;

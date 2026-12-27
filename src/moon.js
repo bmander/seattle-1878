@@ -3,36 +3,39 @@
 // rises to the east. python3 -m seattle.tools.moon makes it. The moon always turns the same side
 // to us. Its rocking by some degrees, the libration, is left out.
 import * as T from "three";
+import { MOON_SIZE } from "./daylight.js";
+import { developedGLSL, iris } from "./iris.js";
 
 // Until the picture has come the moon is evenly grey and smooth.
 const plain = new T.DataTexture(new Uint8Array([190, 190, 190, 255, 128, 128, 128, 255]), 2, 1);
 plain.needsUpdate = true;
 export const moon = {
-  uniforms: { moonMap: { value: plain } },
+  uniforms: { moonMap: { value: plain }, ...iris.uniforms },
   // bitmap: the picture. Its first row is the north.
   show(bitmap) {
     const map = new T.Texture(bitmap);
     map.flipY = false;
-    map.generateMipmaps = true;
-    map.minFilter = T.LinearMipmapLinearFilter;
     map.needsUpdate = true;
     this.uniforms.moonMap.value = map;
   },
 };
 
+// The side of a square and the radius of the moon in it, in pixels, as in moon.py.
+export const SIZE = 256, DISC = 124;
 // The slope that the second square shows as white. Black is as much downhill, and grey is level.
 export const SLOPES = 0.35;
 // How much steeper than they are the slopes are drawn, so that the craters show from so far away.
 const RELIEF = 2;
-// The radius of the moon in the sky, in radians. It is about twice that of the real one, as in a painting.
-export const MOON_SIZE = 0.0088;
-// Needs developed() and the uniforms of iris.js.
-export const moonGLSL = `
+export const moonGLSL = developedGLSL + `
+uniform float opening;
+uniform mat3 heaven;
 uniform sampler2D moonMap;
-uniform vec3 moonWay,moonUp,moonFace;
-// The sky with the moon before it. v is a direction, wide how much of the moon's radius a point of the
-// screen covers there, and still 1 unless the days run past.
-vec3 moonOn(vec3 col,vec3 v,float wide,float still){
+uniform vec3 moonWay;
+uniform vec2 moonFace;
+// The sky with the moon before it. v is a direction, and still is 1 unless the days run past.
+vec3 moonOn(vec3 col,vec3 v,float still){
+  // How much of the moon's radius a point of the screen covers.
+  float wide=length(fwidth(v))/${MOON_SIZE};
   float d=length(v-moonWay)/${MOON_SIZE},there=moonFace.x*still;
   if(there<=0.||d>18.)return col;
   float disc=1.-smoothstep(1.-wide*.5,1.+wide*.5,d);
@@ -40,18 +43,18 @@ vec3 moonOn(vec3 col,vec3 v,float wide,float still){
   col+=vec3(.2,.23,.27)*there*moonFace.y*(1.+opening)*exp(-max(1.,d)*.42/(1.+.4*opening));
   if(disc<=0.)return col;
   // Right and up on the face, and z towards us. The axis of the moon stands upright on the way of
-  // the sun among the stars, so that the face leans to the left when it rises and to the right when it sets.
-  vec3 up=normalize(moonUp-moonWay*dot(moonUp,moonWay)),right=cross(moonWay,up);
+  // the sun among the stars, to within 1.5 degrees, so that the face leans to the left when it rises and to the right when it sets.
+  vec3 pole=heaven*vec3(0.,-.3978,.9175),up=normalize(pole-moonWay*dot(pole,moonWay)),right=cross(moonWay,up);
   vec2 at=vec2(dot(v-moonWay,right),dot(v-moonWay,up))/${MOON_SIZE};
   at/=max(1.,length(at)*1.002);
   float z=sqrt(max(0.,1.-dot(at,at)));
   // The sun as seen from the moon. It is so far away that it stands there as it does for us.
   float back=2.*moonFace.y-1.;
-  vec3 aside=sunWay-moonWay*dot(sunWay,moonWay);
-  vec2 to=normalize(vec2(dot(aside,right),dot(aside,up))+vec2(1e-6,0.))*sqrt(max(0.,1.-back*back));
-  vec2 uv=vec2(.25+at.x*.2421875,.5-at.y*.484375);
-  float lod=max(0.,log2(wide*75.));
-  float pale=textureLod(moonMap,uv,lod).r,rise=(textureLod(moonMap,uv+vec2(.5,0.),lod).r-.50196)*${2 * RELIEF * SLOPES};
+  vec2 to=normalize(vec2(dot(sunWay,right),dot(sunWay,up))+vec2(1e-6,0.))*sqrt(max(0.,1.-back*back));
+  vec2 uv=vec2(.25,.5)+at*vec2(${DISC / SIZE / 2},${-DISC / SIZE});
+  // Somewhat sharper than one point of the picture for one of the screen.
+  float lod=max(0.,log2(wide*${0.6 * DISC}));
+  float pale=textureLod(moonMap,uv,lod).r,rise=(textureLod(moonMap,uv+vec2(.5,0.),lod).r-${128 / 255})*${2 * RELIEF * SLOPES};
   // Ground that rises to the east looks west. Low light shows that, and high light hides it.
   vec3 n=normalize(vec3(at,z)-rise*vec3(max(.05,z),0.,-at.x));
   float high=dot(n,vec3(to,back)),round=dot(vec3(at,z),vec3(to,back));

@@ -1,8 +1,7 @@
 // The stars of the night, as they stood over the town at the hour. The file is made by
 // python3 -m seattle.tools.stars. Without it the night has none.
 import * as T from "three";
-import { light } from "./daylight.js";
-import { MOON_SIZE } from "./moon.js";
+import { MOON_SIZE, light } from "./daylight.js";
 import { sunTrail } from "./sunTrail.js";
 
 const RAD = Math.PI / 180;
@@ -23,7 +22,7 @@ export function starMesh(bytes, pixels = 1) {
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    vertexShader: `uniform mat3 heaven;uniform vec3 moonWay,moonFace;uniform float starLight,rush,pixels;attribute vec2 look;varying vec3 tint;varying float size;
+    vertexShader: `uniform mat3 heaven;uniform vec3 moonWay;uniform vec2 moonFace;uniform float starLight,rush,pixels;attribute vec2 look;varying vec3 tint;varying float size;
   void main(){
     vec3 v=heaven*position;
     float bright=pow(10.,-.13*(look.x-1.2)),low=smoothstep(.015,.32,v.y);

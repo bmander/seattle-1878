@@ -446,7 +446,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const watch = lookout(whole);
-  send([watch.mesh]);
+  send([watch.mesh], { wait: true });
   const rain = rainfall(shadows.roof, uniforms.pixel);
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   function resize() {
@@ -579,7 +579,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     renderWorld(camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
-    if (!flight) watch.look(renderer, pose, camera.aspect, surface.depthTexture);
+    if (!flight) watch.look(renderer, camera, !!pose.photo, surface.depthTexture, !!moving);
     wetted = rain.any && !pose.photo ? surface.depthTexture : null;
     if (!wetted) return;
     shadows.overhead(renderer, camera, standing, view.hurried);
