@@ -1,4 +1,6 @@
 // A canvas that one can drag and zoom. It lies as the streets do: scene x to the right, y up.
+import { wheeled } from "../lens.js";
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const CLOSEST = 7, FARTHEST = 0.035;
 const within = (s) => Math.max(FARTHEST, Math.min(CLOSEST, s));
@@ -53,9 +55,9 @@ export class MapView {
     canvas.onpointerleave = () => fingers.size || hover(null);
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? canvas.clientHeight : 1, p = at(e), under = this.world(p);
+      const p = at(e), under = this.world(p);
       this.stop();
-      this.scale = within(this.scale * Math.exp(-0.0016 * e.deltaY * unit));
+      this.scale = within(wheeled(this.scale, e, canvas.clientHeight));
       this.hold(under, p);
     }, { passive: false });
   }

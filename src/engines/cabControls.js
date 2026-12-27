@@ -34,6 +34,5 @@ export function cabControls(spec) {
       { id: "switch", name: "Throw the switch", keys: ["T"], kind: "press", apart: true, does: "Signs to the switchman to throw the next switch, ahead or behind as the Johnson bar points. Not while anything stands on it." },
       { id: "table", name: "Turn the table", keys: ["R"], kind: "press", apart: true, does: "The crew walks the turntable half round. The engine has to stand on it alone and still." },
     ] : []),
-    { id: "leave", name: "Climb down", keys: ["E"], kind: "press", apart: true, head: true, does: "Only at a stand." },
   ];
 }

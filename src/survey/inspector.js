@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { sites } from "./fitGeometry.js";
 import { evidence } from "./buildings.js";
+import { metres } from "../maths.js";
 import { sourceName } from "./sources.js";
 import { chapter, el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 import { pathOf } from "./silhouette.js";
@@ -37,6 +38,7 @@ function reasons(life) {
     box.append(/^https?:/.test(source) ? sourceLink(sourceName(source), source) : el("small", "", source));
   // The village before the town has a chapter that gives the page for each detail.
   if (/^(DZ|V-canoe)/.test(life.id)) box.append(chapter("dzidzilalich"));
+  if (life.id === "CM0001") box.append(chapter("seattle-cemetery"));
   return box;
 }
 
@@ -83,8 +85,6 @@ export function sightThumb(photo, outline) {
   frame.append(svg);
   return thumb;
 }
-
-export const metres = (far) => far < 30 ? Math.round(far) + " m" : far < 1000 ? 5 * Math.round(far / 5) + " m" : (far / 1000).toFixed(1) + " km";
 
 // `goTo(year, site)` takes the walk to a date, `actions.go(site)` before the building,
 // `actions.map(site)` shows it on the map, `actions.model(on)` in place of its photograph, and
@@ -335,10 +335,12 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
     }
     // The first outline of a visit takes a moment, so the panel does not wait for them.
     let looked = false;
-    function look() {
+    async function look() {
       if (looked || !panel.contains(sights)) return;
       looked = true;
-      const sighted = sightedBy(site);
+      // The walls of a building that is gone may still have to come.
+      const sighted = await sightedBy(site);
+      if (!panel.contains(sights)) return;
       // Only its own years count.
       const count = sighted.clear.length + sighted.hidden.length;
       if (count) seen.textContent += " · " + count;

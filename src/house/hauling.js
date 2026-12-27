@@ -1,7 +1,7 @@
 import * as T from "three";
 import { MPH } from "../engines/engines.js";
 import { gaugeRow, make, panelRows, partOf } from "../machinery/hands.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, tool, wreckNote } from "../machinery/post.js";
+import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, stepDown } from "../machinery/seat.js";
 import { clamp, wrap } from "../maths.js";
 import { evening, when } from "../time.js";
@@ -43,7 +43,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   const lot = bill.data.site.at, gate = [lot[0] + 8, lot[1] - 2];
   const doors = town.legs.filter((q) => q.street === "Fourth" && /Marion|Madison/.test(q.from) && /Marion|Madison/.test(q.to)).map((leg) => ({ leg, at: town.along(leg, ...gate)[1] }));
   let model = null, aboard = false, crewed = false, quick = false, inputs = new Map(), look = 0, clock = 0, tick = 0, stands = "", moving = false, told = null;
-  const held = new Set(), calls = offers(() => clock), fold = folding();
+  const held = new Set(), calls = offers(() => clock), fold = folding(), me = {};
 
   // --- Where the wagon is. ---
   const place = () => way.point(way.at - BASE / 2);
@@ -78,10 +78,11 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     model?.carry(bill.lines, onto());
   }
   const available = () => bill.stacked.length > 0 && !pose.photo && evening(when.now) && when.now < job.dates.until;
-  // The day on which a load goes.
+  // The day on which a load goes. The days up to it pass over the work, and from elsewhere it is
+  // a journey, for which somebody can bar the way. Then the answer is false.
   function toDay(k) {
     const on = job.loadDays[k];
-    if (when.now < on - EPS || when.now >= job.dates.until) when.set(on);
+    if (when.now < on - EPS || when.now >= job.dates.until) return when.set(on, { passes: evening(when.now) && on > when.now });
   }
 
   // The crew has it: it stands at the end that is nearer to whoever looks.
@@ -124,7 +125,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     job.carried = 0;
     team.reset();
     stands = "";
-    $("cabWreck").hidden = true;
+    clearWreck();
   }
   function board() {
     if (!available()) return;
@@ -138,9 +139,8 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     ride(0);
     Object.assign(pose, { yaw: look, pitch: -0.2 });
     api.zoom(0.78);
+    calls.ride(true);
     panel();
-    document.querySelector("main").classList.add("aboard");
-    calls.end();
     say(job.carried ? "The lines are in your hands, and a load is on." : "The lines are in your hands.", 5);
     api.changed();
   }
@@ -155,7 +155,9 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     });
     aboard = quick = false;
     held.clear();
-    clearPanel();
+    clearPanel(me);
+    clearWreck();
+    calls.ride(false);
     hush();
     api.zoom(1);
     calls.wait(1.5);
@@ -220,15 +222,13 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
   // --- The panel. ---
   const text = { left: "left,", right: "right,", on: "ahead," };
   function panel() {
-    const box = $("cab"), rows = panelRows(controls, { set() {}, work, text: String });
+    const rows = panelRows(controls, { set() {}, work, text: String });
     inputs = rows.inputs;
-    box.hidden = false;
-    box.replaceChildren(
+    showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: "Lumber wagon" }),
         make("div", { className: "gauges" }, ...[["load", "Load, lb"], ["breath", "Breath"], ["speed", "Pace"], ["hill", "The hill"], ["corner", "Next corner"]].map(([id, name]) => gaugeRow(inputs, id, name))),
         make("div", { className: "cabTools" },
-          tool("House order", "P", mill.paper), fold.button(box),
-          tool("Step down", "E", down))),
+          tool("House order", "P", mill.paper), fold.button($("cab")))),
       make("div", { className: "cabBody" }, rows.switches));
     refresh();
   }
@@ -279,12 +279,10 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     refresh();
   }
   const keys = keyboard({
-    pose, held, work, find: (k) => byKey(controls, k), free: ["escape", "f", "0"],
-    stir() {}, // one keeps the seat
+    pose, held, work, find: (k) => byKey(controls, k), free: ["escape", "f", "0", "e"], stir() {},
     press(k) {
-      if (k !== "p" && k !== "e") return;
-      if (k === "p") mill.paper();
-      else down();
+      if (k !== "p") return;
+      mill.paper();
       return true;
     },
   });
@@ -327,7 +325,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     }
   }
   function mourn() {
-    const begin = () => { $("cabWreck").hidden = true; put("pile"); weigh(); api.changed(); };
+    const begin = () => { clearWreck(); put("pile"); weigh(); api.changed(); };
     wreckNote(wrecks[team.wrecked], ["Begin again at the wharf", begin], ["Leave it to the crew", () => { leave(); give(); }]);
   }
 
@@ -402,7 +400,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     // From the paper: to the pile, on a day on which there is something to haul, and up on the seat.
     begin() {
       if (job.hauled >= job.loads.length) return;
-      toDay(job.hauled);
+      if (toDay(job.hauled) === false) return;
       if (!job.driven) stands = "";
       board();
     },
@@ -453,7 +451,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
       if (clock >= tick) {
         tick = clock + 0.1;
         word();
-        if (aboard) refresh();
+        if (aboard) refresh(), calls.make("Step down", down, true);
         else offer(available() && (from(place()) < 3.6 || from(way.point(way.at + TEAM)) < 2.6), true);
       }
       return moved;

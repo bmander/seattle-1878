@@ -1,28 +1,36 @@
-import { MathUtils, Vector3, TextureLoader, ImageLoader } from "three";
+import { Group, MathUtils, Vector3 } from "three";
 import { views as photos } from "./survey/controls.js";
 import { approach, during } from "./approach.js";
 import { townMap } from "./atlas/index.js";
 import { footprints, sites1878 } from "./footprints.js";
 import { buildingAt } from "./survey/buildings.js";
-import { bytes, unpack, stream, extend } from "./city.js";
-import { culled, splitLarge } from "./chunks.js";
+import { asked } from "./asked.js";
+import { bytes, unpack, stream, extend, townOf } from "./city.js";
+import { picture } from "./bytes.js";
+import { culled, split, splitLarge } from "./chunks.js";
+import { rest } from "./rest.js";
 import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
-import { spare, whole } from "./spare.js";
+import { advance, spare, until, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
-import { buildingInspector, metres } from "./survey/inspector.js";
-import { BEFORE, FRONTAGE, millPhase, millSettings } from "./mill.js";
+import { MOVES, TURN, dragged, easedZoom, wheeled, zoomed } from "./lens.js";
+import { metres, smooth } from "./maths.js";
+import { buildingInspector } from "./survey/inspector.js";
+import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
 import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
 import { createFirst } from "./first/index.js";
 import { heading, onward } from "./survey/photoGeometry.js";
 import { driving } from "./engines/driving.js";
+import { engines } from "./engines/trains.js";
 import { nearestCorner, region } from "./placeName.js";
 import { findPlace, landmarks, threshold } from "./places.js";
-import { createViewer } from "./scene.js";
+import { turned } from "./easel.js";
+import { createViewer, paint } from "./scene.js";
+import { inventoryPanel } from "./inventoryPanel.js";
 import { settingsMenu } from "./settings.js";
 import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
@@ -37,35 +45,42 @@ import { surveyUI } from "./survey/survey.js";
 import { daylight, light } from "./daylight.js";
 import { season } from "./season.js";
 import { sunTrail } from "./sunTrail.js";
+import { unpacking } from "./tables.js";
 import { weather } from "./weather.js";
 import { weatherGlass } from "./weatherGlass.js";
 import { ribbon } from "./ribbon.js";
+import { dateline } from "./dateline.js";
 import { off } from "./switches.js";
-import { WALK, evening, when } from "./time.js";
-import { START } from "./years.js";
-import { EXTRAS, FIRST_FILES, PICTURES, gablesOf } from "./files.js";
+import { WALK, evening, span, when } from "./time.js";
+import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, PICTURES, SIGHTINGS, STARS, TOWN_FILES, WEATHER, gablesOf } from "./files.js";
+import { begin, clear, prepare } from "./later/begin.js";
 import { FROM } from "./later/ground/plan.js";
+import { crew } from "./crew.js";
+import { SEA } from "./later/ground/base.js";
 import { timeline } from "./timeline.js";
-import { parseView, viewHash, viewZoom } from "./viewHash.js";
+import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
-import { building } from "./house/building.js";
-import { working } from "./mill/working.js";
 import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
 const $ = (id) => document.getElementById(id),
   canvas = $("world"),
-  touchScreen = matchMedia("(pointer: coarse)"),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)"),
   params = new URLSearchParams(location.search);
-let opening = globalThis.overture, comparison, behind, cameras, flight, inspector, wind, sounds, settings, face, years, hours, glass;
+// What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
+const entry = globalThis.overture, waiting = () => !!entry && !shown;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, face, years, hours, glass, telling;
 let viewer,
   driver,
   later,
   footing,
   city,
   streamer,
+  block, // the town of 1878, see townOf() in city.js
+  burnt, // what of it is gone in later years, see rest.js
   terrain,
+  begun = null, // what the crew works out of the later ground, see src/later/begin.js
   pose = { zoom: 1 },
   zoomTarget = 1,
   keys = new Set(),
@@ -77,6 +92,8 @@ let viewer,
   drew = false,
   running = false,
   grown = false,
+  raised = false, // whether the town of 1878 stands
+  looks = 0, // how often the walk has gone over what it needs around the eye
   watch;
 // The steps of the size in motion, see pace.js. A ride begins at the full size of
 // a picture at rest, and has one step more.
@@ -99,10 +116,16 @@ function flyTo(target, animate) {
     : null);
 }
 function setZoom(value) {
-  zoomTarget = Math.abs(value - 1) < 1e-6 ? 1 : clamp(value, 0.65, 5);
+  zoomTarget = zoomed(value);
   const button = $("walkZoom");
   button.hidden = zoomTarget === 1;
   button.textContent = zoomTarget.toFixed(2) + "×  ↺";
+}
+// The height at which one stands. Until the streets and wharves of later years are there, one
+// waits for them above the water and not on the bed of the bay.
+function level(x, y) {
+  const z = terrain.height(x, y);
+  return later || Math.max(when.now, when.goal) < FROM || terrain.valid(x, y) ? z : Math.max(z, SEA + 3);
 }
 // The spot that was chosen. A date may move one off it, and another date back to it.
 let spotted = [0, 0];
@@ -110,14 +133,15 @@ function position(x, y) {
   workplaces.leave();
   inspector?.close();
   spotted = [x, y];
-  Object.assign(pose, { x, y, z: terrain.height(x, y) });
+  Object.assign(pose, { x, y, z: level(x, y) });
   dirty = changed = true;
 }
 function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
-// Whether one drives an engine, a street car or the wagon.
+// Whether one is up on an engine, a street car, the wagon or the bicycle. It has the date and the
+// place then. All else is the same as on foot.
 const aboard = () => workplaces.riding;
 // Stand at one of the landmarks or named views, framed as it was meant.
 function stand({ at, look, lens, photo }) {
@@ -128,7 +152,7 @@ function stand({ at, look, lens, photo }) {
   if (lens) {
     const { least, tangent } = lens;
     const field = (2 * Math.atan(aspect() * tangent) * 180) / Math.PI;
-    setZoom(viewZoom(pose, aspect(), Math.max(least, field)));
+    setZoom(viewZoom(aspect(), Math.max(least, field)));
   }
   pose.zoom = zoomTarget;
   if (photo) comparison?.preferred(photo);
@@ -175,9 +199,9 @@ function walkAgain(year) {
 function goBefore(site, asked = when.now) {
   const all = allTown(), row = all.byId(site.id);
   if (!row) return;
-  walkAgain();
   const year = during(row, asked);
-  when.set(year);
+  walkAgain();
+  if (when.set(year) === false) return;
   const roads = [...city.roads.map(([a, b]) => [a, b]), ...(later?.ground.plan.ways ?? [])
     .filter((w) => w.record.kind === "street" && w.start <= year && year < w.end).map((w) => w.record.line)];
   const good = (x, y) => terrain.valid(x, y) && Number.isFinite(terrain.height(x, y));
@@ -201,7 +225,7 @@ function openMap(more = {}) {
     go: goBefore,
     step(at, yaw, year) {
       walkAgain();
-      when.set(year);
+      if (when.set(year) === false) return;
       const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
       if (!Number.isFinite(terrain.height(x, y))) return;
       stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
@@ -279,7 +303,7 @@ function atHour(hour) {
   if (hour >= 0 && hour < 24) when.to(Math.floor(when.at) + hour / 24);
 }
 function queueView() {
-  if (opening) return;
+  if (waiting()) return;
   const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : when.hour);
   if (hash === pendingHash) return;
   pendingHash = hash;
@@ -300,10 +324,12 @@ function restoreView(first) {
   const year = view.year ?? (first && params.has("year") ? +params.get("year") : first && pose.earlyMill ? BEFORE : WALK);
   // A link with a date may lead into a house that was not there when it began.
   if (!Number.isFinite(terrain.height(view.x, view.y)) || (year === WALK && !terrain.valid(view.x, view.y))) return;
+  // Then the address says again where one is.
+  if (when.barred(year)) return queueView();
   walkAgain();
   if (Math.hypot(pose.x-view.x, pose.y-view.y) > .001) position(view.x, view.y);
   rotate(view.yaw, view.pitch);
-  setZoom(viewZoom(pose, aspect(), view.fov));
+  setZoom(viewZoom(aspect(), view.fov));
   pose.zoom = zoomTarget;
   when.set(year);
   if (Number.isFinite(view.hour)) atHour(view.hour);
@@ -312,15 +338,15 @@ function restoreView(first) {
 }
 
 // The ground and the walls as one meets them on foot, with what came later.
-const terrains = new Map();
+const terrains = new Map(), grounds1878 = new Map();
 function survey() {
   const phase = millPhase({ ...pose, photo: null });
   if (!terrains.has(phase)) {
-    const town = viewer.first.extend(extend(viewer.terrain, city, phase));
-    const grown = later?.extend?.(town) ?? town;
-    terrains.set(phase, workplaces.extend(grown));
+    if (!grounds1878.has(phase)) grounds1878.set(phase, extend(viewer.terrain, city, phase));
+    const bare = grounds1878.get(phase), town = viewer.first?.extend(bare) ?? bare;
+    terrains.set(phase, (viewer.later ?? viewer.streets)?.extend?.(town) ?? town);
   }
-  terrain = terrains.get(phase);
+  terrain = workplaces.extend(terrains.get(phase));
 }
 // What a new date changes on foot. The rest follows on the graphics card.
 function redate(year) {
@@ -333,12 +359,34 @@ function redate(year) {
     spotted = chosen;
   }
   workplaces.redate(year);
-  if (!pose.photo && !workplaces.busy) {
+  if (!pose.photo && !aboard()) {
     // Streets rise under one's feet and wharves go. Once the years stand still one lands.
-    const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = terrain.height(x, y);
+    const at = !flight && footing && year === when.goal ? footing(terrain, ...spotted) : null, [x, y] = at ?? [pose.x, pose.y], z = level(x, y);
     if (Number.isFinite(z)) Object.assign(pose, { x, y, z });
   }
   dirty = changed = true;
+}
+
+// The streets of the date have come under one's feet, and the walls around. Where the ground is
+// higher or lower now, the eye follows within half a second, and one can walk meanwhile. Who stands
+// where a house does gets to the nearest place on foot.
+let lag = null; // how far the eye was off its height at first, and the seconds since then
+const SETTLE = 0.5;
+function eased(pose) {
+  if (!lag) return pose;
+  const left = lag.by * (1 - smooth(0, SETTLE, lag.t));
+  if (lag.t >= SETTLE) lag = null;
+  return { ...pose, z: pose.z + left };
+}
+function land() {
+  const { x, y, z } = pose;
+  redate(when.now);
+  if (waiting() || flight || pose.photo || aboard()) return;
+  const far = Math.hypot(pose.x - x, pose.y - y);
+  if (far > 0.1) return glide(far);
+  if (reducedMotion.matches) return;
+  const by = eased({ z }).z - pose.z;
+  if (Math.abs(by) > 0.02) lag = { by, t: 0 };
 }
 
 // A full turn on the spot, for ?debug=1, as with the arrow key or in the full picture.
@@ -352,15 +400,6 @@ async function turn(full = false) {
   return watch.times();
 }
 
-// What the walk does under the opening: its "first" picture, which readies the shaders, then it
-// "builds" the town without a picture, then one "whole" picture, with which it "holds" still.
-let under = null, nextBuild = 0;
-function cover(step) {
-  under = step;
-  // Nobody sees or touches anything yet, so the building may take its time.
-  spare.covered = step === "first" || step === "builds";
-  dirty = changed = true;
-}
 let nextRipple = 0, nextDrop = 0;
 function frame(now) {
   // The time since the last frame is that of a picture only if it and the one before had to draw.
@@ -375,14 +414,17 @@ function frame(now) {
   // hour, and what goes by meanwhile is made up for on the way back.
   const gone = Math.max(0, now - last) / 1000;
   if (pose.photo) behind.passed += gone;
-  else if (!opening) when.pass(gone);
+  else when.pass(gone);
   if ($("atlas").open || $("spotList").open) {last=now; workplaces.hold(now); requestAnimationFrame(frame); return;}
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
   const beat = clamp(dt, 0.001, 0.1), from = when.days;
+  burnt.step();
+  // Days that a hand pulls past draw the sun over the sky as well.
+  const pulled = hours.drive(beat);
   when.step(beat);
-  if (sunTrail.step(beat, from)) invalidate();
+  if (sunTrail.step(beat, ...(pulled ?? [from]))) invalidate();
   const turning = daylight.step(beat, !!pose.photo);
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();
@@ -392,6 +434,7 @@ function frame(now) {
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
+  telling(dt, hours.busy);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -403,37 +446,29 @@ function frame(now) {
     if(onward(flight, gone * 1000, viewer.software ? Infinity : undefined)) setFlight(null);
     invalidate();
   }
-  // Ease in log focal length so a wheel notch has the same relative
-  // effect at any magnification.
   if (!flight && !pose.photo && pose.zoom !== zoomTarget) {
-    const gap = Math.log(zoomTarget / pose.zoom);
-    pose.zoom =
-      Math.abs(gap) < 0.001 || dt > 0.12
-        ? zoomTarget
-        : pose.zoom * Math.exp(gap * (1 - Math.exp(-dt * 21)));
+    pose.zoom = easedZoom(pose.zoom, zoomTarget, dt);
     invalidate();
   }
-  // Aboard an engine the levers have the keys, and the engine moves the eye.
+  // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
   if (!travelling && turn) {
-    rotate(pose.yaw + (turn * dt * 1.7) / pose.zoom, pose.pitch);
+    rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
   }
   if (!travelling && (f || r)) {
     const c = Math.cos(pose.yaw),
       sn = Math.sin(pose.yaw),
-      d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r));
-    move(d * (c * f + sn * r), d * (sn * f - c * r));
+      d = (dt * (k("shift") ? 5.6 : 2.5)) / Math.max(1, Math.hypot(f, r)),
+      { vehicle } = workplaces;
+    // In a cab the same steps lead about the cab.
+    if (vehicle) vehicle.walk?.(f, r, dt);
+    else move(d * (c * f + sn * r), d * (sn * f - c * r));
   }
-  if (under === "holds") {
-    // The way down needs the graphics card.
-  } else if (under === "builds") {
-    if (dirty && now >= nextBuild) {
-      dirty = false;
-      streamer.update(pose);
-      viewer.aim(pose, flight, cameras);
-      nextBuild = performance.now() + 100;
-    }
-  } else if (dirty || relit) {
+  if (r || f || turn || input.active) turned();
+  // Where pictures are late it takes longer, but does not jump.
+  if (lag && (flight || pose.photo || aboard())) lag = null;
+  if (lag) (lag.t += Math.min(gone, 0.1)), invalidate();
+  if (dirty || relit) {
     viewer.calm = !dirty;
     if (!aboard()) queueView();
     streamer.update(pose);
@@ -443,12 +478,12 @@ function frame(now) {
     if (!pose.photo) face(pose.yaw);
 
     if (!$("cache").hidden) monitor(streamer, pose, invalidate);
-    wind(dt, !!pose.photo || evening(when.now), when.now);
+    wind?.(dt, !!pose.photo || evening(when.now), when.now);
     const live = viewer.live = workplaces.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
       (!pose.photo && pose.zoom !== zoomTarget) ||
-      !!(r || f || turn || input.active && !live) ||
+      !!((r || f || turn) && !aboard() || input.active && !live) ||
       viewer.software && !!live;
     // Without a graphics card the picture in motion is as small as it may be.
     const next = off("size") || viewer.software || pose.photo && !flight ? null : fast ? walking : live ? riding : null;
@@ -457,15 +492,15 @@ function frame(now) {
     // A ride goes on without a rest. Between the few frames of an engine that stands, the picture is sharp.
     const step = pace === riding && !running ? 0 : pace?.step ?? 0;
     const share = fast ? SHARES[step] : step ? SHARES[step - 1] : false;
-    viewer.draw(pose, +$("film").checked, share, flight, cameras);
+    viewer.draw(eased(pose), +$("film").checked, share, flight, cameras);
     sounds.move();
     if (!pose.photo && !flight) inspector.draw();
     dirty = changed = false;
+    looks++;
     drew = true;
     spare.drew();
     settle = share || viewer.hurried ? now + 180 : 0;
     nextRipple = now + 100;
-    if (under === "first") cover("builds");
   } else if ((settle && now >= settle) ||
       (!settle && !pose.photo && !flight && !viewer.software &&
        now >= nextRipple && !reducedMotion.matches && terrain.nearCreek(pose.x,pose.y,11))) {
@@ -482,8 +517,6 @@ function frame(now) {
 }
 function wire() {
   $("walkZoom").onclick = () => setZoom(1);
-  if (touchScreen.matches)
-    $("note").textContent = "Tap a building for research   ·   Double-tap ground to hop   ·   Drag to look   ·   Pinch to zoom";
   // A map launch link should stop reopening the map once it has been closed.
   if (params.has("map")) $("atlas").addEventListener("close", () => {
     const url = new URL(location.href);
@@ -491,6 +524,16 @@ function wire() {
     history.replaceState(history.state, "", url);
   }, { once: true });
   $("map").onclick = () => openMap();
+  // The address has to be right before the browser follows, copies or shows it.
+  const leadsTo = (node, address) => {
+    for (const event of ["pointerenter", "pointerdown", "focus", "click"]) node.addEventListener(event, () => (node.href = address()));
+  };
+  leadsTo($("streetView"), () => streetView(pose, aspect()));
+  // The page of all photographs takes the view along and brings it back.
+  for (const node of document.querySelectorAll(".allPhotos")) leadsTo(node, () => {
+    writeView();
+    return "photographs.html" + location.hash;
+  });
   $("live").onchange = () => {
     $("cache").hidden = !$("live").checked;
     invalidate();
@@ -502,7 +545,7 @@ function wire() {
     const ear = viewer.camera.position;
     const meters = Math.round(ear.distanceTo(mill[2].at));
     const cut = Math.round(millLevel(ear)), idle = Math.round(millLevel(ear, false));
-// The mill is heard only in the years around 1878.
+    // The estimate is for the evening of 1878, and that sounds only in the years around it.
     $("millEstimate").hidden = !evening(when.now);
     $("millEstimate").textContent = `From where you stand, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts.`;
     $("notes").showModal();
@@ -531,11 +574,9 @@ function wire() {
     "wheel",
     (e) => {
       if (flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
-      // Browsers report mouse wheels and trackpads in lines, pages or pixels.
-      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? canvas.clientHeight : 1;
       if (!e.deltaY) return;
       e.preventDefault();
-      setZoom(zoomTarget * Math.exp(-0.0016 * e.deltaY * unit));
+      setZoom(wheeled(zoomTarget, e, canvas.clientHeight));
     },
     { passive: false },
   );
@@ -550,17 +591,16 @@ function wire() {
       invalidate();
     },
     pan(dx, dy) {
-      const k = 1.68 / (Math.max(385, canvas.clientHeight) * pose.zoom);
-      rotate(pose.yaw + dx*k, clamp(pose.pitch + dy*k, -1.3, 1.32));
+      rotate(...dragged(pose, dx, dy, canvas.clientHeight));
     },
     pick(x, y, touch) {
       inspector.close();
-      if (workplaces.busy) return null;
+      if (aboard()) return null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
       if (workplaces.pick(hit)) return null;
       // A later building or deck may stand before the town of 1878.
-      const newer = later?.pick?.(aim(viewer, canvas, x, y));
+      const newer = (later ?? viewer.streets)?.pick?.(aim(viewer, canvas, x, y));
       const front = newer && !(hit?.distance < newer.distance) ? newer : null;
       const dest = landing(front ? front.face && front : hit, terrain);
       if (!dest) {
@@ -575,8 +615,10 @@ function wire() {
     },
   });
   window.onkeydown = (e) => {
-    if (opening && e.key.toLowerCase() !== "f") return;
+    if (waiting() && !MOVES.has(e.key.toLowerCase())) return;
     if(flight && !flight.hop)return;
+    // Whoever comes to some controls with a key down goes on walking by it.
+    if (e.repeat && keys.has(e.key.toLowerCase())) return e.preventDefault();
     if (workplaces.press(e)) return;
     if (!e.repeat && e.key.toLowerCase() === "p" && !document.querySelector("dialog[open]")) {
       if(e.shiftKey)comparison.related();
@@ -588,7 +630,7 @@ function wire() {
     if (!pose.photo && e.target.closest?.("#building, #buildingPins, #settings") &&
         ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) return;
     if (
-      ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "s", "a", "d", "shift"].includes(k)
+      MOVES.has(k)
     ) {
       e.preventDefault();
       keys.add(k);
@@ -597,6 +639,7 @@ function wire() {
     if (!pose.photo && !aboard() && (years.key(e) || hours.key(e))) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
+    if (k === "i") $("inventoryButton").click();
     if (k === "m") $("map").click();
     if (k === "t") $("live").click();
     if (k === "r") stand(landmarks[0]);
@@ -618,91 +661,144 @@ function wire() {
   };
   if (params.get("ui") === "0") ui();
 }
-// The walk takes the place of the opening.
+// Long work. Once the walk shows it goes on between the pictures. Before that it leaves the page a moment now and then, for the bar.
+const pause = () => new Promise((done) => setTimeout(done));
+async function made(work) {
+  if (shown) return spare.through(work, { urgent: true });
+  for (;; await pause()) {
+    const step = advance(work, performance.now() + 60);
+    if (step.done) return step.value;
+  }
+}
+const SHADERS = 20000; // Milliseconds that a picture waits for its shaders at most.
+// The walk shows with its first picture, of the hills, the water and what of the town is there.
 function reveal() {
-  if (!opening) return;
-  opening.close();
-  opening = null;
-  cover(null);
+  shown = true;
+  entry?.shows(canvas, keys);
   queueView();
 }
-// While the opening is on the screen the walk is made in slices, so that the town goes on
-// growing. Without it nobody waits for a picture.
-const made = (work) => opening ? spare.through(work) : whole(work);
-const pause = () => opening && new Promise((done) => setTimeout(done));
-// Until something is so, but no longer than some milliseconds.
-async function until(so, most) {
-  for (const end = performance.now() + most; !so() && performance.now() < end;) await new Promise((done) => setTimeout(done, 20));
-}
-const SHADERS = 20000; // Milliseconds that the first pictures wait for the shaders at most.
-// What one sees from where one stands has to be there first. Then the camera of the opening
-// comes down to the same place, and the walk shows.
-const ROUND = 400; // metres
-const BUILDS = 0.45, DRAWS = 0.95; // the shares of the building from which these two stages go
+// The rest comes before one's eyes, the nearest first, in short slices between the pictures.
+// The entry hears how far it is, and in the end that all stands.
 async function arrive() {
-  const next = () => new Promise((done) => setTimeout(done, 60));
-  let end = Infinity, most = 0;
-  const there = () => !dirty && !streamer.stats.waiting && (when.goal < FROM || grown && (!later || later.settled(ROUND)));
-  for (let calm = 0; calm < 2 && !$("atlas").open && performance.now() < end; await next()) {
-    calm = there() ? calm + 1 : 0;
-    // Whatever goes wrong, one has to get in.
-    if (!grown) continue;
-    end = Math.min(end, performance.now() + 45000);
-    // The squares that stand by now are the measure of the way.
-    const left = later?.left(ROUND) ?? 0, share = (n) => BUILDS + (DRAWS - BUILDS) * (1 - n / most);
-    most = Math.max(most, left, 1);
-    opening.built(share(left), share(Math.max(0, left - 1)));
+  const next = () => new Promise((done) => setTimeout(done, 100)), end = performance.now() + 180000;
+  // Without a graphics card pictures are few, and each leaves more time.
+  spare.share = viewer.software ? 160 : 8;
+  let looked = looks, most = 1;
+  for (let calm = 0; calm < 2 && performance.now() < end; await next()) {
+    const town = when.goal < FROM ? null : later, left = streamer.stats.waiting + (town?.left(Infinity) ?? 0), there = grown && raised && burnt.settled && !left && (town?.settled(Infinity) ?? true);
+    if (grown) entry?.built(1 - left / (most = Math.max(most, left)));
+    // Ships and cars are made with the next picture, so there has to be one.
+    if (grown && !there && !left) invalidate();
+    // It counts that nothing is missing after another look.
+    if (!there) calm = 0;
+    else if (!dirty || looks > looked) calm++;
+    looked = looks;
   }
-  opening.built(DRAWS, 1, "Drawing the first view");
-  await until(viewer.ready, SHADERS);
-  // The page stands still for the next picture, so the words have to be there before.
-  await next();
-  // What is new for the graphics card holds up nothing later if it is drawn once now.
-  cover("whole");
-  while (dirty) await next();
-  if (opening.street) {
-    cover("holds");
-    await opening.land([pose.x, pose.y, pose.z + 1.67], pose.yaw, pose.pitch, viewer.camera.fov);
-  }
-  reveal();
+  spare.share = viewer.software ? 40 : undefined;
+  document.querySelector("main").classList.remove("building");
+  entry?.done();
+  // Some hundredths of a second at once, which no picture has while the town is being built.
+  sounds.start();
 }
+// The town with all its parts, ready for the scene.
+function* wholeTown(base, gone) {
+  const town = yield* townOf(base, gone, city, viewer.material);
+  for (const mesh of town.group.children.filter((m) => m.geometry.attributes.owner)) {
+    yield;
+    split(mesh);
+  }
+  return town;
+}
+// The large files of 1878 are unpacked by the crew, while the page does what only it can do.
+// What a worker loses the page does itself.
+const read = async (job, url) => {
+  const file = await bytes(url);
+  return crew.call("town." + job, file, { rank: -10, transfer: [file.buffer] }).catch(async (error) => {
+    console.warn("The page unpacks a file itself:", url, error);
+    return (await import("./crew/town.js"))[job](await bytes(url));
+  });
+};
+const readers = { "grounds.bin": "meshes", "coast/base.bin": "meshes", "distance/beacon.gz": "hill" };
 async function init() {
   settings = settingsMenu();
+  inventoryPanel();
   face = compass($("compass"));
   if (params.get("ccd") === "0") $("film").checked = false;
-  // The opening is on the screen already, unless the link leaves it out.
-  $("loading").hidden = !!opening;
-  if (opening) cover("first");
-  const [grounds, base, info, shore, ranges, slope, early, probe, roads, seen, hourly, stars] = await Promise.all([
-    ...FIRST_FILES.map((u) => bytes(u)),
-    ...[TextureLoader, ImageLoader].map((Loader, i) => new Loader().loadAsync(PICTURES[i])),
-    ...EXTRAS.map((u) => bytes(u).catch((e) => console.error(e))),
+  $("loading").hidden = waiting();
+  // Without the entry and without a link the walk begins in 1878.
+  const first = asked(location);
+  let back = (first.linked || entry ? first.year : WALK) < REBUILT;
+  // The crew lays out the later town meanwhile, as the build has it. See grow().
+  const crewed = LATER && first.year >= FROM && { ready: true, phase: LOWER };
+  if (crewed) (begun = begin(crew, crewed)).then(clear).catch(() => {});
+  // The card gets its first work while the files are on their way.
+  const painting = pause().then(() => made(paint(canvas)));
+  const files = new Map(FIRST_FILES.map((u) => [u, readers[u] ? read(readers[u], u) : bytes(u)]));
+  // The crew takes what is unpacked already as it is, and need not wait for the rest.
+  if (begun) Promise.all([...TOWN_FILES, LAND_FILE].map(async (name) => [name, await files.get(name)])).then((had) => prepare(crew, crewed, Object.fromEntries(had))).catch(() => {});
+  // The ground from before 1878 shows in those years only, and the later town asks for it. For
+  // all others it comes after the first picture.
+  const old = first.year < FROM || !entry;
+  let early = files.get(LAND_FILE);
+  early.catch(() => {});
+  let [painted, base, grounds, info, shore, ranges, slope, probe, roads, hourly] = await Promise.all([
+    painting,
+    ...["coast/base.bin", "grounds.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz"].map((name) => files.get(name)),
+    ...PICTURES.map(picture),
+    bytes(WEATHER).catch((e) => console.error(e)),
   ]);
-  opening?.built(0, 0.15, "Raising the hills and the woods");
+  // What lives as long as the page would hold them, with many megabytes that nobody asks for again.
+  // For the same reason early and base go once they have been used.
+  files.clear();
   weather(hourly);
-  if (seen) loadSightings(JSON.parse(new TextDecoder().decode(seen)));
-  city = JSON.parse(new TextDecoder().decode(info));
+  // Whoever comes for a building or a photograph waits for what the photographs show. For all
+  // others that comes after the walk.
+  let sighted = null;
+  const sight = () => sighted ??= bytes(SIGHTINGS).then((seen) => loadSightings(JSON.parse(new TextDecoder().decode(seen)))).catch((e) => console.error(e));
+  if (["photo", "map", "site", "spot"].some((k) => params.has(k))) await sight();
+  city = await made(unpacking(info));
 
   prepareFits(city,params);
-  await opening?.shown;
-  viewer = await made(createViewer(canvas, grounds, shore, ranges, probe, roads, slope, city));
-  opening?.built(0.15, 0.3);
-  if (stars) viewer.far.add(starMesh(stars));
+  // Only now one knows the date of a photograph.
+  // A photograph from before REBUILT and a list of photographs look at the town of earlier
+  // years, and a fit of one's own goes by the corners of all of it.
+  if (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT)) back = true;
+  viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";
   $("millGrade").value=pose.lowGrade?"low":"high";
-  const block=unpack(base,viewer.material);
-  city.fitGeometry?.(block);
-  viewer.scene.add(block);
+  // The walk begins with the ground of the town and what is on it for good. Of the houses most
+  // follow, see furnish() below.
+  block = await made(wholeTown(base, null));
+  viewer.scene.add(block.group);
+  const dawn = async () => {
+    viewer.first = await made(createFirst(await early, viewer));
+    early = null;
+  };
+  if (old) await dawn();
   await pause();
-  viewer.first = createFirst(early, viewer);
-  await pause();
-  const gables=unpack(await bytes(gablesOf(city)),viewer.material);
-  wind = plume(viewer.scene);
+  const gables = new Group();
   streamer = stream(viewer, city, invalidate, block, gables);
-  await pause();
-  const walls = hiding(block.getObjectByName("base"));
+  const walls = hiding(block.mesh("base"));
+  burnt = rest({
+    needed: () => Math.min(when.now, when.goal) < REBUILT,
+    fetch: () => read("meshes", GONE_FILE).catch((error) => {
+      // The date does not wait for what may never come.
+      when.hold(-Infinity);
+      throw error;
+    }),
+    async show(more) {
+      const town = await made(wholeTown(base, more));
+      streamer.renew(block = town);
+      walls.over(block.mesh("base"));
+      sounds.renew();
+      base = null;
+      when.hold(-Infinity);
+    },
+  });
+  // Who starts in an earlier year is there already. Others stop at the door until all is there.
+  if (!back) when.hold(REBUILT);
   for (const scene of [viewer.scene, viewer.far]) {
     await made(splitLarge(scene));
     culled(scene, {
@@ -718,6 +814,7 @@ async function init() {
     if (pose.photo) comparison.close();
     const early=$("millPhase").value==="early";
     const frontageChanged=early!==pose.earlyMill;
+    if (frontageChanged && when.barred(early ? BEFORE : WALK)) return void ($("millPhase").value=pose.earlyMill?"early":"later");
     pose.lowGrade=$("millGrade").value==="low";
     survey();
     // The shops are a matter of the date. The grade is not known either way.
@@ -736,16 +833,20 @@ async function init() {
   };
   when.on(redate);
   viewer.resize();
-  cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate);
+  cameras=funnels(viewer,photos,i=>comparison.open(i,null,true),invalidate,()=>workplaces.busy);
   inspector = buildingInspector(viewer.camera, (i, id, site) => comparison.open(i, id, false, null, site),
     (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
-    (site) => sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120)), {
+    async (site) => {
+      await sight();
+      if (!site.later && site.life && span(site.life)[1] <= REBUILT) await burnt.ask();
+      return sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120));
+    }, {
       go: (site) => goBefore(site),
       map: (site) => openMap({ site: site.id, from: pose.photo }),
       model: (on) => comparison.model(on),
       dismiss: () => comparison.drop(),
     });
-  sounds=soundControls(viewer,city,terrain,block.getObjectByName("base"));
+  sounds=soundControls(viewer,city,terrain,()=>block.mesh("base"));
   driver = {
     viewer, city, pose, canvas, reducedMotion,
     terrain: () => terrain,
@@ -782,24 +883,30 @@ async function init() {
       },
     },
   };
-  const railway = workplaces.open("railway", driving(driver)), sawmill = workplaces.open("sawmill", working(driver));
-  const house = sawmill.site = workplaces.open("house", building(driver, sawmill));
-  workplaces.open("wagon", house.wagon);
+  const milled = (year) => year >= MILLED[0] && year < MILLED[1];
+  workplaces.expect({
+    name: "mill", needed: () => milled(when.now) || milled(when.goal),
+    load: () => import("./mill/order.js"), make: ({ order }) => order(driver),
+  });
+  // Another floor may have come under one's feet.
+  workplaces.opened = () => (survey(), invalidate());
   for (const q of photos) q.when = city.cameras?.[q.letter];
-  hours = ribbon();
   glass = weatherGlass();
-  // What stands above the footer asks for its height. It has none while it is hidden.
-  const footer = document.querySelector("footer");
-  new ResizeObserver(() => {
-    if (footer.offsetHeight) document.querySelector("main").style.setProperty("--foot", innerHeight - footer.getBoundingClientRect().top + "px");
-  }).observe(footer);
+  telling = dateline();
+  // What stands above the footer asks for its height. The panel of some controls takes its place.
+  const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {
+    const foot = [$("cab"), footer].find((q) => q.offsetHeight);
+    if (foot) document.querySelector("main").style.setProperty("--foot", innerHeight - foot.getBoundingClientRect().top + "px");
+  });
+  for (const foot of [footer, $("cab")]) feet.observe(foot);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
+  hours = ribbon(years);
   wire();
   // Everything that holds a whole building: the town, the campus and Beacon Hill.
-  const shells = [...block.children, ...viewer.scene.children].filter(({ name, geometry }) =>
-    ["base", "outer", "house", "college"].includes(name) || geometry?.attributes.kind);
+  const others = viewer.scene.children.filter(({ name, geometry }) => ["house", "college"].includes(name) || geometry?.attributes.kind);
+  const towns = () => ["base", "outer"].map(block.mesh), shells = () => towns().concat(others);
   const outline = outlines(
-    () => gables.visible ? shells.concat(gables.children.filter(m => m.geometry.attributes.ink)) : shells,
+    () => gables.visible ? shells().concat(gables.children.filter(m => m.geometry.attributes.ink)) : shells(),
     () => pose.earlyMill
       ? city.inventory.filter(s => !district.laterIds.includes(s.id)).concat(district.early)
       : city.inventory,
@@ -846,8 +953,8 @@ async function init() {
       follow: (site, view) => inspector.follow(site, view),
     },
   );
-  const surfaces = [block.getObjectByName("base"), block.getObjectByName("outer"), ...["house","college","land"].map(name=>viewer.scene.getObjectByName(name))];
-  const spot = spotList(photos, surfaces.map(mesh=>mesh.geometry), () => {
+  const surfaces = ["house","college","land"].map(name=>viewer.scene.getObjectByName(name));
+  const spot = spotList(photos, () => towns().concat(surfaces).map(mesh=>mesh.geometry), () => burnt.ask(), () => {
     if (flight || pose.photo) return null;
     keys.clear();
     input.reset();
@@ -858,8 +965,9 @@ async function init() {
   }, match => comparison.open(match.index, null, true, match));
   $("spotReturn").onclick = () => spot.show(pose.photo);
   stand(landmarks[+params.get("stop") - 1] ?? landmarks[0]);
-  if (opening?.street) {
+  if (entry?.street) {
     when.set(START);
+    atHour(START_HOUR);
     stand(threshold);
   }
   visit(params.get("place"));
@@ -868,10 +976,6 @@ async function init() {
   if (params.has("hour")) atHour(+params.get("hour"));
   years.show();
   restoreView(true);
-  if (!params.has("photo")) {
-    railway.show(params.get("engine"));
-    if (!railway.aboard) sawmill.show(params.get("station"));
-  }
   updateUI();
   queueView();
   window.addEventListener("hashchange", () => restoreView());
@@ -881,19 +985,6 @@ async function init() {
     writeView();
   });
   window.addEventListener("pagehide", writeView);
-  if (params.has("photo")) {
-    const i = photos.findIndex(q => q.letter === params.get("photo").toUpperCase());
-    const match = params.get("spot")==="1" && !params.has("mark")
-      ? spot.find(pose).find(m=>m.index===i) : null;
-    const site = city.inventory.concat(district.early).find(s => s.id === params.get("outline") && s.parts);
-    comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
-  }
-  else if (params.has("map")) $("map").click();
-  else if (params.has("site") && params.get("ui") !== "0" && !workplaces.busy) {
-    const site = city.inventory.concat(pose.earlyMill ? district.early : [])
-      .find(s => s.id === params.get("site") && s.parts);
-    if (site) inspector.show(site);
-  }
   const resize = () => {
     viewer.resize();
     invalidate();
@@ -901,7 +992,6 @@ async function init() {
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener("webglcontextrestored", resize);
   $("loading").hidden = true;
-  opening?.built(0.3, 0.4, "Laying out the streets");
   if (params.has("debug")) {
     watch = stopwatch(viewer);
     window.study = {
@@ -921,58 +1011,136 @@ async function init() {
       go: (id, year) => goBefore(siteOf(id), year),
       get map(){return map},
       get later(){return later},
+      get burnt(){return burnt},
     };
     for (const name of workplaces.names) Object.defineProperty(window.study, name, { enumerable: true, get: () => workplaces.get(name) });
   }
-  // Without a graphics card pictures are few, and each leaves more time.
-  if (viewer.software) {
-    spare.share = 40;
-    daylight.patience = 60;
-  }
-  viewer.prepare();
+  // Without a graphics card each picture takes long.
+  if (viewer.software) daylight.patience = 60;
+  // Whether there are shadows is a matter of the hour.
+  daylight.step(0, !!pose.photo);
+  viewer.aim(pose);
+  viewer.prepare([], true);
+  // The tiles about the eye come while the card makes its programs.
+  streamer.update(pose);
   // The town waits while nobody can see it.
   document.addEventListener("visibilitychange", () => { if (!document.hidden) last = performance.now(); });
-  // The town after 1878 comes once the first picture is there. Under the opening nobody sees
-  // that one, and the shaders for it may take their time.
+  // The town of 1878, in the order in which one misses it, and then the engines. Each part joins
+  // the scene when the card has its programs, or the next picture would wait for them.
+  async function furnish() {
+    if (!viewer.first) {
+      await dawn();
+      terrains.clear();
+      survey();
+    }
+    const small = bytes(gablesOf(city)), stars = bytes(STARS).catch((e) => console.error(e));
+    if (back) await burnt.ask();
+    gables.add(...unpack(await small, viewer.material).children);
+    wind = plume(viewer.scene);
+    const sky = await stars;
+    if (sky) viewer.far.add(starMesh(sky));
+    viewer.prepare();
+    raised = true;
+    invalidate();
+  }
+  async function ride() {
+    await made(engines());
+    const railway = workplaces.open("railway", driving(driver));
+    workplaces.opened();
+    viewer.prepare();
+    if (!params.has("photo")) railway.show(params.get("engine"));
+    await workplaces.due();
+    if (!params.has("photo") && !railway.aboard) workplaces.get("sawmill")?.show(params.get("station"));
+  }
+  // What a link has asked for.
+  function lead() {
+    if (params.has("photo")) {
+      const i = photos.findIndex(q => q.letter === params.get("photo").toUpperCase());
+      const match = params.get("spot")==="1" && !params.has("mark")
+        ? spot.find(pose).find(m=>m.index===i) : null;
+      const site = city.inventory.concat(district.early).find(s => s.id === params.get("outline") && s.parts);
+      comparison.open(Math.max(0,i), params.get("mark"), false, match, site);
+    }
+    // ?map=S141 has the map open at a building.
+    else if (params.has("map")) openMap({ site: params.get("map") });
+    else if (params.has("site") && params.get("ui") !== "0" && !workplaces.busy) {
+      const site = city.inventory.concat(pose.earlyMill ? district.early : [])
+        .find(s => s.id === params.get("site") && s.parts);
+      if (site) inspector.show(site);
+    }
+  }
+  // The town after 1878 comes last. A street car, or a place in one of its houses, is nowhere
+  // before that, so a link to one waits for it.
   const more = () => grow().catch((e) => {
     console.error(e);
     // Without its houses 1893 would be bare ground.
-    if (!opening?.street) return;
+    if (!entry?.street) return;
     when.set(WALK);
     stand(landmarks[0]);
-  }).finally(() => {
-    grown = true;
-    opening?.built(BUILDS, BUILDS + 0.05, "Building the streets and houses");
-  });
-  if (opening) {
-    more();
-    await until(viewer.ready, SHADERS);
-  } else setTimeout(more, 60);
+  }).finally(() => (grown = true));
+  // Whoever comes for something of the town waits until it stands.
+  if (LEADS.some((k) => params.has(k))) {
+    await sight();
+    await furnish();
+    await ride();
+    lead();
+    if (entry && leadsLater()) await more();
+  }
+  await until(viewer.ready, SHADERS);
   last = performance.now();
+  // Here the first live picture is possible, of the sky, the ground, the water and the hills.
   frame(last);
-  if (opening) arrive();
+  reveal();
+  viewer.rest();
+  arrive();
+  if (!raised) {
+    await pause();
+    await furnish();
+    // Of a later year one sees the streets and houses, and hardly the engines.
+    if (when.goal < FROM) await ride().then(more);
+    else await more().then(ride);
+  } else if (!grown) more();
+  sight();
 }
+// Links to something that stands, hangs or runs in the town.
+const LEADS = ["photo", "spot", "map", "site", "engine", "station", "car", "outline", "mark"];
+const leadsLater = () => !params.has("photo") && (params.has("car") || params.has("station") && !workplaces.busy);
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
 async function grow() {
   if (!LATER) return;
-  const [earth, houses, fleets, cars, tracks] = await Promise.all([import("./later/ground.js"), import("./later/index.js"), import("./later/fleet/index.js"), import("./streetcars/town.js"), import("./streetcars/route.js")]);
-  const { riding } = await import("./streetcars/riding.js"), { tending } = await import("./power/tending.js"), { operating } = await import("./exchange/operating.js"), { visiting } = await import("./hotel/visiting.js"), old = terrain.raw;
-  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate });
-  opening?.built(0.4, BUILDS);
-  const town = await houses.createLater({ viewer, city, terrain: old, when, invalidate, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
-  const fleet = await fleets.createFleet({ viewer, when, invalidate, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
-  const lines = await cars.streetcars().catch((error) => console.warn("No street cars", error));
-  const tramway = lines && workplaces.open("tramway", riding({ ...driver, records: lines, fleet, height: tracks.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
-  workplaces.open("powerhouse", tending(driver));
-  workplaces.open("exchange", operating(driver));
-  workplaces.open("hotel", visiting(driver));
-  later = viewer.later = earth.join(ground, town, fleet);
+  const earth = await import("./later/all.js"), old = terrain.raw;
+  // These come while the town is being made.
+  const ships = earth.records(), cars = earth.streetcars().catch((error) => console.warn("No street cars", error));
+  ships.catch(() => {});
+  // The build has made the streets on the low grade of Mill Street, and for no fitted building.
+  const phase = millPhase({ ...pose, photo: null }), fitted = Object.keys(city.fitParams).length > 0, ready = phase === LOWER && !fitted;
+  const ground = await earth.createGround({ viewer, city, terrain: old, when, invalidate, phase, fitted, ready, begun: ready ? begun : null, opens: (streets) => (viewer.streets = streets).update(), risen: ([w, s, e, n]) => {
+    // One stands on the new ground as soon as it lies there.
+    if (pose.x > w && pose.x < e && pose.y > s && pose.y < n) land();
+  } });
+  // One can walk on the streets before the houses are ready.
+  viewer.streets = ground;
   footing = earth.footing;
   terrains.clear();
   survey();
+  ground.update();
+  const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, laid: ground.laid, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
+  const fleet = await earth.createFleet({ viewer, when, invalidate, list: await ships, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
+  const lines = await cars;
+  const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
+  earth.doors(driver).forEach(workplaces.expect);
+  // The rails take a tenth of a second, which no single picture has.
+  const rails = tramway && spare.through(tramway.town.ahead(when.now, pose.x, pose.y, pose.zoom));
+  await workplaces.due(params.has("photo") ? null : params.get("station"));
+  await rails;
   fleet.settle();
-  viewer.prepare([...ground.looks, ...town.looks]);
-  redate(when.now);
+  // Its shaders have to be there before it shows. The next picture would wait for them.
+  viewer.prepare();
+  await until(viewer.ready, SHADERS);
+  later = viewer.later = earth.join(ground, town, fleet);
+  terrains.clear();
+  survey();
+  land();
   prints = null;
   spare.through(footprints(city, later.records)).then((all) => (prints ??= all));
   map?.grown();
@@ -987,7 +1155,8 @@ async function grow() {
 }
 init().catch((e) => {
   console.error(e);
-  reveal();
+  document.querySelector("main").classList.remove("waiting", "building");
+  entry?.fail();
   $("loading").hidden = false;
   $("loading").textContent = "Unable to start the walk. Check WebGL 2 and reload this page.";
 });

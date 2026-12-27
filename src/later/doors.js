@@ -1,0 +1,55 @@
+// The houses after 1878 that one can go into, and a bicycle that is there in all years. Until somebody comes near only their doors are
+// here, and what is within is not even fetched. See expect() in workplaces.js.
+import { distance as toExchange } from "../exchange/exchangeFloors.js";
+import { stands as exchangeStands, stations as chairs } from "../exchange/exchangePlan.js";
+import { cover, spots, stands as hotelStands } from "../hotel/darkDoor.js";
+import { distance as toHotel } from "../hotel/hotelFloors.js";
+import { covers, stands as powerStands } from "../power/darkDoors.js";
+import { distance as toPower } from "../power/powerFloors.js";
+import { stations } from "../power/powerPlan.js";
+import { inventory } from "../inventory.js";
+import { when } from "../time.js";
+import { covers as shades, stands as rowStands, leads as cylinders } from "../phonograph/darkDoors.js";
+import { distance as toTower } from "../phonograph/towerFloors.js";
+
+// Metres from which one is fetched. The farthest thing that any of them draws is the front of
+// the exchange, from 260 m.
+export const NEAR = 500;
+const ROOM = 160; // the same for the house with the tower, of which nothing is drawn from beyond 40 m
+const LEANS = 130; // and that for a bicycle, in the years in which it is all that is there
+
+export function doors(driver) {
+  const { viewer: { scene }, pose } = driver;
+  const near = (stands, distance, reach = NEAR) => () => (stands(when.now) || stands(when.goal)) && distance(pose.x, pose.y, pose.z) < reach;
+  const powers = covers(scene), hotels = cover(scene), towers = shades(scene);
+  const show = (dark, stands) => () => (dark.visible = stands(when.now));
+  return [
+    {
+      name: "powerhouse", has: (id) => stations.some((s) => s.id === id),
+      needed: near(powerStands, toPower), meanwhile: show(powers, powerStands),
+      load: () => import("../power/tending.js"), make: ({ tending }) => ({ powerhouse: tending({ ...driver, dark: powers }) }),
+    },
+    {
+      name: "exchange", has: (id) => chairs.some((s) => s.id === id),
+      needed: near(exchangeStands, toExchange),
+      load: () => import("../exchange/operating.js"), make: ({ operating }) => ({ exchange: operating(driver) }),
+    },
+    {
+      // The counter in the same room, and the bicycle that leans on that corner in every year.
+      // Whoever still carries a telegram needs it wherever they are.
+      name: "telegraph", has: (id) => id === "telegraph",
+      needed: () => near(exchangeStands, toExchange)() || near(() => true, toExchange, LEANS)() || !!(inventory.find("telegram") || inventory.find("receipt")),
+      load: () => import("../telegraph/messenger.js"), make: ({ messenger }) => ({ telegraph: messenger(driver) }),
+    },
+    {
+      name: "hotel", has: (id) => Object.hasOwn(spots, id),
+      needed: near(hotelStands, toHotel), meanwhile: show(hotels, hotelStands),
+      load: () => import("../hotel/visiting.js"), make: ({ visiting }) => ({ hotel: visiting({ ...driver, dark: hotels }) }),
+    },
+    {
+      name: "phonograph", has: (id) => cylinders.includes(id),
+      needed: near(rowStands, toTower, ROOM), meanwhile: show(towers, rowStands),
+      load: () => import("../phonograph/listening.js"), make: ({ listening }) => ({ phonograph: listening({ ...driver, dark: towers }) }),
+    },
+  ];
+}

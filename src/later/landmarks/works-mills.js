@@ -2,8 +2,9 @@
 //
 // stetson-mill-1888: Stetson & Post, from the map of 1888. The long low house with its rows of
 // small windows and the lean-to at the end follows the picture of their mill of 1882 (UW, Curtis
-// 1175), which Prosch says burnt in 1885. stetson-mill: the mill after the great fire, plan of 1893, bowed roof, arch
-// over the log way and the stack on a brick foot after Koch.
+// 1175), which Prosch says burnt in 1885. The eaves and the ridge are measured in photograph CO.
+// stetson-mill: the mill after the great fire, plan of 1893, bowed roof, arch over the log way
+// and the stack on a brick foot after Koch.
 // western-mill: from La Roche's picture over Westlake (Dorpat): iron-clad power house with
 // three stacks behind it and the tank on its braced tower, the long clerestory of the mill beyond.
 // lake-shore-mill, kerry-mill, kerry-power, union-bay-mill: plans of 1893 (Union Bay has none),
@@ -32,9 +33,9 @@ function leanTo(kit, a, b, { out = 4, high = 5, low = 3, facade, skin = "roof/sh
 
 register("stetson-mill-1888", (kit, record, plan) => {
   onDeck(kit);
-  const { w, d } = plan.q, f = mill(kit, { bays: 13, first: 3.9, foot: "boards" });
-  const { path: [a, b, c, e], eave, top } = hall(kit, { size: [w, d - 4], at: [0, 2], high: 6.9, rise: 4.6, along: "u", facade: f, end: { ...f, bays: 4, attic: 2 }, over: 0.6 });
-  leanTo(kit, [-w / 2, -d / 2 + 4], [w / 2 - 15, -d / 2 + 4], { out: 4, high: 5.6, low: 3.7, facade: { ...f, bays: 9 } });
+  const { w, d } = plan.q, f = mill(kit, { bays: 13, first: 2.8, foot: "boards" });
+  const { path: [a, b, c, e], eave, top } = hall(kit, { size: [w, d - 4], at: [0, 2], high: 5.4, rise: 2.6, along: "u", facade: f, end: { ...f, bays: 4, attic: 2 }, over: 0.6 });
+  leanTo(kit, [-w / 2, -d / 2 + 4], [w / 2 - 15, -d / 2 + 4], { out: 4, high: 4.6, low: 3.2, facade: { ...f, bays: 9 } });
   slider(kit, b, c, 8, { wide: 4, high: 3.5 });
   gap(kit, e, a, 8, { wide: 4.5, high: 3.4 });
   // Boilers in a house of their own, a stack of sixty feet and the tank beside it.
@@ -264,7 +265,7 @@ register("yesler-mill-1884", (kit, record, plan) => {
   // A long house of two floors at the edge of the wharf, with a wing and the boilers to the yard.
   onDeck(kit);
   const { w, d } = plan.q, f = mill(kit, { foot: "boards", first: 3.9 }), v = d / 2 - 5.6;
-  const m = hall(kit, { at: [0, v], size: [w, 11.2], high: 7, rise: 4.2, along: "u", facade: { ...f, bays: 12 }, end: { ...f, bays: 3, attic: 2 }, over: 0.6 });
+  const m = hall(kit, { at: [0, v], size: [w, 11.2], high: 8.3, rise: 3.6, along: "u", facade: { ...f, bays: 12 }, end: { ...f, bays: 3, attic: 2 }, over: 0.6 });
   const wing = hall(kit, { at: [-w / 2 + 7, -d / 2 + 4], size: [14, 8.2], high: 6.6, rise: 3.6, facade: { ...f, bays: 4, attic: 1 }, side: { ...f, bays: 2 }, skip: ["back"] });
   leanTo(kit, [-w / 2 + 15.5, v - 5.6], [-w / 2 + 31, v - 5.6], { out: 7, high: 5.4, low: 3.2, facade: { ...f, bays: 4 } });
   pipe(kit, [-1, -3], 4, 19, { wide: 1.2, guys: 6, low: 3.8 });

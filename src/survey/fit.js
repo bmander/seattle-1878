@@ -839,7 +839,7 @@ document.addEventListener("click", (e) => {
 });
 $("export").onclick = () => {
   const a = document.createElement("a");
-  a.download = "Seattle-1878-" + id + ".json";
+  a.download = "Seattle-Time-Machine-" + id + ".json";
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(draft, null, 2) + "\n"], { type: "application/json" }),
   );

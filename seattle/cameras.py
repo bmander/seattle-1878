@@ -5,7 +5,8 @@ points across the town, which can leave a camera out of place for the buildings
 right in front of it. cameras.json records moves, turns and small changes of
 lens found together with those buildings by building.py,
 by fit_yard.py for AS, by fit_sammis.py for AV and AG, by fit_gallery.py for I,
-by fit_valley.py for BY and by fit_docks.py for CF and CD. Photographs without a
+by fit_valley.py for BY, by fit_docks.py for CF and CD and by fit_judkins.py
+for CO. Photographs without a
 record keep the Viewfinder pose.
 
 The fit holds the surveyed points still, except those that a building file

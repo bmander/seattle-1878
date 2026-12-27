@@ -89,7 +89,6 @@ export const powerControls = {
 export const everywhere = [
   { id: "manual", name: "Power book", keys: ["U"], kind: "press", head: true, apart: true, does: "What a hand in this house has to know." },
   { id: "crew", name: "Crew", keys: ["Y"], kind: "switch", apart: true, does: "The hand who has this place works it until you touch something. Give it back whenever you like." },
-  { id: "leave", name: "Step away", keys: ["E"], kind: "press", apart: true, head: true, does: "Back to walking. The crew takes over." },
 ];
 export const controlsAt = (station) => [...powerControls[station], ...everywhere];
 // The dial of a control that is there several times, the number in the name of a grab, and

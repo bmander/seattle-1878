@@ -8,3 +8,5 @@ export const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // A number from 0 to 1 that looks like chance and is always the same for a and b.
 export const chance = (a, b = 0) => { const x = Math.sin(a * 91.3 + b * 47.77) * 43758.5453; return x - Math.floor(x); };
+// A distance in words.
+export const metres = (far) => far < 30 ? Math.round(far) + " m" : far < 1000 ? 5 * Math.round(far / 5) + " m" : (far / 1000).toFixed(1) + " km";

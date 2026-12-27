@@ -1,6 +1,6 @@
 // Street cars: horse cars of 1884, cable trains and cars of 1887 to 1893, electric
 // cars from 1889. The middle is at s = 0 and z is up from the rail. Both ends of most
-// of them are alike. Nobody is aboard, and no horse stands before them.
+// of them are alike. Nobody is aboard. Two horses stand before a horse car.
 import { randomSeries } from "../../evening.js";
 import { both, house, mix, post, toned } from "./kit.js";
 import { wheel } from "./rolling.js";
@@ -9,6 +9,33 @@ import { trolleyCar } from "./electricCar.js";
 const { PI, abs, cos, sin } = Math;
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
 const words = (sign, text, s, l, z, wide, high, ink) => { if (text) for (const side of both) sign?.({ text, at: [s, side * l, z], side, wide, high, ink }); };
+
+// Metres from the end of a horse car to the middle of its horses, and to their noses.
+export const HITCH = 2.45, LEAD = 4;
+// The bar at the car that both pull, with a singletree for each. l is that of a horse.
+export const ABREAST = 0.5;
+export function hitch(b, o) {
+  const s = o.long / 2;
+  b.rod("iron", [s + 0.05, 0, 0.47], [s + 0.2, 0, 0.5], 0.02, 0.02, 5);
+  b.rod("ash", [s + 0.2, -0.62, 0.5], [s + 0.2, 0.62, 0.5], 0.03, 0.03, 6);
+  for (const l of both) b.rod("ash", [s + 0.3, l * ABREAST - 0.3, 0.53], [s + 0.3, l * ABREAST + 0.3, 0.53], 0.022, 0.022, 6);
+}
+// The horses from afar. machinery/horses.js has those that walk.
+function team(b, o) {
+  const at = o.long / 2 + HITCH;
+  hitch(b, o);
+  o.team.forEach((coat, i) => {
+    const l = both[i] * ABREAST, p = (s, z, x = 0) => [at + s, l + x, z];
+    b.turned(coat, p(-1.02, 1.28), p(0.84, 1.2), [[0, 0.1], [0.12, 0.29], [0.35, 0.33], [0.7, 0.34], [0.88, 0.25], [1, 0.06]], 8);
+    b.turned(coat, p(0.5, 1.36), p(1.14, 1.96), [[0, 0.24], [0.5, 0.15], [1, 0.1]], 7).turned(coat, p(1.06, 1.98), p(1.53, 1.44), [[0, 0.06], [0.3, 0.12], [0.75, 0.07], [1, 0.04]], 7);
+    b.turned("mane", p(-1, 1.47), p(-1.18, 0.62), [[0, 0.04], [0.5, 0.075], [1, 0.02]], 5);
+    for (const x of both) {
+      b.turned(coat, p(0.5, 1.15, x * 0.16), p(0.5, 0.55, x * 0.16), [[0, 0.11], [1, 0.05]], 5).turned("mane", p(0.5, 0.56, x * 0.16), p(0.52, 0, x * 0.16), [[0, 0.045], [1, 0.06]], 5);
+      b.turned(coat, p(-0.7, 1.2, x * 0.16), p(-0.82, 0.56, x * 0.16), [[0, 0.15], [1, 0.05]], 5).turned("mane", p(-0.82, 0.58, x * 0.16), p(-0.76, 0, x * 0.16), [[0, 0.045], [1, 0.06]], 5);
+      b.rod("leather", p(0.56, 1.12, x * 0.29), [o.long / 2 + 0.3, l + x * 0.28, 0.53], 0.016, 0.016, 3);
+    }
+  });
+}
 
 // The truck: two axles close together, springs above their boxes.
 function running(b, base, r, g, fine, { arms = 8, wheels = true } = {}) {
@@ -43,6 +70,7 @@ function dash(b, s, way, w, z, fine, paint, brake = true) {
 function closed(b, o, fine, sign) {
   const { long, wide, body, floor: z, wall } = o, h = long / 2, w = wide / 2, half = body / 2, top = z + wall, random = randomSeries(o.seed ?? 3);
   running(b, o.base, o.r ?? 0.38, o.gauge ?? 0.53, fine, { wheels: o.wheels });
+  if (o.team) team(b, o);
   b.box("frame", [-h + 0.15, h - 0.15], [-w + 0.25, w - 0.25], [z - 0.16, z]);
   // The panel below the belt curves in, as on a carriage.
   for (const side of both) {
@@ -75,17 +103,20 @@ function closed(b, o, fine, sign) {
   }
   roofSkin(b, -h + 0.02, h - 0.02, w + 0.1, top, 0.26, o.monitor ? 0.06 : 0.12, fine, o.roof);
   b.box(o.paint, [-h + 0.35, h - 0.35], [-w - 0.03, w + 0.03], [top - 0.05, top]);
+  // A low box of ventilators along the middle of the roof.
+  if (o.vent) b.box("jacket", [-o.vent, o.vent], [-0.36, 0.36], [top + 0.2, top + 0.42]);
   if (o.monitor) monitor(b, -half * 0.86, half * 0.86, w * 0.52, top + 0.16, 0.34, o.paint, random, fine, 0.95);
   words(sign, o.company, 0, w - 0.02, z + 0.12, body * 0.94, 0.26, "#201713");
   words(sign, o.line, 0, w + 0.025, top - 0.18, body * 0.94, 0.2, o.band ? "#e8dcb8" : "#3a1d14");
   words(sign, o.number, 0, w + 0.02, z + 0.52, 0.42, 0.25, "#d2ab55");
-  if (fine && !o.pane) for (const way of both) { b.box("black", order(way * (h + 0.02), way * (h + 0.22)), [-0.14, 0.14], [z + 0.95, z + 1.25]); toned(b, 0.35, () => b.turned("lit", [way * (h + 0.22), 0, z + 1.1], [way * (h + 0.23), 0, z + 1.1], [[0, 0.1], [1, 0]], 12)); }
+  if (fine && !o.pane && o.lamp !== false) for (const way of both) { b.box("black", order(way * (h + 0.02), way * (h + 0.22)), [-0.14, 0.14], [z + 0.95, z + 1.25]); toned(b, 0.35, () => b.turned("lit", [way * (h + 0.22), 0, z + 1.1], [way * (h + 0.23), 0, z + 1.1], [[0, 0.1], [1, 0]], 12)); }
 }
 
 // Benches under a roof on posts: the summer horse car.
 function openCar(b, o, fine, sign) {
   const { long, wide, floor: z, wall } = o, h = long / 2, w = wide / 2, top = z + wall;
-  running(b, o.base, o.r ?? 0.36, o.gauge ?? 0.53, fine);
+  running(b, o.base, o.r ?? 0.36, o.gauge ?? 0.53, fine, { wheels: o.wheels });
+  if (o.team) team(b, o);
   b.box("frame", [-h + 0.2, h - 0.2], [-w + 0.2, w - 0.2], [z - 0.16, z - 0.06]);
   b.box("board", [-h + 0.1, h - 0.1], [-w + 0.06, w - 0.06], [z - 0.06, z]);
   const n = o.benches, room = long - 2 * (o.ends ?? 0.9), d = room / n;
@@ -101,7 +132,7 @@ function openCar(b, o, fine, sign) {
     for (const s of [-room / 2, 0, room / 2]) post(b, "iron", s, side * (w - 0.01), 0.32, z - 0.1, 0.018);
   }
   for (const side of both) b.box("cream", [-room / 2 - 0.1, room / 2 + 0.1], order(side * (w - 0.06), side * (w - 0.02)), [z - 0.2, z]);
-  for (const way of both) dash(b, way * (h - 0.2), way, w - 0.12, z, fine, o.panel);
+  for (const way of both) dash(b, way * (h - 0.2), way, w - 0.12, z, fine, o.panel, o.brake);
   for (const way of both) for (const side of both) post(b, "brass", way * (h - 0.22), side * (w - 0.14), z, top, 0.018);
   roofSkin(b, -h + 0.02, h - 0.02, w + 0.14, top, 0.26, 0.1, fine, o.roof);
   b.box(o.paint, [-h + 0.35, h - 0.35], [-w - 0.02, w + 0.02], [top - 0.14, top]);
@@ -338,8 +369,8 @@ function combination(b, o, fine, sign) {
 
 export const streetcars = {
   // No. 4 in September 1884, UW prosch_washington 155, and 1887 to 1888, warner 606.
-  "horse-car": { draw: closed, look: "UW prosch_washington 155 and warner 606", long: 5.9, body: 4.1, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, windows: 6, paint: "cream", panel: "claret", rocker: "cream", roof: "cream", company: "SEATTLE STREET RAILWAY", band: "claret", line: "SECOND & FRONT STS", number: "4", gauge: 0.5 },
-  "horse-car-open": { draw: openCar, look: "UW warner 606", long: 5.8, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, benches: 4, paint: "cream", panel: "claret", roof: "cream", company: "SEATTLE STREET RAILWAY", number: "5", gauge: 0.5 },
+  "horse-car": { draw: closed, look: "UW curtis 2035, measured, and warner 606", long: 5.7, body: 3.9, wide: 2, base: 1.67, r: 0.36, floor: 0.6, wall: 1.9, windows: 5, vent: 1.25, paint: "cream", panel: "claret", rocker: "cream", roof: "cream", company: "SEATTLE STREET RAILWAY", band: "claret", line: "SECOND & FRONT STS", number: "4", gauge: 0.72, team: ["brown", "bay"] },
+  "horse-car-open": { draw: openCar, look: "UW warner 606", long: 5.8, wide: 2, base: 1.75, floor: 0.75, wall: 2.0, benches: 4, paint: "cream", panel: "claret", roof: "cream", company: "SEATTLE STREET RAILWAY", number: "5", gauge: 0.72, team: ["brown", "brown"] },
   "grip-front": { draw: gripCar, grip: true, look: "Dorpat, 28 May 2020: grip No. 6 with trailer No. 2, June 1889", long: 4.9, wide: 2.2, base: 1.7, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "6", gap: 0.4 },
   "trailer-front": { draw: trailer, look: "Dorpat, 28 May 2020", long: 6.4, body: 4.6, wide: 2.1, base: 1.85, floor: 0.75, wall: 2.0, windows: 7, paint: "cream", panel: "olive", band: "olive", roof: "cream", monitor: true, pane: true, company: "FRONT ST. CABLE RAILWAY CO.", line: "FRONT, SECOND & DEPOT STS.", number: "2" },
   "grip-yesler": { draw: gripCar, grip: true, look: "UW curtis 424 and MOHAI imlsmohai 2723: grip No. 3 with trailer No. 4, late 1888", long: 4.7, wide: 2.2, base: 1.65, floor: 0.62, wall: 2.12, paint: "walnut", panel: "walnut", roof: "cream", number: "3", gap: 0.4 },

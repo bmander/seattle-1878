@@ -210,8 +210,9 @@ await check("every engine runs its line", () => {
       const L = make(key), full = L.boiler.water + L.tank, coal = L.bunker + L.fire.fuel * L.spec.fuel.bed;
       const stop = way > 0 ? high - 4 : low + trainLength(spec[key]) + 4;
       let fast = 0, least = Infinity, most = 0, glass = 9;
-      // The hill before Fourth and Pike has to be taken at a run.
-      const go = driver(stop, { way, most: key === "bode" ? 11 : 7 });
+      // The hill before Fourth and Pike has to be taken at a run. On the long way down to the lake
+      // the driver brakes at one more than this, and that has to lie below the limit further on.
+      const go = driver(stop, { way, most: key !== "bode" ? 7 : way > 0 ? 11 : 10 });
       let time = 0;
       const seen = run(L, 900, (c, now) => {
         fast = max(fast, abs(L.v));

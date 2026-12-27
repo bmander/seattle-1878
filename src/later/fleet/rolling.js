@@ -145,7 +145,7 @@ function tender(b, o, fine, sign) {
 }
 
 // --- Freight cars ---
-function under(b, o, fine) {
+export function under(b, o, fine) {
   const h = o.long / 2, g = gauges[o.gauge], w = o.wide / 2, z = o.floor;
   for (const s of [-o.base / 2, o.base / 2]) truck(b, s, g, { r: o.r ?? 0.42, base: o.gauge === "narrow" ? 1.25 : 1.52 }, fine);
   b.box(o.sill ?? "board", [-h, h], [-w, w], [z - 0.24, z]);

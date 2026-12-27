@@ -2,7 +2,7 @@
 
 [Moore's panorama, CF](http://127.0.0.1:3000/?photo=CF) · [Budlong's boathouse, CD](http://127.0.0.1:3000/?photo=CD) · [From the King Street wharf, CQ](http://127.0.0.1:3000/?photo=CQ)
 
-George Moore's panorama shows the docks from the water at a time that no map covers. The map of June 1884 has open water here, and that of April 1888 has large iron warehouses. In between stood a hay warehouse, a long shed, Budlong's boathouse, a coal bunker on tall posts and some sheds on floats. The walk has them from 1885 or 1886 until the new warehouses came.
+George Moore's panorama shows the docks from the water at a time that no map covers. The map of June 1884 has open water here, and that of April 1888 has large iron warehouses. In between stood a hay warehouse, a long shed, Budlong's boathouse, a coal bunker on tall posts and some sheds on floats. Judkins shows the hay warehouse in the [autumn of 1884](judkins-panorama.md). The walk has the others from 1885 or 1886 until the new warehouses came.
 
 ## The buildings
 

@@ -26,7 +26,7 @@ register("colman-building", (kit, record, plan) => {
   const g = front(kit, [-u, v], [-u, -v], { z, skin: SKIN, trim: "cream", cols: [[[0.5, 0.12]], ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(() => [[3.4, arch({ wide: 0.58, low: 0.5, top: 0.7, ...more }), one]]), [[0.5, 0.12]], [5.2, s, { ...one, wide: 0.42 }], [[0.6, 0.12]]] });
   const h = front(kit, [u, -v], [u, v], { z, skin: SKIN, trim: "cream", cols: [[[0.6, 0.12]], [5.2, s, { ...one, wide: 0.42 }], [[0.5, 0.12]], ...[0, 1, 2, 3, 4, 5, 6, 7].map(() => [3.4, arch({ wide: 0.58, low: 0.5, top: 0.7, ...more }), one]), [[0.5, 0.12]]] });
   // Behind: ends and middle of two storeys, stores of one storey between them.
-  const wall = kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "brick", storeys: 2, first: 4.9, lit: 0.25, foot: "wall" });
+  const wall = kit.facade({ on: "brick", paint: "cream", trim: "cream", window: "brick", storeys: 2, first: 4.9, lit: 0.25, foot: "wall" });
   const rear = (l, r, tall) => { const box = corners([l, back - 0.1, r, v]), y = tall ? z[2] : 4.9; for (const i of [1, 2, 3]) if (!((l < -u + 0.1 && i === 3) || (r > u - 0.1 && i === 1))) kit.wall(box[i], box[(i + 1) % 4], y, { ...wall, storeys: tall ? 2 : 1, bays: i === 2 ? Math.max(1, Math.round((r - l) / 3.8)) : 4 }); roofs(kit, box, y, 0.8, { cap: "sandstone", lights: tall ? [] : [[(l + r) / 2, 4, 2.2, 5]] }); };
   const cuts = [-u, S1, S1 + 7.9, S1 + 16.9, S1 + 23.6, S1 + 32.3, N1, u];
   cuts.slice(1).forEach((r, i) => rear(cuts[i], r, i % 2 === 0));

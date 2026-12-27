@@ -2,8 +2,8 @@ import { day, dayOf, when } from "../time.js";
 import { dots, go } from "../timeline.js";
 import { DAY } from "./job.js";
 // The weeks of the building on a line of their own, for whoever stands before the lot. On the
-// line of the years a whole summer is no wider than its knob. It works like that one: the knob
-// is where one wants to be, and the date follows.
+// rule of the years a whole summer is no wider than a few notches. The knob is where one wants
+// to be, and the date follows.
 const $ = (id) => document.getElementById(id);
 
 export function calendar(job) {
@@ -26,8 +26,9 @@ export function calendar(job) {
   };
   return {
     // The whole of the building, from the empty lot on.
+    empty: frame - DAY,
     rise() {
-      when.set(frame - DAY);
+      when.set(this.empty);
       go(done);
     },
     // here: whether one stands before the lot.

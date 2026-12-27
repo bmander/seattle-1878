@@ -16,6 +16,7 @@ export const SITE = { origin: [-236.8, -519.3], angle: 0, record: "LB0038" };
 export const FLOOR = -43.2;
 export const HOUSE = [1879.83, 1889.43]; // the life of the house, as in its record LB0038
 export const START = 1883.18, END = 1888.2, OPENED = 1883.5; // 7 March 1883. OPENED is the date of ?station=
+export const stands = (year) => year >= START && year < END;
 export const house = { s: [-5.8, 5.8], l: [-5.5, 5.5], wall: 0.15, first: 3.8, eave: 6.9 };
 export const room = { s: [-1.55, 5.65], l: [-0.75, 5.35], high: 3.45 };
 // Openings in the outer walls: the middle, the width, the sill and the head.
@@ -57,14 +58,14 @@ export const chair = { at: [0.62, 2.2], seat: 0.5 };
 export const cells = { s: [-1.5, -1.2], l: [0.2, 1.1] }; // the jars of the batteries
 export const bell = [-1.53, 3.75, 2.5], clock = [-1.53, 4.55, 2.15];
 
-// The two places where a hand can work: the board, and the shelf with the books. The eye of
-// somebody who sits is lower.
+// The two places where a hand can work: the board, and the shelf with the books. near is from
+// how far each shows. The eye of somebody who sits is lower.
 export const SIT = -0.4;
 export const stations = [
-  { id: "exchange", name: "The exchange", crew: "operator", at: [0.55, 2.2, SIT], look: [Math.PI, -0.36] },
-  { id: "books", name: "The bookshelf", crew: "operator", at: [-0.74, 3.07, -0.22], look: [Math.PI, -0.47] }];
+  { id: "exchange", name: "The exchange", crew: "operator", at: [0.55, 2.2, SIT], look: [Math.PI, -0.6], near: 2.1 },
+  { id: "books", name: "The bookshelf", crew: "operator", at: [-0.74, 3.07, 0], look: [Math.PI, -0.6], near: 1.4 }];
+// The chair is not among them. Who walks up to it sits down, see exchangeFloors.js.
 export const solids = [
-  [chair.at[0] - 0.24, chair.at[0] + 0.3, chair.at[1] - 0.22, chair.at[1] + 0.22],
   [board.back, board.edge, board.l - board.half - 0.04, board.l + board.half + 0.04],
   [side.s[0], side.s[1], ...side.l], [-0.42, -0.26, list.l - list.wide / 2, list.l + list.wide / 2],
   [...counter.s, ...counter.l], [rail.s - 0.04, rail.s + 0.04, ...rail.l], [...telegraph.s, ...telegraph.l], [...desk.s, ...desk.l],

@@ -189,7 +189,7 @@ export const histories = {
   },
   S000: { text: "The cupola view shows the east windows. A view from Washington Street helps identify two possible entrances. Two ridge ends and the bell cap locate the schoolhouse. The steps and the ground around them are estimates." },
   S370: { text: "The university cupola served as a camera position as well as a landmark. Photograph AB looks out over the schoolhouse toward the mill. The peak and the base of a column help place the campus model in the views from across town.", studies: ["slope"] },
-  S371: { text: "The back chimney and west peak locate the Horton home in the Denny Hill panoramas. Compare U and V for the roof and Y for the view along Third. The arrangement of the grounds is less certain.", studies: ["slope"] },
+  S371: { text: "Photographs BQ, of about 1888, and EJ, of about 1885, look at it from the crossing of Third and Seneca and give the house, its walls and its steps. The back chimney and the west peak also appear in the Denny Hill panoramas. The north and east sides are less certain, and so is the age of the walls.", studies: ["slope"] },
   S377: { text: "The north wall appears below the university cupola in AB. That single photograph guides both windows and the door. Three more views help locate the roof peak." },
   S099: { text: "Two points on the high roof give a ridge about 62 m long. The stack and low roof provide separate checks. The wharf outline follows a later map from 1884, so its exact extent in 1878 remains uncertain." },
   S141: {
@@ -306,7 +306,7 @@ export function researchFor(site, points) {
   const observed = points.filter(p => p.views.length);
   const features = observed.map(p => p.feature + " (" + p.i + ")");
   const cameras = new Set(observed.flatMap(p => p.views.map(v => v.photo.letter)));
-  const summary = entry.text || site.notes || (observed.length
+  const summary = entry.text || site.notes || site.later?.about || (observed.length
     ? "The photographic record identifies " + new Intl.ListFormat("en").format(features) +
       ". The full footprint, finishes and hidden walls remain estimates."
     : told(site) ? "No picture of it is known. It is drawn from written accounts and from what is known of buildings of its kind."

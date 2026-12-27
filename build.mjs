@@ -6,6 +6,7 @@ import {
   mkdirSync as mkdir,
   readdirSync,
   readFileSync as read,
+  rmSync,
   statSync,
   writeFileSync as write,
 } from "node:fs";
@@ -21,14 +22,22 @@ import { projectPoint } from "./src/survey/photoGeometry.js";
 import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
-import { gather, landmarks, modelNames, packed } from "./src/later/bundle.mjs";
+import { gather, landmarks, lines, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
-import { FIRST } from "./src/years.js";
+import { lives } from "./src/lives.js";
+import { meshFiles, packTown } from "./src/pack.mjs";
+import { unpack as unpackTables } from "./src/tables.js";
+import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { EXTRAS, FIRST_FILES, LATER_FILES, PICTURES, gablesOf, tileFile } from "./src/files.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
-import { FROM } from "./src/later/ground/plan.js";
-import { bake } from "./src/opening/bake.mjs";
+import { FROM, SQUARE } from "./src/later/ground/plan.js";
+import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
+import { LETTER } from "./src/entry/size.js";
+import { skies } from "./src/entry/skies.mjs";
+import { photographs } from "./src/photographs/bundle.mjs";
+import { SHARE, social } from "./src/brand/social.mjs";
+import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz";
@@ -45,7 +54,7 @@ if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked to
 
 const dir = "dist/";
 mkdir(dir, { recursive: true });
-const readJSON = (file) => JSON.parse(read(file, "utf8"));
+const readJSON = (file) => JSON.parse(read(file, "utf8")), readJSONgz = (file) => JSON.parse(gunzipSync(read(file)));
 // Fill the /*NAME*/ slot of a study page with its data. The page then works
 // offline. Escaping "<" keeps the data from closing its script element.
 function page(source, name, slot, data) {
@@ -55,7 +64,7 @@ function page(source, name, slot, data) {
 // Name a script by its contents, so a cached copy never outlives a release.
 const versioned = (name) =>
   name + "?v=" + createHash("sha256").update(read(dir + name)).digest("hex").slice(0, 10);
-for (const f of ["grounds.bin", "roads.jpg"]) copy("public/" + f, dir + f);
+copy("public/roads.jpg", dir + "roads.jpg");
 for (const [font, weight, file] of [
   ["source-serif-4", 400, "serif"],
   ["manrope", 600, "sans"],
@@ -70,25 +79,45 @@ const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsour
   .join("\n\n");
 write(dir + "licenses.txt", license);
 const result = await build({
-  entryPoints: ["src/main.js"],
+  // The viewer and its crew, see src/crew.js. They share the pieces that both need.
+  entryPoints: { viewer: "src/main.js", crew: "src/crew/worker.js" },
   define: { LATER: String(existsSync("src/later/index.js")) },
   bundle: true,
   write: false,
-  format: "iife",
+  format: "esm",
+  splitting: true,
+  outdir: dir,
+  entryNames: "[name]",
+  chunkNames: "code/[name]-[hash]",
+  metafile: true,
   target: "es2020",
   minify: true,
   plugins: [landmarks],
 });
-const js = result.outputFiles[0].text;
-write(dir + "viewer.js", js);
+// What only some views need is in files of its own, in code/. The page fetches the later town
+// with its years, and the mill and the other houses with somebody near them.
+rmSync(dir + "code", { recursive: true, force: true });
+mkdir(dir + "code");
+for (const { path, contents } of result.outputFiles) write(path, contents);
+const pieces = Object.fromEntries(Object.entries(result.metafile.outputs).map(([path, piece]) => [path.slice(dir.length), piece]));
+// A piece and all that it cannot start without.
+function wholeOf(entry) {
+  const files = new Set([Object.keys(pieces).find((file) => pieces[file].entryPoint === entry)]);
+  for (const file of files) for (const { path, kind } of pieces[file].imports) if (kind === "import-statement") files.add(path.slice(dir.length));
+  return [...files];
+}
+const viewerFiles = wholeOf("src/main.js"), without = (entry) => wholeOf(entry).filter((file) => !viewerFiles.includes(file));
+// The address of the viewer has a version, so a piece that asked for it would start a second one.
+if (Object.values(pieces).some(({ imports }) => imports.some(({ path }) => [dir + "viewer.js", dir + "crew.js"].includes(path)))) throw Error("A piece of the viewer imports viewer.js or crew.js.");
+const zipped = (files) => files.reduce((sum, file) => sum + gzipSync(read(dir + file)).length, 0);
 // The sounds of the engines, of the exchange, of the mill and of the power house run in a thread of their own.
-const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
+const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"], ["streetcars/horseVoice", "horse-voice"]];
 for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
   await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css"].map((f) => read(f, "utf8")).join("\n"),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
@@ -100,12 +129,35 @@ mkdir(dir + "later", { recursive: true });
 const later = gather("data/later/records/", modelNames());
 for (const problem of later.problems.slice(0, 40)) console.warn("data/later/records/" + problem);
 if (later.problems.length > 40) console.warn(`and ${later.problems.length - 40} more problems in data/later/records/`);
-write(dir + "later/city.gz", packed(later.records));
+write(dir + "later/city.gz", lines(later.records));
 copy("data/later/samples/gallery.json", dir + "later/gallery.json");
 await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "gallery.js", plugins: [landmarks] });
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
-for (const folder of ["books", "sound", "coast", "survey", "distance"])
+for (const folder of ["books", "sound", "coast", "survey", "distance", "tower"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
+// The meshes of 1878 packed closer, see pack.mjs. Kept in build/ like the streets below.
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/pack.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
+  const city = readJSONgz(baked), years = (lives.load(city), lives.uniforms.lives.value.image.data);
+  const files = meshFiles(readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)), key = createHash("sha256").update(text).update(years).update(read(baked));
+  for (const file of files) key.update(file).update(read("public/" + file));
+  const name = "build/meshes/" + key.digest("hex").slice(0, 10);
+  if (!existsSync(name + "/ready")) {
+    console.log("Packing the meshes of 1878…");
+    for (const folder of ["coast", "distance"]) mkdir(`${name}/${folder}`, { recursive: true });
+    const shrink = promisify(gzip);
+    await packTown({
+      city, years, files,
+      read(file) {
+        const data = read("public/" + file);
+        return new Uint8Array(data[0] === 31 ? gunzipSync(data) : data);
+      },
+      keep: async (file, data) => write(`${name}/${file}`, await shrink(data, { level: 9 })),
+    });
+    write(name + "/ready", "");
+  }
+  for (const file of [...files, GONE_FILE, "coast/index.gz"]) copy(`${name}/${file}`, dir + file);
+}
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
 // The street cars, and the tracks that their lines are strung from.
 cpSync("data/later/streetcars.json", dir + "later/streetcars.json");
@@ -115,10 +167,52 @@ cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
 const ground = packGround();
 write(dir + "later/ground.gz", ground);
 
+// The same made ready for the graphics card, one file for each square with much in it. The page
+// fetches those around the eye and makes the others by itself. It takes half a minute, so the
+// files are kept in build/ like the sightings below.
+let streets;
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
+  const key = createHash("sha256").update(text).update(ground);
+  for (const file of TOWN_FILES) key.update(read("public/" + file));
+  const version = key.digest("hex").slice(0, 10), name = "build/streets/" + version;
+  if (!existsSync(name + ".json")) {
+    console.log("Laying the streets of the later town…");
+    mkdir(name, { recursive: true });
+    const squares = [];
+    for (const [square, data] of streetFiles(ground)) {
+      write(`${name}/${square}.gz`, gzipSync(data, { level: 9 }));
+      squares.push(square);
+    }
+    write(name + ".json", JSON.stringify({ version, squares }));
+  }
+  streets = readJSON(name + ".json");
+  copy(name + ".json", dir + "later/streets.json");
+  rmSync(dir + "later/streets", { recursive: true, force: true });
+  cpSync(name, dir + "later/streets", { recursive: true });
+}
+
 // The ground as it lay before the town was filled and graded, for src/first/.
 mkdir(dir + "first", { recursive: true });
-const { bytes: first, ...firstGround } = bakeFirst();
-write(dir + "first/land.gz", first);
+const first = bakeFirst();
+write(dir + LAND_FILE, first);
+
+// What takes the longest in laying out the later ground and its houses, see known.js. It is kept
+// in build/ as well, and its version goes with the list of the streets.
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/ground/squares.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
+  const key = createHash("sha256").update(text).update(ground).update(first).update(JSON.stringify(later.records));
+  for (const file of TOWN_FILES) key.update(read("public/" + file));
+  const version = key.digest("hex").slice(0, 10), name = `build/known/${version}.gz`;
+  if (!existsSync(name)) {
+    console.log("Measuring the ground of the later town…");
+    mkdir("build/known", { recursive: true });
+    write(name, gzipSync(known(ground, first, later.records), { level: 9 }));
+  }
+  copy(name, dir + "later/known.gz");
+  streets.known = version;
+  write(dir + "later/streets.json", JSON.stringify(streets));
+}
 
 // Which photographs show which building, for the panel of a building, which building stands at
 // every place in a photograph, and the ground of the map. Drawing the town for every camera takes
@@ -127,7 +221,7 @@ write(dir + "first/land.gz", first);
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/survey/sightings.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(JSON.stringify(later.records)).update(ground);
-  for (const file of ["grounds.bin", "coast/base.bin", "coast/index.gz", "distance/beacon.gz", "distance/shore.gz"]) key.update(read("public/" + file));
+  for (const file of [...TOWN_FILES, "coast/base.bin"]) key.update(read("public/" + file));
   const name = "build/sightings/" + key.digest("hex").slice(0, 16);
   if (!existsSync(name + ".gz")) {
     console.log("Finding the buildings in every photograph…");
@@ -143,31 +237,57 @@ write(dir + "first/land.gz", first);
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
 }
+// All photographs, on a page of their own with a contact sheet and timelines.
+const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz"))));
+write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
+await build({ entryPoints: ["src/photographs/index.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "photographs.js" });
+write(dir + "photographs.html", read("src/photographs.html", "utf8")
+  .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
+  .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
+  .replace("/*APP*/", () => versioned("photographs.js")));
 
-// The opening: a script within the page, a worker that draws, and the town that it draws. The
-// bar goes by the sizes of the files that it fetches, so those have to be there by now. Each
-// comes with the year from which it is needed, and 1 if only a visit without a link needs it.
+// The entry: a script within the page, which shows a photo and starts the downloads. Its bar goes by
+// the sizes of the files, so those have to be there by now. Each comes with the year from which it
+// is needed, 1 if only a visit without a link needs it, and the year from which it is needed no
+// more. The first picture of the walk waits for some, and the rest comes after those.
 {
-  mkdir(dir + "opening", { recursive: true });
-  write(dir + "opening/town.gz", bake(later.records, firstGround));
-  const small = { bundle: true, minify: true, format: "iife", target: "es2022" };
-  await build({ ...small, entryPoints: ["src/opening/stage.js"], outfile: dir + "opening.js" });
-  const town = JSON.parse(gunzipSync(read(baked))), { at: [x, y], look: [yaw] } = threshold;
-  const sent = [
-    ...[...FIRST_FILES, gablesOf(town), ...PICTURES, ...EXTRAS].map((f) => [f, FIRST]),
-    ...LATER_FILES.map((f) => [f, FROM]),
-    ...tilesFrom(town, { x, y, yaw }).map((id) => [tileFile(id), FIRST, 1]),
-  ].map(([file, ...when]) => [address(file), statSync(dir + file).size, ...when]);
-  // Servers pack scripts on the way.
-  sent.unshift([versioned("viewer.js"), gzipSync(read(dir + "viewer.js")).length, FIRST]);
-  const { outputFiles: [{ text }] } = await build({
-    ...small, entryPoints: ["src/opening/index.js"], write: false,
-    define: { FILES: JSON.stringify(sent), STAGE: JSON.stringify(versioned("opening.js")), TOWN: JSON.stringify(versioned("opening/town.gz")) },
+  const { at: [x, y], look: [yaw] } = threshold;
+  const mill = without("src/mill/order.js"), town1893 = without("src/later/all.js");
+  // Servers pack scripts on the way. The viewer counts with all that it cannot start without.
+  const sent = (rows) => rows.map(([file, ...when]) => {
+    const name = file.split("?")[0];
+    return [address(file), name === "viewer.js" ? zipped(viewerFiles) : name.endsWith(".js") ? zipped([name]) : statSync(dir + name).size, ...when];
   });
+  const files = {
+    first: sent([
+      [versioned("viewer.js"), FIRST],
+      ...[...FIRST_FILES, ...PICTURES, WEATHER].map((f) => [f, FIRST]),
+    ]),
+    rest: sent([
+      ...[gablesOf(town), STARS].map((f) => [f, FIRST]),
+      [GONE_FILE, FIRST, 0, REBUILT],
+      // The crew begins with these.
+      ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),
+      ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
+      ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
+      // What both need is listed once.
+      ...mill.map((file) => [file, MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),
+      ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, FROM]),
+    ]),
+  };
+  // The photograph of the opening: a small one for the page itself, and a sharp one.
+  mkdir(dir + "entry", { recursive: true });
+  for (const file of readdirSync(dir + "entry")) rmSync(dir + "entry/" + file);
+  rmSync(dir + "opening", { recursive: true, force: true });
+  rmSync(dir + "opening.js", { force: true });
+  copy(`public/survey/later/${LETTER}.jpg`, dir + "entry/photo.jpg");
+  const define = { FILES: JSON.stringify(files), PHOTO: JSON.stringify(versioned("entry/photo.jpg")), SKIES: JSON.stringify(skies()) };
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/entry/index.js"], bundle: true, minify: true, write: false, format: "iife", target: "es2022", define });
   write(dir + "index.html", html
-    .replace("/*POSTER*/", "data:image/webp;base64," + read("src/opening/poster.webp", "base64"))
-    .replace("/*OPENING*/", () => text.trim().replaceAll("</script", "<\\/script"))
-    .replace("<script>/*APP*/</script>", () => `<script id="viewer" src="${versioned("viewer.js")}" async fetchpriority="high"></script>`));
+    .replace("/*ENTRYPHOTO*/", () => "data:image/jpeg;base64," + read(`public/survey/thumb/${LETTER}.jpg`, "base64"))
+    .replace("/*LOGO*/", () => "data:image/svg+xml;base64," + read("src/brand/logo-on-dark.svg", "base64"))
+    .replace("/*ENTRY*/", () => text.trim().replaceAll("</script", "<\\/script"))
+    .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" data-crew="${versioned("crew.js")}" async fetchpriority="high"></script>`));
 }
 
 // Share the decoded walking surfaces with the street section. Embed the
@@ -259,3 +379,26 @@ for (const id of Object.keys(titles)) {
 for (const site of inventory.concat(place.millPhases.early))
   for (const id of chapters(site)) if (!notes[id]) throw Error(site.id + ": no research chapter " + id);
 write(dir+"research.json",JSON.stringify(notes));
+
+// Every page gets the icon of the site, by its way up from its own folder, and what a link to it
+// shows elsewhere.
+for (const file of ["favicon.ico", "touch.png", SHARE.file]) copy("src/brand/" + file, dir + file);
+const icon = versioned("favicon.ico"), touch = versioned("touch.png"), share = versioned(SHARE.file);
+for (const name of readdirSync(dir, { recursive: true })) {
+  if (!name.endsWith(".html")) continue;
+  const up = "../".repeat(name.split(/[\\/]/).length - 1), html = read(dir + name, "utf8");
+  // A page of an earlier build may still lie here with its icon.
+  if (!html.includes('rel="icon"')) {
+    let tags;
+    try {
+      tags = social(html, share);
+    } catch (e) {
+      throw Error(`${name}: ${e.message}`);
+    }
+    write(dir + name, html.replace("<title", () => `<link rel="icon" href="${up}${icon}"><link rel="apple-touch-icon" href="${up}${touch}">${tags}<title`));
+  }
+}
+
+// The service worker and the list of what it may keep. This stays the last step, since it notes
+// the contents of all files of the walk.
+await offline(dir);

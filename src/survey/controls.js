@@ -47,14 +47,17 @@ export const photos = survey.photos.map((q) => corrected(q));
 // Those and the photographs of other years, which only serve as viewpoints.
 // These cameras are inside a building of the model or right behind a wall of it. As many
 // metres open in front of the lens, unless somebody turns that off. What stands farther
-// away is up to the date alone. AB is in the cupola, G and R in upper rooms.
-const near = { B: 40, G: 1.2, R: 6, AB: 6, AP: 36 };
+// away is up to the date alone. AB is in the cupola, G and R in upper rooms. AC, AL and AT
+// were taken from the water tower at King Street, but their cameras are some metres off it,
+// so that it would stand in the picture.
+const near = { B: 40, G: 1.2, R: 6, AB: 6, AC: 11, AL: 8.5, AP: 36, AT: 5.5 };
 for (const q of photos) if (near[q.letter]) q.near = near[q.letter];
-// What moved the later views, by fit_valley.py and fit_docks.py.
+// What moved the later views, by fit_valley.py, fit_docks.py and fit_judkins.py.
 const DOCKS = " The sheds on the docks between Marion and Columbia Street, measured together with the map of 1888, have since moved this view 6 m to the west.";
 const LATER = {
   BY: " Where the map of 1888 has the houses below the school has since moved this view 8 m north, into the opening of the tower.",
   CD: DOCKS,
   CF: DOCKS,
+  CO: " The school of the Holy Names, the Pavilion and three houses on the map of 1884 have since turned this view by about one pixel. The tripod stays at the place of U.",
 };
 export const views = photos.concat(later.photos.map((q) => ({ ...(corrections.cameras[q.letter] ? corrected(q, LATER[q.letter]) : q), later: true })));

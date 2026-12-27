@@ -1,27 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Seattle, 1851 to 1893 · A town to walk through</title><link rel="icon" href="data:,"><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin><style>/*CSS*/</style></head>
+<meta name="description" content="Walk through Seattle as it grew, rebuilt in 3D from old photographs, maps and prints. Move the years from 1851 to 1903 and the hours of the day, and see the town built, burned and built again around you.">
+<title>Seattle Time Machine · Walk through the town, 1851 to 1903</title><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="sans.woff2" as="font" type="font/woff2" crossorigin><style>/*CSS*/</style></head>
 <body>
-<main><canvas id="world" aria-label="Walk through Seattle"></canvas>
-<section id="opening" aria-label="The town grows while the walk loads" hidden>
-<img id="openingPoster" src="/*POSTER*/" alt="" draggable="false">
-<div class="openingHead"><h1>Seattle</h1><strong id="openingYear">1851</strong><p id="openingCount">&nbsp;</p><p id="openingEvent">Dzidzilalich, a village on the point, and forest behind it</p></div>
-<div class="openingFoot"><p>A town you can walk through, year by year, rebuilt from photographs, maps and prints</p>
-<div class="openingWork" role="status"><i></i><span id="openingWork">Loading the town</span></div>
-<div class="openingYears"><div><b id="openingDate">1851</b><small id="openingShare">Loading</small></div>
-<div id="openingRail" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><u></u><div id="openingMarks" aria-hidden="true"></div></div></div></div>
-</section>
-<script>/*OPENING*/</script>
+<main class="building"><canvas id="world" aria-label="Walk through Seattle"></canvas>
+<section id="entry" aria-label="The walk is loading" hidden><img id="entryPhoto" src="/*ENTRYPHOTO*/" alt="Photograph from Denny Hill over Second Avenue and the bay, about 1885" draggable="false"><img id="entryLogo" src="/*LOGO*/" alt="Seattle Time Machine" draggable="false"></section>
+<div id="load" role="progressbar" aria-label="Loading the walk" aria-valuemin="0" aria-valuemax="100" hidden><i></i><span></span></div>
+<script>/*ENTRY*/</script>
 <div id="activeFits"></div>
 <div id="buildingPins"></div>
 <aside id="building" aria-labelledby="buildingName" hidden></aside>
 <div id="fade"></div>
+<div id="cameraLabel" role="tooltip" hidden></div>
 <div class="hud">
-<header><div class="eyebrow"><svg viewBox="0 0 30 22" width="28" height="22"><path d="M1 21V1H29V21Z M1 16L9 7 18 17 M14 12L19 6 29 17"/><circle cx="14" cy="5" r="1"/></svg> Seattle <b>·</b> <span id="thisYear">1878</span></div>
-<div class="whereabouts"><svg id="compass" viewBox="-29 -29 58 58" role="img"></svg><div><h1>University Hill</h1><p id="corner"></p></div></div><div id="weather" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b></div><button id="walkZoom" hidden title="Reset zoom (0)" aria-label="Reset walking zoom"></button></header>
+<header><div class="eyebrow"><svg width="28" height="25" viewBox="2 3 28 25" aria-hidden="true"><path fill-rule="evenodd" d="M7 14H25V22H7zM11 22V17A2 2 0 0 1 15 17V22zM17 22V17A2 2 0 0 1 21 17V22zM8 22V16.5A.5 1 0 0 1 9 16.5V22zM23 22V16.5A.5 1 0 0 1 24 16.5V22z"/><path d="M6 13C6.5 9.5 9 7.5 11.5 6.5C13.5 5.7 15.3 4.8 16 3C16.7 4.8 18.5 5.7 20.5 6.5C23 7.5 25.5 9.5 26 13zM5 13H27V14H5zM4 22H28V23H4zM4 23H6V26H4zM26 23H28V26H26zM8 23h1v3h-1zM11 23h1v3h-1zM14 23h1v3h-1zM17 23h1v3h-1zM20 23h1v3h-1zM23 23h1v3h-1zM2 26H30V28H2z"/></svg> <span class="siteName">Seattle <span>Time Machine</span></span></div>
+<div class="whereabouts"><svg id="compass" viewBox="-29 -29 58 58" role="img"></svg><div><h1>University Hill</h1><p id="corner"></p></div></div><div id="now"><b></b><span></span><small></small><div id="weather" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"></svg><b></b></div></div><button id="walkZoom" hidden title="Reset zoom (0)" aria-label="Reset walking zoom"></button></header>
 <nav>
 <button id="spotPhotos" aria-haspopup="dialog" aria-controls="spotList" aria-label="Photos of this spot" title="Photos of this spot" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Photos of this spot</span></button>
+<a id="allPhotos" class="allPhotos" href="photographs.html" title="All photographs" aria-label="All photographs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H21V16H7z M3 7V20H17 M7 13L11 9 14 12 16 10 21 14"/></svg><span>All photographs</span></a>
 <button id="map" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M2 5L9 2 16 5 22 2V19L16 22 9 19 2 22Z M9 2V19 M16 5V22"/></svg><span>Map</span></button>
+<a id="streetView" href="https://www.google.com/maps/" target="_blank" rel="noopener" title="This view today, in Google Street View" aria-label="This view today, in Google Street View"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M8 17V13a4 4 0 0 1 8 0V17H14.5V21H9.5V17Z"/></svg></a>
+<button id="inventoryButton" title="Inventory (I)" aria-label="Inventory" aria-haspopup="dialog" aria-controls="inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9H20V20H4Z M4 9C4 15 20 15 20 9 M10.5 13.3H13.5V16H10.5Z M7 9V6.5A5 5 0 0 1 17 6.5V9"/></svg><b hidden></b></button>
 <button id="settingsButton" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H13 M19 7H21 M3 17H5 M11 17H21"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
 <button id="about" title="About this walk" aria-label="About this walk"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V17 M12 7V8"/></svg></button>
 <button id="expand" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M9 3H3V9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/></svg></button>
@@ -41,17 +40,18 @@
 </section>
 <button id="cache" aria-label="Hide live tile map" hidden><canvas width="418" height="258" id="tiles"></canvas><span id="liveCount"></span></button>
 <footer>
+<div id="trip" aria-hidden="true" hidden><b></b><span></span><small></small></div>
 <div id="days" role="group" aria-label="Miller’s house, day by day" hidden><div><small>Miller’s house, day by day</small><b id="dayWord"></b></div><div class="line"><input type="range" id="dayLine" aria-label="Day of the building" autocomplete="off"><div class="dots" id="dayMarks"></div></div></div>
-<div id="hours" role="group" aria-label="Time of day"><div id="clock"><b>7:55 pm</b><small>Wed 1 May · dusk</small></div>
-<div id="skies"><canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Drag to move through the hours"></canvas><button id="rest" hidden title="Back to the evening light">Evening</button></div></div>
-<div id="timeline" role="group" aria-label="Date">
-<div id="date"><b>1 May 1878</b><small></small></div>
-<div class="line" id="years"><div id="taken" aria-hidden="true"></div><input type="range" id="year" min="1851.5" max="1893.5" step="0.01" value="1878.33" aria-label="Date" autocomplete="off"><div class="dots" id="events"></div></div>
+<div id="timeline" role="group" aria-label="Date and time">
+<div id="years"><canvas id="year" tabindex="0" role="slider" aria-label="Date"></canvas></div>
+<canvas id="strip" tabindex="0" role="slider" aria-label="Time of day" title="Press and drag to travel. The further you drag, the faster the time goes by"></canvas><i id="throttle" hidden></i>
 </div>
-<div id="note">Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</div>
+<div id="note"><span>Click a building for research &nbsp; · &nbsp; Double-click ground to hop &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Scroll to zoom</span><span class="fingers">Tap a building for research &nbsp; · &nbsp; Double-tap ground to hop &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; Pinch to zoom</span></div>
 </footer>
 </div>
+<button id="errand" title="Inventory (I)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4 M6 10L12 4 18 10"/></svg><b></b><small></small></button>
 <button id="aboard" hidden></button>
+<div id="barGrip" hidden><button tabindex="-1">Start</button><i aria-hidden="true"></i><b aria-hidden="true" hidden></b></div>
 <div id="cabTip" role="tooltip" hidden></div>
 <div id="cabWord" role="status" hidden></div>
 <section id="cabWreck" role="alert" hidden></section>
@@ -83,13 +83,19 @@
 <p id="picnote"></p><a id="roofStudy" hidden href="survey/main-roofs.html" target="_blank" rel="noopener">Compare rooflines and Sanborn plans →</a><a id="beaconStudy" hidden href="survey/mill-study.html" target="_blank" rel="noopener">Check the Beacon Hill views →</a>
 <p class="scaleNote">Control errors use a 900 px image width. Zoom and drag to compare details.</p><div id="coords"></div><div id="lens"></div>
 <a id="station" target="_blank" rel="noopener">Open Viewfinder station</a>
-<h3>All photographs</h3><div id="shots"></div></aside></section>
+<h3>All photographs</h3><a class="allPhotos" href="photographs.html">Contact sheet and timelines</a><div id="shots"></div></aside></section>
 <dialog id="spotList" aria-labelledby="spotTitle" aria-describedby="spotSummary">
 <button class="close" aria-label="Close photos of this spot">×</button>
 <div class="eyebrow" id="spotPlace"></div>
 <h2 id="spotTitle">Photos of this spot</h2>
 <p id="spotSummary"></p>
 <div id="spotRows"></div>
+</dialog>
+<dialog id="inventory" aria-labelledby="inventoryTitle">
+<button class="close" aria-label="Close the inventory">×</button>
+<h2 id="inventoryTitle">Inventory</h2>
+<div id="inventoryRows"></div>
+<p id="inventoryHint" class="small">The Western Union at Second and Cherry has telegrams to carry in the spring of 1887. <a href="?station=telegraph">Go to its counter</a></p>
 </dialog>
 <dialog id="atlas" aria-label="Map of the town">
 <canvas id="plan" tabindex="-1" role="img" aria-label="Map of the town. The search box lists its buildings, corners and places."></canvas>
@@ -115,9 +121,9 @@
 <div id="mapCredits" hidden></div>
 </dialog>
 <dialog id="notes" aria-labelledby="notesTitle"><button class="close" aria-label="Close">×</button>
-<div class="eyebrow">Seattle, 1851 to 1893</div>
+<div class="eyebrow">Seattle Time Machine</div>
 <h2 id="notesTitle">A town to walk through</h2>
-<p class="lede">Early Seattle, rebuilt from photographs, maps and prints: from Dzidzilalich, the village on the point, to the city of 1893. Drag the line of years and it grows, burns and rises again around you.</p>
+<p class="lede">Early Seattle, rebuilt from photographs, maps and prints: from Dzidzilalich, the village on the point in 1851, to the city of 1903. Drag the rule along the bottom and it grows, burns and rises again around you.</p>
 <div class="credit"><p><small>Directed by</small> <b>Brandon Martin-Anderson</b></p>
 <a class="github" href="https://github.com/bmander/seattle-1878" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>View on GitHub</a></div>
 <h3>Getting around</h3>
@@ -137,7 +143,7 @@
 <details><summary>Sources and credits</summary>
 <p><b>Photographs.</b> Cameras and survey points from the <a href="https://viewfinder.bmander.com/" target="_blank" rel="noopener">Viewfinder project</a>.</p>
 <p><b>Land, sky and weather.</b> <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> from USGS, NOAA and Canadian sources. Clouds from <a href="https://polyhaven.com/a/belfast_sunset_puresky" target="_blank" rel="noopener">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. Weather worked out from NOAA records. <a href="distance/credits.txt" target="_blank" rel="noopener">Full credits</a></p>
-<p><b>Sound.</b> Modern Puget Sound field recordings and modeled machinery. <span id="millEstimate" hidden></span> <a href="sound/credits.txt" target="_blank" rel="noopener">Full credits</a></p>
+<p><b>Sound.</b> Modern Puget Sound field recordings, modeled machinery and phonograph records of the time. <span id="millEstimate" hidden></span> <a href="sound/credits.txt" target="_blank" rel="noopener">Full credits</a></p>
 <p><b>Studies.</b> <a href="./register.html">Building register</a>, <a href="./fit.html">fitting buildings to photographs</a>, <a href="./peninsula.html">Jackson to King</a>, <a href="./felker.html">Felker House</a>, <a href="./commercial.html">Commercial Street</a>, <a href="./survey/houses/">Denny Hill houses</a></p>
 </details></dialog>
 </main><script>/*APP*/</script></body></html>

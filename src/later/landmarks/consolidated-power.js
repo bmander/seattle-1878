@@ -121,5 +121,12 @@ register("consolidated-power", (kit) => {
   }
   // Lanterns with slats, over the cars and over the fires.
   for (const [from, to] of [[6, 34], [65.2, 75.6]]) lantern(kit, { from: from - d, to: to - d, u: 0, z: roof(0) - 0.6, wide: 3, high: 1.3, skin: "tarroof/tin" });
-  for (const { at: [s, l], r, top: up } of chimneys) pipe(kit, [-l, s - d], roof(l) - 0.3, up - UP, { wide: 2 * r, guys: 5, low: eave });
+  // McDonald's picture of 1892 (CT) has the great chimney only, the map of 1893 both.
+  chimneys.forEach(({ at: [s, l], r, top: up }, i) => {
+    const build = () => pipe(kit, [-l, s - d], roof(l) - 0.3, up - UP, { wide: 2 * r, guys: 5, low: eave });
+    if (i) kit.during(1892.5, 3000, build);
+    else build();
+  });
+  // In the same picture the spent steam of the engines blows away over Pine Street.
+  kit.smoke(-1.9, 63.3 - d, roof(1.9) + 1.5, 0.5);
 });

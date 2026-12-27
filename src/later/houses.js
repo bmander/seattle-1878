@@ -130,6 +130,7 @@ export function dwelling(kit, p) {
     porchStyle: manner === "queen" ? "queen" : manner === "stick" ? "stick" : "plain", doorSide: rand() < 0.5, central: rand() < 0.4, deep: large ? 2.1 : 1.6,
     porch: rand() < (large ? 0.6 : 0.42) ? "full" : "door",
   };
+  if (r.door) look.doorSide = r.door === "right", look.central = false;
   if (r.porch === undefined && large && manner === "queen" && rand() < 0.12) look.porch = "wrap";
   look.facade = kit.facade({
     on: wallKind(r), paint, trim, corners: !r.walls || r.walls === "frame", window: r.walls === "brick" ? "brick" : WINDOW[manner][Math.floor(rand() * WINDOW[manner].length)],

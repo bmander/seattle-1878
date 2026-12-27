@@ -1,4 +1,4 @@
-// The weather of the hour below the compass: how warm it is, and in a drawing what the sky
+// The weather of the hour, beside the time and the date: how warm it is, and in a drawing what the sky
 // does. The word for it and where it comes from show under the pointer.
 import { heightAt } from "./sun.js";
 import { inWords, kind, source, weatherAt } from "./weather.js";

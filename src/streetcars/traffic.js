@@ -1,6 +1,6 @@
 import { alive } from "../time.js";
 import { wrap } from "../maths.js";
-import { layRoute, PASS } from "./route.js";
+import { layRoute, laying, PASS } from "./route.js";
 import { carSpec } from "./specs.js";
 // The cars of all lines on a date: where each stands, how far its road is free, and what
 // the crews do while somebody drives a car of their line. No drawing here, so that the
@@ -53,10 +53,19 @@ export class Traffic {
     if (car.aboard) this.left.push(car);
     Object.assign(car, { machine: null, moved: false, crewed: false, points: [] });
   }
+  // Measures the rails of a date in small steps before anybody asks for them. lay() takes them then.
+  *ahead(year, now = () => true) {
+    for (const state of this.lines) {
+      if (state.year === year || !now(state) || !state.cars.some((c) => alive(c.record, year))) continue;
+      state.next = { year, route: yield* laying(state.line, this.tracks, year, (x, y) => this.height(x, y, year)) };
+    }
+  }
   lay(state) {
     const { year } = this, wanted = state.cars.filter((c) => alive(c.record, year));
     state.year = year;
-    const route = wanted.length ? layRoute(state.line, this.tracks, year, (x, y) => this.height(x, y, year)) : null;
+    const { next } = state;
+    state.next = null;
+    const route = !wanted.length ? null : next?.year === year ? next.route : layRoute(state.line, this.tracks, year, (x, y) => this.height(x, y, year));
     const same = route && state.route?.tracks.join() === route.tracks.join();
     state.route = route;
     for (const other of this.lines) other.meets = null;
@@ -95,9 +104,9 @@ export class Traffic {
   }
   // Back to where the records have the car.
   home(car) {
-    const { record, state: { route }, spec: { length }, machine } = car, { s } = route.nearest(...record.at);
+    const { record, state: { route }, spec: { length, lead }, machine } = car, { s } = route.nearest(...record.at);
     const way = abs(wrap(route.heading(s) - (record.turn * PI) / 180)) < PI / 2 ? 1 : -1;
-    let front = s + (way * length) / 2;
+    let front = s + (way * (length + lead)) / 2;
     if (!route.loop) front = way > 0 ? max(END + length, min(route.length - END, front)) : max(END, min(route.length - END - length, front));
     machine.place(front, way);
     Object.assign(car, { moved: false, crewed: false, halt: null, turning: 0, rest: 0, stuck: 0, goal: null });
@@ -123,7 +132,7 @@ export class Traffic {
     let last = null, u = s;
     spec.cars.forEach(({ long, base = long * 0.5, gap = 0.7 }, i) => {
       const hang = (long - base) / 2;
-      u = last ? behind(u, last, spec.cars[i - 1].hang + hang) : s - way * hang;
+      u = last ? behind(u, last, spec.cars[i - 1].hang + hang) : s - way * (spec.lead + hang);
       spec.cars[i].hang = hang + gap;
       const front = [...route.rail(u, way, p)], v = behind(u, front, base), back = [...route.rail(v, way, p)];
       const flat = hypot(front[0] - back[0], front[1] - back[1]) || 1;

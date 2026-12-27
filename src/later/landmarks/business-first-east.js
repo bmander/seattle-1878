@@ -6,6 +6,7 @@
 // photographs of Warner and of Curtis named in the records.
 import { register } from "./index.js";
 import { arch, arcOf, capital, corners, course, front, open, panels, plainWalls, ring, roofs, shop, slab, slab4, urn } from "./business-kit.js";
+import { painted } from "./works-parts.js";
 
 const BRICK = "brick/brick", DARK = "brick/darkbrick", STONE = "rustic/sandstone", TILE = "plain/terracotta", SMOOTH = "plain/sandstone", WHITE = "plain/white", CREAM = "plain/cream";
 const spot = (e, x, o = 0) => e.p(x, 0, o).slice(0, 2);
@@ -268,6 +269,8 @@ register("holyoke-block", (kit, record, plan) => {
   const low = open({ n: 2, wide: 0.5, low: 2.4, top: 0.8, ...more, skin: STONE });
   const g = front(kit, d, a, { z, skin: BRICK, base: STONE, cols: [P(), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[4.2, i === 1 ? arch({ metres: 2.2, low: 1.8, top: 0.5, deep: 1.2, panes: [2, 2], skin: STONE }) : low, ...up(3)], P(0.1)]), [3.4, { ...s, door: 0 }, win, win, win, last], [[1.1, 0.12], { skin: STONE }]] });
   plainWalls(kit, path, [[1, 0], [2, 5]], z[5], { storeys: 5, first: 5.2 });
+  // The sign on the bare wall to the south, from photograph CW. A line above it cannot be read.
+  painted(kit, "PACIFIC CARPET CO.", [u + 0.03, -v + 3], [u + 0.03, v - 1.8], 18.2, 1.7);
   roofs(kit, path, z[5], top - z[5], { chimneys: [[u - 0.6, 3], [2, v - 0.6]], lights: [[1, 2, 4, 8]], hut: [3, 11] });
   const line = [d, a, b];
   for (const y of [5, 8.85, 12.65, 16.35]) course(kit, line, y, 0.32, 0.2, SMOOTH);

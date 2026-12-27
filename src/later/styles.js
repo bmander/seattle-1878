@@ -37,6 +37,8 @@ export const PAINTS = {
   darkbrick: [0.19, 0.075, 0.048],
   blue: [0.13, 0.19, 0.27],
   cattail: [0.4, 0.315, 0.175],
+  // The mown bank before the Stetson and Post Block, near the colour of src/grass.js.
+  turf: [0.115, 0.135, 0.07],
 };
 export const paintNames = Object.keys(PAINTS);
 const paintIndex = Object.fromEntries(paintNames.map((k, i) => [k, i]));
@@ -98,6 +100,29 @@ export const WINDOWS = {
   slit: w(0.55, 0.62, 1.7, 0, 1, 0, 0.09, 0.05, 1, 1, 0),
   arch: w(2.1, 2.9, 0.5, 2, 1, 0, 0, 0.3, 2, 1, 3),
   classroom: w(0.94, 3.0, 1.15, 0, 1, 0, 0.14, 0.1, 2, 1, 1),
+  // The iron front of the Yesler-Leary Building, which has mouldings of its own.
+  shoulderone: w(0.68, 2.4, 0.76, 1, 1, 0, 0, 0.14, 1, 1, 0),
+  shoulderpair: w(0.66, 2.4, 0.76, 1, 2, 0.46, 0, 0.1, 1, 1, 0),
+  shouldertriple: w(0.66, 2.4, 0.76, 1, 3, 0.46, 0, 0.1, 1, 1, 0),
+  ogeeone: w(0.68, 2.53, 0.67, 2, 1, 0, 0, 0.14, 1, 1, 0),
+  ogeepair: w(0.66, 2.53, 0.67, 2, 2, 0.46, 0, 0.1, 1, 1, 0),
+  ogeetriple: w(0.66, 2.53, 0.67, 2, 3, 0.46, 0, 0.1, 1, 1, 0),
+  lantern: w(0.66, 1.5, 0.62, 2, 1, 0, 0, 0.15, 1, 1, 0),
+  bankpair: w(0.72, 3.7, 0.95, 2, 2, 0.6, 0, 0.25, 1, 1, 0),
+  // The Miles store beside it, and the tall pairs of the Post Building.
+  storeone: w(1.7, 3.5, 0.25, 0, 1, 0, 0, 0.22, 1, 1, 2),
+  storepair: w(1.45, 3.5, 0.25, 0, 2, 0.4, 0, 0.22, 1, 1, 2),
+  storearch: w(1.7, 3.0, 0.2, 1, 1, 0, 0, 0.22, 1, 1, 3),
+  storearches: w(1.45, 3.0, 0.2, 1, 2, 0.4, 0, 0.22, 1, 1, 3),
+  postpair: w(0.86, 2.85, 0.65, 2, 2, 0.3, 0, 0.16, 1, 1, 3),
+  // The Occidental Hotel of 1884, as fit_first_street_car.py measures it: the windows of its
+  // walls, the four and the narrow one of its oriels, and the tall ones of its bank.
+  hotel: w(1.02, 2.9, 0.92, 2, 1, 0, 0, 0.24, 1, 1, 3),
+  hotelfour: w(0.62, 2.9, 0.92, 2, 4, 0.32, 0, 0.12, 1, 1, 0),
+  hotelslit: w(0.5, 2.9, 0.92, 2, 1, 0, 0, 0.12, 1, 1, 0),
+  hotelbank: w(1.35, 3.4, 0.5, 2, 1, 0, 0, 0.32, 1, 1, 3),
+  // The Lumber Exchange, as CY shows its north side.
+  office: w(1.4, 2.05, 0.72, 0, 2, 0.45, 0, 0.2, 1, 1, 0),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));

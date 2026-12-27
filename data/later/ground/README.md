@@ -19,24 +19,54 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
-  since the date before. Neighbours overlap a little.
+  since the date before. Neighbours overlap a little. Inside the town of 1878 the trees stand in
+  yards and stay, unless the record has `felled`. `used` is the part of Denny Park that was open
+  before the walk, when graves lay there, the last clearing of `data/glover/ground_town.json`. No
+  later clearing touches it inside the outline.
 - `corners.json`: `[x, y, z, year, "feet as printed"]` for the circled heights at the crossings.
   z = -55 + feet * 0.3048. Outside the town grid the curve of the earth is taken off as well.
   The heights of 1888 are from before the streets were raised.
 - `yards.json`: ground cut and filled to one `level` inside its outline. `bank` is how many metres
-  its slopes run for each metre of height, until they meet the old ground. A `fence` has a `line` and a `style`, pickets or boards.
+  its slopes run for each metre of height, until they meet the old ground. With 0 the ground ends at a wall. A `fence` has a `line` and a `style`, pickets or boards.
   Its posts stand on the right of the line.
 - `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
+- `yards-denny-swale-1892.json`: the lots between Pike and Olive, Sixth and Ninth, from the feet of the houses in
+  photograph CT and the heights printed in 1893.
+- `yards-belltown-1882.json`: the ground about Front and Bell and the slope below the camera, two fences and a rail,
+  stumps, burnt trunks and brush, read from photograph BE.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
-  ground on which it shows no firs.
+  ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
+- `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
+  photograph CR. `python3 -m seattle.fits.fit_yesler_mansion --write` makes the whole file. Its paths are in `streets.json`.
+- `yards-king-street-1888.json`: the wharf before the coal dock, the planks of the outer track, the terrace with white
+  fences on Eighth Street, the lots on Seventh and the yard of Turner Hall, read from photograph CC.
+- `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
+  photographs DN and DP. `yards-ninth.json`: stumps, brush and fences between Eighth and Ninth in photograph CL,
+  and the fences on Terry in DR and DS.
+- `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
+- `yards-horton.json`: the street trees, the firs and the clipped evergreens at the home of Dexter Horton, read from photograph BQ.
+- `yards-denny-east-1892.json`: the hill cut down along Fourth, Fifth and Virginia, the lots by Seventh and Ninth,
+  and the brush, trees, fences and poles, read from photographs BG and BD.
+- `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
+  photographs CG, CH and BX. Their paths are in `streets.json`.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
+- `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
+  shops. The bank before the houses is part of their model.
+- `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
+`step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is
+optional, and larger where the detail does not show, for the picture has a limit of triangles, those of any one date. A street with a `step` is not
+broken along the lines of the old ground.
 A street with a `bank` is cut to it where the ground stands higher. Set its `start` before the houses
 beside it, for they stand on the ground of their first day.
 In the burnt district nine corners fall in gaps between the sheets, and their heights are
 estimated from the corners beside them.
+
+`crossings` true gives a street planks across it where it begins or ends at another, and false leaves them
+out along it. `wires` is the first year of the
+poles that the program sets along a street with shops, where a photograph shows none before.
 
 `start` is the best single year inside `built`. What lies beyond the Sanborn sheets rests on
 Koch and on the present street, and is good to about 100 m.

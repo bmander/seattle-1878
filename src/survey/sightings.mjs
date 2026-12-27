@@ -25,6 +25,7 @@ import { landmarkNames } from "../later/landmarks/index.js";
 import { Kit, Sink, floors, shell, squares, survey } from "../later/town.js";
 import { partGap } from "./buildings.js";
 import { views } from "./controls.js";
+import { centre } from "./photoGeometry.js";
 import { ground } from "./mapGround.mjs";
 import { farByte, pack, pointAt } from "./pointing.js";
 import prints from "../../data/prints.json" with { type: "json" };
@@ -160,6 +161,7 @@ const ships = (p, i) => p.getX(i) < -380 || -p.getZ(i) < -900 || -p.getZ(i) > 42
 export function draw(photo, world, sheets = world.sheets(photo.when.best)) {
   const wide = Math.round(WIDE * Math.min(1, photo.aspect)), high = Math.round(wide / photo.aspect);
   const year = photo.when.best, near = photo.near ?? 0.15, f = (0.5 * wide) / Math.tan((photo.fov * Math.PI) / 360);
+  const [mu, mv] = centre(photo).map((c, i) => c * (i ? high : wide));
   const [left, top, end, foot] = (prints[photo.letter] ?? [0, 0, 1, 1]).map((v, i) => Math.round(v * (i % 2 ? high : wide)));
   const depth = new Float32Array(wide * high), seen = new Uint32Array(wide * high), stamp = new Uint32Array(wide * high), all = new Map();
   const [right, up, ahead] = photo.axes.map(([a, b, c]) => [a, c, -b]), [cx, cy, cz] = [photo.cam[0], photo.cam[2], -photo.cam[1]];
@@ -194,7 +196,7 @@ export function draw(photo, world, sheets = world.sheets(photo.when.best)) {
   }
   // Half the width and height of the picture at a distance of one, and how fast the
   // edges of the view leave a ball.
-  const w2 = wide / 2 / f, h2 = high / 2 / f, wr = Math.hypot(1, w2), hr = Math.hypot(1, h2);
+  const w2 = Math.max(mu, wide - mu) / f, h2 = Math.max(mv, high - mv) / f, wr = Math.hypot(1, w2), hr = Math.hypot(1, h2);
   const at = new Float64Array(9), ring = new Float64Array(15);
   let last = 0;
   const close = () => {
@@ -226,14 +228,14 @@ export function draw(photo, world, sheets = world.sheets(photo.when.best)) {
       for (let k = 0; k < 9; k += 3) {
         const j = (k + 3) % 9, z = at[k + 2], w = at[j + 2];
         if (z >= near) {
-          ring[m++] = wide / 2 + (f * at[k]) / z;
-          ring[m++] = high / 2 - (f * at[k + 1]) / z;
+          ring[m++] = mu + (f * at[k]) / z;
+          ring[m++] = mv - (f * at[k + 1]) / z;
           ring[m++] = 1 / z;
         }
         if (z < near !== w < near) {
           const t = (near - z) / (w - z);
-          ring[m++] = wide / 2 + (f * (at[k] + t * (at[j] - at[k]))) / near;
-          ring[m++] = high / 2 - (f * (at[k + 1] + t * (at[j + 1] - at[k + 1]))) / near;
+          ring[m++] = mu + (f * (at[k] + t * (at[j] - at[k]))) / near;
+          ring[m++] = mv - (f * (at[k + 1] + t * (at[j + 1] - at[k + 1]))) / near;
           ring[m++] = 1 / near;
         }
       }

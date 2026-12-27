@@ -1,4 +1,4 @@
-name: Publish Seattle 1878
+name: Publish Seattle Time Machine
 
 on:
   push:

@@ -2,14 +2,16 @@ import { GABLES, millPhase, millHeight, prepareMill } from "./mill.js";
 import * as T from "three";
 import { light, lightGLSL } from "./daylight.js";
 import { bytes } from "./bytes.js";
+import { readMeshes } from "./meshes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
 import { onMesh } from "./outland.js";
 import { tileFile } from "./files.js";
-import { spare } from "./spare.js";
+import { REBUILT } from "./years.js";
+import { joined, numbered } from "./halves.js";
+import { spare, whole } from "./spare.js";
 import { lives, runs } from "./lives.js";
 import { when } from "./time.js";
-const text = new TextDecoder();
 export { bytes };
 function signs(meta, g) {
   for (const [n, [title, x, y, z, o, w, h, rot = 0]] of meta.signs.entries()) {
@@ -85,12 +87,51 @@ function signs(meta, g) {
     g.add(m);
   }
 }
+function* meshesOf(b, mat) {
+  const file = b.parts ? b : readMeshes(b), m = file.meta, g = new T.Group();
+  yield;
+  decode(file, m, g, mat);
+  return [m, g];
+}
 export function unpack(b, mat) {
-  const m = JSON.parse(text.decode(b.subarray(0, b.indexOf(10))));
-  const g = new T.Group();
-  decode(b, m, g, mat);
+  const [m, g] = whole(meshesOf(b, mat));
   signs(m, g);
   return g;
+}
+// The town of the base, ready to be drawn: whole, or without what is gone by REBUILT. set() lets
+// it follow the date and the phase of the mill.
+export function* townOf(late, gone, info, mat) {
+  // The date moves corners about. Who has read the file already may need it once more, for the
+  // whole town, and joined() makes new ones.
+  const [head, group] = yield* meshesOf(gone || !late.parts ? late : structuredClone(late), mat);
+  if (gone) {
+    yield;
+    const [rest, others] = yield* meshesOf(gone, mat);
+    for (const [i, mesh] of [...group.children].entries()) {
+      yield;
+      group.remove(mesh);
+      group.add(joined(mesh, others.children[i], rest.parts[i]));
+    }
+    signs(rest, group);
+  } else group.children.forEach((mesh, i) => numbered(mesh, head.parts[i]));
+  signs(head, group);
+  yield;
+  // Fits go by the corners of the whole mesh, and so does the church, which burnt.
+  if (gone) info.fitGeometry?.(group);
+  const mill = prepareMill(group, info.place), from = info.inventory.find((s) => s.id === "S218").life.then[0].from;
+  yield;
+  const church = gone ? prepareMethodist(group.getObjectByName("base").geometry, { ...info.methodist, from }) : () => {};
+  return { group, whole: !!gone, mesh: (name) => group.getObjectByName(name), set: (year, phase) => (church(year), mill(phase)) };
+}
+// Frees what a group of unpacked meshes holds on the graphics card.
+function free(group, material) {
+  for (const m of group.children) {
+    m.geometry.dispose();
+    if (m.material !== material) {
+      m.material.uniforms.sign.value.dispose();
+      m.material.dispose();
+    }
+  }
 }
 // Resolve spans after prepareMill has partitioned its own index ranges.
 // Collapse the inactive triangles so both depth and picking see one tower.
@@ -120,26 +161,22 @@ export function prepareMethodist(geometry, schedule) {
 
 // A tile of the town with its middle and its level, and how far it is from the eye and from a
 // spot ahead of it.
-const tileOf = (id) => {
+const tileOf = (id, [from, until] = []) => {
   const [i, j, l] = id.split("_").map(Number);
-  return { id, x: i * 64 + 32, y: j * 64 + 32, l };
+  return { id, x: i * 64 + 32, y: j * 64 + 32, l, from: from ?? -Infinity, until: until ?? Infinity };
 };
 const apart = (t, { x, y, yaw }) => [Math.hypot(x - t.x, y - t.y), Math.hypot(x - t.x + Math.cos(yaw) * 48, y - t.y + Math.sin(yaw) * 48)];
 const within = ([d, ahead], r) => d < r || ahead < r - 12;
 const WALKING = (l) => l === 1 ? 161 : 85; // metres
-const streamed = (info) => info.tiles.filter((id) => !id.endsWith("_3")).map(tileOf);
-// The tiles that someone on foot there waits for.
-export const tilesFrom = (info, pose) => streamed(info).filter((t) => within(apart(t, pose), WALKING(t.l))).map((t) => t.id);
+const streamed = (info) => info.tiles.filter((id) => !id.endsWith("_3")).map((id) => tileOf(id, info.tileYears?.[id]));
+// The tiles that someone on foot there waits for, each with the years between which it holds anything.
+export const tilesFrom = (info, pose) => streamed(info).filter((t) => within(apart(t, pose), WALKING(t.l)));
 
-export function stream(viewer, info, invalidate, base, gables) {
+export function stream(viewer, info, invalidate, town, gables) {
   // Keep the small gable tile resident with the base. A switch never
   // exposes an empty lot while waiting for a new request to finish.
-  const applyBase = prepareMill(base,info.place);
-  const spire=info.inventory.find(s=>s.id==="S218").life.then[0].from;
-  const church=prepareMethodist(base.getObjectByName("base").geometry,{...info.methodist,from:spire});
-  church(when.now);
   let phase = 0;
-  applyBase(phase);
+  town.set(when.now, phase);
   gables.visible=false;
   viewer.scene.add(gables);
   const tiles = streamed(info);
@@ -150,13 +187,15 @@ export function stream(viewer, info, invalidate, base, gables) {
   const stats = {};
   function dispose(g) {
     viewer.scene.remove(g);
-    for (let m of g.children) {
-      m.geometry.dispose();
-      if (m.material !== viewer.material) {
-        m.material.uniforms.sign.value.dispose();
-        m.material.dispose();
-      }
-    }
+    free(g, viewer.material);
+  }
+  // The town with all its parts takes the place of the one without.
+  function renew(next) {
+    next.set(when.now, phase);
+    viewer.scene.add(next.group);
+    dispose(town.group);
+    town = next;
+    invalidate();
   }
   function* make(data, wanted) {
     if (!wanted()) return null;
@@ -177,15 +216,16 @@ export function stream(viewer, info, invalidate, base, gables) {
     inflight++;
     try {
       const data = await bytes(tileFile(t.id), ctrl.signal);
-      // Several may come at once, and each takes some milliseconds.
-      const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want));
+      // Several may come at once, and each takes some milliseconds. They show around the eye,
+      // so they do not wait until the town after 1878 is planned.
+      const made = await spare.through(make(data, () => !ctrl.signal.aborted && t.want), { urgent: true });
       if (made) {
         Object.assign(t, made);
         t.applyMill(phase);
         viewer.scene.add(t.group);
         received++;
         t.retry = 0;
-        invalidate();
+        spare.show(invalidate, !tiles.some((other) => other.want && !other.group));
       }
     } catch (e) {
       if (!ctrl.signal.aborted) {
@@ -222,15 +262,19 @@ export function stream(viewer, info, invalidate, base, gables) {
         (missing ? missing + " delayed" : waiting ? waiting + " loading" : "up to date");
   }
   function update(p) {
-    church(when.now);
     const next=millPhase(p, document.getElementById("photoLowGrade").checked);
     if(next!==phase){
       phase=next;
-      applyBase(phase);
       gables.visible=!!(phase & GABLES);
       viewer.material.uniforms.earlyMill.value=gables.visible;
       for(const tile of tiles)tile.applyMill?.(phase);
     }
+    town.set(when.now, phase);
+    // Doors and windows wait for the walls that they belong to.
+    const walled = town.whole || Math.min(when.now, when.goal) >= REBUILT;
+    for (const t of tiles) if (t.group) t.group.visible = walled;
+    // A tile with nothing of these years, or of those on the way there, can wait.
+    const first = Math.min(when.now, when.goal), last = Math.max(when.now, when.goal);
     for (const t of tiles) {
       const away = apart(t, p), [d, ahead] = away;
       const r = [17, 76, 10, 57, 42].includes(p.photo?.j)
@@ -247,7 +291,7 @@ export function stream(viewer, info, invalidate, base, gables) {
               : 145
             : WALKING(t.l);
       t.score = Math.min(d, ahead + 17) + (t.l - 1) * 32;
-      t.want = within(away, r);
+      t.want = within(away, r) && t.from <= last && t.until > first;
       if (!t.want && t.req) t.req.abort();
       if (d > r + 72 && t.group) {
         dispose(t.group);
@@ -258,7 +302,7 @@ export function stream(viewer, info, invalidate, base, gables) {
     tiles.sort((a, b) => a.score - b.score);
     pump();
   }
-  return { tiles, stats, update, gables };
+  return { tiles, stats, update, renew, gables };
 }
 export function extend(terrain, info, phase=0) {
   const early = !!(phase & GABLES);

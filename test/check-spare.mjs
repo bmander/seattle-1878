@@ -55,6 +55,23 @@ const job = (left, soon) => ({
   assert.equal(more.left, rest, "A job that left does no more");
 }
 {
+  // Where a picture takes long, new work asks for one less often.
+  let asked = 0;
+  const draw = (ms) => { spare.drew(), now += ms, pass(1); };
+  pass(5000);
+  spare.show(() => asked++), draw(600), pass(1000);
+  spare.show(() => asked++);
+  assert.equal(asked, 1, "Too soon after a slow picture");
+  spare.show(() => asked++, true), draw(20), pass(300);
+  assert.equal(asked, 2, "The last piece always shows");
+  spare.show(() => asked++), draw(20);
+  assert.equal(asked, 3, "Quick pictures come often again");
+  pass(1000), spare.show(() => asked++), draw(9000), pass(4000);
+  spare.show(() => asked++), draw(20);
+  assert.equal(asked, 5, "One very slow picture does not hold up the others for long");
+  pass(1000);
+}
+{
   // Two jobs share the time by how far off their next piece is, and what shows comes first.
   const done = [], piece = (name, ways, soon) => ({ waiting: () => ways.length > 0, soon: () => soon, far: () => ways[0], work: () => { now += 10; done.push(name + ways.shift()); } });
   const quit = [piece("street", [0, 300, 900], true), piece("house", [100, 200, 400], true), piece("ahead", [0], false)].map(spare.add);
@@ -74,9 +91,31 @@ const job = (left, soon) => ({
   for (let i = 0; i < 40; i++) spare.drew(), pass(20);
   assert.deepEqual(await all, [30, 5]);
   assert.deepEqual(order, ["a", "b"]);
+  // What shows around the eye does not wait for a long plan that came before it.
+  const plan = spare.through(count("plan", 50)), tile = spare.through(count("tile", 5), { urgent: true });
+  pass(500);
+  assert.deepEqual(await Promise.all([plan, tile]), [50, 5]);
+  assert.deepEqual(order.slice(2), ["tile", "plan"]);
   const bad = spare.through((function* () { yield; throw Error("No"); })());
   pass(300);
   await assert.rejects(bad, /No/);
   assert.equal(whole(count("c", 3)), 3);
+}
+{
+  // On a page where each picture is ready before the slice after the last one could run, the slices
+  // still come. A timer that is due runs only after two pictures here.
+  let time = 0, due = null, ran = 0;
+  const slow = spareTime({ clock: () => time, wait: (fn) => (due = { fn, from: time }), stop: () => (due = null) });
+  slow.add({ waiting: () => true, soon: () => true, work: (until) => (ran++, (time = until)) });
+  for (let i = 0; i < 40; i++) {
+    time += 300;
+    slow.drew();
+    if (due && time - due.from >= 500) {
+      const { fn } = due;
+      due = null;
+      fn();
+    }
+  }
+  assert(ran >= 10, `Slices between forty late pictures: ${ran}`);
 }
 console.log("Verified the work between the pictures.");

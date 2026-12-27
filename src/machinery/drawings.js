@@ -4,7 +4,7 @@ import { drawing } from "./workshop.js";
 const { PI, cos, sin, min } = Math;
 
 const serif = "Georgia, 'Times New Roman', serif";
-export function lettering(words, wide, high, { ink = "#d8a742", ground = null, size = 0.74, shade = null, round = false } = {}) {
+export function lettering(words, wide, high, { ink = "#d8a742", ground = null, size = 0.74, shade = null, round = false, bow = 0 } = {}) {
   return drawing(wide, high, (c) => {
     if (ground) {
       c.fillStyle = ground;
@@ -18,6 +18,28 @@ export function lettering(words, wide, high, { ink = "#d8a742", ground = null, s
         c.arc(wide / 2, high / 2, high * 0.46, 0, 2 * PI);
         c.stroke();
       } else c.fillRect(0, 0, wide, high);
+    }
+    if (bow) {
+      // One line in an arch whose ends hang down to the foot of the picture. bow is the
+      // height of the letters as a share of that of the picture.
+      const tall = high * bow, half = wide * 0.47 - tall * 0.3, drop = high * 0.94 - tall * 1.15, r = (half * half + drop * drop) / (2 * drop), end = Math.asin(half / r);
+      c.font = `bold ${tall * 1.35}px ${serif}`;
+      c.textAlign = "center";
+      c.textBaseline = "alphabetic";
+      c.fillStyle = ink;
+      const sizes = [...words].map((letter) => c.measureText(letter).width), all = sizes.reduce((p, q) => p + q), squeeze = (2 * end * r) / all;
+      let run = 0;
+      [...words].forEach((letter, i) => {
+        const a = ((run + sizes[i] / 2) / all) * 2 * end - end;
+        run += sizes[i];
+        c.save();
+        c.translate(wide / 2 + r * Math.sin(a), tall * 1.1 + r - r * Math.cos(a));
+        c.rotate(a);
+        c.scale(squeeze, 1);
+        c.fillText(letter, 0, 0);
+        c.restore();
+      });
+      return;
     }
     const rows = words.split("|");
     c.fillStyle = ink;

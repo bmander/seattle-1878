@@ -53,6 +53,7 @@ export function school(kit, p) {
     const bays = s.long < 2.4 ? 0 : Math.max(1, Math.round(s.long / (f.window === "schoolpair" || brick ? 3.6 : 2.7)));
     const g = { ...f, storeys: s.mass.storeys, first: s.mass.first, bays };
     if (s.mass.wing === 0.5) return s.side === "front" ? { ...g, bays: 3, window: brick ? "lintel" : "school", ground: "door", door: 1, attic: brick ? 0 : 3, scales: !brick } : { ...g, bays: 0 };
+    if (p.party.has(s.side) && !s.mass.wing) return { ...g, bays: 0 };
     if (s.main && !middle) return { ...g, bays: Math.max(1, bays | 1), ground: "door", door: Math.max(1, bays | 1) >> 1, attic: small ? 1 : 0 };
     return g;
   } });

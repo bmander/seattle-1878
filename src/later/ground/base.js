@@ -34,7 +34,9 @@ export function base(walked, city) {
   // Dry ground, or null over water. Neighbouring faces ask for the same corners.
   const seen = new Map();
   function ground(x, y) {
-    const key = Math.round(x * 1000) * 1e8 + Math.round(y * 1000);
+    // To the millimetre, so that the answer does not hang on which of two near points asked first.
+    const across = Math.round(x * 1000), along = Math.round(y * 1000), key = across * 1e8 + along;
+    x = across / 1000, y = along / 1000;
     let z = seen.get(key);
     if (z !== undefined) return z;
     if (seen.size > 60000) seen.clear();

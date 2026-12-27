@@ -38,13 +38,15 @@ const fields = {
   porches: [rows(numbers(4, 5)), "[[u, v, w, d, storeys], …]"],
   walls: [one(WALLS), "one of " + WALLS.join(", ")], roof: [one(ROOFS), "one of " + ROOFS.join(", ")], ridge: [one(["in", "across"]), "in or across"],
   wall: [number, "metres"], rise: [number, "metres"], clip: [(v) => number(v) && v > 0, "metres"], floor: [number, "an elevation"], hollow: [flag, "true or false"], open: [flag, "true or false"], piles: [flag, "true or false"],
-  porch: [one(["full", "door", "wrap", "none"]), "full, door, wrap or none"], steps: [one(["aside"]), "aside"], balcony: [flag, "true or false"],
+  porch: [one(["full", "door", "wrap", "none"]), "full, door, wrap or none"], steps: [one(["aside"]), "aside"], door: [one(["left", "right"]), "left or right"], balcony: [flag, "true or false"],
   bays: [rows((b) => Array.isArray(b) && SIDES.includes(b[0]) && number(b[1]) && (b[2] == null || number(b[2]))), "[[side, position, storeys], …]"],
   towers: [rows((t) => t && numbers(2)(t.at) && number(t.high)), '[{"at": [u, v], "wide", "sides", "high", "roof", "rise"}, …]'],
   shop: [some(SIDES), "a list of sides"], party: [some(SIDES), "a list of sides"], style: [one(STYLES), "one of " + STYLES.join(", ")],
   chimneys: [(v) => number(v) || rows(numbers(2, 3))(v), "a number or [[u, v, height], …]"],
   stack: [rows((s) => Array.isArray(s) && s.slice(0, 4).every(number) && (s[4] == null || ["brick", "iron"].includes(s[4]))), '[[u, v, wide, high, "brick" or "iron"], …]'],
   paint: [one(paints), "one of " + paints.join(", ")], trim: [one(paints), "one of " + paints.join(", ")],
+  tall: [(v) => number(v) && v > 0.5 && v < 2, "a factor between 0.5 and 2"], frame: [(v) => number(v) && v > 0, "metres"], lights: [(v) => numbers(2)(v) && v[0] >= 0 && v[0] < v[1] && v[1] <= 1, "[from, to] between 0 and 1"],
+  pictures: [(v) => typeof v === "object" && !Array.isArray(v) && Object.entries(v).every(([url, caption]) => /^https?:/.test(url) && text(caption) && caption), '{"https://…": "caption", …}'],
   sign: [text, "a text"], model: [text, "a name"], built: [bounds, "[year, year]"], gone: [bounds, "[year, year]"], start: [number, "a year"], end: [number, "a year"], since: [number, "a year"],
 };
 const notes = ["about", "why", "sources", "guessed", "was", "koch", "legend", "district"];
@@ -114,3 +116,5 @@ function compact(r, district) {
 }
 const round = (v) => (number(v) ? Math.round(v * 1000) / 1000 : Array.isArray(v) ? v.map(round) : v);
 export const packed = (records) => gzipSync(JSON.stringify(records), { level: 9 });
+// With a line for each record, so that the page can read them in small steps.
+export const lines = (records) => gzipSync("[\n" + records.map((r) => JSON.stringify(r)).join(",\n") + "\n]", { level: 9 });

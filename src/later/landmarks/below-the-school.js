@@ -16,7 +16,7 @@ import { door, opening, sides } from "./church-parts.js";
 const SHINGLE = "roof/shingle";
 
 // Draw in the frame of the scene. The kit then takes x and y, and heights as Z(elevation).
-function house(draw) {
+export function house(draw) {
   return (kit, record) => {
     const [ax, ay] = record.at, floor = record.floor, turn = record.turn ?? 0;
     const X = (x) => x - ax, Y = (y) => y - ay, Z = (z) => z - floor;

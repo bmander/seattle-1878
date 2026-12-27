@@ -1,4 +1,4 @@
-# Seattle through time · 1851 to 1893
+# Seattle through time · 1851 to 1903
 
 The walk began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
@@ -12,7 +12,7 @@ Order of authority: photograph, document of the time, Sanborn map, print.
 ## Time
 
 Decimal years everywhere, `1889.43` being the fire of June 6, 1889. The slider runs from
-1851.5 to 1893.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
+1851.5 to 1903.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
 
 A life is four bounds and, if one knows better, two best dates:
 
@@ -48,7 +48,7 @@ them and the ground.
 
 | | |
 |---|---|
-| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 117 photographs in `data/chronology/cameras.json` |
+| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 124 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
@@ -57,6 +57,7 @@ them and the ground.
 | `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
 | `src/first/` | bakes that ground and draws it until each place was filled or graded |
+| `data/later/records/landmarks-cemeteries.json` | the graves of the Seattle Cemetery, 1864 to 1884, and the county building beside them. [seattle-cemetery.md](research/seattle-cemetery.md) says what is known and what is guessed |
 | `data/later/records/landmarks-docks.json` | the sheds, boathouses and floats between Marion and Columbia Street in 1885 and 1886, which no map shows |
 | `data/later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `data/later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |
@@ -72,6 +73,10 @@ A worker owns the files of its own district or part and touches no others.
              "sources": ["photograph F", "Sanborn 1888", "https://…"]}
 
 Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sources": […]}`.
+
+## After the map of 1893
+
+The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the walk shows the town of 1893 with the few changes that somebody has looked up, and the date says so. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
 
 ## Reading a photograph
 
@@ -112,10 +117,11 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `clip` | metres cut off the tops of the gables of the main block, where the roof slopes back |
 | `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
-| `piles` | true: stands on piles over water or a gulch |
+| `piles` | true: stands on piles over water or a gulch. A deck may have the metres between its inner rows instead of true, which are 6.4 otherwise. false on a rail: a track between the planks of a dock, without bents of its own |
 | `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md) and the [Hotel Denny](research/hotel-denny.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
+| `door` | left or right, the end of the front with the door of a dwelling, seen from the street |
 | `bays` | `[[side, position 0–1, storeys], …]` bay windows. Sides are front, right, back, left |
 | `towers` | `[{"at": [u, v], "wide": 3, "sides": 4, "high": 12, "roof": "cone", "rise": 5}, …]`. `high` from the floor to its eave. 4 sides are square, 8 octagonal, 24 round |
 | `shop` | sides with shop fronts below, `["front", "left"]` |
@@ -126,10 +132,13 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `paint`, `trim` | white, cream, buff, grey, sage, olive, tan, brown, barn, slate, weathered, brick, pinkbrick, sandstone, granite. |
 | `sign` | lettering read in a source |
 | `model` | name of a builder in `src/later/landmarks/`, for buildings that deserve their own |
+| `tall` | factor on all heights of the model above its floor, where a photograph gives a cornice higher or lower than the model has it |
+| `frame`, `lights` | read by single models: metres of open frame before a shed, and the part of a long wall that has windows, `[from, to]` between 0 and 1 |
 | `replaces` | ids of drafts in other files that this record stands for. They stay out of the scene |
 | `koch` | `[px, py]` middle of its foot on the view, `legend` its number there |
 | `trace` | `[1893, n]`, the row of the traced map it came from |
-| `about`, `why`, `sources`, `guessed` | words, as in data/houses/ |
+| `about`, `why`, `sources`, `guessed` | words, as in data/houses/. The panel of the building shows `about` as its story |
+| `pictures` | `{url: caption}`, pictures elsewhere that the panel of the building links to |
 | `was` | ids of what stood there before, or of the 1878 site that it is an alteration of |
 
 What the 1893 map shows and Koch does not was, as a rule, built after he drew:
@@ -157,21 +166,22 @@ height for each point of the line. Without it the thing lies on the ground. A ya
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A street with a
 `level` is only filled, and goes over ground that stands above it. With a `bank` it is cut to its level too, and earth slopes up from its
 edges to the old ground. `lots`, two depths in metres, left and right of the line, are cut with it for the houses. The old ground is there until the `start` of the street. A fence has a `style`, pickets,
-boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
+low pickets, boards, low boards or rails. A board fence is measured: `level` or `height` is its top, `foot` the gap below the boards, and its rails are to the
 left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (see the README of `data/later/ground`). A yard with `spots`, a list of [x, y, z], has a smooth surface through them instead of a
-level, and returns to the old ground over the last `fade` metres inside its outline. With `felled` a level yard also takes the trees
+level, and returns to the old ground over the last `fade` metres inside its outline. With `walled` it keeps its heights up to the outline, where a `wall` holds it, which has a record of its own. It is drawn in steps of 2.5 m, or of its own `step`. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 
     {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
     {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
 
-A `sort` is tree (round, as a fruit tree), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
 `bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
-1878 are gone there, and the rule that plants and fences the yards of later houses leaves it alone. Give what the
+1878 are gone there, dead trunks too, and the rule that plants and fences the yards of later houses leaves it alone,
+but for houses built after its `end`. Give what the
 picture shows as plants and fences.
 
 ## Working on a part

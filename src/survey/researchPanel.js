@@ -134,6 +134,12 @@ export function researchPanel(site, points, references, openPhoto) {
     panel.append(el("h3","","Sources & studies"));
     for (const [url,label] of docs) panel.append(sourceLink(label,url));
   }
+  // A record of the later town can link to pictures that are not among the photographs of the walk.
+  const pictures = Object.entries(site.later?.pictures ?? {});
+  if (pictures.length) {
+    panel.append(el("h3","","Pictures"));
+    for (const [url,caption] of pictures) panel.append(sourceLink(caption,url));
+  }
   const status = points[0]?.local ? "Local photo fit" : points.length ? "Viewfinder controls" : told(site) ? "Written accounts" : "Estimated from images or maps";
   panel.append(el("h3","","Reconstruction"));
   if (notes) panel.append(el("p","studySummary",notes));

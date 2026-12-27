@@ -70,6 +70,7 @@
 //   letters("TEXT", a, b, z, high, {ink, board, font, out})  painted or raised lettering on a wall
 //   at({at: [u, v], z, turn}, () => { … })      a frame of its own inside this one, turn in degrees
 //   fine(() => { … })                           detail that is only there near the eye
+//   during(from, to, () => { … })               what stands only for some years of the building
 //   ground(u, v)                                height of the ground, below the floor negative
 //   rand(), pick(list), chance(p)               the same for a record in every run
 import { FOOTINGS, GROUNDS, SCREENS, openings, paint, surface, windowStyle } from "./styles.js";
@@ -157,10 +158,18 @@ export class Kit {
     this.skins = new Map();
     this.frames = [];
   }
+  // What draw adds stands only from one year to another within the life of the building.
+  during(from, to, draw) {
+    const whole = this.life, a = packYear(from), b = packYear(to);
+    this.life = (Math.max(whole & 0xffff, a) | (Math.min(whole >>> 16, b) << 16)) >>> 0;
+    draw();
+    this.life = whole;
+  }
   // Begin a building. x, y, z is the middle of its main block on the ground floor.
   begin({ id, x, y, z, turn = 0, life = [1850, 1915], ground, seed = id }) {
     Object.assign(this, { ox: x, oy: y, oz: z, c: Math.cos(turn), s: Math.sin(turn), deep: 0 });
     this.base = { x, y, z };
+    this.tall = 1;
     this.turned = { c: this.c, s: this.s };
     this.rand = chanceFrom(seed);
     this.seed = Math.floor(this.rand() * 32);
@@ -239,7 +248,7 @@ export class Kit {
     const s = this.sink, i = s.count++;
     if (i >= s.room) s.grow(s.room * 2);
     s.position[3 * i] = this.ox + u * this.c - v * this.s;
-    s.position[3 * i + 1] = this.oz + z;
+    s.position[3 * i + 1] = this.oz + (z > 0 ? z * this.tall : z);
     s.position[3 * i + 2] = -(this.oy + u * this.s + v * this.c);
     s.face[4 * i] = a * 100;
     s.face[4 * i + 1] = b * 100;
@@ -266,9 +275,10 @@ export class Kit {
     const d = [x - X, y - Y], t = this.c * c + this.s * s, square = Math.abs(t) > 0.707;
     this.solids.push([d[0] * c + d[1] * s, d[1] * c - d[0] * s, square ? r - l : b - f, square ? b - f : r - l]);
   }
-  // The smoke of an open fire rises from here, as high as size says: 1 is 21 m.
-  smoke(u, v, z, size = 0.3) {
-    if (!this.near) this.smokes.push([...this.world(u, v), this.oz + z, size]);
+  // The smoke of an open fire rises from here, as high as size says: 1 is 21 m. That of coal
+  // under boilers is dark, and one sees it from far off.
+  smoke(u, v, z, size = 0.3, { coal = false } = {}) {
+    if (!this.near) this.smokes.push([...this.world(u, v), this.oz + z, size, coal]);
   }
   // Four corners with their places on the texture given by size: along, then up.
   quad(p, q, r, t, skin, wide = 0, high = 0) {

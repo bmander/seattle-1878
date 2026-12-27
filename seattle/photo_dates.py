@@ -130,7 +130,7 @@ def standpoint(letter):
 
     def across(points):
         x, _, z = np.array(q['axes'])@(points-q['cam']).T
-        return .5+x/np.where(z > .1, z, np.nan)/(2*np.tan(np.radians(q['fov']/2)))
+        return q.get('centre', [.5, .5])[0]+x/np.where(z > .1, z, np.nan)/(2*np.tan(np.radians(q['fov']/2)))
     return np.array(q['cam'], float), across
 
 

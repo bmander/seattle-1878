@@ -26,19 +26,25 @@ Later pictures were looked at for comparison and not used: the panoramas of [190
 
 | | DL, from Denny Hall | DM, the bridge |
 |---|---|---|
-| Camera, x, y, z | 4649.9, 3698.4, 38.2 | 3495.6, 4059.4, −32.2 |
-| Good to | 6 m, height 2 m | 7 m across, 21 m along the view |
-| Field of view | 39.5° | 42.2° |
-| Held by | shore, bridge, fence on Fifteenth Avenue, the place of the belfry | the bridge, the ground of the walk below the camera |
-| Error at 900 px wide | 1.4 px | 1.5 px |
+| Camera, x, y, z | 4653.2, 3698.2, 28.2 | 3495.6, 4059.4, −32.2 |
+| Good to | 7 m, height 2 m | 7 m across, 21 m along the view |
+| Field of view | 29.4° | 42.2° |
+| Held by | the shores of Portage Bay and Lake Union, the skyline of Queen Anne Hill, Duwamish Head, the fence on Fifteenth Avenue, the place of the belfry | the bridge, the ground of the walk below the camera |
+| Error at 900 px wide | 3.1 px | 1.5 px |
 
-Two things were not used and test DL. The trolley poles in it fall between 0 and 27 m from University Way. The point of land where the gas works stood later is 37 px off to the side. The shore there was filled for the works, so this may be the shore and not the camera, but it is the weak spot of the solution.
+The first camera of DL had a field of 39.5°. It rested on the near shore, the bridge and the fence, and fitted them to 1.4 px, but Queen Anne Hill came out some 26 px too low, the far shore of Lake Union 14 px too low and the point of the later gas works 37 px off to the side. Its mistake was at the south end of the bridge: the trestle runs on over the land there, and the place where it begins was taken for the shore. The water ends 40 px farther right.
 
-The houses were placed with a first solution, whose lens is 2.5 per cent longer. That moves a house at the edge of the picture by some 4 m at 500 m, which is less than the error of reading its foot.
+The camera now rests on what is far away and has not moved. The skyline of the hill fits to 2 px with trees of 4 m on it, the far shores to 3 px. The point of the gas works is still 13 px off. The shore there was filled for the works, so that may be the shore and not the camera. The span of the bridge was not used and tests the solution. It comes out 35 m long, and 37 m in DM. The first camera made it 44.
+
+The height of the camera rests on the fence. Without it the far view allows 26 to 40 m, with a field between 28.6° and 32°, and Queen Anne Hill stays in its place.
+
+`python3 -m seattle.fits.fit_brooklyn houses` sets the houses on the ground along their lines of sight. With the new camera they are a fifth smaller than before and stand 15 to 80 m from their first places, and three at the shore 140 to 190 m. Sixteen of them are moved along the line of sight, out of a street or off the water, most by less than 20 m. NS1225 beside the bridge stays where it was, since it goes with the bridge.
 
 ## The bridge
 
-Koch draws it in December 1890, and [it was dedicated on 1 July 1891](https://www.historylink.org/File/20389). It ran 256 m from shore to shore, on the line of the present Sixth Avenue Northeast. DM gives a deck 11 to 12 m wide with trusses 5.8 m high above it. The span is 44 m long in DL and 37 m in DM, and the walk has 44. The deck climbs from 6 m above the lake in the north to 11.8 m at the south end of the span, and falls again to the shore.
+Koch draws it in December 1890, and [it was dedicated on 1 July 1891](https://www.historylink.org/File/20389). It ran 256 m from shore to shore, on the line of the present Sixth Avenue Northeast. DM gives a deck 11 to 12 m wide with trusses 5.8 m high above it. The span is 35 m long in DL and 37 m in DM, and the walk has 44. The deck climbs from 6 m above the lake in the north to 11.8 m at the south end of the span, and falls again to the shore.
+
+The bridge of the walk is still the one of the first camera of DL, and so is the camera of DM. In DL the span now stands some 80 px too far right. It should begin about 48 m from the south shore and not 107, with its deck about 8 m above the lake. DM can be solved that way too, and fits better, but then the north shore at the bridge lies some 60 m south of that of the walk, and the house beside the bridge with it. The two pictures alone do not settle that shore.
 
 Beside its north end stood a house of two storeys, about 22 by 8 m, its north side bare boards and its west side white. Koch has a large building there too. That it was a hotel is a guess. Its line is that of Clough Street, now Fifth Avenue Northeast, and DM shows rough ground there, so the street stops at the railway in the walk.
 
@@ -79,6 +85,7 @@ DL is three years later than the walk. Few houses were built after the panic of 
 
 ## Left out and open
 
+- The place of the span and the north shore at the bridge, see above.
 - The fence along Fifteenth Avenue in DL. It may be that of the campus and so later than 1894.
 - The first Congregational chapel of Brooklyn, at 4125 Brooklyn Avenue. When it was built is not certain.
 - Lincoln Avenue, now Northeast 42nd Street, in Latona. The plat has it, but Koch shows only one street that way.

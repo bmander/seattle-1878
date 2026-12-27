@@ -2,17 +2,18 @@ import * as T from "three";
 import { cabControls } from "./cabControls.js";
 import { engineSounds, strikesFor } from "./engineSound.js";
 import { MPH, psi, YARD } from "./engines.js";
-import { crewWord, gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
+import { gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { lives } from "../lives.js";
 import { closeManual, openManual } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, push, tool, wreckNote } from "../machinery/post.js";
+import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
 import { evening, when } from "../time.js";
 import { trains } from "./trains.js";
-// Riding and driving the engines: the way up into the cab and down again, hands
-// on the levers, the panel for touch and eye, and what the crew has to say.
+// Riding and driving the engines: the way up into the cab and down again, and the steps in it.
+// There the levers are a place to work at like any in a house, with hands on them, the panel for
+// touch and eye, and what the crew has to say.
 const { abs, min, max, sin, round } = Math;
 const $ = (id) => document.getElementById(id);
 const wrecks = {
@@ -25,7 +26,8 @@ const wrecks = {
 export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y));
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
-  let aboard = null, controls = [], held = new Set(), look = 0;
+  let aboard = null, at = false, controls = [], held = new Set(), look = 0; // at: the levers are within reach
+  const me = {};
   const calls = offers(() => clock, true), fold = folding();
   let seat = [0, 0], blasts = [], tick = 0, clock = 0, prodded = 0;
   let inputs = new Map();
@@ -50,16 +52,36 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     ride(0);
     Object.assign(pose, { yaw: train.yaw - 0.06, pitch: -0.36 });
     api.zoom(0.78);
-    panel(train);
-    document.querySelector("main").classList.add("aboard");
-    calls.end();
+    calls.ride(true);
+    attend();
     say(train.loco.wrecked ? "" : `Welcome aboard. The rule book is on the table to your left. (U)`, 7);
     if (train.loco.wrecked) mourn(train);
     api.changed();
   }
+  // Whether the levers are within reach of where one stands in the cab.
+  function attend() {
+    const now = !!aboard && atLevers(seat, aboard.model.cab.eye, at);
+    if (now === at) return;
+    if (at) release();
+    at = now;
+    if (at) panel(aboard);
+    else clearPanel(me);
+  }
+  function release() {
+    held.clear();
+    grips.let();
+    if (aboard && !blasts.length) aboard.loco.ctl.whistle = 0;
+  }
+  function walk(f, r, dt) {
+    seat = shift(seat, [f, r], pose.yaw - aboard.yaw, dt, aboard.model.cab);
+    ride(0);
+    attend();
+    api.invalidate();
+  }
   // Step down on the nearest ground beside the cab, or walk the ties back to some.
   function leave(quiet = false) {
     if (!aboard) return;
+    release();
     const train = aboard, { loco, spec, model } = train, { line } = loco;
     loco.secure();
     voices.strike(train, "latch", 0.6);
@@ -70,13 +92,13 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     });
     train.aboard = false;
     aboard = null;
-    held.clear();
+    attend();
     blasts = [];
-    grips.let();
     closeManual();
+    clearWreck();
     viewer.headlight(null);
-    clearPanel();
-    crewWord(say, "");
+    calls.ride(false);
+    hush();
     api.zoom(1);
     api.forget("engine");
     api.changed();
@@ -99,8 +121,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // --- The panel. ---
   function panel(train) {
     controls = cabControls(train.spec);
-    const box = $("cab");
-    box.hidden = false;
     const rows = panelRows(controls, {
       set, work,
       text: (c, v) => c.id === "reverse" ? (abs(v) < 0.05 ? "mid" : `${v > 0 ? "ahead" : "astern"} ${round(train.loco.cutoff * 100)}%`) : v < 0.01 ? (c.id === "throttle" ? "shut" : "off") : round(v * 100) + "%",
@@ -109,13 +129,12 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     for (const [n, text] of [[1, "Call car brakes on"], [2, "Call car brakes off"]])
       rows.switches.append(tool(text, n, (e) => { signal(n); e.currentTarget.blur(); }, { title: n === 1 ? "One short whistle" : "Two short whistles" }));
     const gauge = (id, name) => gaugeRow(inputs, id, name);
-    box.replaceChildren(
+    showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: train.spec.name }),
         make("div", { className: "gauges" }, gauge("steam", "Steam, lb"), gauge("water", "Glass"), gauge("speed", "Speed, by eye"), gauge("cars", "Car brakes"),
           ...(train.yard ? [gauge("load", "Cars"), gauge("switch", "Next switch")] : [])),
         make("div", { className: "cabTools" },
-          tool("Manual", "U", () => book()), fold.button(box),
-          tool("Climb down", "E", climbDown))),
+          tool("Manual", "U", () => book()), fold.button($("cab")))),
       ...(train.yard ? [slate()] : []),
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
@@ -177,7 +196,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     if (!down) return;
     api.invalidate();
     if (id === "manual") return book();
-    if (id === "leave") return climbDown();
     if (id === "gauge") return say(`${round(loco.pressure / psi)} pounds. The valve lifts at ${round(aboard.spec.pressure / psi)}.`);
     if (id === "glass" || id === "tryCocks") {
       const w = loco.level;
@@ -248,9 +266,9 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
 
   const keys = keyboard({
-    pose, held, work, stir: api.invalidate, find: (k) => byKey(controls, k), free: ["escape", "f", "0"],
+    pose, held, work, stir: api.invalidate, find: (k) => (at ? byKey(controls, k) : null), free: ["escape", "f", "0", "e"],
     press(k) {
-      if (k !== "1" && k !== "2") return;
+      if (!at || (k !== "1" && k !== "2")) return;
       signal(+k);
       return true;
     },
@@ -265,13 +283,13 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   };
   const grips = hands({
     viewer, canvas, control, work,
-    model: () => aboard && !pose.photo ? aboard.model : null,
+    model: () => at && !pose.photo ? aboard.model : null,
     pull: ({ id }, dx, dy) => set(id, value(id) + pull[id](dx, dy)),
     invalidate: api.invalidate,
   });
 
   // --- What the crew says. ---
-  const { say, word } = crew({ clock: () => clock, advice: () => aboard && advice(aboard) });
+  const { say, word, hush } = crew({ clock: () => clock, advice: () => at && advice(aboard) });
   function advice(train) {
     const { loco, spec } = train, { ctl } = loco, v = abs(loco.v);
     if (loco.wrecked) return "";
@@ -347,7 +365,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // What went wrong, and the way to begin again.
   function mourn(train) {
     wreckNote(wrecks[train.loco.wrecked],
-      ["Begin again", () => { restart(train); town.bounds(train); $("cabWreck").hidden = true; api.changed(); }],
+      ["Begin again", () => { restart(train); town.bounds(train); clearWreck(); api.changed(); }],
       ["Climb down", () => { train.loco.v = train.loco.rim = 0; leave(); }]);
   }
   // --- The seat. The eye rides with the engine, and turns with it. ---
@@ -356,7 +374,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const { model, loco, yaw } = aboard, { cab } = model;
     pose.yaw += wrap(yaw - look);
     look = yaw;
-    seat = shift(seat, held, pose.yaw - yaw, dt, cab);
     lookRound({ pose, held, rotate: api.rotate }, dt);
     const rough = reducedMotion.matches ? 0 : min(1, abs(loco.v) / 7), t = loco.travelled;
     eye.set(seat[0], cab.floor + 1.67 + rough * (0.006 * sin(t * 0.86) + 0.004 * sin(t * 2.3)), -seat[1] + rough * 0.012 * sin(t * 0.55));
@@ -367,12 +384,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
 
   const forward = new T.Vector3(), lampAt = new T.Vector3();
   return {
-    town, board, leave, key,
-    // Hands off, when the page loses the keyboard.
-    release() {
-      held.clear();
-      if (aboard && !blasts.length) aboard.loco.ctl.whistle = 0;
-    },
+    town, board, leave, key, walk,
+    release, // hands off, when the page loses the keyboard
     get aboard() { return aboard; },
     // Whether to draw at the lower resolution while she runs.
     show(key) { const train = town.find(key); if (train) board(train); },
@@ -436,7 +449,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         tick = now + (viewer.software ? 400 : 70);
         sounds(dt);
         word();
-        if (aboard) refresh();
+        if (at) refresh();
+        if (aboard) calls.make("Climb down", climbDown, true);
         else offer(document.querySelector("dialog[open]") ? null : close.far < 5 ? close.train : standBy(), true);
       } else if (aboard?.loco.busy) sounds(dt);
       return moved;

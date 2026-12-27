@@ -4,6 +4,7 @@
 // file may change without them.
 export const titles = {
   "dzidzilalich": "Dzidzilalich, 1851 · what is drawn, and from what",
+  "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
@@ -14,6 +15,7 @@ export const titles = {
   "union-street": "Union Street north of the university",
   "campus-gardens": "Gardens and houses between campus and the bay",
   "campus-cottage": "The campus cottage in AB",
+  "horton-home": "The home of Dexter Horton, about 1888",
   "third-avenue-school": "Third Avenue schoolhouse",
   "seneca-wharves": "The wharves at Seneca Street",
   "plymouth-church": "First Plymouth Congregational Church",
@@ -61,13 +63,14 @@ export const titles = {
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
+  "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "glover-print": "The rest of the town · Glover’s print of 1878",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
-export const whole = new Set(["dzidzilalich"]);
+export const whole = new Set(["dzidzilalich", "seattle-cemetery"]);
 // Buildings that are known from words alone.
-export const told = ({ id }) => /^(DZ|FC)\d/.test(id);
+export const told = ({ id }) => /^(DZ|FC|CM)\d/.test(id);
 
 export const marionSites = new Set(["S004","S006","S007","S068","S461","S462"]);
 
@@ -93,6 +96,7 @@ export function chapters(site) {
   if (id === "S002") add("plymouth-church");
   if (id === "S000") add("third-avenue-school");
   if (id === "S377") add("campus-cottage");
+  if (id === "S371") add("horton-home");
   if (id === "S141") add("occidental-hotel");
   if (id === "S143") add("occidental-livery");
   if (id === "S384") add("san-francisco-hotel");
@@ -114,6 +118,7 @@ export function chapters(site) {
     add("lava-beds","lava-beds-foreground");
   if (["Jackson Street","King Street"].includes(district)) add("south-peninsula");
   if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("beacon-hill");
+  if (district === "Beacon Hill") add("beacon-panorama");
   if (district === "Seneca wharves") add("seneca-wharves");
   if (district === "Below Front Street" || id === "S260") add("beach-below-front");
   if (id === "S260") add("denny-residence");

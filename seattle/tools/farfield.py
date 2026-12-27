@@ -67,6 +67,7 @@ if __name__ == "__main__":
 
 import numpy as np
 import json, gzip
+import shapely
 from PIL import Image
 from scipy.ndimage import map_coordinates
 from scipy.interpolate import RBFInterpolator, RegularGridInterpolator
@@ -181,6 +182,26 @@ def bend(x, y, h):
     return mix(bent, plain.reshape(h.shape), w)
 
 
+# The mouth of Elliott Bay, well clear of its shores, from Duwamish Head round to Smith Cove.
+MOUTH = [
+    (-3300, 1250), (-4300, 1500), (-5400, 1450), (-6300, 1450), (-7000, 1500), (-7700, 1300),
+    (-7700, 3000), (-6500, 5300), (-4200, 6900), (-3750, 6600), (-3500, 5800), (-3500, 5000),
+    (-3000, 4350), (-2200, 3650), (-1800, 3300), (-1700, 2600),
+]
+
+
+def bay(x, y, h):
+    """The relief h without the shoals and islands that the tiles have in the mouth of the bay.
+
+    The tiles know no depths there and fill the gap with a smooth sheet just below the tide, which
+    rises above it in four places. No island ever stood in this deep water. The bed falls from the outline as it
+    does off the shore of the town."""
+    mouth = shapely.Polygon(MOUTH)
+    points = shapely.points(x, y)
+    off = np.where(shapely.contains(mouth, points), shapely.distance(mouth.exterior, points), 0)
+    return np.where(off > 0, np.minimum(h, np.maximum(-7, -0.055 * off)), h)
+
+
 def coast(x, y, r):
     h = dem(x, y, 12)
     h = mix(h, dem(x, y, 10), ease(7600, 9200, r))
@@ -224,6 +245,7 @@ def coast(x, y, r):
     west = (x < -325) & (x > -2500) & (y >= -870)
     h = np.where(west, mix(ramp, h, ease(300, 420, y)), h)
     h = np.where((d < 0) & (x > -3500) & (y < 2700) & (y >= -1150), np.minimum(h, np.maximum(-7, 0.055 * d - 0.3)), h)
+    h = bay(x, y, h)
     h = np.where((x < -325) & (x > -700) & (y < 700), pike_beach(x, y, h), h)
     h = np.where(
         (y < -870) & (y > -1190) & (x >= -325) & (x <= 155),

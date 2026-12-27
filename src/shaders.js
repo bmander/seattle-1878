@@ -186,12 +186,13 @@ void main(){
  float control=.34+.66*shade;
  vec3 col=paint*vec3(.082,.096,.144)*(.25+.81*sky)*control*(.86+.23*grit);
  if(at.x < -72.&&at.x > -104.&&at.y < -10.&&at.y > -31.){
-  float lamp=bulb(at-vec3(-96.57,-15.76,-12.42))+.77*bulb(at-vec3(-90.46,-22.91,-12.42));
-  LAMP(paint*vec3(.34,.147,.042)*lamp*step(at.z,-10.85))
-  if((k>=30&&k<=34)||(at.y< -26.&&at.z< -16.)) {
-   vec3 mir=at+vec3(v.xy,-v.z)*((at.z+14.36)/max(v.z,.02));
+  // Under the ceiling of the Horton veranda, see seattle/builders/horton.py.
+  float lamp=bulb(at-vec3(-96.4,-18.,-9.9))+.77*bulb(at-vec3(-91.1,-22.4,-9.9));
+  LAMP(paint*vec3(.34,.147,.042)*lamp*step(at.z,-8.3))
+  if(k>=30&&k<=34) {
+   vec3 mir=at+vec3(v.xy,-v.z)*((at.z+11.4)/max(v.z,.02));
    mir.xy+=(grit-.5)*.82;
-   float tint=streak(mir,vec3(-86.1,-25.67,0.))+streak(mir,vec3(-80.24,-25.3,0.))+streak(mir,vec3(-94,-22.,0.));
+   float tint=streak(mir,vec3(-87.8,-25.,0.))+streak(mir,vec3(-81.1,-23.7,0.))+streak(mir,vec3(-93.,-21.6,0.));
    LAMP(vec3(.15,.085,.027)*tint*(.27+grit)+vec3(.005,.006,.009)*grit)
   }
  }

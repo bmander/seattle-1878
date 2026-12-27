@@ -1,17 +1,18 @@
 import * as T from "three";
 import { gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, push, tool, wreckNote } from "../machinery/post.js";
+import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { floorAt, lookRound, shift, stepDown } from "../machinery/seat.js";
 import { clamp, wrap } from "../maths.js";
 import { when } from "../time.js";
 import { builds } from "./builds.js";
 import { machines } from "./machines.js";
 import { town as cars } from "./town.js";
-// Riding and driving the street cars: the way up onto the platform and down again, hands
-// on the levers, the panel, and what the crew has to say. src/engines/driving.js does the
+// Riding and driving the street cars: the way up onto the platform and down again, and the
+// steps in the car. The levers are a place to work at like any in a house. Whoever goes in among
+// the benches has left them, and the car goes on as they stand. src/engines/driving.js does the
 // same for the three locomotives of 1878. What a car is and how it goes, machines.js and
-// builds.js bring, and nothing here knows a cable car from an electric one.
+// builds.js bring, and nothing here knows a horse car from an electric one.
 const { abs, min, max, sin, round } = Math;
 const $ = (id) => document.getElementById(id);
 const REACH = 4; // metres from which one can climb aboard
@@ -22,6 +23,8 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   const town = cars({ scene: viewer.scene, records, height, fleet }), { traffic } = town;
   const voices = Object.fromEntries(Object.entries(builds).map(([kind, { sounds }]) => [kind, sounds(sound)]));
   let aboard = null, controls = [], inputs = new Map(), held = new Set(), look = 0, looks = 1, seat = [0, 0];
+  let at = false; // whether the levers are within reach
+  const me = { tram: true };
   const calls = offers(() => clock, true), fold = folding();
   let clock = 0, tick = 0, fresh = 0, near = { car: null, far: Infinity };
   const parts = () => machines[aboard.spec.kind];
@@ -51,30 +54,49 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     ride(0);
     Object.assign(pose, { yaw: look - 0.04, pitch: car.model.cab.pitch ?? -0.3 });
     api.zoom(0.78);
-    panel();
-    document.querySelector("main").classList.add("aboard");
-    calls.end();
+    calls.ride(true);
+    attend();
     fresh = clock + 1;
     if (car.machine.wrecked) mourn();
     else say("The levers are yours. The rule book hangs beside you. (U)", 6);
     api.changed();
   }
+  // Whether the levers are within reach of where one stands in the car.
+  function attend() {
+    const now = !!aboard && atLevers(seat, aboard.model.cab.eye, at);
+    if (now === at) return;
+    if (at) release();
+    at = now;
+    if (at) panel();
+    else { clearPanel(me); hush(); }
+  }
+  function release() {
+    held.clear();
+    grips.let();
+    if (aboard?.machine) for (const c of controls) if (c.kind === "hold") work(c.id, false);
+  }
+  function walk(f, r, dt) {
+    seat = shift(seat, [f, r], pose.yaw - aboard.at[0].yaw, dt, aboard.model.cab);
+    ride(0);
+    attend();
+    stir();
+  }
   function leave(quiet = false) {
     if (!aboard) return;
+    release();
     const car = aboard, { machine: m, model, state, spec, at: [body] } = car;
     aboard = null;
+    attend();
     car.aboard = false;
     if (m) {
       m.secure();
       town.traffic.bound(car);
     }
     traffic.calm(state);
-    held.clear();
-    grips.let();
     closeManual();
+    clearWreck();
     viewer.headlight(null);
-    clearPanel();
-    $("cab").classList.remove("tram");
+    calls.ride(false);
     hush();
     api.zoom(1);
     api.forget("car");
@@ -103,17 +125,14 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
   function panel() {
     const { spec, machine: m } = aboard;
     controls = parts().controls(spec);
-    const box = $("cab"), rows = panelRows(controls, { set, work, text: (c, v) => parts().words(m, c, v) });
+    const rows = panelRows(controls, { set, work, text: (c, v) => parts().words(m, c, v) });
     inputs = rows.inputs;
-    box.hidden = false;
-    box.classList.add("tram");
     const key = (id) => controls.find((c) => c.id === id)?.keys[0] ?? "";
-    box.replaceChildren(
+    showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: spec.name }),
         make("div", { className: "gauges" }, ...m.gauges().map(([id, name]) => gaugeRow(inputs, id, name))),
         make("div", { className: "cabTools" },
-          tool("Manual", key("manual"), () => book()), fold.button(box),
-          tool("Step down", key("leave"), climbDown))),
+          tool("Manual", key("manual"), () => book()), fold.button($("cab")))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
@@ -143,7 +162,6 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     const { machine: m, state: { route } } = aboard, c = control(id);
     stir();
     if (down && id === "manual") return book();
-    if (down && id === "leave") return climbDown();
     // Between two tracks a car can change over only where they come together, and at the
     // ends of the line, where the crew sees to it.
     if (down && (id === "ends" || id === "turn")) {
@@ -161,18 +179,18 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     else if (c.kind === "switch") m.ctl[id] = typeof m.ctl[id] === "number" ? +!m.ctl[id] : !m.ctl[id];
     else if (c.kind === "press") m.ctl[id] = typeof m.ctl[id] === "number" ? 1 : true;
   }
-  const keys = keyboard({ pose, held, work, stir, find: (k) => byKey(controls, k), free: ["escape", "f", "0"] });
+  const keys = keyboard({ pose, held, work, stir, find: (k) => (at ? byKey(controls, k) : null), free: ["escape", "f", "0", "e"] });
   const key = (e, down) => !!aboard && keys(e, down);
   const grips = hands({
     viewer, canvas, control, work,
-    model: () => (aboard?.model && !pose.photo ? aboard.model : null),
+    model: () => (at && aboard.model && !pose.photo ? aboard.model : null),
     // To the right and up is more, unless a control says otherwise.
     pull: ({ id, range: [a, b], drag: [x, y] = [1, -1] }, dx, dy) => set(id, aboard.machine.ctl[id] + ((dx * x + dy * y) / 190) * (b - a)),
     invalidate: stir,
   });
 
   // --- What the crew says. ---
-  const { say, word, hush } = crew({ clock: () => clock, advice: () => aboard && (warning() || aboard.machine.advice()) });
+  const { say, word, hush } = crew({ clock: () => clock, advice: () => at && (warning() || aboard.machine.advice()) });
   // What the crew sees on the road that the machine knows nothing of.
   function warning() {
     const { machine: m } = aboard, met = !m.wrecked && traffic.warn(aboard);
@@ -198,7 +216,7 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
       traffic.restart(car);
       for (const other of town.list) if (other.model && other.machine) town.put(other, clock, 1);
       looks = car.machine.way;
-      $("cabWreck").hidden = true;
+      clearWreck();
       stir();
       api.changed();
     };
@@ -217,7 +235,6 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     }
     pose.yaw += wrap(yaw - look);
     look = yaw;
-    seat = shift(seat, held, pose.yaw - yaw, dt, cab);
     lookRound({ pose, held, rotate: api.rotate }, dt);
     // A car on a short base nods over its rail joints.
     const rough = reducedMotion.matches ? 0 : min(1, abs(m.v) / 6), t = m.s;
@@ -245,12 +262,9 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
     else if (aboard) { town.put(aboard, clock, 0); ride(0); }
   }
   return {
-    town, board, leave, key, redate,
+    town, board, leave, key, redate, walk, release,
     get aboard() { return aboard; },
-    release() {
-      held.clear();
-      if (aboard) for (const c of controls) if (c.kind === "hold") work(c.id, false);
-    },
+    get atLevers() { return at; },
     // From a link. The date goes to the car if the car is not there on the date.
     show(id) {
       const car = town.find(id), year = car && town.dateOf(car, when.now);
@@ -290,7 +304,9 @@ export function riding({ viewer, terrain, pose, canvas, reducedMotion, sound, ap
       if (now >= tick) {
         tick = now + (viewer.software ? 300 : 70);
         word();
-        if (aboard) refresh();
+        attend();
+        if (at) refresh();
+        if (aboard) calls.make("Step down", climbDown, true);
         else offer(near.far < REACH ? near.car : null, true);
         sounds(dt);
       } else if (moved) sounds(dt);

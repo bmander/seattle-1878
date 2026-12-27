@@ -108,7 +108,7 @@ export const boiler = {
   flue: { s: [72.75, 73.5], z: [3.0, 3.75] }, // the breeching over the fronts
   psi: 100, // the safety valves lift a little over it
 };
-export const chimneys = [{ at: [76.0, 7.4], r: 0.72, top: 29.5 }, { at: [70.9, 5.43], r: 0.4, top: 27 }]; // sixty feet over the roof
+export const chimneys = [{ at: [76.0, 7.4], r: 0.72, top: 27 }, { at: [70.9, 5.43], r: 0.4, top: 25 }]; // the map has sixty feet over the roof, photograph CT of 1892 two or three metres less
 export const coal = { s: [74.2, 77.3], l: [-8.7, -6.7], high: 1.6 };
 // The steam main comes through the fire wall and splits to both engines.
 export const main = { z: 2.72, s: 60.6, r: 0.13, through: [62.65, 0] };

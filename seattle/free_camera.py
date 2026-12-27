@@ -35,14 +35,15 @@ def axes(p):
     return np.array(basis(*p[3:6]))
 
 
-def through(turn, focal, size, away):
+def through(turn, focal, size, away, centre=(.5, .5)):
     """Pixels of points `away` from the eye. The rows of `turn` are right, up and forward."""
     a, b, far = turn@away.T
-    return np.c_[size[0]/2+focal*a/far, size[1]/2-focal*b/far]
+    return np.c_[size[0]*centre[0]+focal*a/far, size[1]*centre[1]-focal*b/far]
 
 
-def project(p, at, size):
-    return through(axes(p), p[6], size, np.atleast_2d(at)-p[:3])
+def project(p, at, size, centre=(.5, .5)):
+    """`centre` is where the lens points on the scan, in shares of its width and height."""
+    return through(axes(p), p[6], size, np.atleast_2d(at)-p[:3], centre)
 
 
 def ray(p, pixel, size):
@@ -74,7 +75,7 @@ def spread(t):
     return np.sqrt(np.diag(np.linalg.pinv(t.jac.T@t.jac)))
 
 
-def entry(letter, p, picks, size, source, first, **words):
+def entry(letter, p, picks, size, source, first, centre=None, **words):
     """One line of data/later/photographs.json. Marks are numbered down from `first`."""
     turn = axes(p)
     east, north, up = GRID.T@p[:3]
@@ -85,10 +86,10 @@ def entry(letter, p, picks, size, source, first, **words):
     for name, (at, pixel) in picks.items():
         if not (0 < pixel[0] < size[0] and 0 < pixel[1] < size[1]):
             continue
-        fit = project(p, at, size)[0]
+        fit = project(p, at, size, centre or (.5, .5))[0]
         marks.append(dict(i=first-len(marks), id=f'{letter}-{len(marks)+1}'.lower(), name=name, xyz=np.round(at, 3).tolist(), obs=np.round(np.divide(pixel, size), 5).tolist(),
                           fit=np.round(fit/size, 5).tolist(), err=round(float(np.hypot(*(fit-pixel))*900/size[0]), 2), modeled=False))
     return dict(letter=letter, j='later/'+letter, **words, station=None, photo=None, window=dict(captured_at_lower=None, captured_at_upper=None), localFit=True,
                 lat=LAT+north/111182, lng=LNG+east/75191, alt=up+55, az=az, tilt=tilt, roll=atan2(right@np.cross(level, ahead), right@level),
-                fov=degrees(2*atan(size[0]/2/p[6])), aspect=size[0]/size[1], cam=np.round(p[:3], 3).tolist(), axes=np.round(turn, 7).tolist(), marks=marks,
+                fov=degrees(2*atan(size[0]/2/p[6])), aspect=size[0]/size[1], **({'centre': np.round(centre, 5).tolist()} if centre else {}), cam=np.round(p[:3], 3).tolist(), axes=np.round(turn, 7).tolist(), marks=marks,
                 rms=round(float(np.sqrt(np.mean([m['err']**2 for m in marks]))), 2), source=source)

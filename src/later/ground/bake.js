@@ -11,8 +11,8 @@ const CLEARED = 45; // metres around a building or a street
 const SHOPS = new Set(["store", "block", "hotel", "warehouse", "factory"]);
 const HOMES = new Set(["dwelling", "tenement", "boarding"]);
 // The numbers that pack.js explains.
-export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7 };
-export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14 };
+export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7, "low pickets": 8 };
+export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14, street: 15 };
 const { floor, ceil, max, min, hypot, round, abs, cos, sin, PI } = Math;
 
 export function read(folder) {
@@ -77,7 +77,7 @@ export function bake(records, buildings) {
     if (r.kind === "cleared" && r.outline) {
       if (start <= FROM) continue;
       const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
-      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => !inTown(x, y) && within(ring, x, y));
+      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => (r.felled || !inTown(x, y)) && within(ring, x, y));
     } else if (r.spots || r.felled) {
       // The trees of 1878 stand on the old ground. Where a yard cuts deep they go.
       const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
@@ -93,6 +93,18 @@ export function bake(records, buildings) {
       // A track is narrower than a cell and shows from near only.
       if (r.surface !== "path") line(roads, r.line, max(5.1, (r.width ?? 4) / 2), code(start));
     }
+  }
+
+  // The graves lay on open ground long before the flat around them was logged. No stumps come
+  // there, and its few trees stay.
+  for (const { used, outline } of records) if (used) {
+    const xs = used.filter((_, i) => i % 2 === 0), ys = used.filter((_, i) => i % 2);
+    for (let j = floor((min(...ys) - FIELD.y) / cell); j <= (max(...ys) - FIELD.y) / cell; j++)
+      for (let i = floor((min(...xs) - FIELD.x) / cell); i <= (max(...xs) - FIELD.x) / cell; i++) {
+        // Not in the streets, which were cut through later.
+        const x = FIELD.x + (i + 0.5) * cell, y = FIELD.y + (j + 0.5) * cell;
+        if (within(used, x, y) && within(outline, x, y)) cleared[j * wide + i] = 255;
+      }
   }
 
   // Streets with shops on them: from, to and the day of the third shop, in stretches of 80 m.
@@ -150,10 +162,11 @@ export function bake(records, buildings) {
     const [start, end] = span(r);
     for (const [x, y, high] of r.plants) yards.push([+(r.style !== "tree"), x, y, high, 0, start, end]);
   }
-  // Where a photograph shows what grew, no rule adds to it.
-  const known = records.filter((r) => r.kind === "bare"), quarter = (v) => round(v * 4) / 4, open = (x, y) => !known.some((r) => within(r.outline, quarter(x), quarter(y)));
+  // Where a photograph shows what grew, no rule adds to it, but for houses built after its end.
+  const known = records.filter((r) => r.kind === "bare").map((r) => [r.outline, span(r)[1]]), quarter = (v) => round(v * 4) / 4, clearOf = (first) => (x, y) => !known.some(([ring, last]) => first < last && within(ring, quarter(x), quarter(y)));
   for (const { x, y, w, d, c, s, record, start, end } of lots) {
     if (/^(squatter|kikisoblu-)/.test(record.model)) continue; // bare earth
+    const open = clearOf(start);
     if (!HOMES.has(record.kind) || record.piles || start <= FROM || !open(x, y)) continue;
     const at = (u, v) => [x + u * c - v * s, y + u * s + v * c], luck = (k) => chance(x, y, k);
     // Two or three things that grow, most of them behind the house.
@@ -178,7 +191,7 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface walks level bank lots spots fade outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint".split(" ");
+  const keep = "id kind name line width surface unpaved walks crossings level bank lots spots fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint wires".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
   const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
@@ -186,7 +199,7 @@ export function bake(records, buildings) {
     const o = i * YARD;
     tail.writeUInt8(kind, o);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
-    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(b * 4), o + 8);
+    tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(kind === 13 || kind === 14 ? b * 100 : b * 4), o + 8);
     tail.writeUInt16LE(max(0, min(65534, round((start - FIRST) * 200))), o + 10);
     tail.writeUInt16LE(end === Infinity ? 65535 : max(0, min(65534, round((end - FIRST) * 200))), o + 12);
   });

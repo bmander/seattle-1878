@@ -7,14 +7,16 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { felled } from "../src/clearing.js";
+import { dig, felled, lift, patch, patched, PATCH, TRENCH, trenched } from "../src/clearing.js";
 import { base, SEA } from "../src/later/ground/base.js";
 import { pack } from "../src/later/ground/bake.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
+import { ENDS } from "../src/later/ground/living.js";
 import { build, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { FROM, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
 import { walk } from "../src/later/ground/walk.js";
+import { whole as atOnce } from "../src/spare.js";
 import { town1878 } from "./town1878.mjs";
 
 // Convex pieces.
@@ -59,25 +61,34 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
 for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   const [x, y] = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length], inner = holds(ring.flatMap(([u, v]) => [u, v, 0]), x, y);
   year = Math.min(start + 0.1, end - 0.01);
-  if (inner && !record.spots) assert(Math.abs(world.height(x, y) - record.level) < 0.05, record.id + " is level");
+  // A walk may lie over it, so this is the height of the ground itself.
+  if (inner && !record.spots) assert(Math.abs(plan.earth(x, y, year) - record.level) < 0.05, record.id + " is level");
   // One with spots keeps to its outline, part of which lies under the wharves.
-  if (record.spots) ring.forEach(([a, b], i) => {
+  if (record.walled) assert(records.some((r) => r.kind === "wall" && r.start <= start), record.id + " has a wall");
+  else if (record.spots) ring.forEach(([a, b], i) => {
     const [c, d] = ring[(i + 1) % ring.length];
     for (let k = 0; k < 40; k++) {
       const u = a + ((c - a) * k) / 40, v = b + ((d - b) * k) / 40, old = ground.ground(u, v), now = plan.earth(u, v, year);
       if (old !== null && now !== null && Math.abs(now - old) > 0.2) fault("bank", `${record.id} ${Math.abs(now - old).toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
     }
   });
-  else for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
+  // One without a bank ends at a wall.
+  else if (record.bank !== 0) for (let k = 0; k <= 60; k++) for (const [u, v] of [[l + ((r - l) * k) / 60, b + 0.01], [l + ((r - l) * k) / 60, t - 0.01], [l + 0.01, b + ((t - b) * k) / 60], [r - 0.01, b + ((t - b) * k) / 60]]) {
     const step = Math.abs(world.height(u, v) - ground.ground(u, v));
     if (step > 0.2) fault("bank", `${record.id} ${step.toFixed(2)} m at ${u.toFixed(0)}, ${v.toFixed(0)}`);
   }
   year = end + 0.01;
-  if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
+  // Another yard may follow on the same ground, and then the land stays as it was.
+  const heir = plan.terraces.find((next) => next.record !== record && next.start === end && next.covers(x, y));
+  const after = inner && plan.earth(x, y, year), before = inner && plan.earth(x, y, end - 0.01);
+  if (inner && heir) assert(Math.abs(after - before) < 0.3, `${record.id} hands on ${before.toFixed(2)} m as ${after.toFixed(2)} m`);
+  else if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
 // A cut street holds its level. Its banks only take away, meet the old ground without a step, and
 // nothing is dug before its first day.
 if (!sample) assert(plan.cuts.length >= 6, "Streets are cut");
+// Where a yard with spots was laid out before the street, its land is the ground that is cut.
+const uncut = (x, y, t) => { const yard = plan.terraces.find((z) => z.inside && z.start <= t && t < z.end && z.covers(x, y)); return yard ? yard.z(x, y) : ground.ground(x, y); };
 for (const way of plan.cuts) {
   const { start, half, lots, record } = way;
   let deep = 0;
@@ -94,10 +105,10 @@ for (const way of plan.cuts) {
     }
     assert.equal(plan.earth(x, y, 1878.42), old, record.id + " is not dug too soon");
     for (const hand of [1, -1]) for (let o = half, last = null; o < half + lots[hand > 0 ? 0 : 1] + 16; o += 0.5) {
-      const a = x - v * hand * o, b = y + u * hand * o, was = ground.ground(a, b), now = plan.earth(a, b, year);
+      const a = x - v * hand * o, b = y + u * hand * o, was = uncut(a, b, year), now = plan.earth(a, b, year);
       if (was === null || now === null) break;
-      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over the old ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
-      if (last !== null && now - last > 1.1 && now - last > was - ground.ground(a + v * hand * 0.5, b - u * hand * 0.5) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (now > was + 0.12) fault("cut", `${record.id} stands ${(now - was).toFixed(2)} m over its ground at ${a.toFixed(0)}, ${b.toFixed(0)}`);
+      if (last !== null && now - last > 1.1 && now - last > was - uncut(a + v * hand * 0.5, b - u * hand * 0.5, year) + 0.6) fault("cut", `${record.id} has a step of ${(now - last).toFixed(2)} m at ${a.toFixed(0)}, ${b.toFixed(0)}`);
       last = now;
     }
   }
@@ -113,8 +124,9 @@ for (const { record, ring } of plan.terraces) {
   if (!record.spots) continue;
   const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
   const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
-  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > record.fade + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
-  assert(inside.length > 40 && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
+  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
+  // A small yard has few spots, but a good part of them must lie clear of its edge.
+  assert(inside.length > Math.min(40, record.spots.length / 4) && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
   console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
 }
 // A stair leads from its one level to the other.
@@ -136,11 +148,11 @@ for (const record of records) if (record.stairs) {
   }, false);
   const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
   if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
-  for (const r of written) if (r.kind === "bare") for (const [kind, x, y] of yards) assert(kind > 3 || !inside(r.outline, x, y), "A rule plants in " + r.id);
+  for (const r of written) if (r.kind === "bare") for (const [kind, x, y, , , start] of yards) assert(kind > 3 || start >= (r.end ?? Infinity) || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
   // Every sort of plant and fence can be drawn, also those that no record uses yet.
-  const each = [...squares(plan, { yards: [4, 5, 6, 7, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
+  const each = [...squares(plan, { yards: [4, 5, 6, 7, 8, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
   const { leaves, posts } = build(each, plan);
   assert(leaves.count >= 4 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
@@ -184,9 +196,9 @@ for (const square of all) {
   const t = performance.now(), m = build(square, plan);
   cost.push(performance.now() - t);
   made.set(square, m);
-  const near = 12 * m.beams.near.count + 13 * m.posts.near.count, mid = 12 * m.beams.mid.count + 2 * m.leaves.count, feet = 13 * m.posts.mid.count;
-  Object.assign(square, { near, mid, feet, far: m.faces.index.length / 3, tops: m.faces.tops / 3 });
-  sum.faces += square.far, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
+  // The first and last days of its things, and the triangles of each.
+  Object.assign(m, { index: m.faces.index, tops: m.faces.tops / 3, lives: [[m.faces, 1], [m.beams.near, 12], [m.posts.near, 13], [m.beams.mid, 12], [m.posts.mid, 13], [m.leaves, 2]].map(([rows, each]) => [rows.lists.at(-1), each]) });
+  sum.faces += m.index.length / 3, sum.beams += m.beams.near.count + m.beams.mid.count, sum.posts += m.posts.near.count + m.posts.mid.count, sum.wires += m.wires.count / 2, sum.leaves += m.leaves.count;
   for (const rows of [m.faces, m.beams.near, m.beams.mid, m.posts.near, m.posts.mid, m.wires, m.leaves]) for (const list of rows.lists) assert(list.every(Number.isFinite), "A number is missing in " + square.key);
 }
 const built = performance.now() - begun;
@@ -238,31 +250,54 @@ for (const [kind, x, y, , , start, end] of yards) {
   if (kind < 2 && found && ["road", "walk"].includes(found.zone.kind)) fault("plant in a street", `${x}, ${y}`);
 }
 
-// What one eye can see at worst: the squares that a view 90 degrees wide touches,
-// at the distances of ground.js. The hidden and the dead are counted too.
-let worst = 0, calls = 0, around = 0;
+// What one eye can see at worst: the squares that a view 90 degrees wide touches, at the
+// distances of ground.js. As living.js does, it counts only what stands at the date. The number
+// changes only on a day on which something comes or goes, so each of these days is tried. What
+// buildings hide is counted too, and so is all of a square that the view only touches.
+const whole = performance.now(), days = [...new Set([...made.values()].flatMap((m) => m.lives.flatMap(([life]) => [...new Set(life)])))].sort((a, b) => a - b);
+const place = new Map(days.map((day, i) => [day, i]));
+// How many triangles there are on each of the days, of things that have `each` triangles.
+function standing(things) {
+  const count = new Int32Array(days.length);
+  for (const [life, each, index, from = 0, to = index ? index.length / 3 : life.length / 2] of things)
+    for (let n = from; n < to; n++) {
+      const k = 2 * (index ? index[3 * n] : n);
+      if (life[k] < life[k + 1]) count[place.get(life[k])] += each, count[place.get(life[k + 1])] -= each;
+    }
+  for (let i = 1; i < count.length; i++) count[i] += count[i - 1];
+  return count;
+}
+for (const [square, { lives: [faces, near, nearPosts, mid, posts, leaves], index, tops }] of made) {
+  const far = [...faces, index, 0, tops], middle = [far, [mid[0], 8], leaves], sides = [...faces, index, tops];
+  // The upper end of a post and both ends of a timber are left out farther away than ENDS.
+  square.drawn = [[ENDS, [far, mid, leaves, sides, posts, near, nearPosts]], [750, [...middle, sides, [posts[0], 10]]], [1150, middle], [1850, [far]]].map(([reach, things]) => [reach, standing(things)]);
+}
+let worst = 0, calls = 0, around = 0, on = 0;
+const total = new Int32Array(days.length);
 for (const eye of all) {
   const seen = all.map((s) => {
     const x = SQUARE * (s.i - eye.i), y = SQUARE * (s.j - eye.j), d = Math.hypot(Math.max(0, Math.abs(x) - SQUARE / 2), Math.max(0, Math.abs(y) - SQUARE / 2));
-    if (d > 1850) return null;
-    return { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)),
-      n: s.tops + (d < 1150 ? s.mid : 0) + (d < 750 ? s.feet + s.far - s.tops : 0) + (d < 260 ? s.near : 0), c: 1 + (d < 1150 ? 3 : 0) + (d < 260 ? 3 : 0) };
+    const drawn = s.drawn.find(([reach]) => d < reach)?.[1];
+    return drawn && { d, turn: Math.atan2(y, x), wide: Math.atan2(SQUARE * 0.71, Math.max(1, Math.hypot(x, y) - SQUARE / 2)), drawn, c: 1 + (d < 1150 ? 3 : 0) + (d < ENDS ? 3 : 0) };
   }).filter(Boolean);
-  around = Math.max(around, seen.reduce((sum, s) => sum + s.n, 0));
+  const most = (some) => {
+    total.fill(0);
+    for (const { drawn } of some) for (let i = 0; i < total.length; i++) total[i] += drawn[i];
+    return total.reduce((best, n, i) => (n > total[best] ? i : best), 0);
+  };
+  around = Math.max(around, total[most(seen)]);
   for (let k = 0; k < 16; k++) {
-    let n = 0, c = 0;
-    for (const s of seen) {
-      const off = Math.abs(((s.turn - (k * Math.PI) / 8 + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
-      if (s.d < 1 || off < Math.PI / 4 + s.wide) n += s.n, c += s.c;
-    }
-    if (n > worst) worst = n, calls = c;
+    const some = seen.filter((s) => s.d < 1 || Math.abs(((s.turn - (k * Math.PI) / 8 + 5 * Math.PI) % (2 * Math.PI)) - Math.PI) < Math.PI / 4 + s.wide), i = most(some);
+    if (total[i] > worst) worst = total[i], on = days[i], calls = some.reduce((sum, s) => sum + (s.drawn[i] ? s.c : 0), 0);
   }
 }
+console.log(`The view at each square on ${days.length} days in ${Math.round(performance.now() - whole)} ms`);
 console.log(`${all.length} squares in ${Math.round(built)} ms, middle ${cost[cost.length >> 1].toFixed(1)} ms, slowest ${cost.at(-1).toFixed(0)} ms`);
-console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. In view at the worst place ${Math.round(worst / 1000)} thousand triangles in ${calls} calls, ${Math.round(around / 1000)} thousand all around`);
+console.log(`${sum.faces} faces, ${sum.beams} timbers, ${sum.posts} posts, ${sum.wires} pieces of wire, ${sum.leaves} plants. At most ${Math.round(worst / 1000)} thousand triangles stand in view, in ${calls} calls, in ${on.toFixed(2)}, and ${Math.round(around / 1000)} thousand all around`);
 console.log(`Walked ${Math.round(walked / 1000)} km, looked for holes at ${looked} places and off ${ends} edges over the bay`);
 for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[...new Set(list)].slice(0, +(process.env.SHOW ?? 6)).join("\n  ")}`);
-assert(worst < 1.5e6, "Too much to draw");
+// A round number with some room over what there is, not one measured on a graphics card.
+assert(worst < 1e6, `Too much to draw: ${worst} triangles in ${on.toFixed(2)}`);
 assert(!["no height", "off a wharf", "cut"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
@@ -294,4 +329,30 @@ assert(SEA === -54.65);
   }
   const made = new Map([...squares(plan).values()].filter((s) => s.fences.length).map((s) => [s, build(s, plan)]));
   assert(made.size && [...made.values()].every((m) => m.faces.count > 0), "The boards are drawn");
+}
+
+// The old ground lies until the square above it stands. It is what one sees and walks on.
+{
+  const [heights, days] = atOnce(plan.trenches(TRENCH));
+  dig(heights, days);
+  const at = 1890.5, spots = [];
+  for (let k = 0; k < TRENCH.wide * TRENCH.high && spots.length < 200; k += 911) {
+    const x = TRENCH.x + ((k % TRENCH.wide) + 0.5) * TRENCH.cell, y = TRENCH.y + (Math.floor(k / TRENCH.wide) + 0.5) * TRENCH.cell, z = town.height(x, y), top = plan.top(x, y, at);
+    if (top?.z > SEA && Number.isFinite(z) && trenched(x, y, z, 12, at)) spots.push([x, y, z, top.z]);
+  }
+  assert(spots.length > 50, `Only ${spots.length} places where a street is cut into old ground`);
+  const grows = walk(town, plan, ground, () => at, patched);
+  for (const [x, y, old, z] of spots) {
+    const i = Math.floor(x / SQUARE), j = Math.floor(y / SQUARE);
+    patch(i, j, false);
+    assert(!trenched(x, y, old, 12, at) && grows.height(x, y) === old, `The old ground lies at ${x},${y} before the street`);
+    patch(i, j, true);
+    assert(trenched(x, y, old, 12, at) && grows.height(x, y) === z, `The street lies at ${x},${y}`);
+  }
+  assert.equal(PATCH.size, SQUARE);
+  patch(99, 99, false);
+  assert(patched(99.5 * SQUARE, 99.5 * SQUARE), "Far off nothing is cut, and nothing waits");
+  patch(0, 0, false);
+  lift();
+  assert(patched(1, 1));
 }

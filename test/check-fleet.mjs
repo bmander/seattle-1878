@@ -1,11 +1,12 @@
 // Looks for mistakes in data/later/fleet.json: lives, sources, berths in a wharf or in
 // one another, things that stand in houses, and models that cannot be built.
 //   node test/check-fleet.mjs
+import { draw } from "../src/crew/fleet.js";
 import { existsSync, readFileSync } from "node:fs";
 import { lakeAt } from "../src/lakes.js";
 import { model, models } from "../src/later/fleet/models.js";
 import { foot, radians, setOut } from "../src/later/fleet/place.js";
-import { alive, FIRE, FIRST, LAST, span, WALK } from "../src/time.js";
+import { alive, FIRE, FIRST, LAST, MAPPED, span, WALK } from "../src/time.js";
 import { shop } from "../src/machinery/workshop.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL("../"+path, import.meta.url)));
@@ -39,7 +40,7 @@ for (const r of fleet) {
   const [start, end] = span(r);
   if (!(start < end)) say(r.id, "gone before it came");
   if (known(r.start) && (r.start < r.built[0] || r.start > r.built[1])) say(r.id, "start outside built");
-  if (known(r.end) && known(r.gone[0]) && r.end < r.gone[0] && r.end < LAST && r.gone[0] - r.end > 0.01) say(r.id, "end before gone");
+  if (known(r.end) && known(r.gone[0]) && r.end < r.gone[0] && r.end < MAPPED && r.gone[0] - r.end > 0.01) say(r.id, "end before gone");
   if (known(r.end) && known(r.gone[1]) && r.end > r.gone[1] + 0.01) say(r.id, "end after gone");
   if (alive(r, WALK)) say(r.id, "stands in the walk of 1878, which has its own");
   if (!r.why || !r.sources?.length) say(r.id, "no reason or source");
@@ -63,8 +64,11 @@ const together = (a, b) => Math.max(a.start, b.start, FIRST) < Math.min(a.end, b
 things.forEach((a, i) => {
   for (const b of things.slice(i + 1)) if (a.r !== b.r && together(a, b) && Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) < 120 && meet(a.ring, b.ring)) say(a.r.id, "lies in " + b.r.id);
 });
-for (const [year, from, to] of [[1888, 1880, FIRE], [1893, 1889.8, LAST]]) {
-  const houses = read(`data/later/traced/${year}.json`).map((row) => ({ kind: row[0], ring: pairs(row[2]) }));
+for (const [year, from, to] of [[1888, 1880, FIRE], [1893, 1889.8, MAPPED]]) {
+  // The wharf sheet of 1893 joins the town at a slant. Its docks lie where seattle/fits/fit_new_docks_1890.py puts them.
+  const [cos, sin] = [Math.cos(radians(1.68)) * 0.971, Math.sin(radians(1.68)) * 0.971];
+  const put = ([x, y]) => (year === 1893 && x > -720 && x < -512 && y > -640 && y < -390 ? [(x + 450) * cos - (y + 530) * sin - 450, (x + 450) * sin + (y + 530) * cos - 530] : [x, y]);
+  const houses = read(`data/later/traced/${year}.json`).map((row) => ({ kind: row[0], ring: pairs(row[2]).map(put) }));
   // Trains on the coal trestle stand above the bunkers. Rings of kind s are often a
   // wharf's edge on the map, which the decks below give better.
   for (const t of things) if (!t.r.lake && !t.high && t.start < to && t.end > from) {
@@ -102,6 +106,12 @@ for (const name of models) {
     most = Math.max(most, size);
     if (size > limit) say(name, `${size} triangles`);
     if (b.pos.subarray(0, b.count * 3).some((x) => !known(x))) say(name, "a point without a place");
+  }
+  // As the crew hands it over.
+  if (name !== "boats") {
+    const made = draw({ name, fine: true }), points = made.position.length / 3;
+    if (!points || made.normal.length !== 4 * points || made.look.length !== 4 * points || !made.sphere.every(Number.isFinite)) say(name, "is not whole for the page");
+    for (const { text, at, right, up } of made.signs) if (![...at, ...right, ...up].every(Number.isFinite)) say(name, `no place for the words ${text}`);
   }
   if (!spec.look) if (name !== "boats" && name !== "scow") say(name, "does not say what it was drawn after");
 }

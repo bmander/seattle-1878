@@ -1,8 +1,8 @@
 // The date of the walk, in decimal years. Everything that changes with it asks
 // here, and nothing else keeps a date of its own. The hour of the day lives here as well.
 import { YEAR, hourOf, lightAt } from "./sun.js";
-import { FIRE, FIRST, LAST, SUMMER, WALK } from "./years.js";
-export { YEAR, FIRE, FIRST, LAST, SUMMER, WALK };
+import { FIRE, FIRST, LAST, MAPPED, SUMMER, WALK } from "./years.js";
+export { YEAR, FIRE, FIRST, LAST, MAPPED, SUMMER, WALK };
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;
@@ -17,7 +17,9 @@ export const events = [
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
   { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
   { at: 1890.95, name: "Koch’s view", short: "Koch", about: "Augustus Koch’s view, about December 1890" },
-  { at: LAST, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893" },
+  { at: MAPPED, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893, the last source for the whole town" },
+  { at: 1897 + 197.5 / 365, day: true, name: "Klondike gold", short: "1897", about: "The steamer Portland lands with gold from the Klondike, 17 July 1897" },
+  { at: 1903.4, name: "Washington Hotel", short: "1903", about: "The Denny Hotel has opened at last, as the Washington, May 1903" },
 ];
 
 export const within = (year) => Math.max(SUMMER, Math.min(LAST, year));
@@ -32,8 +34,9 @@ export function span(life) {
     : known(a) && known(b) ? (a + b) / 2 : known(a) ? a : known(b) ? b : open;
   const from = end(life?.start, life?.built ?? undefined, -Infinity);
   const to = known(life?.end) || known(life?.gone?.[1]) ? end(life.end, life.gone ?? undefined, Infinity) : Infinity;
-  // What still stands on the last map has no end within reach of the slider.
-  return [from <= SUMMER ? -Infinity : from, to >= LAST ? Infinity : to];
+  // What still stands on the last map has no end, unless it is known by when it was gone. The
+  // records write 1893.6 or 1894 as the end of what nobody has followed any further.
+  return [from <= SUMMER ? -Infinity : from, to >= MAPPED && !known(life?.gone?.[1]) ? Infinity : to];
 }
 // Gone on the very day that it ends, so that the fire leaves nothing standing.
 export function alive(life, year) {
@@ -84,11 +87,19 @@ export function travel({ days, speed }, goal, dt) {
 }
 
 const listeners = new Set();
+let keeper = null;
 // light is how high the sun stands, before or after noon. A date that is set keeps it.
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
-let trip = { days: dusk(WALK), speed: 0 }, moves = 0;
+let trip = { days: dusk(WALK), speed: 0 }, moves = 0, travels = 0, held = -Infinity;
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = dayOf(SUMMER), last = dayOf(LAST);
+const bars = (day) => day !== dayOf(goal) && !!keeper?.(day);
+// Sets out for a day. The answer is false if somebody bars the way.
+function leaves(day) {
+  if (bars(day)) return false;
+  if (day !== dayOf(goal)) travels++;
+  return true;
+}
 function tell(year) {
   if (year === now) return;
   now = year;
@@ -123,10 +134,15 @@ export const when = {
   get gliding() { return !!glide; },
   // How often somebody has set the date or the hour. The time that passes does not count.
   get moves() { return moves; },
+  // How often somebody has gone to another day. Days that pass, by the clock or over some work, do not count.
+  get travels() { return travels; },
   // Goes to a date at once, or animated by a trip that step takes on. A trip under way
   // only gets a new goal. With reduced motion every date changes at once.
-  set(year, { animate = false } = {}) {
+  // With passes the days go by over some work. Else it is a journey, and the answer is false if
+  // somebody bars the way.
+  set(year, { animate = false, passes = false } = {}) {
     if (!known(year)) return;
+    if (!passes && !leaves(dayOf(within(year)))) return false;
     moves++;
     glide = null;
     goal = Math.round(within(year) * 1e4) / 1e4;
@@ -135,15 +151,23 @@ export const when = {
     trip = { days: arrival(goal, light), speed: 0 };
     tell(goal);
   },
-  // Goes to a time like that of at: the whole part is the day, the rest its hour.
-  to(at, { animate = false } = {}) {
+  // Goes to a time like that of at: the whole part is the day, the rest its hour. With follows
+  // only the goal goes there if it is some days away, and the date comes after it as on a trip.
+  to(at, { animate = false, follows = false } = {}) {
     if (!known(at)) return;
+    if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
     const from = this.at;
     moves++;
     glide = null;
+    if (follows && !still() && (now !== goal || Math.abs(at - from) > 1.5)) return aim(at);
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
   },
+  // One who can keep the date where it is: keep(day) gets the day that somebody wants to go to, as
+  // that of dayOf, says why it may not be, and answers whether that is so. The hours of a day are free, and so is
+  // the time that passes. Whoever goes to a date and a place looks at the answer of set(), or asks barred() before.
+  guard(keep) { keeper = keep; },
+  barred: (year) => bars(dayOf(within(year))),
   // The still evening of the date.
   rest() {
     light = EVENING;
@@ -159,6 +183,11 @@ export const when = {
     } else if (now !== goal) aim(this.at + days);
     else turn(this.at + days);
   },
+  // No trip goes back beyond this year for now, because the page still fetches what stood before.
+  // It stands there and goes on later. -Infinity lets it pass.
+  hold(year) {
+    held = Number.isFinite(year) ? daysTo(year) : -Infinity;
+  },
   // Takes a trip on by dt seconds.
   step(dt) {
     if (glide) {
@@ -169,7 +198,9 @@ export const when = {
     }
     const end = arrival(goal, light);
     if (now === goal && trip.days === end) return;
+    const before = trip.days;
     trip = travel(trip, end, dt);
+    if (trip.days < held && before >= held) trip = { days: held, speed: 0 };
     tell(trip.days === end ? goal : within(FIRST + trip.days / YEAR));
   },
   // Calls fn with the date after each change. Returns a function that stops it.
@@ -186,11 +217,14 @@ function calendar(year) {
   return new Date(first + Math.floor((year - whole) * days + 1e-6) * 864e5);
 }
 const WEEK = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
-// "Wed 1 May" of a day like that of when.at, and "7:55 pm" of an hour.
+// "Wed 1 May" of a day like that of when.at.
 export function weekday(day) {
   const d = new Date(start + Math.floor(day) * 864e5);
   return `${WEEK[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
 }
+// "Wed 1 May 1878", of the same.
+export const fullday = (day) => `${weekday(day)} ${new Date(start + Math.floor(day) * 864e5).getUTCFullYear()}`;
+// "7:55 pm", of an hour.
 export function oclock(hour) {
   const m = Math.floor((hour * 60 + 1e-6) % 1440), h = Math.floor(m / 60);
   return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
@@ -235,11 +269,16 @@ function edge(best, [a, b] = [], open) {
 export function lifeWords(life) {
   if (!life) return { built: "", gone: "" };
   const [last, after] = life.gone ?? [];
-  const stays = !known(after) && !(known(life.end) && life.end !== LAST);
+  const stays = !known(after) && !(known(life.end) && life.end !== MAPPED);
   return {
     // A record that follows a building of the 1878 model has the first year of that one.
     built: "Built " + (known(life.since) ? edge(life.since) : edge(life.start, life.built ?? undefined, "at an unknown date")),
     gone: !stays ? "Gone " + edge(life.end, life.gone ?? undefined, "")
-      : last >= LAST ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
+      : last >= MAPPED ? "Still there in 1893" : known(last) ? `Still there in ${Math.floor(last + 1e-9)}, its end is not known` : "",
   };
+}
+// Both as one line, or nothing.
+export function lifeLine(life) {
+  const words = Object.values(lifeWords(life)).filter(Boolean).join(". ");
+  return words && words + ".";
 }

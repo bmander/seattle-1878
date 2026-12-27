@@ -1,6 +1,6 @@
 # Street cars that one can drive
 
-The cable cars and the electric cars of 1887 to 1893 become what the three steam engines of 1878 are: right in their place, date and build, and worked by hand from the platform. Horse cars stay as they are, in `fleet.json`.
+The cable cars and the electric cars of 1887 to 1893 become what the three steam engines of 1878 are: right in their place, date and build, and worked by hand from the platform. Horse cars stayed in `fleet.json` then. They can be driven now too, and [the page on the street cars](../streetcars.md) has them.
 
 Read first: `docs/engines.md`, `docs/later-town.md`, `docs/ERAS.md`, and the code of the engines, which is the pattern: `src/engines/locomotive.js` (the machine, no drawing), `engineModel.js` (the model), `cabControls.js` (one list of controls for the cab, the panel, the book and the tests), `trains.js` (where they stand), `driving.js` (hands, panel, seat), `engineVoice.js` and `engineSound.js`, and `src/machinery/`, which they share with the mill. Write code, comments and docs in the style that is there: short plain sentences, few comments, and every guess called one.
 
@@ -43,7 +43,7 @@ car.wrecked                     // null or a key of wrecks
 car.advice()                    // what the crew says now, or ""
 car.gauges()                    // [[id, name, words], ...] for the head of the panel, always the same ids
 
-export const controls = (spec) => [...]   // form of cabControls.js, with manual (U) and leave (E). Keys: not W A S D, 1 to 8 only as calls, not H, F, 0
+export const controls = (spec) => [...]   // form of cabControls.js, with manual (U). Keys: not W A S D, not E, 1 to 8 only as calls, not H, F, 0
 export const words = (car, control, value) => "..."  // the value of a slide on the panel
 export const wrecks = { key: [title, text] }
 ```

@@ -4,6 +4,7 @@
 // all who change its corners or its index. It only is not drawn itself: its pieces hang
 // below it, share its corners and follow its changes. A ray asks them where to look.
 import * as T from "three";
+import { ballAbout } from "./meshes.js";
 import { lives } from "./lives.js";
 import { EVER, gliding } from "./sift.js";
 import { when } from "./time.js";
@@ -13,9 +14,10 @@ import { when } from "./time.js";
 const CELL = 16, MOST = 5000, WIDE = 40;
 
 // The squares of a tree: groups of triangles, each in the order of the mesh, since of two
-// faces in one plane the later one shows.
+// faces in one plane the later one shows. The far relief is wide and mostly empty, so the
+// triangles are divided and not the squares counted.
 export function squares(position, index, most = MOST) {
-  const n = index.length / 3, p = position.array, spot = new Uint32Array(n);
+  const n = index.length / 3, p = position.array, column = new Uint16Array(n), row = new Uint16Array(n);
   let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
   for (let k = 0; k < index.length; k++) {
     const x = p[3 * index[k]], z = p[3 * index[k] + 2];
@@ -24,39 +26,57 @@ export function squares(position, index, most = MOST) {
     if (z < south) south = z;
     if (z > north) north = z;
   }
-  let across = 1;
+  let across = 1, w = 0;
   while (across * CELL < Math.max(east - west, north - south) + 1) across *= 2;
-  const cells = across * across, counts = new Uint32Array(2 * cells + 1);
+  const near = new Uint32Array(n), wide = new Uint32Array(n);
   for (let i = 0; i < n; i++) {
     const a = 3 * index[3 * i], b = 3 * index[3 * i + 1], c = 3 * index[3 * i + 2];
-    const l = Math.min(p[a], p[b], p[c]), r = Math.max(p[a], p[b], p[c]);
-    const s = Math.min(p[a + 2], p[b + 2], p[c + 2]), t = Math.max(p[a + 2], p[b + 2], p[c + 2]);
-    const cell = Math.floor(((l + r) / 2 - west) / CELL) + across * Math.floor(((s + t) / 2 - south) / CELL);
-    counts[(spot[i] = cell + (Math.max(r - l, t - s) > WIDE ? cells : 0)) + 1]++;
+    const xa = p[a], xb = p[b], xc = p[c], za = p[a + 2], zb = p[b + 2], zc = p[c + 2];
+    const l = xa < xb ? (xa < xc ? xa : xc) : xb < xc ? xb : xc, r = xa > xb ? (xa > xc ? xa : xc) : xb > xc ? xb : xc;
+    const s = za < zb ? (za < zc ? za : zc) : zb < zc ? zb : zc, t = za > zb ? (za > zc ? za : zc) : zb > zc ? zb : zc;
+    column[i] = ((l + r) / 2 - west) / CELL;
+    row[i] = ((s + t) / 2 - south) / CELL;
+    if (r - l > WIDE || t - s > WIDE) wide[w++] = i;
+    else near[i - w] = i;
   }
-  const out = [], place = new Int32Array(2 * cells).fill(-1), sizes = [];
-  function divide(first, i, j, size) {
-    let sum = 0;
-    for (let b = j; b < j + size; b++) for (let a = i; a < i + size; a++) sum += counts[first + a + across * b + 1];
-    if (!sum) return;
-    if (sum > most && size > 1) {
-      for (const b of [j, j + size / 2]) for (const a of [i, i + size / 2]) divide(first, a, b, size / 2);
-      return;
+  const out = [];
+  // Triangles of one square that is size cells wide, a power of two. They are counted in a grid of
+  // 64 by 64, and what is still too much in one place of that goes through the same again.
+  function divide(faces, size) {
+    if (!faces.length) return;
+    if (faces.length <= most || size === 1) return void out.push(faces);
+    const wide = Math.min(64, size), shift = Math.log2(size / wide), mask = wide - 1;
+    const counts = new Uint32Array(wide * wide), place = new Uint32Array(wide * wide), lists = [];
+    for (let k = 0; k < faces.length; k++) counts[((column[faces[k]] >> shift) & mask) + wide * ((row[faces[k]] >> shift) & mask)]++;
+    (function gather(i, j, size) {
+      let sum = 0;
+      for (let b = j; b < j + size; b++) for (let a = i; a < i + size; a++) sum += counts[a + wide * b];
+      if (!sum) return;
+      const half = size / 2;
+      if (sum > most && size > 1) return void [j, j + half].forEach((b) => [i, i + half].forEach((a) => gather(a, b, half)));
+      for (let b = j; b < j + size; b++) for (let a = i; a < i + size; a++) place[a + wide * b] = lists.length;
+      lists.push(new Uint32Array(sum));
+    })(0, 0, wide);
+    const ends = new Uint32Array(lists.length);
+    for (let k = 0; k < faces.length; k++) {
+      const f = faces[k], q = place[((column[f] >> shift) & mask) + wide * ((row[f] >> shift) & mask)];
+      lists[q][ends[q]++] = f;
     }
-    for (let b = j; b < j + size; b++) for (let a = i; a < i + size; a++) place[first + a + across * b] = sizes.length;
-    sizes.push(0);
-    out.push(new Uint32Array(sum));
+    for (const list of lists) divide(list, size / wide);
   }
-  divide(0, 0, 0, across);
-  divide(cells, 0, 0, across);
-  for (let i = 0; i < n; i++) {
-    const k = place[spot[i]];
-    out[k][sizes[k]++] = i;
-  }
+  divide(near.slice(0, n - w), across);
+  divide(wide.slice(0, w), across);
   return out;
 }
 
-const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), corner = new T.Vector3(), ray = new T.Ray();
+// The sphere of computeBoundingSphere(), which makes a vector of every corner. The town has two
+// million of them.
+export function enclose(geometry) {
+  const [x, y, z, far] = ballAbout(geometry.attributes.position.array);
+  geometry.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), far);
+}
+
+const box = new T.Box3(), frustum = new T.Frustum(), both = new T.Matrix4(), ray = new T.Ray();
 const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
 // Leaves a mesh out of the next picture, but not from under the pointer.
 export const showing = (mesh, seen) => ((mesh.boundingSphere = seen ? undefined : nowhere), seen);
@@ -92,8 +112,19 @@ export function split(mesh, { owners = true, most } = {}) {
   function bound(piece) {
     // The church changes its corners by its index alone.
     if (piece.position === position.version && piece.order === source.version) return;
-    box.makeEmpty();
-    for (const f of piece.faces) for (let k = 3 * f; k < 3 * f + 3; k++) box.expandByPoint(corner.fromBufferAttribute(position, source.array[k]));
+    const p = position.array, index = source.array;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (const f of piece.faces) for (let k = 3 * f; k < 3 * f + 3; k++) {
+      const v = 3 * index[k], x = p[v], y = p[v + 1], z = p[v + 2];
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      if (z < z0) z0 = z;
+      if (z > z1) z1 = z;
+    }
+    box.min.set(x0, y0, z0);
+    box.max.set(x1, y1, z1);
     piece.g.boundingBox.copy(box);
     box.getBoundingSphere(piece.g.boundingSphere);
     piece.position = position.version;

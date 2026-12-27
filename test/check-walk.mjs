@@ -18,7 +18,9 @@ import { buildingAt } from "../src/survey/buildings.js";
 import { photos } from "../src/survey/controls.js";
 import { sites as fitSites } from "../src/survey/fitGeometry.js";
 import { makeTerrain } from "../src/terrain.js";
-import { parseView, viewHash, viewZoom, walkFov } from "../src/viewHash.js";
+import { soundsOf } from "../src/sound.js";
+import { walkFov } from "../src/lens.js";
+import { parseView, streetView, viewHash, viewZoom } from "../src/viewHash.js";
 import { walkInput } from "../src/walkInput.js";
 import { check, finish } from "./kit/check.mjs";
 import { headed, read } from "./kit/files.mjs";
@@ -86,7 +88,7 @@ await check("two fingers on the glass", () => {
   console.log("Verified touch zoom, pan, capture loss and double-tap travel");
 });
 // Compare the saved field of view with actual Three.js rays, including
-// portrait displays and the Denny Hill lens transition.
+// portrait displays. The lens does not depend on where one stands.
 await check("links and fields of view", () => {
   const { degToRad, radToDeg } = t.MathUtils;
   const cam = new t.PerspectiveCamera();
@@ -95,17 +97,23 @@ await check("links and fields of view", () => {
       for (const [x,y] of [[-308.4,-248.5],[-256,553],[-250,577]]) {
         const pose = { x,y,zoom,yaw:degToRad(57.5+3*360),pitch:-0.14 };
         cam.aspect = aspect;
-        cam.fov = walkFov(pose,aspect);
+        cam.fov = walkFov(aspect);
         cam.zoom = zoom;
         cam.updateProjectionMatrix();
         const width = radToDeg(2 * Math.atan(1/cam.projectionMatrix.elements[0]));
         const hash = viewHash(pose,aspect);
         assert.equal(new URLSearchParams(hash.slice(1)).get("az"), "0");
         const v = parseView(hash);
+        const google = new URL(streetView(pose,aspect)).searchParams;
+        const [lat,lng] = google.get("viewpoint").split(",").map(Number), hashed = new URLSearchParams(hash.slice(1));
+        assert(Math.abs(lat-hashed.get("lat"))<1e-7 && Math.abs(lng-hashed.get("lng"))<1e-7);
+        assert.equal(google.get("heading"),"0");
+        assert(Math.abs(google.get("pitch")-radToDeg(pose.pitch))<.006);
+        assert(Math.abs(google.get("fov")-Math.min(100,Math.max(10,width)))<.006);
         assert(Math.abs(v.fov-width)<.000051);
         assert(Math.abs(v.pitch-pose.pitch)<.00001);
         assert(Math.hypot(v.x-x,v.y-y)<.0001);
-        const restored = viewZoom(v,aspect,v.fov);
+        const restored = viewZoom(aspect,v.fov);
         assert(Math.abs(zoom-restored)<.0001);
         assert.equal(viewHash({...v,zoom:restored},aspect),hash);
       }
@@ -192,8 +200,13 @@ await check("the sounds of the evening", () => {
   });
   for(const id of ["engine","drive","cut0","song0","robin0","crown0","towhee0","wren0",
     "killdeer0","cars0","cup1","piano0","bark","door"])assert(seen.has(id),id);
+  // The birds have a file of their own, for the years in which nothing else of this sounds.
+  for(const b of town.birds)assert(Object.keys(bank).filter(k=>k.startsWith(b.kind)).every(k=>bank[k].file==="birds"),b.kind);
+  for(const [key,{file,start,length}] of Object.entries(bank))
+    assert(start>=0 && 8*fs.statSync("public/sound/"+file+".mp3").size/96000>start+length,key+" lies within "+file);
+  assert.deepEqual([soundsOf(1893.33),soundsOf(1878.33)],[["birds"],["birds","town","bark"]]);
   assert(cuts>=18 && cuts<47 && runs>=16 && runs<=50);
-  for(const name of ["bank.json","evening.mp3","bark.mp3","credits.txt"])
+  for(const name of ["bank.json","birds.mp3","town.mp3","bark.mp3","credits.txt"])
     assert(fs.readFileSync("dist/sound/"+name).equals(fs.readFileSync("public/sound/"+name)));
   console.log("Verified evening sound levels, bird territories and ten minutes of scheduled events");
 });
@@ -224,6 +237,9 @@ await check("the walk beyond the surveyed town", () => {
   const corners = JSON.parse(fs.readFileSync("public/survey/corners.json", "utf8"));
   assert.equal(new Set(corners.map((c) => c.name)).size, corners.length);
   for (const { name, at: [x, y] } of corners) assert.deepEqual(nearestCorner({ x, y }), { way: "Near", name });
+  // The later streets come while one stands there. The same corner does not turn its name round.
+  const { name, at } = corners[0], turned = name.split(" & ").reverse().join(" & ");
+  assert.equal(nearestCorner({ x: at[0], y: at[1] }, 1886, [{ at, name: turned, start: -Infinity, end: Infinity }]).name, name);
   console.log("Verified", corners.length, "street corners");
   // The relief asks for the forest and the lakes by squares and bands. That gives what a look
   // at every lot, road and shore gives.
@@ -258,6 +274,8 @@ await check("the walk beyond the surveyed town", () => {
   // The slip runs in as far as the back of the sheds, as T, the print and the view of 1881 show.
   assert(!world.valid(-504.6, -606.0), "Planks over the slip");
   for (const [x, y] of [[-900,900],[-700,1000],[-500,500],[-450,-1500],[1500,0],[700,2600]]) assert(!world.valid(x, y), `Open water or far country at ${[x, y]}`);
+  // The tiles of the relief had four islands in the mouth of the bay.
+  for (const [x, y] of [[-3590,2110],[-3480,3540],[-3990,4890],[-4110,6080]]) assert(outer.height(x, y) < -58, `Land in Elliott Bay at ${[x, y]}`);
   let houses = 0;
   for (const { id, parts, walk, later } of map.inventory)
     for (const [x, y] of parts ?? [])
@@ -453,14 +471,14 @@ await check("James Street in its cutting", () => {
   for (let x = -250; x < 20; x += 5)
     assert(world.height(x + 5, -600) > world.height(x, -600) - 0.3, "James falls at x " + x);
 });
-// Third passes the heights printed in 1888 as far as Seneca, then the walk seen in V and X. The
-// Horton house keeps its eaves and stands on the foot seen in V and U.
+// Third passes the heights printed in 1888 and seen in BQ as far as Seneca, then the walk seen in V and X. The
+// Horton house stands on the foot seen in BQ, V and U.
 await check("Third Street and the campus", () => {
-  for (const [y, z] of [[-136, -17.5], [-38, -16.9], [53, -16.6], [186, -17.5]])
+  for (const [y, z] of [[-136, -17.5], [-38, -16.05], [53, -16.6], [186, -17.5]])
     assert(Math.abs(world.height(-115, y) - z) < 0.35, "Third at y " + y);
   for (let y = -30; y < 180; y += 10)
     assert(world.height(-115, y + 10) < world.height(-115, y) + 0.3, "A rise on Third at y " + y);
-  for (const [x, y, z] of [[-94.8, 36.9, -15.7], [-131.7, 97.6, -17.5], [-134, 20, -18.7], [-90, -16, -12.2]])
+  for (const [x, y, z] of [[-94.8, 36.9, -15.7], [-131.7, 97.6, -17.5], [-134, 20, -18.7], [-90, -16, -13.9]])
     assert(Math.abs(world.height(x, y) - z) < 0.7, "Foot at " + [x, y]);
   for (const x of [-143, -120, -109, -99, -90, -80, -73])
     for (const y of [-90, -70.5, -40.5, 12.5, 40.5, 57]) {

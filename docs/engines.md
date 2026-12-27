@@ -2,7 +2,7 @@
 
 Three steam engines stand on their tracks this evening, and each can be driven. The page itself does not say so. Walk up to one and press E, or open [the *Geo. C. Bode*](http://127.0.0.1:3000/?engine=bode), [the *A. A. Denny*](http://127.0.0.1:3000/?engine=denny) or [the *Seattle*](http://127.0.0.1:3000/?engine=seattle). A rule book lies on the table in each cab. Click it or press U.
 
-In the cab, point at a lever and pull it, or use its key or the panel. WASD moves about the cab and leans out of the window. Shift with the arrow keys turns the head. The fireman keeps the fire and the water until you touch either, or press Y. The brakes of the cars are wound by brakemen, who listen for the whistle: one short to put them on, two short to let them off (keys 1 and 2 do the same). The *Denny* finds the passenger train on the road ahead of her until someone has brought the *Seattle* into the siding.
+In the cab, point at a lever and pull it, or use its key or the panel. WASD moves about the cab and leans out of the window. Shift with the arrow keys turns the head. E climbs down, but only at a stand. The fireman keeps the fire and the water until you touch either, or press Y. The brakes of the cars are wound by brakemen, who listen for the whistle: one short to put them on, two short to let them off (keys 1 and 2 do the same). The *Denny* finds the passenger train on the road ahead of her until someone has brought the *Seattle* into the siding.
 
 ## Coal from Lake Union to Elliott Bay
 

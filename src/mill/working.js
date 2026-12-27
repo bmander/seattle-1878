@@ -2,9 +2,9 @@ import * as T from "three";
 import { gaugeRow, hands, make, notches, panelRows, partOf } from "../machinery/hands.js";
 import { landing } from "../hop.js";
 import { closeManual, openBook } from "../machinery/manual.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, placeRow, push, tool, wreckNote } from "../machinery/post.js";
-import { lookRound, stray } from "../machinery/seat.js";
-import { clamp, wrap } from "../maths.js";
+import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, placeRow, push, reach, showPanel, tool, wreckNote } from "../machinery/post.js";
+import { lookRound } from "../machinery/seat.js";
+import { clamp } from "../maths.js";
 import { Bill, bills } from "./bill.js";
 import { billBook } from "./billBook.js";
 import { beside, blocks, footprints, LANE, lay } from "./lumberPile.js";
@@ -19,11 +19,14 @@ import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
 import { spare } from "../spare.js";
 import { day, evening, when } from "../time.js";
+import { workplaces } from "../workplaces.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
-// the panel below, and the crew, who do everything that the visitor leaves alone.
+// the panel below, and the crew, who do everything that the visitor leaves alone. A place shows
+// when one walks up to it, see machinery/post.js. What one has taken stays one's own from place
+// to place, until one walks out of the mill.
 const { abs, max, min, sin, cos, hypot, round, PI } = Math;
 const $ = (id) => document.getElementById(id);
-// How the page offers a place to somebody who walks up to it, and what the crew says.
+// How the page offers the way to a machine that somebody has clicked, and what the crew says there.
 const greetings = {
   fire: ["Tend the boiler", "This is the boiler. The mill book hangs by every place. (U)"],
   engine: ["Take the main engine", "The big engine. It turns the saws, the carriage and the log chains."],
@@ -33,14 +36,14 @@ const greetings = {
   edger: ["Work the edger", "The edger takes the bark off both sides of a board."],
   trim: ["Work the swing saw", "Here the boards get their length and go to the pile."],
 };
-const RUN = 88, SEEN = 50, CLOSE = 9; // metres from the hall: at work, seen to move, drawn in every frame
+const RUN = 88, SEEN = 50, CLOSE = 9, GONE = 14; // metres from the hall: at work, seen to move, drawn in every frame, and out of the mill for good
 const DAYS = 0.012; // of a year, near enough to the days of an order
 const STORE = "sea1878.orders.v1";
 
 export function working({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
-  let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set(), home = [0, 0];
+  let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set();
   const bill = new Bill(bills.miller); // kept when it is laid aside, and from one visit to the next
   try { bill.restore(JSON.parse(localStorage.getItem(STORE))?.[bill.id]); } catch { /* It begins anew. */ }
   let kept = JSON.stringify(bill.kept), stood = [], lots = "", old = true;
@@ -50,6 +53,9 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   const calls = offers(() => clock), fold = folding();
   let clock = 0, tick = 0, shown = 0, near = false, turned = 0, row = null, restless = false, whole = false;
+  let mine = false; // whether the visitor has had a hand in it since they came
+  const me = {};
+  const engaged = () => at || mine;
   // Between the town and the mill: s east along the hall, l north of its ridge.
   const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
   const outside = (s, l) => [ox + s * ca - l * sa, oy + s * sa + l * ca];
@@ -81,8 +87,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   };
   // To the pile, in the lane between the stacks, on a day on which it lies there.
   function toPile() {
-    leave(true);
-    if (!evening(when.now) || when.now < ordered) when.set(bill.next ? ordered : sawn);
+    if ((!evening(when.now) || when.now < ordered) && when.set(bill.next ? ordered : sawn) === false) return;
     const [x, y] = outside((LANE[0] + LANE[1]) / 2, 1.6);
     api.stand([x, y], angle + PI / 2);
     api.changed();
@@ -105,60 +110,66 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // After a visitor has gone, the crew brings everything back to work, however far off
   // that visitor is by then. Only then may the mill rest while nobody looks.
   function settled() {
-    if (!at && mill.main.turns * 60 > 48 && mill.small.turns * 60 > 76 && mill.saws.turns * 60 > 370) restless = false;
+    if (!mine && mill.main.turns * 60 > 48 && mill.small.turns * 60 > 76 && mill.saws.turns * 60 > 370) restless = false;
   }
 
-  // --- Taking a place and leaving it. ---
-  function take(station) {
+  // --- Coming to a place, and going away from it. ---
+  // By a link, a figure or a click one is there at once.
+  function go(station) {
     if (pose.photo || !evening(when.now)) return;
-    if (at === station) return;
     while (model?.grow());
-    held.clear();
-    caught.clear();
-    grips.let();
     api.still();
-    if (!at) api.zoom(0.86);
-    letGo();
-    at = station;
-    home = outside(station.at[0], station.at[1]);
     api.fly();
-    const [x, y] = home, ground = terrain().height(x, y);
+    const [x, y] = outside(station.at[0], station.at[1]), ground = terrain().height(x, y);
     Object.assign(pose, { x, y, z: Number.isFinite(ground) ? ground : FLOOR + station.at[2], yaw: angle + station.look[0], pitch: station.look[1] });
     api.spot(x, y);
-    panel();
-    document.querySelector("main").classList.add("aboard");
+    calls.wait(0);
     calls.end();
-    say(greetings[station.id][1], 5);
-    if (mill.wrecked) mourn();
+    come(station);
     api.changed();
+  }
+  function come(station) {
+    if (at === station) return;
+    letGo();
+    at = station;
+    panel();
+    say(greetings[station.id][1], 5);
   }
   // Nothing stays pressed that a hand held.
   function letGo() {
+    held.clear();
+    caught.clear();
+    grips.let();
     if (at) for (const c of controls) if (c.kind === "hold") mill.ctl[c.id] = 0;
   }
-  function leave(quiet = false) {
+  // The place is out of reach. What one has taken there waits for one.
+  function part() {
     if (!at) return;
     letGo();
+    const { id, name } = at, alone = stations.every((s) => !mill.crew[s.id]);
+    at = null;
+    clearPanel(me);
+    hush();
+    api.forget("station");
+    api.invalidate();
+    if (!mill.crew[id] && !alone) say(`You still have the ${name.toLowerCase()}. Walk out of the mill, and the crew takes over.`, 5);
+  }
+  // Out of the mill. The crew has all of it again.
+  function leave() {
+    part();
+    if (!mine) return;
+    mine = false;
     if (mill.wrecked) mill.mend();
     mill.secure();
     restless = true;
-    at = null;
-    held.clear();
-    grips.let();
-    closeManual();
-    clearPanel();
+    clearWreck();
     hush();
-    api.zoom(1);
-    api.forget("station");
-    api.changed();
-    if (!quiet) calls.wait(1.5); // give them time to walk off before the place is offered again
+    api.invalidate();
   }
 
   // --- The panel. ---
   function panel() {
     controls = controlsAt(at.id);
-    const box = $("cab");
-    box.hidden = false;
     const rows = panelRows(controls, {
       set, work,
       text: (c, v) => c.kind === "dial" ? c.unit(v) : c.id === "carriage" ? (abs(v) < 0.02 ? "stands" : `${v > 0 ? "feed" : "back"} ${round(abs(v) * 100)}%`) : v < 0.01 ? "shut" : round(v * 100) + "%",
@@ -166,13 +177,12 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     inputs = rows.inputs;
     const gauges = make("div", { className: "gauges" });
     readings(mill, at.id).forEach((_, i) => gauges.append(gaugeRow(inputs, i, "")));
-    row = placeRow({ stations, at, inputs, take, workAlone });
-    box.replaceChildren(
+    row = placeRow({ stations, at, inputs, go, workAlone });
+    showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: at.name }), gauges,
         make("div", { className: "cabTools" }, row.alone,
           tool("House order", "P", paper),
-          tool("Mill book", "U", book), fold.button(box),
-          tool("Step away", "E", () => leave()))),
+          tool("Mill book", "U", book), fold.button($("cab")))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches, row.places));
     refresh();
   }
@@ -183,14 +193,12 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   const book = () => {
     api.still();
-    held.clear();
     letGo();
     openBook(millBook, api.invalidate);
   };
   // The bill of lumber for the house, and what one can do with it.
   function paper() {
     api.still();
-    held.clear();
     letGo();
     openBook(billBook(bill, mill.bill === bill, deal, when.now, site, sure), api.invalidate);
   }
@@ -205,7 +213,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       site?.act("anew");
     },
     take() {
-      if (!mill.accept(bill)) return;
+      if (abs(when.now - ordered) > DAYS && when.barred(ordered) || !mill.accept(bill)) return;
       if (abs(when.now - ordered) > DAYS) when.set(ordered);
       say(`The order for ${bill.data.name} is in hand. First: ${piece(mill.order)}.`, 9);
     },
@@ -217,7 +225,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       say(`A boy runs to ${bill.data.works.name} with the list. ${when.now < ready ? `The doors and windows will be ready by ${day(ready)}.` : "The doors and windows are ready there."}`, 8);
     },
     pile: toPile,
-    drive() { leave(true); site?.act("drive"); },
+    drive() { site?.act("drive"); },
   };
   function deal(what) {
     if (what === "anew" && !sure) { sure = true; return paper(); }
@@ -231,21 +239,22 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // The rest of the lot takes the crew some days, and the date moves on with them. Not for
   // somebody who has gone to another year in the meantime.
   function filled({ data, pieces, feet }) {
-    if (when.now > ordered - DAYS && when.now < sawn) when.set(sawn, { animate: !reducedMotion.matches });
-    if (at) say(`The bill is filled. It is ${day(sawn)}, and all ${pieces.toLocaleString("en-US")} pieces for ${data.name} are sawn, ${round(feet).toLocaleString("en-US")} feet. They go to the pile at the east end of the wharf.`, 12);
+    if (when.now > ordered - DAYS && when.now < sawn) when.set(sawn, { animate: !reducedMotion.matches, passes: true });
+    if (engaged()) say(`The bill is filled. It is ${day(sawn)}, and all ${pieces.toLocaleString("en-US")} pieces for ${data.name} are sawn, ${round(feet).toLocaleString("en-US")} feet. They go to the pile at the east end of the wharf.`, 12);
   }
 
   // --- Hands on the controls. ---
   const control = (id) => controls.find((c) => c.id === id);
   // Whoever touches a lever has that place. The whistle anybody may blow.
-  function mine(id) {
+  function touch(id) {
+    mine = true;
     if (!mill.crew[at.id] || id === "whistle" || !millControls[at.id].some((c) => c.id === id)) return;
     mill.crew[at.id] = false;
     say(`You have the ${at.name.toLowerCase()} now. Y gives it back to the ${at.crew}.`, 5);
   }
   function set(id, v) {
     const [a, b] = control(id).range, was = mill.ctl[id];
-    mine(id);
+    touch(id);
     v = clamp(v, a, b);
     if (a < 0 && abs(v) < 0.02) v = 0;
     mill.ctl[id] = v;
@@ -256,20 +265,20 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const c = control(id), { ctl } = mill;
     api.invalidate();
     if (c.kind === "hold") {
-      if (way) mine(id);
+      if (way) touch(id);
       ctl[id] = way ? 1 : 0;
       return;
     }
     if (!way) return;
     if (id === "manual") return book();
     if (id === "bill") return paper();
-    if (id === "leave") return leave();
     if (id === "crew") {
+      mine = true;
       const crew = (mill.crew[at.id] = !mill.crew[at.id]);
       return say(crew ? `The ${at.crew} takes the ${at.name.toLowerCase()} again.` : `The ${at.crew} steps back. The ${at.name.toLowerCase()} is yours.`);
     }
     if (c.kind === "read") return look(id);
-    mine(id);
+    touch(id);
     if (c.kind === "dial") {
       const i = c.steps.indexOf(ctl[id]);
       ctl[id] = c.steps[clamp(i + way, 0, c.steps.length - 1)];
@@ -291,30 +300,32 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   function workAlone() {
     const alone = stations.every(({ id }) => !mill.crew[id]);
+    mine = true;
     for (const { id } of stations) mill.crew[id] = alone;
     say(alone ? "The crew is back at every place." : "The whole mill is yours. The crew sits down on the lumber to watch.", 6);
   }
 
   const keys = keyboard({
-    pose, held, caught, work, stir: api.invalidate, free: ["escape", "0"],
-    find: (k) => byKey(controls, k),
+    pose, held, caught, work, stir: api.invalidate,
+    find: (k) => (at ? byKey(controls, k) : null),
     // Held down, an arrow runs along the dial.
     dial(c, way, again) { if (!again || (turned = !turned)) work(c.id, -way); },
     press(k) {
       const station = stations[+k - 1];
       if (!station && k !== "x") return;
-      if (station) take(station);
+      if (station) go(station);
       else workAlone();
       return true;
     },
   });
-  const key = (e, down) => !!at && keys(e, down);
+  // On the way between two places the figures still lead to each of them.
+  const key = (e, down) => !!engaged() && keys(e, down);
 
   // --- Hands on the machines themselves. ---
   const turn = notches(work);
   const grips = hands({
     viewer, canvas, control, work,
-    model: () => at && model && !pose.photo ? reach : null,
+    model: () => at && model && !pose.photo ? within : null,
     pull(c, dx, dy) {
       if (c.kind === "slide") return set(c.id, mill.ctl[c.id] - dy / (c.range[0] < 0 ? 130 : 190));
       turn(c, dx, dy);
@@ -322,15 +333,15 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     invalidate: api.invalidate, far: 3.2,
   });
   // Only what belongs to the place where one stands.
-  const reach = { get grabs() { return model.grabs.filter((g) => control(g.name)); }, get hot() { return model.hot; } };
+  const within = { get grabs() { return model.grabs.filter((g) => control(g.name)); }, get hot() { return model.hot; } };
 
   // --- What the crew says. ---
-  const { say, word, hush } = crew({ clock: () => clock, mute: () => mill.wrecked && at, advice: () => at && (alarm() || advice(mill, at.id)) });
+  const { say, word, hush } = crew({ clock: () => clock, mute: () => mill.wrecked && engaged(), advice: () => engaged() && (alarm() || at && advice(mill, at.id)) });
   // What cannot wait, at another place that nobody but the visitor looks after.
   function alarm() {
     const { crew, boiler, main } = mill;
-    if (at.id !== "fire" && !crew.fire && boiler.water < 0.2) return "The water is low in the boiler, and nobody is there. (1)";
-    if (at.id !== "engine" && !crew.engine) {
+    if (at?.id !== "fire" && !crew.fire && boiler.water < 0.2) return "The water is low in the boiler, and nobody is there. (1)";
+    if (at?.id !== "engine" && !crew.engine) {
       if (main.turns * 60 > 72) return "The big engine is running away! (2)";
       if (main.knocking) return "The big engine is knocking. There is water in the cylinder. (2)";
     }
@@ -339,7 +350,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function hear() {
     for (const [type, detail] of mill.take()) {
       voices.hear(type, detail);
-      if (type === "wreck" && at) mourn();
+      if (type === "wreck" && engaged()) mourn();
       if (type === "bill") filled(detail);
       if (!at) continue;
       if (type === "order") say(`The order is filled. Next: ${mill.order.text.replace(/^./, (a) => a.toLowerCase())}, ${mill.order.want} pieces of ${mill.order.thick} × ${mill.order.wide}, ${mill.order.long} feet.`, 9);
@@ -350,18 +361,12 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     }
   }
   function mourn() {
-    const mend = () => { mill.mend(); $("cabWreck").hidden = true; api.changed(); };
-    wreckNote(wrecks[mill.wrecked.what], ["Mend it and go on", mend], ["Step away", () => { mend(); leave(); }]);
-  }
-
-  // Standing at a place: a step to either side, and looking round with the keys.
-  function ride(dt) {
-    if (stray({ pose, held, home, terrain: terrain() }, dt)) api.invalidate();
-    lookRound({ pose, held, rotate: api.rotate }, dt);
+    const mend = () => { mill.mend(); clearWreck(); api.changed(); };
+    wreckNote(wrecks[mill.wrecked.what], ["Mend it and go on", mend], ["Leave it to the crew", () => { mend(); mill.secure(); restless = true; mine = false; }]);
   }
 
   function offer(station, passing = false) {
-    calls.make(station && !at ? station.hail ?? greetings[station.id][0] : "", station?.act ?? (() => take(station)), passing);
+    calls.make(station && station !== at ? station.hail ?? greetings[station.id][0] : "", station?.act ?? (() => go(station)), passing);
   }
   const stack = { id: "pile", hail: `Look over ${bill.data.name.replace(" house", " lumber")}`, act: paper };
   // Close beside a stack, or a step farther off and turned to it.
@@ -373,21 +378,17 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       return far < 1.6 || (far < 2.6 && beside(s + 1.2 * cos(way), l + 1.2 * sin(way), box) < far - 0.5);
     }) ? stack : null;
   }
-  // The place one has walked up to: close by, and more or less in front.
-  function closest() {
-    let best = null, least = 1.9;
-    const [s, l] = inside(pose.x, pose.y);
-    for (const station of stations) {
-      if (abs(pose.z - FLOOR - station.at[2]) > 0.6) continue;
-      const far = hypot(s - station.at[0], l - station.at[1]) + 0.25 * abs(wrap(pose.yaw - angle - station.look[0]));
-      if (far < least) { least = far; best = station; }
-    }
-    return best;
+  // Whether another place is within reach now, or none.
+  function attend(far) {
+    const next = far < 8 && !workplaces.riding ? reach(stations, [...inside(pose.x, pose.y), pose.z - FLOOR], pose.yaw - angle, at) : null;
+    if (!next) part();
+    else come(next);
+    if (mine && far > GONE) leave();
   }
 
   const sounds = (dt, far) => model?.ready && voices.update(mill, model.places, model.group.matrixWorld, dt, clock, { far, at: at?.id ?? null });
   return {
-    mill, take, leave, key, paper, keep, bill,
+    mill, go, leave, key, paper, keep, bill,
     stands: evening,
     set site(value) { site = value; },
     get model() { return model; },
@@ -395,15 +396,13 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     // Whether something moves in every frame, so that the walk need not hurry on its account.
     get lively() { return near; },
     release() {
-      held.clear();
-      caught.clear();
       letGo();
     },
     show(id) {
       const station = stations.find((s) => s.id === id);
       if (!station || !evening(when.now)) return;
       model ??= millModel(viewer.scene, city.waterfront);
-      take(station);
+      go(station);
     },
     // A click on a machine from the floor.
     pick(hit) {
@@ -418,10 +417,12 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     step(dt, now) {
       // The machines and the crew go with their year, like the trains.
       const its = evening(when.now), far = distance(), here = its && !pose.photo && far < 170;
-      if (!its && at) leave();
       near = false;
       if (model) model.group.visible = here;
       if (!here) {
+        // A photograph takes nothing out of one's hands but the levers.
+        if (pose.photo) part();
+        else leave();
         sounds(dt, Infinity);
         calls.end();
         while (steam.busy) steam.update([], 0.5, viewer.camera);
@@ -439,13 +440,11 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       }
       if (document.querySelector("dialog[open]")) { sounds(0, far); return false; }
       clock += dt;
-      const lively = at || far < RUN && !reducedMotion.matches;
+      const lively = engaged() || far < RUN && !reducedMotion.matches;
       let moved = false;
       shown += dt;
-      if (at) {
-        push(controls, { held, caught, set, value: (id) => mill.ctl[id] }, dt);
-        ride(dt);
-      }
+      if (at) push(controls, { held, caught, set, value: (id) => mill.ctl[id] }, dt);
+      lookRound({ pose, held, rotate: api.rotate }, dt);
       if (lively) {
         mill.step(dt);
         hear();
@@ -477,9 +476,10 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
         const more = model.detail(far < 25);
         whole = far < 25 && !more;
         if (more) moved = true;
+        attend(far);
         word();
         if (at) refresh();
-        else offer(document.querySelector("dialog[open]") ? null : (far < 8 ? closest() : null) ?? byPile(), true);
+        offer(byPile(), true);
         keep();
       }
       if (pile(dt, far > RUN || reducedMotion.matches)) moved = true;
