@@ -2,7 +2,7 @@
 // posts, each with the dates of its life.
 import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
-import { SEAM, EDGE, KERB, CUT, box, slice, area } from "./clip.js";
+import { SEAM, EDGE, CUT, box, slice, area } from "./clip.js";
 import { M, SQUARE, drape, middle, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
@@ -65,6 +65,12 @@ export function* sorting(plan, extra = {}) {
   for (const lamp of yield* lamps(plan)) of(lamp.x, lamp.y).lamps.push(lamp);
   for (const yard of extra.yards ?? []) of(yard[1], yard[2]).yards.push(yard);
   return all;
+}
+
+// The years between which a square has anything.
+export function yearsOf({ zones, tracks, walls, fences, poles, lamps, yards }) {
+  const all = [...zones, ...fences, ...poles, ...lamps, ...[...tracks, ...walls].map(([way]) => way), ...yards.map((yard) => ({ start: yard[5], end: yard[6] }))];
+  return all.reduce(([from, to], { start, end }) => [min(from, start), max(to, end)], [Infinity, -Infinity]);
 }
 
 // Poles of the telegraph and the telephone from 1883, of the electric light from 1886,

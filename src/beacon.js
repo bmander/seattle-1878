@@ -3,7 +3,7 @@ import { ditch, levelled } from "./clearing.js";
 import { light } from "./daylight.js";
 import { beam, headlamp } from "./headlamp.js";
 import { lifeGLSL, lives } from "./lives.js";
-import { corners, triangles } from "./repack.js";
+import { readHill } from "./meshes.js";
 
 // The ground is shared. The walk has the first trestle, the forest of 1878 and
 // the eight houses that the print of that year draws there. The 1880s bring the
@@ -14,22 +14,7 @@ import { corners, triangles } from "./repack.js";
 export const slopeState = (year = 1878.33) => year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
 
 export function beacon(data, scene, skyShader, ground, houses = []) {
-  const nl = data.indexOf(10);
-  const { bounds, origin, scale, verts, faces, trees, forest, marks, steps } = JSON.parse(
-    new TextDecoder().decode(data.subarray(0, nl)),
-  );
-  let offset = nl + 1;
-  if (data.length !== offset + verts*8 + faces*12 + trees*16) throw Error("Truncated Beacon Hill");
-  function planes(Type, n, stride) {
-    const a = new Type(n * stride);
-    const b = new Uint8Array(a.buffer);
-    const bytes = stride * Type.BYTES_PER_ELEMENT;
-    for (let k=0; k<bytes; k++)
-      for (let j=k; j<b.length; j+=bytes) b[j] = data[offset++];
-    return a;
-  }
-  const whole = steps ? corners : (list) => list, linked = steps ? triangles : (list) => list;
-  const packed = whole(planes(Int16Array, verts, 4));
+  const { head: { bounds, origin, scale, verts, faces, trees, forest, marks }, corners: packed, index, plants } = data.corners ? data : readHill(data);
   const pos = new Float32Array(verts * 3), kind = new Float32Array(verts);
   for (let i=0; i<verts; i++) {
     for (let j=0; j<3; j++) pos[3*i+j] = packed[4*i+j]*scale[j]+origin[j];
@@ -40,17 +25,18 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
   geo.setAttribute("kind", new T.BufferAttribute(kind, 1));
   // What stands on a lot of the register is its house, and stands as long.
   const owner = new Uint16Array(verts);
+  const walls = [];
+  for (let i = 0; i < verts; i++) if (kind[i] >= 0.5) walls.push(i);
   for (const site of houses)
     for (const [x, y, w, d, turn] of site.parts) {
       const cos = Math.cos(turn), sin = Math.sin(turn);
-      for (let i = 0; i < verts; i++) {
-        if (kind[i] < 0.5) continue;
+      for (const i of walls) {
         const a = pos[3*i] - x, b = -pos[3*i+2] - y;
         if (Math.abs(a*cos + b*sin) < w/2 + 1.2 && Math.abs(b*cos - a*sin) < d/2 + 1.2) owner[i] = lives.number(site.id);
       }
     }
   geo.setAttribute("owner", new T.BufferAttribute(owner, 1));
-  geo.setIndex(new T.BufferAttribute(linked(planes(Uint32Array, faces, 3)), 1));
+  geo.setIndex(new T.BufferAttribute(index, 1));
   const shader = new T.ShaderMaterial({
     side: T.DoubleSide,
     uniforms: { logged: { value: 0 }, ...ground, ...headlamp, ...light, ...lives.uniforms },
@@ -133,7 +119,6 @@ export function beacon(data, scene, skyShader, ground, houses = []) {
   const mesh = new T.Mesh(geo, [shader]);
   mesh.name = "Beacon Hill and south flats";
   scene.add(mesh);
-  const plants = new Float32Array(data.slice(offset).buffer);
   let state;
   function show(next) {
     if (state === next) return;

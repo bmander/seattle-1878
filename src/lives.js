@@ -1,6 +1,7 @@
 import * as T from "three";
 import { opened } from "./first/woods.js";
-import { LAST, span, when } from "./time.js";
+import { advance, spare } from "./spare.js";
+import { MAPPED, span, when } from "./time.js";
 
 // Every vertex of the town carries the number of its owner: a building, a fence, a
 // wharf, a ship. Here is the table of when each owner stands. The shaders look it
@@ -11,6 +12,8 @@ const WIDE = 256, EVER = 1e5;
 // Two numbers for each owner: first and last date. The walk, the view from above and
 // every photograph ask the same two, so that a camera shows the town of its day.
 let table = new Float32Array([-EVER, EVER]), count = 1, trees = new Map(), loaded, ids = [], numbers = new Map(), texture;
+// What end() was told before there was a town. load() takes it over.
+let told = [];
 
 function grow(rows) {
   const next = new Float32Array(2 * WIDE * rows);
@@ -37,7 +40,7 @@ export function runs(packed = []) {
   for (let i = 0; i < packed.length; i += 2) for (let n = packed[i + 1]; n--;) out.push(packed[i]);
   return out;
 }
-export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end >= LAST ? Infinity : end];
+export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || end === MAPPED ? Infinity : end];
 
 // Yards, fences and planted trees of the town of 1878 that have no first year. They came some
 // time after the forest was cut there, and the town grew little before 1865. Guesses. A trunk
@@ -70,6 +73,7 @@ export const lives = {
       if (site?.life) put(i, span(site.life));
       else if (thing) put(i, settled(id, thing, trunk));
     }
+    for (const one of told.splice(0)) lives.end(...one);
   },
   get city() { return loaded; },
   number: (id) => numbers.get(id) ?? 0,
@@ -97,6 +101,7 @@ export const lives = {
   },
   // An owner that goes before its time.
   end(id, year) {
+    if (!loaded) return void told.push([id, year]);
     const i = numbers.get(id);
     if (i && year < table[2 * i + 1]) put(i, [table[2 * i], year]);
   },
@@ -121,16 +126,19 @@ bool standing(float owner){
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to
 // felling.add() is a year for a spot, or null where the tree stays.
-let falls = [], stands = [], woods = new Map();
+let falls = [], stands = [], woods = new Map(), planted = false;
 export const felling = {
   version: 0,
   load(city) {
     const cut = new Map(), { foliage = [], campus = [] } = city.felled ?? {};
     for (const [i, year] of foliage) cut.set(`${city.foliage[i][1]},${city.foliage[i][2]}`, year);
     for (const [x, y, year] of campus) cut.set(`${x},${y}`, year);
+    // What was added before there was a town counts from the first tree on.
+    const before = planted ? [] : falls;
+    planted = true;
     stands = [];
     woods = new Map();
-    falls = [(x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`)];
+    falls = [...before, (x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`)];
   },
   // The year for one tree. It has to be told before the tree is drawn.
   until: (x, y, year) => woods.set(`${x},${y}`, year),
@@ -138,7 +146,8 @@ export const felling = {
   add(fn) {
     falls.push(fn);
     felling.version++;
-    for (const update of stands) update();
+    // In small steps, for there are many. The promise is there once all have their dates.
+    return spare.through((function* () { for (const update of stands) yield* update(); })());
   },
   // Trees of one mesh as [x, y, vertices]. The dates change with every new answer.
   // Stumps have an owner of their own, and go with it unless something takes them before.
@@ -146,26 +155,30 @@ export const felling = {
     const owner = new T.BufferAttribute(new Uint16Array(geometry.attributes.position.count), 1);
     geometry.setAttribute("owner", owner);
     const [from, to] = lives.span(whole), first = from > -EVER ? from : -Infinity;
-    const update = () => {
+    const update = function* () {
       let at = 0;
       for (const [x, y, n] of rows) {
+        yield;
         const year = felling.year(x, y);
         owner.array.fill(year < Math.min(to, EVER) ? lives.until(year, first) : whole, at, (at += n));
       }
       owner.needsUpdate = true;
     };
-    update();
+    advance(update());
     if (kept) stands.push(update);
   },
   // Cards with one place each, as [x, z, -y, height].
   cards(geometry, items) {
     const end = new T.InstancedBufferAttribute(new Float32Array(items.length / 4), 1);
     geometry.setAttribute("end", end);
-    const update = () => {
-      for (let i = 0; i < end.array.length; i++) end.array[i] = felling.year(items[4 * i], -items[4 * i + 2]);
+    const update = function* () {
+      for (let i = 0; i < end.array.length; i++) {
+        if (i % 50 === 0) yield;
+        end.array[i] = felling.year(items[4 * i], -items[4 * i + 2]);
+      }
       end.needsUpdate = true;
     };
-    update();
+    advance(update());
     stands.push(update);
   },
 };

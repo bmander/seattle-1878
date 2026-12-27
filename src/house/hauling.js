@@ -78,10 +78,11 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     model?.carry(bill.lines, onto());
   }
   const available = () => bill.stacked.length > 0 && !pose.photo && evening(when.now) && when.now < job.dates.until;
-  // The day on which a load goes.
+  // The day on which a load goes. The days up to it pass over the work, and from elsewhere it is
+  // a journey, for which somebody can bar the way. Then the answer is false.
   function toDay(k) {
     const on = job.loadDays[k];
-    if (when.now < on - EPS || when.now >= job.dates.until) when.set(on);
+    if (when.now < on - EPS || when.now >= job.dates.until) return when.set(on, { passes: evening(when.now) && on > when.now });
   }
 
   // The crew has it: it stands at the end that is nearer to whoever looks.
@@ -402,7 +403,7 @@ export function hauling({ viewer, city, terrain, pose, reducedMotion, api }, mil
     // From the paper: to the pile, on a day on which there is something to haul, and up on the seat.
     begin() {
       if (job.hauled >= job.loads.length) return;
-      toDay(job.hauled);
+      if (toDay(job.hauled) === false) return;
       if (!job.driven) stands = "";
       board();
     },

@@ -19,8 +19,9 @@ export const angle = (SITE.turn * PI) / 180;
 const ca = cos(angle), sa = sin(angle), [su, sv] = SITE.shift;
 export const outside = (x, y) => { const u = x + su, v = y + sv; return [SITE.at[0] + u * ca - v * sa, SITE.at[1] + u * sa + v * ca]; };
 export const inside = (X, Y) => { const a = X - SITE.at[0], b = Y - SITE.at[1]; return [a * ca + b * sa - su, b * ca - a * sa - sv]; };
-// The years in which one can go in, those of the record.
-export const START = 1890.5, GONE = 1893.5;
+// The years in which one can go in: from the first of the record until James Moore bought the empty
+// house on 6 March 1903 and had it furnished.
+export const START = 1890.5, GONE = 1903.18;
 
 export const MID = 2.55; // the middle of the front
 export const mirror = (x) => 2 * MID - x;

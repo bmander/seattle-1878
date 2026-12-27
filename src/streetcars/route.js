@@ -1,4 +1,5 @@
 import { Line } from "../engines/rails.js";
+import { whole } from "../spare.js";
 import { alive } from "../time.js";
 import { apartAt } from "../later/ground/plan.js";
 // The way of a street car line on a date: the tracks of data/later/ground/carlines.json
@@ -71,7 +72,9 @@ function fine(list) {
 }
 
 // height(x, y) gives { z, paved } of the ground on that date, or null where there is none.
-export function layRoute(line, byId, year, height) {
+export const layRoute = (...of) => whole(laying(...of));
+// The same in small steps, for the spare time of the page.
+export function* laying(line, byId, year, height) {
   const tracks = tracksOn(line, byId, year);
   if (!tracks) return null;
   // Tracks that both ways share go together. A pair in two streets stands alone.
@@ -103,7 +106,8 @@ export function layRoute(line, byId, year, height) {
     if (last && own[0].on < 0.5) own[1].on += own.shift().on;
     steps.push(...own);
   }
-  const two = steps.some(({ apart }) => apart > 0), laid = [0, 1].slice(0, two ? 2 : 1).map((k) => level(steps.map(({ rails }) => rails[k]), height));
+  const two = steps.some(({ apart }) => apart > 0), laid = [];
+  for (const k of two ? [0, 1] : [0]) laid.push(yield* level(steps.map(({ rails }) => rails[k]), height));
   if (laid.some((points) => !points)) return null;
   let s = 0;
   const points = steps.map(({ middle: [x, y] }, i) => [x, y, laid.reduce((sum, own) => sum + own[i][2], 0) / laid.length]);
@@ -114,8 +118,9 @@ export function layRoute(line, byId, year, height) {
 }
 
 // Gives each point the height of its rail.
-function level(points, height) {
-  for (const p of points) {
+function* level(points, height) {
+  for (const [i, p] of points.entries()) {
+    if (i % 8 === 7) yield;
     const [x, y, own] = p, found = height(x, y);
     // As mesh.js lays them: flush in a street, on ties elsewhere, else at their own level.
     p[2] = found && (own === null || abs(found.z - own) < APART) ? found.z + (found.paved ? 0.02 : 0.34) : own;
