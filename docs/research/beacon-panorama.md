@@ -76,7 +76,7 @@ Heights are those of the scene, with the printed zero at -55. The error of the p
 * **Records that existed.** 21 records from the maps have the measured place, sides, walls and roof now. They stand by 1884.5 now, those of BX by 1883.5.
 * **New records.** VB0001 to VB0023 are houses and sheds that no map has. Nine are in the table. The rest are small sheds and outhouses, set by the ground at their foot and by their width in the picture.
 * **The seven white houses by the lone fir** (TF0372 to TF0383) stand in BX in the number and order of the map of 1888. They keep the shape from the map and got a start before BX.
-* **Not there yet.** CG shows open ground where twelve other records stood, and their starts are later now. `data/chronology/seen.json` lists them.
+* **Not there yet.** CG shows open ground where eighteen other records stood, and their starts are later now. `data/chronology/seen.json` lists them.
 * **Built between BX and CG:** TF0440 and BE0005.
 
 Windows and doors are drawn where a picture shows them. In `beacon-panorama.js` a list `seen` has the measured ones and a list `guessed` those on walls that no picture shows. The unpainted walls, the colours other than white and dark, and all chimneys on hidden roofs are guesses.
@@ -87,12 +87,39 @@ The Academy of the Holy Names stands whole in CG, with three floors, a French ro
 
 ## The ground
 
-* **The hill.** The first surface was 3 to 9 m too high south of Norman Street and on the slope below Eleventh. It passes now through the heights printed at 23 crossings, and through the feet of four houses. `data/grades.json` has both.
+* **The hill.** The first surface was 3 to 9 m too high south of Norman Street and on the slope below Eleventh. It passes now through the heights printed at 31 crossings, and through the feet of four houses. `data/grades.json` has both.
 * **The slope** was logged between October 1880 and 1882. AT still has the forest. Its outline is measured where the pictures show it and a guess beyond them. The stumps and trunks that stand out in CG are at their own places, and the others are scattered. Fallen logs are not modelled one by one.
-* **Paths and the road.** CG shows eleven ways on the slope, and no graded street. Twelve streets of the later plat start in 1887 for that reason.
+* **Paths and the road.** CG shows eleven ways on the slope, and no graded street. Eighteen streets of the later plat start in 1887 for that reason.
 * **The straight trestles.** The broad one, a guess between the sheets of the maps, lies within 10 px of the trestle in CH. It stood by BX, so it starts in 1883.7. Dorpat has it finished in September 1883. The narrow one beside it was missing. It is measured in CH, and BX agrees within 10 px. In BX its north part is still bare piles. The map of 1888 does not have it.
 * **The piles in the cove** are read from BX, one by one or by the row. BX and CH agree when their tops lie at -53.0.
 * **The trees at the left of CH.** The line of their tops is measured. Their number and feet are guesses.
+
+## Jackson, King and South Eighth
+
+The walk had retaining walls of up to 14 m here in 1884. No picture shows one. There were three causes, and all are mended.
+
+* **An inlet that never was.** The beach at the head of Gas Cove ran on up Jackson Street, almost to South Eighth. The street at its printed height then stood on a wall above it. The beach ends now at the head of the cove. The hill passes through the heights that the map of 1888 prints at Jackson, King and Weller. The floor of the academy, measured in CG at -9.3, bears them out. The ground there is at -9.9.
+* **Streets that came too early.** CG shows no graded street on the slope between Main, South Seventh and King. The road on Jackson ends at South Sixth. A pale narrow walk goes up the line of South Eighth, past a small white shed. Its place across the street is good to about 5 m, and that it was of planks is a guess.
+* **Cuts drawn as walls.** The streets were graded after April 1888. A photograph of about 1891 on Paul Dorpat's page shows cuts with sides of earth on this slope and no wall. The banks here run 1 m for each metre of height, which is a guess.
+
+| Corner | Feet in 1888 | Feet in 1893 | Change, m |
+| --- | --- | --- | --- |
+| Jackson and South Seventh | 50 | 58 | +2.4 |
+| Jackson and South Eighth | 100 | 97 | -0.9 |
+| Jackson and South Ninth | 140 | 141 | +0.3 |
+| King and South Eighth | 80 | 67 | -4.0 |
+| King and South Ninth | 130 | 118 | -3.7 |
+| King and South Tenth | 150 | 140 | -3.0 |
+| Weller and South Eighth | 60 | 43 | -5.2 |
+| Weller and South Ninth | 90 | 91 | +0.3 |
+
+The heights of 1888 are rounded to tens, so a change is good to a metre or two. On Main and east of South Tenth they lie 4 to 17 m below those of 1893 and are not used.
+
+* **The dates of the cuts.** The cable cars ran on Jackson from 29 September 1888, so that street is graded by the middle of the year. South Eighth, South Ninth and King follow in the same season, which is a guess. The houses beside them that only the map of 1893 has come later. Weller between South Eighth and South Ninth opens late in 1890, for three stables stood in its line in April 1888.
+* **King between South Seventh and South Eighth** is lettered "not opened" on the map of 1893, and stays a slope.
+* **King at South Tenth** still lies on the old ground, 3 m above the height of 1893. Beyond it the streets have not been worked over: Jackson at South Eleventh and South Twelfth lies some 6 m below the printed 205 and 210 feet.
+* **Main and Washington** pass through the heights of 1893 from South Eighth to South Twelfth. Before, the relief lay up to 6 m off them. At South Eighth the cause was a cap meant for the beach below, which reached too far up the hill.
+* **The stumps.** Fourteen pale specks of two or three pixels stand as stumps on the slope. They may be ends of logs.
 
 ## Open questions
 
@@ -108,3 +135,4 @@ The Academy of the Holy Names stands whole in CG, with three floors, a French ro
 * Beacon Hill and the railway trestles, BX, with [Paul Dorpat's notes](https://pauldorpat.com/2011/02/12/seattle-now-then-piners-point-and-plummers-bay/).
 * Sanborn maps of 1888 and 1893.
 * Koch's view of 1891.
+* [Beacon Hill to the central district, about 1887 and about 1891](https://pauldorpat.com/archivepage/seattle-now-then-piners-point-and-plummers-bay/), two photographs on Paul Dorpat's page.

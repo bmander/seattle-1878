@@ -251,7 +251,8 @@ def coast(x, y, r):
     h = np.where((x < -325) & (x > -700) & (y < 700), pike_beach(x, y, h), h)
     h = np.where(
         (y < -870) & (y > -1190) & (x >= -325) & (x <= 155),
-        mix(h, np.minimum(h, (x - sh) * 0.22), ease(-870, -919, y)),
+        # From 120 m inland on, the hill has the printed heights.
+        mix(h, np.minimum(h, (x - sh) * 0.22 + np.maximum(0, x - sh - 120) * 0.4), ease(-870, -919, y)),
         h,
     )
     # The far edge stays under every bend of the near one. A hem in the page

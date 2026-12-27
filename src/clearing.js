@@ -10,10 +10,10 @@ export const clearing = { clearings: { value: none }, today: { value: 1878.33 } 
 let bytes = null;
 
 // Where a later street was cut into the ground of the surveyed town, or a yard into that
-// of the town and the blocks up to Eleventh, down to Main Street and up to Blanchard, on cells of 2 m:
+// of the town and the blocks up to Eleventh, down to Lane Street and up to Blanchard, on cells of 2 m:
 // its height and how far inside its edge a place is, then its first and last year. Each of these is
 // kept in layers for what comes and goes at other times, see trenches() in plan.js.
-export const TRENCH = { x: -497, y: -1105, wide: 500, high: 1024, cell: 2, first: 1878, layers: 3 };
+export const TRENCH = { x: -497, y: -1497, wide: 500, high: 1220, cell: 2, first: 1878, layers: 3 };
 const nowhere = sheets(new Float32Array(2 * TRENCH.layers).map((_, i) => (i % 2 ? -9 : 0)), 1, 1, T.FloatType);
 function sheets(data, wide, high, type) {
   const m = new T.DataArrayTexture(data, wide, high, TRENCH.layers);
@@ -23,7 +23,7 @@ function sheets(data, wide, high, type) {
 }
 // Old ground is only taken away where the new one lies already. A bit for each square of the later
 // ground says whether that stands, or whether there is nothing to wait for.
-const HALF = 24, SIZE = 250, squareAt = (v) => Math.floor(v / SIZE), west = squareAt(TRENCH.x), south = squareAt(TRENCH.y);
+const HALF = 28, SIZE = 250, squareAt = (v) => Math.floor(v / SIZE), west = squareAt(TRENCH.x), south = squareAt(TRENCH.y);
 export const PATCH = {
   size: SIZE, west, south,
   wide: squareAt(TRENCH.x + TRENCH.wide * TRENCH.cell) - west + 1, high: squareAt(TRENCH.y + TRENCH.high * TRENCH.cell) - south + 1,

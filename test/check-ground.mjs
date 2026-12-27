@@ -90,8 +90,10 @@ if (!sample) assert(plan.cuts.length >= 6, "Streets are cut");
 // Where a yard with spots was laid out before the street, its land is the ground that is cut.
 const uncut = (x, y, t) => { const yard = plan.terraces.find((z) => z.inside && z.start <= t && t < z.end && z.covers(x, y)); return yard ? yard.z(x, y) : ground.ground(x, y); };
 for (const way of plan.cuts) {
-  const { start, half, lots, record } = way;
+  const { start, half, lots, record, box: [west, south, east, north] } = way;
   let deep = 0;
+  // Beyond these cells nothing takes the old ground away, and it would hang over the street.
+  if (!sample) assert(west > TRENCH.x && south > TRENCH.y && east < TRENCH.x + TRENCH.wide * TRENCH.cell && north < TRENCH.y + TRENCH.high * TRENCH.cell, record.id + " is cut beyond the cells of the trenches");
   for (let s = 0; s <= way.length; s += 2) {
     const [x, y, u, v, i] = way.at(s), old = ground.ground(x, y);
     year = start + 0.05;
