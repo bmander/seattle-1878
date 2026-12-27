@@ -13,6 +13,13 @@ const suburbs = [["Ballard", 507, 7400], ["Fremont", 1650, 4450], ["Latona", 345
 // The first plats, with the first names of streets, are of 23 May 1853. Before them there is the
 // village on the point, and the forest and the marsh about it.
 export const PLATTED = 1853.39;
+// Across the bay to the west: the point where the party of 1851 landed, and the head north-east of
+// it, on which the town of West Seattle was laid out from 1888.
+export function across(x, y, year) {
+  if (x > -3500 || y < -2700) return null;
+  if (x < -5384 && y > -800) return "Alki Point";
+  return year < 1888.3 ? (y > -1200 ? "Duwamish Head" : "Woods south of Alki") : "West Seattle";
+}
 function unplatted(x, y, [u, v]) {
   if (u > -90 && u < 60 && v > -330 && v < 40) return "Dzidzilalich";
   if (u >= 60 && u < 330 && v > -330 && v < -5) return "Salt marsh";
@@ -36,6 +43,8 @@ function beyond(x, y) {
 
 // The part of town around a position on the ground, in scene metres.
 export function region({ x, y }, terrain, year = 1878) {
+  const west = across(x, y, year);
+  if (west) return west;
   const later = year >= GROWN && beyond(x, y);
   if (later) return later;
   const [u, v] = terrain.local(x, y);
@@ -86,6 +95,6 @@ export function nearestCorner({ x, y }, year = 1878, later = null) {
   const from = ([a, b]) => wind(gridBearing - (Math.atan2(y - b, x - a) * 180) / Math.PI);
   // Across a lake or the bay the last corner says nothing.
   const pioneer = [-335, -590], far = Math.hypot(x - pioneer[0], y - pioneer[1]);
-  if (later && year >= GROWN && reach > 1000) return { way: `${Math.round(far / 1000)} km ${from(pioneer).toLowerCase()} of`, name: "Pioneer Place" };
+  if ((later && year >= GROWN && reach > 1000) || across(x, y, year)) return { way: `${Math.round(far / 1000)} km ${from(pioneer).toLowerCase()} of${the}`, name: "Pioneer Place" };
   return { way: `${from(best.at)} of${the}`, name: best.name };
 }

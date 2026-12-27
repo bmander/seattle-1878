@@ -70,9 +70,15 @@ def lamps(t):
   owners.start('lamp',each=True)
   h=CP[101][2] if x==CP[101][0] else CP[102][2] if x==CP[102][0] else land(x,y);chunk(x,y,1);block(x,y,.28,.28)
   # Tops picked at rows 246 and 219 in the 643 x 570 mill photograph.
-  tip=h+(2.984 if x==CP[101][0] else 3.351 if x==CP[102][0] else 4.24)
-  pole(5,(x,y,h),(x,y,tip-.72),.113,.047)
-  pole(5,(x,y,h),(x,y,h+.5),.24,.145)
+  tip=h+(2.984 if x==CP[101][0] else 2.98 if x==CP[102][0] else 4.24)
+  if x==CP[102][0]:
+   # D and AM show this lamp on a square white pillar with a cap.
+   t.rotate(x,y,math.radians(-32.5))
+   for z,w,tall in [(h,.46,.14),(h+.14,.37,1.72),(h+1.86,.43,.24),(h+2.1,.54,.12)]:t.box(4,x,y,z,w,w,tall)
+   t.rotate()
+  else:
+   pole(5,(x,y,h),(x,y,tip-.72),.113,.047)
+   pole(5,(x,y,h),(x,y,h+.5),.24,.145)
   pole(35,(x,y,tip-.76),(x,y,tip-.22),.153,.26,4)
   pole(5,(x,y,tip-.22),(x,y,tip),.31,.033,4)
   pole(5,(x,y,tip-.86),(x,y,tip-.76),.17,.21,4)

@@ -1,7 +1,7 @@
 // The stars of the night, as they stood over the town at the hour. The file is made by
 // python3 -m seattle.tools.stars. Without it the night has none.
 import * as T from "three";
-import { light } from "./daylight.js";
+import { MOON_SIZE, light } from "./daylight.js";
 import { sunTrail } from "./sunTrail.js";
 
 const RAD = Math.PI / 180;
@@ -18,11 +18,11 @@ export function starMesh(bytes, pixels = 1) {
   shape.setAttribute("look", new T.BufferAttribute(look, 2));
   const mesh = new T.Points(shape, new T.ShaderMaterial({
     name: "Stars",
-    uniforms: { heaven: light.heaven, starLight: light.starLight, rush: sunTrail.uniforms.rush, pixels: { value: pixels } },
+    uniforms: { heaven: light.heaven, starLight: light.starLight, moonWay: light.moonWay, moonFace: light.moonFace, rush: sunTrail.uniforms.rush, pixels: { value: pixels } },
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    vertexShader: `uniform mat3 heaven;uniform float starLight,rush,pixels;attribute vec2 look;varying vec3 tint;varying float size;
+    vertexShader: `uniform mat3 heaven;uniform vec3 moonWay;uniform vec2 moonFace;uniform float starLight,rush,pixels;attribute vec2 look;varying vec3 tint;varying float size;
   void main(){
     vec3 v=heaven*position;
     float bright=pow(10.,-.13*(look.x-1.2)),low=smoothstep(.015,.32,v.y);
@@ -33,7 +33,8 @@ export function starMesh(bytes, pixels = 1) {
     tint=mix(warm,vec3(1.,.74,.5),smoothstep(.8,1.7,look.y))*min(1.3,1.15*bright)*shows*(1.-rush);
     gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*v,1.)).xyww;
     gl_PointSize=size*pixels;
-    if(starLight<=.001||v.y<0.)gl_Position=vec4(2.,2.,2.,1.);
+    // None shines through the dark part of the moon.
+    if(starLight<=.001||v.y<0.||moonFace.x>0.&&distance(v,moonWay)<${MOON_SIZE})gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader: `varying vec3 tint;varying float size;
   void main(){

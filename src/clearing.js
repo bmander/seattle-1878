@@ -3,7 +3,7 @@ import { PLAN } from "./first/land.js";
 // When the forest around the town was cut and where its later streets run, on cells
 // of 10 m. All shaders of the land share it, as they do the headlamp. Until a later
 // town is loaded nothing is cut, and the picture is that of 1878.
-export const FIELD = { x: -2500, y: -5000, wide: 850, high: 1300, cell: 10, first: 1878, steps: 16 };
+export const FIELD = { x: -7800, y: -5000, wide: 1380, high: 1300, cell: 10, first: 1878, steps: 16 };
 const none = new T.DataTexture(new Uint8Array([255, 255]), 1, 1, T.RGFormat);
 none.needsUpdate = true;
 export const clearing = { clearings: { value: none }, today: { value: 1878.33 } };
