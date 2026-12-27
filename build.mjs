@@ -36,6 +36,7 @@ import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
+import { SHARE, social } from "./src/brand/social.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
@@ -379,15 +380,22 @@ for (const site of inventory.concat(place.millPhases.early))
   for (const id of chapters(site)) if (!notes[id]) throw Error(site.id + ": no research chapter " + id);
 write(dir+"research.json",JSON.stringify(notes));
 
-// Every page gets the icon of the site, by its way up from its own folder.
-for (const file of ["favicon.ico", "touch.png"]) copy("src/brand/" + file, dir + file);
-const icon = versioned("favicon.ico"), touch = versioned("touch.png");
+// Every page gets the icon of the site, by its way up from its own folder, and what a link to it
+// shows elsewhere.
+for (const file of ["favicon.ico", "touch.png", SHARE.file]) copy("src/brand/" + file, dir + file);
+const icon = versioned("favicon.ico"), touch = versioned("touch.png"), share = versioned(SHARE.file);
 for (const name of readdirSync(dir, { recursive: true })) {
   if (!name.endsWith(".html")) continue;
   const up = "../".repeat(name.split(/[\\/]/).length - 1), html = read(dir + name, "utf8");
   // A page of an earlier build may still lie here with its icon.
   if (!html.includes('rel="icon"')) {
-    write(dir + name, html.replace("<title", `<link rel="icon" href="${up}${icon}"><link rel="apple-touch-icon" href="${up}${touch}"><title`));
+    let tags;
+    try {
+      tags = social(html, share);
+    } catch (e) {
+      throw Error(`${name}: ${e.message}`);
+    }
+    write(dir + name, html.replace("<title", () => `<link rel="icon" href="${up}${icon}"><link rel="apple-touch-icon" href="${up}${touch}">${tags}<title`));
   }
 }
 

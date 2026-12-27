@@ -143,3 +143,9 @@ After changing the survey photos, observed points or register, run `python3 -m s
 ## The icon and the logo
 
 `src/brand/` holds the cupola of the university, seen corner on as in the walk. `cupola-16.svg` and `cupola-32.svg` are drawn for small sizes, on whole pixels, and `cupola.svg` for all others. `node src/brand/bake.mjs` makes `favicon.ico` and `touch.png` from them and needs Playwright. The build copies both and links them from every page, so a new page needs no link of its own. The sign beside the year in the walk is the drawing of 32 pixels in one colour, in `src/index.html`. `logo-on-dark.svg` and `logo-on-light.svg` are the logo with its name, as outlines, so they need no font. `node test/check-icons.mjs` checks the links.
+
+## What a link shows elsewhere
+
+Social media, messages and searches show a title, a description and a picture for a link. The build puts the tags for them into every page (`src/brand/social.mjs`), from its `<title>` and its `<meta name="description">`. A new page needs both, or the build stops. Every page shows the same picture, `src/brand/share.jpg`, which is the first view of the walk with the logo. `node src/brand/share.mjs` takes it anew from a built site and needs Playwright.
+
+The picture has to be named with the address of the site, which stands in `social.mjs` as `HOME`. No page names its own address, in `og:url` or a canonical link, because Facebook would then lead a shared `?place=` or `?photo=` to the page without it. `node test/check-social.mjs` checks the tags. After a change, sites show what they have kept for a while, unless one asks them again, for example with the [Sharing Debugger](https://developers.facebook.com/tools/debug/) of Facebook or the [Post Inspector](https://www.linkedin.com/post-inspector/) of LinkedIn.
