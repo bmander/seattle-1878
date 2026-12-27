@@ -7,7 +7,7 @@ import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { called, geared, glass } from "../src/ribbon.js";
+import { called, geared, glass, throttle } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -121,7 +121,17 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
   }
 }
 
-// A slow pull moves the hours, a fast one the rule itself, and between them it goes by degrees.
+// A drag sets the speed: none at its point, hours close to it, and with every bit of the way so many times more.
+{
+  const go = (px) => throttle(px, 324);
+  assert.ok(go(0) === 0 && go(3) === 0 && go(4) === 0);
+  assert.ok(go(40) > 1 / 24 && go(40) < 0.5 && go(-40) === -go(40));
+  near(go(324), 5 * YEAR, 1e-6);
+  assert.equal(go(900), go(324));
+  for (let px = 5; px < 324; px++) assert.ok(go(px + 1) > go(px));
+  for (const px of [100, 150, 200]) near((go(px + 80) + 1 / 24) / (go(px) + 1 / 24), (go(px + 100) + 1 / 24) / (go(px + 20) + 1 / 24), 1e-6);
+}
+// A slow turn of the wheel moves the hours, a fast one the rule itself, and between them it goes by degrees.
 {
   const least = 22 / YEAR;
   assert.equal(geared(0, 104, least), 104);
