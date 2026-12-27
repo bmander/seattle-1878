@@ -46,4 +46,4 @@ Mud, pools, sea lettuce, eelgrass, shells and marsh grass are painted by eye. Th
 * Piles go down into the mud. Ships of 1878 and their rafts sink with the water and settle on the ground where it falls dry (`src/afloat.js`). The later ships do the same, and the floating docks at Marion Street go down with their boats while the gangway gets steeper.
 * The logs of Yesler's mill pond go down too. As long as somebody works in the mill it has high water, or the chain could not reach them.
 
-One cannot walk out on the mud. A click on a ship of 1878 at low tide still looks for her where she lies at high tide.
+One cannot walk out on the mud, but [ride out on it](../telegraph.md#bicycle-mechanics). A click on a ship of 1878 at low tide still looks for her where she lies at high tide.
