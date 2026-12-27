@@ -1,4 +1,4 @@
-import { SUMMER as FIRST, LAST, day, events, month, when, within } from "./time.js";
+import { SUMMER as FIRST, LAST, MAPPED, day, events, month, when, within } from "./time.js";
 
 const SPAN = LAST - FIRST, MONTH = 1 / 12;
 // Above so many days a second nobody can read the months.
@@ -56,7 +56,7 @@ export function timeline({ photos, cameras = {}, position }) {
     slider.style.setProperty("--at", place(year));
     slider.setAttribute("aria-valuetext", at ? `${text}, ${at.name}` : text);
     date.firstChild.textContent = text;
-    date.lastChild.textContent = at ? at.name : "";
+    date.lastChild.textContent = at ? at.name : year > MAPPED ? "Mostly the town of 1893" : "";
     $("thisYear").textContent = whole;
     events.forEach((e, i) => buttons[i].toggleAttribute("aria-current", e === at));
   }
@@ -66,7 +66,8 @@ export function timeline({ photos, cameras = {}, position }) {
   slider.oninput = () => {
     const width = slider.clientWidth || 600, year = +slider.value;
     const by = events.find((e) => Math.abs(e.at - year) * width < 5 * SPAN);
-    go(by ? by.at : year);
+    // The knob goes back if one cannot go there.
+    if (go(by ? by.at : year) === false) slider.value = when.goal;
   };
   // Afterwards the arrow keys walk again. Whoever comes here by Tab moves the date with them.
   slider.onpointerup = slider.onpointercancel = () => slider.blur();

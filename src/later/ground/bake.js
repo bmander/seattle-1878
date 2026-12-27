@@ -77,7 +77,7 @@ export function bake(records, buildings) {
     if (r.kind === "cleared" && r.outline) {
       if (start <= FROM) continue;
       const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
-      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => !inTown(x, y) && within(ring, x, y));
+      put(cleared, min(...xs), min(...ys), max(...xs), max(...ys), code(start), (x, y) => (r.felled || !inTown(x, y)) && within(ring, x, y));
     } else if (r.spots || r.felled) {
       // The trees of 1878 stand on the old ground. Where a yard cuts deep they go.
       const ring = r.outline, xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);

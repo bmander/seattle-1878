@@ -1,7 +1,7 @@
 // The timeline: every photograph in the year in which it was most likely taken. The strip below
 // has them all over the growing town, with a window at the years in sight that one can drag.
 import { h, svg } from "../dom.js";
-import { FIRE, WALK } from "../years.js";
+import { FIRE, MAPPED, WALK } from "../years.js";
 import { shot } from "./parts.js";
 import { FROM, LAST_PRINT, TO, share } from "./years.js";
 
@@ -75,10 +75,10 @@ export function timeline({ data, state }) {
     const line = (year, y, more) => svg("line", { x1: x(year), x2: x(year), y1: y, y2: BASE, ...more });
     const kids = [
       pane,
-      svg("path", { d: `M${x(FROM)} ${BASE}${growth.map((n, i) => `L${x(FROM + i / 2).toFixed(1)} ${up(n).toFixed(1)}`).join("")}V${BASE}Z`, class: "town" }),
+      svg("path", { d: `M${x(FROM)} ${BASE}${growth.filter((_, i) => FROM + i / 2 <= MAPPED).map((n, i) => `L${x(FROM + i / 2).toFixed(1)} ${up(n).toFixed(1)}`).join("")}V${BASE}Z`, class: "town" }),
       ...data.photos.map((p) => line(p.best, BASE - 9, { class: "tick" })),
     ];
-    for (let year = 1860; year <= 1890; year += wide < 600 ? 10 : 5) kids.push(svg("text", { x: x(year), y: 123, "text-anchor": "middle" }, String(year)));
+    for (let year = 1860; year <= 1900; year += wide < 600 ? 10 : 5) kids.push(svg("text", { x: x(year), y: 123, "text-anchor": "middle" }, String(year)));
     for (const [year, name] of marks) kids.push(line(year, 24, { class: "event" }), svg("text", { x: x(year) - 6, y: 32, "text-anchor": "end", class: "event" }, name));
     if (wide > 700) for (const year of [1870, 1884]) kids.push(svg("text", { x: x(year), y: up(count(year)) - 8, "text-anchor": "middle" }, count(year).toLocaleString("en-US") + " buildings in the model"));
     slide();

@@ -101,4 +101,21 @@ const job = (left, soon) => ({
   await assert.rejects(bad, /No/);
   assert.equal(whole(count("c", 3)), 3);
 }
+{
+  // On a page where each picture is ready before the slice after the last one could run, the slices
+  // still come. A timer that is due runs only after two pictures here.
+  let time = 0, due = null, ran = 0;
+  const slow = spareTime({ clock: () => time, wait: (fn) => (due = { fn, from: time }), stop: () => (due = null) });
+  slow.add({ waiting: () => true, soon: () => true, work: (until) => (ran++, (time = until)) });
+  for (let i = 0; i < 40; i++) {
+    time += 300;
+    slow.drew();
+    if (due && time - due.from >= 500) {
+      const { fn } = due;
+      due = null;
+      fn();
+    }
+  }
+  assert(ran >= 10, `Slices between forty late pictures: ${ran}`);
+}
 console.log("Verified the work between the pictures.");

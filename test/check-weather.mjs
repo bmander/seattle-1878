@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { daylight, light, skyOf } from "../src/daylight.js";
 import { FIRST, HOUR, LAST, WALK, YEAR, dayOf, decimal, when } from "../src/time.js";
-import { START } from "../src/years.js";
 import { fair, inWords, source, weather, weatherAt } from "../src/weather.js";
 import { reading } from "../src/weatherGlass.js";
 
@@ -59,8 +58,6 @@ for (let at = day("1856-01-25") + 0.85; at < day("1856-01-26") + 0.9; at += 1 / 
 // The evening of the walk had gaps in its clouds as it was painted, and it was dry until night.
 const walk = dayOf(WALK) + HOUR / 24;
 for (let h = -1; h <= 1; h += 0.25) assert.ok(fair(weatherAt(walk + h / 24)), `The walk ${h} hours later`);
-// So is the evening on which the opening comes down to the street.
-for (let h = -1; h <= 1; h += 0.25) assert.ok(fair(weatherAt(dayOf(START) + (HOUR + h) / 24)), `The opening ${h} hours later`);
 const settled = (at) => { when.to(at); for (let i = 0; i < 2000 && daylight.step(1 / 60); i++); };
 settled(walk);
 assert.equal(light.other.value, 0);

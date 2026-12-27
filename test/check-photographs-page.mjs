@@ -14,7 +14,7 @@ for (const p of photos) {
   assert(existsSync(`dist/survey/sheet/${p.letter}.webp`), `No small picture of ${p.letter}: run python3 -m seattle.tools.contact_sheet`);
   assert(existsSync(`dist/survey/${p.j}.jpg`), p.letter);
   assert(p.title && p.date && p.why, `${p.letter} has no date or no reason for it`);
-  assert(p.best >= 1859 && p.best < 1894, `${p.letter} is outside the timeline`);
+  assert(p.best >= 1859 && p.best < 1904, `${p.letter} is outside the timeline`);
   assert(placeNames.includes(p.place), `${p.letter} was taken in no part of town`);
 }
 // Each photograph is in one group.
@@ -40,10 +40,10 @@ for (const b of buildings) {
   }
 }
 assert(known.get("S370").seen.length > 20, "The university shows from all over town");
-assert(growth.length === 71 && growth[0] < 100 && growth.at(-1) > 10000, "The town grows");
+assert(growth.length === 91 && growth[0] < 100 && growth.at(-1) > 10000, "The town grows");
 assert.equal(share(1859), 0);
-assert.equal(share(1894), 1);
-assert.equal(share(null, 1894), 1);
+assert.equal(share(1904), 1);
+assert.equal(share(null, 1904), 1);
 assert(loose({ taken: [1880, 1885] }) && loose({ taken: [null, 1885] }) && loose({}) && !loose({ taken: [1880, 1881] }));
 
 const page = readFileSync("dist/photographs.html", "utf8"), sources = ["index", "sheet", "timeline", "building", "parts"].map((f) => readFileSync(`src/photographs/${f}.js`, "utf8"));

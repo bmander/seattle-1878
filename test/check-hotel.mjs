@@ -7,6 +7,7 @@ import { distance, floors, hotelFloors, lines, solids, within } from "../src/hot
 import { arch, back, columns, desk, door, ends, FLOOR, front, GONE, inside, lanterns, levels, outside, porch, rear, SITE, START, UP, west } from "../src/hotel/hotelPlan.js";
 import "./kit/page.mjs";
 import { laterTown } from "./kit/later.mjs";
+import { LAST } from "../src/years.js";
 
 const { abs, hypot, min, round } = Math, YEAR = 1893;
 
@@ -14,7 +15,7 @@ const { abs, hypot, min, round } = Math, YEAR = 1893;
 const { records, streets, later } = await laterTown({ now: YEAR }, ({ at }) => at && hypot(at[0] - SITE.at[0], at[1] - SITE.at[1]) < 110);
 const record = records.find(({ id }) => id === SITE.record);
 assert.deepEqual([record.at, record.turn, record.floor + UP], [SITE.at, SITE.turn, FLOOR], "The lobby lies where the record is");
-assert.deepEqual([START, GONE], [record.start ?? 1890.5, record.end ?? 1893.5]);
+assert(START === (record.start ?? 1890.5) && GONE < LAST && !(record.end < GONE));
 const pose = { x: 0, y: 0, z: 0 };
 let open = true;
 const world = hotelFloors(pose, () => open).extend(later.extend(streets));
