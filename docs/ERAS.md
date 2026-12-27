@@ -55,6 +55,8 @@ them and the ground.
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
 | `data/later/records/landmarks-1852.json` | the first houses of the settlers, 1852 to 1855 |
 | `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
+| `data/later/records/landmarks-alki.json` | Alki Point: the winter of 1851, the town, the farm and the first summer houses, and the draw of 1902 on Spokane Avenue. [alki.md](research/alki.md) says what each rests on |
+| `data/alki.json` | the high-water line, the marsh and the creek of Alki Point, and its openings of grass |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
 | `src/first/` | bakes that ground and draws it until each place was filled or graded |
 | `data/later/records/landmarks-cemeteries.json` | the graves of the Seattle Cemetery, 1864 to 1884, and the county building beside them. [seattle-cemetery.md](research/seattle-cemetery.md) says what is known and what is guessed |

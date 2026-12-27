@@ -50,6 +50,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the brush, trees, fences and poles, read from photographs BG and BD.
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
+- `yards-alki.json`: the pier, the field, the orchard and the stumps of Alki Point. Its roads and Spokane Avenue are in `streets.json`.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
