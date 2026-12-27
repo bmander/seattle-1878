@@ -3,7 +3,7 @@
     python3 -m seattle.fits.fit_coppins            the cameras, the tower, and how far each point is off
     python3 -m seattle.fits.fit_coppins SCANS      the same, and the entries DN to DT and the pose of CL
 
-SCANS is a folder with the prints as they were published:
+SCANS is a folder with the prints as they were published. A photograph whose print is not there stays as it is:
 
     DN  seattle-1679.jpg         University of Washington, SEA1653, 768 x 593
     DO  imlsmohai-1480.jpg       the same negative as a coloured lantern slide, 640 x 550 with its mount
@@ -17,7 +17,7 @@ works from the Sanborn map of 1893, and the heights of the tower, which no map g
 share an error of about half a metre. The floor of the gallery is held about 1.1 m below the camera of CL,
 which stood on it. That keeps the tower within the error.
 
-DR, DS, DT and CL were taken from the gallery. For the first three the corners come from the map of 1893, and
+DR, DS and CL were taken from the gallery, and DT from the flat roof above it. For DR, DS and DT the corners come from the map of 1893, and
 each point has a free height within the error of the ground. CL keeps the points of Viewfinder, and gets
 corners of houses on the map in the middle distance, of which only the place across the picture is used.
 """
@@ -123,10 +123,25 @@ FROM = dict(
         ('Terry and Marion, north-east', (577.5, -319.7), 40.5, 1, (612, 276), 4), ('house on Marion, porch south-east', (543.5, -308.5), 39.5, 1.5, (408, 271), 2.5),
         ('house on Marion, porch south-west', (530, -308.4), 39.5, 1.5, (335, 269), 4), ('house on Marion, west wall', (526.7, -306), None, 0, (313, None), 4),
         ('Ranke house, porch south-west', (590.2, -276.5), None, 0, (586, None), 4)],
-    DT=[('1002 Cherry, north-west', (580.5, -489.4), 39.8, 1, (306, 638), 2.5), ('1002 Cherry, south-west', (580.8, -501.5), 39.8, 1, (465, 601), 2.5),
-        ('Terry and Cherry, north-east', (575.2, -505.7), 39.7, .6, (583, 592), 3), ('Terry and Cherry, south-east', (574.9, -526.5), 39.7, .6, (782, 541), 3),
-        ('alley south of Cherry', (611.5, -527.2), 41, .8, (481, 467), 4), ('cottage, south-west', (598.3, -545.7), 40.5, 1, (717, 459), 3),
-        ('Terry and James, north-east', (573.9, -599.6), 39.6, .8, (1204, 415), 4), ('Haller house, tower', (780, -583), None, 0, (180, None), 5)])
+    # Out to the Haller house, 300 m away. The heights of the streets are those printed at the crossings in 1893.
+    DT=[('1002 Cherry, north-west', (580.6, -489.3), 39.8, .7, (305, 645), 3), ('1002 Cherry, south-west', (580.5, -499.8), 39.8, .7, (463, 604), 4),
+        ('lot at Terry and Cherry, corner', (575, -526.5), 39.8, .4, (785, 543), 3), ('alley south of Cherry', (611.3, -527.2), 41, .8, (481.7, 466.7), 3),
+        ('fence of the lawn, at the alley', (611.3, -563.5), 41, 1, (739.3, 420), 4), ('fence of the lawn, at Terry', (574.5, -563.5), 39.8, .6, (1026, 459), 4),
+        ('board fence at Terry', (574.2, -582), 39.8, .6, (1110, 432), 4), ('Boren and Cherry, south-west', (653.1, -527.6), 42.7, .5, (245, 405), 6),
+        ('Boren and James, south-east', (671.2, -621.8), 44.6, .5, (686.7, 315), 5), ('1105 Cherry, south-west', (692.4, -554.4), 45.5, 1.5, (282.3, 328), 3),
+        ('1120 Jefferson, north-east', (726, -672.2), None, 0, (660.7, None), 4), ('1120 Jefferson, north-west', (713.5, -672.2), None, 0, (700, None), 4),
+        ('1120 Jefferson, south-west', (713.6, -683.9), None, 0, (733, None), 4), ('water tower on Broadway', (726.2, -721), None, 0, (795, None), 4),
+        ('Campbell house, south-west', (729.5, -649.4), None, 0, (582.7, None), 4), ('1104 James, south-west', (681.9, -596.3), None, 0, (540, None), 3),
+        ('1014 James, north-west', (622.3, -582.2), 41.9, 1.5, (761.7, 380), 3), ('1014 James, south-west', (622.3, -586.2), 41.9, 1.5, (785, 366), 3),
+        ('1014 James, north-east', (631.6, -582.2), None, 0, (705.7, None), 4), ('1010 James, rear corner', (607.3, -584.3), None, 0, (863, None), 3),
+        ('1008 James, rear corner', (596, -584.3), None, 0, (951.7, None), 4), ('1008 James, north-west', (593.1, -589.1), None, 0, (984, None), 3),
+        ('1008 James, south-west', (593.1, -595.3), None, 0, (1013, None), 3), ('506 Terry, north-east', (603.2, -668.9), 42.2, 1.5, (1170, 338), 5),
+        ('506 Terry, tower', (586, -669.5), None, 0, (1281.7, None), 4), ('923 Cherry, north-east', (552.2, -529.6), 39.4, 1, (1081, 578), 4),
+        ('923 Cherry, north-west', (545, -531.5), None, 0, (1198, None), 5), ('919 Cherry, north-west', (536.3, -532.2), None, 0, (1346, None), 5),
+        ('Haller house, south-west', (779.3, -590.3), None, 0, (219, None), 4)])
+# DR and DS are held to the floor of the gallery. DT looks from the flat roof above it, which has a rail of its own:
+# with its height free it comes out at 64.3 ± 1, and an eye on that roof is at 63.9.
+STAND = dict(DT=lambda s: (s.crest+1.1, .4))
 YAW = dict(DR=28, DS=83, DT=-38)
 
 # CL: corner, east and north, about how high, pixels from the left of the scan.
@@ -192,6 +207,7 @@ def solve_slide(p):
 
 
 def solve_gallery(n, s, eye):
+    eye, slack = STAND[n](s) if n in STAND else (eye+.2, .3)
     points, off = FROM[n], np.array((SCAN[n][1] or (0, 0))[:1]+(0,))
 
     def at(q):
@@ -203,7 +219,7 @@ def solve_gallery(n, s, eye):
             a = project(q[:7], x, SIZE[n])[0]+off
             r += [(a[0]-u)/w, 0 if v is None else (a[1]-v)/w]
         held = [d/(p[3] or 1) for d, p in zip(q[7:], points)]
-        return np.array([*r, *held, (q[0]-s.tx)/1.6, (q[1]-s.ty)/1.6, (q[2]-eye-.2)/.3, q[5]/.02])
+        return np.array([*r, *held, (q[0]-s.tx)/1.6, (q[1]-s.ty)/1.6, (q[2]-eye)/slack, q[5]/.02])
 
     best = min((least_squares(errors, np.r_[s.tx, s.ty, eye, radians(YAW[n]+turn), -.1, 0, f, np.zeros(len(points))], loss='soft_l1',
                               x_scale=np.r_[2, 2, 1, .05, .05, .02, 80, np.ones(len(points))], max_nfev=150)
@@ -231,8 +247,9 @@ WORDS = dict(
     DS=dict(title='From the water tower · north to Marion', dated='about 1891', library='A. C. Warner, from Paul Dorpat and Ron Edge', source=DORPAT, near=4.5,
             notes='The left part of the same panorama. The empty block below, between Ninth and Terry, had a picket fence around it.'),
     DT=dict(title='From the water tower · south-east to the Haller house', dated='about 1891', library='from Paul Dorpat', source=DORPAT, near=4.5,
-            notes='The names were lettered on the print by Carrie Campbell Coe, who lived nearby. The house of Granville Haller is the large one at the left. The road across the picture '
-                  'is Terry Avenue.'))
+            notes='Taken from the flat roof over the gallery. The street that comes in at the left is Cherry, the one that crosses it is Terry, and James lies beyond. The names were lettered on the '
+                  'print by Carrie Campbell Coe, who lived nearby. The house of Granville Haller is the large one at the left, and the stack behind its tower is that of the Union Trunk Line, whose cars '
+                  'ran from March 1891. The cottage on the lawn gave way to a larger house by 1893.'))
 FIRST = dict(DN=-1301, DO=-1351, DP=-1401, DQ=-1451, DR=-1501, DS=-1551, DT=-1601)
 
 
@@ -240,6 +257,8 @@ def write(folder, cameras, made, pose):
     rows = []
     for n, p in cameras.items():
         file, cut = SCAN[n]
+        if not (folder/file).exists():
+            continue
         with Image.open(folder/file) as im:
             im = im.convert('RGB').crop(cut or (0, 0, *im.size))
         assert im.size == SIZE[n], (n, im.size)
@@ -251,8 +270,9 @@ def write(folder, cameras, made, pose):
         rows.append({**entry(n, p, whole, size=SIZE[n], first=FIRST[n], source=words.pop('source'), **words), 'size': SIZE[n]})
         print(n, 'error at 900 wide', rows[-1]['rms'])
     path = DATA/'later/photographs.json'
-    old = [q for q in json.loads(path.read_text())['photos'] if q['letter'] not in cameras]
-    path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in [*old, *rows])+'\n]}\n')
+    new, old = {q['letter']: q for q in rows}, json.loads(path.read_text())['photos']
+    old = [new.pop(q['letter'], q) for q in old]
+    path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in [*old, *new.values()])+'\n]}\n')
 
     file = DATA/'later/captions.json'
     captions = json.loads(file.read_text())

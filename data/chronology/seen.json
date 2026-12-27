@@ -104,7 +104,7 @@
 "DQ": {"there": ["LC0006"], "note": "Only the tower stands clear of the roofs."},
 "DR": {"there": ["FH0158", "FH0405", "FH0406", "FH0407"], "not yet": ["FH0399"], "note": "The ground at Terry and Columbia, north of 804, is open."},
 "DS": {"there": ["FH0154", "FH0608"], "note": "The block between Ninth and Terry is empty."},
-"DT": {"there": ["FH0563"], "not yet": ["FH0584"], "note": "A lawn lies where 616 Tenth was built."},
+"DT": {"there": ["CT0001", "CT0002", "CT0003", "CT0004", "CT0005", "CT0006", "CT0007", "FH0560", "FH0565", "FH0569", "FH0570", "FH0571", "FH0575", "FH0591", "FH0592", "YT0053", "YT0054", "YT0056", "YT0063", "YT0064", "YT0232", "YT0234", "YT0240", "YT0248", "YT0256", "LC0011"], "not yet": ["FH0584", "FH0576"], "gone": ["S1410"], "note": "From 1002 Cherry at the left and the cottage in the middle out to the Haller house. A lawn lies where 616 Terry was built."},
 "DU": {"there": ["LK0001"], "note": "The corner with the door of the bank. The spire is whole but the vane is lost in the sky."},
 "DV": {"there": ["LK0001"], "note": "The whole corner, with the stores of Front Street behind it."},
 "DW": {"there": ["LK0001"], "note": "The building at the left, and Front Street beyond it."},

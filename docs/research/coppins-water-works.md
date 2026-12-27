@@ -13,7 +13,7 @@
 | DQ | the garden of Granville Haller at Minor and James | the tower from the south-east | the 1890s |
 | DR | the gallery | east over Terry | about 1891 |
 | DS | the gallery | north to Marion | about 1891 |
-| DT | the gallery | south-east to the Haller house | about 1891 |
+| DT | the flat roof over the gallery | south-east to the Haller house | about the spring of 1891 |
 
 `data/chronology/cameras.json` has the reasons for the years, and `data/later/captions.json` the sources. DP and DQ may be later than the map of 1893. DP opens in 1894, DQ at the date of the map.
 
@@ -23,7 +23,7 @@ Three more prints are copies. The museum's SHS245 is a third print of the negati
 
 ## The cameras
 
-`python3 -m seattle.fits.fit_coppins` fits DN, DP and DQ together with the tower. Its place and outline come from the Sanborn map of 1893, its heights from the pictures. DO follows from DN, since they are one negative. The cameras of DR, DS, DT and CL are held to the gallery, 1.1 m from its middle, and are fitted to corners of houses on the map.
+`python3 -m seattle.fits.fit_coppins` fits DN, DP and DQ together with the tower. Its place and outline come from the Sanborn map of 1893, its heights from the pictures. DO follows from DN, since they are one negative. The cameras of DR, DS and CL are held to the gallery, 1.1 m from its middle, and are fitted to corners of houses on the map. DT is held to the flat roof above the gallery.
 
 | | Median error at 900 pixels wide |
 |---|---|
@@ -33,7 +33,11 @@ Three more prints are copies. The museum's SHS245 is a third print of the negati
 | DQ | 1.0 |
 | DR | 1.9 |
 | DS | 4.2 |
-| DT | 2.8 |
+| DT | 3.4 |
+
+DT rests on 29 marks, from the houses at Terry to the lots at Minor 300 m away. Before that it had marks near Terry only and stood on the floor of the gallery. Those marks fitted, but all that lies beyond Boren was 40 to 60 pixels too low in the picture. With its height left free the camera comes out at 64.3, give or take 1 m. The floor of the gallery is at 57.4 and the railed roof over it at about 62.3, so the photographer stood on that roof. DR leans the same way when its height is left free, and DS cannot tell. Both have been left in the gallery.
+
+The far marks also needed the ground. East of Boren the model lay 1.3 to 4 m too low. The heights that the map of 1893 prints at 19 crossings from Terry to Broadway are now in `data/grades.json`.
 
 ## What was measured
 
@@ -68,3 +72,35 @@ The house corners there are good to about a metre and a half beside Ninth, and t
 * The first year of the works. The tower is in CN, probably of the winter of 1885 to 1886.
 * The year in which the three streets were graded. It lies between CL and Koch.
 * Each stump and bush, except for the tall stumps beside the white shed.
+
+## The view to the south-east in DT
+
+**The year.** A stack smokes behind the tower of the Haller house. It stands where the Union Trunk Line had its power house, and the cars of the line ran on James from March 19, 1891. The double house 1008 and 1010 James stands, which Koch does not have at the end of 1890. The lot of 616 Terry, on the map of 1893, is still a lawn. A sapling is bare. So DT is put to the spring of 1891. The next springs are possible too.
+
+**The names.** Carrie Campbell Coe lettered them on the print. From the left: Haller, Patty Harrington at 1002 Cherry, Phinny, Holmes, Campbell, Backus, the windmill, a house that Blethen and then Henry rented, a fire station with a question mark, and John Campbell at 506 Terry. The ones used here are those whose arrow ends on a house of the map.
+
+Heights are elevations in the frame of the walk, in metres.
+
+| Building | Eave | Ridge | What the picture shows |
+|---|---|---|---|
+| 1002 Cherry | 43.6 | 46.5 | white, one tall floor, a long roof to the north, a gable to Terry, two more roofs behind |
+| Stable on its alley | 43.0 | 45.1 | upright boards, a door at the north end, a hut and a long low roof beside it |
+| Cottage at the alley south of Cherry | 44.8 | 47.3 | two steep gables with a porch between them, a flat part behind, a tall white pole |
+| 923 Cherry | 45.1 | 48.1 | boards framed by dark sticks, a roof that comes down to the west over a side porch |
+| 919 Cherry | 44.8 | 48.2 | an arched window in the gable, a band of shingles, a square bay under the roof of the porch |
+| 701 and 703 Boren, from behind | 48.9 | 53.5 | pale boards over dark shingles |
+| 1008 and 1010 James | 48.1 | 51.5 | a white gable to the west, two wings to the north |
+| 1014 James | 49.8 | 52.2 | tall and narrow, with a porch room under a pointed roof |
+| 1105 and 1107 Cherry | 55.8 | 60.4 | a hipped roof with four white chimneys |
+| 1120 Jefferson | 58.4 | 62.6 | a gambrel roof with a pale gable |
+| The Haller house | 67.9 | 75.5 at the tower | |
+
+The first five, 701 Boren and 1120 Jefferson have models of their own in `src/later/landmarks/cherry-terry-1891.js`. The fences, trees, poles and yards are in `data/later/ground/yards-cherry-terry-1891.json`.
+
+**The cottage.** The map of 1893 has a house of two floors with a mansard roof on nearly the same ground. The cottage was raised or replaced between the picture and the map.
+
+**The Haller house.** Its cornice and its tower stand 6 m higher in DT than the model had them. Later photographs show the lot behind a stone wall with a bank and a long stair at the corner of Minor and James. The house now has its floor at 58.4, about six metres above the crossing. DT asks for 59, give or take 1 m.
+
+**1105 Cherry in DQ.** At the height that DT gives it, the roof of this house stands low on the right of DQ. That picture has a dark mass of about the same height there, but farther to the left. The place of DQ rests on the tower alone, so a near roof may be some way off to the side. This is not settled.
+
+**What is a guess.** The sides that look south and east, all colours, how far the trees beyond Boren stand from the camera, and the ground of the Haller lot.
