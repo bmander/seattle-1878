@@ -1,8 +1,9 @@
 // What lies under the map: the ground, which mapGround.mjs has shaded in the build, and the
 // Sanborn maps as Web Mercator tiles, turned to the street grid.
 import { bytes } from "../bytes.js";
-import { fromScene, toScene } from "../coords.js";
-import { ALL, ARCHIVE, LOCAL } from "../survey/sanborn.js";
+import { mercator, toScene } from "../coords.js";
+import { boxOf } from "../footprints.js";
+import { ALL, ARCHIVE, LOCAL, editions } from "../survey/sanborn.js";
 import { unpack } from "../survey/pointing.js";
 
 const scene = (z, x, y) => {
@@ -10,32 +11,59 @@ const scene = (z, x, y) => {
   const p = toScene({ lat, lng: (x / n) * 360 - 180, alt: 0 });
   return [p.x, -p.z];
 };
-const tiles = new Map(), KEPT = 260;
+const tiles = new Map(), KEPT = 260, AGAIN = 5000;
+// `loaded` hears once when the tile is there or has failed. Several may wait for one tile. One that
+// has failed is asked for again after so many milliseconds, when somebody next looks.
 function tile(url, loaded) {
   let image = tiles.get(url);
-  if (image) tiles.delete(url);
-  else {
+  tiles.delete(url);
+  if (!image || image.failed < performance.now() - AGAIN) {
     image = new Image();
-    image.onload = loaded;
+    image.waiting = new Set();
+    const settle = (failed) => {
+      const { waiting } = image;
+      Object.assign(image, { waiting: null, failed });
+      for (const hear of waiting) hear();
+    };
+    image.onload = () => settle(Infinity);
+    image.onerror = () => settle(performance.now());
     image.src = url;
   }
+  image.waiting?.add(loaded);
   // The one that nobody has asked for the longest goes first.
   tiles.set(url, image);
   if (tiles.size > KEPT) tiles.delete(tiles.keys().next().value);
-  return image.naturalWidth ? image : null;
+  return image;
 }
 
-// Draw one edition. `view` is a MapView, `loaded` hears of every tile that arrives.
-export function drawSheets(g, view, year, loaded) {
-  const box = view.box(), fine = view.scale * view.ratio, base = g.getTransform();
-  function level(z, { west, east, north, south }, root) {
-    for (let x = west; x < east; x++) for (let y = north; y < south; y++) {
-      const a = scene(z, x, y), b = scene(z, x + 1, y), c = scene(z, x, y + 1), d = [b[0] + c[0] - a[0], b[1] + c[1] - a[1]];
-      const xs = [a[0], b[0], c[0], d[0]], ys = [a[1], b[1], c[1], d[1]];
-      if (Math.min(...xs) > box[2] || Math.max(...xs) < box[0] || Math.min(...ys) > box[3] || Math.max(...ys) < box[1]) continue;
-      const image = tile(`${root}${year}/${z}/${x}/${y}.png`, loaded);
-      if (!image) continue;
-      const [o, p, q] = [a, b, c].map((at) => view.px(at)), n = image.naturalWidth;
+// What comes with the walk, by zoom.
+const HELD = { 16: ALL, 17: LOCAL };
+const inside = ({ west, east, north, south }, x, y, k = 1) => x >= west * k && x < east * k && y >= north * k && y < south * k;
+// The zooms to draw, each over the one before. The map takes one after another as it comes closer.
+// A single plan takes the one that is as fine as the page shows it, on any screen.
+const onMap = ({ scale, ratio }) => [16, 17, 18, 19].filter((z, i) => scale * ratio > [0, 1.3, 1.8, 4][i]);
+const alone = ({ scale }) => [16, 17, 18, 19].filter((z, i) => scale > [0, 1.1, 2.2, 4.5][i]);
+
+// Draw one edition. `view` is a MapView or another with its px(), world(), size, scale and ratio.
+// `loaded` hears of every tile that arrives. It has to be the same function in every picture, or it
+// hears of one tile many times. The map keeps to the town that comes with the walk. A `single` plan
+// may lie anywhere, and fetches only its finest zoom. Says how many tiles were drawn and how many
+// are still to come.
+export function drawSheets(g, view, year, loaded, single = false) {
+  const { wide, high } = view, base = g.getTransform(), count = { drawn: 0, coming: 0 }, held = editions.includes(+year);
+  const ground = [[0, 0], [wide, 0], [wide, high], [0, high]].map((p) => view.world(p)), zooms = single ? alone(view) : onMap(view);
+  for (const z of zooms) {
+    const [west, north, east, south] = boxOf(ground.map((p) => mercator(p, 2 ** z))).map(Math.floor);
+    for (let x = west; x <= east; x++) for (let y = north; y <= south; y++) {
+      const ours = held && HELD[z] && inside(HELD[z], x, y);
+      if (!ours && !(single ? z === zooms.at(-1) : z > 17 && inside(ALL, x, y, 2 ** (z - 16)))) continue;
+      const [o, p, q] = [scene(z, x, y), scene(z, x + 1, y), scene(z, x, y + 1)].map((at) => view.px(at));
+      const [left, top, right, foot] = boxOf([o, p, q, [p[0] + q[0] - o[0], p[1] + q[1] - o[1]]]);
+      if (left > wide || right < 0 || top > high || foot < 0) continue;
+      const image = tile(`${ours ? "survey/" : ARCHIVE}${year}/${z}/${x}/${y}.png`, loaded), n = image.naturalWidth;
+      if (image.waiting) count.coming++;
+      if (image.waiting || !n) continue;
+      count.drawn++;
       g.setTransform(base);
       g.transform((p[0] - o[0]) / n, (p[1] - o[1]) / n, (q[0] - o[0]) / n, (q[1] - o[1]) / n, o[0], o[1]);
       // A hair over the edge, so that no line shows between turned tiles.
@@ -43,12 +71,8 @@ export function drawSheets(g, view, year, loaded) {
       g.drawImage(image, 0, 0, n + over, n + over);
     }
   }
-  const times = (k) => ({ west: ALL.west * k, east: ALL.east * k, north: ALL.north * k, south: ALL.south * k });
-  level(16, ALL, "survey/");
-  if (fine > 1.3) level(17, LOCAL, "survey/");
-  if (fine > 1.8) level(18, times(4), ARCHIVE);
-  if (fine > 4) level(19, times(8), ARCHIVE);
   g.setTransform(base);
+  return count;
 }
 
 // ---- The ground
@@ -90,20 +114,16 @@ export async function loadGround() {
 // ---- The small map of the loaded tiles, with north up. See monitor.js.
 export function mapBase(g, pose, refresh) {
   const size = 512, n = size * 2 ** 16;
-  const px = (x, y) => {
-    const { lat, lng } = fromScene({ x, y: 0, z: -y });
-    return { x: ((lng + 180) / 360) * n, y: ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n };
-  };
-  const center = px(pose.x, pose.y), a = px(pose.x + 1, pose.y), b = px(pose.x, pose.y + 1), { width: w, height: h } = g.canvas;
+  const [center, a, b] = [[0, 0], [1, 0], [0, 1]].map(([i, j]) => mercator([pose.x + i, pose.y + j], n)), { width: w, height: h } = g.canvas;
   g.translate(w / 2, h / 2);
   for (let x = ALL.west; x < ALL.east; x++) for (let y = ALL.north; y < ALL.south; y++) {
-    const u = x * size - center.x, v = y * size - center.y;
+    const u = x * size - center[0], v = y * size - center[1];
     if (u > w / 2 || u + size < -w / 2 || v > h / 2 || v + size < -h / 2) continue;
     const image = tile(`survey/1884/16/${x}/${y}.png`, refresh);
-    if (image) g.drawImage(image, u, v, size, size);
+    if (image.naturalWidth) g.drawImage(image, u, v, size, size);
   }
   g.fillStyle = "#081d2c73";
   g.fillRect(-w / 2, -h / 2, w, h);
-  g.transform(a.x - center.x, a.y - center.y, center.x - b.x, center.y - b.y, 0, 0);
+  g.transform(a[0] - center[0], a[1] - center[1], center[0] - b[0], center[1] - b[1], 0, 0);
   g.translate(-pose.x, pose.y);
 }

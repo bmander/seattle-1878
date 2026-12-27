@@ -34,13 +34,18 @@ export function bicycleModel(scene, kind = bicycleOf("safety")) {
     group, kind,
     // x and y are where the rear wheel stands, rear and front the ground under the wheels,
     // and lean is to the left. gone are the metres since the last time, and crank is the turn of
-    // the pedals.
-    put({ x, y, yaw, rear, front, lean = 0, turn = 0, gone = 0, spoon = 0, crank: at = 0 }) {
+    // the pedals. broken is 1 when the rear wheel has folded, and 2 when the front one has.
+    put({ x, y, yaw, rear, front, lean = 0, turn = 0, gone = 0, spoon = 0, crank: at = 0, broken = 0 }) {
       rolled += gone;
       group.position.set(x, rear, -y);
       group.rotation.set(-lean, yaw, atan2(front - rear, base));
       steer.quaternion.setFromAxisAngle(axis, turn);
-      for (const [w, r] of wheels) w.rotation.z = -rolled / r;
+      for (let i = 0; i < 2; i++) {
+        // One that has folded stands askew, and is no longer round.
+        const [w, r] = wheels[i], folded = broken === i + 1;
+        w.rotation.set(folded ? 0.5 : 0, 0, folded ? 0.6 : -rolled / r);
+        w.scale.set(1, folded ? 0.8 : 1, 1);
+      }
       if (crank) crank.rotation.z = -at;
       for (const p of pedals) p.rotation.z = at;
       const down = 0.011 * clamp(spoon);

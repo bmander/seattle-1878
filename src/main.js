@@ -863,6 +863,7 @@ async function init() {
     }, {
       go: (site) => goBefore(site),
       map: (site) => openMap({ site: site.id, from: pose.photo }),
+      print: (site) => allTown().byId(site.id),
       model: (on) => comparison.model(on),
       dismiss: () => comparison.drop(),
     });

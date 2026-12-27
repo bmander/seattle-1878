@@ -152,6 +152,8 @@ Opening a photograph from a building draws its outline on the scan with its name
 
 Photographs from before it was built and after it was gone are folded up below. Buildings after 1878 have this list too.
 
+**Maps** shows the ground of the building on every old map that reaches it: Glover’s view of 1878, the Sanborn maps of 1884, 1888 and 1893, Koch’s view of 1890 and Baist’s atlas of 1908. Maps from the lifetime of the building come first, then those from after it was gone and before it was built. The plans have north up and the outline of the model on them. On the two views a ring marks the building where somebody has found it on the drawing. A dashed ring is placed by the street corners around and can be a house or two off. Click a map to see more of the neighbourhood, and the arrow below it for its source. The maps need a network connection. Without one, the Sanborn maps of the centre still show their overview.
+
 The rings indicate the point coordinates even if the model covers them or the local fit has shifted. Building selection uses the first surface hit, exact mesh ranges where available, then the rotated footprints in the active Mill phase. The footprint fallback allows for overhanging roofs, so clicks on shared edges can be ambiguous. The panel uses small precomputed details of observed features. Full-resolution photographs load on selection. Sites with only reference views have no measured crop.
 
 ## Camera funnels

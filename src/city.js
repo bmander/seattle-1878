@@ -575,8 +575,8 @@ export function extend(terrain, info, phase=0) {
       if (best) owned.set(lot, best);
     }
   }
-  const within = (x, y, [l, b, r, t], p = 0) =>
-    x >= l - p && x <= r + p && y >= b - p && y <= t + p;
+  const within = (x, y, box, p = 0) =>
+    x >= box[0] - p && x <= box[2] + p && y >= box[1] - p && y <= box[3] + p;
   const old = (x, y) =>
     (x >= -71 && x < 109 && y >= -111 && y < 115) || (x >= -147 && x < -71 && y >= -92 && y <= 58);
   // The tops of the rough planks sit about four inches above grade.
@@ -598,8 +598,12 @@ export function extend(terrain, info, phase=0) {
   }
   function plankRise(x, y) {
     let rise = 0;
-    for (const [a, b, dx, dy, k, half, walk] of walkways.get(square(x) * 10000 + square(y)) ?? []) {
-      if (!stands(walk)) continue;
+    const near = walkways.get(square(x) * 10000 + square(y));
+    if (!near) return rise;
+    for (let i = 0; i < near.length; i++) {
+      const board = near[i];
+      if (!stands(board[6])) continue;
+      const a = board[0], b = board[1], dx = board[2], dy = board[3], k = board[4], half = board[5];
       const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) * k));
       const dist = Math.hypot(x - a - t * dx, y - b - t * dy);
       rise = Math.max(rise, 0.111 * (1 - T.MathUtils.smoothstep(dist, half - 0.18, half + 0.13)));
@@ -610,21 +614,20 @@ export function extend(terrain, info, phase=0) {
     if (old(x, y)) return terrain.height(x, y) + plankRise(x, y);
     const boards = millFloor(x, y);
     if (boards !== null) return boards;
-    for (const entry of entries) {
-      if (!stands(entry)) continue;
-      if (Math.abs(x - entry.origin[0]) >= 18 || Math.abs(y - entry.origin[1]) >= 18) continue;
-      const [a, b] = entry.axis,
-        dx = x - entry.origin[0],
-        dy = y - entry.origin[1];
+    // This runs many times for every picture, so here and in what it calls nothing is unpacked: that would make garbage.
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i], dx = x - entry.origin[0], dy = y - entry.origin[1];
+      if (Math.abs(dx) >= 18 || Math.abs(dy) >= 18 || !stands(entry)) continue;
+      const a = entry.axis[0], b = entry.axis[1];
       const u = dx * a + dy * b,
         v = dy * a - dx * b;
-      for (const [west, east, center, h, halfWidth] of entry.treads)
-        if (u >= west && u <= east && Math.abs(v - center) < (halfWidth ?? entry.width ?? 0.945)) return h;
-      if (entry.bank) {
-        const [lo,hi,s,n,bottom,top] = entry.bank;
-        if(u>=lo && u<=hi && v>=s && v<=n)
-          return bottom+(top-bottom)*(u-lo)/(hi-lo);
+      for (let k = 0; k < entry.treads.length; k++) {
+        const tread = entry.treads[k];
+        if (u >= tread[0] && u <= tread[1] && Math.abs(v - tread[2]) < (tread[4] ?? entry.width ?? 0.945)) return tread[3];
       }
+      const bank = entry.bank;
+      if (bank && u >= bank[0] && u <= bank[1] && v >= bank[2] && v <= bank[3])
+        return bank[4] + (bank[5] - bank[4]) * (u - bank[0]) / (bank[1] - bank[0]);
     }
     // Specific treads precede the overlapping deck at Second and Marion.
     if (info.twins && Math.abs(x-info.twins[0][0])<4 && Math.abs(y-info.twins[0][1])<18)
@@ -736,6 +739,15 @@ export function extend(terrain, info, phase=0) {
     if (old(x, y) && !terrain.valid(x, y)) return false;
     return !built(x, y);
   }
+  // Whether a place belongs to the bay: below the high tide, with no deck, dock or wall over it.
+  // Nobody walks there, and height() has no bed for it, but one can ride in and fall in. Its bottom
+  // is outland.bed, and tide.js has the water. The lakes lie higher and are not the bay.
+  function bay(x, y) {
+    if (old(x, y) || ground(x, y) !== null || (x < -360 && onPier(x, y) && wharf("yesler"))) return false;
+    if (outland?.wet(x, y) || built(x, y)) return false;
+    if (!outland?.beyond(x, y) && overWater(x, y)) return !docks.some((o) => within(x, y, o) && stands(o));
+    return height(x, y) < -54.52;
+  }
   function clear(x, y, X, Y) {
     let h = height(x, y);
     const n = Math.max(1, Math.ceil(Math.hypot(X - x, Y - y) / 0.2));
@@ -748,5 +760,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf };
+  return { height, valid, bay, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf };
 }

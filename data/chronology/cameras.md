@@ -142,7 +142,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DQ · The tower of the Coppins Water Works from the Haller house | 1890 | 1899.9 | 1893.4 | The brick Central School of 1890 stands, and one of the two smoke pipes is gone. |
 | DR · From the water tower · east over Terry | 1890 | 1893.3 | 1891 | The Ranke house of 1890 stands. The double house at 814 Tenth, on the map of 1893, does not. |
 | DS · From the water tower · north to Marion | 1890 | 1893.3 | 1891 | It joins DR. |
-| DT · From the water tower · south-east to the Haller house | 1889 | 1893.3 | 1891 | 616 Tenth, on the map of 1893, is still a lawn. The year is that of DR, a guess. |
+| DT · From the water tower · south-east to the Haller house | 1891.1 | 1893.3 | 1891.25 | The stack of the Union Trunk Line, whose cars ran from March 1891, smokes behind the Haller house. 616 Terry, on the map of 1893, is still a lawn. A bare sapling speaks for spring. The year is a guess. |
 | DU · The Yesler-Leary Building | 1883.9 | 1887 | 1884.4 | The library has 1883 to 1889. Dorpat shows the same print with the building when it was new. The sign of F. C. Young & Co. is also in DV. The year is a guess. |
 | DV · The Yesler-Leary Building with its weather vane | 1883.9 | 1887.99 | 1885.6 | The library has 1885 to 1887. The sign on the wall of the walk is the one of DU, so it is put early in that span. That is a guess. |
 | DW · Front Street north from Mill | 1885 | 1888.5 | 1887.4 | The library has about 1887, from the back of the print. |

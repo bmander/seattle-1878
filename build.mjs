@@ -29,7 +29,7 @@ import { meshFiles, packTown } from "./src/pack.mjs";
 import { unpack as unpackTables } from "./src/tables.js";
 import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -40,9 +40,9 @@ import { SHARE, social } from "./src/brand/social.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
-const baked = "public/coast/index.gz";
-if (!existsSync(baked)) {
-  console.error("public/coast/ is empty. Bake the town first, which takes about three minutes:\n  pip install -r requirements.txt\n  python3 -m seattle.town");
+const baked = "public/coast/index.gz", placed = "public/coast/maps.json";
+if (!existsSync(baked) || !existsSync(placed)) {
+  console.error("public/coast/ is empty or lacks some files. Bake the town first, which takes about three minutes:\n  pip install -r requirements.txt\n  python3 -m seattle.town");
   process.exit(1);
 }
 const age = (file) => statSync(file).mtimeMs;
@@ -237,6 +237,8 @@ write(dir + LAND_FILE, first);
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
 }
+// Where the old maps show a building, for its panel.
+write(dir + OLD_MAPS, gzipSync(read(placed), { level: 9 }));
 // All photographs, on a page of their own with a contact sheet and timelines.
 const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz"))));
 write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));

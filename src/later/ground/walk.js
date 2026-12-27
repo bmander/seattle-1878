@@ -30,6 +30,7 @@ export function walk(town, plan, ground, now, lies = () => true) {
     const z = town.height(x, y);
     return z !== null && z > SEA + 0.13 && !town.outland.wet(x, y) && free(x, y);
   }
+  const bay = (x, y) => !on(x, y) && !!town.bay?.(x, y);
   function clear(x, y, X, Y) {
     let h = height(x, y);
     const n = Math.max(1, Math.ceil(Math.hypot(X - x, Y - y) / 0.2));
@@ -47,7 +48,7 @@ export function walk(town, plan, ground, now, lies = () => true) {
     if (!zone || (zone.kind === "yard" && !zone.record.walled && zone.record.bank !== 0)) return null;
     return ["road", "walk", "cross", "bank"].includes(zone.kind) && !stilted(zone, x, y) ? "street" : "held";
   }
-  return { ...town, height, valid, clear, surface: on, made };
+  return { ...town, height, valid, bay, clear, surface: on, made };
 }
 
 // Where one stands after the date has changed: here, or on the nearest ground when a

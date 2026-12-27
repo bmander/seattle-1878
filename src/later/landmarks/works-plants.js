@@ -290,9 +290,10 @@ register("lake-pump-house", (kit, record, plan) => {
   slider(kit, m.path[0], m.path[1], 4, { wide: 2.4, high: 3, trim: "sandstone" });
   gap(kit, boil.path[1], boil.path[2], 8, { wide: 2.8, high: 2.9, trim: "sandstone" });
   kit.box([4, 3, -1], [6, 5, 7], "brick/brick");
-  kit.cylinder([5, 4], 7, 18, 0.85, 0.65, { sides: 10, skin: "brick/brick" });
+  // Its top is where photograph DT has it, behind the tower of the Haller house.
+  kit.cylinder([5, 4], 7, 23.5, 0.85, 0.65, { sides: 10, skin: "brick/brick" });
   kit.fine(() => {
-    kit.lathe([5, 4], [[0.63, 17.2], [0.92, 17.5], [0.92, 18], [0.5, 18.05]], { sides: 10, skin: "brick/sandstone" });
+    kit.lathe([5, 4], [[0.63, 22.7], [0.92, 23], [0.92, 23.5], [0.5, 23.55]], { sides: 10, skin: "brick/sandstone" });
     // The main that runs up the hill.
     kit.beam([-w * 0.3, d / 2, 0.5], [-w * 0.3, d / 2 + 9, 1], 0.6, 0.6, "plain/iron", { ends: false });
   });

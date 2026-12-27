@@ -169,7 +169,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       }
       return true;
     }
-    return { ...old, valid, clear };
+    return { ...old, valid, bay: (x, y) => !built(x, y) && !!old.bay?.(x, y), clear };
   }
 
   // ---- shells, some squares at a time

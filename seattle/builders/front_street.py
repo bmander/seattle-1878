@@ -91,11 +91,11 @@ def walk(t):
     # A planked slope down to Marion, which lies below the walk. G shows the edge
     # of the walk and lower ground behind it here. The slope itself is inferred.
     y, half, n = -317.7, 1.7, 14
-    x, z = between(y, 2)+.05, top_of(t, y)-.03
+    # Its head lies flush with the boards of the walk: a lip there would trip a wheel.
+    x, z = between(y, 2)+.05, top_of(t, y)+.01
     far = -298.6
     low = t.land(far, y)+.06
     at = lambda k: (x+(far-x)*k/n, z+(low-z)*k/n)
-    treads = []
     for k in range(n):
         (a, h), (b, g) = at(k), at(k+1)
         t.chunk()
@@ -105,9 +105,10 @@ def walk(t):
         if k % 4 == 0 and h-t.land(a, y) > .4:
             for s in (-half+.1, half-.1):
                 t.box(16, a+.1, y+s, t.land(a, y)-.3, .15, .15, h-t.land(a, y)+.1)
-        treads.append([round(q, 3) for q in (a-x, b-x, 0, (h+g)/2, half)])
-    treads[0][0] = -.35     # Meets the last plank of the walk.
-    entries['Marion'] = dict(origin=[x, y], axis=[1, 0], treads=treads)
+    # One tread meets the last plank of the walk. From there feet and wheels have the slope
+    # itself, a bank from its head at the west down to its foot. Steps would stop a bicycle.
+    entries['Marion'] = dict(origin=[x, y], axis=[1, 0], treads=[[-.35, 0, 0, round(z, 3), half]],
+                             bank=[round(q, 3) for q in (0, far-x, -half, half, z, low)])
     t.chunk()
     return entries
 

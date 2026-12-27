@@ -14,6 +14,11 @@ export function toScene({ lat, lng, alt }) {
     north = (lat - lat0) * 111182;
   return new Vector3(c * east + s * north, alt - 55, s * east - c * north);
 }
+// Where a place [x, y] of the town lies on a Web Mercator map that is n wide, from its upper left.
+export function mercator([x, y], n) {
+  const { lat, lng } = fromScene({ x, y: 0, z: -y });
+  return [((lng + 180) / 360) * n, ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n];
+}
 export function fromScene({ x, y, z }) {
   return { lat: lat0 + (s * x - c * z) / 111182, lng: lon0 + (c * x + s * z) / 75191, alt: y + 55 };
 }

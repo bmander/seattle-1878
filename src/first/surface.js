@@ -98,6 +98,10 @@ export function surface({ heights, years, kind }) {
       const z = on(x, y);
       return z === null ? town.valid(x, y) && !works?.blocked(x, y, lives.year) : z >= dry && free(x, y);
     }
+    function bay(x, y) {
+      const z = on(x, y);
+      return z === null ? !!town.bay?.(x, y) && !works?.blocked(x, y, lives.year) : z < dry && free(x, y);
+    }
     function clear(x, y, a, b) {
       let h = top(x, y);
       const n = Math.max(1, Math.ceil(Math.hypot(a - x, b - y) / 0.2));
@@ -108,7 +112,7 @@ export function surface({ heights, years, kind }) {
       }
       return true;
     }
-    return { ...town, height: top, valid, clear, raw: town };
+    return { ...town, height: top, valid, bay, clear, raw: town };
   }
   return { height, later, extend, inside, until };
 }
