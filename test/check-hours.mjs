@@ -7,7 +7,7 @@ import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { called, enlarged, glass } from "../src/ribbon.js";
+import { called, geared, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -121,13 +121,13 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
   }
 }
 
-// A slow pull shows hours, a fast one moves the rule itself, and between them it goes by degrees.
+// A slow pull moves the hours, a fast one the rule itself, and between them it goes by degrees.
 {
   const least = 22 / YEAR;
-  assert.equal(enlarged(0, 104, least), 104);
-  assert.equal(enlarged(120, 104, least), 104);
-  near(enlarged(5000, 104, least), least, 1e-9);
-  for (let v = 170; v < 630; v += 10) assert.ok(enlarged(v + 10, 104, least) < enlarged(v, 104, least));
+  assert.equal(geared(0, 104, least), 104);
+  assert.equal(geared(120, 104, least), 104);
+  near(geared(5000, 104, least), least, 1e-9);
+  for (let v = 170; v < 630; v += 10) assert.ok(geared(v + 10, 104, least) < geared(v, 104, least));
 }
 // On a pull through the years the goal goes ahead at its hour, and the date follows. By hours it comes at once.
 {

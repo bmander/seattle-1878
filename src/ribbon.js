@@ -2,23 +2,26 @@
 // the piece of the rule at the needle is so large that one sees its hours: skies in the colours
 // of each hour, with the weather, the way of the sun and the moon of that night. Towards the rim
 // the days crowd together until they are as small as the years outside.
-// One pull moves both. What lies under the glass stays under the finger, and the faster it goes,
-// the less the glass enlarges: hours, days, months, and at last the years of the rule itself.
-// It comes back to the hours as the hand slows down.
+// One pull moves both. A slow one takes along what lies under the glass, and goes through the
+// hours. The faster it is, the further it goes, until the rule itself stays under the finger and
+// goes through the years. The glass always enlarges as much, so then the days rush by under it.
 import { skyOf } from "./daylight.js";
 import { clamp, mix } from "./maths.js";
 import { heightAt, moonAt } from "./sun.js";
 import { weatherAt } from "./weather.js";
-import { LAST, SUMMER, YEAR, dayOf, decimal, oclock, still, weekday, when, yearOf } from "./time.js";
+import { LAST, SUMMER, YEAR, dayOf, oclock, still, weekday, when, yearOf } from "./time.js";
 import { RULE, go as journey, notch } from "./timeline.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
-// In pixels a second: up to the first the glass shows hours, from the second on the years of the rule.
+// In pixels a second: up to the first a pull moves the hours, from the second on the rule itself.
 const SLOW = 160, FAST = 640;
-// Where a day has fewer pixels than this, the date moves by whole days and keeps its hour.
+// Where a day takes fewer pixels than this, the date moves by whole days and keeps its hour.
 const WHOLE = 12;
-// How many pixels a day takes under the glass at a speed. unit is that of the hours, least that of the rule.
-export const enlarged = (speed, unit, least) => unit * (least / unit) ** clamp(Math.log(max(1, speed) / SLOW) / Math.log(FAST / SLOW));
+// Days from picture to picture that the glass shows at most, and over how much of a day they blur at most.
+const RUSH = 0.3, BLUR = 0.9;
+const MARCH = 80;
+// How many pixels one has to pull for a day at a speed: unit under the glass, and least on the rule.
+export const geared = (speed, unit, least) => unit * (least / unit) ** clamp(Math.log(max(1, speed) / SLOW) / Math.log(FAST / SLOW));
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
 
@@ -54,7 +57,7 @@ export function ribbon(rule) {
   const $ = (id) => document.getElementById(id);
   const box = $("timeline"), strip = $("strip");
   const pen = strip.getContext("2d"), tiles = new Map(), first = dayOf(SUMMER), last = dayOf(LAST) + 1 - 1e-5;
-  let mine = 0, held = null, speed = 0, zoom = 104, spare = 0, far = false, since = 0, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34, wheel = 0;
+  let mine = 0, held = null, speed = 0, gear = 104, flow = 0, phase = 0, tint = null, was = when.at, spare = 0, far = false, since = 0, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34, wheel = 0;
 
   // One strip from noon to noon, so that no night is cut in two. While the years run past, their
   // weather would flash. Then the days are fair, and those of half a month share one.
@@ -113,40 +116,27 @@ export function ribbon(rule) {
     c.fill();
   }
 
-  // The mean of the daylight around a day, for where the days are too narrow to tell apart.
+  // The mean of the skies around a day, for where the days are too narrow or too fast to tell apart.
   const means = new Map();
   function mean(day) {
     const key = floor(day / 15);
     if (!means.has(key)) {
-      const all = [8, 10, 12, 14, 16].map((h) => skyOf(clamp(key * 15 + h / 24, 0, last), false, 9));
+      const all = [1, 4, 7, 10, 13, 16, 19, 22].map((h) => skyOf(clamp(key * 15 + h / 24, 0, last), false, 9));
       const of = (name) => all[0][name].map((_, i) => all.reduce((sum, q) => sum + q[name][i], 0) / all.length);
       if (means.size > 200) means.clear();
       means.set(key, [of("top"), of("high"), of("low")]);
     }
     return means.get(key);
   }
-  // Days on which something begins, of a kind: hours, days, months and years.
-  const months = new Map();
-  const month = (k) => {
-    if (!months.has(k)) months.set(k, dayOf(decimal(`${floor(k / 12)}-${(k % 12) + 1}-01`)));
-    return months.get(k);
-  };
-  const kinds = [
-    { long: HOUR, at: (k) => k / 24 }, { long: 0.25, at: (k) => k / 4 }, { long: 1, at: (k) => k },
-    ...[1, 3, 12, 60, 120].map((n) => ({ long: (n * YEAR) / 12, n, at: (k) => month(k * n) })),
-  ];
-  const NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
-  // The words under the glass, for the finest kind that has room for them.
-  const words = [
-    [70, 1, (k) => weekday(k).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ")], [19, 1, (k) => weekday(k).split(" ")[1]],
-    [1.1, YEAR / 12, (k) => NAMES[k % 12]], [0.1, YEAR, (k) => k], [0, 5 * YEAR, (k) => k * 5],
-  ];
 
   function paint() {
-    const mid = wide / 2, lens = glass({ half: mid, rim, unit: zoom, pixels: rule.pixels }), { flat } = lens;
-    const x = (t) => mid + (t - at) * zoom, day0 = at - flat / zoom, day1 = at + flat / zoom, fast = zoom < unit * 0.6;
-    // How much of single days, and of the wood of the rule, shows.
-    const least = rule.pixels / YEAR, share = clamp(Math.log(zoom / 14) / Math.log(45 / 14)), wood = 0.85 * (1 - clamp(Math.log(zoom / least) / Math.log(3 / least)));
+    const mid = wide / 2, lens = glass({ half: mid, rim, unit, pixels: rule.pixels }), { flat } = lens;
+    // Days that go by between two pictures. What is faster than the eye runs together, as on a
+    // photograph, or the nights would flash. A faint trace of them still rushes by.
+    const run = abs(flow) / 60, blur = still() && run > 0.05 ? 1 : min((run * 22) ** 2, BLUR);
+    // At that pace they are all the same fair day of a March, or the seasons would flash as well.
+    const rush = run > 0.045;
+    const seen = floor(at) + phase, x = (t) => mid + (t - seen) * unit, day0 = seen - flat / unit, day1 = seen + flat / unit;
     const fill = (colours, a = 1) => {
       const g = pen.createLinearGradient(0, 0, 0, high);
       colours.forEach((c, i) => g.addColorStop(i / 2, css(c, a)));
@@ -155,58 +145,52 @@ export function ribbon(rule) {
     pen.setTransform(dots, 0, 0, dots, 0, 0);
     pen.fillStyle = "#101720";
     pen.fillRect(0, 0, wide, high);
-    if (share < 1) for (let px = 0; px < wide; px += 6) {
-      const t = at + lens.day(px + 3 - mid);
-      if (t < first || t > last) continue;
-      fill(mean(t).map((c, i) => mix(c, RULE.wood[i], wood)));
-      pen.fillRect(px, 0, 6.5, high);
+    const copies = max(1, min(28, Math.ceil((blur * unit) / 3)));
+    for (let i = 0; i < copies; i++) {
+      const aside = copies > 1 ? ((i + 0.5) / copies - 0.5) * blur : 0;
+      // Each picture on top of the others so that all count the same.
+      pen.globalAlpha = 1 / (i + 1);
+      for (let d = floor(day0 - 0.9); d <= floor(day1 - 0.1); d++) if (rush || (d + 1.5 > first && d + 0.5 < last)) pen.drawImage(tile(rush ? MARCH : d, rush), x(d + 0.5 + aside), 0, unit + 0.7, high);
     }
-    pen.globalAlpha = share;
-    if (share) for (let d = floor(day0 - 0.6); d <= floor(day1 - 0.4); d++) if (d + 1.5 > first && d + 0.5 < last) pen.drawImage(tile(d, fast), x(d + 0.5), 0, zoom + 0.7, high);
-    // Before and after the rule there is nothing.
     pen.globalAlpha = 1;
+    // Before and after the rule there is nothing. Its ends stand still while the days rush by.
+    const start = mid + (first - at) * unit, end = mid + (last - at) * unit;
     pen.fillStyle = "#101720";
-    if (day0 < first) pen.fillRect(0, 0, x(first), high);
-    if (day1 > last) pen.fillRect(x(last), 0, wide, high);
+    if (start > 0) pen.fillRect(0, 0, start, high);
+    if (end < wide) pen.fillRect(end, 0, wide - end, high);
     // The way of the sun over the horizon, and the sun itself on the needle.
-    const level = high * 0.7, y = (alt) => level - (alt / 66) * level * 0.8;
-    if (share) {
+    const level = high * 0.7, y = (alt) => level - (alt / 66) * level * 0.8, slow = (most) => clamp(1 - run / most);
+    if (slow(0.12)) {
       pen.lineWidth = 1;
-      pen.strokeStyle = `rgba(255,255,255,${share / 2})`;
+      pen.strokeStyle = `rgba(255,255,255,${slow(0.12) / 2})`;
       pen.beginPath();
       let on = false;
       for (let px = mid - flat; px <= mid + flat; px += 2) {
-        const t = at + (px - mid) / zoom, alt = t < first || t > last ? -1 : heightAt(t);
+        const t = seen + (px - mid) / unit, alt = t < first || t > last ? -1 : heightAt(t);
         if (alt >= 0) pen[on ? "lineTo" : "moveTo"](px, y(alt));
         on = alt >= 0;
       }
       pen.stroke();
     }
     // The notches go by the same measure as those of the rule: the further apart, the longer.
-    pen.fillStyle = css(mix([1, 1, 1], [0.17, 0.12, 0.07], wood / 0.85), 0.8);
-    const each = (long, place, n, fn) => {
-      const k0 = n ? floor((yearOf(floor(max(first, day0))) * 12) / n) - 1 : floor(day0 / long), k1 = n ? floor((yearOf(floor(min(last, day1))) * 12) / n) + 1 : floor(day1 / long) + 1;
-      for (let k = k0; k <= k1; k++) {
-        const t = place(k);
-        if (t >= max(first, day0) && t <= min(last, day1)) fn(k, t);
-      }
-    };
-    for (const { long, n, at: place } of kinds) if (long * zoom >= 4) each(long, place, n, (k, t) => pen.fillRect(x(t) - 0.5, 0, 1, notch(long * zoom)));
+    for (const [long, most] of [[HOUR, 0.05], [0.25, 0.15], [1, 0.4]]) {
+      if (long * unit < 4 && long === HOUR) continue;
+      pen.fillStyle = `rgba(255,255,255,${0.8 * max(slow(most), long === 1 && !still() ? 0.25 : 0)})`;
+      for (let k = Math.ceil(max(first, day0) / long); k * long <= min(last, day1); k++) pen.fillRect(x(k * long) - 0.5, 0, 1, notch(long * unit));
+    }
     pen.font = "11px ui, system-ui";
     pen.textAlign = "center";
-    pen.fillStyle = "#152235";
-    const [, long, say] = words.find(([from]) => zoom >= from), n = round((long / YEAR) * 12), days = long === 1;
-    each(long, days ? (k) => k + 0.5 : (k) => month(k * n), days ? 0 : n, (k, t) => {
-      const name = String(say(k));
-      if (abs(x(t) - mid) + pen.measureText(name).width / 2 < flat + 6) pen.fillText(name, x(t), high - 6);
-    });
+    pen.fillStyle = `rgba(21,34,53,${slow(0.14)})`;
+    if (slow(0.14)) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
+      const name = weekday(d).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ");
+      if (abs(x(d + 0.5) - mid) + pen.measureText(name).width / 2 < flat + 6) pen.fillText(name, x(d + 0.5), high - 6);
+    }
     // The rim, where the glass bends days, months and years together until they meet the rule.
-    const sky = mean(clamp(at, first, last));
     // By the dots of the screen, or seams would show between them.
     const dot = 1 / dots, right = round((mid + flat) * dots) / dots, left = round((mid - flat) * dots) / dots;
     for (let k = 0; k < rim + dot; k += dot) {
       const t = k / rim, away = lens.day(flat + k + dot / 2);
-      fill(sky.map((c, i) => mix(c, RULE.wood[i], max(wood, t * t))), clamp(t * 4));
+      fill(tint.map((c, i) => mix(c, RULE.wood[i], t * t)), clamp(t * 4));
       if (at + away < last) pen.fillRect(right + k, 0, dot, high);
       if (at - away > first) pen.fillRect(left - k - dot, 0, dot, high);
     }
@@ -235,14 +219,14 @@ export function ribbon(rule) {
     const [w, h] = [strip.clientWidth, strip.clientHeight], d = min(3, window.devicePixelRatio || 1);
     if (!w || (w === wide && h === high && d === dots)) return;
     [wide, high, dots, unit, rim] = [w, h, d, ...(w < 300 ? [82, 22] : [104, 34])];
-    zoom = unit;
+    gear = unit;
     strip.width = round(wide * dots);
     strip.height = round(high * dots);
     tiles.clear();
     told = "";
   }
   function show() {
-    const key = [at.toFixed(4), floor(when.hour * 60 + 1e-6), zoom.toFixed(3)].join();
+    const key = [at.toFixed(4), floor(when.hour * 60 + 1e-6), flow && [flow, phase]].join();
     if (key === told || !wide) return;
     told = key;
     paint();
@@ -266,8 +250,8 @@ export function ribbon(rule) {
   }
   // Pulls the rule by so many pixels to the left. Where days are narrow, what is left of one waits.
   function pull(px) {
-    let days = px / zoom;
-    if (zoom < WHOLE) {
+    let days = px / gear;
+    if (gear < WHOLE) {
       // The hours that went by before the pull was fast do not count.
       if (!far) go(floor(when.at) + since);
       far = true;
@@ -275,7 +259,9 @@ export function ribbon(rule) {
       days = Math.trunc(spare);
       spare -= days;
       // The hour stays at the ends of the rule as well.
-      days = clamp(days, first - floor(when.at), floor(last) - floor(when.at));
+      const most = clamp(days, first - floor(when.at), floor(last) - floor(when.at));
+      if (most !== days || when.at + spare > last || when.at + spare < first) spare = 0;
+      days = most;
     } else spare = 0;
     if (days) go(when.at + days);
     at = clamp(when.at + spare, first, last);
@@ -377,7 +363,6 @@ export function ribbon(rule) {
       dt = min(dt, 0.1);
       // Somebody has moved the date by other means.
       if (speed && !held && mine !== when.moves) stop();
-      const least = rule.pixels / YEAR, before = at;
       if (held?.moved) {
         // A finger that rests sends nothing.
         if (performance.now() - held.t > 60) speed *= exp(-dt / 0.06);
@@ -395,13 +380,21 @@ export function ribbon(rule) {
           settle();
         }
       } else {
-        // On the way to a date that was set otherwise. Hours are there at once.
+        // On the way to a date that was set otherwise. The hours are there at once.
         const away = when.at - at;
-        at = abs(away) < 1.5 || still() ? when.at : at + away * (1 - exp(-dt / 0.12));
+        at = when.gliding || abs(away) < 0.002 || still() ? when.at : at + away * (1 - exp(-dt / 0.12));
       }
-      const pace = held || speed ? abs(speed) : (abs(at - before) * least) / dt, to = enlarged(pace, unit, least);
-      zoom *= (to / zoom) ** (1 - exp(-dt / (to < zoom ? 0.035 : 0.22)));
-      if (abs(zoom - to) < to * 0.003) zoom = to;
+      const to = geared(held || speed ? abs(speed) : 0, unit, rule.pixels / YEAR), moved = at - was, pace = still() && !held && !speed ? 0 : clamp(moved / dt, -150, 150);
+      was = at;
+      gear *= (to / gear) ** (1 - exp(-dt / (to < gear ? 0.035 : 0.22)));
+      if (abs(gear - to) < to * 0.003) gear = to;
+      flow += (pace - flow) * (1 - exp(-dt / 0.05));
+      if (abs(flow) < 0.02) flow = 0;
+      // Above a third of a day from picture to picture the eye would see it run backwards.
+      phase = abs(pace) / 60 > RUSH || abs(flow) / 60 > RUSH ? (((phase + Math.sign(flow) * RUSH) % 1) + 1) % 1 : at - floor(at);
+      // The colours of the seasons change by degrees as well.
+      const sky = mean(clamp(at, first, last)), ease = 1 - exp(-dt / 0.3);
+      tint = tint ? tint.map((c, i) => mix(c, sky[i], ease)) : sky;
       rule.run(at === when.at ? when.goal : yearOf(floor(at)) + ((at % 1) - 0.5) / YEAR);
       show();
     },
