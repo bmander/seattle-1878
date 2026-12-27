@@ -1,11 +1,13 @@
 """The weather over Seattle at every hour of the slider: cloud, temperature, rain, snow
 and fog. Run from the project directory. Sources in public/distance/credits.txt.
 
-    python3 -m seattle.tools.weather        writes public/distance/weather.gz
+    python3 -m seattle.tools.weather        writes public/distance/weather.gz and diaries.gz
     python3 -m seattle.tools.weather lend   only the years after LAST, from the file as it is, without downloads
     python3 -m seattle.tools.weather check  tries the method on days whose weather is known
+    python3 -m seattle.tools.weather diaries  only public/distance/diaries.gz, what the observers wrote down, as the archive has it
 
 It needs h5py besides requirements.txt, and about 10 GB of downloads, of which it keeps little.
+The diaries alone need neither, only 13 MB.
 
 Nobody wrote down the hours of these years in Seattle. Three things are known:
 
@@ -43,6 +45,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import date
 import csv
 import gzip
+import json
 import re
 import subprocess
 import sys
@@ -396,6 +399,34 @@ def lend():
     print(f"{there} days before, {len(gzip.decompress(path.read_bytes()))//48} now")
 
 
+# What is kept of the diaries, by the names of the archive. WT is weather that was seen: fog, smoke or haze, rain, snow.
+WRITTEN = "TMAX", "TMIN", "TOBS", "PRCP", "SNOW", "SNWD", "WT01", "WT08", "WT16", "WT18"
+
+
+def diaries():
+    """The entries of the three observers for the panel of the weather. A day that nobody wrote down
+    is null, and so is an element that is missing. The numbers are those of the archive: tenths of a
+    degree Celsius and of a millimetre, and whole millimetres of snow. An entry with a mark of the
+    archive is a list of the number, the mark of the measurement and that of a check it failed."""
+    begin, end = date(LENT[0], 1, 1).toordinal(), date(LOANED[-1], 12, 31).toordinal()
+    out = {}
+    for name, station in (("Seattle", SEATTLE), ("Olympia", OLYMPIA), ("Esquimalt", ESQUIMALT)):
+        path = fetch(f"https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/{station}.csv", station + ".csv")
+        seen = {}
+        with open(path, newline="") as f:
+            for _, day, what, value, measured, failed, *_ in csv.reader(f):
+                if what in WRITTEN:
+                    k = date(int(day[:4]), int(day[4:6]), int(day[6:])).toordinal() - begin
+                    if 0 <= k <= end - begin:
+                        entry = [int(value), measured, failed] if measured or failed else int(value)
+                        seen.setdefault(what, {})[k] = entry
+        first, last = min(min(v) for v in seen.values()), max(max(v) for v in seen.values())
+        out[name] = {"id": station, "from": first, **{w: [seen[w].get(k) for k in range(first, last + 1)] for w in WRITTEN if w in seen}}
+    data = gzip.compress(json.dumps(out, separators=(",", ":")).encode(), 9, mtime=0)
+    (PUBLIC/"distance"/"diaries.gz").write_bytes(data)
+    print(f"Diaries in {len(data)//1024} KB: " + ", ".join(f"{n} {date.fromordinal(begin + s['from'])} on, {sum(v is not None for v in s['TMIN'])} days" for n, s in out.items()))
+
+
 def bake():
     got = past(FIRST, LAST, library())
     three = lambda v: v.reshape(-1, 3).mean(1)
@@ -415,4 +446,12 @@ def bake():
 
 
 if __name__ == "__main__":
-    check() if "check" in sys.argv[1:] else lend() if "lend" in sys.argv[1:] else bake()
+    if "check" in sys.argv[1:]:
+        check()
+    elif "lend" in sys.argv[1:]:
+        lend()
+    elif "diaries" in sys.argv[1:]:
+        diaries()
+    else:
+        bake()
+        diaries()

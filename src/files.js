@@ -8,6 +8,8 @@ export const GONE_FILE = "coast/gone.bin";
 export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
 // The walk does without these. The weather comes with the first files, since it changes all the light.
 export const WEATHER = "distance/weather.gz", STARS = "distance/stars.gz", MOON = "distance/moon.jpg";
+// What the observers of the weather wrote down, which a click on the sign of the weather asks for.
+export const DIARIES = "distance/diaries.gz";
 // What each photograph shows, which only a panel, a photograph or the map asks for.
 export const SIGHTINGS = "survey/sightings.gz";
 // Where the old maps show a building, which the panel of a building asks for. See survey/oldMaps.js.

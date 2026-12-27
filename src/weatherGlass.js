@@ -1,5 +1,6 @@
 // The weather of the hour, beside the time and the date: how warm it is, and in a drawing what the sky
-// does. The word for it and where it comes from show under the pointer.
+// does. The word for it and where it comes from show under the pointer, and a click opens
+// weatherPanel.js with what was written down.
 import { heightAt } from "./sun.js";
 import { inWords, kind, source, weatherAt } from "./weather.js";
 
@@ -34,7 +35,7 @@ export function weatherGlass() {
     // The scale of the American observers.
     warm.textContent = `${now.fahrenheit}°F`.replace("-", "−");
     if (drawn !== now.drawn) icon.innerHTML = drawn = now.drawn;
-    box.title = `${now.word}, ${now.celsius} °C. ${source(at)}`.replace(" -", " −");
-    box.setAttribute("aria-label", `Weather: ${now.word}, ${now.fahrenheit} degrees Fahrenheit`);
+    box.title = `${now.word}, ${now.celsius} °C. ${source(at)}`.replace(" -", " −") + ".\nClick for the records of the day";
+    box.setAttribute("aria-label", `Weather: ${now.word}, ${now.fahrenheit} degrees Fahrenheit. Records of the day`);
   };
 }

@@ -51,6 +51,7 @@ import { sunTrail } from "./sunTrail.js";
 import { unpacking } from "./tables.js";
 import { weather } from "./weather.js";
 import { weatherGlass } from "./weatherGlass.js";
+import { weatherPanel } from "./weatherPanel.js";
 import { ribbon } from "./ribbon.js";
 import { dateline } from "./dateline.js";
 import { off } from "./switches.js";
@@ -76,7 +77,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, gauge, telling;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, gauge, diary, telling;
 let viewer,
   driver,
   later,
@@ -430,7 +431,7 @@ function frame(now) {
   // The mill hauls its logs from high water as long as somebody works there.
   if (sea.step(beat, !!pose.photo || !!workplaces.get("sawmill")?.aboard)) invalidate();
   const relit = turning && !dirty;
-  if (!pose.photo) glass(when.at), gauge(when.at);
+  if (!pose.photo) glass(when.at), gauge(when.at), diary.show(when.at);
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
@@ -559,6 +560,7 @@ function wire() {
   const ui = () => {
     const h = document.querySelector(".hud");
     inspector.close();
+    diary.close();
     h.hidden = !h.hidden;
     $("fade").hidden = h.hidden;
     $("show").hidden = !h.hidden;
@@ -623,9 +625,10 @@ function wire() {
   game = gameMode({
     canvas,
     busy: () => waiting() || !!pose.photo || !!document.querySelector("dialog[open], #cabWreck:not([hidden]), #barGrip:not([hidden])"),
-    open: () => !!document.querySelector("#settings:not([hidden]), #building:not([hidden])"),
+    open: () => !!document.querySelector("#settings:not([hidden]), #weatherPanel:not([hidden]), #building:not([hidden])"),
     close() {
       settings.close();
+      diary.close();
       inspector.close();
     },
     changed() {
@@ -647,7 +650,7 @@ function wire() {
     }
     if (e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]")) return;
     const k = e.key.toLowerCase();
-    if (!pose.photo && e.target.closest?.("#building, #buildingPins, #settings") &&
+    if (!pose.photo && e.target.closest?.("#building, #buildingPins, #settings, #weatherPanel") &&
         ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) return;
     if (
       MOVES.has(k)
@@ -667,7 +670,7 @@ function wire() {
     if (k === "c") $("film").click();
     if (k === "f" && !$("expand").hidden) $("expand").click();
     if (k === "h") ui();
-    if (k === "escape") settings.close() || inspector.close();
+    if (k === "escape") settings.close() || diary.close() || inspector.close();
     if (+k >= 1 && +k <= 8) stand(landmarks[+k - 1]);
   };
   window.onkeyup = (e) => {
@@ -913,6 +916,7 @@ async function init() {
   workplaces.opened = () => (survey(), invalidate());
   for (const q of photos) q.when = city.cameras?.[q.letter];
   glass = weatherGlass();
+  diary = weatherPanel();
   gauge = tideGauge();
   telling = dateline();
   // What stands above the footer asks for its height. The panel of some controls takes its place.
