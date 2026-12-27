@@ -10,6 +10,7 @@ import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { enclose } from "./chunks.js";
 import { clearing, early, trench } from "./clearing.js";
+import { iris, lookout } from "./iris.js";
 import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
 import { easel } from "./easel.js";
@@ -351,6 +352,7 @@ export function* paint(canvas) {
   const pass = new T.Scene(), uniforms = {
     capture: { value: target.texture },
     daylight: sunTrail.uniforms.daylight,
+    ...iris.uniforms,
     sceneDepth: { value: target.depthTexture },
     invProjection: { value: new T.Matrix4() },
     shadeContacts: { value: true },
@@ -370,7 +372,7 @@ const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2)
   vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
 }));
 // Makes the walk in steps for spare.js, so that the page goes on while it does.
-export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city, flats) {
+export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city, flats, point) {
   const { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
@@ -416,7 +418,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
   yield;
   const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = yield* horizon(
-    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)), flats);
+    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)), flats, point);
   yield;
   scene.add(...cover);
   ahead(scene);
@@ -443,6 +445,8 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   const motionTarget = new T.WebGLRenderTarget(1, 1);
   motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const watch = lookout(whole);
+  send([watch.mesh], { wait: true });
   const rain = rainfall(shadows.roof, uniforms.pixel);
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   function resize() {
@@ -575,6 +579,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     renderWorld(camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
+    if (!flight) watch.look(renderer, camera, !!pose.photo, surface.depthTexture, !!moving);
     wetted = rain.any && !pose.photo ? surface.depthTexture : null;
     if (!wetted) return;
     shadows.overhead(renderer, camera, standing, view.hurried);

@@ -1794,24 +1794,48 @@
      [
       [
        [
-        -122.33408258,
-        47.6017753
+        -122.33405721,
+        47.60177611
        ],
        [
-        -122.33396289,
-        47.6017753
+        -122.3339459,
+        47.60180586
        ],
        [
-        -122.33396289,
-        47.60187424
+        -122.33394737,
+        47.60180837
        ],
        [
-        -122.33408258,
-        47.60187424
+        -122.33405868,
+        47.60177862
        ],
        [
-        -122.33408258,
-        47.6017753
+        -122.33405721,
+        47.60177611
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33405721,
+        47.60180586
+       ],
+       [
+        -122.3339459,
+        47.60180586
+       ],
+       [
+        -122.3339459,
+        47.60187504
+       ],
+       [
+        -122.33405721,
+        47.60187504
+       ],
+       [
+        -122.33405721,
+        47.60180586
        ]
       ]
      ]
@@ -1819,12 +1843,12 @@
    },
    "properties": {
     "id": "S091",
-    "name": "Seattle Bakery",
+    "name": "Seattle Bakery and Grocery",
     "district": "Waterfront",
     "stage": "estimate",
     "control_ids": "",
-    "views": "L",
-    "notes": "",
+    "views": "D L M AD AI AM",
+    "notes": "A shop with a plain boarded front, a little higher than the drug store's, and canvas blinds under the roof over the walk. D shows it from near by. A narrow gap parts it from the drug store. The front is turned toward the Place: its lines rise less steeply in D than those of the drug store. No view shows the east end. Guessed: Depth of 11 m. East end, and so the width. Roof behind the front. Doors and windows, beyond the open door at the west end.",
     "source": ""
    }
   },
@@ -1837,24 +1861,48 @@
      [
       [
        [
-        -122.33420926,
-        47.6017753
+        -122.33419147,
+        47.60177693
        ],
        [
-        -122.33408358,
-        47.6017753
+        -122.33406353,
+        47.60177693
        ],
        [
-        -122.33408358,
-        47.60187424
+        -122.33406353,
+        47.60177963
        ],
        [
-        -122.33420926,
-        47.60187424
+        -122.33419147,
+        47.60177963
        ],
        [
-        -122.33420926,
-        47.6017753
+        -122.33419147,
+        47.60177693
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33419147,
+        47.60177963
+       ],
+       [
+        -122.33406353,
+        47.60177963
+       ],
+       [
+        -122.33406353,
+        47.60187587
+       ],
+       [
+        -122.33419147,
+        47.60187587
+       ],
+       [
+        -122.33419147,
+        47.60177963
        ]
       ]
      ]
@@ -1862,12 +1910,12 @@
    },
    "properties": {
     "id": "S092",
-    "name": "Drugstore and stove sign",
+    "name": "Pioneer Drug Store and stove shop",
     "district": "Waterfront",
     "stage": "control",
     "control_ids": "YYTE6X4SEBETW",
     "views": "D L M N O AD AI AM",
-    "notes": "",
+    "notes": "One long false front over two shops, with a roof on four posts over the walk. The boards read STOVES, PIONEER DRUG STORE and MATTHEW A. KELLY, and from about 1877 WADDELL & MILES, first on the edge of the roof (M) and then above STOVES (N, O). A stove and a mortar stood over them. D looks along the front from near by. AM, AI, AD and M see it from Commercial Street. Guessed: Depth of 11 m. Roof behind the front, which no view shows for certain. Doors and windows, beyond the piers and the one window that show.",
     "source": ""
    }
   },
@@ -13069,6 +13117,370 @@
     "control_ids": "",
     "views": "H",
     "notes": "H shows a low shop with a hipped roof south of the bracketed one, a board roof on posts round it and the words UNION MARKET on two boards. The eave, the hip and the posts give its place within about 2 m. A brick building stood on this ground by 1884, so H is older than that. No document we hold dates the market. Its depth, back and openings are guesses.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1070",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33429788,
+        47.60177929
+       ],
+       [
+        -122.33419337,
+        47.60177929
+       ],
+       [
+        -122.33419337,
+        47.60178199
+       ],
+       [
+        -122.33429788,
+        47.60178199
+       ],
+       [
+        -122.33429788,
+        47.60177929
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33429788,
+        47.60178199
+       ],
+       [
+        -122.33419337,
+        47.60178199
+       ],
+       [
+        -122.33419337,
+        47.60186923
+       ],
+       [
+        -122.33429788,
+        47.60186923
+       ],
+       [
+        -122.33429788,
+        47.60178199
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1070",
+    "name": "City Market",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "D M N O AD AI AM",
+    "notes": "A butcher's shop next to the drug store, under the same roof over the walk. CITY MARKET stands on both sides of a bull on the false front in AM and AI. In D the letters have faded, and in M, some years later, they are gone. Antlers stand on top. Meat hung from a rail between the posts, and a block stood by the walk. Guessed: Depth of 10 m. Roof behind the front. Doors and windows.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1071",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33445333,
+        47.60177926
+       ],
+       [
+        -122.33435278,
+        47.60177926
+       ],
+       [
+        -122.33435278,
+        47.60178196
+       ],
+       [
+        -122.33445333,
+        47.60178196
+       ],
+       [
+        -122.33445333,
+        47.60177926
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33435278,
+        47.60177926
+       ],
+       [
+        -122.33429788,
+        47.60177926
+       ],
+       [
+        -122.33429788,
+        47.60178196
+       ],
+       [
+        -122.33435278,
+        47.60178196
+       ],
+       [
+        -122.33435278,
+        47.60177926
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33445333,
+        47.60178196
+       ],
+       [
+        -122.33435278,
+        47.60178196
+       ],
+       [
+        -122.33435278,
+        47.60186921
+       ],
+       [
+        -122.33445333,
+        47.60186921
+       ],
+       [
+        -122.33445333,
+        47.60178196
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33435278,
+        47.60178196
+       ],
+       [
+        -122.33429788,
+        47.60178196
+       ],
+       [
+        -122.33429788,
+        47.60186921
+       ],
+       [
+        -122.33435278,
+        47.60186921
+       ],
+       [
+        -122.33435278,
+        47.60178196
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1071",
+    "name": "Two shops west of the City Market",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "D",
+    "notes": "Two low shops behind one height of boards, divided in the middle. Only D shows them. The lettering on the boards has faded. Guessed: Depth of 10 m. Roofs behind the fronts. Doors and windows. Trades.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1072",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33455315,
+        47.60177929
+       ],
+       [
+        -122.33445331,
+        47.60177929
+       ],
+       [
+        -122.33445331,
+        47.60178199
+       ],
+       [
+        -122.33455315,
+        47.60178199
+       ],
+       [
+        -122.33455315,
+        47.60177929
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33455315,
+        47.60178199
+       ],
+       [
+        -122.33445331,
+        47.60178199
+       ],
+       [
+        -122.33445331,
+        47.60186923
+       ],
+       [
+        -122.33455315,
+        47.60186923
+       ],
+       [
+        -122.33455315,
+        47.60178199
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1072",
+    "name": "Shop in the row on Mill Street",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "D",
+    "notes": "A low shop near the west end of the row, with a front a little lower than its neighbour's. Only D shows it. Guessed: Depth of 10 m. Roof behind the front. Doors and windows. Trade.",
+    "source": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "S1073",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -122.33470345,
+        47.60177929
+       ],
+       [
+        -122.33466197,
+        47.60177929
+       ],
+       [
+        -122.33466197,
+        47.60178199
+       ],
+       [
+        -122.33470345,
+        47.60178199
+       ],
+       [
+        -122.33470345,
+        47.60177929
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33466197,
+        47.60177929
+       ],
+       [
+        -122.33455315,
+        47.60177929
+       ],
+       [
+        -122.33455315,
+        47.60178199
+       ],
+       [
+        -122.33466197,
+        47.60178199
+       ],
+       [
+        -122.33466197,
+        47.60177929
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33470345,
+        47.60178199
+       ],
+       [
+        -122.33466197,
+        47.60178199
+       ],
+       [
+        -122.33466197,
+        47.60184225
+       ],
+       [
+        -122.33470345,
+        47.60184225
+       ],
+       [
+        -122.33470345,
+        47.60178199
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33466197,
+        47.60178199
+       ],
+       [
+        -122.33455315,
+        47.60178199
+       ],
+       [
+        -122.33455315,
+        47.60186923
+       ],
+       [
+        -122.33466197,
+        47.60186923
+       ],
+       [
+        -122.33466197,
+        47.60178199
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "S1073",
+    "name": "Last shops in the row on Mill Street",
+    "district": "Waterfront",
+    "stage": "estimate",
+    "control_ids": "",
+    "views": "D",
+    "notes": "The west end of the row, before the open ground of the mill. A shop and a lower front beside it. Only D shows them. Guessed: Depth of 10 m. Roofs behind the fronts. Doors and windows, beyond the pale piers of the low front. Trade.",
     "source": ""
    }
   },
@@ -28836,178 +29248,6 @@
     "control_ids": "",
     "views": "S",
     "notes": "A white building toward the water, with a dark roof and small windows, shows at the right edge of Peterson’s S. A low window under the eave belongs to an upper floor. Its wall runs out of the picture, and the beach fence hides its foot. Glover draws a tall building there with a rounded front and an outside stair. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South end. Front on the street. Roof ridge. Floor. Door.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1070",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33433559,
-        47.60178575
-       ],
-       [
-        -122.33421327,
-        47.60178388
-       ],
-       [
-        -122.33421037,
-        47.6018702
-       ],
-       [
-        -122.33433269,
-        47.60187208
-       ],
-       [
-        -122.33433559,
-        47.60178575
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1070",
-    "name": "Mill Street arcade · shop 1",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "D",
-    "notes": "A low shop in the row on the north side of Mill, behind one continuous covered walk in D. It is the first west of the drugstore. Glover draws the same walk. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Width. Depth. Trade. Lettering. Height of the boards before it.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1071",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33445912,
-        47.60178799
-       ],
-       [
-        -122.33433679,
-        47.60178611
-       ],
-       [
-        -122.3343339,
-        47.60187243
-       ],
-       [
-        -122.33445622,
-        47.60187431
-       ],
-       [
-        -122.33445912,
-        47.60178799
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1071",
-    "name": "Mill Street arcade · shop 2",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "D",
-    "notes": "A low shop in the row on the north side of Mill, behind one continuous covered walk in D. It is the second west of the drugstore. Glover draws the same walk. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Width. Depth. Trade. Lettering. Height of the boards before it.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1072",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33458264,
-        47.60179022
-       ],
-       [
-        -122.33446032,
-        47.60178835
-       ],
-       [
-        -122.33445742,
-        47.60187467
-       ],
-       [
-        -122.33457975,
-        47.60187655
-       ],
-       [
-        -122.33458264,
-        47.60179022
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1072",
-    "name": "Mill Street arcade · shop 3",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "D",
-    "notes": "A low shop in the row on the north side of Mill, behind one continuous covered walk in D. It is the third west of the drugstore. Glover draws the same walk. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Width. Depth. Trade. Lettering. Height of the boards before it.",
-    "source": "https://www.loc.gov/item/75696660/"
-   }
-  },
-  {
-   "type": "Feature",
-   "id": "S1073",
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -122.33470617,
-        47.60179246
-       ],
-       [
-        -122.33458384,
-        47.60179058
-       ],
-       [
-        -122.33458095,
-        47.6018769
-       ],
-       [
-        -122.33470327,
-        47.60187878
-       ],
-       [
-        -122.33470617,
-        47.60179246
-       ]
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "id": "S1073",
-    "name": "Mill Street arcade · shop 4",
-    "district": "Waterfront",
-    "stage": "estimate",
-    "control_ids": "",
-    "views": "D",
-    "notes": "A low shop in the row on the north side of Mill, behind one continuous covered walk in D. It is the last before the open ground of the mill. Glover draws the same walk. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Width. Depth. Trade. Lettering. Height of the boards before it.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

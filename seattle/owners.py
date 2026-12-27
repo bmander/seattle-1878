@@ -39,6 +39,7 @@ class Owners:
     def __init__(self, t):
         self.t, self.now, self.marks, self.count, self.kept = t, None, [], 0, []
         self.lists = defaultdict(list)
+        self.boards = {}
 
     def _mark(self, label):
         t = self.t
@@ -62,6 +63,11 @@ class Owners:
     def note(self, name):
         """Remember whose the next row is of a list that goes into the index."""
         self.lists[name].append(self.now[0] if self.now else None)
+
+    def hang(self, tile, n):
+        """Remember the lettering of a board with a life of its own, by its place in the tile."""
+        if self.now and not is_site(self.now[0]):
+            self.boards[tile, n] = self.now[0]
 
     @contextmanager
     def of(self, *label, **options):
@@ -377,7 +383,7 @@ def assign(t, sites, early):
         else:
             near = [(hypot(x-a, y-b), n) for p in (-1, 0, 1) for q in (-1, 0, 1) for a, b, n in cells.get((round(x/3)+p, round(y/3)+q), ())]
             spots.append(min(near)[1] if near and min(near)[0] < 3 else town.number.get(tag[0], 0) if tag else 0)
-    signs = {name: [town.place(s[1], s[2], reach=8) for s in d[2]] for name, d in t.bins.items() if d[2]}
+    signs = {name: [town.number.get(t.owners.boards.get((name, n))) or town.place(s[1], s[2], reach=8) for n, s in enumerate(d[2])] for name, d in t.bins.items() if d[2]}
     info = dict(owners=[k or '' for k in town.ids], things=town.table(), obstacleOwners=packed(spots),
                 rowOwners={name: packed([town.number.get(k, 0) for k in rows]) for name, rows in marks.lists.items()},
                 campusOwners={part: packed(vertices.pop(name)) for part, name in grounds.items()})

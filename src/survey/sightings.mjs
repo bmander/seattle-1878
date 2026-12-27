@@ -10,6 +10,7 @@ import { beacon, slopeState } from "../beacon.js";
 import { extend } from "../city.js";
 import { sites1878 } from "../footprints.js";
 import { dig, trenched, TRENCH } from "../clearing.js";
+import { point as pointOf } from "../alki/ground.js";
 import { nearRelief } from "../horizon.js";
 import { lives } from "../lives.js";
 import { outland } from "../outland.js";
@@ -79,7 +80,7 @@ export async function town(records, packedGround) {
   const land = scene.getObjectByName("land"), blocks = open("public/coast/base.bin");
   decode(blocks, head(blocks), scene, paint);
   const slope = beacon(open("public/distance/beacon.gz"), new T.Scene(), "", {}, city.inventory.filter((s) => s.parts && s.district === "Beacon Hill"));
-  const relief = nearRelief(open("public/distance/shore.gz"), city), outer = outland(relief, slope.ground, city);
+  const relief = nearRelief(open("public/distance/shore.gz"), city), outer = outland(relief, slope.ground, city, null, pointOf(open("public/distance/alki.gz")));
   const terrain = extend(Object.assign(makeTerrain(land, meta.trees), { outland: outer }), city);
 
   // Water, leaves, distant stand-ins and the other set of steps at the bank hide nothing.

@@ -43,6 +43,12 @@ seattle/tools/stars.py keeps their places, brightness and colours.
 https://github.com/ofrohn/d3-celestial
 https://cdsarc.cds.unistra.fr/viz-bin/cat/V/137D
 
+The face of the moon is made from the CGI Moon Kit of NASA's Scientific Visualization
+Studio: the colour of the ground from the Lunar Reconnaissance Orbiter Camera (NASA/GSFC/
+Arizona State University) and the heights from the Lunar Orbiter Laser Altimeter. Public
+domain. seattle/tools/moon.py turns them to the near side and measures the slopes.
+https://svs.gsfc.nasa.gov/4720
+
 The flats, the channels and the river at the mouth of the Duwamish are traced from the
 Seattle sheet of the U.S. Geological Survey, 1:62,500, surveyed in 1894, edition of 1895,
 public domain. The heights of the ground below high tide are estimates. The tide goes by the
@@ -50,3 +56,9 @@ harmonic constants of station 9447130, Seattle, of NOAA's National Ocean Service
 the tide database of the Neaps project.
 https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif
 https://tidesandcurrents.noaa.gov/harcon.html?id=9447130
+
+The shore of Alki Point, its marsh and its creek are traced from the same sheet of 1894. The
+heights there are those of the Terrain Tiles above, at zoom 14, joined to the traced shore by
+seattle/tools/alki.py. The slope of the beach and the depths before it are estimates.
+The flat behind the point and the open ground follow the Coast Survey of 1854, register no. 432:
+https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854

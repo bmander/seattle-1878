@@ -29,7 +29,7 @@ import { meshFiles, packTown } from "./src/pack.mjs";
 import { unpack as unpackTables } from "./src/tables.js";
 import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -48,7 +48,7 @@ if (!existsSync(baked) || !existsSync(placed)) {
 const age = (file) => statSync(file).mtimeMs;
 const [newest] = ["seattle", "data"]
   .flatMap((folder) => readdirSync(folder, { recursive: true }).map((f) => folder + "/" + f))
-  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/studio\.json$/.test(f))
+  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/(studio|alki)\.json$/.test(f))
   .sort((a, b) => age(b) - age(a));
 if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked town. If it changes the town of 1878, run python3 -m seattle.town.`);
 
@@ -266,7 +266,7 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
       ...[...FIRST_FILES, ...PICTURES, WEATHER].map((f) => [f, FIRST]),
     ]),
     rest: sent([
-      ...[gablesOf(town), STARS].map((f) => [f, FIRST]),
+      ...[gablesOf(town), STARS, MOON].map((f) => [f, FIRST]),
       [GONE_FILE, FIRST, 0, REBUILT],
       // The crew begins with these.
       ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),

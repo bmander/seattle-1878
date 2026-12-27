@@ -50,7 +50,7 @@ await check("Beacon Hill", () => {
   assert.deepEqual(old.grove, now.grove);
 });
 await check("the relief beyond the town", () => {
-  for (const file of ["distance/shore.gz", "distance/ranges.gz"]) {
+  for (const file of ["distance/shore.gz", "distance/ranges.gz", "distance/alki.gz"]) {
     const [old, now] = ["public/", "dist/"].map((from) => unpackRelief(read(from + file)));
     assert.deepEqual([now.x, now.y], [old.x, old.y]);
     assert(Buffer.from(old.h.buffer).equals(Buffer.from(now.h.buffer)), file);

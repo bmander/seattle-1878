@@ -172,13 +172,18 @@ export const light = {
   other: { value: 0 },
   ...each(Object.keys(FIELDS), () => new Vector3()),
   ...each(Object.keys(PLAIN), () => 0),
-  ...each(["beamWay", "sunWay", "moonWay", "moonFace"], () => new Vector3()),
+  ...each(["beamWay", "sunWay", "moonWay"], () => new Vector3()),
   glowWay: { value: new Vector2() },
+  moonFace: { value: new Vector2() }, // how clearly the moon shows, and the share of it in the sun
+  // How dark the sky is and how strong the moonlight, for iris.js.
+  night: { value: 0 }, shine: { value: 0 },
   heaven: { value: new Matrix3() },
   ...shade.uniforms,
   ...season.uniforms,
 };
 
+// The radius of the moon in the sky, in radians. It is about twice that of the real one, as in a painting.
+export const MOON_SIZE = 0.0088;
 // The moon lights what the sun has left. Its light is more than nature gives, as in a painting.
 const MOON = [0.135, 0.178, 0.262];
 function target(at, still, pace = 0) {
@@ -188,11 +193,13 @@ function target(at, still, pace = 0) {
   const own = still ? 0 : q.after ? smooth(0, 1, abs(sun.alt - DUSK)) : 1;
   const dark = smooth(-4, -9, sun.alt), up = smooth(-0.5, 7, moon.alt), shine = own * dark * up * pow(moon.lit, 1.4) * (1 - 0.65 * cover) * (1 - 0.9 * q.deck);
   q.moon = own * up * (1 - q.deck) * smooth(4, -6, sun.alt) * smooth(0.008, 0.05, moon.lit);
-  // Stars that whirl round would glitter.
-  q.stars *= 1 - smooth(0.3, 1.2, pace);
+  // Stars that whirl round would glitter, and so would the iris, see iris.js.
+  const calm = 1 - smooth(0.3, 1.2, pace);
+  q.stars *= calm;
+  q.night = own * dark * calm;
+  q.shine = shine * calm;
   q.sunWay = way(sun.alt, sun.az);
   q.moonWay = way(moon.alt, moon.az);
-  q.waxing = moon.waxing;
   q.lit = moon.lit;
   q.moonlit = sun.alt < -2.5;
   if (q.moonlit) {
@@ -227,7 +234,9 @@ function put(q, k) {
   light.glowWay.value.set(near(light.glowWay.value.x, q.glowWay[0]), near(light.glowWay.value.y, q.glowWay[1])).normalize();
   // The ways follow late as well, or a sun that whirls round would flicker on every wall.
   for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
-  light.moonFace.value.set(q.moon, q.lit, q.waxing ? 1 : -1);
+  light.night.value = q.night;
+  light.shine.value = q.shine;
+  light.moonFace.value.set(q.moon, q.lit);
   // A sun on the very horizon would cast shadows without end.
   const w = light.beamWay.value;
   if (w.y < 0.035) w.setY(0.035).normalize();

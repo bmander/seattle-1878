@@ -4,6 +4,7 @@
 // file may change without them.
 export const titles = {
   "dzidzilalich": "Dzidzilalich, 1851 · what is drawn, and from what",
+  "alki": "Alki Point, 1851 to 1903",
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
   "hill-houses": "House studies on the hill",
@@ -39,6 +40,7 @@ export const titles = {
   "yesler-mill-and-wharf": "The mill and Yesler’s wharf",
   "pioneer-place": "Pioneer Place and the commercial district",
   "mill-street-south": "Pioneer Place | Mill Street south side",
+  "mill-street-shops": "Pioneer Place | The shops on the north side of Mill Street",
   "occidental-grocery": "Pioneer Place | The Occidental Grocery and the gallery of Sammis",
   "mill-street-commercial": "Mill Street toward Commercial",
   "mill-early-gables": "Two earlier gables near Mill",
@@ -69,9 +71,9 @@ export const titles = {
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
-export const whole = new Set(["dzidzilalich", "seattle-cemetery"]);
+export const whole = new Set(["dzidzilalich", "alki", "seattle-cemetery"]);
 // Buildings that are known from words alone.
-export const told = ({ id }) => /^(DZ|FC|CM)\d/.test(id);
+export const told = ({ id }) => /^(DZ|FC|CM)\d|^AK00([01]\d|2[0-2]|60)$/.test(id);
 
 export const marionSites = new Set(["S004","S006","S007","S068","S461","S462"]);
 
@@ -113,6 +115,7 @@ export function chapters(site) {
   if (["S095","S098","S104","S144","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))
     add("mill-street-south","mill-street-commercial");
   if (["S095","S098","S144","S146","S387","S388","S389"].includes(id)) add("occidental-grocery");
+  if (["S091","S092","S1070","S1071","S1072","S1073"].includes(id)) add("mill-street-shops");
   if (district === "Mill & Commercial") add("pioneer-place");
   if (["S382","S383","S384","S385","S381"].includes(id)) add("commercial-first-studies");
   if (["P01","P02"].includes(id)) add("mill-early-gables","mill-capped-gable");

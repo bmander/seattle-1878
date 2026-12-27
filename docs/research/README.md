@@ -42,6 +42,10 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [Dzidzilalich, 1851](dzidzilalich.md)
 
+## Across the bay
+
+- [Alki Point, 1851 to 1903](alki.md)
+
 ## Seneca to Marion
 
 - [The wharves at Seneca Street](seneca-wharves.md)
@@ -81,6 +85,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [Pioneer Place and the commercial district](pioneer-place.md)
 - [Pioneer Place | Mill Street south side](mill-street-south.md)
+- [Pioneer Place | The shops on the north side of Mill Street](mill-street-shops.md)
 - [Pioneer Place | The Occidental Grocery and the gallery of Sammis](occidental-grocery.md)
 - [Mill Street toward Commercial](mill-street-commercial.md)
 - [Two earlier gables near Mill](mill-early-gables.md)
