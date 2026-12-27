@@ -39,6 +39,7 @@ import { plume } from "./smoke.js";
 import { starMesh } from "./stars.js";
 import { soundControls } from "./sound.js";
 import { stopwatch } from "./stopwatch.js";
+import { stride } from "./stride.js";
 import { spotList } from "./survey/spotList.js";
 import { pointAt } from "./survey/pointing.js";
 import { surveyUI } from "./survey/survey.js";
@@ -140,6 +141,8 @@ function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
+// Whether one can look around: not on a flight, but on the way over an edge.
+const looking = () => !flight || !!flight.climb;
 // Whether one is up on an engine, a street car, the wagon or the bicycle. It has the date and the
 // place then. All else is the same as on foot.
 const aboard = () => workplaces.riding;
@@ -239,8 +242,8 @@ function openMap(more = {}) {
   });
   map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
 }
-// A short glide from where the camera is now to wherever the pose is next.
-function glide(distance) {
+// A short glide from where the camera is now to wherever the pose is next, or over an edge there.
+function glide(distance, edge) {
   if (!reducedMotion.matches) {
     flight = {
       hop: true,
@@ -248,6 +251,7 @@ function glide(distance) {
       t: null,
       duration: Math.min(480, 200 + 12 * distance),
       rise: Math.min(0.8, distance * 0.08),
+      ...edge,
     };
   }
 }
@@ -260,22 +264,10 @@ function hop(x, y) {
   position(x, y);
 }
 function move(dx, dy) {
-  const n = Math.ceil(Math.hypot(dx, dy) / 0.14);
-  for (let i = 0; i < n; i++) {
-    const { x, y } = pose,
-      u = x + dx / n,
-      v = y + dy / n;
-    // A new date can raise a house around the walker, who may then walk out of it.
-    const inside = !terrain.valid(x, y);
-    let target = [
-      [u, v],
-      [u, y],
-      [x, v],
-    ].find(([a, b]) => (x !== a || y !== b) &&
-      (terrain.clear(x, y, a, b) || (inside && Number.isFinite(terrain.height(a, b)))));
-    if (!target) break;
-    position(...target);
-  }
+  const { at, climb } = stride(terrain, pose.x, pose.y, dx, dy);
+  // The eye goes up before it goes on, or it would look into the bank.
+  if (climb) glide(0, { climb, duration: 240 + 60 * Math.abs(climb) });
+  if (at[0] !== pose.x || at[1] !== pose.y) position(...at);
 }
 // While comparing a photo, keep the walk as the return position. The
 // existing ?photo and ?mark parameters select the calibrated photo camera.
@@ -440,7 +432,7 @@ function frame(now) {
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
     r = k("d") - k("a");
   // Render the landing frame before walking on.
-  const travelling = !!flight;
+  const travelling = !!flight, free = looking();
   if(flight) {
     // Without a graphics card every frame is late, and a flight goes by the clock.
     if(onward(flight, gone * 1000, viewer.software ? Infinity : undefined)) setFlight(null);
@@ -452,7 +444,7 @@ function frame(now) {
   }
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
-  if (!travelling && turn) {
+  if (free && turn) {
     rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
   }
   if (!travelling && (f || r)) {
@@ -581,7 +573,7 @@ function wire() {
     { passive: false },
   );
   input = walkInput(canvas, {
-    enabled: () => !flight && !pose.photo,
+    enabled: () => looking() && !pose.photo,
     hover: cameras.hover,
     zoom: () => pose.zoom,
     setZoom(value) {

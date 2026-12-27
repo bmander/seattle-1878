@@ -1,3 +1,4 @@
+import { smooth } from "../maths.js";
 import { Vector3, Matrix4, MathUtils } from 'three';
 
 export const toWorld = ([x,y,z]) => new Vector3(x,z,-y);
@@ -61,7 +62,14 @@ export function onward(flight, ms, most = LATEST) {
   flight.t = flight.t === null ? 0 : Math.min(1, flight.t + Math.min(ms, most) / flight.duration);
   return flight.t === 1;
 }
-export function travel(camera,{from,t,rise:arc}) {
+export function travel(camera,{from,t,rise:arc,climb=0}) {
+  if (climb) {
+    // Up a bank and then on, or out over it and then down. One looks where one wants meanwhile.
+    const [on,up] = climb>0 ? [smooth(.4,1,t),smooth(0,.7,t)] : [smooth(0,.6,t),smooth(.3,1,t)];
+    const to = camera.position, {x,y,z} = from.position;
+    to.set(MathUtils.lerp(x,to.x,on), MathUtils.lerp(y,to.y,up), MathUtils.lerp(z,to.z,on));
+    return;
+  }
   const f = t*t*(3-2*t);
   const rise = arc ?? Math.min(23, camera.position.distanceTo(from.position)*.15);
   camera.position.lerp(from.position,1-f);

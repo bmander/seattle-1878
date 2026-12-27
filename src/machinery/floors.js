@@ -24,5 +24,7 @@ export function indoors(town, at, { near, look, ground = town }) {
     }
     return true;
   }
-  return { ...town, height, valid, clear };
+  // Whether the ground counts at a place, and no floor.
+  const outdoors = (x, y) => !look(x, y, at.z) && (town.outdoors?.(x, y) ?? true);
+  return { ...town, height, valid, clear, outdoors };
 }
