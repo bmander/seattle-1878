@@ -95,6 +95,18 @@ export function bake(records, buildings) {
     }
   }
 
+  // The graves lay on open ground long before the flat around them was logged. No stumps come
+  // there, and its few trees stay.
+  for (const { used, outline } of records) if (used) {
+    const xs = used.filter((_, i) => i % 2 === 0), ys = used.filter((_, i) => i % 2);
+    for (let j = floor((min(...ys) - FIELD.y) / cell); j <= (max(...ys) - FIELD.y) / cell; j++)
+      for (let i = floor((min(...xs) - FIELD.x) / cell); i <= (max(...xs) - FIELD.x) / cell; i++) {
+        // Not in the streets, which were cut through later.
+        const x = FIELD.x + (i + 0.5) * cell, y = FIELD.y + (j + 0.5) * cell;
+        if (within(used, x, y) && within(outline, x, y)) cleared[j * wide + i] = 255;
+      }
+  }
+
   // Streets with shops on them: from, to and the day of the third shop, in stretches of 80 m.
   const grid = new Map(), key = (x, y) => floor(x / 30) + "," + floor(y / 30);
   for (const lot of lots) {

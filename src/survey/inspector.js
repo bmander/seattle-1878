@@ -38,6 +38,7 @@ function reasons(life) {
     box.append(/^https?:/.test(source) ? sourceLink(sourceName(source), source) : el("small", "", source));
   // The village before the town has a chapter that gives the page for each detail.
   if (/^(DZ|V-canoe)/.test(life.id)) box.append(chapter("dzidzilalich"));
+  if (life.id === "CM0001") box.append(chapter("seattle-cemetery"));
   return box;
 }
 
