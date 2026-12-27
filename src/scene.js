@@ -372,7 +372,7 @@ const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2)
   vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}",
 }));
 // Makes the walk in steps for spare.js, so that the page goes on while it does.
-export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city, flats) {
+export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city, flats, point) {
   const { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
@@ -418,7 +418,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
   yield;
   const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = yield* horizon(
-    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)), flats);
+    shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)), flats, point);
   yield;
   scene.add(...cover);
   ahead(scene);

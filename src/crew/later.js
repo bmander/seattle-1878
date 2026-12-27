@@ -46,8 +46,8 @@ const known = (files) => once("known", async () => {
   return unpackKnown(await file(name, files));
 });
 const town1878 = (phase, files) => once("town " + phase, async () => {
-  const [grounds, index, hill, shore, flats, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
-  return { ...townFrom({ grounds, index, hill, shore, flats }, phase), first: surface(unpackFirst(first)).height };
+  const [grounds, index, hill, shore, flats, point, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
+  return { ...townFrom({ grounds, index, hill, shore, flats, point }, phase), first: surface(unpackFirst(first)).height };
 });
 
 // The files for the streets, then the plan and what each square needs.

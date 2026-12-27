@@ -11,5 +11,5 @@ const gunzip = (name) => {
 // phase says which shops stand on Mill Street and how low the yards south of it lie, see mill.js.
 // Without the flats for flats/bake.mjs, which makes them.
 export function town1878(phase = 0, bare = false) {
-  return townFrom({ grounds: gunzip("grounds.bin"), index: gunzip("coast/index.gz"), hill: gunzip("distance/beacon.gz"), shore: gunzip("distance/shore.gz"), flats: bare ? null : gunzip("distance/flats.gz") }, phase);
+  return townFrom({ grounds: gunzip("grounds.bin"), index: gunzip("coast/index.gz"), hill: gunzip("distance/beacon.gz"), shore: gunzip("distance/shore.gz"), flats: bare ? null : gunzip("distance/flats.gz"), point: gunzip("distance/alki.gz") }, phase);
 }

@@ -8,7 +8,7 @@ import { headOf, pack, packHill, packRelief } from "./repack.js";
 import { pack as packTables } from "./tables.js";
 import { REBUILT } from "./years.js";
 
-const HILL = "distance/beacon.gz", RELIEFS = ["distance/shore.gz", "distance/ranges.gz"];
+const HILL = "distance/beacon.gz", RELIEFS = ["distance/shore.gz", "distance/ranges.gz", "distance/alki.gz"];
 export const meshFiles = (tiles) => ["grounds.bin", HILL, ...RELIEFS, ...tiles];
 
 // years are those of lives.load(city), read(file) gives a file of the bake unzipped, and

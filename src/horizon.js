@@ -12,6 +12,9 @@ import { KINDS, cardGLSL } from "./season.js";
 import { meanSkyGLSL } from "./meanSky.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { bedOf, unpack as unpackBed } from "./flats/bed.js";
+import { BOUNDS, point as pointOf } from "./alki/ground.js";
+import * as alki from "./alki/mesh.js";
+import { settle } from "./alki/shoals.js";
 import { drawBed, mudflats } from "./flats/mesh.js";
 import { SEA, tide } from "./tide.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
@@ -205,9 +208,17 @@ const outskirts = use + tame;
 // Colour of the relief at a place. The strand in shaders.js takes it on toward
 // the first line of the relief, where the two meet.
 export const wild = tame + `
+#ifdef POINT
+// Alki has a mesh of its own, which lies flat, and colours of its own. See alki/mesh.js.
+float inland=1.;
+vec3 shored(vec3 col,vec3 p,float h,float light,float tuftAt);
+#endif
 vec3 wild(vec3 p){
     vec3 delta=p-cameraPosition;
     float d=length(delta),h=p.y+54.65+dot(p.xz,p.xz)/14700000.;
+#ifdef POINT
+    h=p.y+54.65;
+#endif
     vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(n.y<0.)n=-n;
     float light=dot(n,normalize(vec3(-.8,.72,-.54)));
     vec2 q=p.xz+vec2(1.27,.63)*h;
@@ -219,7 +230,15 @@ vec3 wild(vec3 p){
     // The hardwoods among the firs.
     col+=vec3(.115,.101,.058)*thicket(texture1)*smoothstep(.61,.87,texture2)*exp(-d*.0004);
     col=mix(vec3(.284,.261,.253)*(.44+.68*texture1),col,smoothstep(.7,5.3,h));
+#ifdef POINT
+    col=shored(col,p,h,light,tuftAt);
+    // No clearing of the later town greens the beach.
+    vec3 strand=col;
+#endif
     col=tame(col,p,h,light,tuftAt);
+#ifdef POINT
+    col=mix(strand,col,inland);
+#endif
     // Bare clay where the sea cuts into the land.
     float raw=smoothstep(.1,.24,1.-n.y)*smoothstep(1.5,5.,h)*smoothstep(26.,9.,h)*smoothstep(.44,.68,noise(p.xz*vec2(.031,.027))*.7+.3*tuftAt);
     col=mix(col,vec3(.262,.249,.236)*(.5+.4*light)*(.7+.6*texture1),.8*raw);
@@ -434,7 +453,8 @@ function hillSkyline(edge, x, y, z) {
   return z;
 }
 
-// The relief around the town, with its crest under the skyline of the panorama.
+// The relief around the town, with its crest under the skyline of the panorama and without the
+// false shoals off West Seattle.
 export function nearRelief(data, city) {
   const land = unpackRelief(data), { x, y, h } = land;
   for (let i = 0; i < h.length; i++) {
@@ -442,12 +462,12 @@ export function nearRelief(data, city) {
     if (at > 155 && at < 535 && h[i] > 0)
       h[i] = 54.65 + wharfSkyline(city.peterson, at, y[Math.floor(i / x.length)], h[i] - 54.65, 1);
   }
-  return land;
+  return settle(land);
 }
 
 function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
   const frontCut = city?.frontCut, strandBounds = city?.strand.bounds;
-  const { x, y, h } = local ? nearRelief(data, city) : unpackRelief(data);
+  const { x, y, h, was = h } = local ? nearRelief(data, city) : unpackRelief(data);
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
   const grows = local && growth(city.outskirts,lots), lake = local && lakeAt(city.lakes);
@@ -477,12 +497,16 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
           pos[3 * p + 1] = Math.max(-8, z) - 54.65 - (d * d) / 14700000;
           pos[3 * p + 2] = -Y;
           if (!i || !j) continue;
-          const u = h[k - 1],
-            v = h[k - x.length],
-            t = h[k - x.length - 1];
-          if (Math.min(z, u, v, t) < -500 || Math.max(z, u, v, t) < 0) continue;
+          // The trees are counted by the relief as it is in the file, so that none moves.
+          const old = was[k],
+            u = was[k - 1],
+            v = was[k - x.length],
+            t = was[k - x.length - 1];
+          if (Math.min(old, u, v, t) < -500 || Math.max(old, u, v, t) < 0) continue;
+          const sunk = old !== z || u !== h[k - 1] || v !== h[k - x.length] || t !== h[k - x.length - 1];
+          const point = local && X > BOUNDS[0] && X <= BOUNDS[1] && Y > BOUNDS[2] && Y <= BOUNDS[3];
           // Preserve the seeded tree sequence outside the replacement.
-          const inside = bounds && X > bounds[0] && X <= bounds[1] && Y > bounds[2] && Y <= bounds[3];
+          const inside = point || bounds && X > bounds[0] && X <= bounds[1] && Y > bounds[2] && Y <= bounds[3];
           // The coarse shore slopes up to the former street edge. Remove
           // its overlapping cells under the hall and the bridge to the fill.
           // North of Mill Street it would hang over the beach and the wharves.
@@ -497,10 +521,12 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
           if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
             // Ground that can hide a house, or the foot of one.
-            if (local && X < 4200 && X > -2500 && Y > -870 && Y < 6000 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)))
+            if (local && X < 4200 && X > -2500 && Y > -870 && Y < 6000 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)) ||
+              // The bluff of West Seattle, behind which Alki lies.
+              local && X <= -3600 && Y > -2700 && Y < 1100)
               cover.push(...indices.slice(-6));
           }
-          if (!local || d > 8050 || Math.min(z, u, v, t) < 2.1) continue;
+          if (!local || d > 8050 || Math.min(old, u, v, t) < 2.1) continue;
           const density =
             0.61 +
             0.22 * Math.sin(0.036 * X + 0.81 * Math.sin(0.05 * Y)) +
@@ -519,15 +545,15 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
               (0.5 + rand() * 0.84) * (17 + 12 * density) * Math.min(1, 0.7 + beyond / 420) *
               (1 + 0.55 * T.MathUtils.smoothstep(-yy, 1000, 1500));
             const base =
-              z * (1 - Math.max(r, s)) +
+              old * (1 - Math.max(r, s)) +
               u * Math.max(0, r - s) +
               v * Math.max(0, s - r) +
               t * Math.min(r, s);
             // Thin by place, not by chance, to keep the sequence.
-            if (inside || lake(xx,yy)) continue;
-            const old = grows(xx,yy) <= (Math.abs(xx*7.31+yy*3.77) % 1);
+            if (inside || sunk || lake(xx,yy)) continue;
+            const wood = grows(xx,yy) <= (Math.abs(xx*7.31+yy*3.77) % 1);
             // Where the outskirts are open the forest stood until the first years of the town.
-            if (old) felling.until(xx, yy, opened(xx, yy));
+            if (wood) felling.until(xx, yy, opened(xx, yy));
             {
               const root=base - 56.6 - (d*d)/14700000;
               const crown=hillSkyline(city.outskirts?.skyline,xx,yy,wharfSkyline(city.peterson,xx,yy,root+height));
@@ -584,7 +610,7 @@ function hem({ xs, ys, grid }, material) {
   return mesh;
 }
 // Builds what lies around the town, in steps for spare.js.
-export function* horizon(shore, ranges, probe, world, slope, city, plants, flats) {
+export function* horizon(shore, ranges, probe, world, slope, city, plants, flats, point) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
   probe = new T.Texture(probe);
@@ -619,7 +645,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   yield;
   world.outskirts.value = mask(city.outskirts, city.inventory.filter(s=>s.parts).flatMap(s=>s.parts));
   world.reach.value = reach;
-  const terrain = new T.ShaderMaterial({
+  const land = {
     side: T.DoubleSide,
     uniforms: { outskirts: world.outskirts, reach: world.reach, ...clearing, ...trench, ...headlamp, ...light },
     vertexShader: `varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -641,7 +667,8 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     }
     gl_FragColor=vec4(col,1.);
   }`,
-  });
+  };
+  const terrain = new T.ShaderMaterial(land);
   yield;
   world.pine.value = forestAtlas();
   yield;
@@ -753,6 +780,22 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   }
   const hills = yield* relief(shore, scene, terrain, trees, true, patch.bounds, city, stock);
   yield* relief(ranges, scene, terrain, trees, false);
+  const cape = pointOf(point), alkiLand = alki.draw(cape, new T.ShaderMaterial({
+    ...land,
+    defines: { POINT: "" },
+    vertexShader: alki.vertex,
+    fragmentShader: land.fragmentShader.replace("void main(){", (main) => alki.fragment + main),
+  }));
+  scene.add(alkiLand.mesh);
+  hills.push(alkiLand.shape);
+  yield;
+  for (const rows of alkiLand.groves) {
+    for (const [x, y, , , end] of rows) felling.until(x, y, end);
+    const items = rows.flatMap(([x, y, z, h]) => [x, z, -y, h]);
+    addGrove(scene, trees, items, stock);
+    addGrove(near, trees, items);
+    yield;
+  }
   scene.add(hem(city, terrain));
   // Smaller faces near the town. With two triangles of 42 km the water was left
   // out in some directions, seen from low on the beach.
@@ -883,5 +926,5 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   function plant(items) {
     for (const group of [scene, near]) first.push(addGrove(group, trees, items));
   }
-  return { scene, render, slopes, stand, stock, plant, cover: [...cover, mud.depths, near], ground: outland(nearRelief(shore, city), patch.ground, city, bedAt) };
+  return { scene, render, slopes, stand, stock, plant, cover: [...cover, mud.depths, near], ground: outland(nearRelief(shore, city), patch.ground, city, bedAt, cape) };
 }

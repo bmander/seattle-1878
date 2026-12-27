@@ -4,6 +4,7 @@
 // file may change without them.
 export const titles = {
   "dzidzilalich": "Dzidzilalich, 1851 · what is drawn, and from what",
+  "alki": "Alki Point, 1851 to 1903",
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
   "hill-houses": "House studies on the hill",
@@ -70,9 +71,9 @@ export const titles = {
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
-export const whole = new Set(["dzidzilalich", "seattle-cemetery"]);
+export const whole = new Set(["dzidzilalich", "alki", "seattle-cemetery"]);
 // Buildings that are known from words alone.
-export const told = ({ id }) => /^(DZ|FC|CM)\d/.test(id);
+export const told = ({ id }) => /^(DZ|FC|CM)\d|^AK00([01]\d|2[0-2]|60)$/.test(id);
 
 export const marionSites = new Set(["S004","S006","S007","S068","S461","S462"]);
 

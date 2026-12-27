@@ -5,7 +5,7 @@ import { bytes } from "./bytes.js";
 import { readMeshes } from "./meshes.js";
 import { decode } from "./scene.js";
 import { split } from "./chunks.js";
-import { onMesh } from "./outland.js";
+import { ACROSS, onMesh } from "./outland.js";
 import { bin } from "./maths.js";
 import { tileFile } from "./files.js";
 import { REBUILT } from "./years.js";
@@ -741,7 +741,7 @@ export function extend(terrain, info, phase=0) {
     const deck = ground(x, y);
     const pierHere = x < -360 && onPier(x, y) && wharf("yesler");
     if (!pierHere && deck === null) {
-      const far = x < xs[0] ? y > 304 : x > xs.at(-1) || y > ys.at(-1) || y < ys[0];
+      const far = x < xs[0] ? y > 304 || x < ACROSS : x > xs.at(-1) || y > ys.at(-1) || y < ys[0];
       if (far && !outland?.within(x, y)) return false;
       // Dry land, down to the line of the tide.
       const z = height(x, y);

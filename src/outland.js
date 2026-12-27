@@ -4,6 +4,8 @@ import { lakeAt } from "./lakes.js";
 import { bin } from "./maths.js";
 import { unpackRelief as unpacked } from "./repack.js";
 const SEA = -54.65, bend = 14700000;
+// West of this lies the land across the bay, where the town has no surfaces of its own.
+export const ACROSS = -3500;
 
 // Heights of a relief file, by rows from the south. Cells that are not drawn
 // are far below the ground.
@@ -115,7 +117,8 @@ function near(places, reach) {
 }
 
 // bed is the ground that the tide covers and the low land at the river, see flats/bed.js.
-export function outland({ x: xs, y: ys, h }, slope, city, bed = null) {
+// point is Alki, whose ground is finer than the relief, see alki/ground.js. There one walks everywhere.
+export function outland({ x: xs, y: ys, h }, slope, city, bed = null, point = null) {
   // The slope of Beacon Hill has many triangles. Sort them when someone goes there.
   let slopeAt;
   const edge = stitch({ x: xs, y: ys, h }, city), seam = onMesh(edge, edge.bounds), beside = rim(city);
@@ -126,8 +129,9 @@ export function outland({ x: xs, y: ys, h }, slope, city, bed = null) {
       const [a, b] = points[i], n = Math.ceil(Math.hypot(x - a, y - b) / 20);
       for (let k = 0; k <= n; k++) places.push([a + ((x - a) * k) / n, b + ((y - b) * k) / n]);
     });
-  const lake = lakeAt(city.lakes);
+  const lake = lakeAt(city.lakes), close = near(places, 150);
   function height(x, y) {
+    if (point?.inside(x, y)) return point.height(x, y);
     const [l, r, s, n] = slope.bounds;
     if (x > l && x <= r && y > s && y <= n) return (slopeAt ??= onMesh(slope, slope.bounds))(x, y);
     // Points on a line of the relief belong to the cell north or east of it.
@@ -145,8 +149,8 @@ export function outland({ x: xs, y: ys, h }, slope, city, bed = null) {
     // The lines along which the relief bends.
     axes: { x: xs, y: ys },
     // Where the walk leaves the town's own surfaces. The wharves keep theirs.
-    beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304),
-    within: near(places, 150),
+    beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304) || x < ACROSS,
+    within: (x, y) => !!point?.inside(x, y) || close(x, y),
     // What lies under high water stays as the relief has it. Nothing is built by the ebb.
     height(x, y) {
       const z = height(x, y), low = bed?.(x, y) ?? null;

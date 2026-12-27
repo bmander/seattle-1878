@@ -12,7 +12,7 @@ const pole = "timber/weathered", raw = "boards/tan", clay = "rubble/tan", dark =
 const rect = (w, d) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
 
 // Walls of logs that cross at the corners, under a gable over the first and the third of them.
-function walls(kit, w, d, high, rise) {
+export function walls(kit, w, d, high, rise) {
   const c = rect(w, d), skin = log(kit);
   c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], high, skin, { gable: i % 2 ? 0 : rise }));
   kit.fine(() => {
@@ -24,7 +24,7 @@ function walls(kit, w, d, high, rise) {
   });
 }
 // Shakes four feet long in courses, with poles on them that keep them down.
-function shakes(kit, w, d, high, rise) {
+export function shakes(kit, w, d, high, rise) {
   kit.gable([-w / 2, -d / 2, w / 2, d / 2], high, rise, { along: "v", over: 0.4, skin: "shingles/grey", trim: "weathered", deep: 0.08 });
   const slope = rise / (w / 2);
   kit.fine(() => {
@@ -36,13 +36,13 @@ function shakes(kit, w, d, high, rise) {
   });
 }
 // A stack of split sticks laid crosswise in clay, wide at the hearth. x is out from the wall.
-function chimney(kit, [u, v], way, top) {
+export function chimney(kit, [u, v], way, top) {
   const g = Math.min(0, kit.ground(u, v)) - 0.2, at = (o, a) => (way[0] ? [u + way[0] * o, v + a] : [u + a, v + way[1] * o]);
   const block = (wide, deep, z0, z1, skin) => { const p = at(0, -wide / 2), q = at(deep, wide / 2); kit.box([Math.min(p[0], q[0]), Math.min(p[1], q[1]), z0], [Math.max(p[0], q[0]), Math.max(p[1], q[1]), z1], skin); };
   block(1.5, 0.75, g, 1.5, clay), block(1.05, 0.66, 1.5, 1.95, clay), block(0.72, 0.62, 1.95, top, "log/tan");
   kit.fine(() => block(0.4, 0.42, top, top + 0.02, dark));
 }
-function door(kit, p, x, high = 1.85) {
+export function door(kit, p, x, high = 1.85) {
   kit.bar(p, x - 0.48, x + 0.48, 0, high, 0.04, raw);
   kit.fine(() => {
     // It opens in two halves, on straps of leather.
@@ -52,14 +52,14 @@ function door(kit, p, x, high = 1.85) {
     kit.bar(p, x - 0.62, x + 0.62, high, high + 0.12, 0.1, pole);
   });
 }
-function pane(kit, p, x, y, wide = 0.55, high = 0.5) {
+export function pane(kit, p, x, y, wide = 0.55, high = 0.5) {
   kit.bar(p, x - wide / 2 - 0.07, x + wide / 2 + 0.07, y - 0.07, y + high + 0.07, 0.04, pole);
   kit.fine(() => kit.bar(p, x - wide / 2, x + wide / 2, y, y + high, 0.055, "glass/black"));
 }
-const wood = (kit, u0, u1, v) => {
+export const wood = (kit, u0, u1, v) => {
   for (let z = 0; z < 0.75; z += 0.16) for (let u = u0; u < u1; u += 0.17) { const g = kit.ground(u, v) + 0.08 + z; kit.beam([u, v - 0.22, g], [u, v + 0.22, g], 0.15, 0.15, kit.chance(0.35) ? "timber/plank" : pole); }
 };
-function barrel(kit, [u, v], z = kit.ground(u, v)) {
+export function barrel(kit, [u, v], z = kit.ground(u, v)) {
   const r = 0.27, h = 0.78;
   kit.lathe([u, v], [[r * 0.86, z], [r, z + h * 0.35], [r, z + h * 0.65], [r * 0.86, z + h], [0, z + h - 0.02]], { sides: 9, skin: "boards/tan" });
   for (const k of [0.16, 0.76]) kit.cylinder([u, v], z + h * k, z + h * k + 0.06, r * 1.01, r * 1.01, { sides: 9, skin: "timber/pile", cap: false });

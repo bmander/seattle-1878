@@ -42,6 +42,10 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [Dzidzilalich, 1851](dzidzilalich.md)
 
+## Across the bay
+
+- [Alki Point, 1851 to 1903](alki.md)
+
 ## Seneca to Marion
 
 - [The wharves at Seneca Street](seneca-wharves.md)

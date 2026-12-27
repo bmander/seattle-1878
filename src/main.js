@@ -761,9 +761,9 @@ async function init() {
   const old = first.year < FROM || !entry;
   let early = files.get(LAND_FILE);
   early.catch(() => {});
-  let [painted, base, grounds, info, shore, ranges, slope, flats, probe, roads, hourly] = await Promise.all([
+  let [painted, base, grounds, info, shore, ranges, slope, flats, point, probe, roads, hourly] = await Promise.all([
     painting,
-    ...["coast/base.bin", "grounds.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz", "distance/flats.gz"].map((name) => files.get(name)),
+    ...["coast/base.bin", "grounds.bin", "coast/index.gz", "distance/shore.gz", "distance/ranges.gz", "distance/beacon.gz", "distance/flats.gz", "distance/alki.gz"].map((name) => files.get(name)),
     ...PICTURES.map(picture),
     bytes(WEATHER).catch((e) => console.error(e)),
   ]);
@@ -783,7 +783,7 @@ async function init() {
   // A photograph from before REBUILT and a list of photographs look at the town of earlier
   // years, and a fit of one's own goes by the corners of all of it.
   if (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT)) back = true;
-  viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city, flats));
+  viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city, flats, point));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
   $("millPhase").value=pose.earlyMill?"early":"later";

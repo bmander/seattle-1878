@@ -48,7 +48,7 @@ if (!existsSync(baked) || !existsSync(placed)) {
 const age = (file) => statSync(file).mtimeMs;
 const [newest] = ["seattle", "data"]
   .flatMap((folder) => readdirSync(folder, { recursive: true }).map((f) => folder + "/" + f))
-  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/studio\.json$/.test(f))
+  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/(studio|alki)\.json$/.test(f))
   .sort((a, b) => age(b) - age(a));
 if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked town. If it changes the town of 1878, run python3 -m seattle.town.`);
 

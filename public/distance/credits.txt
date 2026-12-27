@@ -56,3 +56,9 @@ harmonic constants of station 9447130, Seattle, of NOAA's National Ocean Service
 the tide database of the Neaps project.
 https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif
 https://tidesandcurrents.noaa.gov/harcon.html?id=9447130
+
+The shore of Alki Point, its marsh and its creek are traced from the same sheet of 1894. The
+heights there are those of the Terrain Tiles above, at zoom 14, joined to the traced shore by
+seattle/tools/alki.py. The slope of the beach and the depths before it are estimates.
+The flat behind the point and the open ground follow the Coast Survey of 1854, register no. 432:
+https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854
