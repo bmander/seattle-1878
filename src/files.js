@@ -10,6 +10,8 @@ export const PICTURES = ["distance/clouds.jpg", "roads.jpg"];
 export const WEATHER = "distance/weather.gz", STARS = "distance/stars.gz";
 // What each photograph shows, which only a panel, a photograph or the map asks for.
 export const SIGHTINGS = "survey/sightings.gz";
+// Where the old maps show a building, which the panel of a building asks for. See survey/oldMaps.js.
+export const OLD_MAPS = "survey/maps.gz";
 // Only a visit to a later year waits for these.
 export const STREETS_FILE = "later/streets.json";
 export const LATER_FILES = ["later/ground.gz", "later/city.gz", STREETS_FILE];

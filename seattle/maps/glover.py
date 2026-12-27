@@ -118,7 +118,7 @@ class Tie:
         self.names, self.town, self.print = list(marks), places(marks), np.array(list(marks.values()), float)
         self.plane = cv2.findHomography(self.town, self.print, cv2.RANSAC, 60)[0]
         self.back = np.linalg.inv(self.plane)
-        self.bend = self.spline(self.town, self.print-self.through(self.plane, self.town))
+        self.weights, self.bend = self.spline(self.town, self.print-self.through(self.plane, self.town))
 
     @staticmethod
     def through(m, p):
@@ -132,7 +132,7 @@ class Tie:
 
     def spline(self, at, gaps, stiff=.15):
         w = np.linalg.solve(self.kernel(at, at)+stiff*np.eye(len(at)), gaps)
-        return lambda p: self.kernel(np.reshape(p, (-1, 2)), at)@w
+        return w, lambda p: self.kernel(np.reshape(p, (-1, 2)), at)@w
 
     def pixel(self, p):
         """Print pixels of places on the ground."""
