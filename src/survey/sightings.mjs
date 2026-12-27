@@ -13,7 +13,9 @@ import { dig, trenched, TRENCH } from "../clearing.js";
 import { point as pointOf } from "../alki/ground.js";
 import { nearRelief } from "../horizon.js";
 import { lives } from "../lives.js";
-import { outland } from "../outland.js";
+import { outland, unpackRelief } from "../outland.js";
+import { bedOf, unpack as unpackBed } from "../flats/bed.js";
+import { bin } from "../maths.js";
 import { decode } from "../scene.js";
 import { whole } from "../spare.js";
 import { makeTerrain } from "../terrain.js";
@@ -81,6 +83,17 @@ export async function town(records, packedGround) {
   decode(blocks, head(blocks), scene, paint);
   const slope = beacon(open("public/distance/beacon.gz"), new T.Scene(), "", {}, city.inventory.filter((s) => s.parts && s.district === "Beacon Hill"));
   const relief = nearRelief(open("public/distance/shore.gz"), city), outer = outland(relief, slope.ground, city, null, pointOf(open("public/distance/alki.gz")));
+  // The map also shows the flats, which no photograph needs, and the country as far as one sees.
+  const chart = () => {
+    const { x, y, h } = unpackRelief(open("public/distance/ranges.gz"));
+    return {
+      outer: outland(relief, slope.ground, city, bedOf(unpackBed(open("public/distance/flats.gz"))), pointOf(open("public/distance/alki.gz"))),
+      distant(px, py) {
+        const i = bin(x, px), j = bin(y, py), k = j * x.length + i, a = (px - x[i]) / (x[i + 1] - x[i]), b = (py - y[j]) / (y[j + 1] - y[j]);
+        return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + x.length] * (1 - a) + h[k + x.length + 1] * a) * b;
+      },
+    };
+  };
   const terrain = extend(Object.assign(makeTerrain(land, meta.trees), { outland: outer }), city);
 
   // Water, leaves, distant stand-ins and the other set of steps at the bank hide nothing.
@@ -118,7 +131,7 @@ export async function town(records, packedGround) {
   const sites = new Map(sites1878(city).map((s) => [s.id, s]));
   const slopes = new Map();
   return {
-    city, found, outer,
+    city, found, outer, chart,
     // Whether a place is in or on a building, by its number.
     inside(n, x, y) {
       if (n < first) return sites.get(lives.id(n)).parts.some((part) => partGap({}, part, x, y).distance < 1);
@@ -304,7 +317,8 @@ export function pixels(photo, world, { wide, high, seen, depth }) {
 export async function sightings(records, packedGround, keep = () => {}) {
   if (!landmarkNames().length) throw Error("The landmarks are missing. Bundle this with the plugin of bundle.mjs.");
   const world = await town(records, packedGround), sites = {};
-  keep("ground", ground(world));
+  const { outer, distant } = world.chart();
+  keep("ground", ground(world.sheets(WALK), outer, distant, world.city.lakes));
   for (const [i, q] of views.entries()) {
     const photo = { ...q, when: world.city.cameras[q.letter] }, detail = Math.max(...(q.size ?? sizes[q.letter])) / WIDE;
     const drawing = draw(photo, world);

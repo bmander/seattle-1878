@@ -1804,6 +1804,11 @@ main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
 #mapNorth {left:18px;top:74px;width:44px;height:44px;pointer-events:none}
 #mapNorth path {fill:var(--gold)}
 #mapNorth text {fill:var(--gold);font:700 13px ui,sans-serif}
+#mapScale {
+  right:20px;bottom:72px;box-sizing:border-box;padding-bottom:3px;pointer-events:none;border:solid #d8d3c6;border-width:0 1px 1px;
+  text-align:center;font-size:12px;line-height:1.2;color:#e8e2d3;text-shadow:0 0 3px #121924,0 0 3px #121924;white-space:nowrap;
+}
+.has #mapScale {right:calc(min(390px,40vw) + 20px)}
 #mapWhen {left:16px;bottom:16px;display:flex;align-items:center;gap:12px;width:min(370px,calc(100% - 32px))}
 #mapDate {font:20px display,Georgia;color:var(--gold)}
 #mapYear {flex:1;min-width:0;height:36px;margin:0;accent-color:var(--gold)}
@@ -1822,7 +1827,8 @@ main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
   #atlas .x {top:10px}
   #mapWhen {left:10px;bottom:62px;width:calc(100% - 20px)}
   #mapMove {right:10px;left:10px;bottom:10px;justify-content:flex-end}
-  .has #mapWhen,.has #mapMove {display:none}
+  #mapScale {right:14px;bottom:118px}
+  .has #mapWhen,.has #mapMove,.has #mapScale {display:none}
   #mapCredits {bottom:112px}
   .has #mapCredits {bottom:47dvh}
 }
