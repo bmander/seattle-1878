@@ -36,6 +36,7 @@ import { sightedBy } from "./survey/sightedBy.js";
 import { loadSightings } from "./survey/sightings.js";
 import { outlines } from "./survey/silhouette.js";
 import { plume } from "./smoke.js";
+import { iris } from "./iris.js";
 import { moon } from "./moon.js";
 import { starMesh } from "./stars.js";
 import { soundControls } from "./sound.js";
@@ -449,6 +450,9 @@ function frame(now) {
     pose.zoom = easedZoom(pose.zoom, zoomTarget, dt);
     invalidate();
   }
+  // The iris follows the light in the view, see iris.js.
+  const adapting = iris.step(beat, pose, viewer.camera.aspect);
+  if (adapting) invalidate();
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
   if (free && turn) {
@@ -481,7 +485,7 @@ function frame(now) {
     const live = viewer.live = workplaces.lively;
     const fast =
       !!flight || streamer.stats.waiting > 0 && (!live || viewer.software) ||
-      (!pose.photo && pose.zoom !== zoomTarget) ||
+      (!pose.photo && pose.zoom !== zoomTarget) || adapting ||
       !!((r || f || turn) && !aboard() || input.active && !live) ||
       viewer.software && !!live;
     // Without a graphics card the picture in motion is as small as it may be.

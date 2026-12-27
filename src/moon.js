@@ -26,6 +26,7 @@ export const SLOPES = 0.35;
 const RELIEF = 2;
 // The radius of the moon in the sky, in radians. It is about twice that of the real one, as in a painting.
 export const MOON_SIZE = 0.0088;
+// Needs developed() and the uniforms of iris.js.
 export const moonGLSL = `
 uniform sampler2D moonMap;
 uniform vec3 moonWay,moonUp,moonFace;
@@ -33,10 +34,10 @@ uniform vec3 moonWay,moonUp,moonFace;
 // screen covers there, and still 1 unless the days run past.
 vec3 moonOn(vec3 col,vec3 v,float wide,float still){
   float d=length(v-moonWay)/${MOON_SIZE},there=moonFace.x*still;
-  if(there<=0.||d>14.)return col;
+  if(there<=0.||d>18.)return col;
   float disc=1.-smoothstep(1.-wide*.5,1.+wide*.5,d);
-  // The glow of the air around it.
-  col+=vec3(.2,.23,.27)*there*moonFace.y*exp(-max(1.,d)*.42);
+  // The glow of the air around it, and in the wide open eye.
+  col+=vec3(.2,.23,.27)*there*moonFace.y*(1.+opening)*exp(-max(1.,d)*.42/(1.+.4*opening));
   if(disc<=0.)return col;
   // Right and up on the face, and z towards us. The axis of the moon stands upright on the way of
   // the sun among the stars, so that the face leans to the left when it rises and to the right when it sets.
@@ -58,11 +59,14 @@ vec3 moonOn(vec3 col,vec3 v,float wide,float still){
   // in the middle, and a flat disc to the eye.
   float sun=max(0.,high)*smoothstep(-.06,.05,round),day=min(1.,2.*sun/(sun+max(.06,z)));
   vec3 face=vec3(1.,.965,.87)*pale*pow(day,.68);
+  // The open iris takes in so much of it that the seas are lost, and it is a white disc.
+  face=developed(face,1.+15.*opening);
   // The rest lies in the light of the earth, which is full there when the moon is new here.
   face+=vec3(.24,.27,.33)*pale*(1.-moonFace.y);
   // The brighter of the two outshines the other, the moon or the air before it. So no part of it, not
   // even a sea, is darker than the sky.
-  vec3 both=pow(pow(max(col,0.),vec3(2.5))+pow(face,vec3(2.5)),vec3(.4));
-  return mix(col,min(both,1.),disc*there);
+  vec3 both=pow(pow(developed(col,aperture),vec3(2.5))+pow(face,vec3(2.5)),vec3(.4));
+  // The last pass exposes the whole picture. The moon has its own exposure already.
+  return mix(col,developed(both,1./aperture),disc*there);
 }
 `;

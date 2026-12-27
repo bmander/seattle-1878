@@ -10,6 +10,7 @@ import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { enclose } from "./chunks.js";
 import { clearing, early, trench } from "./clearing.js";
+import { iris, lookout } from "./iris.js";
 import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
 import { easel } from "./easel.js";
@@ -351,6 +352,7 @@ export function* paint(canvas) {
   const pass = new T.Scene(), uniforms = {
     capture: { value: target.texture },
     daylight: sunTrail.uniforms.daylight,
+    ...iris.uniforms,
     sceneDepth: { value: target.depthTexture },
     invProjection: { value: new T.Matrix4() },
     shadeContacts: { value: true },
@@ -443,6 +445,8 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   const motionTarget = new T.WebGLRenderTarget(1, 1);
   motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const watch = lookout(whole);
+  send([watch.mesh]);
   const rain = rainfall(shadows.roof, uniforms.pixel);
   const sky = new T.Color(0.776, 0.804, 0.963), own = new T.Color();
   function resize() {
@@ -575,6 +579,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     renderWorld(camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
+    if (!flight) watch.look(renderer, pose, camera.aspect, surface.depthTexture);
     wetted = rain.any && !pose.photo ? surface.depthTexture : null;
     if (!wetted) return;
     shadows.overhead(renderer, camera, standing, view.hurried);

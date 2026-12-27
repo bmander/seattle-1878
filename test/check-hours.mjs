@@ -7,6 +7,7 @@ import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
+import { developed, filled, iris, opened, placed } from "../src/iris.js";
 import { called, geared, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
@@ -217,6 +218,41 @@ const lum = (c) => 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];
 for (const d of [walk, day(1878, 12, 21), day(1880, 6, 21)]) assert.ok(lum(skyOf(d + 0.5).open) > lum(evening.openLight) && lum(skyOf(d + 1 / 24).open) < lum(evening.openLight));
 for (let alt = -60; alt < 66; alt += 0.25) for (const after of [true, false]) for (const [name, v] of Object.entries(palette(alt, after))) assert.ok([v].flat().every(Number.isFinite), name);
 assert.ok(awake(21) > 0.99 && awake(3) < 0.2 && awake(3) > 0);
+
+// The iris stands open in the moonlight and closes when one zooms in on the moon.
+{
+  const full = day(1878, 9, 10) + 22 / 24, wide = 16 / 9, { aperture, opening } = iris.uniforms;
+  when.to(full);
+  for (let i = 0; i < 600; i++) daylight.step(1 / 60);
+  const m = moonAt(full, 22), [x, y, z] = way(m.alt, m.az), at = { yaw: Math.atan2(-z, x), pitch: Math.asin(y) };
+  const look = (pose, frames = 600) => { let n = 0; while (n < frames && iris.step(1 / 60, pose, wide)) n++; return n; };
+  const { across, up } = placed({ ...at, zoom: 3 }, wide, { x, y, z });
+  near(Math.hypot(across, up), 0, 1e-9, "The moon in the middle");
+  const right = placed({ yaw: at.yaw + 0.1, pitch: at.pitch }, wide, { x, y, z }), low = placed({ yaw: at.yaw, pitch: at.pitch + 0.1 }, wide, { x, y, z });
+  assert.ok(right.across > 0.05 && low.up < -0.05 && !placed({ yaw: at.yaw + Math.PI, pitch: 0 }, wide, { x, y, z }));
+  look({ ...at, zoom: 1 });
+  assert.ok(aperture.value > 1.1 && opening.value > 0.9, `Wide in the moonlight ${aperture.value}, ${opening.value}`);
+  const closing = look({ ...at, zoom: 5 });
+  assert.ok(aperture.value < 0.6 && opening.value < 0.1, `Close to the moon ${aperture.value}, ${opening.value}`);
+  const opens = look({ ...at, zoom: 1 });
+  assert.ok(closing > 20 && opens > closing && opens < 240, `It closes in ${closing} frames and opens in ${opens}`);
+  // Not for the moon behind a roof, nor for a dark house elsewhere.
+  iris.seen = 0;
+  assert.equal(look({ ...at, zoom: 5 }), 0);
+  iris.seen = 1;
+  assert.equal(look({ yaw: at.yaw + 1, pitch: 0, zoom: 5 }), 0);
+  // It is the same on a phone that stands upright.
+  for (const aspect of [0.46, 1, wide, 2.4]) assert.ok(filled(placed({ ...at, zoom: 1 }, aspect, { x, y, z })) < 0.05 && filled(placed({ ...at, zoom: 5 }, aspect, { x, y, z })) > 0.95, `Zoom in a window of ${aspect}`);
+  // A photograph and the day have no part in it.
+  iris.step(1 / 60, { ...at, zoom: 5, photo: {} }, wide);
+  when.to(day(1878, 9, 10) + 0.5);
+  for (let i = 0; i < 600; i++) daylight.step(1 / 60);
+  assert.ok(!iris.step(1 / 60, { ...at, zoom: 5 }, wide) && aperture.value === 1 && opening.value === 0);
+  assert.deepEqual(opened(0, 0, 0), { aperture: 1, opening: 0 });
+  for (const g of [0.45, 1, 1.4]) for (const c of [0, 0.2, 0.7, 1]) near(developed(developed(c, g), 1 / g), c, 1e-9, "The exposure undone");
+  when.rest();
+  still("After the moon");
+}
 
 // However fast one pulls the days past the needle, there are no more than three flashes in a
 // second: rises and falls of a tenth of full white, see check-sun.mjs.

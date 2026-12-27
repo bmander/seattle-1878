@@ -6,6 +6,7 @@ import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { light, lightGLSL } from "./daylight.js";
+import { developedGLSL, iris } from "./iris.js";
 import { MOON_SIZE, moon, moonGLSL } from "./moon.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { KINDS, cardGLSL } from "./season.js";
@@ -70,7 +71,7 @@ vec3 skyAt(vec3 v) {
 }
 `;
 // What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
-const bodies = moonGLSL + `
+const bodies = developedGLSL + moonGLSL + `
 uniform float starLight;
 uniform mat3 heaven;
 // The sun itself and the moon with its phase, before the sky and behind its clouds.
@@ -597,7 +598,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 48, 24),
     new T.ShaderMaterial({
-      uniforms: { ...uniforms, ...moon.uniforms },
+      uniforms: { ...uniforms, ...moon.uniforms, ...iris.uniforms },
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 dir;

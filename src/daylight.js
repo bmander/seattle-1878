@@ -174,6 +174,8 @@ export const light = {
   ...each(Object.keys(PLAIN), () => 0),
   ...each(["beamWay", "sunWay", "moonWay", "moonUp", "moonFace"], () => new Vector3()),
   glowWay: { value: new Vector2() },
+  // How dark the sky is and how strong the moonlight, for iris.js.
+  night: { value: 0 }, shine: { value: 0 },
   heaven: { value: new Matrix3() },
   ...shade.uniforms,
   ...season.uniforms,
@@ -188,8 +190,11 @@ function target(at, still, pace = 0) {
   const own = still ? 0 : q.after ? smooth(0, 1, abs(sun.alt - DUSK)) : 1;
   const dark = smooth(-4, -9, sun.alt), up = smooth(-0.5, 7, moon.alt), shine = own * dark * up * pow(moon.lit, 1.4) * (1 - 0.65 * cover) * (1 - 0.9 * q.deck);
   q.moon = own * up * (1 - q.deck) * smooth(4, -6, sun.alt) * smooth(0.008, 0.05, moon.lit);
-  // Stars that whirl round would glitter.
-  q.stars *= 1 - smooth(0.3, 1.2, pace);
+  // Stars that whirl round would glitter, and so would the iris, see iris.js.
+  const calm = 1 - smooth(0.3, 1.2, pace);
+  q.stars *= calm;
+  q.night = own * smooth(-4, -10, sun.alt) * calm;
+  q.shine = shine * calm;
   q.sunWay = way(sun.alt, sun.az);
   q.moonWay = way(moon.alt, moon.az);
   q.moonUp = way(moon.pole.alt, moon.pole.az);
@@ -228,6 +233,8 @@ function put(q, k) {
   light.glowWay.value.set(near(light.glowWay.value.x, q.glowWay[0]), near(light.glowWay.value.y, q.glowWay[1])).normalize();
   // The ways follow late as well, or a sun that whirls round would flicker on every wall.
   for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["moonUp", q.moonUp], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
+  light.night.value = q.night;
+  light.shine.value = q.shine;
   light.moonFace.value.set(q.moon, q.lit, q.waxing ? 1 : -1);
   // A sun on the very horizon would cast shadows without end.
   const w = light.beamWay.value;
