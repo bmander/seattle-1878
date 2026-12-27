@@ -2,10 +2,10 @@
 // the piece of the rule at the needle is so large that one sees its hours: skies in the colours
 // of each hour, with the weather, the way of the sun and the moon of that night. Towards the rim
 // the days crowd together until they are as small as the years outside.
-// A press on it sets a point, and the further one drags to its side, the faster the time goes by,
-// on to the right and back to the left. At the point it stands still, a little beside it hours go
-// by, and with every bit of the way more, until it is years. It stops where one lets go. The
-// glass always enlarges as much, so at that pace the days rush by under it.
+// The rule and the glass are each pulled by themselves, and what one takes hold of stays under the
+// finger: years on the rule, hours in the glass. With shift the rule is geared down, so that one
+// can choose a week. The glass always enlarges as much, so on a pull of the rule the days rush by
+// under it.
 import { skyOf } from "./daylight.js";
 import { clamp, mix } from "./maths.js";
 import { heightAt, moonAt } from "./sun.js";
@@ -14,21 +14,15 @@ import { LAST, SUMMER, YEAR, dayOf, oclock, still, weekday, when, yearOf } from 
 import { RULE, go as journey, notch } from "./timeline.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
-// Days a second a little beside the point where a drag began, and at the end of its reach.
-const CREEP = 1 / 24, TOP = 20 * YEAR;
-// How many days a second go by with a drag of so many pixels. It grows as the exponential of the way.
-export const throttle = (px, reach) => Math.sign(px) * CREEP * (exp(clamp((abs(px) - 4) / (reach - 4)) * Math.log(TOP / CREEP + 1)) - 1);
-// From so many days a second on, the date moves by whole days and keeps the hour of the start.
-const DAILY = 4;
-// The wheel pulls the rule. In pixels a second: up to the first it moves the hours, from the second on the rule itself.
-const SLOW = 160, FAST = 640;
-// Where a day takes fewer pixels than this, the date moves by whole days and keeps its hour.
-const WHOLE = 12;
+// How many pixels one pulls the rule for a day while shift is down. A week takes seven times that.
+const FINE = 1;
+// How many pixels one has to pull for a day: unit in the glass, and on the rule pixels for a year.
+export const geared = ({ hours, fine }, unit, pixels) => hours ? unit : fine ? FINE : pixels / YEAR;
+// A pull that ends in motion runs on, and dies away over so many seconds down to so many pixels a second.
+const COAST = 0.42, CREEP = 20;
 // Days from picture to picture that the glass shows at most, and over how much of a day they blur at most.
 const RUSH = 0.3, BLUR = 0.94;
 const MARCH = 80;
-// How many pixels one has to pull for a day at a speed: unit under the glass, and least on the rule.
-export const geared = (speed, unit, least) => unit * (least / unit) ** clamp(Math.log(max(1, speed) / SLOW) / Math.log(FAST / SLOW));
 const { abs, exp, floor, max, min, PI, round, sin } = Math;
 const css = (c, a = 1) => `rgba(${c.map((v) => round(clamp(v) * 255)).join()},${a})`;
 
@@ -62,9 +56,11 @@ export function glass({ half, rim, unit, pixels }) {
 
 export function ribbon(rule) {
   const $ = (id) => document.getElementById(id);
-  const box = $("timeline"), line = $("throttle"), strip = $("strip");
+  const box = $("timeline"), strip = $("strip");
   const pen = strip.getContext("2d"), tiles = new Map(), first = dayOf(SUMMER), last = dayOf(LAST) + 1 - 1e-5;
-  let mine = 0, held = null, speed = 0, gear = 104, flow = 0, phase = 0, tint = null, was = when.at, spare = 0, far = false, since = 0, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34, wheel = 0, turn = 0, driven = false;
+  // A pull: grip says what it has hold of, turn the days that the next frame has to go, and speed the pixels a second.
+  let held = null, pulling = false, grip = { hours: false, fine: false }, turn = 0, speed = 0, wheel = 0, spare = 0, mine = 0;
+  let flow = 0, phase = 0, tint = null, was = when.at, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34;
 
   // One strip from noon to noon, so that no night is cut in two. While the years run past, their
   // weather would flash. Then the days are fair, and those of half a month share one.
@@ -226,7 +222,6 @@ export function ribbon(rule) {
     const [w, h] = [strip.clientWidth, strip.clientHeight], d = min(3, window.devicePixelRatio || 1);
     if (!w || (w === wide && h === high && d === dots)) return;
     [wide, high, dots, unit, rim] = [w, h, d, ...(w < 300 ? [82, 22] : [104, 34])];
-    gear = unit;
     strip.width = round(wide * dots);
     strip.height = round(high * dots);
     tiles.clear();
@@ -242,7 +237,8 @@ export function ribbon(rule) {
     strip.setAttribute("aria-valuetext", `${weekday(at)}, ${oclock(when.hour)}, ${called(at)}`);
   }
   function stop() {
-    speed = turn = 0;
+    speed = turn = wheel = spare = 0;
+    pulling = false;
   }
   const go = (to, animate = false) => {
     if (when.to(clamp(to, first, last), { animate, follows: !animate }) === false) {
@@ -258,16 +254,10 @@ export function ribbon(rule) {
     heading = (when.gliding ? heading : when.at) + days;
     go(heading, true);
   }
-  // Goes on by so many days, or parts of one. If whole, what is left of a day waits and the hour stays.
-  function move(days, whole) {
-    if (whole) {
-      // The hours that went by before it was fast do not count for the date, but the glass goes on from there.
-      if (!far) {
-        const here = at;
-        go(floor(when.at) + since);
-        spare = here - when.at;
-      }
-      far = true;
+  // Goes on by so many days, or parts of one. The rule moves the date by whole days, so that the
+  // hour stays, and what is left of a day waits.
+  function move(days) {
+    if (!grip.hours) {
       spare += days;
       days = Math.trunc(spare);
       spare -= days;
@@ -275,70 +265,72 @@ export function ribbon(rule) {
       const most = clamp(days, first - floor(when.at), floor(last) - floor(when.at));
       if (most !== days || when.at + spare > last || when.at + spare < first) spare = 0;
       days = most;
-    } else {
-      days += spare;
-      spare = 0;
     }
     if (days) go(when.at + days);
-    at = clamp(when.at + spare, first, last);
+    // Geared down, the glass shows the very day that is chosen.
+    at = clamp(when.at + (grip.fine ? 0 : spare), first, last);
   }
   const away = () => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard, #cab:not([hidden])"));
-  const pull = (px) => move(px / gear, gear < WHOLE);
-  // After a pull through the years the date falls into the place of an event close by.
+  function begin(hours, fine) {
+    stop();
+    grip = { hours, fine };
+    mine = when.moves;
+  }
+  function pull(px) {
+    pulling = true;
+    turn += px / geared(grip, unit, rule.pixels);
+  }
+  // After a pull of the rule the date falls into the place of an event close by, but not out of a
+  // week that somebody has chosen.
   function settle() {
-    const by = far && rule.beside(yearOf(floor(when.at)), 5);
+    const by = !grip.hours && !grip.fine && rule.beside(yearOf(floor(when.at)), 5);
+    stop();
     if (by && by.at !== when.goal) journey(by.at);
-    [far, spare, mine] = [false, 0, when.moves];
+    mine = when.moves;
   }
   strip.setAttribute("aria-valuemin", first);
   strip.setAttribute("aria-valuemax", floor(last));
 
-  const begin = () => ([far, spare, since] = [false, 0, when.at % 1]);
-  // The line from the point of the press to the finger.
-  function draw() {
-    line.hidden = !held?.moved;
-    if (line.hidden) return;
-    const r = box.getBoundingClientRect(), px = held.x - held.from;
-    line.style.left = `${held.from - r.left}px`;
-    line.style.top = `${held.y - r.top}px`;
-    line.style.width = `${abs(px)}px`;
-    line.style.transform = px < 0 ? "scaleX(-1)" : "";
-  }
   function drop() {
     held = null;
     box.classList.remove("held");
-    draw();
   }
   box.onpointerdown = (e) => {
     if (held || e.button) return;
-    stop();
-    begin();
-    held = { id: e.pointerId, from: e.clientX, x: e.clientX, y: e.clientY, moved: false };
+    // A press on what still runs on only stops it.
+    const caught = !!speed;
+    begin(e.target === strip, e.shiftKey);
+    held = { id: e.pointerId, from: e.clientX, x: e.clientX, t: e.timeStamp, moved: false, caught };
   };
   box.onpointermove = (e) => {
     if (e.pointerId !== held?.id) return;
-    held.x = e.clientX;
+    let px = held.x - e.clientX;
+    const dt = max(1, e.timeStamp - held.t) / 1000;
     if (!held.moved) {
-      if (abs(held.x - held.from) < 4) return;
+      if (abs(px) < 4) return;
+      // What it took to tell a drag from a click does not count.
+      px -= 4 * Math.sign(px);
       held.moved = true;
       box.setPointerCapture(e.pointerId);
       box.classList.add("held");
     }
-    draw();
+    // Once geared down it stays so to the end, or the date would jump if shift goes up before the finger.
+    grip.fine ||= e.shiftKey;
+    speed += (px / dt - speed) * (1 - exp(-dt / 0.03));
+    pull(px);
+    [held.x, held.t] = [e.clientX, e.timeStamp];
   };
   const release = (e) => {
     if (e.pointerId !== held?.id) return;
-    const { moved } = held;
+    const { moved, caught, t } = held;
     drop();
-    if (moved) settle();
-    else if (e.type === "pointerup") press(e.clientX, e.target === strip);
+    if (e.type === "pointercancel" || e.timeStamp - t > 90 || grip.fine || still()) speed = 0;
+    if (!moved && !caught && e.type === "pointerup") press(e.clientX, e.target === strip);
     // Afterwards the arrow keys walk again. Whoever comes here by Tab moves the time with them.
     if (box.contains(document.activeElement)) document.activeElement.blur();
   };
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
-  // The way to full speed. Close to the edge of the page it is shorter, as the finger has no more.
-  const reach = () => clamp((held.x > held.from ? window.innerWidth - held.from : held.from) - 10, 70, min(320, box.clientWidth * 0.42));
   // A place under the glass is an hour, and one on the rule or at the rim a year.
   function press(clientX, inside) {
     const r = box.getBoundingClientRect(), x = clientX - r.left - r.width / 2, lens = glass({ half: wide / 2, rim, unit, pixels: rule.pixels });
@@ -346,21 +338,15 @@ export function ribbon(rule) {
     const year = when.goal + (inside ? lens.day(x) / YEAR : x / rule.pixels);
     journey((rule.beside(year, 9) ?? { at: year }).at);
   }
-  // The wheel pulls as well, and also goes the further the faster it turns.
-  let turned = -1e9;
+  // The wheel pulls what it turns over.
   box.addEventListener("wheel", (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.ctrlKey || held) return;
-    const by = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY, px = clamp(by * (e.deltaMode ? 24 : 1), -120, 120) / 4;
-    if (wheel <= 0) {
-      begin();
-      mine = when.moves;
-    }
-    speed += (px / clamp((e.timeStamp - turned) / 1000, 0.012, 0.3) - speed) * 0.4;
-    turned = e.timeStamp;
+    const by = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY, hours = e.target === strip;
+    if (wheel <= 0 || grip.hours !== hours || grip.fine !== e.shiftKey) begin(hours, e.shiftKey);
     wheel = 0.16;
-    turn += px;
+    pull(clamp(by * (e.deltaMode ? 24 : 1), -120, 120) / 4);
   }, { passive: false });
   strip.onkeydown = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -376,7 +362,9 @@ export function ribbon(rule) {
   return {
     stop,
     // Whether a hand is on it.
-    get busy() { return !!(held?.moved || speed); },
+    get busy() { return !!held?.moved || pulling; },
+    // Whether the date was chosen with shift. It counts until somebody goes elsewhere.
+    get fine() { return grip.fine && mine === when.moves; },
     // , and . go back and on by an hour, with shift by a day.
     key(e) {
       const way = { Comma: -1, Period: 1 }[e.code] ?? { ",": -1, "<": -1, ".": 1, ">": 1 }[e.key];
@@ -387,29 +375,26 @@ export function ribbon(rule) {
     // The time that the hand sets, before the frame looks at the date. Gives the days that went
     // by, from one time to another, or null. They go by without steps where the date takes them whole.
     drive(dt) {
-      driven = false;
-      if (!wide || away()) return null;
-      // The glass may still be on its way to a date that was set before the press.
-      if ((held?.moved || wheel > 0) && !far && abs(at - when.at) > 1.5) at = when.at;
-      const from = at;
+      if (!wide || !pulling || away()) return null;
       // Somebody has moved the date by other means.
-      if (speed && !held && mine !== when.moves) stop();
-      if (held?.moved) {
-        const pace = throttle(held.x - held.from, reach()), whole = abs(pace) > DAILY;
-        // Back among the hours nothing draws it to an event.
-        if (!whole) far = false;
-        driven = true;
-        move(pace * dt, whole);
-      } else if (wheel > 0) {
-        driven = true;
-        pull(turn);
-        turn = 0;
-        if ((wheel -= dt) <= 0) {
-          stop();
-          settle();
-        }
+      if (!held && mine !== when.moves) {
+        stop();
+        return null;
       }
-      return driven && !still() ? [from, abs(at - from) < 1e-4 ? from : at] : null;
+      // The glass may still be on its way to a date that was set before the press.
+      if (abs(at - when.at) > 1.5) at = when.at;
+      const from = at, days = turn;
+      turn = 0;
+      if (held || wheel > 0) wheel -= dt;
+      else if (speed) {
+        move((speed * dt) / geared(grip, unit, rule.pixels));
+        speed *= exp(-dt / COAST);
+        if (abs(speed) < CREEP || when.at >= last || when.at <= first) speed = 0;
+      }
+      if (days) move(days);
+      const to = at;
+      if (pulling && !held && !speed && wheel <= 0) settle();
+      return still() ? null : [from, abs(to - from) < 1e-4 ? from : to];
     },
     // Every frame.
     run(dt) {
@@ -422,15 +407,13 @@ export function ribbon(rule) {
       if (!wide) return;
       // Two pictures can have the same time.
       dt = clamp(dt, 1e-3, 0.1);
-      if (!driven) {
+      if (!pulling) {
         // On the way to a date that was set otherwise. The hours are there at once.
         const away = when.at - at;
         at = when.gliding || abs(away) < 0.002 || still() ? when.at : at + away * (1 - exp(-dt / 0.12));
       }
-      const to = geared(abs(speed), unit, rule.pixels / YEAR), moved = at - was, pace = still() && !held && !speed ? 0 : clamp(moved / dt, -150, 150);
+      const moved = at - was, pace = still() && !pulling ? 0 : clamp(moved / dt, -150, 150);
       was = at;
-      gear *= (to / gear) ** (1 - exp(-dt / (to < gear ? 0.035 : 0.22)));
-      if (abs(gear - to) < to * 0.003) gear = to;
       flow += (pace - flow) * (1 - exp(-dt / 0.05));
       if (abs(flow) < 0.02) flow = 0;
       // Above a third of a day from picture to picture the eye would see it run backwards.

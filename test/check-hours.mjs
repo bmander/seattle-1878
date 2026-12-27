@@ -7,7 +7,7 @@ import { weather } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
 import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
-import { called, geared, glass, throttle } from "../src/ribbon.js";
+import { called, geared, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -121,23 +121,14 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
   }
 }
 
-// A drag sets the speed: none at its point, hours close to it, and with every bit of the way so many times more.
-{
-  const go = (px) => throttle(px, 324);
-  assert.ok(go(0) === 0 && go(3) === 0 && go(4) === 0);
-  assert.ok(go(40) > 1 / 24 && go(40) < 0.5 && go(-40) === -go(40));
-  near(go(324), 20 * YEAR, 1e-6);
-  assert.equal(go(900), go(324));
-  for (let px = 5; px < 324; px++) assert.ok(go(px + 1) > go(px));
-  for (const px of [100, 150, 200]) near((go(px + 80) + 1 / 24) / (go(px) + 1 / 24), (go(px + 100) + 1 / 24) / (go(px + 20) + 1 / 24), 1e-6);
-}
-// A slow turn of the wheel moves the hours, a fast one the rule itself, and between them it goes by degrees.
-{
-  const least = 22 / YEAR;
-  assert.equal(geared(0, 104, least), 104);
-  assert.equal(geared(120, 104, least), 104);
-  near(geared(5000, 104, least), least, 1e-9);
-  for (let v = 170; v < 630; v += 10) assert.ok(geared(v + 10, 104, least) < geared(v, 104, least));
+// What one takes hold of stays under the finger: a day in the glass and a year on the rule. With
+// shift a week on the rule is wide enough to choose, and a year still fits on the page.
+for (const [unit, pixels] of [[104, 22], [82, 13]]) {
+  assert.equal(geared({ hours: true, fine: false }, unit, pixels), unit);
+  assert.equal(geared({ hours: true, fine: true }, unit, pixels), unit);
+  near(geared({ hours: false, fine: false }, unit, pixels) * YEAR, pixels, 1e-9, "A year on the rule");
+  const day = geared({ hours: false, fine: true }, unit, pixels);
+  assert.ok(day * 7 >= 5 && day * YEAR < 500, `A week takes ${day * 7} pixels`);
 }
 // On a pull through the years the goal goes ahead at its hour, and the date follows. By hours it comes at once.
 {
@@ -148,6 +139,8 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
   when.to(walk + 4000.75, { follows: true });
   assert.ok(when.now === WALK && dayOf(when.goal) === walk + 4000);
   near(when.hour, 18, 1e-9);
+  // Whoever chooses the very day reads where it goes, and else where the town is.
+  assert.deepEqual([moment(true).date, moment().date], ["Sat 13 Apr 1889", "1 May 1878"]);
   for (let i = 0; when.now !== when.goal; i++) { assert.ok(i < 2000); when.step(1 / 60); }
   assert.equal(dayOf(when.now), walk + 4000);
   near(when.hour, 18, 1e-9);
