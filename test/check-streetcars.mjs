@@ -26,7 +26,7 @@ const traffic = (year, more = {}) => {
 const dates = (() => {
   const all = new Set([FIRE]);
   for (const r of [...cars, ...lines.flatMap((l) => l.routes.flat()).map((id) => tracks.get(id.replace(/^-/, "")))])
-    for (const t of span(r)) if (Number.isFinite(t) && t > 1887 && t < LAST) all.add(t);
+    for (const t of span(r)) if (Number.isFinite(t) && t > 1884 && t < LAST) all.add(t);
   return [...all].sort((a, b) => a - b);
 })();
 const moments = [...dates.flatMap((t) => [t, t - 0.004]), 1893.2].sort((a, b) => a - b);
@@ -110,7 +110,7 @@ await check("cars stand clear of each other, of houses and of the fleet", () => 
 
 await check("rails are smooth and fit the ground", () => {
   const wrong = [];
-  for (const year of [1889.3, 1890.95, 1893]) for (const line of lines) {
+  for (const year of [1887, 1889.3, 1890.95, 1893]) for (const line of lines) {
     const route = routeOn(line.id, year);
     if (!route) continue;
     // Where the ways part into two streets the middle is the way out.
@@ -138,7 +138,7 @@ await check("rails lie in the streets that they run through", () => {
   // Where the record has its own level it may stand on a trestle or in a cut, but not beside
   // a paved street on a bank of its own.
   const wrong = [];
-  for (const year of [1889.3, 1890.95, 1893.2]) for (const { id } of lines) {
+  for (const year of [1887, 1889.3, 1890.95, 1893.2]) for (const { id } of lines) {
     const route = routeOn(id, year);
     if (!route) continue;
     for (const way of route.rails.length > 1 ? [1, -1] : [1]) {
@@ -256,7 +256,7 @@ await check("cars nose to nose on one track get past each other", () => {
   }
 });
 const runs = [];
-for (const line of lines) for (const year of [1889.3, 1890.95, 1893.2]) if (cars.some((c) => c.line === line.id && alive(c, year)) && routeOn(line.id, year)) runs.push([line.id, year]);
+for (const line of lines) for (const year of [1887, 1889.3, 1890.95, 1893.2]) if (cars.some((c) => c.line === line.id && alive(c, year)) && routeOn(line.id, year)) runs.push([line.id, year]);
 for (const [line, year] of runs) await check(`${line} runs for an hour in ${year}`, () => {
   const { state, mine, far, turns } = run(line, year, 3600), wrong = [];
   for (const c of mine) {

@@ -1,6 +1,6 @@
-# Street railways, 1888 to 1893
+# Street railways, 1884 to 1893
 
-What the cable and electric cars of the town ran on, when, and how we know. The tracks are in
+What the horse, cable and electric cars of the town ran on, when, and how we know. The tracks are in
 `data/later/ground/carlines.json`, the lines and cars in `data/later/streetcars.json`.
 
 ## How far the sources go
@@ -20,6 +20,21 @@ the Front Street line.
 
 A search summary gave a gauntlet track and a Vogel and Whelan grip to Front Street. That passage seems to
 be about Butte in Montana, so it is not used.
+
+## The horse cars of Second Street
+
+- **Opened** on 23 September 1884, and gone by 5 April 1889, when the electric cars had taken over (extract).
+- **Way**: along Second Street, from the foot of the hill to Pike Street (extract). EB (seen) has the curve from South Second into
+  Mill Street, with a radius of about 13 m. South to Washington Street is a guess.
+- **Cars**: four, with twenty horses, says an extract. EB shows No. 4 with two light horses side by side, CJ the open No. 5 and the
+  closed No. 4, each with two dark horses, before the stable at Pike (both seen). No pole can be seen between the horses.
+  Nos. 2 and 6 are guesses.
+- **Horses**: in 1885 an extra horse was put to each car for the hills (extract). No picture seen shows it. The model has two. It climbs
+  up to 10 per cent on the ground of the model, and there the horses have to rest on the way.
+- **Turnouts**: no source has them. CI (seen) shows one track, and a car beside the rails that run on up the street. So there is one turnout
+  south of Pike. Two more are guesses, since four cars could not pass on one track.
+- **No. 6** stood on Front Street in the walk before. No source has a horse track there, so it stands in a turnout of Second Street now.
+- **Not found**: how the cars turned at the ends, their weight, and the kind of brake.
 
 ## The five main lines
 
@@ -207,7 +222,7 @@ Guessed:
 - Dorpat: [Front Street](https://pauldorpat.com/2020/05/28/seattle-now-then-post-fire-front-street-cable-railway-1889/),
   [Madison](https://pauldorpat.com/2011/05/21/seattle-now-then-madison-trolley-accident/),
   [Second Street](https://pauldorpat.com/2012/06/24/seattle-now-then-yeslers-sheds/).
-- HistoryLink: [Front Street line](https://www.historylink.org/File/20701), [first electric cars](https://www.historylink.org/File/1970),
+- HistoryLink: [horse cars](https://www.historylink.org/File/2691), [Front Street line](https://www.historylink.org/File/20701), [first electric cars](https://www.historylink.org/File/1970),
   [Yesler line](https://www.historylink.org/File/2690), [street railways](https://www.historylink.org/File/2707),
   [Lake Union](https://www.historylink.org/File/7303).
 - Lists: [cable cars](https://www.cable-car-guy.com/html/ccsea.html),

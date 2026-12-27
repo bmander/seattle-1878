@@ -1,9 +1,10 @@
 # Drive the street cars
 
-From September 1888 cable cars run through Seattle, and from March 1889 electric ones. Each of them stands on its line in the walk and can be driven. Move the slider to a year between 1888 and 1893, walk up to a car and press E, or open one of these:
+From September 1884 horse cars run through Seattle, from September 1888 cable cars, and from March 1889 electric ones. Each of them stands on its line in the walk and can be driven. Move the slider to a year between 1884 and 1893, walk up to a car and press E, or open one of these:
 
 | Line | Open in the walk | From |
 | --- | --- | --- |
+| Second Street, horses | [No. 4 with two greys, 1884](http://127.0.0.1:3000/?car=C-horse-1), [the open car, 1886](http://127.0.0.1:3000/?car=C-horse-3) | September 1884, until April 1889 |
 | Yesler Avenue and Jackson Street, cable | [a grip car with its trailer, 1888](http://127.0.0.1:3000/?car=C-yesler-1) | September 1888 |
 | Front Street, cable | [the train of 1889](http://127.0.0.1:3000/?car=C-front-1), [a closed car of 1890](http://127.0.0.1:3000/?car=C-first-1) | March 1889 |
 | Second Street, electric | [the first electric cars](http://127.0.0.1:3000/?car=C-electric-2), [a larger car of 1892](http://127.0.0.1:3000/?car=C-consolidated-1) | March 1889 |
@@ -14,6 +15,18 @@ James Street and eight outer lines, from Ballard to Georgetown, follow in 1890 t
 ## At the levers
 
 Point at a lever and pull it, or use its key or the panel. WASD moves about the platform and leans out. Shift with the arrow keys turns the head. A line at the top says what to do next. The rule book (U) explains the car. E steps down, but only at a stand. The slider of the years is out of reach while you drive.
+
+**A horse car** has two horses, and they can only pull. They cannot push the car back or hold it. The brake does that.
+
+| Key | |
+| --- | --- |
+| ↑ | get up: from a stand to a walk, and from a walk to a trot |
+| ↓ | whoa: from a trot to a walk, and from a walk to a stand |
+| B V | brake crank on, off |
+| Q | has the horses led round to the other end |
+| Space, X | gong, headlamp |
+
+To start: ↑, and then V. To stop: ↓ and B together. Downhill keep some brake on, or the car runs up on their heels. Uphill they tire. Let them stand with the brake on until they have their breath again.
 
 **A cable car has no engine.** A rope runs in a slot under the street, always at the same speed, and the car holds on to it.
 
@@ -46,7 +59,7 @@ To start: T, a little ↑ to close the jaws on the rope, 1 to have the brake beh
 
 To start: wind the brake off with V, then take the points one after another. The first ones are only for starting.
 
-Both kinds have the usual ends of the usual mistakes. A grip that slips too long burns out, a car that loses the rope on a hill runs away, a motor held on a hill with the current chars, and a corner taken too fast puts the car in the street. **Begin again** puts the car back where it stood.
+All three kinds have the usual ends of the usual mistakes. A grip that slips too long burns out, a car that loses the rope on a hill runs away, a motor held on a hill with the current chars, a horse car that nobody brakes strikes the horses, and a corner taken too fast puts the car in the street. **Begin again** puts the car back where it stood.
 
 ## The others on the line
 
@@ -62,6 +75,7 @@ A date can take a car away. Whoever rides it then stands in the street. In the f
 
 - **Known** from maps, photographs and accounts: the streets of the five main lines, their opening within some weeks, the loop out on Yesler and back on Jackson, the way out by Pike and back by Pine on the Front Street line, the power houses, and grip No. 6 with trailer No. 2.
 - **Estimated**: how many cars ran and where they stand, their numbers and most colours, all weights, brakes and motors, the feeder along the long lines, the speed of the rope on Yesler and James, let-go points, passing places and curves.
+- **Horse cars**: photographs show No. 4 and the open No. 5, each with two horses. The three turnouts, the place and number of No. 6, the weights, the pace, the brake and how the cars turned are guesses. In 1885 the hills called for an extra horse, by accounts read only in extracts. No picture of it is known to us, so each car has two.
 - **Not found** in any source that we could open: the maker of the electric cars, their gears, and the volts on the wire. The model has 500.
 - **The power** of the first electric line came from Fifth and Pine. One can [go in and work the house](power-house.md). Its load is reckoned by itself and does not follow the cars that one sees in the streets.
 - **Outer lines**: one car each. Most of what they show but the line itself is a guess.
@@ -72,7 +86,7 @@ The light is that of the evening of 1878 in all years. The sounds are computed a
 
 ## How the code is laid out
 
-`src/streetcars/` holds it all. Nothing in the first group knows a cable car from an electric one.
+`src/streetcars/` holds it all. The files at the top do not know one kind of car from another.
 
 | File | |
 | --- | --- |
@@ -82,9 +96,9 @@ The light is that of the evening of 1878 in all years. The sounds are computed a
 | `town.js` | the models of cars that are near. The fleet draws the others |
 | `riding.js` | boarding, panel, keys, seat, headlamp, stepping down |
 | `machines.js`, `builds.js` | the machine, and the model, book and voice, of each kind |
-| `cable*.js`, `electric*.js` | machine, model, book, voice and sound of one kind |
+| `horse*.js`, `cable*.js`, `electric*.js` | machine, model, book, voice and sound of one kind |
 
-`src/machinery/seat.js` moves the seat and finds the ground to step down to, for the engines too. `src/later/ground/plan.js` and `mesh.js` draw the tracks. In `carlines.json` the field `apart` gives the metres between two tracks, one number or one for each point. Where it falls to 0 there is a switch. In `streetcars.json` a line may name other tracks for the way `back`.
+`src/machinery/horses.js` has the horses, for the lumber wagon too. `src/machinery/seat.js` moves the seat and finds the ground to step down to, for the engines too. `src/later/ground/plan.js` and `mesh.js` draw the tracks. In `carlines.json` the field `apart` gives the metres between two tracks, one number or one for each point. Where it falls to 0 there is a switch. In `streetcars.json` a line may name other tracks for the way `back`.
 
 A machine is told `bounds`, the free road in metres of its route, and `ahead` and `behind`, what ends it. It has `step(dt)`, `crew(dt, { stop })`, `place(s, way)`, `reverse()` and `secure()`. The tests run whole lines through this without a screen.
 
@@ -95,6 +109,7 @@ The page draws only when something moves. Cars that stand cost nothing but a loo
 ```
 node test/check-streetcars.mjs           # all lines: places, tracks, traffic, dates
 node test/check-streetcars.mjs "front runs" -v   # one check by a word of its name
+node test/check-horse.mjs                # the horse cars
 node test/check-cable.mjs                # the cable cars
 node test/check-electric.mjs             # the electric cars
 node test/streetcar-routes.mjs 1893      # lengths, grades and curves of the lines

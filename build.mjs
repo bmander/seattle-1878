@@ -110,7 +110,7 @@ const viewerFiles = wholeOf("src/main.js"), without = (entry) => wholeOf(entry).
 if (Object.values(pieces).some(({ imports }) => imports.some(({ path }) => [dir + "viewer.js", dir + "crew.js"].includes(path)))) throw Error("A piece of the viewer imports viewer.js or crew.js.");
 const zipped = (files) => files.reduce((sum, file) => sum + gzipSync(read(dir + file)).length, 0);
 // The sounds of the engines, of the exchange, of the mill and of the power house run in a thread of their own.
-const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"]];
+const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"], ["streetcars/horseVoice", "horse-voice"]];
 for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
   await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(

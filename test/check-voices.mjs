@@ -9,13 +9,14 @@ import * as mill from "../src/mill/millVoice.js";
 import * as power from "../src/power/powerVoice.js";
 import * as cable from "../src/streetcars/cableVoice.js";
 import * as electric from "../src/streetcars/electricVoice.js";
+import * as horse from "../src/streetcars/horseVoice.js";
 
 const began = performance.now(), failures = [];
 let count = 0;
 // All of it dies away in seconds, whatever the rate, so a low one will do.
 const rate = 8000, BLOCK = 128, TINY = 1e-150;
 const voices = {
-  engine: [engine.EngineVoice, engine.quiet, 4], cable: [cable.CableVoice, cable.quiet, 4], electric: [electric.ElectricVoice, electric.quiet, 4],
+  engine: [engine.EngineVoice, engine.quiet, 4], cable: [cable.CableVoice, cable.quiet, 4], electric: [electric.ElectricVoice, electric.quiet, 4], horse: [horse.HorseVoice, horse.quiet, 4],
   house: [house.HouseVoice, house.quiet, 4], exchange: [exchange.ExchangeVoice, exchange.quiet, 5],
   mill: [mill.MillVoice, mill.still, mill.outputs.length], power: [power.PowerVoice, power.still, power.outputs.length],
 };
