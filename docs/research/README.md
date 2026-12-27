@@ -114,6 +114,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 - [South peninsula · Jackson and King streets](south-peninsula.md)
 - [Felker House on Jackson Street · S406](felker-house.md)
+- [Inside the gallery of Sammis, 1864](sammis-studio.md)
 - [The wharves south of Yesler’s](southern-wharves.md)
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)

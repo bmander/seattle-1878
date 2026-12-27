@@ -62,6 +62,7 @@ export const titles = {
   "soap-works-trial-fit": "A trial fit for the chimney",
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
+  "sammis-studio": "Inside the gallery of Sammis, 1864",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "glover-print": "The rest of the town · Glover’s print of 1878",
@@ -102,6 +103,7 @@ export function chapters(site) {
   if (id === "S384") add("san-francisco-hotel");
   if (id === "S138") add("commercial-bank");
   if (["S406","S408"].includes(id)) add("felker-house");
+  if (id === "S406") add("sammis-studio");
   if (["S432","S433"].includes(id)) add("plummer-home","plummer-cameras");
   if (id === "S438") add("main-street-gable");
   if (id === "S437") add("soap-works-chimney","soap-works-trial-fit");

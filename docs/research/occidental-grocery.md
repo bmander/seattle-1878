@@ -11,7 +11,7 @@ Sammis made the only known photograph of Chief Seattle. It is not certain that h
 
 ## Was Chief Seattle photographed here?
 
-Perhaps not. Sammis made the only known photograph of him. [Dorpat's column on Sammis](https://pauldorpat.com/2011/11/19/seattle-now-then-new-land-north-of-the-columbia/) says that he did the portraits of Chief Seattle and Doc Maynard at another and earlier studio, at the southeast corner of Main and Commercial. The Gazette of 1865 has him back from Olympia with a new gallery over Kellogg's drug store, and a library dates the portrait to 1864. No source has been found here that puts the sitting in this building. The walk says so where it shows DF.
+Perhaps not. Sammis made the only known photograph of him. [Dorpat's column on Sammis](https://pauldorpat.com/2011/11/19/seattle-now-then-new-land-north-of-the-columbia/) says that he did the portraits of Chief Seattle and Doc Maynard at another and earlier studio, at the southeast corner of Main and Commercial. The Gazette of 1865 has him back from Olympia with a new gallery over Kellogg's drug store, and a library dates the portrait to 1864. Clarence Bagley wrote in 1931 that Sammis had his gallery on the ground floor of the Conklin House in August 1864, so [that studio](sammis-studio.md) is built in the Felker House. David Buerge and several newspapers put the sitting here, but we found no source of the time that does. The walk says so where it shows DF.
 
 ## How it was measured
 

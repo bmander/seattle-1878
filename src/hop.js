@@ -1,6 +1,7 @@
 import { Raycaster } from "three";
 import { DEEP, trenched } from "./clearing.js";
 import { lives } from "./lives.js";
+import { ajar } from "./studio/doorway.js";
 
 // The pace of somebody who walks through town, in metres a second. A hop takes as long.
 export const WALKING = 1.4;
@@ -37,6 +38,7 @@ export function walkHit(viewer, canvas, clientX, clientY) {
     .find((hit) => {
       const { ink, owner } = hit.object.geometry.attributes;
       if (!lives.alive(owner?.getX(hit.face.a) ?? hit.object.userData.owner ?? 0)) return false;
+      if (ink && ajar(hit.point.x, -hit.point.z, hit.point.y)) return false;
       // The first ground has risen since 1851, and hides that of 1878 where it lies.
       const { first } = viewer, z = first?.height(hit.point.x, -hit.point.z) ?? null;
       if (hit.object === first?.mesh) {
