@@ -1249,6 +1249,25 @@ main.photo #activeFits{display:none}
 .reading .fieldText,.reading .studySummary { font-size:17px }
 .reading .studyFacts,.reading .fieldNote summary,.reading .studyLink { font-size:14px }
 
+/* The building on the old maps. */
+.mapsBody { padding:15px 18px 20px; line-height:1.5 }
+.oldMap { display:grid; grid-template-columns:1fr auto; margin:0 0 17px }
+.oldMap .mapSheet { grid-column:1/3; aspect-ratio:1.6; max-height:none; margin:0; cursor:zoom-in }
+.oldMap .mapSheet.wider { cursor:zoom-out }
+.oldMap figcaption { margin:7px 2px 0; font-size:13px }
+.oldMap small { display:block; color:#bac8d0; font-size:12px; line-height:1.4 }
+.oldMap .studyLink { padding:5px 4px 0 14px; font:17px system-ui }
+.mapSheet canvas { width:100%; height:100%; display:block }
+.mapSheet::after { content:none }
+.mapSheet b { right:8px; bottom:8px; padding:4px 9px; border-radius:12px; background:#101720d9 }
+.mapSheet i {
+  position:absolute; transform:translate(-50%,-50%); aspect-ratio:1; border-radius:50%;
+  border:2px solid var(--gold); box-shadow:0 0 0 1.5px #101720d9, inset 0 0 0 1.5px #101720d9;
+}
+.mapSheet i.about { border-style:dashed; box-shadow:none; outline:2px solid #101720a6; outline-offset:0 }
+.mapSheet em { position:absolute; inset:0; display:grid; place-items:center; padding:0 20px; text-align:center; font:13px/1.4 ui; color:#cad4dc }
+@media(max-width:760px),(max-height:550px) { .mapsBody { padding:12px 14px 16px } }
+
 /* Find all solved views covering one position on the walk. */
 #spotPhotos, #allPhotos {padding:0 17px;font-size:13px}
 #spotPhotos svg, #allPhotos svg, #spotReturn svg {color:var(--gold)}

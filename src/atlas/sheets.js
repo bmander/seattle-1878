@@ -3,6 +3,7 @@
 import { bytes } from "../bytes.js";
 import { fromScene, toScene } from "../coords.js";
 import { ALL, ARCHIVE, LOCAL } from "../survey/sanborn.js";
+import { bundled } from "../survey/oldMaps.js";
 import { unpack } from "../survey/pointing.js";
 
 const scene = (z, x, y) => {
@@ -10,31 +11,50 @@ const scene = (z, x, y) => {
   const p = toScene({ lat, lng: (x / n) * 360 - 180, alt: 0 });
   return [p.x, -p.z];
 };
+// The tiles of a zoom that a box of the scene touches.
+function touched(z, [l, b, r, t]) {
+  const n = 2 ** z, at = [[l, b], [r, b], [r, t], [l, t]].map(([x, y]) => {
+    const { lat, lng } = fromScene({ x, y: 0, z: -y });
+    return [((lng + 180) / 360) * n, ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n];
+  });
+  const [xs, ys] = [0, 1].map((k) => at.map((p) => p[k]));
+  return { west: Math.floor(Math.min(...xs)), east: Math.ceil(Math.max(...xs)), north: Math.floor(Math.min(...ys)), south: Math.ceil(Math.max(...ys)) };
+}
 const tiles = new Map(), KEPT = 260;
+// `loaded` hears once when the tile is there or has failed. Several may wait for one tile.
 function tile(url, loaded) {
   let image = tiles.get(url);
   if (image) tiles.delete(url);
   else {
     image = new Image();
-    image.onload = loaded;
     image.src = url;
   }
+  if (!image.complete) for (const event of ["load", "error"]) image.addEventListener(event, loaded, { once: true });
   // The one that nobody has asked for the longest goes first.
   tiles.set(url, image);
   if (tiles.size > KEPT) tiles.delete(tiles.keys().next().value);
   return image.naturalWidth ? image : null;
 }
 
-// Draw one edition. `view` is a MapView, `loaded` hears of every tile that arrives.
-export function drawSheets(g, view, year, loaded) {
-  const box = view.box(), fine = view.scale * view.ratio, base = g.getTransform();
-  function level(z, { west, east, north, south }, root) {
+// Draw one edition. `view` is a MapView or another with its px(), box(), scale and ratio. `loaded`
+// hears of every tile that arrives. It has to be the same function in every picture, or it hears of
+// one tile many times. `far` draws the edition also beyond the town that comes with the walk.
+// Says how many tiles were drawn and how many are still to come.
+export function drawSheets(g, view, year, loaded, far = false) {
+  const box = view.box(), fine = view.scale * view.ratio, base = g.getTransform(), count = { drawn: 0, coming: 0 };
+  function level(z, limits, root) {
+    const near = touched(z, box), within = (side, choose) => (limits ? choose(near[side], limits[side]) : near[side]);
+    const west = within("west", Math.max), east = within("east", Math.min), north = within("north", Math.max), south = within("south", Math.min);
     for (let x = west; x < east; x++) for (let y = north; y < south; y++) {
       const a = scene(z, x, y), b = scene(z, x + 1, y), c = scene(z, x, y + 1), d = [b[0] + c[0] - a[0], b[1] + c[1] - a[1]];
       const xs = [a[0], b[0], c[0], d[0]], ys = [a[1], b[1], c[1], d[1]];
       if (Math.min(...xs) > box[2] || Math.max(...xs) < box[0] || Math.min(...ys) > box[3] || Math.max(...ys) < box[1]) continue;
-      const image = tile(`${root}${year}/${z}/${x}/${y}.png`, loaded);
-      if (!image) continue;
+      const url = `${root}${year}/${z}/${x}/${y}.png`, image = tile(url, loaded);
+      if (!image) {
+        if (!tiles.get(url).complete) count.coming++;
+        continue;
+      }
+      count.drawn++;
       const [o, p, q] = [a, b, c].map((at) => view.px(at)), n = image.naturalWidth;
       g.setTransform(base);
       g.transform((p[0] - o[0]) / n, (p[1] - o[1]) / n, (q[0] - o[0]) / n, (q[1] - o[1]) / n, o[0], o[1]);
@@ -44,11 +64,17 @@ export function drawSheets(g, view, year, loaded) {
     }
   }
   const times = (k) => ({ west: ALL.west * k, east: ALL.east * k, north: ALL.north * k, south: ALL.south * k });
-  level(16, ALL, "survey/");
-  if (fine > 1.3) level(17, LOCAL, "survey/");
-  if (fine > 1.8) level(18, times(4), ARCHIVE);
-  if (fine > 4) level(19, times(8), ARCHIVE);
+  const { west, east, north, south } = touched(16, box);
+  // Where the walk has no overview of its own the archive gives it.
+  if (far && !(bundled(year) && west >= ALL.west && east <= ALL.east && north >= ALL.north && south <= ALL.south)) level(16, null, ARCHIVE);
+  if (bundled(year)) {
+    level(16, ALL, "survey/");
+    if (fine > 1.3) level(17, LOCAL, "survey/");
+  }
+  if (fine > 1.8) level(18, far ? null : times(4), ARCHIVE);
+  if (fine > (far ? 5.5 : 4)) level(19, far ? null : times(8), ARCHIVE);
   g.setTransform(base);
+  return count;
 }
 
 // ---- The ground

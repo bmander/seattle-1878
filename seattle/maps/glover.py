@@ -131,7 +131,7 @@ class Tie:
         return np.exp(-(d/2.2)**2)
 
     def spline(self, at, gaps, stiff=.15):
-        w = np.linalg.solve(self.kernel(at, at)+stiff*np.eye(len(at)), gaps)
+        w = self.bend_weights = np.linalg.solve(self.kernel(at, at)+stiff*np.eye(len(at)), gaps)
         return lambda p: self.kernel(np.reshape(p, (-1, 2)), at)@w
 
     def pixel(self, p):

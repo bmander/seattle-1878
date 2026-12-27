@@ -13,7 +13,7 @@ from seattle.controls import CP, fits, streets, survey
 from seattle import ground, houses, inventory, owners as book_of_owners, trees
 from seattle.architecture import Fittings
 from seattle.grades import grades
-from seattle.maps import glover
+from seattle.maps import glover, placed
 from seattle.owners import Owners
 from seattle.pen import Pen, root
 from seattle.streetscape import Streets
@@ -217,6 +217,7 @@ def main():
   xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=t.docks,roads=t.roads,**ownership,
   tiles=[k for k in t.bins if k!='base'])
  inventory.export(info, root, sites)
+ placed.export(root)
  print(len(t.bins),sum(len(v[1]) for v in t.bins.values())//3,len(t.bins['base'][1])//3)
 
 if __name__=='__main__':main()

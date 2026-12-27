@@ -10,6 +10,7 @@ export class MapView {
   // hover(null) says that it has gone.
   constructor(canvas, { paint, hover, pick }) {
     Object.assign(this, { canvas, paint, x: -220, y: -155, scale: 0.4, ratio: 1 });
+    this.again = () => this.draw();
     this.measure();
     new ResizeObserver(() => { this.measure(); this.draw(); }).observe(canvas);
     const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.x, e.clientY - r.y]; };
