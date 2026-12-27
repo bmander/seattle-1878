@@ -9,7 +9,7 @@ import { skyAt } from "../src/entry/sky.js";
 import { skies } from "../src/entry/skies.mjs";
 import { asked } from "../src/asked.js";
 import { FIRST_FILES, GONE_FILE, LATER_FILES, MOON, PICTURES, STARS, WEATHER } from "../src/files.js";
-import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../src/lens.js";
+import { acuity, closest, dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../src/lens.js";
 import { threshold } from "../src/places.js";
 import { GROWN, REBUILT, START, START_HOUR } from "../src/years.js";
 
@@ -48,7 +48,7 @@ const value = (body, name) => +(body.match(new RegExp(`\\b${name}: ([\\d.]+)%`))
 for (const [w, h] of [[1280, 800], [3440, 1440], [5120, 1440], [1000, 1000], [820, 1180], [390, 844], [360, 800], [320, 900]]) {
   const { least, tangent } = threshold.lens, wide = Math.max(Math.tan((least * Math.PI) / 360), (tangent * w) / h), high = (wide * h) / w, body = rules[w / h > 1.0154 ? 0 : 1];
   const zoom = Math.tan((walkFov(w / h) * Math.PI) / 360) / high;
-  assert(zoomed(zoom) === zoom, `${w} × ${h}: the walk can zoom to ${zoom}`);
+  assert(zoomed(zoom, closest(w, h, 1)) === zoom, `${w} × ${h}: the walk can zoom to ${zoom}`);
   assert(WIDE <= wide && HIGH <= high, `${w} × ${h} holds all of it`);
   const share = body === rules[1] ? [value(body, "width"), WIDE / wide] : [value(body, "height"), HIGH / high];
   assert(Math.abs(share[0] / share[1] - 1) < 2e-3, `${w} × ${h}: ${share}`);
@@ -120,7 +120,15 @@ for (const [file, size] of rows) {
 // The lens and the hand of the walk.
 assert.equal(walkFov(16 / 9), 57);
 assert.equal(walkFov(0.3), 101);
-assert.deepEqual([zoomed(0.1), zoomed(9), zoomed(1 + 1e-9)], [0.65, 5, 1]);
+assert.deepEqual([zoomed(0.1, 5), zoomed(9, 5), zoomed(9, 7.5), zoomed(1 + 1e-9, 5)], [0.65, 5, 7.5, 1]);
+// At the closest zoom a pixel covers a minute of arc or less, as an eye of 20/20 does.
+for (const [w, h, dots, most] of [[2560, 1440, 1, 5], [1280, 720, 1, 5.18], [3440, 1300, 1, 6.76], [390, 844, 3, 7.58], [844, 390, 3, 5.53]]) {
+  const zoom = closest(w, h, dots), [, high] = pictureSize(w, h, dots);
+  const minutes = (Math.atan((2 * Math.tan((walkFov(w / h) * Math.PI) / 360)) / zoom / high) * 10800) / Math.PI;
+  assert(Math.abs(zoom - most) < 0.01 && minutes < 1.0001, `${w} × ${h}: ${zoom}× and ${minutes}′ a pixel`);
+}
+assert(Math.abs(acuity(2560, 1440, 1) - 4.55) < 0.01);
+assert.equal(closest(1, 1, 1), 10);
 assert(wheeled(1, { deltaMode: 0, deltaY: -100 }, 700) > 1 && wheeled(1, { deltaMode: 1, deltaY: 3 }, 700) < 1);
 assert.equal(easedZoom(1, 2, 0.2), 2);
 assert(easedZoom(1, 2, 0.02) > 1 && easedZoom(1, 2, 0.02) < 2);

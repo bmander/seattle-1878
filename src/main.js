@@ -16,7 +16,7 @@ import { funnels } from "./survey/funnels.js";
 import { advance, spare, until, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
-import { MOVES, TURN, dragged, easedZoom, wheeled, zoomed } from "./lens.js";
+import { MOVES, TURN, closest, dragged, easedZoom, wheeled, zoomed } from "./lens.js";
 import { metres, smooth } from "./maths.js";
 import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
@@ -122,7 +122,7 @@ function flyTo(target, animate) {
     : null);
 }
 function setZoom(value) {
-  zoomTarget = zoomed(value);
+  zoomTarget = zoomed(value, closest(canvas.clientWidth || 1, canvas.clientHeight || 1, devicePixelRatio));
   const button = $("walkZoom");
   button.hidden = zoomTarget === 1;
   button.textContent = zoomTarget.toFixed(2) + "×  ↺";

@@ -136,7 +136,7 @@ await check("links and fields of view", () => {
   const { degToRad, radToDeg } = t.MathUtils;
   const cam = new t.PerspectiveCamera();
   for (const aspect of [0.46, 1, 1.78, 2.5]) {
-    for (const zoom of [.65, 1, 2.3, 5]) {
+    for (const zoom of [.65, 1, 2.3, 5, 7.6]) {
       for (const [x,y] of [[-308.4,-248.5],[-256,553],[-250,577]]) {
         const pose = { x,y,zoom,yaw:degToRad(57.5+3*360),pitch:-0.14 };
         cam.aspect = aspect;

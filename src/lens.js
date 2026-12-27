@@ -5,7 +5,18 @@ export const MOVES = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright",
 // Unzoomed vertical field of view in degrees. It is the same everywhere in town.
 export const walkFov = (aspect) => Math.min(101, Math.max(57, (360 / Math.PI) * Math.atan(0.55 / aspect)));
 
-export const zoomed = (zoom) => Math.abs(zoom - 1) < 1e-6 ? 1 : Math.max(0.65, Math.min(5, zoom));
+// An eye of 20/20 tells apart two points one minute of arc from each other. This is the zoom at which
+// a pixel in the middle of the picture at rest covers as much, so that the picture shows what such an
+// eye would see from the same place. It goes by the pixels of the picture and not by the size of the
+// screen: some 4.6 in a wide window on a desk and 7.6 on a phone that stands upright.
+const MINUTE = Math.PI / 10800;
+export function acuity(w, h, dots) {
+  const [, high] = pictureSize(w, h, dots);
+  return (2 * Math.tan((walkFov(w / h) * Math.PI) / 360)) / high / MINUTE;
+}
+// How close one may zoom in such a window. Even a tiny one ends somewhere.
+export const closest = (w, h, dots) => Math.max(5, Math.min(10, acuity(w, h, dots)));
+export const zoomed = (zoom, most) => Math.abs(zoom - 1) < 1e-6 ? 1 : Math.max(0.65, Math.min(most, zoom));
 // What a wheel over a picture so many pixels high makes of a zoom. Browsers report mouse wheels
 // and trackpads in lines, pages or pixels.
 export const wheeled = (zoom, { deltaMode, deltaY }, high) => zoom * Math.exp(-0.0016 * deltaY * (deltaMode === 1 ? 32 : deltaMode === 2 ? high : 1));
