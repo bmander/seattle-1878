@@ -172,7 +172,7 @@ export const light = {
   other: { value: 0 },
   ...each(Object.keys(FIELDS), () => new Vector3()),
   ...each(Object.keys(PLAIN), () => 0),
-  ...each(["beamWay", "sunWay", "moonWay", "moonFace"], () => new Vector3()),
+  ...each(["beamWay", "sunWay", "moonWay", "moonUp", "moonFace"], () => new Vector3()),
   glowWay: { value: new Vector2() },
   heaven: { value: new Matrix3() },
   ...shade.uniforms,
@@ -192,6 +192,7 @@ function target(at, still, pace = 0) {
   q.stars *= 1 - smooth(0.3, 1.2, pace);
   q.sunWay = way(sun.alt, sun.az);
   q.moonWay = way(moon.alt, moon.az);
+  q.moonUp = way(moon.pole.alt, moon.pole.az);
   q.waxing = moon.waxing;
   q.lit = moon.lit;
   q.moonlit = sun.alt < -2.5;
@@ -210,7 +211,7 @@ function target(at, still, pace = 0) {
 // The numbers follow the time a little late, and the more so the faster it goes. Whoever
 // throws the days past sees them run into one light and no flashes, see sunTrail.js.
 let key = "", done = false, photographed = false, rate = 0, was = when.at, shown = when.at;
-const ways = { sunWay: new Vector3(), moonWay: new Vector3(), beamWay: new Vector3() };
+const ways = { sunWay: new Vector3(), moonWay: new Vector3(), moonUp: new Vector3(), beamWay: new Vector3() };
 function put(q, k) {
   const near = (u, to) => (k === 1 || abs(to - u) < 1e-4 ? to : u + (to - u) * k);
   let gap = 0;
@@ -226,7 +227,7 @@ function put(q, k) {
   }
   light.glowWay.value.set(near(light.glowWay.value.x, q.glowWay[0]), near(light.glowWay.value.y, q.glowWay[1])).normalize();
   // The ways follow late as well, or a sun that whirls round would flicker on every wall.
-  for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
+  for (const [name, to] of [["sunWay", q.sunWay], ["moonWay", q.moonWay], ["moonUp", q.moonUp], ["beamWay", q.moonlit ? q.moonWay : q.sunWay]]) light[name].value.copy(follow(ways[name], to)).normalize();
   light.moonFace.value.set(q.moon, q.lit, q.waxing ? 1 : -1);
   // A sun on the very horizon would cast shadows without end.
   const w = light.beamWay.value;

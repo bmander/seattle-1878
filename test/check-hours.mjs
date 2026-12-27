@@ -15,6 +15,10 @@ import { parseView, viewHash } from "../src/viewHash.js";
 const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what ?? "Value"}: ${a} instead of ${b}`);
 const day = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(FIRST, 0, 1)) / 864e5;
 const walk = dayOf(WALK);
+// Width and height of a JPEG.
+function sizeOf(file) {
+  for (let i = 2; i < file.length; i += 2 + file.readUInt16BE(i + 2)) if (file[i + 1] >= 0xc0 && file[i + 1] <= 0xc2) return [file.readUInt16BE(i + 7), file.readUInt16BE(i + 5)];
+}
 
 // Seattle's longest and shortest days, and noon.
 assert.equal(walk, day(1878, 5, 1));
@@ -30,6 +34,20 @@ assert.ok(moonAt(day(1878, 7, 29), 14).lit < 0.002 && moonAt(day(1878, 8, 12), 1
 const moon = moonAt(day(1878, 7, 29), 14), sun = sunAt(day(1878, 7, 29), 14);
 const apart = Math.acos(way(moon.alt, moon.az).reduce((s, v, i) => s + v * way(sun.alt, sun.az)[i], 0)) / (Math.PI / 180);
 assert.ok(apart < 3, "The moon misses the sun on the day of the eclipse");
+// The north of its face lies at a right angle to the way of the moon among the stars, to within the
+// 5 degrees by which that way is tilted. So the face leans left when it rises and right when it sets.
+const lean = (at) => {
+  const m = moonAt(at, (at % 1) * 24), a = way(m.alt, m.az), up = way(90, 0), pole = way(m.pole.alt, m.pole.az);
+  const dot = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0), right = [a[1] * up[2] - a[2] * up[1], a[2] * up[0] - a[0] * up[2], a[0] * up[1] - a[1] * up[0]];
+  near(dot(a, pole), 0, 0.1, "The moon off its way");
+  return { alt: m.alt, east: m.az < 180, right: Math.atan2(dot(pole, right) / Math.cos(m.alt * Math.PI / 180), (dot(pole, up) - dot(a, pole) * a[1]) / Math.cos(m.alt * Math.PI / 180)) / (Math.PI / 180) };
+};
+for (let i = 0; i < 400; i++) {
+  const { alt, east, right } = lean(walk + i * 1.137);
+  if (alt > 0 && alt < 12) assert.ok(east ? right < -5 : right > 5, `The moon leans by ${right} degrees in the ${east ? "east" : "west"}`);
+}
+// The picture of the face has its two squares.
+assert.deepEqual(sizeOf(readFileSync("public/distance/moon.jpg")), [512, 256]);
 // Polaris stands about as high as Seattle lies north, at every hour.
 const ra = 37.95 * (Math.PI / 180), dec = 89.264 * (Math.PI / 180), pole = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
 for (const h of [0, 5, 13, 21]) near(Math.asin(starsAt(walk, h)[1].reduce((s, v, i) => s + v * pole[i], 0)) / (Math.PI / 180), 47.6, 1.5, "Height of Polaris");

@@ -59,7 +59,9 @@ const since2000 = (day, hour) => 2397123.5 + floor(day) + (hour - LNG / 15) / 24
 const sidereal = (n) => 280.4606 + 360.98564737 * n + LNG;
 
 // The moon after the short series of the Astronomical Almanac, good to a third of a degree.
-// lit is the share of its face in the sun, waxing whether that share grows.
+// lit is the share of its face in the sun, waxing whether that share grows, and pole where the
+// axis points that stands upright on the way of the sun. The moon turns about the same
+// axis to within 1.5 degrees, so that this is the north of its face.
 export function moonAt(day, hour) {
   const n = since2000(day, hour), t = n / 36525, s = (a, b) => sin((a + b * t) * RAD);
   const lon = 218.32 + 481267.881 * t + 6.29 * s(135, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22) +
@@ -69,7 +71,7 @@ export function moonAt(day, hour) {
   const north = y * sin(OLD_TILT) + z * cos(OLD_TILT), across = y * cos(OLD_TILT) - z * sin(OLD_TILT);
   const g = (357.528 + 0.9856003 * n) * RAD, sun = 280.46 + 0.9856474 * n + 1.915 * sin(g) + 0.02 * sin(2 * g);
   const apart = (((lon - sun) % 360) + 360) % 360;
-  return { ...stand(asin(north) / RAD, sidereal(n) - atan2(across, x) / RAD), lit: (1 - cos(b) * cos(apart * RAD)) / 2, waxing: apart < 180 };
+  return { ...stand(asin(north) / RAD, sidereal(n) - atan2(across, x) / RAD), pole: stand(90 - OLD_TILT / RAD, sidereal(n) + 90), lit: (1 - cos(b) * cos(apart * RAD)) / 2, waxing: apart < 180 };
 }
 
 // Turns a place among the stars, by the coordinates of the year 2000, into a direction of the
