@@ -1463,8 +1463,7 @@ main.photo #activeFits{display:none}
 
 /* About the walk. */
 #notes {width:min(560px,95vw);padding:28px 34px 24px;scrollbar-width:thin}
-#notes .eyebrow {font-size:11px;letter-spacing:2px;padding-right:44px}
-#notes h2 {font-size:38px;margin:10px 0 12px}
+#notes h2 {font-size:38px;margin:0 0 14px;padding-right:44px}
 #notes p {margin:0;line-height:1.55}
 #notes .lede {font-size:16px;color:#e9e6df}
 #notes h3 {font:11px ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);margin:20px 0 8px}
@@ -1499,7 +1498,7 @@ main.photo #activeFits{display:none}
 }
 @media(max-width:710px) {
   #notes {padding:24px 20px}
-  #notes h2 {font-size:31px}
+  #notes h2 {font-size:28px}
   #notes .keys div {grid-template-columns:122px 1fr}
 }
 @media(max-width:480px) {#notes .github {width:100%;justify-content:center}}
