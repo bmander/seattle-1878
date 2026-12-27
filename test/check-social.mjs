@@ -1,7 +1,7 @@
 // Every page tells what a link to it shows in social media, and the picture for that is there.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { HOME, SHARE } from "../src/brand/social.mjs";
+import { HOME, NAME, SHARE } from "../src/brand/social.mjs";
 
 const pages = readdirSync("dist", { recursive: true }).filter((f) => f.endsWith(".html"));
 const seen = new Map();
@@ -11,7 +11,8 @@ for (const name of pages) {
     assert(!(key in tags), `${name} has two tags for ${key}`);
     tags[key] = value;
   }
-  assert.equal(tags["og:title"], html.match(/<title>([^<]*)/)[1].trim(), `${name} has another title in its tags`);
+  // The walk goes by the name of the site alone.
+  assert.equal(tags["og:title"], name === "index.html" ? NAME : html.match(/<title>([^<]*)/)[1].trim(), `${name} has another title in its tags`);
   const text = tags["og:description"];
   assert.equal(text, tags.description, `${name} has two descriptions`);
   assert(text.length >= 50 && text.length <= 210, `the description of ${name} has ${text.length} characters`);

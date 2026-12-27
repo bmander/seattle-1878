@@ -25,5 +25,6 @@ export function social(html, picture) {
     // X takes the rest from those above.
     "twitter:card": "summary_large_image", "twitter:image:alt": SHARE.alt,
   };
-  return Object.entries(tags).map(([key, value]) => `<meta ${key.startsWith("og:") ? "property" : "name"}="${key}" content="${value}">`).join("");
+  // A page may name one of them itself, such as a shorter title.
+  return Object.entries(tags).filter(([key]) => !html.includes(`="${key}"`)).map(([key, value]) => `<meta ${key.startsWith("og:") ? "property" : "name"}="${key}" content="${value}">`).join("");
 }
