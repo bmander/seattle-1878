@@ -7,8 +7,8 @@ import { noise } from "../smoke.js";
 import { angle, bay, FLOOR, front, gate, oculus, outside, tower, windows } from "./towerPlan.js";
 export { stands } from "./towerFloors.js";
 
-// The name of the place before the machine for ?station=.
-export const station = "victrola";
+// The names of the place before the machine for ?station=. The second is what older links say.
+export const leads = ["phonograph", "victrola"];
 
 // What shows in a window from far off: the dark by day, and in the evening the lamp behind it.
 const pane = () => new T.ShaderMaterial({

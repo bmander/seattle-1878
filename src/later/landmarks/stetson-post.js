@@ -6,14 +6,14 @@
 // plan, how the shops are divided, and what hides behind the trees and vines.
 // Record frame: the front looks west to Second, u runs south to Marion, v east to the alley.
 // House 0 is the northernmost, house 2 has the tower instead of a bay. One can go into that
-// house and up to the room in the roof of its tower, see victrola/. So its front door, the
+// house and up to the room in the roof of its tower, see phonograph/. So its front door, the
 // windows of its parlour, its landing and its tower, and the round lights are real openings,
 // and nothing of the front or the roof runs through the tower.
 import { register } from "./index.js";
 import { door, opening } from "./church-parts.js";
 import { awning } from "./burnt-parts.js";
 import { grow } from "../build.js";
-import { gate, oculus, windows } from "../../victrola/towerPlan.js";
+import { gate, oculus, windows } from "../../phonograph/towerPlan.js";
 
 const M = 6.86, N = -2.5 * M, S = 2.5 * M, F = -5.33, B = 5.33;
 const DOOR = 1.37, BAY = 4.62, EAVE = 8.03, DECK = 10.05, INSET = 0.57;

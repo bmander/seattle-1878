@@ -57,7 +57,7 @@ const paints = {
   slate: [[0.045, 0.048, 0.055], 0.42], marble: [[0.55, 0.54, 0.5], 0.4], porcelain: [[0.62, 0.6, 0.54], 0.5], lime: [[0.5, 0.48, 0.42], 0.01, 2],
   winding: [[0.13, 0.045, 0.022], 0.4, 2], rubber: [[0.03, 0.026, 0.024], 0.3], firebrick: [[0.36, 0.22, 0.12], 0.01, 2], ashes: [[0.2, 0.19, 0.18], 0, 2],
   matched: [[0.3, 0.19, 0.1], 0.12, 1], drab: [[0.17, 0.165, 0.13], 0.2],
-  // The house with the tower. Its boards, bricks and cloth are drawn in victrola/surfaces.js:
+  // The house with the tower. Its boards, bricks and cloth are drawn in phonograph/surfaces.js:
   // 7 matched boards on edge, 8 level boards and floors along l, 9 floors along s, 10 even, 11 brick.
   beads: [[0.3, 0.17, 0.08], 0.16, 7], cottage: [[0.46, 0.43, 0.33], 0.2, 7], planks: [[0.3, 0.19, 0.1], 0.08, 8], limed: [[0.43, 0.37, 0.27], 0.03, 8],
   boards: [[0.36, 0.22, 0.11], 0.12, 8], across: [[0.36, 0.22, 0.11], 0.12, 9], plaster: [[0.6, 0.55, 0.45], 0.02, 10], linen: [[0.55, 0.5, 0.39], 0.02, 10], bricks: [[0.26, 0.085, 0.05], 0.02, 11],

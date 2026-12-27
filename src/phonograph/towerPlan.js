@@ -4,9 +4,8 @@
 //
 // Measured, by seattle/fits/fit_stetson_post.py, is only what one sees from the street: the
 // width of the house, its door and its floors, the tower and its roof with the round lights.
-// Everything within is a guess: the stairs, the parlour, the landings, the attic, and that there
-// ever was a room under the bell. What stands in it is no guess but a liberty, for the first Victrola was
-// sold in 1906. See docs/research/stetson-post.md.
+// Everything within is a guess: the stairs, the parlour, the landings, the attic, that there ever
+// was a room under the bell, and that somebody kept a phonograph in it. See docs/research/stetson-post.md.
 const { PI, cos, sin, max, min, round } = Math;
 
 export const SITE = { records: ["CO0286", "CO0295"], at: [-194.6, -290.2], turn: 269.2 };
@@ -82,9 +81,9 @@ export const bellAt = (z) => {
 };
 export const high = rows.at(-1)[2];
 
-// What stands in it. The Victrola turns its back to the north light.
-export const machine = { at: at(-0.72, -0.04), half: [0.27, 0.25], high: 1 };
-export const rack = { x: [X(-0.44), X(-0.08)], y: [Y(0.56), Y(1.02)], z: 0.46 };
+// What stands in it. The phonograph turns its back to the north light. high is the top of its stand.
+export const machine = { at: at(-0.72, -0.04), half: [0.27, 0.25], high: 0.84 };
+export const rack = { x: [X(-0.44), X(-0.08)], y: [Y(0.56), Y(1.02)], z: 0.6 };
 export const trunk = { x: [X(0.28), X(0.9)], y: [Y(0.64), Y(1.06)], z: 0.42 };
 
 // Where ?station= puts one down: before the machine. Then the turn to the left of east and the pitch.

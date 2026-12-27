@@ -9,8 +9,8 @@ import { distance as toPower } from "../power/powerFloors.js";
 import { stations } from "../power/powerPlan.js";
 import { inventory } from "../inventory.js";
 import { when } from "../time.js";
-import { covers as shades, stands as rowStands, station as victrola } from "../victrola/darkDoors.js";
-import { distance as toTower } from "../victrola/towerFloors.js";
+import { covers as shades, stands as rowStands, leads as cylinders } from "../phonograph/darkDoors.js";
+import { distance as toTower } from "../phonograph/towerFloors.js";
 
 // Metres from which one is fetched. The farthest thing that any of them draws is the front of
 // the exchange, from 260 m.
@@ -47,9 +47,9 @@ export function doors(driver) {
       load: () => import("../hotel/visiting.js"), make: ({ visiting }) => ({ hotel: visiting({ ...driver, dark: hotels }) }),
     },
     {
-      name: "victrola", has: (id) => id === victrola,
+      name: "phonograph", has: (id) => cylinders.includes(id),
       needed: near(rowStands, toTower, ROOM), meanwhile: show(towers, rowStands),
-      load: () => import("../victrola/listening.js"), make: ({ listening }) => ({ victrola: listening({ ...driver, dark: towers }) }),
+      load: () => import("../phonograph/listening.js"), make: ({ listening }) => ({ phonograph: listening({ ...driver, dark: towers }) }),
     },
   ];
 }

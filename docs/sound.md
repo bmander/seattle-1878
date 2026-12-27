@@ -14,4 +14,4 @@ The town has 81 potential songbird territories assigned to modeled vegetation. R
 
 [Recording credits, licenses and assumptions](../public/sound/credits.txt) accompany the bank. The regular build uses the checked-in audio files. To regenerate them separately, run `python3 -m seattle.tools.soundscape ../sound-cache` with NumPy, SciPy, curl and FFmpeg. The birds are in a file of their own. In other years than 1878 only they sing, and the page fetches nothing else of the bank. The script downloads the licensed samples on first use, synthesizes machinery and household sounds, and measures the encoded clips for the level model.
 
-One thing in the walk plays recordings of its own time, which is not the time of the walk: the [Victrola](victrola.md) in the tower of the Stetson and Post Block.
+One thing in the walk plays recordings: the [phonograph](phonograph.md) in the tower of the Stetson and Post Block, from 1881 on. They are of its own time, one sheet of tinfoil from 1878 and cylinders of wax from the nineties to 1903.

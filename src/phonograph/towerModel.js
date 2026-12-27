@@ -8,9 +8,9 @@ import { angle, FLOOR, outside } from "./towerPlan.js";
 import { house } from "./towerPaint.js";
 import { buildParlour } from "./parlour.js";
 import { buildAttic, buildBell, buildHouse, buildTower } from "./towerRooms.js";
-import { buildThings, buildVictrola } from "./victrola.js";
+import { buildPhonographs, buildThings } from "./phonographs.js";
 // The house with the tower from within, put together part by part when somebody comes near.
-export const builders = [["house", buildHouse], ["parlour", buildParlour], ["attic", buildAttic], ["tower", buildTower], ["bell", buildBell], ["things", buildThings], ["victrola", buildVictrola]];
+export const builders = [["house", buildHouse], ["parlour", buildParlour], ["attic", buildAttic], ["tower", buildTower], ["bell", buildBell], ["things", buildThings], ["phonographs", buildPhonographs]];
 
 // The sky in the light over the front door, which is only painted on the shell of the house.
 const skyMaterial = () => new T.ShaderMaterial({
