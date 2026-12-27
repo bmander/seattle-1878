@@ -1,5 +1,6 @@
 import * as T from "three";
-import { SEA } from "./millPlan.js";
+import { SEA, slip } from "./millPlan.js";
+import { sea, tide, tideGLSL, SEA as HIGH } from "../tide.js";
 import { lit, millLight } from "./millPaint.js";
 import { noise } from "../smoke.js";
 // Everything of wood that goes through the mill: logs with their bark, slabs, boards,
@@ -41,7 +42,7 @@ void main(){
  trunk=vec2(.2+.005*(tree-64.*barky),barky);
  gl_Position=projectionMatrix*viewMatrix*p;
 }`;
-const fragment = `
+const fragment = tideGLSL + `
 varying vec3 at;
 varying vec3 face;
 varying vec4 inner;
@@ -246,8 +247,9 @@ void main(){
  }
  // What lies in the bay is dark and wet up to a hand above the water, with weed below.
  vec3 h=(hall*vec4(at,1.)).xyz;
- if(h.y<${(SEA + 0.4).toFixed(2)}){
-  float over=h.y-(${SEA.toFixed(2)})+.07*(noise(h.xz*4.)-.5)+.03*(noise(h.xz*17.)-.5);
+ float water=${SEA.toFixed(2)}+tideline-(${HIGH.toFixed(2)});
+ if(h.y<water+.4){
+  float over=h.y-water+.07*(noise(h.xz*4.)-.5)+.03*(noise(h.xz*17.)-.5);
   float wet=smoothstep(.135,.085,over);
   paint=mix(paint,vec4(paint.rgb*.36,.6),wet);
   paint.rgb=mix(paint.rgb,vec3(.026,.040,.013),.6*smoothstep(.055,.015,over));
@@ -427,7 +429,7 @@ function stubs(t, r, poly, put, x0, span, from, sb, px0, py0, ca, sa) {
 }
 
 export function buildTimber(kit) {
-  const { group, uniforms } = kit, material = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...lit(uniforms), lift: { value: 0 } }, vertexShader: vertex, fragmentShader: fragment });
+  const { group, uniforms } = kit, material = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...lit(uniforms), ...tide, lift: { value: 0 } }, vertexShader: vertex, fragmentShader: fragment });
   const root = new T.Group(), out = new Pieces(), known = new Map(), stacked = new Set(["pile", "slabs", "fuel"]);
   root.name = "timber";
   group.add(root);
@@ -450,6 +452,8 @@ export function buildTimber(kit) {
     if (Math.abs(best.long - t.long) > 0.01) r.off = best.off + t.at[0] - t.long / 2 - (best.at[0] - best.long / 2);
     else r.off = best.off;
   };
+  // The logs of the pond lie as low as the tide. Those at the foot of the slip are on their way into the mill.
+  const drop = (t) => (t.where === "pond" ? sea.drop * max(0, min(1, (t.at[1] - slip.pond.l[0]) / 1.5)) : 0);
   const pose = [0, 0, 0, 0, 0, 0, 0];
   const restack = (timbers) => {
     for (const t of timbers) {
@@ -466,7 +470,7 @@ export function buildTimber(kit) {
   const up = new T.Vector3(), along = new T.Vector3();
   function place(r, t) {
     const { node } = r;
-    node.position.set(t.at[0], t.at[2], -t.at[1]);
+    node.position.set(t.at[0], t.at[2] + (r.drop = drop(t)), -t.at[1]);
     node.rotation.set(t.turn, yawOf(t), 0, "YXZ");
     const cut = t.split && t.split.done > 0.002 && t.split.polys.length ? t.split : null;
     if (!cut) {
@@ -506,9 +510,9 @@ export function buildTimber(kit) {
       round++;
       for (const t of mill.timbers) {
         let r = known.get(t.id);
-        if (!r) { r = { node: new T.Group(), rev: t.rev, whole: null, west: null, east: [], polys: null, main: 0, seen: 0, still: 0, stacked: false, at: [NaN, 0, 0], turn: 0, yaw: 0, where: t.where, seed: t.seed, long: t.long, radius: 0.45, axis: 0, off: 0 }; inherit(r, t); known.set(t.id, r); root.add(r.node); }
+        if (!r) { r = { node: new T.Group(), rev: t.rev, whole: null, west: null, east: [], polys: null, main: 0, seen: 0, still: 0, stacked: false, at: [NaN, 0, 0], turn: 0, yaw: 0, where: t.where, drop: 0, seed: t.seed, long: t.long, radius: 0.45, axis: 0, off: 0 }; inherit(r, t); known.set(t.id, r); root.add(r.node); }
         r.seen = round;
-        const yaw = yawOf(t), moved = r.at[0] !== t.at[0] || r.at[1] !== t.at[1] || r.at[2] !== t.at[2] || r.turn !== t.turn || r.yaw !== yaw, other = r.rev !== t.rev;
+        const yaw = yawOf(t), moved = r.at[0] !== t.at[0] || r.at[1] !== t.at[1] || r.at[2] !== t.at[2] || r.turn !== t.turn || r.yaw !== yaw || Math.abs(r.drop - drop(t)) > 1e-3, other = r.rev !== t.rev;
         if (other) { // laid level, or cut to length
           if (t.turn === 0) r.axis -= r.turn;
           if (Math.abs(r.long - t.long) > 0.01) r.off += t.at[0] - t.long / 2 - (r.at[0] - r.long / 2);

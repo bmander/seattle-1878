@@ -28,7 +28,7 @@ A link with a place, a photograph, an engine, a year or a view goes straight the
 
 ## Move through the years
 
-The time, the date and the weather stand at the upper left. While you travel through the years or the hours, the time and the date also show above the rule at the bottom, and go shortly after you arrive.
+The time, the date, the weather and the tide stand at the upper left. While you travel through the years or the hours, the time and the date also show above the rule at the bottom, and go shortly after you arrive.
 
 The boxwood rule along the bottom moves the date. It runs under a needle in the middle, with a magnifier over its middle that shows the hours. Drag it, flick it, turn the wheel over it or click a place on it, and the town around you is built, burns and is cleared while you stand still. The walk begins in August 1885, and the rule runs from July 1851 to July 1903. The map of 1893 is the last source for the whole town. After it the walk has only a few changes, and the date says **Mostly the town of 1893**. Links without a year show May 1, 1878. Press `[` and `]` for a year back and on, with Shift for a month. The rule and the glass are each dragged by themselves, and what you take hold of stays under the pointer: years on the rule, hours in the glass. Hold Shift on the rule for fine control. A day then takes a pixel, so that you can choose a week, and the words above the rule give the very day under the needle. It stays fine until you let go. The wheel does the same as a drag, over the rule or the glass, with Shift too. On a drag of the rule the hour stays that of the start. When the days go by fast, day and night run together into one light and one sky, and the sun draws its tracks over it, a line for every day. The glass always enlarges as much, so at that pace the days rush by under it and run together. The notches of both edges are quarters, years, five years and decades, on a narrow page halves in place of quarters, and under the glass they go on by the same measure. The rule does not mark any event, but whoever stops close to one without Shift, like the fire, arrives on its day and reads its name. The ground changes as well. In the first years the point south of Mill Street is almost an island beside a salt marsh, Front Street runs along an ungraded bank, and firs stand close behind the town. The faint marks below the lower edge are the photographs taken near where you stand. While the town still follows, a gold line shows how far it has yet to go. H hides the rule with the other controls.
 
@@ -86,6 +86,14 @@ Some days show that it fits. Snow lies on 10 January 1880, as in the photographs
 * `src/weatherGlass.js` is the sign beside the date. `node test/check-weather.mjs` tests all of this.
 
 The rain makes no sound, there is no wind, and the bay does not grow rough. Without a graphics card, or with reduced motion set in the system, the drops stand still. Photographs are always compared in the still evening, whatever the weather.
+
+### The tide
+
+The water of the bay rises and falls with the tide of the hour, worked out from the moon and the sun with the constants of NOAA's gauge at Seattle. The sign beside the weather gives it in feet over the mean lower low water, with an arrow for whether it rises or falls. Point at it for the high and low waters of the day.
+
+At low tide the mud flats at the mouth of the Duwamish lie bare from King Street to West Seattle, with their channels, as the Geological Survey mapped them in 1894. Beaches come out below the town, the piles of the wharves grow long, and ships and rafts go down with the water. Photographs are always compared at high tide, to which the town was fitted.
+
+[The tide and the flats of the Duwamish](research/tides.md) says what this rests on. `node test/check-tide.mjs` tests it.
 
 ### The sun of the days that go by
 

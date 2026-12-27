@@ -7,6 +7,7 @@ import { light as hours } from "../daylight.js";
 import { clearing } from "../clearing.js";
 import { grass } from "../grass.js";
 import { light, place } from "../later/ground/shader.js";
+import { tide } from "../tide.js";
 import { local, scene } from "./land.js";
 
 const { decks, ramps, breastwork: wall } = works, EARTH = 1, STUMP = 2, CUT = 3, THICK = 0.06;
@@ -102,7 +103,7 @@ export function build(ground, viewer, trees = []) {
   for (const [name, list, size] of [["position", pos, 3], ["normal", normal, 3], ["life", life, 2], ["grain", grain, 3]]) geometry.setAttribute(name, new T.BufferAttribute(new Float32Array(list), size));
   geometry.computeBoundingSphere();
   const material = new T.ShaderMaterial({
-    uniforms: { ...headlamp, ...hours, ...clearing, visibility: viewer.material.uniforms.visibility },
+    uniforms: { ...tide, ...headlamp, ...hours, ...clearing, visibility: viewer.material.uniforms.visibility },
     side: T.DoubleSide,
     vertexShader: `
 attribute vec2 life;
@@ -120,7 +121,7 @@ ${light}${grass}
 varying vec3 up;
 varying vec3 wood;
 void main(){
- if(at.z< -54.65)discard;
+ if(at.z<tideline)discard;
  vec3 v=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at,n=normalize(up);
  float depth=length(v),sky=.55+.45*n.z-.12*n.x-.07*n.y;
  vec3 col;

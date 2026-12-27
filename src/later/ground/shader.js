@@ -7,6 +7,7 @@ import { grass } from "../../grass.js";
 import { light as hours } from "../../daylight.js";
 import { air, dusk } from "../../horizon.js";
 import { cardGLSL } from "../../season.js";
+import { ROOTS, SEA, tide, tideGLSL } from "../../tide.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
 
@@ -35,7 +36,7 @@ vec4 place(vec3 p,float lift){
  q.z=r.z/(1.-k);
  return q;
 }`;
-export const light = `
+export const light = tideGLSL + `
 uniform float visibility;
 ${air}${dusk}${grain}${beam}
 varying vec3 at;
@@ -123,7 +124,7 @@ vec3 earth(vec2 p,float hw,float grit,float worn){
 }
 void main(){
  vec3 v=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at;
- if(at.z< -54.65)discard;
+ if(at.z<tideline)discard;
  float depth=length(v);
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int k=int(kind.x+.5),u=int(kind.y+.5);
@@ -228,14 +229,17 @@ varying vec3 local;
 varying vec2 paint;
 ${place}
 void main(){
- vec3 run=to-from;
+ // A pile in the bay goes down into the ground there, however low the tide.
+ vec3 foot=from;
+ if(abs(look.x-${P.pile}.)<.5&&foot.z<${(SEA - 0.05).toFixed(2)})foot.z=${ROOTS}.;
+ vec3 run=to-foot;
  float l=max(.001,length(run));
  vec3 d=run/l,side=abs(d.z)>.9?vec3(1.,0.,0.):normalize(cross(d,vec3(0.,0.,1.))),up=cross(side,d);
  side=cross(d,up);
- vec3 mid=(from+to)*.5;
+ vec3 mid=(foot+to)*.5;
  float away=length(vec3(mid.x,mid.z,-mid.y)-cameraPosition);
  vec2 w=max(size,vec2(min(.12,away*.00055)));
- at=mix(from,to,position.x)+side*position.y*w.x+up*position.z*w.y;
+ at=mix(foot,to,position.x)+side*position.y*w.x+up*position.z*w.y;
  local=vec3(position.x*l,position.yz*w);
  paint=look.xy;
  gl_Position=place(vec3(at.x,at.z,-at.y),look.x<${P.rail}.5&&look.x>${P.rail - 1}.5?.0008:0.);
@@ -246,7 +250,7 @@ varying vec3 local;
 varying vec2 paint;
 ${light}
 void main(){
- if(at.z< -54.65)discard;
+ if(at.z<tideline)discard;
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int k=int(paint.x+.5);
  float seed=floor(paint.y+.5),grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),tint=hash(vec2(seed,3.));
@@ -348,7 +352,7 @@ void main(){
 }`;
 
 export function materials(world) {
-  const uniforms = { ...headlamp, ...hours, ...clearing, visibility: world.visibility, hardwood: world.hardwood, boughs: world.boughs, pine: world.pine };
+  const uniforms = { ...tide, ...headlamp, ...hours, ...clearing, visibility: world.visibility, hardwood: world.hardwood, boughs: world.boughs, pine: world.pine };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),
