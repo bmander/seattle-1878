@@ -24,8 +24,8 @@ function signs(meta, g) {
     const painted = [
       "SADDLERY & HARNESS", "S. BAXTER & CO.", "PIONEER DRUG STORE",
       "SPRING-BEDS.",
-      "SASH & DOOR FACTORY", "SEATTLE BAKERY",
-      "S T O V E S",
+      "SASH & DOOR FACTORY", "SEATTLE BAKERY & GROCERY",
+      "S T O V E S", "WADDELL & MILES", "CITY           MARKET",
       "ELEPHANT STORE", "GROCERIES", "HARDWARE", "BOOTS & SHOES", "BATHS",
       "BRUNSWICK HOTEL",
       "WISCONSIN HOUSE", "WAGON & BLACKSMITH SHOP",
@@ -335,6 +335,8 @@ export function extend(terrain, info, phase=0) {
   own(docks, rowOwners.docks);
   own(info.walks, rowOwners.walks);
   own(place.peninsula.paths, rowOwners.paths);
+  own(info.posts, rowOwners.posts);
+  own(info.planks, rowOwners.planks);
   const obstacles=early?without(info.obstacles,mill.laterObstacles):info.obstacles;
   const entries = [info.school, info.church, info.methodist, info.plymouth, info.house5, info.madison, info.baxter, info.brotherhood, info.dennyhome, info.arthur, ...Object.values(info.stewart ?? {}), ...Object.values(info.marion ?? {}), ...Object.values(info.columbia ?? {}), ...Object.values(info.front ?? {})].filter(Boolean);
   const fittedLots = entries.flatMap((e) => e.lots ?? []);
@@ -488,6 +490,11 @@ export function extend(terrain, info, phase=0) {
     if (v > -11 && v < -7 && u > 27 && u < 90)
       for (const [west, east, back, front, z] of place.millWalks)
         if (u >= west && u <= east && v >= back && v <= front) return z;
+    if (v > 4 && v < 12 && u > -41 && u < 18)
+      for (const plank of info.planks) {
+        const [a, b, w, d, r, z] = plank, p = x - a, q = y - b;
+        if (Math.abs(p * Math.cos(r) + q * Math.sin(r)) <= w / 2 && Math.abs(q * Math.cos(r) - p * Math.sin(r)) <= d / 2 && stands(plank)) return z;
+      }
     if (u >= 40 && u <= 139 && v >= -205 && v <= -11) {
       for(const [a,b,c,d,z] of place.lavaWalks)
         if(u>=a && u<=b && v>=c && v<=d)return millHeight(u,v,z,63,phase,lower);
@@ -554,15 +561,21 @@ export function extend(terrain, info, phase=0) {
   const obbs = lots
     .concat(fittedLots)
     .concat(pier.boxes)
+    .concat(info.posts)
     // The houses that beacon.py builds are known only from the register.
     .concat(info.inventory.filter((s) => s.district === "Beacon Hill").flatMap((s) => s.parts ?? []))
-    .map(([x, y, w, d, r, shear=0]) => [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear]);
+    .map((item) => {
+      const [x, y, w, d, r, shear = 0] = item, lot = [x, y, w / 2 + 0.29, d / 2 + 0.29, Math.cos(r), Math.sin(r), shear];
+      if (owned.has(item)) owned.set(lot, owned.get(item));
+      return lot;
+    });
   // Whose footprint the middle of a lot lies in. The porches and steps of the
   // campus and the churches lie beside theirs.
   {
     const parts = info.inventory.concat(mill.early).flatMap((s) => (s.parts ?? []).map((p) => [lives.number(s.id), ...p]));
     const spots = obbs.map((lot) => [lot, lot[0], lot[1], 1.5]).concat(entries.filter((e) => e.origin).map((e) => [e, ...e.origin, 9]));
     for (const [lot, px, py, far] of spots) {
+      if (owned.has(lot)) continue;
       let best = 0, least = far;
       for (const [n, x, y, w, d, r] of parts) {
         const p = px - x, q = py - y;

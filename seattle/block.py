@@ -12,6 +12,9 @@ from seattle.cameras import NONE, Camera
 
 PICK, TOUCH = 1.5, .05  # expected errors: a pick in pixels at 900 wide, two touching walls in metres
 STEP = 1e-6
+# Photographs that keep their surveyed camera. Few points hold AI. Moved to suit the shops on
+# Mill Street by a third of a pixel it lost the house S485, which took no part in the fit.
+HELD = {'AI'}
 
 
 def ends(pick):
@@ -77,7 +80,7 @@ class Block:
             # A wall can only follow a neighbour that is solved with it.
             self.ties += [(b.key, size, other, place) for size, (other, place) in b.data.get('touches', {}).items()
                           if other in self.buildings]
-        self.letters = [] if cameras else sorted(solved)
+        self.letters = [] if cameras else sorted(solved-HELD)
         self.fixed = {q: Camera(q) for q in letters} | (cameras or {})
         self.give = np.reshape([self.fixed[q].loose for q in self.letters], (-1, len(NONE)))
         self.columns = [(b.key, n) for b in buildings for n in b.priors]

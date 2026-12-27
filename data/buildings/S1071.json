@@ -1,0 +1,29 @@
+{
+ "about": ["Two shops west of the City Market", "Two low shops behind one height of boards, divided in the middle. Only D shows them. The lettering on the boards has faded."],
+ "district": "Mill Street",
+ "at": ["east-wide", "front"],
+ "facing": "south",
+ "sizes": {"east": -9.685, "front": 7.238, "wide": 11.688, "half": 4.128, "floor": -51.3, "crown": -46.703, "out": 2.04, "cover": -48.475, "a": 3.029, "b": 6.715, "c": 10.189},
+ "priors": {"east": [-9.5, 2], "front": [7.0, 1], "wide": [12, 4], "half": [5, 3], "floor": [-51.3, 0.15], "crown": [-46.5, 1], "out": [2.0, 0.5], "cover": [-48.5, 0.5], "a": [2.5, 2], "b": [6.5, 2], "c": [10, 3]},
+ "touches": {"east": ["S1070", "east-wide"], "front": ["S1070", "front"], "out": ["S1070", "out"]},
+ "pieces": {
+  "west front": {"kind": "walls", "x": [0, "wide-half"], "y": [0, 0.3], "z": ["floor", "crown"], "paint": 2, "trim": 4},
+  "east front": {"kind": "walls", "x": ["wide-half", "wide"], "y": [0, 0.3], "z": ["floor", "crown"], "paint": 2, "trim": 4},
+  "west body": {"kind": "walls", "x": [0, "wide-half"], "y": [0.3, 10], "z": ["floor", "crown-1.15"], "paint": 1, "trim": 4},
+  "west body roof": {"kind": "gable", "x": [0, "wide-half"], "y": [0.3, 10], "eave": "crown-1.15", "ridge": "crown-.12", "over": 0.12, "ends": 0.15, "gable": 1},
+  "east body": {"kind": "walls", "x": ["wide-half", "wide"], "y": [0.3, 10], "z": ["floor", "crown-1.15"], "paint": 1, "trim": 4},
+  "east body roof": {"kind": "gable", "x": ["wide-half", "wide"], "y": [0.3, 10], "eave": "crown-1.15", "ridge": "crown-.12", "over": 0.12, "ends": 0.15, "gable": 1},
+  "west shop": {"kind": "bays", "piers": [0.13, 2.5, 3.6, "(wide-half)*.75", "wide-half-.1"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [2]},
+  "east shop": {"kind": "bays", "piers": ["wide-half+.15", "wide-half*.6", "wide-half*.33", "wide-.13"], "wide": 0.24, "z": ["floor", "cover-.45"], "transom": 0.45, "panes": 3, "sill": 0.62, "trim": 22, "doors": [2]},
+  "cover": {"kind": "awning", "x": [0, "wide"], "top": "cover", "out": "out", "rise": 0.25, "foot": "floor", "posts": ["wide-c", "wide-b", "wide-a"], "trim": 4}
+ },
+ "footprint": ["west front", "east front", "west body", "east body"],
+ "guessed": ["Depth of 10 m", "Roofs behind the fronts", "Doors and windows", "Trades"],
+ "fit": ["D"],
+ "picks": {
+  "D": {
+   "west front left bottom to west front left top": [[724, 648], [719, 594]], "west front right bottom to west front right top": [[820, 636], [816, 570]], "west front left top to east front right top": [[730, 590], [875, 549]],
+   "cover left outer to cover right outer": [[735, 648], [880, 621]], "cover post 1": [660, null], "cover post 2": [699, null], "cover post 3": [746, null]
+  }
+ }
+}

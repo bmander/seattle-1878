@@ -201,7 +201,7 @@ await check("the map, the register and the sources agree", () => {
   assert.equal(new Set(sites.map(s => s.id)).size, sites.length);
   // Houses in data/houses/ come and go with their records. The hand-kept register does not.
   const count = stage => sites.filter(s => s.stage === stage && !s.record).length;
-  assert.deepEqual([count('control'),count('estimate'),count('review')],[127,116,22]);
+  assert.deepEqual([count('control'),count('estimate'),count('review')],[127,120,22]);
   assert.equal(sites.reduce((n,s)=>n+(s.mesh==='town'?s.parts.length:0),0),map.buildings.length);
   const letters = new Map(photos.map(p=>[p.letter,p]));
   for(const site of sites){

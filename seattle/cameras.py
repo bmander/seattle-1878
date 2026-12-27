@@ -37,6 +37,9 @@ followers = YARD | SHOPS | GALLERY | {int(i) for f in (DATA/'buildings').glob('*
 # Expected size of a correction: metres east, north and up, three turns in radians, a factor of the lens.
 LOOSE = np.array([5, 5, 1, .02, .02, .02, .02])
 NONE = np.zeros(7)
+# Photographs whose few surveyed points count for more. D has seven of them against forty
+# picks on one row of shops, which would else pull the camera off the mill and the lamps.
+FIRM = {'D': 2}
 sightings = Counter(m['id'] for q in photos.values() for m in q['marks'])
 
 
@@ -92,7 +95,7 @@ class Camera:
         A point seen in only two photographs leans on this very camera, so it counts for half.
         """
         weight = [.5 if sightings[m['id']] > 2 else .25 for m in self.marks]
-        return self.strays()*np.reshape(weight, (-1, 1))
+        return self.strays()*np.reshape(weight, (-1, 1))*FIRM.get(self.letter, 1)
 
     def uncorrected(self):
         return Camera(self.letter, NONE)

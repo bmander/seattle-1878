@@ -50,6 +50,15 @@ class Town(Pen):
   self.street=Streets(self)
   self.owners=Owners(self)
   self.fittings=Fittings(self,[])
+  # Posts of the covers over the walks, each with the owner that dates it.
+  self.posts=[]
+  # Footprints, each after its name, of the shops that mill_shops.py draws before the Place.
+  self.named=[]
+  # Plank walks that stand proud of the street: middle, width, depth, angle and height.
+  self.planks=[]
+ def post(self,x,y,wide,angle,owner=None):
+  self.owners.lists['posts'].append(owner or self.owners.now[0])
+  self.posts.append([round(x,3),round(y,3),wide,wide,angle])
  def spend(self,*sizes):
   """Draw one number below each size and use none of them.
 
@@ -161,6 +170,7 @@ def main():
  scatter.tufts(t)
  freight.build(t)
  t.place=place=pioneer_place.build_place(t)
+ place['buildings']+=t.named
  methodist_walk=cherry.build(t)
  denny_hill.build(t)
  mill_row.build(t)
@@ -214,7 +224,7 @@ def main():
   hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=t.stewart,north=t.north,
   slope=t.slope,school=school,church=church,plymouth=plymouth,waterfront=waterfront,boardwalk=street.route,
   walks=street.walks,fences=street.fences,place=place,apron=t.apron,flights=flights,frontGrade=ground.frontGrade,
-  xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=t.docks,roads=t.roads,**ownership,
+  xs=xs,ys=ys,grid=grid,obstacles=obstacles,buildings=footprints,docks=t.docks,roads=t.roads,posts=t.posts,planks=t.planks,**ownership,
   tiles=[k for k in t.bins if k!='base'])
  inventory.export(info, root, sites)
  print(len(t.bins),sum(len(v[1]) for v in t.bins.values())//3,len(t.bins['base'][1])//3)
