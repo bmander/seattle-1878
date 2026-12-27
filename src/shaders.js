@@ -4,6 +4,7 @@ import { openedGLSL } from "./first/woods.js";
 import { grass } from "./grass.js";
 import { air, wild } from "./horizon.js";
 import { lifeGLSL } from "./lives.js";
+import { ajarGLSL } from "./studio/doorway.js";
 import { grain } from "./noise.js";
 import { cardGLSL, seasonGLSL } from "./season.js";
 import { roadway } from "./roads.js";
@@ -37,6 +38,7 @@ ${cut}
 ${ditch}
 ${firstGLSL}
 ${seasonGLSL}
+${ajarGLSL}
 bool present(float depth,out int k){
  k=int(props.x+.5);
  // The lives in the vertex shader say what stands at a date, in a photograph as in
@@ -66,7 +68,7 @@ bool present(float depth,out int k){
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))return false;
  // The ground and the boardwalks of 1878 give way to the later streets.
  if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
- if(k==45 || at.z< -54.65)return false;
+ if(k==45 || at.z< -54.65 || ajar(at))return false;
  // Before the town was graded and filled another ground lay here, with nothing planted.
  if((bare>.5||(k>=37&&k<=40)||k==52||k==53)&&firstGround(at.xy))return false;
  // The leaves of the solid crowns come and fall, see season.js.
@@ -861,7 +863,8 @@ void main(){
  col.r+=tap(v+q*pixel*r).r-sharp.r;
  col.b+=tap(v-q*pixel*r).b-sharp.b;
  col+=max(edge-vec3(.59,.47,.35),vec3(0.))*.22;
- col*=contact(v);
+ // By the depths of the very pixel. The lens would read one of them twice along an arc, and draw it.
+ col*=contact(st);
  float y=dot(col,vec3(.299,.587,.114));
  col=mix(vec3(y),col,.94);
  col*=1.-.047*r-.089*r*r;

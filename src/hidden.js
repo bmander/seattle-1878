@@ -5,6 +5,7 @@
 import * as T from "three";
 import { trench, trenchedFrom } from "./clearing.js";
 import { lives } from "./lives.js";
+import { doorway, gated } from "./studio/doorway.js";
 
 const WIDE = 256, HIGH = 144, TILE = 8, AREA = 6, REACH = 260, MOST = 500, SQUARE = 32, SEA = -54.65;
 const SEEN = [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15];
@@ -53,13 +54,14 @@ export function hiding(mesh) {
   const depths = new Float32Array(WIDE * HIGH), tiles = new Float32Array((WIDE / TILE) * (HIGH / TILE)), left = new Float64Array(HIGH + 1), right = new Float64Array(HIGH + 1);
   let source = mesh.geometry;
   const version = () => `${source.index.version},${source.attributes.position.version},${source.drawRange.count}`;
-  let made, walls, squares, list = [], from = null, day = NaN, dug, until;
+  let made, walls, squares, list = [], from = null, day = NaN, dug, until, doors;
   function gather() {
     made = version();
     walls = panels(mesh);
     squares = new Map();
     from = null;
     until = new Map();
+    doors = new Set(walls.owners.flatMap((_, i) => (gated(walls.at.subarray(12 * i, 12 * i + 12)) ? [i] : [])));
     for (let i = 0; i < walls.owners.length; i++) {
       const key = Math.floor(walls.at[12 * i] / SQUARE) * 10007 + Math.floor(walls.at[12 * i + 2] / SQUARE);
       if (!squares.has(key)) squares.set(key, []);
@@ -79,7 +81,7 @@ export function hiding(mesh) {
     day = year;
     const rows = [], n = Math.ceil(REACH / SQUARE), a = Math.floor(eye.x / SQUARE), b = Math.floor(eye.z / SQUARE);
     for (let i = a - n; i <= a + n; i++) for (let j = b - n; j <= b + n; j++) for (const k of squares.get(i * 10007 + j) ?? []) {
-      if (!lives.alive(walls.owners[k], year)) continue;
+      if (!lives.alive(walls.owners[k], year) || (doorway.gateOpen.value && doors.has(k))) continue;
       const o = 12 * k, x = (walls.at[o] + walls.at[o + 6]) / 2 - eye.x, y = (walls.at[o + 1] + walls.at[o + 7]) / 2 - eye.y, z = (walls.at[o + 2] + walls.at[o + 8]) / 2 - eye.z;
       const looks = walls.areas[k] / (x * x + y * y + z * z + 4);
       if (looks > 0.003 && year < cut(k)) rows.push([looks, k]);

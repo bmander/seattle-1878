@@ -16,6 +16,7 @@ import { easel } from "./easel.js";
 import * as T from "three";
 import { cast, vertex, fragment, finish } from "./shaders.js";
 import { felling, lives } from "./lives.js";
+import { doorway } from "./studio/doorway.js";
 import { caster } from "./sunShade.js";
 import { KINDS, season } from "./season.js";
 import { rainfall } from "./rainfall.js";
@@ -314,6 +315,7 @@ export function* paint(canvas) {
       ...clearing,
       ...trench,
       ...early,
+      ...doorway,
       seaPass: { value: 0 },
       pine: { value: null },
       hardwood: { value: null },

@@ -18,6 +18,7 @@ const order = [
   { name: "telegraph", ride: true, rests: true },
   { name: "hotel", title: "The Hotel Denny", rests: true },
   { name: "phonograph", title: "The Stetson and Post Block" },
+  { name: "studio", title: "Sammis’s Gallery", rests: true },
 ];
 // ride: one climbs up and goes along with it, and it moves the eye. The others see by themselves
 // how near one is. rests: it stands still under the map and the list of spots, where the others
