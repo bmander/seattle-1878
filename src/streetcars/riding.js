@@ -11,7 +11,7 @@ import { town as cars } from "./town.js";
 // Riding and driving the street cars: the way up onto the platform and down again, hands
 // on the levers, the panel, and what the crew has to say. src/engines/driving.js does the
 // same for the three locomotives of 1878. What a car is and how it goes, machines.js and
-// builds.js bring, and nothing here knows a cable car from an electric one.
+// builds.js bring, and nothing here knows a horse car from an electric one.
 const { abs, min, max, sin, round } = Math;
 const $ = (id) => document.getElementById(id);
 const REACH = 4; // metres from which one can climb aboard

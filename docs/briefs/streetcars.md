@@ -1,6 +1,6 @@
 # Street cars that one can drive
 
-The cable cars and the electric cars of 1887 to 1893 become what the three steam engines of 1878 are: right in their place, date and build, and worked by hand from the platform. Horse cars stay as they are, in `fleet.json`.
+The cable cars and the electric cars of 1887 to 1893 become what the three steam engines of 1878 are: right in their place, date and build, and worked by hand from the platform. Horse cars stayed in `fleet.json` then. They can be driven now too, and [the page on the street cars](../streetcars.md) has them.
 
 Read first: `docs/engines.md`, `docs/later-town.md`, `docs/ERAS.md`, and the code of the engines, which is the pattern: `src/engines/locomotive.js` (the machine, no drawing), `engineModel.js` (the model), `cabControls.js` (one list of controls for the cab, the panel, the book and the tests), `trains.js` (where they stand), `driving.js` (hands, panel, seat), `engineVoice.js` and `engineSound.js`, and `src/machinery/`, which they share with the mill. Write code, comments and docs in the style that is there: short plain sentences, few comments, and every guess called one.
 
