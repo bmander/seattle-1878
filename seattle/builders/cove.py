@@ -49,7 +49,8 @@ def surface(u,v):
         t=max(0,min(1,(-v-250)/14))
         pad=smooth((14-abs(u-390-21.5*t))/9)*smooth((-233-v)/17)*smooth((v+282)/14)
         z+=pad*(plane(levels["cartway"],u,v)+levels["cartway"]["head_rise"]*(1-t)-z)
-        z-=smooth((u-401)/22)*smooth((-v-273)/16)*max(0,z-plane(levels["cove_beach"],u,v))
+        a,b=levels["cove_beach"]["inland"]
+        z-=smooth((u-401)/22)*smooth((b-u)/(b-a))*smooth((-v-273)/16)*max(0,z-plane(levels["cove_beach"],u,v))
     return z
 
 def adjust(x,y,z):
