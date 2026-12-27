@@ -195,13 +195,16 @@ await check("down Marion, off the ramp and into the bay", async () => {
   when.set(1878.6973);
   tide.tideline.value = SEA;
   const { town } = town1878(), Y = -317.7, at = (x) => town.height(x, Y);
-  for (let x = -298.8; x > -306; x -= 0.05) assert(Math.abs(at(x - 0.05) - at(x)) < 0.05 && town.valid(x, Y), `A step in the ramp at ${x.toFixed(2)}`);
+  for (let x = -298.8; x > -306; x -= 0.05) assert(Math.abs(at(x - 0.05) - at(x)) < 0.03 && town.valid(x, Y), `A step in the ramp at ${x.toFixed(2)}`);
   assert(at(-305) - at(-298) > 1.6);
   assert(town.bay(-345, Y) && !town.valid(-345, Y) && !town.bay(-334, Y) && !town.bay(-315, Y) && !town.bay(-200, Y));
+  // The ground is the dearest part of a picture, so a ride may not ask for it at will.
+  let asked = 0, most = 0;
+  const counted = { ...town, height: (x, y) => (asked++, town.height(x, y)) };
   // Somebody astride there, who faces the bay and lets go of the button at a pace.
-  const go = async (x, v) => {
+  const go = async (x, v, dt = 1 / 60) => {
     const [button] = (nodes.barGrip = Object.assign(make(), { children: [make(), make(), make()] })).children;
-    const pose = { x, y: Y, z: at(x), yaw: Math.PI, pitch: 0, photo: null }, { place, run } = await visit({ pose, world: town, stock: pockets(() => null) });
+    const pose = { x, y: Y, z: at(x), yaw: Math.PI, pitch: 0, photo: null }, { place, run } = await visit({ pose, world: counted, stock: pockets(() => null) });
     place.help = 1;
     Object.assign(place.bike, { x, y: Y, yaw: Math.PI });
     place.mount();
@@ -209,9 +212,11 @@ await check("down Marion, off the ramp and into the bay", async () => {
     button.onpointerdown(e), button.onpointerup(e);
     Object.assign(place.machine, { v, foot: 0 });
     let high = 0, flown = 0, eye = -Infinity;
-    for (let t = 0; t < 12 && !place.lies; t += 1 / 60) {
+    for (let t = 0; t < 12 && !place.lies; t += dt) {
       const { bike, machine } = place, was = bike.x;
-      run(1 / 120, 1 / 60);
+      asked = 0;
+      run(dt / 2, dt);
+      if (dt < 0.02) most = Math.max(most, asked);
       if (machine.flying && bike.x > -324) { flown += was - bike.x; high = Math.max(high, machine.rear.z - at(bike.x)); }
     }
     for (let t = 0; t < 1; t += 1 / 60) { run(1 / 120, 1 / 60); eye = Math.max(eye, pose.z + 1.67); }
@@ -231,6 +236,10 @@ await check("down Marion, off the ramp and into the bay", async () => {
     ends.push(least);
     place.leave(true);
   }
+  // A slow computer draws few pictures, and does not make him ride worse.
+  for (const v of [7, 11, 14.5, 15]) { const { place, said, x } = await go(-290, v, 0.15); assert(x < -320, `${said} at ${x.toFixed(1)} from ${v} m/s`); place.leave(true); place.park(); }
+  log(`at most ${most} heights for a picture`);
+  assert(most < 30, `${most}`);
   assert(ends.filter((x) => x < -326).length >= 4 && ends.some((x) => x < -336), ends.map((x) => x.toFixed(0)).join());
   const swim = await go(-334.6, 3);
   assert(swim.said.startsWith("Into the bay") && town.bay(swim.x, swim.place.bike.y), `${swim.said} at ${swim.x}`);

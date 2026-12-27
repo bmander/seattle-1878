@@ -395,8 +395,8 @@ await check("coming down again", () => {
   const on = (slope) => { const b = start(8); b.stand(1, 1 + slope * BASE); let s = 0; while (b.flying || b.time < 0.2) { const gone = b.step(1 / 100, { bar: 0, slope }); s += gone; b.ride(1 / 100, slope * s, slope * (s + BASE), gone); b.lean = b.tips = 0; } for (let i = 0; i < 6; i++) b.ride(1 / 100, slope * s, slope * (s + BASE), 0.001); return b.v; };
   assert(on(0.2) < on(0) && on(0) < on(-0.2), [0.2, 0, -0.2].map((q) => on(q).toFixed(2)).join());
   // The same at every rate of the pictures.
-  const rates = [30, 60, 120, 240].map((fps) => along(drop(1), { v: 9, dt: 1 / Math.max(fps, 60), seconds: 2 }));
-  for (const q of rates) assert(Math.abs(q.most / rates[3].most - 1) < 0.1 && Math.abs(q.least - rates[3].least) < 0.06 && !q.b.over, `${q.most} and ${q.least}`);
+  const rates = [60, 120, 240].map((fps) => along(drop(1), { v: 9, dt: 1 / fps, seconds: 2 }));
+  for (const q of rates) assert(Math.abs(q.most / rates[2].most - 1) < 0.1 && Math.abs(q.least - rates[2].least) < 0.06 && !q.b.over, `${q.most} and ${q.least}`);
   // Nobody is on it, and it springs up again.
   const loose = start(4);
   loose.abandon(1);

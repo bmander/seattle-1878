@@ -677,8 +677,13 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
       if (!down && grip.live) grip.mark(guide.look(dt, { hand: grip.bar(), help, bend: bend(), push: grip.push(), slope: hill() }), needed(help));
       if (jump) { run(dt); moved = true; }
       if (hold === "loose" || hold === "riding" && !down) {
-        const alone = hold === "loose", weight = weigh(), n = max(1, ceil(max(dt / 0.02, (abs(machine.v) * dt) / 0.12)));
-        for (let i = 0; i < n && !down && !bike.lies; i++) way += drive(dt / n, weight) || 0;
+        const alone = hold === "loose", n = max(1, ceil(max(dt / 0.02, (abs(machine.v) * dt) / 0.12)));
+        // However few pictures there are, he thinks of his weight every 30 ms.
+        const thinks = max(1, round((0.03 * n) / dt));
+        for (let i = 0, weight = 0; i < n && !down && !bike.lies; i++) {
+          if (i % thinks === 0) weight = weigh();
+          way += drive(dt / n, weight) || 0;
+        }
         gone += way;
         moving = !!way || !!machine.pivot || alone;
         if (alone) { show(way); moved = true; } else if (stirs() || jolt > 1e-4 || held.size) { if (!down) { show(way); seat(dt); } moved = true; }
