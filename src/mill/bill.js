@@ -1,7 +1,7 @@
 import miller from "../../data/orders/miller.json" with { type: "json" };
 import { feet, Job } from "../house/job.js";
-// A bill of lumber: all that a building needs, in many sizes, sawn as one order. The mill
-// saws a few pieces of every size while one watches or works, and the crew then sees to the
+// A bill of lumber: all that a building needs, in many sizes, sawn as one order. All sizes
+// are open at once. The mill saws a few pieces of each while one watches or works, and the crew then sees to the
 // rest of that lot and stacks it on the wharf. seattle/orders.py works out the bill from the
 // frame of the house.
 export const bills = { miller };

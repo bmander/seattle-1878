@@ -173,7 +173,7 @@ await check("words for the voice", async () => {
   try { ({ Mill } = await import("../src/mill/millWorks.js")); } catch (e) { if (e.code !== "ERR_MODULE_NOT_FOUND") throw e; }
   if (Mill) {
     const m = new Mill(), heardOf = new Set();
-    for (let t = 0; t < 90; t += 1 / 20) {
+    for (let t = 0; t < 200; t += 1 / 20) {
       m.step(1 / 20);
       for (const [type, detail] of m.take()) for (const [name] of strikesFor(type, detail)) { heardOf.add(type); assert(strokes.includes(name), name); }
       const s = listen(m);
@@ -183,7 +183,7 @@ await check("words for the voice", async () => {
     const b = bedState(m);
     near(b.main, 1, 0.15, "the main engine of the crew");
     near(b.small, 1, 0.15, "the finishing engine of the crew");
-    assert(heardOf.has("land") && heardOf.has("bite"), "the crew is heard: " + [...heardOf]);
+    assert(heardOf.has("land") && heardOf.has("bite") && heardOf.has("again"), "the crew is heard: " + [...heardOf]);
     assert.equal(listen(m, still(), true).turns, 0, "a paused mill stands");
   }
   for (const type of ["stoke", "shut", "noFuel", "slip", "belt", "knock", "hook", "arrive", "load", "land", "turn", "set", "dogs", "bite", "through", "stall", "loose", "bump", "slab", "edge", "edged", "pull", "trimmed", "plane", "piled", "order", "signal", "crewStart"])

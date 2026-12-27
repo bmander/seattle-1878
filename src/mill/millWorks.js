@@ -1,8 +1,9 @@
 import { clamp } from "../maths.js";
-import { lengths, millControls, widths } from "./millControls.js";
+import { lengths, millControls, thicknesses, widths } from "./millControls.js";
 import { ARMFUL, Boiler, engines, psi, StationaryEngine } from "./millEngine.js";
-import { carriage as bench, counter, foot, inch, line as overhead, main as big, rolls, saw, slip, small as little } from "./millPlan.js";
+import { aside as limit, carriage as bench, counter, foot, inch, line as overhead, main as big, rolls, saw, slip, small as little } from "./millPlan.js";
 import { breadth, clear, DOG, KERF, sawn, seeded, SOUTH, TOOTH, Yard } from "./sawing.js";
+import { choose, claim, clean, forStock, rip, row, same, SIDE, standard, suits, wantedThick } from "./uses.js";
 // Yesler's mill at work: boiler, two engines, the belts, the saws, the wood on its way,
 // and a crew that minds whatever the visitor does not. No drawing and no sound here, so
 // the tests can run a shift from end to end. See docs/mill.md for what is known.
@@ -14,7 +15,9 @@ const OVERHEAD = little.wheel.r / overhead.from.r; // turns of the line shaft fo
 const BELT = 1850; // Nm at the saw that the main belt pulls before it slips
 const TOUGH = 24e6; // joules to turn a cubic metre of green fir into sawdust
 
-// What the wharf asks for. Every order is made up, and in sizes that such a mill sawed.
+// What the wharf asks for. Every order is made up, and in sizes that such a mill sawed. So
+// many of them are open at once. When one is filled, the next takes its place on the board.
+const OPEN = 4;
 const orders = [
   { text: "Plank for the coal bunkers", thick: 3, wide: 12, long: 16, want: 8 },
   { text: "Joists for a house on the hill", thick: 2, wide: 10, long: 18, want: 8 },
@@ -94,8 +97,9 @@ export class Mill {
     this.shaft.theta = this.line.theta = 0;
     this.tally = { logs: 0, pieces: 0, feet: 0, yield: 0, slabs: 0, minutes: 0, sizes: {} };
     this.orders = -1;
-    this.bill = this.waiting = null; // the bill in hand, and the order of the yard that waits for it
-    this.nextOrder();
+    this.bill = null; // the bill in hand. The orders of the yard wait for it.
+    this.wanted = [];
+    while (this.wanted.length < OPEN) this.nextOrder();
     yard.reset(this.seed);
     Object.assign(this.crew, { fire: true, engine: true, logs: true, saw: true, finish: true, edger: true, trim: true });
     this.notes = {};
@@ -105,33 +109,68 @@ export class Mill {
     this.events = [];
   }
   nextOrder() {
-    this.orders = (this.orders + 1) % orders.length;
-    this.order = { vessel: null, dressed: false, ...orders[this.orders], have: 0 };
+    // Not a size that somebody else is still waiting for.
+    do this.orders = (this.orders + 1) % orders.length;
+    while (this.wanted.some((q) => q.text === orders[this.orders].text));
+    this.wanted.push({ vessel: null, dressed: false, ...orders[this.orders], have: 0, since: this.clock });
   }
-  // Take a bill in hand, new or laid aside before, and saw it size by size.
+  // All that is wanted now. The logs are cut for any of it, and the oldest is the first.
+  get open() { return this.bill ? this.bill.open : this.wanted; }
+  get order() { return this.open[0] ?? null; }
+  // Take a bill in hand, new or laid aside before, and saw for all its sizes.
   accept(bill) {
     if (this.bill || !bill.next) return false;
-    this.waiting = this.order;
     this.bill = bill;
-    this.order = bill.next;
     return true;
   }
-  // The bill keeps what has been sawn for it. The yard gets its own order back.
+  // The bill keeps what has been sawn for it. The yard gets its own orders back.
   layAside() {
     const { bill } = this;
-    if (!bill) return null;
-    this.order = this.waiting;
-    this.bill = this.waiting = null;
+    this.bill = null;
     return bill;
   }
-  // What a board of this thickness can become: the size in hand, or the widest other size of
-  // the bill. Without a length it has not been to the swing saw yet. Inches and feet.
-  fits(thick, wide, long = Infinity) {
-    const { order, bill } = this;
-    const good = (q) => abs(thick - q.thick) < 0.3 && wide >= q.wide && (long === Infinity || (wide < q.wide + 1 && long >= q.long));
-    if (good(order)) return order;
-    const others = (bill?.open ?? []).filter((q) => q.dressed === order.dressed && good(q));
-    return others.reduce((a, b) => (!a || b.wide * 100 + b.long > a.wide * 100 + a.long ? b : a), null);
+  // How many pieces of each order are still to be sawn, when what is under way is counted
+  // too: 0 for boards that have their length, 1 for those behind the edger as well, 2 for
+  // those that lie before it. An order that has stood for long weighs more.
+  needs(level = 2, but = null) {
+    const left = new Map();
+    for (const q of this.open) {
+      q.weight = 1 + min(2, max(0, this.clock - (q.since ?? this.clock)) / 600);
+      left.set(q, q.want - q.have);
+    }
+    const { yard, bill } = this;
+    for (const t of yard.timbers) if (t.size && t !== but && t.stage !== "piled" && t.way?.then !== "gone") {
+      const size = { ...t.size, dressed: t.size.dressed || (t.planing === undefined && !!t.dressing) }, q = [...left.keys()].find((o) => left.get(o) > 0 && same(size, o, bill));
+      if (q) left.set(q, left.get(q) - 1);
+    }
+    if (level > 0) for (const t of yard.line) if (!t.size && t !== but) claim(left, ...this.measure(t));
+    if (level > 1) for (const t of [...yard.table, ...yard.loose.filter((o) => o.next === "table")]) if (t !== but) rip(left, ...this.measure(t));
+    return left;
+  }
+  // Thickness and clean width in inches, and length in feet.
+  measure(t) {
+    const long = t.long / foot + 0.03;
+    if (t.wide) return [t.deep / inch, t.wide, long];
+    // A board that comes from the saw on edge is measured as it will lie.
+    const onEdge = t.flop && (t.stage === "leave" || t.stage === "fall"), [a, b] = clear(onEdge ? t.poly.map(([x, y, k]) => [y, -x, k]) : t.poly);
+    return [t.deep / inch, (b - a) / inch + 0.15, long];
+  }
+  // The order that a piece is good for as it lies there, if any.
+  fits(t, level = 1) {
+    const [thick, wide, long] = this.measure(t);
+    return suits(this.needs(level, t), thick, wide, long, !!t.wide);
+  }
+  // What the edger should make of a board first: { q, wide }. q is null if it is for the stock.
+  ripping(t) { return rip(this.needs(1, t), ...this.measure(t)).cuts[0] ?? { q: null, wide: widths[0] }; }
+  // Does it pay to rip a square board? One of an odd width has to be, for nobody buys it.
+  divides(t) {
+    const wide = breadth(t) / inch, { q, wide: first } = this.ripping(t);
+    return !standard(wide) || (!!q && first < wide - 0.5);
+  }
+  // Is what is left of a board worth another pass?
+  worthIt(t) {
+    const [thick, room, long] = this.measure(t);
+    return !!suits(this.needs(2, t), thick, room, long) || (forStock(room) && this.yard.table.length < 3);
   }
   // Put wood in the places where it would be in the middle of a shift.
   stage() {
@@ -171,7 +210,7 @@ export class Mill {
       return y.loose.pop();
     };
     const poly = t.poly.map((p) => [p[0] * 0.31 / t.r, p[1] * 0.31 / t.r, 0]);
-    Object.assign(t, { poly, r: 0.31, yaw: 0, on: 0.69, where: "carriage", feet: 18 });
+    Object.assign(t, { poly, r: 0.31, yaw: 0, on: 0.69, where: "carriage", feet: 18, aim: { cant: false, thick: 3, wide: 0 } });
     c.log = t;
     c.bitten = true;
     const slabs = [cut(0.55)];
@@ -411,29 +450,28 @@ export class Mill {
     if (id === "set") return yard.set(ctl.thick * inch);
     if (id === "turn") return yard.turnLog();
     if (id === "edge") return yard.edge();
+    if (id === "again") return yard.again();
+    if (id === "scrap") return yard.scrap();
     if (id === "run") return yard.advance();
     if (id === "pull") return yard.pull();
     return "unknown";
   }
+  // The tally man. Whatever comes to the pile counts for the order that wants it.
   piled({ size }) {
-    const { bill } = this;
-    const same = (q) => !size.wany && size.thick === q.thick && size.wide === q.wide && size.long === q.long && (bill ? !!q.dressed === size.dressed : !q.dressed || size.dressed);
-    const order = same(this.order) ? this.order : bill?.open.find(same);
+    const { bill } = this, order = this.open.find((q) => same(size, q, true)) ?? (bill ? null : this.open.find((q) => same(size, q)));
     if (!order) return;
     if (!bill) {
       if (++order.have < order.want) return;
-      this.say("order", order);
-      return this.nextOrder();
+      this.wanted.splice(this.wanted.indexOf(order), 1);
+      this.nextOrder();
+      return this.say("order", order);
     }
     if (!bill.add(order)) return;
     this.say("lot", order);
     // The lot goes out to the wharf, and the pieces that were sawn here go with it.
     this.yard.stack.carting = true;
     this.yard.stack.wait = 1.5;
-    if (bill.next) {
-      // Something beside the size in hand may have been filled.
-      if (order === this.order) this.order = bill.next;
-    } else {
+    if (!bill.next) {
       this.layAside();
       this.say("bill", bill);
     }
@@ -601,18 +639,25 @@ export class Mill {
   *edgerHand() {
     const { ctl, yard, notes } = this;
     for (;;) {
-      const t = yard.table[0];
+      const t = yard.table[0], o = yard.left;
+      if (o) {
+        // First what the last board left over. If there is no room for it, it waits, but not for ever.
+        const good = this.worthIt(o), done = good && this.act("again");
+        notes.edger = !good || done !== true ? "looking over what is left" : "sending a piece back";
+        if (!good || (done !== true && yard.aside.length >= limit.most - 1)) this.act("scrap");
+        yield 0.8;
+        if (!good || done === true) continue;
+      }
       if (t?.settled && !yard.edgers.busy && !t.plain) {
-        // The width of the order if it is in the board, else the widest without bark.
-        const [a, b, thick] = clear(t.poly), room = (b - a) / inch + 0.3;
-        const w = this.fits(thick / inch, room)?.wide ?? widths.findLast((v) => v <= room) ?? widths[0];
+        // The widest size that is wanted and lies in the board, or else the widest without bark.
+        const { wide: w } = this.ripping(t);
         notes.edger = "edging a board";
         yield 0.5;
         if (ctl.width !== w) {
           ctl.width = w;
           yield 0.4;
         }
-        for (let i = 0; i < 40 && this.act("edge") !== true; i++) yield 0.4;
+        for (let i = 0; i < 40 && yard.table[0] === t && this.act("edge") !== true; i++) yield 0.4;
         yield 1;
       } else {
         notes.edger = yard.edgers.busy ? "guiding a board" : "waiting for a board";
@@ -623,8 +668,7 @@ export class Mill {
   *trimHand() {
     const { ctl, yard, notes } = this;
     for (;;) {
-      const t = yard.trimming, { order } = this;
-      ctl.dress = order.dressed ? 1 : 0;
+      const t = yard.trimming;
       notes.trim = "waiting for a board";
       if (t?.rests && yard.swing.out < 0.02) {
         notes.trim = "trimming a board";
@@ -635,7 +679,9 @@ export class Mill {
         } else {
           if (t.squared) {
             const have = t.long / foot + 0.03;
-            const L = this.fits(t.deep / inch, t.wide ?? floor(breadth(t) / inch + 0.15), have)?.long ?? lengths.findLast((v) => v <= have) ?? lengths[0];
+            t.wide ??= floor(breadth(t) / inch + 0.15);
+            const q = t.wany ? null : this.fits(t, 0), L = q?.long ?? lengths.findLast((v) => v <= have) ?? lengths[0];
+            t.dressing = !!q?.dressed;
             if (ctl.length !== L) {
               ctl.length = L;
               yield 0.5;
@@ -650,30 +696,47 @@ export class Mill {
 
   // How the sawyer opens a log: where the knees should stand for the next cut, "turn",
   // or "done". It is read from the faces that are sawn already, so that anybody's log
-  // can be finished by anybody.
+  // can be finished by anybody. What he is after he settles when he first looks at it:
+  // planks right through, or a cant as thick as some order is wide. How thick each board
+  // is to be, he thinks over again before every cut.
   plan(t) {
-    const { order } = this, T = order.thick * inch, step = T + KERF, keep = max(T, 2 * inch), W = order.wide * inch;
-    const N = sawn(t, 1, 0), S = sawn(t, -1, 0), up = sawn(t, 0, 1), down = sawn(t, 0, -1), deep = breadth(t);
-    // A cant as thick as the order is wide, then sawn through. Or plank right away, for the edger.
-    const heart = W > 5 * inch && t.r > W / 2 + 0.03 && (t.seed % 5 < 3 || order.thick > 4);
-    const flats = up && down, cant = heart && !flats && !(N && S && abs(deep - W) > 0.012 && deep < W);
-    const last = cant ? W : keep, side = (T > 5 * inch ? 2 * inch : T) + KERF; // beside heavy timbers come planks
-    const whole = (x, by) => abs(x / by - Math.round(x / by)) * by < 0.004;
-    const slice = !cant && whole(deep - last, step) ? step : side;
-    if (N && S && deep < last + 0.6 * (slice - KERF)) return cant ? "turn" : "done";
+    const left = this.needs(), long = t.long / foot;
+    const aim = (t.aim ??= choose(left, t.r, long)), W = aim.wide * inch, T = aim.thick * inch, heavy = aim.cant && aim.thick > 4;
+    const N = sawn(t, 1, 0), S = sawn(t, -1, 0), up = sawn(t, 0, 1), down = sawn(t, 0, -1), deep = breadth(t), flats = up && down;
+    const cant = aim.cant && !flats && !(N && S && abs(deep - W) > 0.012 && deep < W);
     if (!N && !S && (up || down) && !flats) return "turn"; // finish the first pair
-    // One side and then the other, so that a sawn face lies against the knees.
-    const half = cant ? t.r + W / 2 - 0.01 : t.r + 0.4 * T;
-    if (N && !S && deep - slice < half) return "turn";
-    if (N) return deep - slice > last - 0.004 ? deep - slice : deep - last > DOG * 0.5 && S ? last : S ? "done" : "turn";
-    if (S && deep - KERF - last < 0.012) return "turn";
+    if (cant && N && S && deep < W + 0.02) return "turn";
+    const face = (x) => this.faceAt(t, min(x, deep - 1e-4)) / inch, opt = { face, thicks: heavy && flats ? [...SIDE, aim.thick] : SIDE, most: deep - KERF - (flats ? 0.03 : 0.035) };
+    // One side first, as far as the middle, and then the other, so that a sawn face lies
+    // against the knees. On that side it has to come out even: at the cant, or at a last
+    // piece that is thick enough for the dogs.
+    const bottom = (x) => rip(new Map(left), x / inch, clean(x / inch, min(face(1e-4), face(x))), long).worth;
+    const half = t.r + (cant ? W / 2 : heavy && flats ? T / 2 : 0.02);
+    const from = !S ? [half] : cant ? [W] : [...new Set([2, 3, 4, ...(heavy && flats ? [aim.thick] : [])])].map((v) => v * inch);
+    if (N && !S && deep < half + inch + KERF) return "turn";
+    if (N) {
+      const bottoms = S && !cant;
+      let best = null;
+      for (const x of from) {
+        const way = row(left, long, x, { ...opt, end: deep });
+        if (!way) continue;
+        const value = way.value + (bottoms ? bottom(x) : 0);
+        if (!best || value > best.value) best = { value, boards: way.boards };
+      }
+      if (best) return best.boards.length ? deep - KERF - best.boards.at(-1).thick * inch : "done";
+      // Somebody has set it by another rule. Take what is wanted, and leave a last piece.
+      const last = from[0], next = [...wantedThick(left).filter((v) => v <= 4).reverse(), 2, 1].map((v) => deep - KERF - v * inch).find((x) => x > last - 0.004);
+      return next ?? (deep - last > DOG * 0.5 && S ? last : S ? "done" : "turn");
+    }
+    if (S && deep - KERF - from[0] < 0.012) return "turn";
     // The first slab: as thin as leaves a face that is worth having.
-    const face = flats ? 0.7 * W : max(5 * inch, min(W, 0.9 * t.r)), least = flats ? 0.03 : 0.035;
-    let left = S ? last : cant ? t.r + W / 2 : t.r + 0.25 * T;
-    for (const by of cant ? [side] : [step, side])
-      while (left + by < deep - KERF - least && this.faceAt(t, left + by) > face) left += by;
-    if (left > deep - KERF - 0.012) left = deep - KERF - least;
-    return left;
+    let best = null;
+    for (const x of from) {
+      if (x > opt.most) continue;
+      const way = row(left, long, x, opt), value = way.value + (S && !cant ? bottom(x) : 0);
+      if (!best || value > best.value) best = { value, at: x + way.boards.reduce((sum, b) => sum + b.thick * inch + KERF, 0) };
+    }
+    return min(best?.at ?? Infinity, deep - KERF - (flats ? 0.03 : 0.035));
   }
   // The width of the face if this much is left on the carriage.
   faceAt(t, left) {
@@ -804,9 +867,8 @@ export class Mill {
         const knee = SOUTH - next;
         if (abs(knee - c.knee) > 0.003) {
           notes.saw = "setting the knees";
-          // Whatever the gauge brings to the right place, else the common plank.
-          const even = (v) => { const by = v * inch + KERF, k = (knee - c.knee) / by; return k > 0.9 && abs(k - Math.round(k)) * by < 0.003; };
-          const { thick } = this.order, gauge = even(thick) ? thick : even(2) ? 2 : thick > 5 ? 2 : thick;
+          // Whatever the gauge brings to the right place at one set, else the common plank.
+          const gauge = thicknesses.find((v) => abs(knee - c.knee - v * inch - KERF) < 0.003) ?? 2;
           if (ctl.thick !== gauge) {
             ctl.thick = gauge;
             yield 0.5;

@@ -53,6 +53,8 @@ export const millControls = {
   edger: [
     { id: "width", name: "Edger gauge", keys: ["←", "→"], kind: "dial", steps: widths, unit: inches, does: "How wide the board shall be between the two saws." },
     { id: "edge", name: "Feed lever", keys: ["F"], kind: "press", does: "Drops the feed rolls on the board and runs it through." },
+    { id: "again", name: "Send it back", keys: ["R"], kind: "press", apart: true, does: "What the edger left over comes back before the saws, to be ripped again." },
+    { id: "scrap", name: "Scrap it", keys: ["C"], kind: "press", apart: true, does: "What the edger left over goes to the slabs." },
   ],
   trim: [
     { id: "length", name: "Length stop", keys: ["←", "→"], kind: "dial", steps: lengths, unit: (v) => `${v} ft`, does: "How long the board shall be." },
@@ -64,7 +66,7 @@ export const millControls = {
 // At every place.
 export const everywhere = [
   { id: "manual", name: "Mill book", keys: ["U"], kind: "press", head: true, apart: true, does: "What a hand in this mill has to know." },
-  { id: "bill", name: "House order", keys: ["P"], kind: "press", head: true, apart: true, does: "A bill of lumber for a whole house. Take it, and the mill saws it size by size." },
+  { id: "bill", name: "House order", keys: ["P"], kind: "press", head: true, apart: true, does: "A bill of lumber for a whole house. Take it, and the mill saws for all its sizes at once." },
   { id: "crew", name: "Crew", keys: ["Y"], kind: "switch", apart: true, does: "The hand who has this place works it until you touch something. Give it back whenever you like." },
 ];
 export const controlsAt = (station) => [...millControls[station], ...everywhere];
