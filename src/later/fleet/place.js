@@ -1,6 +1,7 @@
 // Where a thing of the fleet stands: from its record to a frame in the scene.
 // No drawing here, so that check-fleet.mjs can ask the same questions.
-export const TIDE = -54.65;
+import { SEA as TIDE } from "../../tide.js";
+export { TIDE };
 // Level of the lakes above high tide. Their water bends with the earth, as the hills do. The sheet of the sea is flat.
 const LAKES = { union: 3.4, washington: 6.1 };
 const { atan2, cos, hypot, PI, sin } = Math;

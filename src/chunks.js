@@ -7,6 +7,7 @@ import * as T from "three";
 import { ballAbout } from "./meshes.js";
 import { lives } from "./lives.js";
 import { EVER, gliding } from "./sift.js";
+import { ROOTS, SEA, sea } from "./tide.js";
 import { when } from "./time.js";
 
 // Metres of the smallest square, triangles from which a square is divided, and the width
@@ -214,14 +215,24 @@ function mirrored(name) {
   if (/^(Woodland|Plants|Stumps and logs|Ranges|Lake .*)$/.test(name)) return 0;
   if (/^-?\d+_-?\d+_\d$/.test(name)) return 45;
   // The houses along the shore and the hills around show from afar.
-  return /^(outer|Sound|Seam|Beacon Hill and south flats|Fir cover)$/.test(name) ? Infinity : 400;
+  return /^(outer|Sound|Seam|Tide flats|Hidden by flats|Beacon Hill and south flats|Fir cover)$/.test(name) ? Infinity : 400;
 }
 
 // Chooses the pieces of a scene anew for every eye, so also for the one below the water.
 // On foot what is behind the walls is left out too, see hidden.js. Photographs cut walls away.
 export function culled(scene, { walls = null, afoot = () => false, mirror = () => false } = {}) {
   let through = false, reach = Infinity, eye;
-  const view = { intersectsBox: (box) => (reach === Infinity || box.distanceToPoint(eye) < reach) && frustum.intersectsBox(box) && !(through && walls.hides(box)) };
+  // The shaders let ships and floats down with the tide, and piles go on into the ground below the water. What
+  // reaches the high tide may show down to there.
+  const deep = new T.Box3(), low = (box) => {
+    if (sea.drop > -0.01 || box.min.y > SEA + 0.5 || box.min.y < ROOTS) return box;
+    deep.copy(box).min.y = ROOTS;
+    return deep;
+  };
+  const view = { intersectsBox: (given) => {
+    const box = low(given);
+    return (reach === Infinity || box.distanceToPoint(eye) < reach) && frustum.intersectsBox(box) && !(through && walls.hides(box));
+  } };
   scene.onBeforeRender = (_renderer, _scene, camera) => {
     frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // The later ground comes a little toward the eye in depth, see shader.js there.
@@ -236,7 +247,7 @@ export function culled(scene, { walls = null, afoot = () => false, mirror = () =
     });
   };
 }
-const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Sound", "Ranges", "Fir cover", "Lake Union"]);
+const WHOLE = new Set(["Woodland", "Plants", "Hidden by hills", "Hidden by flats", "Tide flats", "Sound", "Ranges", "Fir cover", "Lake Union"]);
 // Splits all that is large in a scene, one mesh after another for
 // spare.js. The hills that only hide have no dates.
 export function* splitLarge(root) {

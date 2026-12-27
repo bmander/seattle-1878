@@ -1,5 +1,6 @@
 import * as T from "three";
 import { sawdust } from "./chips.js";
+import { sea } from "../tide.js";
 import { drawing, shop } from "../machinery/workshop.js";
 import { thicknesses } from "./millControls.js";
 import { buildFinish } from "./millFinish.js";
@@ -7,7 +8,7 @@ import { EYE, HAUL, IDLER, LEAD, PIVOT, STEPS, axle, bolts, carriageBones, carri
 import { HEAD, HOOKS, LINK, chainRun, gear, headShaft as headShape, hook, horns as hornShape, loop, onLoop, slipBones, slipLine, slipTrim, spacing, stop, stopRod } from "./millSlip.js";
 export { slipLine } from "./millSlip.js";
 import { abs, atan2, both, clamp, cog, cos, floor, grip, hypot, inHall, max, min, mix, order, PI, pulley, round, sin, smooth, TAU } from "./millTools.js";
-import { SEA, carriage, edger, foot, inch, pile, planer, rolls, saw, sense, slip, swing } from "./millPlan.js";
+import { SEA, aside, carriage, edger, foot, inch, pile, planer, rolls, saw, sense, slip, swing } from "./millPlan.js";
 // The line that turns logs into lumber: slip, deck, carriage, head saw, rolls, edger,
 // swing saw and planer. What is known of the mill is that it had such things. Their
 // build here is common practice of the 1870s, as far as we can tell, and an estimate.
@@ -26,6 +27,8 @@ function mainBones() {
   huskBones(b);
   // --- Bearers under the ends of the lumber pile, and stakes about the slabs. ---
   for (const s of [-2.9, -2.0, 2.0, 2.9]) { b.shade = 0.8 + 0.3 * abs(sin(s * 5)); b.block("board", [pile.s + s - 0.06, pile.s + s + 0.06], [pile.l[0] - 0.1, pile.l[1] + 0.1], [0, 4 * inch - 0.003], 0.01); }
+  // Two bearers behind the edger, for what it leaves of wide boards.
+  for (const s of [aside.s - 0.7, aside.s - 2.3]) { b.shade = 0.9; b.block("board", [s - 0.045, s + 0.045], [aside.l - 0.05, aside.l + 0.62], [0, aside.z - 0.003], 0.008); }
   const y = rolls.slabs;
   // To the south only. North of them the trap lies open, through which they go under the boiler.
   for (const s of [y.s - 2.6, y.s, y.s + 2.6]) b.block("board", [s - 0.045, s + 0.045], [y.l - 0.805, y.l - 0.715], [0, 1.25], 0.008);
@@ -307,7 +310,7 @@ export function buildSaws(kit) {
   const flick = { set: 0, load: 0, hook: 0, pick: 0, edge: 0, run: 0 };
   function show(mill, time, dt) {
     const { ctl, carriage: c, saws, line } = mill, ease = 1 - Math.exp(-dt * 13), soft = 1 - Math.exp(-dt * 5);
-    boom.position.y = SEA + 0.03 + 0.025 * sin(time * 0.7);
+    boom.position.y = SEA + sea.drop + 0.03 + 0.025 * sin(time * 0.7);
     // Chains. When a log is hooked, the hooks come up behind it.
     const run = mill.slip.chain, on = mill.slip.hooked;
     if (on) {

@@ -9,7 +9,9 @@ import { alive } from "../../time.js";
 import { engineMaterial, plate } from "../../machinery/workshop.js";
 import { crew } from "../../crew.js";
 import { model } from "./models.js";
-import { radians, setOut, waterAt } from "./place.js";
+import { aground } from "../../afloat.js";
+import { sea } from "../../tide.js";
+import { TIDE, radians, setOut, waterAt } from "./place.js";
 
 const SIGN = 170; // metres within which one can read a name
 const NEAR = 0.8; // metres between the rail on record and a deck that carries it
@@ -123,7 +125,11 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
     if (thing.own) return follow(thing);
     const { record, spec, at: [x, y], turn, level, mesh } = thing, c = Math.cos(turn), d = Math.sin(turn), half = (spec.base ?? spec.long * 0.5) / 2;
     let z, pitch = 0;
-    if (spec.floats) z = waterAt(x, y, record.lake);
+    if (spec.floats) {
+      z = waterAt(x, y, record.lake);
+      // On the bay it goes with the tide, and sits on the ground when that falls dry.
+      if (z === TIDE) z = max(sea.level, min(TIDE, aground(viewer?.terrain?.outland?.bed, x, y, spec.draft)));
+    }
     else {
       const a = ground(x + c * half, y + d * half), b = ground(x - c * half, y - d * half);
       const there = Number.isFinite(a) && Number.isFinite(b);
@@ -229,7 +235,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         if (shape !== null && shape !== false && d / reach < best[what]) (found[what] = what === "order" ? [thing, fine, (1000 * d) / reach] : [thing, fine]), (best[what] = d / reach);
       }
       if (thing.mesh) {
-        if (thing.year !== now) { thing.set = put(thing); thing.year = now; }
+        if (thing.year !== now || (thing.spec.floats && Math.abs(thing.tide - sea.level) > 0.004)) { thing.set = put(thing); thing.year = now; thing.tide = sea.level; }
         place(thing, apart && off > AWAY, d < SIGN);
       }
     }

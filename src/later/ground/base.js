@@ -2,7 +2,8 @@
 // the later streets lie on and what their piles stand in.
 import { lives } from "../../lives.js";
 import { WALK } from "../../time.js";
-export const SEA = -54.65;
+import { SEA } from "../../tide.js";
+export { SEA };
 
 export function base(walked, city) {
   const { walks, docks, xs, ys } = city, outland = walked.outland;

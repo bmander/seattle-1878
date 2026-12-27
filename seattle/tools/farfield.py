@@ -13,6 +13,7 @@ from seattle.paths import PUBLIC, ROOT
 from seattle.builders import gulch
 from seattle.builders import hilltop
 from seattle.builders import lakes
+from seattle.tools import tideflats
 
 C = ROOT/"far-cache"
 C.mkdir(exist_ok=True)
@@ -246,6 +247,7 @@ def coast(x, y, r):
     h = np.where(west, mix(ramp, h, ease(300, 420, y)), h)
     h = np.where((d < 0) & (x > -3500) & (y < 2700) & (y >= -1150), np.minimum(h, np.maximum(-7, 0.055 * d - 0.3)), h)
     h = bay(x, y, h)
+    h = tideflats.lay(x, y, h)
     h = np.where((x < -325) & (x > -700) & (y < 700), pike_beach(x, y, h), h)
     h = np.where(
         (y < -870) & (y > -1190) & (x >= -325) & (x <= 155),
