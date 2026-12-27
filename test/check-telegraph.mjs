@@ -10,7 +10,7 @@ import { gather, modelNames } from "../src/later/bundle.mjs";
 import { addresses, byId, within } from "../src/telegraph/addresses.js";
 import { join, whipple } from "../src/telegraph/balance.js";
 import { angle, barGrip, effort, reach } from "../src/telegraph/barGrip.js";
-import { Bicycle, ease, edge, header, runaway, steepest, THUD, torque } from "../src/telegraph/bicycle.js";
+import { Bicycle, ease, edge, header, runaway, steepest, torque } from "../src/telegraph/bicycle.js";
 import { bicycleModel } from "../src/telegraph/bicycleModel.js";
 import { bicycleAt, bicycleOf } from "../src/telegraph/bicycles.js";
 import { rack } from "../src/telegraph/leaning.js";
@@ -353,7 +353,34 @@ await check("in the air", () => {
   assert(crest(2).long === 0 && crest(8).long > 0.3 && crest(12).long > 1.7 * crest(8).long, "Over a crest it flies, and farther the faster");
   assert(crest(8).gap > 0.02 && crest(8).gap < 0.1);
   near(drop(0.4).hit, Math.sqrt(2 * 9.81 * 0.4), 0.25, "It falls like anything else");
-  assert(drop(0.2).hit < THUD && drop(1).hit > THUD);
+  // No height is too much for whoever comes down straight. Out of a lean it is, the sooner the higher.
+  const lands = (h, lean, slope = 0, id = "safety") => {
+    const b = new Bicycle(bicycleOf(id)), guide = new Guide(b), way = { dip: 0, least: 9 };
+    Object.assign(b, { v: 6, foot: 0, lean });
+    b.stand(h, h);
+    for (let s = 0; b.time < 6 && !b.over;) {
+      const gone = b.step(1 / 100, { bar: guide.bar(0, 1) });
+      s += gone;
+      if (b.over) break;
+      const air = b.flying, z = slope * s;
+      b.roll(b.rear, 1 / 100, z, gone), b.roll(b.front, 1 / 100, z + slope * b.kind.base, gone);
+      if (air && !b.flying) way.v ??= b.v;
+      way.dip = Math.max(way.dip, b.dip);
+    }
+    return { ...way, over: b.over, pitched: b.pitched, time: b.time - Math.sqrt((2 * h) / 9.81), press: b.press, sunk: b.dip };
+  };
+  for (const h of [0.5, 2, 5, 20]) assert(!lands(h, 0).over, `Straight down from ${h} m`);
+  assert(!lands(0.5, 0.1).over && lands(20, 0.1).over && lands(20, 0.2).time < lands(3, 0.2).time, "A lean tells more the higher it was");
+  const soft = lands(0.5, 0), high = lands(5, 0);
+  assert(soft.dip > 0.08 && high.dip > soft.dip && high.dip <= 0.45 && Math.abs(high.sunk) < 0.01 && Math.abs(high.press) < 0.1, "He goes down in his knees and comes up again");
+  assert(lands(2, 0, 0.3).v < lands(2, 0).v - 0.3 && lands(2, 0, -0.3).v > lands(2, 0).v + 0.3, "Against a hill it costs pace, and down one it gives some");
+  // Nobody is on it, and it springs up again.
+  const loose = start(4);
+  loose.abandon(1);
+  loose.stand(1, 1);
+  let hop = 0, met = false;
+  for (let i = 0; i < 90; i++) { const gone = loose.step(1 / 100, {}); if (loose.roll(loose.rear, 1 / 100, 0, gone) + loose.roll(loose.front, 1 / 100, 0, gone)) met = true; if (met) hop = Math.max(hop, loose.rear.z); }
+  assert(hop > 0.04 && hop < 0.2, `${hop}`);
   // A ramp throws it up.
   assert(over(8, (s) => (s < 6 ? 0.12 * s : 0)).long > 2);
   // Nothing holds the street from up there.

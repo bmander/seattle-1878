@@ -105,6 +105,7 @@ export class Guide {
     while (shown.length > 1 && shown[1][0] <= this.time - late) shown.shift();
     if (help >= GONE) return null;
     const then = Object.assign(new Bicycle(this.machine.kind), this.machine);
+    for (const w of ["rear", "front"]) then[w] = { ...then[w] };
     let { want } = this;
     for (let t = 0, i = 0; t < late; t += STEP) {
       while (i < shown.length - 1 && shown[i + 1][0] <= this.time - late + t) i++;

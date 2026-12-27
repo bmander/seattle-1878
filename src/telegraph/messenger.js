@@ -1,6 +1,5 @@
 import { distance, outside } from "../exchange/exchangeFloors.js";
 import { MPH } from "../engines/engines.js";
-import { SEA } from "../first/land.js";
 import { inventory, money } from "../inventory.js";
 import { gaugeRow, make, panelRows, partOf } from "../machinery/hands.js";
 import { byKey, clearPanel, crew, folding, keyboard, offers, push as slide, showPanel } from "../machinery/post.js";
@@ -9,10 +8,11 @@ import { shop } from "../machinery/workshop.js";
 import { holds } from "../machinery/floors.js";
 import { clamp, mix, smooth, wrap } from "../maths.js";
 import { stands as roomStands } from "../exchange/exchangePlan.js";
+import { sea } from "../tide.js";
 import { dayOf, when } from "../time.js";
 import { workplaces } from "../workplaces.js";
 import { barGrip } from "./barGrip.js";
-import { Bicycle, edge, THUD, WALLED } from "./bicycle.js";
+import { Bicycle, edge, WALLED } from "./bicycle.js";
 import { bicycleModel } from "./bicycleModel.js";
 import { bicycleAt } from "./bicycles.js";
 import { bicycleSounds } from "./bicycleSound.js";
@@ -36,10 +36,10 @@ const $ = (id) => document.getElementById(id);
 const DOOR = 4.5, GRASP = 2, SEEN = 160; // metres: from which one hands over, takes the bicycle, sees it
 const BESIDE = [-0.42, 0.52]; // the rear wheel from the feet of whoever pushes it: ahead, and to the left
 const LIES = 2; // seconds on the ground after a fall
-const SWIMS = 3.5, SINKS = [0.6, 1.3], CHIN = 0.35; // seconds in the bay, m/s and metres down for the bicycle, and the eye over the water
+const SWIMS = 3.5, SINKS = [0.6, 1.3], CHIN = 0.35, WADES = 0.25; // seconds in the bay, m/s and metres down for the bicycle, the eye over the water, and how deep one can still ride through it
 const STEPS = 1.2; // metres a second up to which one steps off. Beyond that one jumps
 const RUNS = 4.5, STUMBLES = 3.5; // m/s² with which one comes to a stand after a jump, and m/s from which one goes down
-const falls = { wall: "A collision", step: "A high step", slid: "A skid", tipped: "A tumble", landing: "A hard landing", header: "Over the bar", bay: "Into the bay" };
+const falls = { wall: "A collision", step: "A high step", slid: "A skid", tipped: "A tumble", header: "Over the bar", bay: "Into the bay" };
 const controlsOf = (kind) => [
   { id: "brake", name: "Brake", kind: "hold", keys: ["Space"], does: kind.brake },
   { id: "left", name: "Bend left", kind: "hold", keys: ["A"], does: "The dot leads into a bend to the left for as long as this is held" },
@@ -68,9 +68,11 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   const bend = () => +on.has("left") - +on.has("right");
   const grip = barGrip({ canvas, stir: api.invalidate, go: begin });
 
-  // Nobody walks on the bay, but one can ride into it. There the ground is the tide.
-  const wet = (x, y) => !!terrain().bay?.(x, y);
-  const ground = (x, y, other = z) => { const h = wet(x, y) ? SEA : terrain().height(x, y); return Number.isFinite(h) ? h : other; };
+  // Nobody walks in the bay, but one can ride into it: over what the tide has laid bare, and
+  // through the shallows, until the water is deep enough to have him. No deeper than that does it count as ground.
+  const inBay = (x, y) => !!terrain().bay?.(x, y), bottom = (x, y) => terrain().outland?.bed?.(x, y) ?? -Infinity;
+  const deepAt = (x, y) => (inBay(x, y) ? sea.level - bottom(x, y) : 0), wet = (x, y) => deepAt(x, y) > WADES;
+  const ground = (x, y, other = z) => { const h = !inBay(x, y) ? terrain().height(x, y) : wet(x, y) ? sea.level - WADES : bottom(x, y); return Number.isFinite(h) ? h : other; };
   const nose = (b = bike, d = kind.base) => [b.x + d * cos(b.yaw), b.y + d * sin(b.yaw)];
   const off = (x, y) => hypot(pose.x - x, pose.y - y);
   const toBike = () => min(off(bike.x, bike.y), off(...nose()));
@@ -198,7 +200,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   function leave(quiet = false) {
     if (quiet) jump = null;
     if (hold !== "riding") return;
-    if (down?.bay) ashore();
+    if (inBay(bike.x, bike.y)) ashore(); // nobody walks on the mud either
     hold = quiet ? "none" : "led";
     machine.reset();
     cease();
@@ -343,8 +345,9 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   // Whoever has come to a stand on the ride puts both feet down for it, and has the button again.
   function plant() { if (!down && grip.live && machine.foot && !machine.kick && abs(machine.v) < 0.3) grip.offer(); }
   const dismount = () => {
-    if (!down && wet(bike.x, bike.y)) return; // nobody jumps off over the water
-    if (!down && (machine.flying || machine.v > STEPS)) leap();
+    const over = inBay(bike.x, bike.y), fast = !down && (machine.flying || machine.v > STEPS);
+    if (over && fast) return; // nobody jumps off over the bay
+    if (fast) leap();
     else leave();
   };
   const keys = keyboard({
@@ -388,8 +391,9 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
       // Nobody picks it up before somebody comes.
       hold = "none";
       bike.lies = left;
-      if (bay) {
-        sounds.splash(toBike());
+      if (inBay(bike.x, bike.y)) {
+        if (bay) sounds.splash(toBike());
+        else sounds.fall(toBike());
         [bike.x, bike.y] = nose(dry);
         bike.yaw = wrap(dry.yaw + Math.PI);
         say(`The ${kind.name} goes into the bay, and somebody pulls it out again.`, 6);
@@ -408,9 +412,9 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   function lie(dt) {
     const k = 1 - Math.exp(-dt * 8);
     bike.lean += (1.35 * down.side - bike.lean) * k;
-    if (down.bay) down.deep = min(SINKS[1], down.deep + SINKS[0] * dt);
+    if (down.bay) down.deep = min(SINKS[1], deepAt(bike.x, bike.y) - WADES, down.deep + SINKS[0] * dt);
     show();
-    z += (ground(bike.x, bike.y) + (down.bay ? CHIN : 0.91) - kind.eye[1] - z) * (1 - Math.exp(-dt * 7));
+    z += (ground(bike.x, bike.y) + (down.bay ? WADES + CHIN : 0.91) - kind.eye[1] - z) * (1 - Math.exp(-dt * 7));
     Object.assign(pose, { z: z + kind.eye[1] - 1.67, roll: pose.roll * (1 - k) });
     if (clock < down.until) return;
     if (down.bay) { ashore(); say("Ashore again, and wet through.", 5); }
@@ -454,8 +458,8 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     const next = { yaw: wrap(bike.yaw + machine.rate * dt) };
     next.x = bike.x + way * cos(next.yaw);
     next.y = bike.y + way * sin(next.yaw);
-    // With a foot on the street one stops at the edge of the water. Whoever rides goes in.
-    const swims = !machine.foot || wet(u, v), open = (x, y) => town.valid(x, y) || swims && wet(x, y);
+    // With a foot on the street one stops at the edge of the bay. Whoever rides goes on.
+    const swims = !machine.foot || inBay(u, v), open = (x, y) => town.valid(x, y) || swims && inBay(x, y);
     const [p, q] = nose(next), lost = !open(bike.x, bike.y) || !open(u, v), pace = abs(machine.v);
     const ahead = ground(p, q, NaN), under = ground(next.x, next.y, NaN), fits = Number.isFinite(ahead) && Number.isFinite(under) && !inRoom(p, q, ahead);
     // A new date or a wagon can come over it. Then it may go out again.
@@ -474,9 +478,8 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     const back = machine.roll(machine.rear, dt, under, way), fore = machine.roll(machine.front, dt, ahead, way), hit = max(back, wet(p, q) ? 0 : fore);
     // The front wheel may stand in the water at the beach. With the rear one the bay has it all.
     if (wet(next.x, next.y) && !machine.rear.air) return fall("bay");
-    if (hit > THUD) return fall("landing");
     if (!machine.rear.air && !machine.front.air && abs(ahead - under) < 0.25 && town.valid(next.x, next.y) && town.valid(p, q)) dry = next;
-    if (hit > 0.35) { machine.v *= 1 - 0.05 * hit; thud(hit / 2); }
+    if (hit > 0.35) thud(hit / 2);
     return way;
   }
   function thud(k) {
@@ -496,10 +499,12 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     up = first ? rises : up + clamp(rises - up, -2 * dt, 2 * dt);
     const EYE = mix(kind.stood ?? kind.eye, kind.eye, smooth(0, 1, up));
     const { rear, front } = machine, under = rear.z + ((front.z - rear.z) * EYE[0]) / kind.base;
+    // In the air it falls with the wheels, and after that he goes down in his knees.
+    if (machine.flying) z += ((rear.vz + front.vz) / 2) * dt;
     z = first || abs(under - z) > 1 ? under : z + (under - z) * (1 - Math.exp(-dt * 16));
     jolt *= Math.exp(-dt * 9);
     const lean = bike.lean, side = EYE[1] * sin(lean), quiet = reducedMotion.matches, shake = quiet ? 0 : jolt * sin(clock * 47) + 0.0016 * min(4, abs(machine.v)) * sin(gone * 9.1) * sin(gone * 2.3);
-    Object.assign(pose, { x: bike.x + EYE[0] * cos(bike.yaw) - side * sin(bike.yaw), y: bike.y + EYE[0] * sin(bike.yaw) + side * cos(bike.yaw), z: z + EYE[1] * cos(min(0.9, abs(lean))) - 1.67 + shake, roll: quiet ? 0 : lean });
+    Object.assign(pose, { x: bike.x + EYE[0] * cos(bike.yaw) - side * sin(bike.yaw), y: bike.y + EYE[0] * sin(bike.yaw) + side * cos(bike.yaw), z: z + EYE[1] * cos(min(0.9, abs(lean))) - 1.67 - (quiet ? 0 : machine.dip) + shake, roll: quiet ? 0 : lean });
   }
 
   // Whoever walks does not walk through it.
@@ -585,7 +590,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
         const alone = hold === "loose", n = max(1, ceil(max(dt / 0.02, (abs(machine.v) * dt) / 0.12)));
         for (let i = 0; i < n && !down && !bike.lies; i++) way += drive(dt / n) || 0;
         gone += way;
-        const state = [bike.x, bike.y, bike.yaw, bike.lean, bike.turn, machine.spoon, machine.rear.z, machine.front.z, jolt > 1e-4, level.toFixed(3), up % 1 ? clock : 0, kind.stood && machine.foot].join();
+        const state = [bike.x, bike.y, bike.yaw, bike.lean, bike.turn, machine.spoon, machine.rear.z, machine.front.z, jolt > 1e-4, machine.dip.toFixed(3), level.toFixed(3), up % 1 ? clock : 0, kind.stood && machine.foot].join();
         moving = !!way || !!machine.pivot || alone;
         if (alone) { show(way); moved = true; } else if (state !== was || jolt > 1e-4 || held.size) { was = state; show(way); seat(dt); moved = true; }
       } else if (hold === "riding") {

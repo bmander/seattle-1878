@@ -736,8 +736,9 @@ export function extend(terrain, info, phase=0) {
     if (old(x, y) && !terrain.valid(x, y)) return false;
     return !built(x, y);
   }
-  // Whether the tide stands there, with no deck, dock or wall over it. Nobody walks there, and
-  // height() has no bed for it, but one can fall in. The lakes lie higher and are not the bay.
+  // Whether a place belongs to the bay: below the high tide, with no deck, dock or wall over it.
+  // Nobody walks there, and height() has no bed for it, but one can ride in and fall in. Its bottom
+  // is outland.bed, and tide.js has the water. The lakes lie higher and are not the bay.
   function bay(x, y) {
     if (old(x, y) || ground(x, y) !== null || (x < -360 && onPier(x, y) && wharf("yesler"))) return false;
     if (outland?.wet(x, y) || built(x, y)) return false;

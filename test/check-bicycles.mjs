@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import * as T from "three";
 import "./kit/page.mjs";
-import { SEA } from "../src/first/land.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { pockets } from "../src/inventory.js";
@@ -12,6 +11,7 @@ import { bicycleModel } from "../src/telegraph/bicycleModel.js";
 import { bicycleAt, bicycles } from "../src/telegraph/bicycles.js";
 import { Guide } from "../src/telegraph/guide.js";
 import { FIR, inRuin, leaning, leansOn, rack, RUIN, ruinModel } from "../src/telegraph/leaning.js";
+import { SEA, tide } from "../src/tide.js";
 import { FIRE, FIRST, LAST, SUMMER, when } from "../src/time.js";
 import { check, finish, log, near } from "./kit/check.mjs";
 import { angle } from "../src/telegraph/barGrip.js";
@@ -193,6 +193,7 @@ await check("it is always at the corner, and no journey takes it along", async (
 // The planked slope at the foot of Marion, Front Street, the gap in the log wall, the beach and the bay.
 await check("down Marion, off the ramp and into the bay", async () => {
   when.set(1878.6973);
+  tide.tideline.value = SEA;
   const { town } = town1878(), Y = -317.7, at = (x) => town.height(x, Y);
   for (let x = -298.8; x > -306; x -= 0.05) assert(Math.abs(at(x - 0.05) - at(x)) < 0.05 && town.valid(x, Y), `A step in the ramp at ${x.toFixed(2)}`);
   assert(at(-305) - at(-298) > 1.6);
@@ -219,7 +220,7 @@ await check("down Marion, off the ramp and into the bay", async () => {
   const jump = await go(-290, 12);
   log(`off the ramp: ${jump.flown.toFixed(1)} m through the air and ${jump.high.toFixed(2)} m high, down at ${jump.x.toFixed(1)}: ${jump.said}`);
   assert(jump.flown > 3 && jump.high > 0.3, "It flies");
-  assert(jump.x < -326 && jump.x > -338, "Over Front Street and the brink, to the beach");
+  assert(jump.said.startsWith("Into the bay") && jump.x < -338, "Over Front Street, the brink and the beach, into the bay");
   jump.place.leave(true);
   const swim = await go(-334.6, 3);
   assert(swim.said.startsWith("Into the bay") && town.bay(swim.x, swim.place.bike.y), `${swim.said} at ${swim.x}`);
@@ -232,5 +233,14 @@ await check("down Marion, off the ramp and into the bay", async () => {
   wades.place.leave();
   assert(wades.place.hold === "led" && town.valid(wades.pose.x, wades.pose.y) && town.valid(wades.place.bike.x, wades.place.bike.y));
   wades.place.park();
+  // At low tide it rolls on over the bare ground, and falls in farther out, or stands on the mud.
+  tide.tideline.value = SEA - 2;
+  const far = await go(-334.6, 5);
+  log(`into the bay at ${swim.x.toFixed(1)} by high tide, and at ${far.x.toFixed(1)} two metres lower: ${far.said}`);
+  assert(far.said.startsWith("Into the bay") && far.x < swim.x - 5 && town.outland.bed(far.x, far.place.bike.y) < SEA - 2);
+  far.place.leave();
+  assert(far.place.hold === "led" && town.valid(far.pose.x, far.pose.y) && town.valid(far.place.bike.x, far.place.bike.y), "Nobody is left on the mud");
+  far.place.park();
+  tide.tideline.value = SEA;
 });
 finish("The bicycles");

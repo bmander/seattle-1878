@@ -878,7 +878,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   function render(renderer, eye, shared) {
     camera.copy(eye);
     // Whoever has fallen in has the eye so low that the water would begin a step away.
-    const over = eye.position.y - sea.position.y;
+    const over = eye.position.y - tide.tideline.value;
     if (!shared) camera.near = over > 0 && over < 1.2 ? Math.max(0.05, over / 2) : 1.2;
     camera.far = 205000;
     camera.updateProjectionMatrix();
