@@ -686,6 +686,23 @@ export function* planning(records, ground, known = null) {
   return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, walling, curved, cuts, measured };
 }
 
+// Whether a street is open underneath here: all of it, or from where to where along its line.
+export function stilted({ way }, x, y) {
+  const { trestle } = way?.record ?? {};
+  return Array.isArray(trestle) ? between(way.record, trestle, x, y) : trestle;
+}
+// Whether a place lies along the line of a record between two distances, in metres.
+export function between(record, [from, to], x, y) {
+  let before = 0, best = Infinity, along = 0;
+  record.line.slice(1).forEach(([c, d], i) => {
+    const [a, b] = record.line[i], l = hypot(c - a, d - b), f = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / (l * l)));
+    const off = hypot(x - a - (c - a) * f, y - b - (d - b) * f);
+    if (off < best) best = off, along = before + f * l;
+    before += l;
+  });
+  return along >= from && along <= to;
+}
+
 export const middle = (poly) => {
   let x = 0, y = 0;
   for (let i = 0; i < poly.length; i += 3) x += poly[i], y += poly[i + 1];

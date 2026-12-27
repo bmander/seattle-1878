@@ -6,6 +6,8 @@ import "./kit/page.mjs";
 import { check, finish, log } from "./kit/check.mjs";
 import { laterTown } from "./kit/later.mjs";
 import { threshold } from "../src/places.js";
+import { stilted } from "../src/later/ground/plan.js";
+import { walk } from "../src/later/ground/walk.js";
 import { TALL, over, stride } from "../src/stride.js";
 import { travel } from "../src/survey/photoGeometry.js";
 import { when } from "../src/time.js";
@@ -25,14 +27,13 @@ function go(terrain, at, turn, far) {
 }
 
 // A street between x = 0 and x = 10, with its edges so many metres high.
-function bench(west, east, { kind = "road", record = {}, beyond = null, wall = null } = {}) {
-  const surface = (x) => (x > 0 && x < 10 ? { zone: { kind, record } } : beyond && { zone: beyond });
-  const height = (x) => (x <= 0 ? west : x >= 10 ? east : 0), valid = (x, y) => !wall?.(x, y);
-  const clear = (x, y, X, Y) => {
-    for (let i = 1; i <= 4; i++) if (!valid(x + ((X - x) * i) / 4, y + ((Y - y) * i) / 4)) return false;
-    return abs(height(X) - height(x)) <= 0.38;
+function bench(west, east, { kind = "road", record = {}, beyond = null, wall = () => false } = {}) {
+  const height = (x) => (x <= 0 ? west : x >= 10 ? east : 0);
+  const top = (x) => {
+    const zone = x > 0 && x < 10 ? { kind, record, way: { record } } : beyond;
+    return zone && { zone, z: height(x) };
   };
-  return { surface, height, valid, clear, earth: height };
+  return walk({ height, valid: (x, y) => !wall(x, y), built: wall }, { top }, null, () => START);
 }
 await check("over an edge, and not over a bluff, a trestle or a wall", () => {
   const cross = (terrain) => go(terrain, [5, 0], 0, 12);
@@ -44,13 +45,16 @@ await check("over an edge, and not over a bluff, a trestle or a wall", () => {
   const stops = (terrain, what) => assert(cross(terrain).at[0] < 10, what);
   stops(bench(0, TALL + 0.1), "A bluff");
   stops(bench(0, -2, { record: { trestle: true } }), "A trestle");
+  const partly = bench(0, -2, { record: { trestle: [60, 100], line: [[5, -50], [5, 50]] } });
+  assert(go(partly, [5, 0], 0, 12).at[0] > 10 && go(partly, [5, 30], 0, 12).at[0] < 10, "Only a part of it is a trestle");
   stops(bench(0, -2, { kind: "deck" }), "A wharf");
   stops(bench(0, 2, { beyond: { kind: "yard", record: { walled: true } } }), "A yard behind its wall");
   stops(bench(0, 2, { wall: (x) => x > 10 && x < 14 }), "A house at the edge");
   assert(cross(bench(0, 2, { beyond: { kind: "yard", record: {} } })).at[0] > 10, "An open yard");
   // In a house one takes the stairs, and in 1878 nothing of this is there.
-  assert.equal(over({ ...bench(0, 2), earth: () => 7 }, 9.9, 0, 1, 0), null);
-  assert.equal(over({ ...bench(0, 2), surface: undefined }, 9.9, 0, 1, 0), null);
+  assert(over(bench(0, 2), 9.9, 0, 1, 0));
+  assert.equal(over({ ...bench(0, 2), outdoors: () => false }, 9.9, 0, 1, 0), null);
+  assert.equal(over({ ...bench(0, 2), made: undefined }, 9.9, 0, 1, 0), null);
 });
 await check("along an edge one stays on the walk", () => {
   for (const off of [0.05, 0.3, 0.5]) for (const hand of [1, -1]) {
@@ -102,11 +106,11 @@ await check("off the streets all over the town", () => {
   when.set(START);
   let edges = 0, steep = 0, tall = 0;
   const shut = [];
-  for (const way of plan.ways.filter((w) => w.start <= START && START < w.end && !w.record.trestle))
+  for (const way of plan.ways.filter((w) => w.start <= START && START < w.end))
     for (let s = 5; s < way.length - 5; s += 12) for (const hand of [1, -1]) {
       const [x, y, u, v] = way.at(s), out = [-v * hand, u * hand], spot = (o) => [x + out[0] * o, y + out[1] * o];
       const [near, far] = [spot(way.half - 0.3), spot(way.half + 0.3)];
-      if (![-0.5, -0.3, 0, 0.3, 0.6, 0.9].every((o) => streets.valid(...spot(way.half + o)))) continue;
+      if (stilted({ way }, ...near) || ![-0.5, -0.3, 0, 0.3, 0.6, 0.9].every((o) => streets.valid(...spot(way.half + o)))) continue;
       edges++;
       const gap = abs(streets.height(...far) - streets.height(...near));
       if (gap <= 0.45) continue;

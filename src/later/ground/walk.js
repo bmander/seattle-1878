@@ -2,6 +2,7 @@
 // is still to come, as lies(x, y) says, one walks on the old one.
 import { felled } from "../../clearing.js";
 import { SEA } from "./base.js";
+import { stilted } from "./plan.js";
 
 export function walk(town, plan, ground, now, lies = () => true) {
   // One step asks for the same place several times.
@@ -39,8 +40,14 @@ export function walk(town, plan, ground, now, lies = () => true) {
     }
     return true;
   }
-  // The ground out of doors, for a house can lay its own floors over it.
-  return { ...town, height, valid, clear, surface: on, earth: height };
+  // What the date has made of a place: "street" where the earth was graded for one, "held" where
+  // something stands on posts or a wall holds a yard, and null for open ground.
+  function made(x, y) {
+    const zone = on(x, y)?.zone;
+    if (!zone || (zone.kind === "yard" && !zone.record.walled && zone.record.bank !== 0)) return null;
+    return ["road", "walk", "cross", "bank"].includes(zone.kind) && !stilted(zone, x, y) ? "street" : "held";
+  }
+  return { ...town, height, valid, clear, surface: on, made };
 }
 
 // Where one stands after the date has changed: here, or on the nearest ground when a

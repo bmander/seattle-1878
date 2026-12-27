@@ -141,6 +141,8 @@ function rotate(yaw, pitch) {
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
+// Whether one can look around: not on a flight, but on the way over an edge.
+const looking = () => !flight || !!flight.climb;
 // Whether one is up on an engine, a street car, the wagon or the bicycle. It has the date and the
 // place then. All else is the same as on foot.
 const aboard = () => workplaces.riding;
@@ -240,8 +242,8 @@ function openMap(more = {}) {
   });
   map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
 }
-// A short glide from where the camera is now to wherever the pose is next.
-function glide(distance) {
+// A short glide from where the camera is now to wherever the pose is next, or over an edge there.
+function glide(distance, edge) {
   if (!reducedMotion.matches) {
     flight = {
       hop: true,
@@ -249,6 +251,7 @@ function glide(distance) {
       t: null,
       duration: Math.min(480, 200 + 12 * distance),
       rise: Math.min(0.8, distance * 0.08),
+      ...edge,
     };
   }
 }
@@ -263,8 +266,7 @@ function hop(x, y) {
 function move(dx, dy) {
   const { at, climb } = stride(terrain, pose.x, pose.y, dx, dy);
   // The eye goes up before it goes on, or it would look into the bank.
-  if (climb && !reducedMotion.matches)
-    flight = { hop: true, climb, from: viewer.camera.clone(), t: null, duration: 240 + 60 * Math.abs(climb) };
+  if (climb) glide(0, { climb, duration: 240 + 60 * Math.abs(climb) });
   if (at[0] !== pose.x || at[1] !== pose.y) position(...at);
 }
 // While comparing a photo, keep the walk as the return position. The
@@ -430,7 +432,7 @@ function frame(now) {
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
     r = k("d") - k("a");
   // Render the landing frame before walking on.
-  const travelling = !!flight, climbing = !!flight?.climb;
+  const travelling = !!flight, free = looking();
   if(flight) {
     // Without a graphics card every frame is late, and a flight goes by the clock.
     if(onward(flight, gone * 1000, viewer.software ? Infinity : undefined)) setFlight(null);
@@ -442,7 +444,7 @@ function frame(now) {
   }
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
-  if ((!travelling || climbing) && turn) {
+  if (free && turn) {
     rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
   }
   if (!travelling && (f || r)) {
@@ -569,8 +571,7 @@ function wire() {
     { passive: false },
   );
   input = walkInput(canvas, {
-    // Over the edge of a street one keeps looking around.
-    enabled: () => (!flight || !!flight.climb) && !pose.photo,
+    enabled: () => looking() && !pose.photo,
     hover: cameras.hover,
     zoom: () => pose.zoom,
     setZoom(value) {

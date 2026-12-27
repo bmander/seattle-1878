@@ -3,7 +3,7 @@
 import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
 import { SEAM, EDGE, CUT, box, slice, area } from "./clip.js";
-import { M, SQUARE, drape, middle, FROM } from "./plan.js";
+import { M, SQUARE, between, drape, middle, stilted, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
@@ -311,23 +311,8 @@ export function* steps(square, plan, note) {
   function railed(record, x, y) {
     return !!record?.rail && between(record, record.rail, x, y);
   }
-  // Whether a street is open underneath here: all of it, or from where to where in the same way.
-  function stilted({ way }, x, y) {
-    const { trestle } = way?.record ?? {};
-    return Array.isArray(trestle) ? between(way.record, trestle, x, y) : trestle;
-  }
   function partly({ way }) {
     return Array.isArray(way?.record.trestle);
-  }
-  function between(record, [from, to], x, y) {
-    let before = 0, best = Infinity, along = 0;
-    record.line.slice(1).forEach(([c, d], i) => {
-      const [a, b] = record.line[i], l = hypot(c - a, d - b), f = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / (l * l)));
-      const off = hypot(x - a - (c - a) * f, y - b - (d - b) * f);
-      if (off < best) best = off, along = before + f * l;
-      before += l;
-    });
-    return along >= from && along <= to;
   }
   // Two rails on posts along a street that stands clear of the ground.
   function handrail(a, b, start, end, from) {
