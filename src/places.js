@@ -15,9 +15,11 @@ export const landmarks = [
   [total, "Yesler’s Mill", "S099", 2.1, 0.247],
 ].map(([metres, name, site, ...look]) => ({ name, site, at: point(metres), look, photo: "A" }));
 
-// Where a visit without a link begins: on Denny Hill, looking south over the town and the bay
-// to Mount Rainier.
-export const threshold = { at: [-171.4735, 568.2371], look: [-1.45623, -0.09453] };
+// Where a visit without a link begins: on Denny Hill, at the camera of photograph CP and looking
+// the same way, south over the town and the bay. The entry shows that photograph. The lens is
+// closer than that of the walk, so that the photograph takes three fifths of the height of a wide
+// screen, or the width of a narrow one.
+export const threshold = { at: [-161.988, 566.173], look: [-1.5695, -0.06063], lens: { least: 36, tangent: 0.32 }, photo: "CP" };
 
 // The street lines that lead to the views, with the photograph to suggest
 // where a view names none.

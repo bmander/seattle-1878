@@ -1498,18 +1498,18 @@ main.photo #activeFits{display:none}
 @media(max-width:710px) {#settings {top:calc(max(17px,env(safe-area-inset-top)) + 52px)}}
 @media(max-height:520px) {#settings {top:64px;max-height:calc(100% - 72px)}}
 
-/* What stands before the walk until it draws, see src/entry/: a photo of the first view, or for a
-   visit with a link the sky alone. */
+/* What stands before the walk until it draws, see src/entry/: a photograph of the first view, or for
+   a visit with a link the sky alone. */
 #entry {
   position: absolute;
   inset: 0;
   z-index: 3;
   overflow: hidden;
-  transition: opacity 0.45s;
+  transition: opacity 1.2s;
 }
-/* The sides of a screen wider than the photo. */
-#entry:has(img) {
-  background: #8f9bad;
+/* What the photo leaves free. */
+#entry:has(#entryPhoto) {
+  background: #121924;
 }
 #entry::after {
   content: "";
@@ -1525,29 +1525,35 @@ main.photo #activeFits{display:none}
   opacity: 0;
   pointer-events: none;
 }
-/* The photo lies as the lens of the walk sees it, walkFov() in lens.js. The lens keeps the height
-   of a wide screen, the width of a narrow one, and the height again of a very narrow one. The
-   numbers follow from entry/size.js. */
+/* The photo lies where the walk shows the same houses, so that they take its place as it fades. The
+   first view has the same height on every wide screen and the same width on every narrow one, see
+   the lens of `threshold` in places.js. The numbers follow from that and entry/size.js. */
 #entryPhoto {
   position: absolute;
   left: 50%;
   top: 50%;
-  height: 223.774%;
+  height: 59.227%;
+  /* That of the sharp one. The small one is rounded. */
+  aspect-ratio: 967 / 571;
   transform: translate(-50%, -50%);
 }
-@media (max-aspect-ratio: 10130/10000) {
+@media (max-aspect-ratio: 10154/10000) {
   #entryPhoto {
-    width: 354.545%;
+    width: 98.784%;
     height: auto;
   }
 }
-@media (max-aspect-ratio: 4534/10000) {
-  #entryPhoto {
-    width: auto;
-    height: 100.156%;
-  }
+/* The logo with the name beside it, in the middle of what the photo leaves free above. It lies over
+   the shade. */
+#entryLogo {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: max(10.2%, env(safe-area-inset-top) + 34px);
+  height: clamp(44px, 9%, 76px);
+  transform: translate(-50%, -50%);
 }
-/* The shade behind it, #fade, is there from the start. The photo has the same, so the sky keeps its
+/* The shade behind it, #fade, is there from the start. The entry has the same, so the sky keeps its
    light while the one gives way to the other. */
 .hud {
   transition: opacity 0.7s;

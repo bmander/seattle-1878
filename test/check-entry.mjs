@@ -1,11 +1,10 @@
-// What the page shows until the walk draws: a photo that is small enough to come first, fills
-// every screen and lies as the lens of the walk sees it, and a bar that knows all files. Whether
-// the photo still shows the town as it is tells node test/measure.mjs entry, which needs a browser.
+// What the page shows until the walk draws: a photograph that is small enough to come first, fits
+// on every screen and lies as the lens of the walk sees it, and a bar that knows all files.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { downloads } from "../src/entry/downloads.js";
-import { HIGH, WIDE } from "../src/entry/size.js";
+import { HIGH, LETTER, WIDE } from "../src/entry/size.js";
 import { skyAt } from "../src/entry/sky.js";
 import { skies } from "../src/entry/skies.mjs";
 import { asked } from "../src/asked.js";
@@ -14,30 +13,43 @@ import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../sr
 import { threshold } from "../src/places.js";
 import { GROWN, REBUILT, START, START_HOUR } from "../src/years.js";
 
-const html = readFileSync("dist/index.html", "utf8"), photo = JSON.parse(readFileSync("src/entry/photo.json", "utf8"));
-// Another place or date needs another photo, or the walk would jump.
-assert.deepEqual([photo.at, photo.look, photo.year, photo.hour], [threshold.at, threshold.look, START, START_HOUR], "Run node src/entry/photo.mjs for the new threshold");
+const html = readFileSync("dist/index.html", "utf8"), read = (file) => JSON.parse(readFileSync(file, "utf8"));
+// The walk begins at the camera of the photograph and on its date, or the town would jump.
+{
+  const { cam, axes: [, , [x, y, z]], fov, aspect } = read("data/later/photographs.json").photos.find((q) => q.letter === LETTER), wide = Math.tan((fov * Math.PI) / 360);
+  const near = (a, b, by) => assert(Math.abs(a - b) < by, `${a} is not ${b}`);
+  threshold.at.forEach((v, i) => near(v, cam[i], 0.01));
+  [Math.atan2(y, x), Math.asin(z)].forEach((v, i) => near(threshold.look[i], v, 1e-4));
+  near(WIDE, wide, 1e-4);
+  near(HIGH, wide / aspect, 1e-4);
+  assert.equal(threshold.photo, LETTER);
+  assert.equal(START, read("data/chronology/cameras.json")[LETTER].best);
+  assert(START_HOUR > 9 && START_HOUR < 15, "In daylight, as the photograph");
+}
 
 // What comes first is small, and in its order.
 const at = (text) => {
   assert(html.includes(text), text);
   return html.indexOf(text);
 };
-for (const slot of ["ENTRY", "ENTRYPHOTO", "APP"]) assert(!html.includes(`/*${slot}*/`), slot);
-const inline = html.match(/id="entryPhoto" src="data:image\/webp;base64,([^"]+)"/);
+for (const slot of ["ENTRY", "ENTRYPHOTO", "LOGO", "APP"]) assert(!html.includes(`/*${slot}*/`), slot);
+const inline = html.match(/id="entryPhoto" src="data:image\/jpeg;base64,([^"]+)"/);
 assert(inline[1].length < 48e3, `The photo in the page is small enough to wait for: ${inline[1].length} characters`);
-assert(statSync("dist/entry/photo.webp").size < 250e3);
-assert.match(html, /entry\/photo\.webp\?v=\w+/);
+assert(statSync("dist/entry/photo.jpg").size < 250e3);
+assert.match(html, /entry\/photo\.jpg\?v=\w+/);
 assert(at('id="entryPhoto"') < at('id="load"') && at('id="load"') < at("globalThis.overture=") && at("globalThis.overture=") < at('class="hud"') && at('class="hud"') < at('<script id="viewer"'), "The photo and the bar come before the walk");
+assert(at('id="entryLogo" src="data:image/svg+xml;base64,') < at('id="load"'), "The logo is in the page itself");
 // Only what the compositor moves by itself goes on while the page is busy.
 assert.match(html, /@keyframes loadBusy \{\s*from \{\s*transform: [^;]+;\s*\}\s*to \{\s*transform: [^;]+;\s*\}\s*\}/);
 
-// The photo fills every screen up to 32:9, and lies where the lens of the walk has it.
+// The photo fits on every screen, and lies where the first view has it. stand() in main.js sets its lens.
 const css = readFileSync("src/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), rules = [...css.matchAll(/#entryPhoto \{([^}]+)\}/g)].map(([, body]) => body);
 const value = (body, name) => +(body.match(new RegExp(`\\b${name}: ([\\d.]+)%`))?.[1] ?? NaN) / 100;
 for (const [w, h] of [[1280, 800], [3440, 1440], [5120, 1440], [1000, 1000], [820, 1180], [390, 844], [360, 800], [320, 900]]) {
-  const high = Math.tan((walkFov(w / h) * Math.PI) / 360), wide = (high * w) / h, body = rules[w / h > 1.013 ? 0 : w / h > 0.4534 ? 1 : 2];
-  assert(WIDE >= wide && HIGH >= high, `${w} × ${h} is full`);
+  const { least, tangent } = threshold.lens, wide = Math.max(Math.tan((least * Math.PI) / 360), (tangent * w) / h), high = (wide * h) / w, body = rules[w / h > 1.0154 ? 0 : 1];
+  const zoom = Math.tan((walkFov(w / h) * Math.PI) / 360) / high;
+  assert(zoomed(zoom) === zoom, `${w} × ${h}: the walk can zoom to ${zoom}`);
+  assert(WIDE <= wide && HIGH <= high, `${w} × ${h} holds all of it`);
   const share = body === rules[1] ? [value(body, "width"), WIDE / wide] : [value(body, "height"), HIGH / high];
   assert(Math.abs(share[0] / share[1] - 1) < 2e-3, `${w} × ${h}: ${share}`);
 }

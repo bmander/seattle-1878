@@ -33,7 +33,7 @@ import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, PICTURES, STARS, TOWN_F
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
-import { keyOf } from "./src/entry/key.mjs";
+import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
 import { offline } from "./src/offline/bake.mjs";
@@ -274,17 +274,17 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
       ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, FROM]),
     ]),
   };
-  // photo.mjs has taken the photo: a small one for the page itself, and a sharp one.
+  // The photograph of the opening: a small one for the page itself, and a sharp one.
   mkdir(dir + "entry", { recursive: true });
   for (const file of readdirSync(dir + "entry")) rmSync(dir + "entry/" + file);
   rmSync(dir + "opening", { recursive: true, force: true });
   rmSync(dir + "opening.js", { force: true });
-  copy("src/entry/photo.webp", dir + "entry/photo.webp");
-  if (readJSON("src/entry/photo.json").key !== keyOf()) console.warn("The town has changed since the photo of the entry was taken. If it shows from Denny Hill in 1886, run node src/entry/photo.mjs and build again.");
-  const define = { FILES: JSON.stringify(files), PHOTO: JSON.stringify(versioned("entry/photo.webp")), SKIES: JSON.stringify(skies()) };
+  copy(`public/survey/later/${LETTER}.jpg`, dir + "entry/photo.jpg");
+  const define = { FILES: JSON.stringify(files), PHOTO: JSON.stringify(versioned("entry/photo.jpg")), SKIES: JSON.stringify(skies()) };
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/entry/index.js"], bundle: true, minify: true, write: false, format: "iife", target: "es2022", define });
   write(dir + "index.html", html
-    .replace("/*ENTRYPHOTO*/", () => "data:image/webp;base64," + read("src/entry/small.webp", "base64"))
+    .replace("/*ENTRYPHOTO*/", () => "data:image/jpeg;base64," + read(`public/survey/thumb/${LETTER}.jpg`, "base64"))
+    .replace("/*LOGO*/", () => "data:image/svg+xml;base64," + read("src/brand/logo-on-dark.svg", "base64"))
     .replace("/*ENTRY*/", () => text.trim().replaceAll("</script", "<\\/script"))
     .replace("<script>/*APP*/</script>", () => viewerFiles.filter((file) => file !== "viewer.js").map((file) => `<link rel="modulepreload" href="${file}">`).join("") + `<script id="viewer" type="module" src="${versioned("viewer.js")}" data-crew="${versioned("crew.js")}" async fetchpriority="high"></script>`));
 }
