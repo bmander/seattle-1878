@@ -762,6 +762,9 @@ def check(only=None):
             continue
         for b in near(made, a['mid'], 40):
             pair = tuple(sorted((a['id'], b['id'])))
+            # A building may stand on the ground of the cemetery.
+            if 'cemetery' in (a['r'].get('model'), b['r'].get('model')):
+                continue
             if a['id'] == b['id'] or pair in seen or min(a['life'][1], b['life'][1])-max(a['life'][0], b['life'][0]) < .05:
                 continue
             both = max(shared(a['outline'], b['outline']))

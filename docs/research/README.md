@@ -17,6 +17,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 - [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
 - [Pike and Terry to Lake Union, about 1892](pike-terry-1892.md)
+- [The Seattle Cemetery, 1864 to 1884](seattle-cemetery.md)
 - [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
 
 ## The university and Union Street
@@ -140,6 +141,7 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [The Yesler-Leary Building](yesler-leary.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
+- [The Russell at Third and Cherry](russell.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)

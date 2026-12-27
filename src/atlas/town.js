@@ -176,7 +176,8 @@ export function townPainter({ city, town, plan, ground, show }) {
       g.lineWidth = 1.5;
       g.stroke();
     }
-    const rows = town().within(box, year), shapes = (list) => list.flatMap((r) => r.shapes);
+    const rows = town().within(box, year), shapes = (list) => list.filter((r) => !r.ground).flatMap((r) => r.shapes);
+    fill(g, view, rows.filter((r) => r.ground).flatMap((r) => r.shapes), paper ? "#29527230" : "#8fae8455");
     if (show.evidence) for (const stage of ["later", "estimate", "control"]) fill(g, view, shapes(rows.filter((r) => r.stage === stage)), evidence[stage][0] + (paper ? "b0" : ""));
     else fill(g, view, shapes(rows), paper ? "#29527280" : "#b9bdbb");
     for (const [id, color] of [[show.lit, "#fff7e9"], [show.site, "#ffb43c"]]) {

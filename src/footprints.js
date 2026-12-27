@@ -38,6 +38,8 @@ export function* footprints(city, records = []) {
   const rows = sites1878(city).map((s) => row(s.id, s.name, true, span(s.life), s.parts.map(slab), s.stage));
   for (const [i, r] of records.entries()) {
     rows.push(row(r.id, called(r), named(r), span(r), slabs(r), "later"));
+    // Open ground, which the map shows fainter than a house.
+    if (r.model === "cemetery") rows.at(-1).ground = true;
     if (i % 200 === 199) yield;
   }
   const ids = new Map(rows.map((r) => [r.id, r])), cells = grid(CELL);
