@@ -126,7 +126,7 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
   const go = (px) => throttle(px, 324);
   assert.ok(go(0) === 0 && go(3) === 0 && go(4) === 0);
   assert.ok(go(40) > 1 / 24 && go(40) < 0.5 && go(-40) === -go(40));
-  near(go(324), 5 * YEAR, 1e-6);
+  near(go(324), 20 * YEAR, 1e-6);
   assert.equal(go(900), go(324));
   for (let px = 5; px < 324; px++) assert.ok(go(px + 1) > go(px));
   for (const px of [100, 150, 200]) near((go(px + 80) + 1 / 24) / (go(px) + 1 / 24), (go(px + 100) + 1 / 24) / (go(px + 20) + 1 / 24), 1e-6);

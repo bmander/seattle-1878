@@ -15,7 +15,7 @@ import { RULE, go as journey, notch } from "./timeline.js";
 
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
 // Days a second a little beside the point where a drag began, and at the end of its reach.
-const CREEP = 1 / 24, TOP = 5 * YEAR;
+const CREEP = 1 / 24, TOP = 20 * YEAR;
 // How many days a second go by with a drag of so many pixels. It grows as the exponential of the way.
 export const throttle = (px, reach) => Math.sign(px) * CREEP * (exp(clamp((abs(px) - 4) / (reach - 4)) * Math.log(TOP / CREEP + 1)) - 1);
 // From so many days a second on, the date moves by whole days and keeps the hour of the start.
@@ -25,7 +25,7 @@ const SLOW = 160, FAST = 640;
 // Where a day takes fewer pixels than this, the date moves by whole days and keeps its hour.
 const WHOLE = 12;
 // Days from picture to picture that the glass shows at most, and over how much of a day they blur at most.
-const RUSH = 0.3, BLUR = 0.9;
+const RUSH = 0.3, BLUR = 0.94;
 const MARCH = 80;
 // How many pixels one has to pull for a day at a speed: unit under the glass, and least on the rule.
 export const geared = (speed, unit, least) => unit * (least / unit) ** clamp(Math.log(max(1, speed) / SLOW) / Math.log(FAST / SLOW));
@@ -140,9 +140,9 @@ export function ribbon(rule) {
     const mid = wide / 2, lens = glass({ half: mid, rim, unit, pixels: rule.pixels }), { flat } = lens;
     // Days that go by between two pictures. What is faster than the eye runs together, as on a
     // photograph, or the nights would flash. A faint trace of them still rushes by.
-    const run = abs(flow) / 60, blur = still() && run > 0.05 ? 1 : min((run * 22) ** 2, BLUR);
+    const run = abs(flow) / 60, blur = still() && run > 0.05 ? 1 : min((run * 32) ** 2, BLUR);
     // At that pace they are all the same fair day of a March, or the seasons would flash as well.
-    const rush = run > 0.045;
+    const rush = run > 0.024;
     const seen = floor(at) + phase, x = (t) => mid + (t - seen) * unit, day0 = seen - flat / unit, day1 = seen + flat / unit;
     const fill = (colours, a = 1) => {
       const g = pen.createLinearGradient(0, 0, 0, high);
@@ -167,9 +167,9 @@ export function ribbon(rule) {
     if (end < wide) pen.fillRect(end, 0, wide - end, high);
     // The way of the sun over the horizon, and the sun itself on the needle.
     const level = high * 0.7, y = (alt) => level - (alt / 66) * level * 0.8, slow = (most) => clamp(1 - run / most);
-    if (slow(0.12)) {
+    if (slow(0.05)) {
       pen.lineWidth = 1;
-      pen.strokeStyle = `rgba(255,255,255,${slow(0.12) / 2})`;
+      pen.strokeStyle = `rgba(255,255,255,${slow(0.05) / 2})`;
       pen.beginPath();
       let on = false;
       for (let px = mid - flat; px <= mid + flat; px += 2) {
@@ -187,8 +187,8 @@ export function ribbon(rule) {
     }
     pen.font = "11px ui, system-ui";
     pen.textAlign = "center";
-    pen.fillStyle = `rgba(21,34,53,${slow(0.14)})`;
-    if (slow(0.14)) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
+    pen.fillStyle = `rgba(21,34,53,${slow(0.05)})`;
+    if (slow(0.05)) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
       const name = weekday(d).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ");
       if (abs(x(d + 0.5) - mid) + pen.measureText(name).width / 2 < flat + 6) pen.fillText(name, x(d + 0.5), high - 6);
     }
