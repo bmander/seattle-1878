@@ -33,7 +33,7 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 
 | | |
 |---|---|
-| `src/` | the viewer, in Three.js. `mill/`, `power/`, `exchange/`, `telegraph/`, `hotel/`, `victrola/`, `engines/` and the `machinery/` they share, `streetcars/` for the cable and electric cars, `survey/` for photographs, fits and research, `later/` for the town after 1878, `pages/` for the study pages |
+| `src/` | the viewer, in Three.js. `mill/`, `power/`, `exchange/`, `telegraph/`, `hotel/`, `victrola/`, `engines/` and the `machinery/` they share, `streetcars/` for the horse, cable and electric cars, `survey/` for photographs, fits and research, `later/` for the town after 1878, `pages/` for the study pages |
 | `seattle/` | the Python. `town.py` is the bake, `ground.py` the ground and `pen.py` what the builders draw with. What else several parts share lies beside them |
 | `seattle/builders/` | one module for each place or kind of thing in the town |
 | `seattle/fits/` | measurements of buildings and cameras in the photographs |

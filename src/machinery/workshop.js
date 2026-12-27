@@ -63,7 +63,7 @@ const paints = {
   boards: [[0.36, 0.22, 0.11], 0.12, 8], across: [[0.36, 0.22, 0.11], 0.12, 9], plaster: [[0.6, 0.55, 0.45], 0.02, 10], linen: [[0.55, 0.5, 0.39], 0.02, 10], bricks: [[0.26, 0.085, 0.05], 0.02, 11],
   plush: [[0.24, 0.028, 0.034], 0.05, 10], moss: [[0.05, 0.12, 0.075], 0.05, 10], mahogany: [[0.19, 0.06, 0.028], 0.42, 1], gilt: [[0.6, 0.4, 0.13], 0.55], ember: [[1.3, 0.17, 0.02], 0], fern: [[0.055, 0.16, 0.04], 0.14], crate: [[0.3, 0.2, 0.11], 0.04, 1],
   // The coats of two horses, their manes and legs, and their hooves.
-  bay: [[0.15, 0.062, 0.03], 0.22], brown: [[0.075, 0.04, 0.026], 0.24], mane: [[0.02, 0.016, 0.015], 0.1], hoof: [[0.07, 0.06, 0.05], 0.1],
+  bay: [[0.15, 0.062, 0.03], 0.22], brown: [[0.075, 0.04, 0.026], 0.24], dapple: [[0.36, 0.345, 0.32], 0.12], mane: [[0.02, 0.016, 0.015], 0.1], hoof: [[0.07, 0.06, 0.05], 0.1],
 };
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));

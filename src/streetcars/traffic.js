@@ -104,9 +104,9 @@ export class Traffic {
   }
   // Back to where the records have the car.
   home(car) {
-    const { record, state: { route }, spec: { length }, machine } = car, { s } = route.nearest(...record.at);
+    const { record, state: { route }, spec: { length, lead }, machine } = car, { s } = route.nearest(...record.at);
     const way = abs(wrap(route.heading(s) - (record.turn * PI) / 180)) < PI / 2 ? 1 : -1;
-    let front = s + (way * length) / 2;
+    let front = s + (way * (length + lead)) / 2;
     if (!route.loop) front = way > 0 ? max(END + length, min(route.length - END, front)) : max(END, min(route.length - END - length, front));
     machine.place(front, way);
     Object.assign(car, { moved: false, crewed: false, halt: null, turning: 0, rest: 0, stuck: 0, goal: null });
@@ -132,7 +132,7 @@ export class Traffic {
     let last = null, u = s;
     spec.cars.forEach(({ long, base = long * 0.5, gap = 0.7 }, i) => {
       const hang = (long - base) / 2;
-      u = last ? behind(u, last, spec.cars[i - 1].hang + hang) : s - way * hang;
+      u = last ? behind(u, last, spec.cars[i - 1].hang + hang) : s - way * (spec.lead + hang);
       spec.cars[i].hang = hang + gap;
       const front = [...route.rail(u, way, p)], v = behind(u, front, base), back = [...route.rail(v, way, p)];
       const flat = hypot(front[0] - back[0], front[1] - back[1]) || 1;
