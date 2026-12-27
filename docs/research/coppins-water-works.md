@@ -11,8 +11,8 @@
 | DO | the same negative | a lantern slide with colours laid on by hand | about 1892 |
 | DP | Ninth and Cherry | the works from the south-west | after the map of 1893 |
 | DQ | the garden of Granville Haller at Minor and James | the tower from the south-east | the 1890s |
-| DR | the gallery | east over Terry | about 1891 |
-| DS | the gallery | north to Marion | about 1891 |
+| DR | the flat roof over the gallery | east over Terry | about 1891 |
+| DS | the flat roof over the gallery | north to Marion | about 1891 |
 | DT | the flat roof over the gallery | south-east to the Haller house | about the spring of 1891 |
 
 `data/chronology/cameras.json` has the reasons for the years, and `data/later/captions.json` the sources. DP and DQ may be later than the map of 1893. DP opens in 1894, DQ at the date of the map.
@@ -23,7 +23,7 @@ Three more prints are copies. The museum's SHS245 is a third print of the negati
 
 ## The cameras
 
-`python3 -m seattle.fits.fit_coppins` fits DN, DP and DQ together with the tower. Its place and outline come from the Sanborn map of 1893, its heights from the pictures. DO follows from DN, since they are one negative. The cameras of DR, DS and CL are held to the gallery, 1.1 m from its middle, and are fitted to corners of houses on the map. DT is held to the flat roof above the gallery.
+`python3 -m seattle.fits.fit_coppins` fits DN, DP and DQ together with the tower. Its place and outline come from the Sanborn map of 1893, its heights from the pictures. DO follows from DN, since they are one negative. The camera of CL is held to the gallery, 1.1 m from its middle. Those of DR, DS and DT are held to the flat roof above it. All four are fitted to corners of houses on the map.
 
 | | Median error at 900 pixels wide |
 |---|---|
@@ -31,11 +31,13 @@ Three more prints are copies. The museum's SHS245 is a third print of the negati
 | DO | 3.7 |
 | DP | 1.8 |
 | DQ | 1.0 |
-| DR | 1.9 |
-| DS | 4.2 |
+| DR | 1.6 |
+| DS | 3.3 |
 | DT | 3.4 |
 
-DT rests on 29 marks, from the houses at Terry to the lots at Minor 300 m away. Before that it had marks near Terry only and stood on the floor of the gallery. Those marks fitted, but all that lies beyond Boren was 40 to 60 pixels too low in the picture. With its height left free the camera comes out at 64.3, give or take 1 m. The floor of the gallery is at 57.4 and the railed roof over it at about 62.3, so the photographer stood on that roof. DR leans the same way when its height is left free, and DS cannot tell. Both have been left in the gallery.
+DT rests on 29 marks, from the houses at Terry to the lots at Minor 300 m away. Before that it had marks near Terry only and stood on the floor of the gallery. Those marks fitted, but all that lies beyond Boren was 40 to 60 pixels too low in the picture. With its height left free the camera comes out at 64.3, give or take 1 m. The floor of the gallery is at 57.4 and the railed roof over it at about 62.3, so the photographer stood on that roof.
+
+DR and DS were put in the gallery too, while they had marks within 150 m only. Such marks fit from either floor. DR now has 24 marks, out to the Carkeek house at 250 m, and DS has 10, out to Madison Street. The cameras in the gallery put the feet of the far houses 10 to 21 pixels too low in DR. With their heights left free the cameras come out at 64.6, give or take 0.8 m, and at 64, give or take 2.2 m. The far skyline of DR, which is not among the marks, falls into place as well. So all three pictures of about 1891 were taken from the roof. Only CL, some years older, was taken from the gallery: its own marks put it at 58.4.
 
 The far marks also needed the ground. East of Boren the model lay 1.3 to 4 m too low. The heights that the map of 1893 prints at 19 crossings from Terry to Broadway are now in `data/grades.json`.
 

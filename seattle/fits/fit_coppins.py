@@ -17,7 +17,7 @@ works from the Sanborn map of 1893, and the heights of the tower, which no map g
 share an error of about half a metre. The floor of the gallery is held about 1.1 m below the camera of CL,
 which stood on it. That keeps the tower within the error.
 
-DR, DS and CL were taken from the gallery, and DT from the flat roof above it. For DR, DS and DT the corners come from the map of 1893, and
+CL was taken from the gallery, and DR, DS and DT from the flat roof above it. For DR, DS and DT the corners come from the map of 1893, and
 each point has a free height within the error of the ground. CL keeps the points of Viewfinder, and gets
 corners of houses on the map in the middle distance, of which only the place across the picture is used.
 """
@@ -111,18 +111,26 @@ HOLD = dict(DN=lambda p, s: [p[5]/.03, (p[2]-s.street-1)/.8], DP=lambda p, s: [p
             DQ=lambda p, s: [p[5]/.02, p[4]/.05, (p[0]-783)/6, (p[1]+583)/6, (p[2]-66)/4])
 START = dict(DN=(464, -414, 38.2, -.61, .18, 0, 880), DP=(466, -513, 39, 1.08, .05, 0, 1000), DQ=(783, -583, 66, 2.68, -.03, 0, 3500))
 
-# Corners seen from the gallery: place on the map, height and its freedom, pixel of the published print and its error.
+# Corners seen from the tower: place on the map, height and its freedom, pixel of the published print and its error.
 FROM = dict(
     DR=[('lot at Terry and Columbia, corner', (576.6, -413.6), 39.6, .4, (1096, 398), 2), ('804 Terry, south-west', (588.9, -400.9), 40.6, .8, (1055, 342), 2),
         ('804 Terry, north-west', (588.9, -392.4), None, 0, (997, None), 2), ('804 Terry, porch south-west', (587.4, -400.9), 40.2, .8, (1048, 344), 2.5),
         ('804 Terry, porch north-west', (587.4, -390.7), 40.2, .8, (980, 332), 2.5), ('row on Marion, south-west', (593.6, -357.3), 40.3, .8, (839, 281), 2),
         ('row on Marion, north-west', (593.6, -342.8), 40.3, .8, (781, 271), 2), ('row on Marion, south-east', (614, -357.5), None, 0, (920, None), 3),
         ('1016 Columbia, south-west', (619.4, -408.7), 41, .8, (1213, 306), 2), ('1016 Columbia, north-west', (619.4, -400.7), None, 0, (1161, None), 2),
-        ('lot at the alley, corner', (613.1, -413.6), 40.6, .6, (1232, 312), 4)],
+        ('lot at the alley, corner', (613.1, -413.6), 40.6, .6, (1232, 312), 4),
+        ('Ranke house, porch south-west', (589.9, -276.4), 39.7, .8, (578, 244.5), 4), ('1014 Marion, south-west', (619.6, -307.1), 41.1, .8, (775, 237.5), 2),
+        ('1014 Marion, north-west', (619.7, -303.4), None, 0, (762.5, None), 3), ('house behind 1014 Marion, south-west', (622.3, -281), 40.9, .8, (720.5, 225.5), 2),
+        ('house behind 1014 Marion, north-west', (622.6, -274.6), None, 0, (704.5, None), 2), ('1015 Madison, south-west', (620.2, -258.6), 41, .8, (664.5, 222), 3),
+        ('Carkeek house, south-west', (688.9, -274), 44, .8, (885, 201), 2.5), ('Carkeek house, tower north-west', (689, -269.6), None, 0, (876, None), 3),
+        ('Lowman house, south-east', (691.1, -361.6), None, 0, (1135.5, None), 4), ('1110 Columbia, north-west', (702.1, -397.2), None, 0, (1292.5, None), 3),
+        ('1110 Columbia, south-west', (701.9, -408.4), 44.1, .8, (1341, 231.5), 3), ('Boren and Columbia, walk on the west', (654.7, -417), 41, .6, (1329, 276), 4),
+        ('Boren and Columbia, walk on the east', (669.7, -417), 41.8, .6, (1350.5, 262), 4)],
     DS=[('Ninth and Marion, north-east', (479.6, -318.8), 33.5, 1.2, (33, 322), 4), ('Terry and Marion, north-west', (557.4, -319.3), 40, 1, (505, 285), 4),
         ('Terry and Marion, north-east', (577.5, -319.7), 40.5, 1, (612, 276), 4), ('house on Marion, porch south-east', (543.5, -308.5), 39.5, 1.5, (408, 271), 2.5),
         ('house on Marion, porch south-west', (530, -308.4), 39.5, 1.5, (335, 269), 4), ('house on Marion, west wall', (526.7, -306), None, 0, (313, None), 4),
-        ('Ranke house, porch south-west', (590.2, -276.5), None, 0, (586, None), 4)],
+        ('Ranke house, porch south-west', (589.9, -276.4), 39.7, .8, (578, 245), 4), ('house at Terry and Madison, south-east', (602.6, -219.8), 40.6, .8, (538, 219), 3),
+        ('house at Terry and Madison, south-west', (587.6, -220), None, 0, (491, None), 3), ('Ninth and Madison, south-east', (479.6, -241), 29.6, 1.2, (109, 261), 4)],
     # Out to the Haller house, 300 m away. The heights of the streets are those printed at the crossings in 1893.
     DT=[('1002 Cherry, north-west', (580.6, -489.3), 39.8, .7, (305, 645), 3), ('1002 Cherry, south-west', (580.5, -499.8), 39.8, .7, (463, 604), 4),
         ('lot at Terry and Cherry, corner', (575, -526.5), 39.8, .4, (785, 543), 3), ('alley south of Cherry', (611.3, -527.2), 41, .8, (481.7, 466.7), 3),
@@ -139,9 +147,9 @@ FROM = dict(
         ('506 Terry, tower', (586, -669.5), None, 0, (1281.7, None), 4), ('923 Cherry, north-east', (552.2, -529.6), 39.4, 1, (1081, 578), 4),
         ('923 Cherry, north-west', (545, -531.5), None, 0, (1198, None), 5), ('919 Cherry, north-west', (536.3, -532.2), None, 0, (1346, None), 5),
         ('Haller house, south-west', (779.3, -590.3), None, 0, (219, None), 4)])
-# DR and DS are held to the floor of the gallery. DT looks from the flat roof above it, which has a rail of its own:
-# with its height free it comes out at 64.3 ± 1, and an eye on that roof is at 63.9.
-STAND = dict(DT=lambda s: (s.crest+1.1, .4))
+# DR, DS and DT look from the flat roof above the gallery, which has a rail of its own. With their heights free
+# they come out at 64.6 ± .8, 64 ± 2.2 and 64.3 ± 1. An eye on that roof is at 63.9, and one in the gallery at 58.6.
+ROOF = .4
 YAW = dict(DR=28, DS=83, DT=-38)
 
 # CL: corner, east and north, about how high, pixels from the left of the scan.
@@ -206,8 +214,8 @@ def solve_slide(p):
     return np.r_[p[:3], t.x], float(np.sqrt(np.mean(t.fun**2)))
 
 
-def solve_gallery(n, s, eye):
-    eye, slack = STAND[n](s) if n in STAND else (eye+.2, .3)
+def solve_roof(n, s):
+    eye = s.crest+EYE
     points, off = FROM[n], np.array((SCAN[n][1] or (0, 0))[:1]+(0,))
 
     def at(q):
@@ -219,7 +227,7 @@ def solve_gallery(n, s, eye):
             a = project(q[:7], x, SIZE[n])[0]+off
             r += [(a[0]-u)/w, 0 if v is None else (a[1]-v)/w]
         held = [d/(p[3] or 1) for d, p in zip(q[7:], points)]
-        return np.array([*r, *held, (q[0]-s.tx)/1.6, (q[1]-s.ty)/1.6, (q[2]-eye)/slack, q[5]/.02])
+        return np.array([*r, *held, (q[0]-s.tx)/1.6, (q[1]-s.ty)/1.6, (q[2]-eye)/ROOF, q[5]/.02])
 
     best = min((least_squares(errors, np.r_[s.tx, s.ty, eye, radians(YAW[n]+turn), -.1, 0, f, np.zeros(len(points))], loss='soft_l1',
                               x_scale=np.r_[2, 2, 1, .05, .05, .02, 80, np.ones(len(points))], max_nfev=150)
@@ -242,10 +250,10 @@ WORDS = dict(
             notes='The tower from the south-east, over the roofs. Dorpat thinks it was taken from the house of Granville Haller at Minor and James, and the bearing agrees. Behind the tower, '
                   'at the left, is the brick Central School. One of the two pipes of the tower is gone.'),
     DR=dict(title='From the water tower · east over Terry', dated='about 1891', library='Warner 304, from Paul Dorpat and Ron Edge', source=DORPAT, near=4.5,
-            notes='Arthur C. Warner carried his camera up the tower of the Coppins Water Works. The house at the corner of the fenced lot is 804 Terry. The row on Marion stands behind '
+            notes='Arthur C. Warner stood on the flat roof over the gallery of the Coppins Water Works. The house at the corner of the fenced lot is 804 Terry. The row on Marion stands behind '
                   'the open block. This is the right part of a panorama that Ron Edge joined. The University of Washington has a print of the plate.'),
     DS=dict(title='From the water tower · north to Marion', dated='about 1891', library='A. C. Warner, from Paul Dorpat and Ron Edge', source=DORPAT, near=4.5,
-            notes='The left part of the same panorama. The empty block below, between Ninth and Terry, had a picket fence around it.'),
+            notes='The left part of the same panorama, from the same roof. The empty block below, between Ninth and Terry, had a picket fence around it.'),
     DT=dict(title='From the water tower · south-east to the Haller house', dated='about 1891', library='from Paul Dorpat', source=DORPAT, near=4.5,
             notes='Taken from the flat roof over the gallery. The street that comes in at the left is Cherry, the one that crosses it is Terry, and James lies beyond. The names were lettered on the '
                   'print by Carrie Campbell Coe, who lived nearby. The house of Granville Haller is the large one at the left, and the stack behind its tower is that of the Union Trunk Line, whose cars '
@@ -296,7 +304,7 @@ def main():
             a = SLIDE@[u, v, 1]
             made['DO'][k] = x, tuple(a[:2]/a[2]-SCAN['DO'][1][:2])
     for n in FROM:
-        cameras[n], errors[n], made[n] = solve_gallery(n, s, pose[2])
+        cameras[n], errors[n], made[n] = solve_roof(n, s)
     cameras = dict(sorted(cameras.items()))
     for n, p in cameras.items():
         print(n, p.round(3), '±', errors[n].round(2) if n in errors else rms, 'fov', round(degrees(2*atan(SIZE[n][0]/2/p[6])), 1))
