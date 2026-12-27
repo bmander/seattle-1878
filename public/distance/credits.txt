@@ -43,6 +43,12 @@ seattle/tools/stars.py keeps their places, brightness and colours.
 https://github.com/ofrohn/d3-celestial
 https://cdsarc.cds.unistra.fr/viz-bin/cat/V/137D
 
+The face of the moon is made from the CGI Moon Kit of NASA's Scientific Visualization
+Studio: the colour of the ground from the Lunar Reconnaissance Orbiter Camera (NASA/GSFC/
+Arizona State University) and the heights from the Lunar Orbiter Laser Altimeter. Public
+domain. seattle/tools/moon.py turns them to the near side and measures the slopes.
+https://svs.gsfc.nasa.gov/4720
+
 The flats, the channels and the river at the mouth of the Duwamish are traced from the
 Seattle sheet of the U.S. Geological Survey, 1:62,500, surveyed in 1894, edition of 1895,
 public domain. The heights of the ground below high tide are estimates. The tide goes by the

@@ -6,6 +6,7 @@ import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
 import { light, lightGLSL } from "./daylight.js";
+import { moon, moonGLSL } from "./moon.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { KINDS, cardGLSL } from "./season.js";
 import { meanSkyGLSL } from "./meanSky.js";
@@ -69,10 +70,8 @@ vec3 skyAt(vec3 v) {
 }
 `;
 // What stands in the sky at other hours than the evening, for the dome alone. Needs grain.
-const bodies = `
-uniform vec3 moonWay,moonFace;
+const bodies = moonGLSL + `
 uniform float starLight;
-uniform mat3 heaven;
 // The sun itself and the moon with its phase, before the sky and behind its clouds.
 vec3 bodies(vec3 col,vec3 v){
   if(starLight>.01){
@@ -90,18 +89,7 @@ vec3 bodies(vec3 col,vec3 v){
     float through=(1.-deck)*(1.-murky(320./(max(0.,v.y)+.03)));
     col=mix(col,vec3(1.,.985,.93),max(smoothstep(.0105,.0085,d),.8*exp(-d*70.))*(1.-rush)*min(1.,l+.35)*through);
   }
-  d=length(v-moonWay)/.0088;
-  if(moonFace.x>0.&&d<14.){
-    col+=vec3(.2,.23,.27)*moonFace.x*moonFace.y*exp(-d*.42)*(1.-rush);
-    if(d<1.05){
-      // Across the face from the dark side to the lit one, which looks at the sun.
-      vec3 to=normalize(sunWay-moonWay*dot(sunWay,moonWay));
-      float along=dot(v-moonWay,to)/.0088,side=dot(v-moonWay,cross(moonWay,to))/.0088,rim=sqrt(max(0.,1.-side*side));
-      float bright=smoothstep(-.09,.09,along-rim*(1.-2.*moonFace.y)),sea=noise(vec2(along,side)*2.1+4.);
-      col=mix(col,mix(col+vec3(.03,.035,.045),vec3(1.,.97,.88)*(.8+.2*sea),bright),smoothstep(1.05,.95,d)*moonFace.x*(1.-rush));
-    }
-  }
-  return col;
+  return moonOn(col,v,1.-rush);
 }
 `;
 // The evening haze lies low, and does not reach up to the height of the print.
@@ -607,7 +595,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 48, 24),
     new T.ShaderMaterial({
-      uniforms,
+      uniforms: { ...uniforms, ...moon.uniforms },
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 dir;

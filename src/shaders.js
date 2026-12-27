@@ -7,6 +7,7 @@ import { afloatGLSL } from "./afloat.js";
 import { lifeGLSL } from "./lives.js";
 import { tideGLSL } from "./tide.js";
 import { ajarGLSL } from "./studio/doorway.js";
+import { developedGLSL } from "./iris.js";
 import { grain } from "./noise.js";
 import { cardGLSL, seasonGLSL } from "./season.js";
 import { roadway } from "./roads.js";
@@ -825,7 +826,9 @@ varying vec2 st;
 ${grain}
 // The town in the light of the days that go by, see sunTrail.js. White when they stand still.
 uniform vec3 daylight;
-vec3 tap(vec2 q){return texture2D(capture,q).rgb*daylight;}
+// And as the eye takes it in, see iris.js.
+${developedGLSL}
+vec3 tap(vec2 q){vec3 c=texture2D(capture,q).rgb*daylight;return aperture==1.?c:developed(c,aperture);}
 // Short-range contact shade for recessed openings, porches and foundations.
 // Use the actual camera projection, including the principal-point shift in a crop.
 vec3 viewAt(vec2 uv){
