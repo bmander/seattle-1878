@@ -491,7 +491,6 @@ export const controls = () => [
   { id: "headlamp", name: "Headlamp", keys: ["X"], kind: "switch", apart: true, does: "Burns oil, so it stays alight when the wire is dead." },
   { id: "fuse", name: "New fuse", keys: ["R"], kind: "press", apart: true, does: "The box is on the frame under the car. Only at a stand, and with the hood switch open." },
   { id: "ends", name: "Change ends", keys: ["Q"], kind: "press", apart: true, does: "Carry the handles to the other platform, and have the pole walked round." },
-  { id: "leave", name: "Step down", keys: ["E"], kind: "press", apart: true, head: true, does: "Only at a stand." },
 ];
 export const words = (car, { id }, value) => {
   if (id === "handle") { const n = round(value); return !n ? "off" : n === POINTS ? "loop" : n === POINTS - 1 ? "full" : `point ${n}`; }

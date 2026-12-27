@@ -42,7 +42,7 @@ function pages() {
       <!--contents-->`],
     ["floor", "The mill floor", `${floorPlan()}
       <ol class="legend places">${stations.map((s, i) => `<li value="${i + 1}"><span class="n">${i + 1}</span> ${s.name}</li>`).join("")}</ol>
-      <p>What you have taken stays yours when you go to another place, and nobody looks after it but you. ${kbd("X")} sends the whole crew to sit down, and calls them back. If you step away, ${kbd("E")}, they take over everything.</p>`],
+      <p>What you have taken stays yours when you go to another place, and nobody looks after it but you. ${kbd("X")} sends the whole crew to sit down, and calls them back. When you walk out of the mill, they take over everything.</p>`],
     ["log", "One log, from the bay to the pile", steps([
       `<strong>At the slip, ${kbd("3")}.</strong> Bring a log to the foot of the skids, ${kbd("N")}, hook it, ${kbd("F")}, and throw in the haul lever, ${kbd("L")}. The chains draw it up sideways. The big engine has to be turning.`,
       `<strong>At the head saw, ${kbd("4")}.</strong> Carriage home, ${kbd("↓")}. Draw the knees back, ${kbd("B")}, and let a log over, ${kbd("F")}. Drive the dogs, ${kbd("G")}.`,

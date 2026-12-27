@@ -2,7 +2,7 @@ import { distance, outside } from "../exchange/exchangeFloors.js";
 import { MPH } from "../engines/engines.js";
 import { inventory, money } from "../inventory.js";
 import { gaugeRow, make, panelRows, partOf } from "../machinery/hands.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, push as slide, tool } from "../machinery/post.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, push as slide, showPanel } from "../machinery/post.js";
 import { lookRound } from "../machinery/seat.js";
 import { shop } from "../machinery/workshop.js";
 import { holds } from "../machinery/floors.js";
@@ -48,7 +48,7 @@ const STORE = "sea1878.balance.v1";
 
 export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound, api, stock = inventory }) {
   let kind = bicycleAt(when.goal), machine = new Bicycle(kind), guide = new Guide(machine), controls = controlsOf(kind);
-  const work = new Round(stock), sounds = bicycleSounds(sound), calls = offers(() => clock), fold = folding();
+  const work = new Round(stock), sounds = bicycleSounds(sound), calls = offers(() => clock), fold = folding(), me = {};
   // Where it stands: the rear wheel on the ground, and the way it faces. hold tells who has it.
   const bike = {};
   // hold is none, led, riding, or loose while it rolls without anybody. lies is 1 when it lies on
@@ -134,9 +134,8 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     seat(0, true);
     Object.assign(pose, { yaw: bike.yaw, pitch: -0.3 });
     api.zoom(0.76);
+    calls.ride(true);
     panel();
-    document.querySelector("main").classList.add("aboard");
-    calls.end();
     say("W, A, S and D scoot it about. To ride, hold the button, drag it up, and let go. " + (needed(help) ? "Then keep the dot in the ring. A and D ask for a bend, and Space brakes." : "Then point to the left or the right, up for faster and down for slower."), 12);
     grip.offer();
     api.changed();
@@ -153,7 +152,8 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
     grip.let();
     pose.roll = 0;
     down = null;
-    clearPanel();
+    clearPanel(me);
+    calls.ride(false);
     hush();
     api.zoom(1);
     calls.wait(0.8);
@@ -228,7 +228,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   // Pushed by the bar it goes beside whoever walks, on the side where there is room.
   function push() {
     const a = pose.yaw, town = terrain(), at = (side) => [pose.x + BESIDE[0] * cos(a) - side * BESIDE[1] * sin(a), pose.y + BESIDE[0] * sin(a) + side * BESIDE[1] * cos(a)];
-    if (workplaces.busy || indoors()) {
+    if (workplaces.riding || indoors()) {
       if (indoors() && last) Object.assign(bike, { x: last[2] ?? bike.x, y: last[3] ?? bike.y });
       return park(indoors() ? `The ${kind.name} waits outside.` : "");
     }
@@ -308,13 +308,12 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
 
   // --- The panel. ---
   function panel() {
-    const box = $("cab"), rows = panelRows(controls, { set: (id, v) => assist(v), work: hand, text: (c, v) => (v > 0.995 ? "full" : v < 0.005 ? "none" : `${round(v * 100)}%`) });
+    const rows = panelRows(controls, { set: (id, v) => assist(v), work: hand, text: (c, v) => (v > 0.995 ? "full" : v < 0.005 ? "none" : `${round(v * 100)}%`) });
     inputs = rows.inputs;
-    box.hidden = false;
-    box.replaceChildren(
+    showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: kind.title }),
         make("div", { className: "gauges" }, ...[["speed", "Pace"], ["hill", "Hill"], ["breath", "Breath"], ["feet", kind.feet], ["lean", "Lean"]].map(([id, name]) => gaugeRow(inputs, id, name))),
-        make("div", { className: "cabTools" }, fold.button(box), tool("Get off", "E", dismount))),
+        make("div", { className: "cabTools" }, fold.button($("cab")))),
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
@@ -339,8 +338,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   function plant() { if (!down && grip.live && machine.foot && !machine.kick && abs(machine.v) < 0.3) grip.offer(); }
   const dismount = () => (!down && (machine.flying || machine.v > STEPS) ? leap() : leave());
   const keys = keyboard({
-    pose, held, work: hand, find: (k) => byKey(controls, k), free: ["escape", "f", "0", "i"], stir: api.invalidate,
-    press(k) { if (k !== "e") return; dismount(); return true; },
+    pose, held, work: hand, find: (k) => byKey(controls, k), free: ["escape", "f", "0", "i", "e"], stir: api.invalidate, steps: true,
   });
   function key(e, press) {
     if (hold === "riding") {
@@ -575,8 +573,8 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
         tick = now + (viewer.software ? 250 : 90);
         word();
         chip();
-        if (hold === "riding") refresh();
-        else offer(workplaces.busy ? null : chance(), true);
+        if (hold === "riding") refresh(), calls.make("Get off", dismount, true);
+        else offer(workplaces.riding ? null : chance(), true);
       }
       return moved;
     },

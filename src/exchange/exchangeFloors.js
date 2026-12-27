@@ -1,6 +1,7 @@
 // Walking into the telephone exchange, from Second Street and back. One floor, one door.
 import { holds, indoors } from "../machinery/floors.js";
-import { door, FLOOR, house, room, SITE, solids } from "./exchangePlan.js";
+import { smooth } from "../maths.js";
+import { door, FLOOR, house, room, SIT, SITE, solids, stations } from "./exchangePlan.js";
 const { hypot, max, abs } = Math;
 const M = 0.22; // how near one comes to a wall or a table
 const STOOP = { s: [house.s[1] - 0.05, house.s[1] + 0.52], l: [door.l - 0.62, door.l + 0.62], z: -0.17 }; // one step of wood before the door, until the street is raised
@@ -10,6 +11,8 @@ const [ox, oy] = SITE.origin;
 export const inside = (x, y) => [x - ox, y - oy];
 export const outside = (s, l) => [ox + s, oy + l];
 const [s0, s1] = room.s, [l0, l1] = room.l;
+// On the chair before the board one sits down, and gets up again with the step away from it.
+const [seat] = stations, seated = (s, l) => SIT * (1 - smooth(0.24, 0.7, hypot(s - seat.at[0], l - seat.at[1])));
 
 export function exchangeFloors(at, { stands = () => true, open = () => true } = {}) {
   const way = (l) => abs(l - door.l) < door.wide / 2 - M + 0.02;
@@ -17,7 +20,7 @@ export function exchangeFloors(at, { stands = () => true, open = () => true } = 
   // The height over the floor of the room, or null where the town has its own.
   function floor(s, l) {
     if (!near(s, l)) return null;
-    if (s >= s0 && s <= s1 && l >= l0 && l <= l1) return 0;
+    if (s >= s0 && s <= s1 && l >= l0 && l <= l1) return seated(s, l);
     if (s > s1 && s <= house.s[1] + 0.05 && way(l)) return 0;
     return null;
   }

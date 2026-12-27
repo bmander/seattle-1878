@@ -282,7 +282,7 @@ export function ribbon(rule) {
     if (days) go(when.at + days);
     at = clamp(when.at + spare, first, last);
   }
-  const away = () => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard"));
+  const away = () => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard, #cab:not([hidden])"));
   const pull = (px) => move(px / gear, gear < WHOLE);
   // After a pull through the years the date falls into the place of an event close by.
   function settle() {

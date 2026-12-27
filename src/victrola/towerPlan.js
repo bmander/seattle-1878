@@ -88,7 +88,7 @@ export const rack = { x: [X(-0.44), X(-0.08)], y: [Y(0.56), Y(1.02)], z: 0.46 };
 export const trunk = { x: [X(0.28), X(0.9)], y: [Y(0.64), Y(1.06)], z: 0.42 };
 
 // Where ?station= puts one down: before the machine. Then the turn to the left of east and the pitch.
-export const stand = { at: [...at(-0.14, -0.08), levels.bell], turn: PI / 2, pitch: -0.62 };
+export const stand = { at: [...at(-0.14, -0.08), levels.bell], turn: PI / 2, pitch: -0.8 };
 
 // Oil lamps as [x, y, z of the flame, strength, the storey that it lights].
 export const lamps = [

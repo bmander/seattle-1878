@@ -6,7 +6,7 @@ import fs from "node:fs";
 import * as T from "three";
 import { controls, named, plain, thing } from "../src/exchange/exchangeControls.js";
 import { distance, exchangeFloors, inside, outside } from "../src/exchange/exchangeFloors.js";
-import { bench, board, chair, desk, door, END, FLOOR, HOUSE, house, LINES, PAIRS, room, SITE, solids, START, stations } from "../src/exchange/exchangePlan.js";
+import { bench, board, chair, desk, door, END, FLOOR, HOUSE, house, LINES, PAIRS, room, SIT, SITE, solids, START, stations } from "../src/exchange/exchangePlan.js";
 import { ExchangeVoice, blows, outputs, quiet } from "../src/exchange/exchangeVoice.js";
 import { clicks, morse } from "../src/exchange/exchangeSound.js";
 import "./kit/page.mjs";
@@ -49,11 +49,13 @@ const within = ([s, l]) => s > room.s[0] && s < room.s[1] && l > room.l[0] && l 
   const sizes = [];
   for (const year of [START + 0.01, 1885.5, 1887.9]) {
     when.now = year;
-    const list = reach(street), seat = [stations[0].at[0] + 0.95, stations[0].at[1]];
+    // Who walks up to the chair sits down on it.
+    const list = reach(street), seat = stations[0].at;
+    assert.equal(world.height(...outside(seat[0], seat[1])), FLOOR + SIT);
     assert(list.length > 1500, `Only ${list.length} places in ${year}`);
-    assert(gap(list, seat) < 0.35, `${year}: no way on foot to the board, only to ${gap(list, seat).toFixed(2)} m`);
+    assert(gap(list, seat) < 0.1, `${year}: no way on foot to the board, only to ${gap(list, seat).toFixed(2)} m`);
     for (const [name, p] of Object.entries({ list: [0.3, 1.0], telegraph: [1.0, 4.1], desk: [1.3, 0.55], door: [5.0, door.l], books: stations[1].at, bench: [3.9, 0.2] })) assert(gap(list, p) < 0.45, `${year}: no way on foot to the ${name}, only to ${gap(list, p).toFixed(2)} m`);
-    for (const p of list) if (within(p)) { assert(world.height(...outside(...p)) === FLOOR); assert(!solids.some(([a, b, c, d]) => p[0] > a && p[0] < b && p[1] > c && p[1] < d), `Stands in a thing at ${p}`); }
+    for (const p of list) if (within(p)) { const z = world.height(...outside(...p)) - FLOOR, off = hypot(p[0] - stations[0].at[0], p[1] - stations[0].at[1]); assert(off > 0.7 ? z === 0 : z >= SIT && z <= 0, `Stands ${z} m over the floor at ${p}`); assert(!solids.some(([a, b, c, d]) => p[0] > a && p[0] < b && p[1] > c && p[1] < d), `Stands in a thing at ${p}`); }
     sizes.push(list.filter(within).length);
     // Nobody walks through a wall or a window.
     for (const [a, b] of [[[5, 1.3], [6.4, 1.3]], [[0.9, 5], [0.9, 6.2]], [[-1.2, 3.5], [-2.4, 3.5]], [[2.4, -0.5], [2.4, -1.6]]]) assert(!world.clear(...outside(...a), ...outside(...b)), `${year}: through the wall at ${a}`);
