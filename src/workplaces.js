@@ -16,7 +16,7 @@ const order = [
   { name: "exchange", title: "The Telephone Exchange" },
   { name: "telegraph", ride: true, rests: true },
   { name: "hotel", title: "The Hotel Denny", rests: true },
-  { name: "victrola", title: "The Stetson and Post Block" },
+  { name: "phonograph", title: "The Stetson and Post Block" },
 ];
 // ride: one goes along with it, and it moves the eye. rests: it stands still under the map and
 // the list of spots, where the others go on without any time. title: the headline within.

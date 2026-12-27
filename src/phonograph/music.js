@@ -1,15 +1,15 @@
 import { airTop, dial, makeChain } from "../machinery/placedVoice.js";
 import { Vector3 } from "three";
-// The voice of the machine: the recording itself, turned as fast as the platter turns, out of
-// the horn behind the two doors and through the air of the house to the ear. Beside it the few
-// sounds of the works: the ratchet of the crank, the brake, and the needle that comes down.
+// The voice of the machine: the recording itself, turned as fast as the cylinder or the drum
+// turns, out of the horn and through the air of the house to the ear. Beside it the few sounds of
+// the works: the ratchet of the crank, the brake, and the needle that comes down.
 const { exp, floor, max, min, random } = Math;
 
 export function music(sound, fileOf) {
-  const kept = new Map(), LAST = 3; // sides that stay in memory, about 35 MB each
+  const kept = new Map(), LAST = 3; // recordings that stay in memory, about 25 MB each
   let ctx = null, chain = null, horn = null, box = null, node = null, playing = null, last = 0, heard = 0, ease = null, tick = 0, clicks = 0;
   const to = new Vector3(), turn = { inverse: null };
-  // The sound of a side, fetched once. Its state is "coming", "here" or "missing".
+  // The sound of a record, fetched once. Its state is "coming", "here" or "missing".
   function side(record) {
     let it = kept.get(record.id);
     if (it?.state === "missing" && performance.now() > it.again) it = null;
@@ -58,7 +58,7 @@ export function music(sound, fileOf) {
   }
   const WORKS = { touch: [1900, 0.09, 0.35], up: [1300, 0.05, 0.16], stop: [420, 0.12, 0.3], start: [650, 0.07, 0.2], put: [240, 0.16, 0.3], full: [300, 0.1, 0.4], end: [420, 0.12, 0.3] };
   return {
-    // How the side that is on stands: null without any sound, then "coming", "here" or "missing".
+    // How the record that is on stands: null without any sound, then "coming", "here" or "missing".
     state: (record) => (record && sound() ? side(record).state : null),
     long: (record) => kept.get(record?.id)?.buffer?.duration ?? 0,
     // place is the horn in the scene. far metres, loud what the floors leave of it, top in Hz.
@@ -102,9 +102,9 @@ export function music(sound, fileOf) {
       }
       heard = machine.at;
       last = now;
-      // Shut doors leave the low part of the music.
-      ease.horn(min(top, machine.doors ? 9000 : 1500), now, 0.08);
-      ease.box(machine.doors ? 1 : 0.42, now, 0.08);
+      // The funnel of the tinfoil phonograph is small, and the foil was never loud.
+      ease.horn(min(top, machine.byHand ? 5000 : 9000), now, 0.08);
+      ease.box(machine.byHand ? 0.6 : 1, now, 0.08);
       chain.gain(loud, now, 0.06);
       chain.air(min(airTop(ctx, max(1, far)), top), now, 0.08);
       const { camera } = field;

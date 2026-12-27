@@ -260,6 +260,6 @@ export function photograph(name, wake = () => {}) {
   if (typeof Image === "undefined") return texture;
   const image = new Image();
   image.onload = () => { texture.image = image; texture.needsUpdate = true; wake(); };
-  image.src = `victrola/${name}.jpg`;
+  image.src = `tower/${name}.jpg`;
   return texture;
 }

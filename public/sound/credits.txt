@@ -136,33 +136,36 @@ The three engines that can be driven are not recordings. The walk computes
 their exhaust, whistle, bell, wheels, valves and fire while you drive, in
 src/engineVoice.js. Pitch, loudness and tone are estimates.
 
-THE VICTROLA
-The records in the little room under the tower of the Stetson and Post Block
-are real: eight sides that Victor recorded from 1907 to 1924. They are in the
-public domain in the United States, where recordings published before 1926
-have all entered it, and so is the music on them. We made them mono, cut the
-silence at both ends and brought them to one loudness. Nothing else is
-changed. The Victrola itself is a guest from a later time: the first was sold
-in 1906, thirteen years after the last evening of the walk.
+THE PHONOGRAPHS
+What the two phonographs play in the little room under the tower of the
+Stetson and Post Block is real: a sheet of tinfoil from 1878 and eight
+cylinders of wax from about 1892 to 1903. Recordings published before 1923
+are in the public domain in the United States, and so is the music on these.
+We made them mono, cut the silence at both ends and brought them to one
+loudness. Nothing else is changed.
 
-Vesti la giubba, Enrico Caruso, 1907, Victor 88061
-  https://archive.org/details/78_pagliacci-vesti-la-giubba-act-i-on-with-the-play_enrico-caruso-ruggiero-leonc_gbia0253551a
-Golden Slippers, Fisk University Jubilee Quartet, 1909, Victor 16453
-  Library of Congress, National Jukebox, by way of Wikimedia Commons
-  https://commons.wikimedia.org/wiki/File:Golden_Slippers_(1909,_Fisk_University_Jubilee_Singers).mp3
-Paddy Duffy's Cart, American Quartet, 1911
-  Library of Congress, National Jukebox
-  https://archive.org/details/loc-jukebox-131189-paddy-duffy-s-cart
-The Memphis Blues, Victor Military Band, 1914
-  Library of Congress, National Jukebox
-  https://archive.org/details/loc-jukebox-275361-the-memphis-blues
-Livery Stable Blues, Original Dixieland Jass Band, 1917, Victor 18255
-  https://archive.org/details/LiveryStableBlues
-After You've Gone, Marion Harris, 1918
-  Library of Congress, National Jukebox
-  https://archive.org/details/after-youve-gone-library-of-congress
-Waltz in D flat major, Sergei Rachmaninoff, 1921
-  https://archive.org/details/78_valse-in-d-flat-major-minuet-waltz_sergei-rachmaninoff-chopin_gbia0287011a
-Somebody Loves Me, Paul Whiteman and His Orchestra, 1924, Victor 19414
-  Library of Congress, National Jukebox
-  https://archive.org/details/loc-jukebox-70632-somebody-loves-me
+Cornet solo, Unknown cornetist, St. Louis, June 22, 1878, on tinfoil
+  Museum of Innovation and Science, Schenectady. Read from the foil by Carl
+  Haber and Earl Cornell, Lawrence Berkeley National Laboratory, 2012.
+  By way of Wikimedia Commons, where it is marked as in the public domain
+  https://commons.wikimedia.org/wiki/File:Trumpet_cornet.ogg
+The Bell Buoy, J. W. Myers, 1891 or 1892, North American Phonograph Company
+  https://archive.org/details/BellBuoyMyersNorthAmerican
+Lanciers, with Figures Called, Issler's Popular Orchestra, about 1893
+  https://archive.org/details/IsslersPopularOrchestra
+Four Popular Songs of the Day, Peerless Orchestra, about 1896, Edison
+  https://archive.org/details/fpopsong1896
+The Bugler's Dream, Columbia Orchestra, 1898, Columbia 15206
+  Animating Apothecary Archives
+  https://archive.org/details/1898-buglers-dream-columbia-orchestra-col-15206-brown-wax
+Ragtime Violin, Fred W. Hager, 1899, Edison
+  Animating Apothecary Archives
+  https://archive.org/details/1899-ragtime-violin-fredrick-w-hager-edison-brown-wax-130rpm
+Pretty as a Picture, Dan W. Quinn, about 1901
+  https://archive.org/details/pretty1901
+Forbes' Farewell, United States Marine Fife and Drum Corps, about 1902,
+  Edison 8058
+  https://archive.org/details/farewell1902
+Arbucklenian Polka, Bohumir Kryl, January 1903, Edison 8327
+  National Park Service, Thomas Edison National Historical Park, EDIS 37408
+  https://archive.org/details/EDIS-SRP-0194-10

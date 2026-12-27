@@ -9,7 +9,7 @@ import { seen } from "./towerRooms.js";
 import { when } from "../time.js";
 // The front parlour of the house with the tower, whose foot is its bay window. The room is a
 // guess. On its walls hang photographs of the town that somebody could buy by 1885, first of
-// all the mill to which the owners owed the house, see docs/victrola.md.
+// all the mill to which the owners owed the house, see docs/phonograph.md.
 const { PI, cos, sin } = Math, mid = ([a, b, c, d]) => [(a + b) / 2, (c + d) / 2];
 
 export function buildParlour(kit) {

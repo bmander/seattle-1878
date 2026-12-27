@@ -1,13 +1,13 @@
 // Tests of the way up to the little room in the tower of the Stetson and Post Block: on foot
 // from Second by the long stair of 1881, and from Marion over the terrace of the shops, the
-// model, and the machine with its records.
+// model, and the two phonographs with what there is to play on them.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import * as T from "three";
-import { Machine, SPEED, armAt, grooves, pivot, ARM, REST } from "../src/victrola/machine.js";
-import { file, records } from "../src/victrola/records.js";
-import { distance, stands, storey, towerFloors, within } from "../src/victrola/towerFloors.js";
-import { angle, attic, bay, bellAt, FLOOR, flights, floors, front, gate, GONE, hall, inside, lamps, levels, machine as its, outside, parlour, parlourThings, rack, SITE, solids, stand, START, SWAP, tower, trunk, windows } from "../src/victrola/towerPlan.js";
+import { HAND, Machine } from "../src/phonograph/machine.js";
+import { cylinders, file, foils, HOME, kindAt, stock } from "../src/phonograph/records.js";
+import { distance, stands, storey, towerFloors, within } from "../src/phonograph/towerFloors.js";
+import { angle, attic, bay, bellAt, FLOOR, flights, floors, front, gate, GONE, hall, inside, lamps, levels, machine as its, outside, parlour, parlourThings, rack, SITE, solids, stand, START, SWAP, tower, trunk, windows } from "../src/phonograph/towerPlan.js";
 import "./kit/page.mjs";
 import { alive } from "../src/time.js";
 import { LAST } from "../src/years.js";
@@ -82,7 +82,7 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
   for (const [name, [a, b, c, d, h]] of Object.entries(parlourThings)) assert(a < b && c < d && h <= parlour.high && b <= parlour.x[1] && d <= parlour.y[1] && (c > parlour.y[0] ? a > parlour.x[0] : a > bay.x[0] && c > bay.y[0]), `${name} stands in a wall`);
   // Whatever stands in the little room stands under its roof.
   const [hx, hy] = its.half, [mx, my] = its.at;
-  for (const [x, y, z] of [[mx - hx, my - hy, 1.54], [mx - hx, my + hy, 1.54], [mx, my + hy + 0.14, 0.9], [rack.x[0], rack.y[1], 1.02], [trunk.x[1], trunk.y[1], 0.42], [lamps[4][0], lamps[4][1] + 0.13, 2.45]]) {
+  for (const [x, y, z] of [[mx - hx, my - hy, 1.54], [mx - hx, my + hy, 1.54], [mx, my + hy + 0.08, 0.9], [mx - 0.02, my - 0.3, 1.4], [rack.x[0], rack.y[1], 1.02], [trunk.x[1], trunk.y[1], 0.42], [lamps[4][0], lamps[4][1] + 0.13, 2.45]]) {
     const [a, b] = bellAt(levels.bell + z);
     assert(abs(x - tower.mid[0]) < a && abs(y - tower.mid[1]) < b, `Through the roof at ${[x, y, z]}`);
   }
@@ -94,11 +94,18 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
   assert(hypot(p - 3, q + 4) < 1e-9);
 }
 {
-  const { towerModel } = await import("../src/victrola/towerModel.js"), scene = new T.Scene(), model = towerModel(scene), machine = new Machine();
+  const { towerModel } = await import("../src/phonograph/towerModel.js"), scene = new T.Scene(), model = towerModel(scene), machine = new Machine();
   let steps = 0, faces = 0;
   while (model.grow()) assert(++steps < 100);
-  machine.put(records[0]);
-  model.show(machine, 1, 0.1);
+  const seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, hold = () => new Set(model.grabs.filter(seen).map((g) => g.name));
+  // In every year there is something to take hold of for each control and each record, and no more.
+  for (const [year, more] of [[1882, []], [1896.9, []], [1897, ["crank"]], [1900.5, ["crank"]], [LAST, ["crank"]]]) {
+    machine.become(kindAt(year));
+    const there = stock(year);
+    machine.put(there[0]);
+    model.show(machine, 1, 0.1, there);
+    assert.deepEqual([...hold()].sort(), ["needle", "turn", ...more, ...there.map((_, i) => `record-${i + 1}`)].sort(), `What a hand finds in ${year}`);
+  }
   const box = new T.Box3(), to = new T.Matrix4().copy(model.group.matrixWorld).invert(), v = new T.Vector3();
   model.group.traverse((o) => {
     if (!o.isMesh || o.geometry.type === "BoxGeometry") return;
@@ -118,31 +125,26 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
   console.log(`${round(faces / 1000)} thousand triangles in ${steps} steps`);
   assert(faces > 20000 && faces < 330000, `${faces} triangles`);
   assert(box.max.y < 15.2 && box.min.y > -0.25, `From ${box.min.y} to ${box.max.y}`);
-  for (const name of ["crank", "needle", "turn", "doors", ...records.map((_, i) => `record-${i + 1}`)]) assert(model.grabs.some((g) => g.name === name), `No hold for ${name}`);
-  console.log("Verified the model of the house and the machine");
+  console.log("Verified the model of the house and of both machines");
 }
 {
-  // --- The machine. ---
-  const m = new Machine(), run = (s, crank = 0) => { for (let t = 0; t < s; t += 1 / 60) m.step(1 / 60, crank); }, side = { ...records[1] };
-  assert(!m.lower(), "There is no record on it");
+  // --- The Home Phonograph. ---
+  const m = new Machine("wax"), run = (s, crank = 0) => { for (let t = 0; t < s; t += 1 / 60) m.step(1 / 60, crank); }, side = cylinders[0];
+  assert(!m.lower(), "There is no cylinder on it");
   m.spring = 1;
   m.play(side, 20);
   run(5);
-  assert(abs(m.rpm - SPEED) < 0.5 && m.sounding && m.at > 1.5 && m.at < 5, `${m.rpm} turns and ${m.at} s after 5 s`);
-  // The needle is over the groove where the music is.
-  const [r0, r1] = grooves[side.inches], radius = (a) => hypot(pivot[0] + ARM * Math.cos(a), pivot[1] + ARM * Math.sin(a));
-  assert(abs(radius(m.arm) - (r0 + ((r1 - r0) * m.at) / 20)) < 0.004, `The needle at ${radius(m.arm)}`);
-  for (const r of [0.05, 0.1, 0.145]) assert(abs(radius(armAt(r)) - r) < 1e-6);
-  assert(radius(REST) > 0.16, "At rest the arm lies beside the record");
+  assert(abs(m.rpm - side.rpm) < 0.5 && m.sounding && m.at > 1.5 && m.at < 5, `${m.rpm} turns and ${m.at} s after 5 s`);
+  assert(abs(m.along - m.at / 20) < 0.01, `The reproducer at ${m.along}`);
   const news = [];
   for (let i = 0; i < 25; i++) run(1), news.push(...m.take());
-  assert(news.includes("touch") && news.includes("end") && m.brake && !m.down && m.rpm === 0 && abs(m.arm - REST) < 0.01, "The side ends, and the machine with it");
+  assert(news.includes("touch") && news.includes("end") && m.brake && !m.down && m.rpm === 0 && m.along === 0, "The cylinder ends, and the machine with it");
   // What comes over the wire is waited for.
   m.play(side, 100), m.waiting = true, run(6);
   assert(m.at === 0 && m.sounding);
   m.waiting = false, run(2);
   assert(m.at > 1.9);
-  // The spring plays about three sides, then the speed sinks, and the crank brings it back.
+  // The spring plays four or five cylinders, then the speed sinks, and the crank brings it back.
   m.play(side, 1e6), m.spring = 1;
   let full = 0;
   while (m.rate > 0.98 || full < 5) run(1), full++;
@@ -153,20 +155,43 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
   assert(m.rate > 0.98 && m.spring > 0.15);
   m.spring = 0.004, run(30);
   assert(m.rpm === 0 && m.brake, "It stands still once it has run down");
-  assert(max(...records.map((r) => r.year)) < 1926);
+  // --- The tinfoil phonograph, which has no spring and an uneven hand. ---
+  assert(m.become("foil") && !m.become("foil") && !m.record && m.kind === "foil");
+  m.play(foils[0]);
+  m.spring = 0;
+  run(3);
+  let [low, up] = [9e9, 0];
+  for (let i = 0; i < 300; i++) run(1 / 30), low = min(low, m.rpm), up = max(up, m.rpm);
+  assert(low > HAND * 0.94 && up < HAND * 1.06 && up - low > HAND * 0.02, `The hand turns it ${low} to ${up} times a minute`);
+  run(20);
+  assert(m.brake && m.rpm === 0 && m.take().includes("end"), "The foil ends");
+}
+{
+  // --- Nothing is there before its time. ---
+  for (const year of [START, 1885, 1890, 1896.9]) assert.deepEqual(stock(year), foils, `In ${year} there is only the foil`);
+  assert(kindAt(HOME - 0.01) === "foil" && kindAt(HOME) === "wax" && stock(HOME).length > 1);
+  for (let year = START, last = null; year <= LAST; year += 0.05) {
+    const now = stock(year);
+    assert(now.length && now.every((r) => r.year <= year), `Something is too early in ${year}`);
+    // The keys of the records stay: the list only grows at its end.
+    if (last && kindAt(year) === kindAt(year - 0.05)) assert.deepEqual(now.slice(0, last.length), last);
+    last = now;
+  }
+  assert.deepEqual(stock(LAST), cylinders, "In the last year all of them are there");
+  for (const r of cylinders) assert(r.rpm > 100 && r.rpm <= 160 && (r.wax === "black") === (r.year >= 1902), `${r.title}: moulded cylinders are black and come in 1902`);
 }
 {
   // --- The files. ---
-  const credits = readFileSync("public/sound/credits.txt", "utf8");
-  assert.equal(records.length, 8);
-  for (const r of records) {
+  const credits = readFileSync("public/sound/credits.txt", "utf8").replace(/\s+/g, " "), all = [...foils, ...cylinders];
+  for (const r of all) {
     const f = "public/" + file(r);
     assert(existsSync(f), `${f} is missing`);
     const size = statSync(f).size, b = readFileSync(f);
-    assert(size > 5e5 && size < 3e6, `${f} has ${size} bytes`);
+    assert(size > r.long * 5e3 && size < 3e6, `${f} has ${size} bytes`);
     assert(b.subarray(0, 3).toString() === "ID3" || b[0] === 0xff, `${f} is no mp3`);
-    assert(credits.includes(r.title.replace("’", "'")) && credits.includes(r.by), `The credits do not name ${r.title}`);
+    assert(credits.includes(r.title.replace("’", "'")) && credits.includes(r.by.replace("’", "'")), `The credits do not name ${r.title}`);
   }
-  console.log("Verified the machine and its eight records");
+  assert.deepEqual(readdirSync("public/sound/records").sort(), all.map((r) => `${r.id}.mp3`).sort(), "There is a file that nobody plays");
+  console.log(`Verified both machines, the foil and the ${cylinders.length} cylinders`);
 }
 void [angle];
