@@ -1,18 +1,20 @@
 // The ground beyond the grid of the town: the relief of shore.gz and the slope
 // of beacon.gz, as horizon.js and beacon.js draw them, and how far one may walk.
 import { lakeAt } from "./lakes.js";
+import { unpackRelief as unpacked } from "./repack.js";
 const SEA = -54.65, bend = 14700000;
 
 // Heights of a relief file, by rows from the south. Cells that are not drawn
 // are far below the ground.
 export function unpackRelief(data) {
   const nl = data.indexOf(10);
-  const { x, y, step } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
+  const { x, y, step, plane } = JSON.parse(new TextDecoder().decode(data.subarray(0, nl)));
   const n = x.length * y.length, offset = nl + 1;
   if (data.length !== offset + 2 * n) throw Error("Truncated relief");
-  const h = new Float32Array(n);
+  // The build packs the files of the bake, see repack.js.
+  const h = new Float32Array(n), all = plane && unpacked(data, offset, x.length, y.length);
   for (let i = 0; i < n; i++) {
-    const q = ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
+    const q = all ? all[i] : ((data[offset + i] | (data[offset + n + i] << 8)) << 16) >> 16;
     h[i] = q === -32768 ? -10000 : q * step;
   }
   return { x, y, h };

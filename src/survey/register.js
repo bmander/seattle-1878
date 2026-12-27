@@ -2,6 +2,7 @@
 // its own, register.html. ?site= opens it at one building.
 import {sites as fitSites} from "./fitGeometry.js";
 import { bytes } from "../bytes.js";
+import { unpack } from "../tables.js";
 import L from "leaflet";
 import { evidence } from "./buildings.js";
 import { researchFor, histories } from "./research.js";
@@ -189,7 +190,7 @@ function register(atlas,city){
 }
 
 async function start(){
-  const city=JSON.parse(new TextDecoder().decode(await bytes("coast/index.gz")));
+  const city=unpack(await bytes("coast/index.gz"));
   const atlas=L.map("sites",{zoomSnap:.125,zoomDelta:.75,minZoom:14.5,maxZoom:19,attributionControl:false,maxBounds:bounds.pad(.12)});
   L.control.attribution({prefix:false}).addTo(atlas);
   L.control.scale({imperial:false,maxWidth:90}).addTo(atlas);

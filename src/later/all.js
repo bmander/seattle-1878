@@ -2,7 +2,7 @@
 // before the walk asks for it.
 export { createGround, footing, join } from "./ground.js";
 export { createLater } from "./index.js";
-export { createFleet } from "./fleet/index.js";
+export { createFleet, records } from "./fleet/index.js";
 export { doors } from "./doors.js";
 export { streetcars } from "../streetcars/town.js";
 export { bedOf } from "../streetcars/route.js";

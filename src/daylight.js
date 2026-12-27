@@ -250,7 +250,7 @@ export const daylight = {
     const now = still ? "evening" : at.toFixed(6), gone = abs(at - was) / max(dt, 0.004);
     was = at;
     // A leap over years counts as no faster than days that run past, or its light would come late.
-    rate = max(min(gone, 4), rate * exp(-dt / 0.3));
+    rate = key ? max(min(gone, 4), rate * exp(-dt / 0.3)) : 0; // The first date is no trip.
     if (done && photo === photographed && (now === key || !still && abs(at - shown) < this.patience / 86400)) return false;
     const jump = !key || photo !== photographed;
     key = now;

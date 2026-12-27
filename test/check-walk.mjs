@@ -19,7 +19,8 @@ import { photos } from "../src/survey/controls.js";
 import { sites as fitSites } from "../src/survey/fitGeometry.js";
 import { makeTerrain } from "../src/terrain.js";
 import { soundsOf } from "../src/sound.js";
-import { parseView, streetView, viewHash, viewZoom, walkFov } from "../src/viewHash.js";
+import { walkFov } from "../src/lens.js";
+import { parseView, streetView, viewHash, viewZoom } from "../src/viewHash.js";
 import { walkInput } from "../src/walkInput.js";
 import { check, finish } from "./kit/check.mjs";
 import { headed, read } from "./kit/files.mjs";
@@ -236,6 +237,9 @@ await check("the walk beyond the surveyed town", () => {
   const corners = JSON.parse(fs.readFileSync("public/survey/corners.json", "utf8"));
   assert.equal(new Set(corners.map((c) => c.name)).size, corners.length);
   for (const { name, at: [x, y] } of corners) assert.deepEqual(nearestCorner({ x, y }), { way: "Near", name });
+  // The later streets come while one stands there. The same corner does not turn its name round.
+  const { name, at } = corners[0], turned = name.split(" & ").reverse().join(" & ");
+  assert.equal(nearestCorner({ x: at[0], y: at[1] }, 1886, [{ at, name: turned, start: -Infinity, end: Infinity }]).name, name);
   console.log("Verified", corners.length, "street corners");
   // The relief asks for the forest and the lakes by squares and bands. That gives what a look
   // at every lot, road and shore gives.

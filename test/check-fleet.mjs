@@ -1,6 +1,7 @@
 // Looks for mistakes in data/later/fleet.json: lives, sources, berths in a wharf or in
 // one another, things that stand in houses, and models that cannot be built.
 //   node test/check-fleet.mjs
+import { draw } from "../src/crew/fleet.js";
 import { existsSync, readFileSync } from "node:fs";
 import { lakeAt } from "../src/lakes.js";
 import { model, models } from "../src/later/fleet/models.js";
@@ -105,6 +106,12 @@ for (const name of models) {
     most = Math.max(most, size);
     if (size > limit) say(name, `${size} triangles`);
     if (b.pos.subarray(0, b.count * 3).some((x) => !known(x))) say(name, "a point without a place");
+  }
+  // As the crew hands it over.
+  if (name !== "boats") {
+    const made = draw({ name, fine: true }), points = made.position.length / 3;
+    if (!points || made.normal.length !== 4 * points || made.look.length !== 4 * points || !made.sphere.every(Number.isFinite)) say(name, "is not whole for the page");
+    for (const { text, at, right, up } of made.signs) if (![...at, ...right, ...up].every(Number.isFinite)) say(name, `no place for the words ${text}`);
   }
   if (!spec.look) if (name !== "boats" && name !== "scow") say(name, "does not say what it was drawn after");
 }

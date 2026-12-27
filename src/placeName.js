@@ -1,6 +1,10 @@
 import corners from "../public/survey/corners.json" with { type: "json" };
 import { gridBearing } from "./coords.js";
 
+const winds = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"];
+// The compass point nearest to a bearing in degrees.
+export const wind = (bearing) => winds[((Math.round(bearing / 45) % 8) + 8) % 8];
+
 // Koch's view and the maps of 1884 to 1893 reach far beyond the town of 1878.
 export const GROWN = 1884.6;
 const suburbs = [["Ballard", 507, 7400], ["Fremont", 1650, 4450], ["Latona", 3450, 3950], ["Brooklyn", 4200, 3750], ["Ravenna Park", 5609, 4150], ["Yesler", 5613, 2961],
@@ -63,10 +67,7 @@ function southOfMill(x, y, u, v, terrain) {
   return u > 42 ? "Lava Beds" : "Commercial Street";
 }
 
-const winds = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"];
-
-// The compass point nearest to a bearing in degrees.
-export const wind = (bearing) => winds[((Math.round(bearing / 45) % 8) + 8) % 8];
+const TURNED = new Map(corners.map(({ name }) => [name.split(" & ").reverse().join(" & "), name]));
 
 // The street corner nearest to a position. Out on the wharves and in the
 // country beyond the streets, the way one stands from the last corner. From 1884 on
@@ -78,6 +79,8 @@ export function nearestCorner({ x, y }, year = 1878, later = null) {
     const d = Math.hypot(x - corner.at[0], y - corner.at[1]);
     if (d < reach) [best, reach] = [corner, d];
   }
+  // The later streets may name a corner the other way round. One and the same keeps its name.
+  if (later) best = { ...best, name: TURNED.get(best.name) ?? best.name };
   const the = year < PLATTED ? " the later" : "";
   if (reach < 150) return { way: "Near" + the, name: best.name };
   const from = ([a, b]) => wind(gridBearing - (Math.atan2(y - b, x - a) * 180) / Math.PI);
