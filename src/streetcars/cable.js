@@ -49,7 +49,6 @@ export const controls = (spec) => [
   { id: "halt", name: "Stop the rope", keys: ["2"], kind: "switch", apart: true, does: "The conductor signals the power house. It takes a quarter of a minute, and stops every car on this rope." },
   ...(spec.line?.loop ? [] : [{ id: "turn", name: "Turn round", keys: ["R"], kind: "press", apart: true, does: turns(spec) === "table" ? "At the end of the line. The crew walks the car round on the turntable." : "At the end of the line. You go to the levers of the other end." }]),
   { id: "manual", name: "Rule book", keys: ["U"], kind: "press", head: true, does: "Lies on the bench beside you." },
-  { id: "leave", name: "Step down", keys: ["E"], kind: "press", apart: true, head: true, does: "Only at a stand." },
 ];
 export const turns = (spec) => (/table/i.test(spec.cable?.turn ?? "table") ? "table" : "ends");
 

@@ -1,4 +1,4 @@
-/* The engines and the mill: the way aboard, the panel, and what the crew says. */
+/* All that one can work at or ride: the way aboard, the panel, and what the crew says. */
 kbd {
   font: 11px ui, system-ui;
 }
@@ -44,6 +44,7 @@ kbd {
   border-radius: 4px;
   opacity: 0.8;
 }
+main:has(#cab:not([hidden])) footer,
 .aboard footer,
 .aboard #spotPhotos,
 .aboard #map,

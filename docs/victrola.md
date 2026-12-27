@@ -24,7 +24,7 @@ The letters are those of the [photographs of the walk](evidence.md). The files i
 
 ## At the machine
 
-Press E, or the button, when you stand before it.
+The panel shows when you stand before it. The record plays on when you walk away.
 
 | | |
 |---|---|
@@ -33,7 +33,6 @@ Press E, or the button, when you stand before it.
 | N | lowers the needle or lifts it out |
 | C, held | winds the spring |
 | O | opens and shuts the two doors before the horn, which are all it has for loud and soft |
-| E | steps away. The record plays on |
 
 A full spring plays about three sides. When it is nearly down the platter slows, and the music sinks with it. At the end of a side the needle comes up and the brake falls in. The music follows one through the house, duller with every floor, and comes out of the round lights to the street. The speaker of the walk has to be on.
 

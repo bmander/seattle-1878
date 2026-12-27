@@ -83,7 +83,7 @@ function pages() {
       <!--contents-->`],
     ["floor", "The house", `${floorPlan()}
       <ol class="legend places">${stations.map((s, i) => `<li value="${i + 1}"><span class="n">${i + 1}</span> ${s.name}</li>`).join("")}</ol>
-      <p>What you have taken stays yours when you go to another place, and nobody looks after it but you. ${kbd("X")} sends the whole crew to sit down, and calls them back. If you step away, ${kbd("E")}, they take over everything.</p>`],
+      <p>What you have taken stays yours when you go to another place, and nobody looks after it but you. ${kbd("X")} sends the whole crew to sit down, and calls them back. When you walk out of the house, they take over everything.</p>`],
     ["chain", "What drives a car", `${chain()}
       <p><strong>The boilers</strong> make steam of ${boiler.psi} pounds. Four are enough for a common evening. No. 1 waits with a banked fire.</p>
       <p><strong>The engines</strong> turn ${engine.rpm} times a minute, and each gives 225 horse power when it works as it should. Each drives one half of the line shaft by a belt, at ${lineRpm} turns.</p>

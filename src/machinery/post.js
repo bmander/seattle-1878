@@ -1,20 +1,52 @@
-import { beckon, code, crewWord, make } from "./hands.js";
-// What whoever drives an engine, rides a car or takes a place in a house has in common: the
-// keys, the words of the crew, what the page offers to somebody who walks up, and the parts
-// of the panel. What a control does, and what there is to say, each of them knows by itself.
+import { beckon, carries, code, crewWord, make } from "./hands.js";
+import { wrap } from "../maths.js";
+// What all controls have in common, those in a house, in a cab and on a platform: when they
+// are within reach, the keys, the words of the crew, what the page offers to somebody who walks
+// up, and the parts of the panel. What a control does, and what there is to say, each of them
+// knows by itself.
+//
+// The visitor has one way to be in the town: on foot. The controls of a place show when one comes
+// near it, and go when one walks away. Nobody sits down to them or gets up. An engine, a car, a
+// wagon or a bicycle carries whoever has climbed up, and that is a way of moving, like the
+// stairs. What one works there is a place as any other.
 const $ = (id) => document.getElementById(id);
 const steps = ["w", "a", "s", "d"];
+
+// --- Within reach. ---
+const { abs, hypot } = Math;
+export const NEAR = 1.9, AWAY = 0.6; // metres from which a place shows, and how much farther off it goes again
+const FIRST = 0.5; // metres that another place has to be nearer than the one at hand
+const TURN = 0.25; // metres that a radian counts, for one who looks elsewhere
+const LEVEL = 0.6; // metres: beyond that it is another floor
+// The place that somebody has come to, or null. at is [s, l, z] of the feet in the frame of the
+// places, yaw the way of the eyes there, and now the place at hand, which one does not lose by
+// a step to the side. A place has at, look, and perhaps spots, for several machines of a kind,
+// and near, if it shows from another distance.
+export function reach(places, [s, l, z], yaw, now = null) {
+  let best = null, least = Infinity;
+  for (const place of places) for (const [a, b, c] of place.spots ?? [place.at]) {
+    if (abs(z - c) > LEVEL) continue;
+    const far = hypot(s - a, l - b) + TURN * abs(wrap(yaw - place.look[0])), own = place === now;
+    if (far > (place.near ?? NEAR) + (own ? AWAY : 0)) continue;
+    if (far - (own ? FIRST : 0) < least) { least = far - (own ? FIRST : 0); best = place; }
+  }
+  return best;
+}
+// The same in a cab, where the places are close together and one looks out of the window.
+const LEVERS = 1.3, BACK = 0.4; // metres
+export const atLevers = (seat, eye, now) => hypot(seat[0] - eye[0], seat[1] - eye[1]) < LEVERS + (now ? BACK : 0);
 
 // Whether a key that goes down is meant for something else than the controls.
 export const elsewhere = (e, pose) => !!(pose.photo || e.metaKey || e.altKey || e.ctrlKey || document.querySelector("dialog[open]") || e.target.closest?.("#settings"));
 
 // What a key does at the controls. held gets those that work for as long as they are down, and
 // caught holds the ones that have to be pressed afresh, see push below. find(key) gives the
-// control that it belongs to, and only without one W, A, S and D are for steps.
-// dial(control, way, again) turns a dial, one way with its first key. press(key) sees to what
-// is no control, and tells whether it did. The keys in free go on to the walk. The answer
-// tells whether the key is dealt with.
-export function keyboard({ pose, held, caught, find, work, stir, dial, press, free }) {
+// control that it belongs to. dial(control, way, again) turns a dial, one way with its first
+// key. press(key) sees to what is no control, and tells whether it did. The answer tells
+// whether the key is dealt with. All others go on to the walk, W, A, S, D and the arrows first of
+// all, but not those that would take one elsewhere in town. On a ride only those in free do.
+// With steps W, A, S and D are held as well, for what goes by them.
+export function keyboard({ pose, held, caught, find, work, stir, dial, press, free, steps: mine }) {
   return (e, down) => {
     const k = e.key.toLowerCase(), c = find(k);
     // A key let go counts in any case, or what it held would run on.
@@ -27,7 +59,9 @@ export function keyboard({ pose, held, caught, find, work, stir, dial, press, fr
     }
     if (elsewhere(e, pose)) return false;
     if (e.shiftKey && k.startsWith("arrow")) { held.add("look" + k); e.preventDefault(); return true; }
-    if (c || steps.includes(k) || k.startsWith("arrow")) {
+    const walks = !c && !(mine && steps.includes(k)) && (steps.includes(k) || k.startsWith("arrow"));
+    if (walks) return false;
+    if (c || steps.includes(k)) {
       e.preventDefault();
       if (e.target instanceof HTMLElement && e.target.closest("#cab")) e.target.blur();
     }
@@ -37,8 +71,8 @@ export function keyboard({ pose, held, caught, find, work, stir, dial, press, fr
     if (c) { work(c.id, true); return true; }
     const done = press?.(k);
     if (done !== undefined) return done;
-    if (k === "h") $("cab").hidden = !$("cab").hidden;
-    return !free.includes(k);
+    if (k === "h" && holder) { $("cab").hidden = !$("cab").hidden; return true; }
+    return free ? !free.includes(k) : /^[1-9r]$/.test(k);
   };
 }
 export const byKey = (controls, k) => controls.find((c) => c.keys.some((x) => code(x) === k));
@@ -86,6 +120,13 @@ export function offers(clock, eager = false) {
   return {
     wait(seconds) { called = clock() + seconds; },
     end: () => beckon(me, ""),
+    // Up on something that carries one, and down again. The button is for the way down then.
+    ride(on) {
+      carries(on ? me : null);
+      document.querySelector("main").classList.toggle("aboard", on);
+      called = -Infinity;
+      if (!on) beckon(me, "");
+    },
     make(text, act, passing = false) {
       if (!passing) this.wait(8);
       else if (!(eager && text) && clock() < called) return;
@@ -97,8 +138,8 @@ export function offers(clock, eager = false) {
 // --- The panel. ---
 export const tool = (name, key, onclick, more) => make("button", { ...more, onclick }, make("span", { textContent: name }), make("kbd", { textContent: key }));
 // Folds the panel, and keeps it so from one place to the next.
+let open = true;
 export function folding() {
-  let open = true;
   return {
     get open() { return open; },
     button(box) {
@@ -113,12 +154,22 @@ export function folding() {
     },
   };
 }
-// Nobody is at the controls any more.
-export function clearPanel() {
-  document.querySelector("main").classList.remove("aboard");
-  $("cab").hidden = $("cabWreck").hidden = true;
+// There is one panel, for the place at hand. Who shows it may take it away again, and nobody else.
+let holder = null;
+export function showPanel(who, ...parts) {
+  const box = $("cab");
+  holder = who;
+  box.classList.toggle("tram", !!who.tram); // see cab.css
+  box.replaceChildren(...parts);
+  box.hidden = false;
+}
+export function clearPanel(who) {
+  if (holder !== who) return;
+  holder = null;
+  $("cab").hidden = true;
 }
 // What went wrong, and two ways to go on, each with its name and what it does.
+export const clearWreck = () => { $("cabWreck").hidden = true; };
 export function wreckNote([title, text], [first, again], [second, away]) {
   $("cabWreck").replaceChildren(make("h3", { textContent: title }), make("p", { textContent: text }),
     make("div", { className: "choices" }, make("button", { textContent: first, onclick: again }), make("button", { className: "plain", textContent: second, onclick: away })));
@@ -127,10 +178,11 @@ export function wreckNote([title, text], [first, again], [second, away]) {
 
 // The places of a house, each with somebody of the crew who has it until a visitor takes it,
 // and the button that sends the whole crew away. show() tells who has which.
-export function placeRow({ stations, at, inputs, take, workAlone }) {
+// go() is the way to another of them.
+export function placeRow({ stations, at, inputs, go, workAlone }) {
   const places = make("div", { className: "places" });
   stations.forEach((s, i) => {
-    const button = tool(s.name, i + 1, () => { take(s); button.blur(); });
+    const button = tool(s.name, i + 1, () => { go(s); button.blur(); });
     if (s === at) button.setAttribute("aria-current", "true");
     inputs.set("place-" + s.id, (crew) => {
       button.classList.toggle("yours", !crew);

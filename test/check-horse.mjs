@@ -249,10 +249,10 @@ await check("controls and platform", () => {
     assert(far < 16000 && close > far && close < 30000, `${spec.key}: ${far} triangles afar and ${close} near by`);
     notes.push(`${spec.key}: ${far} triangles afar, ${close} near by`);
     // Somebody on the platform stays on it.
-    for (const key of ["w", "s", "a", "d"]) {
+    for (const way of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
       let seat = [...m.cab.eye];
-      for (let i = 0; i < 300; i++) seat = shift(seat, new Set([key]), 0, 1 / 30, m.cab);
-      assert(seat[0] > spec.cars[0].long / 2 - 0.9 - 0.1 && seat[0] < spec.cars[0].long / 2 && abs(seat[1]) < spec.cars[0].wide / 2 + 0.35, `${key}: ${seat}`);
+      for (let i = 0; i < 300; i++) seat = shift(seat, way, 0, 1 / 30, m.cab);
+      assert(seat[0] > spec.cars[0].long / 2 - 0.9 - 0.1 && seat[0] < spec.cars[0].long / 2 && abs(seat[1]) < spec.cars[0].wide / 2 + 0.35, `${way}: ${seat}`);
     }
     m.dispose();
   }

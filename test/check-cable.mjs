@@ -92,15 +92,15 @@ await check("controls", () => {
   for (const { spec } of [...each, { spec: specOf("front", ["grip-front"], { slot_brake: true }) }]) {
     const list = controls(spec), keys = list.flatMap((c) => c.keys), car = new CableCar(spec, routes.get("front"));
     assert.equal(new Set(keys).size, keys.length, "a key works two things");
-    for (const key of keys) assert(!/^[WASDHF0]$/.test(key), key + " belongs to the walk");
+    for (const key of keys) assert(!/^[WASDEHF0]$/.test(key), key + " belongs to the walk");
     for (const c of list) {
       assert(c.name && c.does && c.keys.length, c.id);
       for (const key of c.keys) if (/^\d$/.test(key)) assert(["switch", "press"].includes(c.kind), c.id);
       if (c.kind === "slide" || c.kind === "switch") assert(c.id in car.ctl, `${c.id} is not in ctl`);
       if (c.kind === "slide") for (const v of [0, 0.2, 0.6, 1]) assert(words(car, c, v), c.id);
-      if (c.kind === "press" && !["manual", "leave"].includes(c.id)) assert.equal(typeof car.work(c.id), "string", c.id);
+      if (c.kind === "press" && c.id !== "manual") assert.equal(typeof car.work(c.id), "string", c.id);
     }
-    assert(list.some((c) => c.id === "manual") && list.some((c) => c.id === "leave"));
+    assert(list.some((c) => c.id === "manual"));
   }
 });
 

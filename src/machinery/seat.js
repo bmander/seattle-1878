@@ -2,11 +2,10 @@ import { clamp } from "../maths.js";
 // Where somebody stands in a cab or on a platform, and the way down from it.
 const { abs, atan2, cos, hypot, max, min, sin } = Math;
 
-// One step in the cab. held tells which keys are down, and a is where the eye looks,
-// from the way the vehicle faces. One can lean out where the side is open, between the
-// posts that cab.lean gives.
-export function shift(seat, held, a, dt, cab) {
-  const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
+// One step in the cab. f and r are the way forward and to the right, as anywhere in the walk, and
+// a is where the eye looks, from the way the vehicle faces. One can lean out where the side is
+// open, between the posts that cab.lean gives.
+export function shift(seat, [f, r], a, dt, cab) {
   if (!f && !r) return seat;
   const d = (dt * 1.1) / max(1, hypot(f, r));
   let s = clamp(seat[0] + d * (f * cos(a) + r * sin(a)), cab.back + 0.28, cab.front - 0.42);
@@ -26,20 +25,6 @@ export function shift(seat, held, a, dt, cab) {
 export function lookRound({ pose, held, rotate }, dt) {
   const k = (x) => +held.has("lookarrow" + x), turn = k("left") - k("right"), nod = k("up") - k("down");
   if (turn || nod) rotate(pose.yaw + turn * dt * 1.5, clamp(pose.pitch + nod * dt, -1.3, 1.32));
-}
-// A step to either side of the place at home, on the floor there. One stays within reach of
-// it. Tells whether a key for it is down.
-const STRAY = 1.2; // metres
-export function stray({ pose, held, home, terrain }, dt) {
-  const k = (x) => +held.has(x), f = k("w") - k("s"), r = k("d") - k("a");
-  if (!f && !r) return false;
-  const d = (dt * 1.5) / max(1, hypot(f, r)), c = cos(pose.yaw), s = sin(pose.yaw), dx = d * (c * f + s * r), dy = d * (s * f - c * r);
-  for (const [x, y] of [[pose.x + dx, pose.y + dy], [pose.x + dx, pose.y], [pose.x, pose.y + dy]])
-    if (hypot(x - home[0], y - home[1]) < STRAY && terrain.clear(pose.x, pose.y, x, y)) {
-      Object.assign(pose, { x, y, z: terrain.height(x, y) });
-      break;
-    }
-  return true;
 }
 
 // The floor under the seat. The one of an aisle may lie higher, and a step leads up to it.

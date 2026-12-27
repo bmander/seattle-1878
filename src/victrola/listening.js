@@ -1,9 +1,10 @@
 import * as T from "three";
 import { gaugeRow, hands, make, panelRows, partOf } from "../machinery/hands.js";
-import { byKey, clearPanel, crew, folding, keyboard, offers, tool } from "../machinery/post.js";
-import { lookRound, stray } from "../machinery/seat.js";
+import { byKey, clearPanel, crew, folding, keyboard, offers, reach, showPanel, tool } from "../machinery/post.js";
+import { lookRound } from "../machinery/seat.js";
 import { landing } from "../hop.js";
 import { when } from "../time.js";
+import { workplaces } from "../workplaces.js";
 import { covers, station } from "./darkDoors.js";
 import { Machine } from "./machine.js";
 import { music } from "./music.js";
@@ -27,57 +28,57 @@ export const controls = [
   { id: "needle", name: "Needle", keys: ["N"], kind: "switch", does: "Lowers the needle into the groove, or lifts it out." },
   { id: "crank", name: "Wind", keys: ["C"], kind: "hold", does: "Hold it, and the crank winds the spring. A full one plays about three sides. As it runs down the music sinks." },
   { id: "doors", name: "Doors", keys: ["O"], kind: "switch", does: "The two doors before the horn are all that it has for loud and soft." },
-  { id: "leave", name: "Step away", keys: ["E"], kind: "press", head: true, does: "Go on through the room. The record plays on." },
 ];
 const plain = Object.fromEntries(controls.map((c) => [c.id, c]));
 const sides = records.map((r, i) => ({ id: `record-${i + 1}`, name: r.title, keys: [String(i + 1)], kind: "press", does: `${r.by}. ${r.of[0].toUpperCase()}${r.of.slice(1)}. Recorded ${r.day === String(r.year) ? "in " : ""}${r.day}${r.n ? `, Victor ${r.n}` : ""}.` }));
+// As a place for machinery/post.js. Its room is small, and one stands close.
+const machinePlace = { at: stand.at, look: [Math.PI / 2 + stand.turn, stand.pitch], near: 1.2 };
 const clockwork = (s) => `${floor(s / 60)}:${String(floor(s % 60)).padStart(2, "0")}`;
 
 // dark: what closes the openings while nothing is drawn within, if it is there already.
 export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound, api, dark = covers(viewer.scene) }) {
   const machine = new Machine(), voice = music(sound, file), floors = towerFloors(pose, () => when.now), held = new Set();
-  const calls = offers(() => clock, true), fold = folding(), home = outside(...stand.at), place = new T.Vector3();
+  const calls = offers(() => clock, true), fold = folding(), home = outside(...stand.at), place = new T.Vector3(), me = {};
   let model = null, at = null, inputs = new Map(), clock = 0, tick = 0, shown = 0, near = false, crank = 0, moving = false;
   { const [x, y] = outside(horn[0], horn[1]); place.set(x, FLOOR + horn[2], -y); }
 
-  // --- Standing before the machine, and going away from it. ---
-  function take() {
-    if (pose.photo || !stands() || at) return;
+  // --- Coming to the machine, and going away from it. The record plays on. ---
+  // By a link or a click one is there at once.
+  function go() {
+    if (pose.photo || !stands()) return;
     model ??= towerModel(viewer.scene, api.invalidate);
     while (model.grow());
-    held.clear();
-    grips.let();
     api.still();
-    api.zoom(0.8);
-    at = stand;
     api.fly();
     Object.assign(pose, { x: home[0], y: home[1], z: FLOOR + stand.at[2], yaw: angle + Math.PI / 2 + stand.turn, pitch: stand.pitch });
     api.spot(...home);
     api.changed();
-    panel();
-    document.querySelector("main").classList.add("aboard");
+    calls.wait(0);
     calls.end();
+    come();
+  }
+  function come() {
+    if (at) return;
+    at = machinePlace;
+    panel();
     say(machine.record ? "The Victrola. The figures 1 to 8 put on another record." : "A Victrola, which has no business here before 1906. The figures 1 to 8 put on a record. They stand in the rack to your right.", 9);
   }
-  function leave(quiet = false) {
+  function leave() {
     if (!at) return;
     crank = 0;
     at = null;
     held.clear();
     grips.let();
-    clearPanel();
+    clearPanel(me);
     hush();
-    api.zoom(1);
     api.forget("station");
-    api.changed();
-    if (!quiet) calls.wait(2);
+    api.invalidate();
   }
 
   // --- The panel. ---
   function panel() {
-    const box = $("cab"), rows = panelRows(controls, { set() {}, work, text: () => "" }), gauges = make("div", { className: "gauges" });
+    const rows = panelRows(controls, { set() {}, work, text: () => "" }), gauges = make("div", { className: "gauges" });
     inputs = rows.inputs;
-    box.hidden = false;
     for (const [id, name] of [["spring", "Spring"], ["speed", "Turns a minute"], ["side", "Side"]]) gauges.append(gaugeRow(inputs, id, name));
     const list = make("div", { className: "switches" });
     records.forEach((r, i) => {
@@ -85,8 +86,8 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       inputs.set(sides[i].id, (v) => button.setAttribute("aria-pressed", v));
       list.append(button);
     });
-    box.replaceChildren(
-      make("div", { className: "cabHead" }, make("strong", { textContent: "The Victrola" }), gauges, make("div", { className: "cabTools" }, fold.button(box), tool(plain.leave.name, "E", () => leave(), { title: plain.leave.does }))),
+    showPanel(me,
+      make("div", { className: "cabHead" }, make("strong", { textContent: "The Victrola" }), gauges, make("div", { className: "cabTools" }, fold.button($("cab")))),
       make("div", { className: "cabBody" }, list, rows.switches));
     refresh();
   }
@@ -105,7 +106,6 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     api.invalidate();
     if (id === "crank") return void (crank = down ? 1 : 0);
     if (!down) return;
-    if (id === "leave") return leave();
     if (id === "doors") return void (machine.doors = !machine.doors);
     if (id === "turn") return machine.brake ? spin() : machine.stop();
     if (id === "needle") {
@@ -126,7 +126,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     machine.start();
   }
   const control = (name) => plain[name] ?? sides.find((s) => s.id === name), all = [...controls, ...sides];
-  const keys = keyboard({ pose, held, work, stir: api.invalidate, free: ["escape"], find: (k) => byKey(all, k), dial() {} });
+  const keys = keyboard({ pose, held, work, stir: api.invalidate, find: (k) => byKey(all, k), dial() {} });
   const key = (e, down) => (at ? keys(e, down) : false);
   const grips = hands({
     viewer, canvas, control, work, pull() {}, invalidate: api.invalidate, far: 2.2,
@@ -150,8 +150,12 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     if (news.includes("end")) say("The end of the side. Another? 1 to 8.", 7);
   }
 
-  const beside = () => storey(pose.x, pose.y, pose.z) === 4 && hypot(pose.x - home[0], pose.y - home[1]) < 1.7;
-  function offer(there, passing = false) { calls.make(there && !at ? "Play the Victrola" : "", take, passing); }
+  function offer(there, passing = false) { calls.make(there && !at ? "Play the Victrola" : "", go, passing); }
+  // Whether it is within reach now.
+  function attend() {
+    if (!workplaces.riding && reach([machinePlace], [...inside(pose.x, pose.y), pose.z - FLOOR], pose.yaw - angle, at)) come();
+    else leave();
+  }
   // How the music comes to where one is.
   function hearing() {
     const far = hypot(pose.x - place.x, pose.y + place.z, pose.z + 1.67 - place.y);
@@ -162,7 +166,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
   }
 
   return {
-    machine, take, leave, key, stands, extend: floors.extend,
+    machine, go, leave, key, stands, extend: floors.extend,
     get model() { return model; },
     get aboard() { return at; },
     get lively() { return near && !viewer.software; },
@@ -171,7 +175,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     has: (id) => id === station,
     show() {
       if (!stands()) when.set(OPEN);
-      take();
+      go();
     },
     // A click on the machine or its records from the floor.
     pick(hit) {
@@ -183,7 +187,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     // Called every frame. Tells whether the picture has changed.
     step(dt, now) {
       const its = stands(), far = distance(pose.x, pose.y, pose.z), here = its && !pose.photo, still = !!document.querySelector("dialog[open]");
-      if (!its && at) leave();
+      if (!here || far > BUILD) leave();
       if (model) model.group.visible = here && far < SEEN && model.ready;
       dark.visible = its && !model?.group.visible;
       near = here && far < CLOSE;
@@ -211,10 +215,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       clock += dt;
       shown += dt;
       let moved = far < SEEN && model.shade(viewer.software ? 40 : 5, dt);
-      if (at) {
-        if (stray({ pose, held, home, terrain: terrain() }, dt)) { api.spot(pose.x, pose.y); moved = true; }
-        lookRound({ pose, held, rotate: api.rotate }, dt);
-      }
+      if (at) lookRound({ pose, held, rotate: api.rotate }, dt);
       const due = now >= tick, calm = reducedMotion.matches, stir = turning || model.parts.victrola.swinging, inRoom = at || storey(pose.x, pose.y, pose.z) === 4 && near;
       if (far < SEEN && (stir && inRoom && !viewer.software || due && (stir || moving || near && !calm))) {
         model.show(machine, calm ? 0 : clock, min(0.2, shown));
@@ -224,9 +225,10 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       }
       if (due) {
         tick = now + (viewer.software ? 250 : 60);
+        attend();
         word();
         if (at) refresh();
-        else offer(!still && beside(), true);
+        offer(false, true);
       }
       return moved;
     },
