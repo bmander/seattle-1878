@@ -32,8 +32,8 @@ jobs:
           "$RUNNER_TEMP/bake/bin/pip" install -q -r requirements.txt
           "$RUNNER_TEMP/bake/bin/python" -m seattle.town
       - run: npm ci
+      # The tests ran on the pull request, in check.yml.
       - run: npm run build
-      - run: npm test
       - name: Record the published commit
         run: echo "$GITHUB_SHA" > dist/revision.txt
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

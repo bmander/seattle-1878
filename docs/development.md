@@ -98,7 +98,9 @@ Where a scan has a mount, a margin or a line of text around the picture, add the
 
 ## Publish the walk
 
-Pushing to `main` runs [Publish Seattle Time Machine](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and runs the tests. Only a passing build can deploy `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
+A pull request to `main` runs [Check a pull request](https://github.com/bmander/seattle-1878/actions/workflows/check.yml), which bakes the town, builds the viewer and runs the tests on the request as merged into `main`. It takes about ten minutes. Nothing makes you wait for it: a request can be merged before it is done.
+
+Pushing to `main` runs [Publish Seattle Time Machine](https://github.com/bmander/seattle-1878/actions/workflows/pages.yml). The workflow bakes the town, installs the locked dependencies with Node.js 24, builds the viewer and deploys `dist/` to [the live walk](https://bmander.github.io/seattle-1878/). It does not run the tests, so what is pushed straight to `main`, or merged early, goes live unchecked. The bake also writes `Seattle-1878.geojson`, `Seattle-Lava-Beds.geojson`, `architecture.json` and `chimney.json` in `public/survey/`. Include those in your commit when changing the Python models.
 
 GitHub Pages serves the project directly from this repository with **Settings → Pages → Source → GitHub Actions**. The workflow uses GitHub’s built-in token. Leave the separate `bmander.github.io` repository alone when publishing the walk.
 
