@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, Frustum, LineBasicMaterial, LineSegments,
-  Matrix4, Raycaster, Vector2, Vector3, Vector4,
+  Matrix4, Plane, Raycaster, Vector2, Vector3, Vector4,
 } from 'three';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
@@ -18,7 +18,13 @@ export function makeWires(camera,photos) {
   const rows = photos.map((q,i) => {
     const {apex,rays} = frustum(q);
     const vertices = [apex,...rays.map(ray=>apex.clone().addScaledVector(ray,DEPTH))];
-    return {q,i,apex,vertices};
+    // The four sides and the picture, as planes that face the middle.
+    const middle=vertices.reduce((sum,v)=>sum.add(v),new Vector3()).divideScalar(vertices.length);
+    const walls=faces.slice(0,5).map(f=>{
+      const plane=new Plane().setFromCoplanarPoints(...f.map(k=>vertices[k]));
+      return plane.distanceToPoint(middle)<0?plane.negate():plane;
+    });
+    return {q,i,apex,vertices,walls};
   });
   // Upload the five fixed vertices per photograph once. The GPU clips each
   // segment and tests it against the town, including partly hidden frames.
@@ -63,6 +69,9 @@ export function makeWires(camera,photos) {
       // Some walks start at a solved camera. Do not put a giant click target
       // across the screen while the viewer is standing at that very apex.
       if(row.distance<.5)continue;
+      // From inside, a funnel is on every side and would catch most clicks. It
+      // is still drawn, but the mouse passes through to what lies beyond it.
+      row.inside=row.walls.every(plane=>plane.distanceToPoint(camera.position)>0);
       visible.push(row);
       const base=row.i*5;
       if(indices.array[count]!==base || count>=g.drawRange.count){
@@ -191,6 +200,7 @@ export function funnels({camera,renderer,scene},photos,open,dirty,busy=()=>false
     // Resolve thin distant wires in pixels. A close funnel can surround
     // several more distant ones, so actual edges take priority over interiors.
     for(const row of visible){
+      if(row.inside)continue;
       for(const [a,b] of edges){
         ray.distanceSqToSegment(row.vertices[a],row.vertices[b],null,hit);
         projected.copy(hit).project(camera);
@@ -203,6 +213,7 @@ export function funnels({camera,renderer,scene},photos,open,dirty,busy=()=>false
       }
     }
     if(!selected)for(const row of visible){
+      if(row.inside)continue;
       const v=row.vertices;
       for(const [i,j,k] of faces) {
         if(!ray.intersectTriangle(v[i],v[j],v[k],false,hit))continue;
