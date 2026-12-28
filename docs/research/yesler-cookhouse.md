@@ -39,6 +39,8 @@ The cookhouse and Clark's house together measure 17.1 m, and the lot 18.3 m. So 
 
 [AV](http://127.0.0.1:3000/?photo=AV) of 1865 looks this way, but a larger building hides the whole lot. It neither confirms the place nor speaks against it.
 
+The [Coast Survey of 1854](https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854) has a block about 7.5 m square here, 5 m nearer the street. It is good to about 10 m, so it bears out the place but does not say whether the house had been moved by then. It draws neither Clark's house nor the other two, so they come after 1854 in the scene.
+
 ## The camera
 
 `python3 -m seattle.fits.fit_cookhouse` solves camera and building together. What runs along the street has one vanishing point and what runs away from it another, also on the neighbours. The scale is from the Puget Sound Weekly of 30 July 1866: a hewed log building “about twenty-five feet square, a little more than one story high, with a shed addition in the rear”.

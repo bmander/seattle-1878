@@ -138,6 +138,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 
 - [The water tower at King Street, 1880 to 1889](king-street-tank.md)
 - [King Street wharf, winter of 1887 to 1888](king-street-1888.md)
+- [The Hill tract, 1889 to 1893](hill-tract.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
@@ -148,6 +149,8 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Yesler-Leary Building](yesler-leary.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
+- [Newell's mill in South Seattle](newell-mill.md)
+- [The Bay View Brewery and the trestle of the South Canal](bay-view-brewery.md)
 - [The Russell at Third and Cherry](russell.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)

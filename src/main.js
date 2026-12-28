@@ -67,7 +67,6 @@ import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { sea } from "./tide.js";
-import { tideGauge } from "./tideGauge.js";
 import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
@@ -77,7 +76,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, gauge, diary, telling;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, diary, telling;
 let viewer,
   driver,
   later,
@@ -125,9 +124,6 @@ function flyTo(target, animate) {
 }
 function setZoom(value) {
   zoomTarget = zoomed(value);
-  const button = $("walkZoom");
-  button.hidden = zoomTarget === 1;
-  button.textContent = zoomTarget.toFixed(2) + "×  ↺";
 }
 // The height at which one stands. Until the streets and wharves of later years are there, one
 // waits for them above the water and not on the bed of the bay.
@@ -432,7 +428,7 @@ function frame(now) {
   // The mill hauls its logs from high water as long as somebody works there.
   if (sea.step(beat, !!pose.photo || !!workplaces.get("sawmill")?.aboard)) invalidate();
   const relit = turning && !dirty;
-  if (!pose.photo) glass(when.at), gauge(when.at), diary.show(when.at);
+  if (!pose.photo) glass(when.at), diary.show(when.at);
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
@@ -523,7 +519,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function wire() {
-  $("walkZoom").onclick = () => setZoom(1);
   // A map launch link should stop reopening the map once it has been closed.
   if (params.has("map")) $("atlas").addEventListener("close", () => {
     const url = new URL(location.href);
@@ -900,7 +895,6 @@ async function init() {
       zoom(value) {
         setZoom(value);
         pose.zoom = zoomTarget;
-        $("walkZoom").hidden = true;
       },
       stand(at, yaw) {
         if (!at) return visit("wharf");
@@ -919,7 +913,6 @@ async function init() {
   for (const q of photos) q.when = city.cameras?.[q.letter];
   glass = weatherGlass();
   diary = weatherPanel();
-  gauge = tideGauge();
   telling = dateline();
   // What stands above the footer asks for its height. The panel of some controls takes its place.
   const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {

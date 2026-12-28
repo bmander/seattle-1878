@@ -2,7 +2,7 @@
 
 South of the town of 1878 the bay ended in mud. Twice a day the water left some seven square kilometres of it between King Street and West Seattle, cut by channels in which the river found its way out. The railroad crossed it on piles. After 1895 the flats were filled, and the harbor, the railroad yards and the stadiums stand on them today.
 
-The scene has the tide of every hour from 1851 to 1903. It stands beside the weather at the upper left, in feet over the mean of the lower low waters, as the tables of this coast count. Point at it for the high and low waters of the day.
+The scene has the tide of every hour from 1851 to 1903. The water of the bay rises and falls with it.
 
 For a wide view of the mud, stand on the southern wharf at noon on 3 July 1878.
 
