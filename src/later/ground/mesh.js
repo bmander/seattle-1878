@@ -451,7 +451,9 @@ export function* steps(square, plan, note) {
         continue;
       }
       const bed = (c) => ground.ground(c[0], c[1]);
-      const za = own === null ? (bed(a) ?? SEA + 3.2) + 0.34 : level(a, from), zb = own === null ? (bed(b) ?? SEA + 3.2) + 0.34 : level(b, to), zm = (za + zb) / 2;
+      // Where the heights of the record end within a piece, the rest of it lies on the ground.
+      const rest = (c, s) => (own === null ? null : level(c, s)) ?? (bed(c) ?? SEA + 3.2) + 0.34;
+      const za = rest(a, from), zb = rest(b, to), zm = (za + zb) / 2;
       const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
       const place = (c, o, z) => [...across(c, o), z];
       for (const o of lines) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
