@@ -448,6 +448,8 @@ function ferry(b, spec, fine, sign) {
   }
   lid(b, { s0: c0, s1: c1, half, z: eave, over: 0.38, thick: 0.2, crown: 0.16, trim: "roof" });
   if (fine) for (let s = c0 + 1.4; s < c1; s += 2.6) b.box("cream", [s - 0.06, s + 0.06], [-2.35, 2.35], [eave - 0.22, eave]);
+  // The casing of the engine and the boiler parts the carriage way in two.
+  b.box("walnut", [mid - 6.5, mid + 6.5], [-0.75, 0.75], [z, eave]);
   const top = eave + 0.3;
   house(b, { s0: mid - 2.85, s1: mid + 2.85, half: 1.3, z: top, high: 2.75, over: 0.28, random, win: { step: 0.92, wide: 0.66, high: 1.05, sill: 1.35, lit: 0.1, frame: "white" } }, fine);
   funnel(b, spec.funnel.at * long, top + 2.6, spec.funnel.top, spec.funnel.r, { rake: 0 }, fine);

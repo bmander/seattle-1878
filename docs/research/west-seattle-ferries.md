@@ -33,15 +33,15 @@ She ran on until about 1913. The model used to follow a picture that shows only 
 - one wheelhouse in the middle, about 5.7 m long, with the funnel standing in it
 - two thin masts, and a boat on each side, set diagonally
 
-What stands on one side stands on the other counted from the other end, for the photographs of 1902 show the same. The doors in the ends of the cabins and the life rings are from those. The colour below the guard is black by guess.
+What stands on one side stands on the other counted from the other end, for later photographs show the same. The doors in the ends of the cabins and the life rings are from those. The way for the wagons has the casing of the engine in its middle. The colour below the guard is black by guess.
 
 At Seattle she lies in the slip that the map of 1893 draws at the foot of Marion Street. Where the slip of 1888 was is a guess, and so is that she used the later one from the day after the fire.
 
 ## The landing at West Seattle
 
-The gate house and the waiting room come from Koch's view and a photograph of about 1890, [in an article by Paul Dorpat](https://pauldorpat.com/2011/09/10/seattle-now-then-luna-park-entrance/). They used to stand on the beach, with a wharf some 340 m to the south. Now the wharf lies under them and reaches out to where the ferry floats at the lowest tide. How long it was is a guess. The photograph has two gantries at the head of the slip. Between them the bridge to the boat goes up and down with the tide. We have not seen its length.
+The gate house and the waiting room come from Koch's view and a photograph of about 1890, [in an article by Paul Dorpat](https://pauldorpat.com/2011/09/10/seattle-now-then-luna-park-entrance/). They used to stand on the beach, with a wharf some 340 m to the south. Now the wharf lies under them and reaches out to where the ferry floats at the lowest tide. In the photograph the slip begins some 30 m beyond the waiting room. In the walk it is about 70 m farther out, for the shore of the model lies farther out too, and the ferry has to float. The photograph has two gantries at the head of the slip. Between them the bridge to the boat goes up and down with the tide. Another photograph in the article looks down that bridge to the crowded boat. It has rough rails and a beam along each side.
 
-The lumber wharf north of the landing has the long shed of the same photograph. Its length and its head are guesses.
+The lumber wharf is the broad deck beside the pier, with the long shed of the same photograph. Its measures are guesses, and the stacks of lumber are missing.
 
 ## Garden City and Lady of the Lake
 
@@ -53,7 +53,7 @@ Where these two landed is not known. In the walk they use the south side of Colm
 
 ## How it works
 
-`data/later/ferries.json` has a record for each boat with its timetable and its route. `src/ferries/route.js` works out the place, the heading and the speed. A boat gathers way evenly, slows down in bends, and goes as fast between as the time of the crossing asks. `src/ferries/town.js` hands the boats to the fleet, which draws them. The models are in `src/later/fleet/ships.js` and `slip.js`.
+`data/later/ferries.json` has a record for each boat with its timetable and its route. `src/ferries/route.js` works out the place, the heading and the speed. A boat gathers way evenly, slows down in bends, and goes as fast between as the time of the crossing asks. `src/ferries/town.js` hands the boats to the fleet, which draws them. The models are in `src/later/fleet/ships.js` and `slip.js`. `src/ferries/trail.js` draws the smoke and the wake from where the boat was some seconds ago. La Roche's photograph shows both. How long they last is a guess.
 
 `node test/check-ferries.mjs` follows every boat through a day. None may jump, spin, touch a ship, a wharf or another boat, or run aground at the lowest tide of 1890.
 

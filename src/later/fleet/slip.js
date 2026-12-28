@@ -14,7 +14,8 @@ function apron(b, { long, beam }, fine) {
   b.along = null;
   for (const l of [-beam / 2 + 0.2, 0, beam / 2 - 0.2]) b.box("walnut", [0, long], [l - 0.14, l + 0.14], [-0.5, -0.12]);
   if (fine) for (let s = 1.2; s < long; s += 1.2) b.box("ash", [s - 0.04, s + 0.04], [-1.7, 1.7], [0, 0.035]);
-  for (const side of both) railing(b, [[0, side * (beam / 2 - 0.1), 0], [long - 0.8, side * (beam / 2 - 0.1), 0]], 1, { bars: 2, every: 2 }, fine);
+  for (const side of both) railing(b, [[0, side * (beam / 2 - 0.1), 0], [long - 0.8, side * (beam / 2 - 0.1), 0]], 1, { bars: 2, every: 2, paint: "board", r: 0.08 }, fine);
+  for (const side of both) b.box("board", [0, long], [side * (beam / 2 - 0.25) - 0.12, side * (beam / 2 - 0.25) + 0.12], [0, 0.26]);
 }
 // Two gantries of timber that stand on the arms of the slip and hold the end of the bridge. The
 // ropes run over their wheels to boxes of stone. z is 0 at the deck, s at the first gantry.
@@ -57,6 +58,6 @@ function wharf(b, { parts }, fine) {
 export const slip = {
   "milton-wharf": { draw: wharf, look: "none seen", long: 105, beam: 36, parts: [[-45, 92, -3.5, 3.5], [92, 102, -18, 18]] },
   "nellie-wheel": { draw: sternWheel, look: "UW transportation 848", long: 4.8, beam: 5.1, r: 2.4, half: 2.56, arms: 13 },
-  "ferry-apron": { draw: apron, look: "none seen, length chosen for the tides", long: 14.6, beam: 5.6 },
+  "ferry-apron": { draw: apron, look: "the gangplank at Harbor Avenue in Dorpat 2011, length chosen for the tides", long: 14.6, beam: 5.6 },
   "ferry-gantries": { draw: gantries, look: "the photograph of the harbour of West Seattle, about 1890, in Dorpat 2011", long: 14, beam: 15.4, high: 6.4, apart: 6 },
 };
