@@ -4,7 +4,7 @@ import { foot, inch } from "../mill/millPlan.js";
 // lumber wharf at the foot of Seneca Street. Metres. The scow has its own frame: s forward
 // from the middle, l to the left, z up from the deck. The town has x east and y north.
 // What of this is known and what is ours stands in docs/pile-driver.md.
-const { max, min } = Math;
+const { abs, max, min } = Math;
 
 // --- The scow. ---
 export const scow = {
@@ -50,6 +50,6 @@ export const stations = [
 ];
 export const EYE = 1.62;
 
-// Whether a round thing at (x, y) is in the scow whose middle is at (a, b).
-export const inHull = (x, y, a, b, room = 0) => x > a - scow.long / 2 - room && x < a + scow.long / 2 + 0.35 + room && y > b - scow.wide / 2 - room && y < b + scow.wide / 2 + room;
+// How deep a round thing at (x, y) is in the scow whose middle is at (a, b), from the nearest side of it, or 0.
+export const inHull = (x, y, a, b, room = 0) => max(0, room + min(x - a + scow.long / 2, a + scow.long / 2 + 0.35 - x, scow.wide / 2 - abs(y - b)));
 export { foot, inch };

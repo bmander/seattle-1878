@@ -86,6 +86,18 @@ await check("high falls broom the head, and without a ring it splits", () => {
   assert(!drive(2, true).passed, "and a short one never counts for the test");
 });
 
+await check("a pile counts once, whatever falls on it later", () => {
+  for (const ring of [true, false]) {
+    const d = driver(), hit = () => d.blow(Math.sqrt(2 * 9.81 * 0.78 * 3.2), 3.2);
+    d.pile = { i: 0, ...stakes[0], stands: true, settled: true, ring, d: 0.6, blows: 0, hurt: 0, good: 0 };
+    while (!d.pile.split && !d.pile.passed) hit();
+    const { done, pile: { blows, d: deep } } = d;
+    for (let i = 0; i < 80; i++) hit();
+    assert(d.done === done && d.pile.blows === blows && d.pile.d === deep);
+    assert.equal(d.news.filter(([what]) => what === "passed" || what === "split").length, 1);
+  }
+});
+
 // --- Steam. ---
 await check("the boiler keeps up with the hammer, and lifts its valve when it is left alone", () => {
   const d = driver();
@@ -96,6 +108,12 @@ await check("the boiler keeps up with the hammer, and lifts its valve when it is
   let popped = false;
   for (let t = 0; t < 900; t += 0.05) { if (b.fire.fuel < 0.6) b.stoke(); b.tick(0.05, { damper: 1, feed: b.water < 0.6 }, 0, 0); popped ||= b.popped; assert(b.pressure < 100 * psi); }
   assert(popped);
+});
+await check("anybody may blow the whistle, the fireman lets them", () => {
+  const d = driver();
+  d.ctl.whistle = 1;
+  d.step(1);
+  assert(d.crew.fire && d.boiler.whistle > 0.5);
 });
 await check("low water melts the plug, and it can be mended", () => {
   const d = driver();
@@ -133,9 +151,31 @@ await check("the scow stays where it is made fast, and stops at what stands in i
   for (const [way, stop] of [["ahead", () => d.x + scow.long / 2 < deck.x[0]], ["port", () => d.y + scow.wide / 2 < stakes[0].y], ["starboard", () => d.y - scow.wide / 2 > boom.y[1] - 0.2]]) {
     for (const k of ["ahead", "astern", "port", "starboard"]) d.ctl[k] = 0;
     d.ctl[way] = 1;
-    for (let t = 0; t < 120; t += 0.05) { d.step(0.05); assert(stop(), way); for (let i = 0; i < 9; i++) assert(d.free(d.x, d.y)); }
+    for (let t = 0; t < 120; t += 0.05) { d.step(0.05); assert(stop(), way); for (let i = 0; i < 9; i++) assert(d.within(d.x, d.y) === 0); }
   }
   assert(d.news.some(([what]) => what === "bump"));
+});
+await check("nothing lets the scow through the wharf, not even the pile between its leads", () => {
+  for (const way of ["ahead", "port", "starboard"]) {
+    const d = driver({ done: 1 });
+    for (const id in d.crew) d.crew[id] = false;
+    Object.assign(d, { x: stakes[0].x - scow.leads, y: stakes[0].y });
+    d.ctl.fast = 0;
+    d.ctl[way] = 1;
+    for (let t = 0; t < 60; t += 0.05) d.step(0.05);
+    assert(hypot(d.x + scow.leads - stakes[0].x, d.y - stakes[0].y) < 0.1, way);
+    Object.assign(d.ctl, { [way]: 0, astern: 1 });
+    until(d, () => d.within(d.x, d.y) === 0, 60);
+  }
+});
+await check("a pile on the hook stays at the boom when the scow leaves it", () => {
+  const d = driver();
+  for (const id in d.crew) d.crew[id] = false;
+  Object.assign(d, { x: boom.berth[0], y: boom.berth[1], load: 5 });
+  d.ctl.fast = 0;
+  d.y += 2;
+  d.step(0.05);
+  assert(d.load === 0 && d.slung === 0 && d.news.some(([what]) => what === "slipped"));
 });
 await check("a pile comes up from alongside, round the bow, and hangs upright", () => {
   const water = -scow.high;
@@ -326,6 +366,13 @@ await check("a pile driven by hand, from the boom to the purse", () => {
   const got = inventory.cents - purse;
   assert(got > 0 && got === place.account.earned && nodes.cabWord.textContent.includes("purse"), nodes.cabWord.textContent);
   assert.equal(inventory.count("piles"), 1);
+  // One sees it once: in the leads, and on its stake when the scow has cast off.
+  const { standing } = place.model.parts;
+  assert.equal(standing.count, 0);
+  tap("g"); key(" "); go(30, () => d.hammer.z > hammer.dogs + 0.1); key(" ", false);
+  assert(go(5, () => d.hung));
+  tap("3"); tap("b"); go(0.2);
+  assert(!d.pile && standing.count === 1, nodes.cabWord.textContent);
   // It is still there on the next visit.
   assert.equal(visitor().place.works.done, 1);
 });

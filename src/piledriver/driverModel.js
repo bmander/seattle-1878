@@ -347,8 +347,8 @@ export function driverModel(scene) {
     group, scow: scowGroup, grabs, hot,
     parts: { frame, bed, standing, float, caps, flag },
     spot: (name, out = new T.Vector3()) => out.copy(three(spots[name])).applyMatrix4(scowGroup.matrixWorld),
-    // The heads of the driven piles, so many of them, and where the sea stands.
-    stand(count, heads, sea) {
+    // The heads of the driven piles, so many of them, where the sea stands, and the stake with the flag.
+    stand(count, heads, sea, next) {
       const key = `${count} ${heads.slice(0, count).map((z) => z.toFixed(2)).join()}`;
       if (key !== told) {
         told = key;
@@ -365,7 +365,6 @@ export function driverModel(scene) {
         caps.instanceMatrix.needsUpdate = true;
       }
       frameLogs.position.y = sea;
-      const next = stakes[count];
       flag.visible = !!next;
       if (next) flag.position.set(next.x, sea, -next.y);
     },

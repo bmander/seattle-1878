@@ -200,7 +200,10 @@ export class Driver {
   }
   // A blow with v metres a second, from so many metres up.
   blow(v, fall) {
-    const q = this.pile, energy = 0.5 * hammer.mass * v * v, holds = resistance(q.d, q.i) * 1000;
+    const q = this.pile;
+    // One that has passed or split is settled. Another blow makes a noise and counts for nothing.
+    if (q.passed || q.split) return this.tell("blow", { v, set: 0, fall, tons: q.tons, ring: q.ring, soft: 0 });
+    const energy = 0.5 * hammer.mass * v * v, holds = resistance(q.d, q.i) * 1000;
     // Newton’s rule for two bodies: the heavier the pile, the less of the blow goes on down.
     const share = ((hammer.mass + 0.2 * pile.mass) / (hammer.mass + pile.mass)) * (1 - 0.35 * min(1, q.hurt));
     // It goes down until the ground has used that up, harder with every step in soft mud.
@@ -229,6 +232,8 @@ export class Driver {
   // The pile line: up from the water, upright under the hammer, and down to the ground.
   pitching(dt) {
     const { ctl, pile: q } = this;
+    // Whoever hauls away from the boom loses what is on the hook.
+    if (this.load > 0 && !this.atBoom) { this.load = 0; this.tell("slipped"); }
     if (this.load > 0 && (this.load -= dt * max(0.25, this.pulls)) <= 0) {
       this.load = 0;
       this.slung++;
@@ -275,25 +280,24 @@ export class Driver {
     this.move(dt);
     return e || n ? 2600 * steam : 0;
   }
-  // The scow goes on unless something stands there.
+  // The scow goes on unless something stands there. With the pile just driven still between the leads it
+  // can only go where it comes away from that, which is astern.
   move(dt) {
     for (const [axis, v] of [["x", "vx"], ["y", "vy"]]) {
-      const to = this[axis] + this[v] * dt, at = axis === "x" ? [to, this.y] : [this.x, to];
-      if (this.free(...at) || !this.free(this.x, this.y)) { this[axis] = to; continue; }
+      const to = this[axis] + this[v] * dt, at = this.within(...(axis === "x" ? [to, this.y] : [this.x, to]));
+      if (!at || at < this.within(this.x, this.y)) { this[axis] = to; continue; }
       if (abs(this[v]) > 0.12) this.tell("bump", abs(this[v]));
       this[v] *= -0.2;
       this.anchor = [this.x, this.y];
     }
     return 0;
   }
-  free(x, y) {
-    const q = this.pile;
-    if (x + scow.long / 2 + 0.4 > deck.x[0] || y + scow.wide / 2 > 3 || y < boom.berth[1] - 0.2 || x < -456) return false;
-    for (let i = 0; i < this.done; i++) {
-      if (q?.passed && i === this.done - 1) continue; // it stands in the leads
-      if (inHull(stakes[i].x, stakes[i].y, x, y, pile.butt)) return false;
-    }
-    return true;
+  // How far the scow at (x, y) would reach into what stands there, in metres, all of it together.
+  within(x, y) {
+    let deep = max(0, x + scow.long / 2 + 0.4 - deck.x[0]) + max(0, y + scow.wide / 2 - 3) + max(0, boom.berth[1] - 0.2 - y) + max(0, -456 - x);
+    // One that has passed and stands in the leads is not in the way.
+    for (let i = this.done - 1 - +!!this.pile?.passed; i >= 0; i--) deep += inHull(stakes[i].x, stakes[i].y, x, y, pile.butt);
+    return deep;
   }
 
   // --- The crew. ---
@@ -305,7 +309,6 @@ export class Driver {
       if (boiler.water > 0.78) ctl.feed = 0;
       if (p > lifts * 0.985) ctl.damper = 0;
       if (p < lifts * 0.93) ctl.damper = 1;
-      ctl.whistle = 0;
     }
     this.wait = max(0, this.wait - dt);
     if (crew.engine) {

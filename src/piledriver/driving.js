@@ -259,6 +259,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
         say(`It stands on the ground, ${out < 0.12 ? "right on the stake" : `${inches(out)} inches off the stake`}.`, 4);
       }
       if (what === "slung" && !works.crew.lines) say(`${detail} of ${ROOM} hang alongside.`, 3);
+      if (what === "slipped") say("The pile has slipped off the hook. Take it on again at the boom, and wait for it there.", 6);
       if (what === "bump") say("She has touched something. Gently!", 4);
       if (what === "sill") say("The hammer came down on nothing but the frame. Keep it in the dogs until a pile stands under it.", 6);
       if (what === "split") { account.lose(); say(`The head has split${detail.ring ? ". The falls were too high for it" : ", for want of a ring"}. That pile is lost, and it is on your account.`, 9); }
@@ -286,9 +287,9 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
 
   // --- The picture. ---
   function draw(dt) {
+    // The last one is drawn in the leads until the scow has cast off from it.
     const count = standing();
-    // Somebody who looks back at an earlier day of the work sees the scow where it lay then.
-    model.stand(count, heads, sea.level);
+    model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, stakes[count]);
     model.raft(max(0, stakes.length - heads.length - works.slung - +!!(works.pile && !works.pile.passed)), sea.level, clock);
     const move = model.show(works, reducedMotion.matches ? 0 : clock, dt);
     for (const name in voices.places) model.spot({ hammer: "head", engine: "drum", stack: "stack", deck: "plug" }[name], voices.places[name]);
