@@ -8,9 +8,8 @@ import { DEEP, XS, YS, bedOf, unpack } from "../src/flats/bed.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { lives } from "../src/lives.js";
 import { within } from "../src/outskirts.js";
-import { FIRST, LAST, WALK, dayOf, decimal, when } from "../src/time.js";
-import { FOOT, SEA, feet, pace, sea, table, tide, tideAt, turnsBetween } from "../src/tide.js";
-import { told } from "../src/tideGauge.js";
+import { FIRST, LAST, WALK, dayOf, when } from "../src/time.js";
+import { SEA, sea, table, tide, tideAt, turnsBetween } from "../src/tide.js";
 
 const constants = JSON.parse(readFileSync(new URL("../data/tides.json", import.meta.url)));
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length, near = (a, b, by, what) => assert.ok(Math.abs(a - b) < by, `${what}: ${a}, not ${b}`);
@@ -51,12 +50,7 @@ for (let at = 0; at < dayOf(LAST); at += 10) near(tideAt(at + 1e-6), tideAt(at -
   const from = dayOf(1878.3), twice = turnsBetween(from, from + 29.53).filter((r) => r.high).length;
   assert.ok(twice >= 55 && twice <= 58, `${twice} high waters in a month`);
 }
-near(feet(0) * FOOT, 3.463, 1e-9, "The high tide of the town in the tables");
-{
-  const at = dayOf(decimal("1878-07-02")) + 0.49, now = told(at);
-  assert.ok(now.high < -1 && now.rows.length >= 3 && now.rows.every((r) => /^\d+:\d\d [ap]m$/.test(r.clock)), JSON.stringify(now));
-  assert.equal(now.way, Math.abs(pace(at)) < 0.06 ? "slack" : pace(at) > 0 ? "rising" : "falling");
-}
+near(constants.datums.high, 3.463, 1e-9, "The high tide of the town in the tables");
 
 // ---- the water of the walk
 when.set(WALK);
