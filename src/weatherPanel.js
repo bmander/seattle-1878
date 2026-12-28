@@ -1,50 +1,71 @@
-// The panel that a click on the sign of the weather opens: what was written down that day, and
-// apart from it what the walk shows at this hour, which nobody wrote down.
+// The panel that a click on the sign of the weather opens: what the walk shows at this hour, which
+// nobody wrote down, the record of the day below it, and folded away how the one came of the other.
 import { bytes } from "./bytes.js";
-import { PLACES, inferred, reasons, title, written } from "./diaries.js";
+import { PLACES, date, inferred, origin, reasons, written } from "./diaries.js";
 import { h } from "./dom.js";
 import { DIARIES } from "./files.js";
-import { fullday } from "./time.js";
 import { lender } from "./weather.js";
 
 let book = null;
 const load = () => (book ??= bytes(DIARIES).then((a) => JSON.parse(new TextDecoder().decode(a)), (error) => { book = null; throw error; }));
 
-function table({ places, rows }) {
-  return h("table", {},
-    h("thead", {}, h("tr", {}, h("td"), places.map((place) => h("th", { scope: "col" }, place, h("small", {}, PLACES[place]))))),
-    h("tbody", {}, rows.map(({ name, cells }) => h("tr", {}, h("th", { scope: "row" }, name),
-      cells.map((c) => h("td", {}, c ? c.text + (c.doubted ? " *" : "") : "–", c?.more && h("small", {}, c.more)))))));
+// The columns by the names of written(). Those of the snow show only when there was some.
+const COLUMNS = [["Highest", "High"], ["Lowest", "Low"], ["Rain and melted snow", "Rain"], ["Snow that fell", "Snow fell"], ["Snow on the ground", "Snow lay"]];
+const SHORT = { None: "0", "Left blank": "blank" };
+const of = (found, name) => found?.rows.find((row) => row.name === name)?.cells ?? [];
+function entry(c) {
+  if (!c) return h("td", { className: "faint", title: "No entry" }, "–");
+  const text = (SHORT[c.text] ?? c.text).replace(" °F", "°") + (c.doubted ? " *" : "");
+  return h("td", { className: c.text === "Left blank" ? "faint" : "", title: c.more }, text);
 }
-function records(diaries, day, heading) {
-  const found = written(diaries, day), doubted = found?.rows.some(({ cells }) => cells.some((c) => c?.doubted));
-  return [
-    h("h3", {}, heading),
-    found ? table(found) : h("p", {}, "Nothing. We have no record of the weather from this day."),
-    doubted && h("p", {}, "* The archive’s own checks doubt this entry."),
-  ];
+// A line to a place, first of the day itself and then of the one whose weather the walk has.
+function record(days) {
+  if (!days.some(({ found }) => found)) return h("p", { className: "none" }, "No record of this day is known.");
+  const columns = COLUMNS.filter(([name]) => !name.startsWith("Snow") || days.some(({ found }) => of(found, name).some((c) => c && c.text !== "None")));
+  const across = (words) => h("tr", { className: "across" }, h("th", { colSpan: columns.length + 1 }, words));
+  return h("table", {},
+    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Record"), columns.map(([name, short]) => h("th", { scope: "col", title: name }, short)))),
+    days.map(({ found, heading }) => h("tbody", {}, heading && across(heading), found ? found.places.map((place, i) => {
+      const seen = of(found, "Seen")[i];
+      return h("tr", {}, h("th", { scope: "row" }, place, " ", h("small", {}, PLACES[place]), seen && h("small", { className: "seen" }, seen.text)),
+        columns.map(([name]) => entry(of(found, name)[i])));
+    }) : across("None known"))));
 }
 function content(diaries, at) {
-  const day = Math.floor(at), other = lender(day);
-  return [
-    records(diaries, day, "Written down that day"),
-    h("h3", {}, "In the walk at this hour: inferred"),
-    h("table", {}, h("tbody", {}, inferred(at).map(([name, words]) => h("tr", {}, h("th", { scope: "row" }, name), h("td", {}, words))))),
-    other === null ? h("p", {}, "No hourly record of Seattle’s weather is known. " + reasons(diaries, day))
-      : [h("p", {}, `The walk does not use a record of this day. It shows the weather of ${fullday(other)}, twelve years ${other > day ? "later" : "earlier"}, which is itself inferred. ${reasons(diaries, other)}`),
-        records(diaries, other, `Written down on ${fullday(other)}`)],
-  ];
+  const day = Math.floor(at), other = lender(day), days = [{ found: written(diaries, day) }];
+  if (other !== null) days.push({ found: written(diaries, other), heading: `${date(other)}, the day the walk borrows` });
+  const table = record(days), own = days[0].found;
+  const read = own?.places.map((place, i) => [place, of(own, "When read")[i]]).filter(([, c]) => c).map(([place, c]) => `${c.text} at ${place}${c.doubted ? ", which the archive doubts" : ""}`);
+  return {
+    body: [
+      h("p", { className: "origin" }, h("b", {}, "Inferred"), " " + origin(diaries, at)),
+      table,
+      table.textContent.includes("*") && h("p", {}, "* The archive’s own checks doubt this entry."),
+    ],
+    method: [
+      own && h("p", {}, "A record gives the highest and lowest temperature of a day and its rain, not the hours or the clouds. Those are always inferred."),
+      other !== null && h("p", {}, `${own ? "The walk does not use the record of this day. It" : "The walk"} shows the weather of ${date(other)}, which is itself inferred.`),
+      h("p", {}, reasons(diaries, other ?? day)),
+      h("p", {}, inferred(at).more + (read?.length ? ` When the thermometer was read that day it stood at ${read.join(" and ")}.` : "")),
+    ],
+  };
 }
 
 export function weatherPanel() {
   const button = document.getElementById("weather"), panel = document.getElementById("weatherPanel");
   const head = h("h2"), body = h("div"), shut = h("button", { className: "shut", title: "Close", "aria-label": "Close" }, "×");
-  const credit = h("p", { className: "credit" }, "Records: NOAA, ", h("a", { href: "https://registry.opendata.aws/noaa-ghcn/", target: "_blank", rel: "noopener" }, "Global Historical Climatology Network"), ". The archive keeps them in °C and mm. The °F and inches are turned back from those.");
-  panel.append(shut, head, body, credit);
+  const credit = h("p", {}, "Records: NOAA, ", h("a", { href: "https://registry.opendata.aws/noaa-ghcn/", target: "_blank", rel: "noopener" }, "Global Historical Climatology Network"), ". The archive keeps them in °C and mm. The °F and inches are turned back from those. Rain counts melted snow, and a blank is taken as none.");
+  // It stays the same element while the time goes on, so that it stays open.
+  const steps = h("div"), method = h("details", { hidden: true }, h("summary", {}, "Method"), steps, credit);
+  panel.append(shut, head, body, method);
   let diaries = null, minute = null, now = 0;
   function draw() {
-    head.textContent = title(now);
-    if (diaries) body.replaceChildren(...content(diaries, now).flat(2).filter(Boolean));
+    head.textContent = inferred(now).heading;
+    method.hidden = !diaries;
+    if (!diaries) return;
+    const drawn = content(diaries, now);
+    body.replaceChildren(...drawn.body.filter(Boolean));
+    steps.replaceChildren(...drawn.method.filter(Boolean));
   }
   function place() {
     const top = Math.round(document.getElementById("now").getBoundingClientRect().bottom - panel.offsetParent.getBoundingClientRect().top + 8);

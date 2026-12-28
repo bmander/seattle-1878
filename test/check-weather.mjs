@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { daylight, light, skyOf } from "../src/daylight.js";
 import { FIRST, HOUR, LAST, WALK, YEAR, dayOf, decimal, when } from "../src/time.js";
-import { basis, inferred, reasons, title, written } from "../src/diaries.js";
+import { basis, inferred, origin, reasons, written } from "../src/diaries.js";
 import { fair, inWords, lender, source, weather, weatherAt } from "../src/weather.js";
 import { reading } from "../src/weatherGlass.js";
 
@@ -118,6 +118,8 @@ assert.deepEqual(basis(book, day("1878-01-07")), { hours: "Olympia", warmth: "Es
 assert.deepEqual(basis(book, day("1865-05-01")), { hours: null, warmth: null });
 assert.match(reasons(book, day("1878-05-01")), /as the walk was painted/);
 assert.match(reasons(book, day("1856-01-26")), /Phelps/);
-assert.ok(inferred(day("1889-06-06") + 0.6).every(([name, words]) => name && !/NaN|undefined/.test(words)));
-assert.equal(title(day("1889-06-06") + 14.5 / 24), "Thu 6 June 1889, 2:30 pm".replace("June", "Jun"));
+assert.match(inferred(day("1889-06-06") + 0.6).heading, /^\d+ °F, [a-z ]+$/);
+assert.match(inferred(day("1880-01-10") + 0.6).heading, /snow/);
+for (const at of ["1851-08-01", "1889-06-06", "1880-01-10"]) assert.doesNotMatch(Object.values(inferred(day(at) + 0.6)).join(), /NaN|undefined/);
+for (const [at, words] of [["1903-07-02", "from 2 Jul 1891, twelve years earlier"], ["1851-08-01", "from 1 Aug 1863, twelve years later"], ["1889-06-06", "from the day’s record at Olympia"], ["1865-05-01", "from old barometer readings"]]) assert.equal(origin(book, day(at)), words);
 console.log(`${days} days of weather, rain in ${(100 * rain / hours).toFixed(0)}% of the hours and snow in ${(100 * snow / hours).toFixed(1)}%`);

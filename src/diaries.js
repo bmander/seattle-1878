@@ -1,9 +1,9 @@
 // What people wrote down about the weather of a day, as the archive of NOAA has it, and what the
 // weather of the walk rests on that day. The file is by python3 -m seattle.tools.weather diaries.
-import { dayOf, decimal, fullday, oclock } from "./time.js";
-import { inWords, weatherAt } from "./weather.js";
+import { dayOf, decimal, fullday } from "./time.js";
+import { inWords, lender, weatherAt } from "./weather.js";
 
-export const PLACES = { Seattle: "in the town", Olympia: "45 miles south", Esquimalt: "75 miles north-west" };
+export const PLACES = { Seattle: "in the town", Olympia: "45 miles south", Esquimalt: "75 miles NW" };
 const minus = (text) => text.replace("-", "−");
 // The observers wrote whole degrees Fahrenheit and hundredths of an inch. The archive has turned them into tenths of a
 // degree Celsius and of a millimetre, and into whole millimetres of snow.
@@ -59,14 +59,19 @@ export function reasons(book, at) {
   ].filter(Boolean).join(" ");
 }
 
-// The weather of the walk at an hour, in rows of a name and words. All of it is inferred.
+// The weather of the walk at an hour: a heading, and what else there is to say of it. All of it is inferred.
 export function inferred(at) {
-  const w = weatherAt(at), share = (v) => `${Math.round(100 * v)}%`;
-  return [
-    ["Weather", inWords(w)],
-    ["Temperature", minus(`${Math.round(w.warm * 1.8 + 32)} °F (${w.warm.toFixed(1)} °C)`)],
-    ["Sky under cloud", share(w.cloud)],
-    ["Snow cover", w.lies > 0.01 ? `${share(w.lies)} of the ground` : "None"],
-  ];
+  const w = weatherAt(at), share = (v) => `${Math.round(100 * v)}%`, lies = w.lies > 0.01;
+  return {
+    heading: minus(`${Math.round(w.warm * 1.8 + 32)} °F, `) + inWords(w).toLowerCase() + (lies && !w.snow ? ", snow on the ground" : ""),
+    more: minus(`At this hour the walk has ${w.warm.toFixed(1)} °C, clouds over ${share(w.cloud)} of the sky and ${lies ? `snow on ${share(w.lies)} of` : "no snow on"} the ground.`),
+  };
 }
-export const title = (at) => `${fullday(at)}, ${oclock((at % 1) * 24)}`;
+// What that rests on, in a few words.
+export function origin(book, at) {
+  const day = Math.floor(at), other = lender(day), { hours, warmth } = basis(book, day), place = hours ?? warmth;
+  return other !== null ? `from ${date(other)}, twelve years ${other > day ? "later" : "earlier"}`
+    : place ? `from the day’s record at ${place}` : "from old barometer readings";
+}
+// A date without the day of the week.
+export const date = (at) => fullday(at).replace(/^\S+ /, "");
