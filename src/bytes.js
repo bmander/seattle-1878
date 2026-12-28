@@ -4,7 +4,7 @@ import { gunzipSync } from "fflate";
 // One for all that build.mjs packs, since a change to repack.js changes all of it.
 export function address(url) {
   const version =
-    /^(grounds\.bin|(coast|distance|first)\/.*(bin|gz))$/.test(url) ? "yard6" : "";
+    /^(grounds\.bin|(coast|distance|first)\/.*(bin|gz))$/.test(url) ? "yard7" : "";
   return version ? url + "?v=" + version : url;
 }
 // A file of the walk, unpacked. Some servers have already unpacked it.

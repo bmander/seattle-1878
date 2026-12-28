@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { daylight, light, skyOf } from "../src/daylight.js";
 import { FIRST, HOUR, LAST, WALK, YEAR, dayOf, decimal, when } from "../src/time.js";
-import { basis, inferred, reasons, title, written } from "../src/diaries.js";
+import { basis, inferred, origin, reasons, written } from "../src/diaries.js";
 import { fair, inWords, lender, source, weather, weatherAt } from "../src/weather.js";
 import { reading } from "../src/weatherGlass.js";
 
@@ -94,11 +94,10 @@ const { fahrenheit, celsius } = reading(day("1889-06-06") + 0.6);
 assert.ok(Math.abs(fahrenheit - 32 - celsius * 1.8) <= 1.4);
 
 // The diaries, as the archive has them.
-assert.match(source(day("1900-05-01")), /earlier/);
+assert.match(source(day("1900-05-01")), /Seattle/);
 assert.equal(lender(day("1878-05-01")), null);
-for (const [at, from] of [["1851-08-01", "1863-08-01"], ["1855-12-31", "1867-12-31"], ["1894-01-01", "1882-01-01"], ["1896-02-29", "1884-02-29"], ["1903-07-01", "1891-07-01"]]) assert.equal(lender(day(at)), day(from), at);
-for (const at of ["1856-01-01", "1893-12-31"]) assert.equal(lender(day(at)), null, at);
-for (let at = day("1894-01-01"); at < days - 1; at += 7) for (const k in weatherAt(at)) assert.ok(Math.abs(weatherAt(at + 0.5)[k] - weatherAt(lender(at) + 0.5)[k]) < 1e-6, `${k} of day ${at} is not that of its lender`);
+for (const [at, from] of [["1851-08-01", "1863-08-01"], ["1855-12-31", "1867-12-31"]]) assert.equal(lender(day(at)), day(from), at);
+for (const at of ["1856-01-01", "1893-12-31", "1903-07-01"]) assert.equal(lender(day(at)), null, at);
 const book = JSON.parse(gunzipSync(readFileSync(new URL("../public/distance/diaries.gz", import.meta.url))));
 const cells = (text) => { const { places, rows } = written(book, day(text)); return Object.fromEntries(rows.map(({ name, cells }) => [name, Object.fromEntries(cells.map((c, i) => [places[i], c && [c.text, c.more, c.doubted].join("|")]))])); };
 const first = cells("1878-05-01");
@@ -116,8 +115,26 @@ assert.deepEqual(basis(book, day("1882-03-09")), { hours: null, warmth: "Olympia
 assert.deepEqual(basis(book, day("1893-01-25")), { hours: "Esquimalt", warmth: "Olympia" });
 assert.deepEqual(basis(book, day("1878-01-07")), { hours: "Olympia", warmth: "Esquimalt" });
 assert.deepEqual(basis(book, day("1865-05-01")), { hours: null, warmth: null });
+assert.deepEqual(basis(book, day("1903-07-02")), { hours: "Seattle", warmth: "Seattle" });
+// From 1894 on the walk is as warm, as cold and as wet as Seattle's own observer noted.
+// The file has means of three hours and no gap at midnight, so a short peak or one at midnight comes out lower.
+const own = { days: 0, high: 0, low: 0, far: 0 };
+for (let at = day("1894-01-01"); at < days - 1; at++) {
+  if (basis(book, at).warmth !== "Seattle" || basis(book, at).hours !== "Seattle") continue;
+  const noted = (what) => [book.Seattle[what][at - book.Seattle.from]].flat(), hour = Array.from({ length: 24 }, (_, i) => weatherAt(at + (i + 0.5) / 24)), warm = hour.map((w) => w.warm);
+  const high = Math.abs(Math.max(...warm) - noted("TMAX")[0] / 10), low = Math.abs(Math.min(...warm) - noted("TMIN")[0] / 10), codes = file.subarray(24 * (days + at), 24 * (days + at + 1));
+  if (noted("PRCP")[1] !== "T") assert.equal(codes.some((c) => c & 7), noted("PRCP")[0] > 0, `Rain on day ${at}`);
+  if (noted("SNOW")[1] !== "T" && noted("PRCP")[0]) assert.equal(codes.some((c) => c & 8), noted("SNOW")[0] > 0, `Snow on day ${at}`);
+  own.days++;
+  own.high += high;
+  own.low += low;
+  own.far += Math.max(high, low) > 3;
+}
+assert.ok(own.days > 3600 && own.high / own.days < 0.8 && own.low / own.days < 0.8 && own.far / own.days < 0.01, `${own.days} days in Seattle, off by ${own.high / own.days} and ${own.low / own.days} °C, ${own.far} of them by more than 3`);
 assert.match(reasons(book, day("1878-05-01")), /as the scene was painted/);
 assert.match(reasons(book, day("1856-01-26")), /Phelps/);
-assert.ok(inferred(day("1889-06-06") + 0.6).every(([name, words]) => name && !/NaN|undefined/.test(words)));
-assert.equal(title(day("1889-06-06") + 14.5 / 24), "Thu 6 June 1889, 2:30 pm".replace("June", "Jun"));
+assert.match(inferred(day("1889-06-06") + 0.6).heading, /^\d+ °F, [a-z ]+$/);
+assert.match(inferred(day("1880-01-10") + 0.6).heading, /snow/);
+for (const at of ["1851-08-01", "1889-06-06", "1880-01-10"]) assert.doesNotMatch(Object.values(inferred(day(at) + 0.6)).join(), /NaN|undefined/);
+for (const [at, words] of [["1903-07-02", "from the day’s record at Seattle"], ["1851-08-01", "from 1 Aug 1863, twelve years later"], ["1889-06-06", "from the day’s record at Olympia"], ["1865-05-01", "from old barometer readings"]]) assert.equal(origin(book, day(at)), words);
 console.log(`${days} days of weather, rain in ${(100 * rain / hours).toFixed(0)}% of the hours and snow in ${(100 * snow / hours).toFixed(1)}%`);
