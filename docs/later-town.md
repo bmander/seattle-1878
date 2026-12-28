@@ -30,6 +30,10 @@
 
 **The home of Dexter Horton** at Third and Seneca, with its walls, its fence and both streets, is fitted to BQ of about 1888 and EJ of about 1885. EJ is by Theodore Peiser and shows a family on the veranda. `seattle/fits/fit_horton.py` solves both cameras together with the house, and `seattle/builders/horton.py` draws it into the mesh of the campus. [Its page](research/horton-home.md) has the measurements, the date and the guesses.
 
+**Newell's mill in South Seattle** is fitted to EK of about 1902. `seattle/fits/fit_newell.py` solves the camera and the heights, and `src/later/landmarks/newell-mill.js` has the mill, its sheds and its planing mill. [Its page](research/newell-mill.md) has the measurements, the date and the guesses.
+
+**The Bay View Brewery** and the trestle of the South Canal are fitted to EL, EM and EN of about 1900 and 1901. `seattle/fits/fit_bay_view.py` solves the three cameras together, `src/later/landmarks/bay-view.js` has the models and `data/later/ground/yards-south-seattle.json` the terrace under them. [Its page](research/bay-view-brewery.md) has the measurements and the guesses.
+
 **The hollow below the Denny Hotel**, from Sixth to Ninth between Pike and Olive, is measured in CT of about 1892. 45 houses have their heights from it, and `src/later/landmarks/denny-swale-1892.js` has models of sixteen, the Seattle Steam Candy Company and the First Unitarian Church among them. [Its page](research/denny-swale-1892.md) has the camera, the table and the guesses.
 
 **Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
