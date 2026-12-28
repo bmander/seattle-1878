@@ -1,0 +1,99 @@
+# The pile driver
+
+Off the end of the lumber wharf at Seneca Street lies a scow with a steam pile driver. One can go aboard, take any of its three places, and drive the 48 piles of the next piece of the wharf. Every pile that will do is paid for at once. The price, less all that it cost, goes into the inventory.
+
+`?station=piledriver` leads straight to it. On foot one goes to the end of the wharf and presses E.
+
+## The work
+
+1. **Take on piles.** They float in a boom to starboard. Four hang alongside at the most.
+2. **Find the stake.** Lines to anchors and to the wharf move the scow. A red flag marks the stake.
+3. **Pitch the pile.** The pile line hoists it by the butt into the leads, and it goes down to the ground. An iron ring goes on its head.
+4. **Keep steam.** One boiler with coal, water, a damper and a valve, and one engine that turns the drum of the hammer and the winch heads.
+5. **Drive.** The friction lever lifts the hammer. Let go, and it falls. After two good blows in a row the pile is accepted.
+
+The crew works at every place that the visitor leaves alone. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, or the hammer line parts at the head block. All of it goes on the account.
+
+## Money
+
+The visitor has the job from the owner of the wharf at a price for each pile, and hires the machine and the crew.
+
+| | Here | From where |
+|---|---|---|
+| Paid for a pile, furnished and driven | $7.50 | **Our estimate.** “$7 to $8 each” for 1,200 spruce piles at Philadelphia [1]. An estimate for Saginaw River, Michigan, has $4 [2]. We found no price from Puget Sound. |
+| The pile, 50 feet of fir | $4.00 | **Our estimate**, 8 cents a foot. Hemlock was 6 to 8 cents a foot on the wharf at Philadelphia in 1873 [1]. |
+| Coal | $6.00 a ton | **Known.** Renton Coal Company, Seattle, October 1876 [3]. In 1879 small coal went to steamers for $2 [4]. |
+| Coal burned | about half a ton a day | **Known** for such a machine [1]. |
+| Foreman | $3.50 a day | **Our estimate.** In Oregon in 1891 one had $105 a month [5]. |
+| Engineer | $3.00 a day | **Our estimate**, a little under the $3.25 of a machinist in San Francisco in 1881 [6]. |
+| Fireman | $2.25 a day | **Our estimate.** |
+| Two men on the lines | $2.00 a day each | **Our estimate.** Labourers had $2 in San Francisco in 1881 [6]. Seabeck offered $35 a month for work around a pile driver in 1883 [7]. |
+| The machine | $4,000 | **Our estimate**, between $6,000 at Philadelphia [1] and about $2,900 for one on the Siuslaw River, Oregon, in 1891 [5]. |
+| Its life | 10 years of 150 days | **Our guess.** No source gives one. |
+| Wear | $2.67 a day | **Worked out** from the two lines above. |
+| Line, oil, tallow, caulking | $2.33 a day | **Our estimate.** With the wear it makes $5, and a scow with its driver was rented for $5 or $6 a day [8]. |
+| A new hammer line, a new plug | $9, $15 | **Invented.** |
+
+A full crew costs $12.75 a day. In a day it drives about seventeen piles, and a pile then leaves some $2.30. Whoever takes a place saves the wages of its man, and whoever is slow pays for everybody’s time.
+
+**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. The clock stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
+
+A pile that costs more than it brings leaves a debt. The next ones pay it off before anything goes into the purse. What is in the purse is never taken.
+
+## The ground and the hammer
+
+| | Here | From where |
+|---|---|---|
+| Hammer | 2,000 lb | **Known** as a size: the North Pacific Iron Works in Seattle cast one in 1880 [9]. |
+| Lift | a drum with a friction, about ten feet | **Known** as a kind of machine. On this scow it is supposed. |
+| Piles a day | 12 by the calendar, about 17 by the crew | **Known**: 15 to 20 in gravel, more in mud [1]. |
+| Blows for a pile | 30 to 45 | **Worked out.** At Duluth it took 50 to 150 [8]. |
+| When a pile will do | 20 tons by the last blow, twice, from nine feet or more, and ten feet in the ground | The rule is **known**: Major Sanders, 1851 [1]. The 20 tons and the two blows are supposed. |
+| How the ground holds | mud over firmer ground, a little different for each pile | **Our estimate.** There is no boring. |
+
+The rule of Major Sanders takes the weight of the hammer times its fall, divided by eight times the distance that the pile went down. It gives twenty tons for a hammer of 2,000 pounds that falls ten feet and moves the pile three quarters of an inch. The well-known formula of *Engineering News* is younger.
+
+Each blow gives its energy to the ground, less what stays in the pile and in its broomed head. `resistance()` in `driverPlan.js` says how hard the ground is at every depth.
+
+## Place and time
+
+The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The scene lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: six rows of eight. No work is done on a Sunday. When a row is full it gets its cap.
+
+The scow lies there from the spring of 1878 until the wharf of the record takes its place. It is not in the photographs, and it does not appear while one of them is shown. Going aboard moves the date to the day of the next pile.
+
+**The Dick Atkins.** Henry A. Atkins, the first mayor of Seattle, advertised a “double engine steam pile driver” of this name from 1875 on [10]. In March 1878 he had the contract for a bridge over Black River [11]. Nothing says that he worked at Seneca Street, so the scow has no name.
+
+## Files
+
+| | |
+|---|---|
+| `src/piledriver/driverDates.js`, `driverPlan.js` | Where and when, all sizes, the stakes and the ground |
+| `driverEngine.js`, `driverWorks.js` | The boiler, the engine, the lines, the hammer and the crew. No drawing |
+| `account.js` | Prices and the account |
+| `driverControls.js`, `driverWords.js`, `driverBook.js`, `driverSources.js` | Levers, advice, the two books |
+| `driverModel.js`, `pitching.js`, `driverSteam.js` | What one sees |
+| `driverVoice.js`, `driverSound.js` | What one hears. All of it is computed |
+| `driving.js` | The visitor aboard |
+
+The heads of the driven piles, the piles alongside and the account are kept in the browser under `sea1878.piles.v1`. `node test/all.mjs piledriver` runs the checks.
+
+## Sources
+
+We read the newspapers and books as the text that a machine made from the scans, and took out plain misreadings.
+
+1. John C. Trautwine, *The Civil Engineer’s Pocket-Book*, printing of 1883, pp. 320–324. [Scan](https://archive.org/details/civilengineerspo00traurich)
+2. Annual report of the Secretary of War, 1874. [Scan](https://archive.org/details/annualreportsec46deptgoog)
+3. *Daily Intelligencer*, Seattle, [4 October 1876](https://www.loc.gov/resource/sn83045610/1876-10-04/ed-1/). Those who held shares paid $4.
+4. The same, [22 June 1879](https://www.loc.gov/resource/sn83045610/1879-06-22/ed-1/).
+5. Annual report of the Chief of Engineers for the year to June 1892. [Scan](https://archive.org/details/annualreportchi01commgoog)
+6. John S. Hittell, *The Commerce and Industries of the Pacific Coast*, 1882, pp. 100–103. [Scan](https://archive.org/details/cihm_15194)
+7. *Puget Sound Argus*, [22 March 1883](https://www.loc.gov/resource/sn96061106/1883-03-22/ed-1/?sp=7). It goes on with a second, higher wage that the scan garbles.
+8. Halbert P. Gillette, *Handbook of Cost Data*, 1905, pp. 473, 483–487. [Scan](https://archive.org/details/handbookofcostda03gill)
+9. *Daily Intelligencer*, [27 February 1880](https://www.loc.gov/resource/sn83045610/1880-02-27/ed-1/?sp=3).
+10. *Puget Sound Dispatch*, [24 June 1875](https://www.loc.gov/resource/sn84022793/1875-06-24/ed-1/), and the *Daily Intelligencer* of 1876 to 1878.
+11. *Daily Intelligencer*, [26 March 1878](https://www.loc.gov/resource/sn83045610/1878-03-26/ed-1/).
+
+## Still open
+
+- What a pile cost and brought on Puget Sound. Bids for wharves may be in the newspapers of 1875 to 1885.
+- Who built this wharf, and when.
