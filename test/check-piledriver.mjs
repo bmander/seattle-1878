@@ -10,7 +10,8 @@ import { Account, HOURS, PACE, rates, SHARE, TON, wage, wearing } from "../src/p
 import { controls, controlsAt } from "../src/piledriver/driverControls.js";
 import { SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
-import { afloat, boom, CAP, DAILY, deck, driven, each, END, hammer, LEVEL, pan, pile, resistance, scow, START, stakes, stations } from "../src/piledriver/driverPlan.js";
+import { afloat, DAILY, driven, END, START } from "../src/piledriver/driverDates.js";
+import { boom, CAP, deck, each, hammer, LEVEL, pan, pile, resistance, scow, stakes, stations } from "../src/piledriver/driverPlan.js";
 import { DriverVoice, blows, outputs, quiet } from "../src/piledriver/driverVoice.js";
 import { heard } from "../src/piledriver/driverSound.js";
 import { advice, inches, readings, refusals, wrecks } from "../src/piledriver/driverWords.js";
@@ -64,7 +65,6 @@ await check("the ground holds a pile the better the deeper it is", () => {
 await check("the rule of Major Sanders", () => near(bears(3.048, 0.0254 * 0.75), 20, 0.05, "two thousand pounds, ten feet and three quarters of an inch"));
 await check("a hammer falls as far as it was hoisted, and no pile takes more than it has", () => {
   const d = driver();
-  Object.assign(d.crew, { lines: true });
   until(d, () => d.done === 1);
   const q = d.news.filter(([what]) => what === "blow").map(([, b]) => b);
   assert(q.length > 20 && q.length < 60, `${q.length} blows`);
@@ -151,7 +151,7 @@ await check("the scow stays where it is made fast, and stops at what stands in i
   for (const [way, stop] of [["ahead", () => d.x + scow.long / 2 < deck.x[0]], ["port", () => d.y + scow.wide / 2 < stakes[0].y], ["starboard", () => d.y - scow.wide / 2 > boom.y[1] - 0.2]]) {
     for (const k of ["ahead", "astern", "port", "starboard"]) d.ctl[k] = 0;
     d.ctl[way] = 1;
-    for (let t = 0; t < 120; t += 0.05) { d.step(0.05); assert(stop(), way); for (let i = 0; i < 9; i++) assert(d.within(d.x, d.y) === 0); }
+    for (let t = 0; t < 120; t += 0.05) { d.step(0.05); assert(stop(), way); assert(d.within(d.x, d.y) === 0); }
   }
   assert(d.news.some(([what]) => what === "bump"));
 });

@@ -9,10 +9,11 @@ const { PI, max, min } = Math;
 const FULL = 520, GLASS = 56; // kg of water at half a glass, and from the bottom of it to the top
 const BED = 17, HEAT = 10700; // kg of coal on a full grate, and kJ in the water from a kg of the coal behind Seattle
 export const SHOVEL = 3; // kg
+export const VALVE = 90; // pounds, at which it lifts
 
 export class UprightBoiler {
   constructor() {
-    this.lifts = 90 * psi;
+    this.lifts = VALVE * psi;
     this.reset();
   }
   reset(pressure = 82 * psi) {

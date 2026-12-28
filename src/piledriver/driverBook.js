@@ -1,5 +1,6 @@
 import { bind, kbd, steps, table } from "../machinery/manual.js";
 import { money } from "../inventory.js";
+import { foot, inch } from "../mill/millPlan.js";
 import { HOURS, kinds, PACE, rates, wage, wearing } from "./account.js";
 import { sources } from "./driverSources.js";
 import { controls } from "./driverControls.js";
@@ -7,7 +8,6 @@ import { hammer, pile, stakes, stations } from "./driverPlan.js";
 import { bears, rule } from "./driverWorks.js";
 // The two books aboard the pile driver. One tells how to work it and never changes. The other is
 // the account, written anew whenever it is opened.
-const FT = 0.3048, INCH = 0.0254;
 const levers = (id) => table(["Lever", "Key", "What it does"], controls[id].map((c) => [c.name, c.keys.length ? kbd(...c.keys) : "", c.does]));
 
 const pages = () => bind([
@@ -29,12 +29,12 @@ const pages = () => bind([
   ["engine", "The hoisting engine", `${levers("engine")}
     <p>The engine never stops between blows. The friction lever presses the turning drum against its wheel, and the hammer goes up. When you let go, the drum runs free, and the hammer pulls the line down after it.</p>
     <p>Let go well below the head block. If the hammer meets it, the line parts. A new one costs ${money(rates.line)}.</p>`],
-  ["test", "When a pile will do", `<p>The hammer weighs ${Math.round(hammer.mass * 2.20462).toLocaleString("en-US")} pounds. The owner of the wharf wants every pile to bear ${rule.tons} tons. The rule of Major Sanders tells it from the last blow:</p>
+  ["test", "When a pile will do", `<p>The hammer weighs ${hammer.pounds.toLocaleString("en-US")} pounds. The owner of the wharf wants every pile to bear ${rule.tons} tons. The rule of Major Sanders tells it from the last blow:</p>
     <p><em>Multiply the weight of the hammer by its fall in inches. Divide by eight times the inches that the pile went down.</em></p>
-    ${table(["Fall", "Goes down", "It bears"], [[10, 3], [10, 1.5], [10, 0.75], [12, 0.75], [10, 0.5]].map(([f, i]) => [`${f} ft`, `${{ 0.75: "¾", 0.5: "½", 1.5: "1½" }[i] ?? i} in`, `${Math.round(bears(f * FT, i * INCH))} tons`]))}
-    <p>Two such blows in a row are wanted, each from ${Math.round(rule.fall / FT)} feet or more, with ${Math.round(rule.deep / FT)} feet of the pile in the ground. Falls of more than fourteen feet broom the head and win little.</p>`],
+    ${table(["Fall", "Goes down", "It bears"], [[10, 3], [10, 1.5], [10, 0.75], [12, 0.75], [10, 0.5]].map(([f, i]) => [`${f} ft`, `${{ 0.75: "¾", 0.5: "½", 1.5: "1½" }[i] ?? i} in`, `${Math.round(bears(f * foot, i * inch))} tons`]))}
+    <p>Two such blows in a row are wanted, each from ${Math.round(rule.fall / foot)} feet or more, with ${Math.round(rule.deep / foot)} feet of the pile in the ground. Falls of more than fourteen feet broom the head and win little.</p>`],
   ["money", "The money", `<p>You have this job from the owner of the wharf, and you hire the machine and its crew. He pays <strong>${money(rates.price)}</strong> for each pile that will do. Out of it you pay for everything, and the rest is yours at once.</p>
-    ${table(["", "Price"], [["A pile, " + Math.round(pile.long / FT) + " feet long", money(rates.pile)], ["A ton of coal", money(rates.coal)], ["Fireman, a day", money(rates.day.fire)], ["Engineer, a day", money(rates.day.engine)], ["Foreman, a day", money(rates.day.lines)], ["Two men on the lines, a day", money(rates.day.hands)], ["Wear of the machine, a day", money(Math.round(wearing))], ["Line, oil and tallow, a day", money(rates.upkeep)]])}
+    ${table(["", "Price"], [["A pile, " + Math.round(pile.long / foot) + " feet long", money(rates.pile)], ["A ton of coal", money(rates.coal)], ["Fireman, a day", money(rates.day.fire)], ["Engineer, a day", money(rates.day.engine)], ["Foreman, a day", money(rates.day.lines)], ["Two men on the lines, a day", money(rates.day.hands)], ["Wear of the machine, a day", money(Math.round(wearing))], ["Line, oil and tallow, a day", money(rates.upkeep)]])}
     <p>A day has ${HOURS} hours. The work between two piles goes ${PACE} times as fast here as it did, and so every minute aboard is paid as ${PACE}. A full crew costs ${money(Math.round((wage({ fire: 1, engine: 1, lines: 1 }) * PACE) / HOURS / 60))} a minute. The clock stops when nobody does anything.</p>
     <p>${kbd("P")} opens the account.</p>`],
   ["sources", "What we know, and what we supposed", sources],

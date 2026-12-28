@@ -9,7 +9,7 @@ export function driverSteam() {
   const point = new T.Vector3(), m = { beat: null, lazy: 0, valve: 0, whistle: 0, blast: 0, spent: 0, what: null };
   return (d, model, { puff, mixed, due }, dt) => {
     const { engine, boiler } = d, { fire } = boiler, p = clamp(boiler.pressure / 620), low = d.water;
-    const up = (x, z, speed, r, wide, seconds, dense, lift, slow, early = random() * dt) => puff(point.x, point.y + 0.1, point.z, x, speed, z, r, wide, seconds, dense, lift, slow, low, early);
+    const up = (x, z, speed, r, wide, seconds, dense, lift, slow) => puff(point.x, point.y + 0.1, point.z, x, speed, z, r, wide, seconds, dense, lift, slow, low, random() * dt);
     model.spot("stack", point);
     const green = clamp(fire.green * 3), quarter = floor(engine.theta / (PI / 2)), beats = m.beat === null ? 0 : min(5, abs(quarter - m.beat));
     m.beat = quarter;
@@ -26,8 +26,15 @@ export function driverSteam() {
       up(either() * 0.12, either() * 0.12, 0.9, 0.13, 0.7, 5, 0.2 + 0.34 * green, 0.6, 1.4);
     }
     mixed(0, false);
-    if (boiler.popped) for (let n = due(m, "valve", 26, dt), at = model.spot("valve", point); n > 0 && at; n--) up(either() * 0.4, either() * 0.4, 8 + 3 * random(), 0.09, 0.8, 2, 0.85, 0.9, 2.2);
-    if (boiler.whistle > 0.05) for (let n = due(m, "whistle", 20, dt), at = model.spot("whistle", point), force = boiler.whistle * sqrt(p); n > 0 && at; n--) up(either(), either(), 2.5 + 4 * force, 0.08, 0.3 + 0.4 * force, 1.4, 0.9 * clamp(force * 1.6), 0.7, 3);
+    if (boiler.popped) {
+      model.spot("valve", point);
+      for (let n = due(m, "valve", 26, dt); n > 0; n--) up(either() * 0.4, either() * 0.4, 8 + 3 * random(), 0.09, 0.8, 2, 0.85, 0.9, 2.2);
+    }
+    if (boiler.whistle > 0.05) {
+      const force = boiler.whistle * sqrt(p);
+      model.spot("whistle", point);
+      for (let n = due(m, "whistle", 20, dt); n > 0; n--) up(either(), either(), 2.5 + 4 * force, 0.08, 0.3 + 0.4 * force, 1.4, 0.9 * clamp(force * 1.6), 0.7, 3);
+    }
     if (d.wrecked !== m.what) { m.what = d.wrecked; m.spent = 0; }
     if (m.what !== "plug") return;
     m.spent += dt;

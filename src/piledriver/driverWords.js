@@ -1,5 +1,6 @@
 import { psi } from "../mill/millEngine.js";
-import { foot, hammer, pile, stakes, stations } from "./driverPlan.js";
+import { foot, inch } from "../mill/millPlan.js";
+import { hammer, stakes, stations } from "./driverPlan.js";
 import { ROOM, rule } from "./driverWorks.js";
 // What is said on the pile driver: why something cannot be done, what broke, and what comes next.
 const { abs, hypot, max, round } = Math;
@@ -7,7 +8,7 @@ const feet = (m) => round(m / foot);
 const eighths = ["", "⅛", "¼", "⅜", "½", "⅝", "¾", "⅞"];
 // As a foreman reads his rule: in eighths, and a long way in whole inches.
 export const inches = (m) => {
-  const n = round(m * 39.37 * 8);
+  const n = round((m / inch) * 8);
   return n < 1 ? "0" : n >= 80 ? `${round(n / 8)}` : `${Math.floor(n / 8) || ""}${eighths[n % 8]}`;
 };
 
@@ -57,10 +58,12 @@ export function readings(d, id) {
 
 // What to do next, with the key for it. at is the place where one stands.
 export function advice(d, at) {
-  const { boiler, ctl, crew, hammer: h, pile: q, engine } = d, go = (id) => (at === id ? "" : ` (${stations.findIndex((s) => s.id === id) + 1})`);
+  const { boiler, ctl, crew, hammer: h, pile: q, engine } = d, place = (id) => stations.findIndex((s) => s.id === id) + 1;
+  // The way to a place, and the keys for something there, with the way if one is elsewhere.
+  const go = (id) => (at === id ? "" : ` (${place(id)})`), keyed = (id, keys) => `(${at === id ? "" : `${place(id)}, `}${keys})`;
   const mine = (id) => !crew[id];
-  if (boiler.water < 0.2 && mine("fire")) return `The water is low. Start the feed pump. (${at === "fire" ? "I" : "1, I"})`;
-  if (boiler.fire.fuel < 0.25 && mine("fire")) return `The fire is going out. Put on coal. (${at === "fire" ? "F" : "1, F"})`;
+  if (boiler.water < 0.2 && mine("fire")) return `The water is low. Start the feed pump. ${keyed("fire", "I")}`;
+  if (boiler.fire.fuel < 0.25 && mine("fire")) return `The fire is going out. Put on coal. ${keyed("fire", "F")}`;
   if (at === "engine" && ctl.friction && h.z > hammer.top - 0.5) return "High enough! Let go. (Space)";
   if (at === "fire") {
     if (crew.fire) return "The fireman has the boiler. Touch a lever, and it is yours.";
@@ -71,14 +74,14 @@ export function advice(d, at) {
     if (boiler.fire.fuel < 0.45) return "Another shovelful before it burns down. (F)";
     return "";
   }
-  if (q?.split) return h.held ? `Cast off from the split pile. The crew saws it off under water, and you drive another beside it. (${at === "lines" ? "B" : "3, B"})` : `Hoist the hammer into the dogs. (${at === "engine" ? "G, Space" : "2, G, Space"})`;
+  if (q?.split) return h.held ? `Cast off from the split pile. The crew saws it off under water, and you drive another beside it. ${keyed("lines", "B")}` : `Hoist the hammer into the dogs. ${keyed("engine", "G, Space")}`;
   if (q?.passed) {
     if (!h.held) return mine("engine") ? `That pile will do. Hoist the hammer into the dogs. (${at === "engine" ? (ctl.dogs ? "Space" : "G, Space") : "2, G, Space"})` : "That pile will do. The engineer hoists the hammer out of the way.";
     if (!mine("lines")) return "";
     return at === "lines" ? "Cast off from the pile, and haul astern out of the leads. (B, ↓)" : "Cast off and go on to the next one. (3, B)";
   }
   if (d.driving) {
-    if (!q.ring && mine("lines") && q.hurt < 0.9) return h.z > d.head + 0.35 ? `Put the ring on its head, or it will split. (${at === "lines" ? "R" : "3, R"})` : "";
+    if (!q.ring && mine("lines") && q.hurt < 0.9) return d.clear ? `Put the ring on its head, or it will split. ${keyed("lines", "R")}` : "";
     if (!mine("engine")) return "";
     if (at !== "engine") return `The pile stands. Now the hammer.${go("engine")}`;
     if (q.hurt > 0.75) return "The head is broomed badly. Shorter falls, or it splits.";
@@ -90,7 +93,7 @@ export function advice(d, at) {
     if (q.good === 1) return "It hardly moves. One more like that, and it will do.";
     return "";
   }
-  if (q) return q.stands || !mine("lines") ? "" : `Hold the pile line until it stands upright. (${at === "lines" ? "O" : "3, O"})`;
+  if (q) return q.stands || !mine("lines") ? "" : `Hold the pile line until it stands upright. ${keyed("lines", "O")}`;
   if (d.over) return "Every pile is driven. The scow has done its work here.";
   if (!mine("lines")) return at === "engine" && mine("engine") && ctl.throttle < 0.3 ? "The foreman wants the winch. Open the throttle. (↑)" : "";
   if (!h.held) return `The hammer has to hang in the dogs before she moves.${go("engine")}`;
@@ -104,4 +107,3 @@ export function advice(d, at) {
   if (!ctl.fast) return "The flag is in the leads. Make fast. (B)";
   return `Hoist a pile. Hold the line until it stands. (O)`;
 }
-export const words = { pile: `${feet(pile.long)}-foot` };

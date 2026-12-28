@@ -67,7 +67,7 @@ import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { sea } from "./tide.js";
-import { SITE, afloat } from "./piledriver/driverDates.js";
+import { SEEN, SITE, afloat } from "./piledriver/driverDates.js";
 import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
@@ -912,7 +912,7 @@ async function init() {
   // The scow off the end of the lumber wharf, with all that can be done on it.
   workplaces.expect({
     name: "piledriver", has: (id) => id === "piledriver",
-    needed: () => (afloat(when.now) || afloat(when.goal)) && Math.hypot(pose.x - SITE[0], pose.y - SITE[1]) < 700,
+    needed: () => (afloat(when.now) || afloat(when.goal)) && Math.hypot(pose.x - SITE[0], pose.y - SITE[1]) < SEEN,
     load: () => import("./piledriver/driving.js"), make: ({ pileDriving }) => ({ piledriver: pileDriving(driver) }),
   });
   // Another floor may have come under one's feet.

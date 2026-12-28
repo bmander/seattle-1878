@@ -1,5 +1,5 @@
-import { Quaternion, Vector3 } from "three";
-import { PlacedVoice, airTop, loader } from "../machinery/placedVoice.js";
+import { Vector3 } from "three";
+import { SpotVoice, loader } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { outputs, quiet } from "./houseVoice.js";
 // Places the voice of the wagon and of the carpenters around the listener: one worklet with
@@ -40,29 +40,6 @@ export class Carpenters {
 // Lumber that is laid or thrown down.
 export const clatter = (n) => Array.from({ length: n }, (_, i) => ["board", 0.8 * (0.7 + 0.3 * abs(Math.sin(i * 2.4))), i * 0.17 + 0.05 * Math.sin(i * 5), i]);
 
-const at = new Vector3(), inverse = new Quaternion();
-class Voice extends PlacedVoice {
-  constructor({ ctx, mix }) {
-    super(ctx, "house-voice", outputs.length, { seed: 18780604 });
-    this.open(mix, outlets);
-    for (const { level } of this.chains) level.gain.value = 0;
-  }
-  place(places, camera) {
-    const { ctx } = this, now = ctx.currentTime;
-    inverse.copy(camera.quaternion).invert();
-    this.chains.forEach(({ outlet, air, gain, aim }, i) => {
-      const spot = places[outputs[i]];
-      if (!spot) return void gain(0, now, 0.1);
-      at.copy(spot).sub(camera.position);
-      const far = at.length();
-      air(airTop(ctx, far), now, 0.04);
-      gain(outlet.level / sqrt(1 + (far / outlet.ref) ** 2), now, 0.04);
-      aim(at, inverse, clamp(1 - far / 0.7), now, 0.04);
-    });
-  }
-  tell(state, dt) { if (this.due(dt)) this.send(state); }
-}
-
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
 export function houseSounds(getField = () => null) {
   const { ready, start } = loader("house-voice.js", "Sounds of the house", "The voice of the house");
@@ -91,7 +68,7 @@ export function houseSounds(getField = () => null) {
       told = now;
       const near = outputs.some((name) => places[name] && places[name].distanceTo(camera.position) < FAR), busy = list.length || state.speed || state.breath > 0.02 || clock - last < 3;
       // The worklet is fetched when there is a wagon or a house to hear.
-      if (!voice && near && ready(ctx) && busy) voice = start(ctx, () => new Voice(field), release);
+      if (!voice && near && ready(ctx) && busy) voice = start(ctx, () => new SpotVoice(field, "house-voice", outputs, outlets, 18780604), release);
       if (!voice) return;
       voice.away = near && busy ? 0 : voice.away + gone;
       if (voice.away > PATIENCE || !near) return release();

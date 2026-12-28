@@ -1,6 +1,8 @@
 import { clamp } from "../maths.js";
+import { psi } from "../mill/millEngine.js";
+import { foot } from "../mill/millPlan.js";
 import { DRUM, HoistingEngine, UprightBoiler } from "./driverEngine.js";
-import { boom, deck, hammer, inHull, pile, resistance, scow, stakes, stations } from "./driverPlan.js";
+import { BED, boom, deck, hammer, inHull, pile, resistance, scow, stakes, stations } from "./driverPlan.js";
 // The pile driver at work: the scow at the end of its lines, the piles alongside, the hammer in
 // the leads and the ground that a pile goes into. No drawing, no sound, no money and no date.
 // What happens is told through take(). The crew does whatever nobody has taken from it.
@@ -9,11 +11,11 @@ const G = 9.81, WEIGHT = hammer.mass * G;
 const LOOSE = 0.78; // the hammer drags its line and the drum behind it, and falls that much slower
 const SPRING = 0.004; // metres that a pile gives under a blow and takes back
 export const ROOM = 4; // piles that hang beside the scow
-const FT = 0.3048;
+const HAULS = ["ahead", "astern", "port", "starboard"];
 // What a pile has to show: the rule of Major Sanders, printed in 1851, and what a contract would add.
 // A safe load is the weight of the hammer times its fall, over eight times the last set.
-export const rule = { tons: 20, fall: 9 * FT, deep: 10 * FT };
-export const bears = (fall, set) => (hammer.mass * 2.20462 * fall) / (8 * max(set, 0.0005)) / 2000;
+export const rule = { tons: 20, fall: 9 * foot, deep: 10 * foot };
+export const bears = (fall, set) => (hammer.pounds * fall) / (8 * max(set, 0.0005)) / 2000;
 const NEAR = 0.45; // metres to which the leads have to stand over the stake
 const FALL = 3.2; // metres that the engineer gives the hammer
 
@@ -24,7 +26,7 @@ export class Driver {
     this.ctl = { damper: 1, feed: 0, whistle: 0, throttle: 0.3, friction: 0, dogs: 1, pitch: 0, ahead: 0, astern: 0, port: 0, starboard: 0, fast: 1 };
     this.crew = Object.fromEntries(stations.map(({ id }) => [id, true]));
     this.water = -55.6; // the sea, and where the bed is, are set from without
-    this.bed = () => -60.3;
+    this.bed = () => BED;
     this.done = done; // piles that stand, and the next one is stakes[done]
     this.slung = slung;
     this.pile = null; // the one in the leads
@@ -57,6 +59,9 @@ export class Driver {
   get hung() { return this.hammer.held; }
   // The head of the pile in the leads over the deck.
   get head() { const { pile: q } = this; return q?.stands ? this.ground + pile.long - q.d - this.deck : null; }
+  // Where the hammer comes to rest, on the ring if there is one, and whether it is high enough to put that on.
+  get seat() { const { pile: q } = this; return q?.stands ? this.head + (q.ring ? 0.04 : 0) : 0.2; }
+  get clear() { return this.hammer.z >= this.head + 0.35; }
   get ground() { const q = this.pile ?? {}; return this.bed(q.x ?? this.x + scow.leads, q.y ?? this.y); }
   // Whether a pile stands under the hammer that still has to go down.
   get driving() { return !!this.pile?.settled && !this.pile.passed && !this.pile.split; }
@@ -82,7 +87,6 @@ export class Driver {
       if (q && !q.passed && !q.split) return "pileIn";
       if (!this.hung) return "hammerLow";
       ctl.fast = 0;
-      if (q?.split) this.tell("cut");
       this.pile = null;
       this.tell("loose");
       return true;
@@ -102,7 +106,7 @@ export class Driver {
       if (!q?.stands) return "noPile";
       if (q.ring) return "ringOn";
       if (q.passed || q.split) return "doneWith";
-      if (this.hammer.z < this.head + 0.35) return "noRoom";
+      if (!this.clear) return "noRoom";
       q.ring = true;
       this.tell("ring");
       return true;
@@ -130,17 +134,20 @@ export class Driver {
     if (!this.hung) return "hammerLow";
     return null;
   }
+  // Why nothing comes of holding this lever, or null.
+  bars(id) { return this.wrecked ? "wrecked" : id === "pitch" ? this.barred : HAULS.includes(id) && this.ctl.fast ? "madeFast" : null; }
+  get hauling() { return HAULS.some((id) => this.ctl[id]); }
   // The share of its pace at which the engine can haul on the winch heads.
   get pulls() { return this.wrecked ? 0 : clamp(this.engine.turns / 2.2); }
   mend() {
-    if (this.wrecked === "plug") this.boiler.reset(60 * 6.895);
+    if (this.wrecked === "plug") this.boiler.reset(60 * psi);
     this.wrecked = null;
     Object.assign(this.hammer, { z: hammer.dogs, v: 0, held: true, jam: 0 });
     Object.assign(this.ctl, { dogs: 1, friction: 0, pitch: 0 });
   }
   wreck(what) {
     this.wrecked = what;
-    for (const id of ["friction", "pitch", "ahead", "astern", "port", "starboard"]) this.ctl[id] = 0;
+    for (const id of ["friction", "pitch", ...HAULS]) this.ctl[id] = 0;
     this.tell("wreck", what);
   }
 
@@ -155,13 +162,11 @@ export class Driver {
     if (!this.wrecked) this.work(dt);
     const load = this.swing(dt) + this.pitching(dt) + this.haul(dt);
     engine.tick(dt, this.wrecked === "plug" ? 0 : boiler.pressure, ctl.throttle, load);
-    const popped = boiler.popped;
     if (boiler.tick(dt, ctl, engine.steam, clamp(engine.steam / 0.09)) && this.wrecked !== "plug") this.wreck("plug");
-    if (boiler.popped && !popped) this.tell("popped");
   }
   // The hammer in the leads. Returns how hard it pulls at the drum.
   swing(dt) {
-    const { hammer: h, ctl, pile: q } = this, seat = q?.stands ? this.head + (q.ring ? 0.04 : 0) : 0.2;
+    const { hammer: h, ctl, pile: q, seat } = this;
     // Up in the dogs a pin through the leads holds it, whatever the line does.
     if (h.held && !ctl.friction) return 0;
     let pull = 0;
@@ -191,7 +196,7 @@ export class Driver {
       // It springs back a little from every blow. That second touch is none of its own.
       if (q?.stands && v > 0.6 && h.top - seat > 0.2) {
         this.blow(v, h.top - seat);
-        h.z = this.head + (q.ring ? 0.04 : 0);
+        h.z = this.seat;
         h.v = min(0.9, 0.12 * v);
       } else if (v > 1) this.tell("sill", v);
       h.top = h.z;
@@ -202,7 +207,7 @@ export class Driver {
   blow(v, fall) {
     const q = this.pile;
     // One that has passed or split is settled. Another blow makes a noise and counts for nothing.
-    if (q.passed || q.split) return this.tell("blow", { v, set: 0, fall, tons: q.tons, ring: q.ring, soft: 0 });
+    if (q.passed || q.split) return this.tell("blow", { v, ring: q.ring, soft: 0 });
     const energy = 0.5 * hammer.mass * v * v, holds = resistance(q.d, q.i) * 1000;
     // Newton’s rule for two bodies: the heavier the pile, the less of the blow goes on down.
     const share = ((hammer.mass + 0.2 * pile.mass) / (hammer.mass + pile.mass)) * (1 - 0.35 * min(1, q.hurt));
@@ -217,7 +222,7 @@ export class Driver {
     q.fall = fall;
     // The harder the ground, the more of the blow stays in the head.
     q.hurt += 0.021 * (energy / 20000) ** 2.2 * min(1.6, holds / 400000) * (q.ring ? 1 : 4.5);
-    const tons = q.tons = bears(fall, set), good = tons >= rule.tons && fall >= rule.fall && q.d >= rule.deep;
+    const tons = bears(fall, set), good = tons >= rule.tons && fall >= rule.fall && q.d >= rule.deep;
     q.good = good ? q.good + 1 : 0;
     this.tell("blow", { v, set, fall, tons, ring: q.ring, soft: clamp(set / 0.12) });
     if (q.hurt >= 1) {
@@ -244,7 +249,7 @@ export class Driver {
       if (!q) {
         const { i, x, y } = this.stake;
         // It stands where the leads are, and not where the stake is.
-        this.pile = { i, x: this.x + scow.leads, y: this.y, aim: [x, y], up: 0, d: 0, stands: false, ring: false, blows: 0, hurt: 0, good: 0, set: null, fall: 0, tons: 0, passed: false, split: false };
+        this.pile = { i, x: this.x + scow.leads, y: this.y, aim: [x, y], up: 0, d: 0, stands: false, ring: false, blows: 0, hurt: 0, good: 0, set: null, fall: 0, passed: false, split: false };
         this.slung--;
         this.tell("pitch");
       } else if (q.up < 1) {
@@ -253,10 +258,10 @@ export class Driver {
       }
     }
     const p = this.pile;
-    if (p && p.up >= 1 && !p.stands) { p.stands = true; p.d = min(0, this.ground - this.water);  this.tell("stands"); }
+    if (p && p.up >= 1 && !p.stands) { p.stands = true; p.d = min(0, this.ground - this.water); this.tell("stands"); }
     // By its own weight it goes into the mud, and the hammer that rests on it helps.
     if (p?.stands) {
-      const rests = this.hammer.z <= this.head + 0.05 ? 1.0 : 0, push = pile.mass * G * 0.8 + rests * WEIGHT;
+      const rests = this.hammer.z <= this.head + 0.05 ? 1 : 0, push = pile.mass * G * 0.8 + rests * WEIGHT;
       if (p.d < 0 || resistance(p.d, p.i) * 1000 < push) p.d += dt * (p.d < 0 ? 1.1 : 0.3);
       else p.settled = true;
     }
@@ -312,7 +317,7 @@ export class Driver {
     }
     this.wait = max(0, this.wait - dt);
     if (crew.engine) {
-      const busy = this.driving || !h.held || this.load > 0 || ctl.pitch || ctl.ahead || ctl.astern || ctl.port || ctl.starboard;
+      const busy = this.driving || !h.held || this.load > 0 || ctl.pitch || this.hauling;
       ctl.throttle += ((busy ? 0.85 : 0.18) - ctl.throttle) * min(1, dt * 3);
       const finished = q && (q.passed || q.split);
       if (finished && !h.held) {
@@ -329,20 +334,19 @@ export class Driver {
   }
   // What the foreman does with the lines and the piles.
   warp() {
-    const { ctl, pile: q } = this, stop = () => { ctl.ahead = ctl.astern = ctl.port = ctl.starboard = 0; };
+    const { ctl, pile: q } = this, stop = () => { for (const id of HAULS) ctl[id] = 0; };
     ctl.pitch = 0;
     if (q && !q.passed && !q.split) {
       stop();
       if (!q.stands) ctl.pitch = +(this.engine.turns > 0.4);
-      else if (!q.ring && this.hammer.z > this.head + 0.35) this.act("ring");
+      else if (!q.ring && this.clear) this.act("ring");
       return;
     }
     // He leaves the lines alone while somebody else has the hammer down.
-    if (!this.hung) return stop();
-    if (this.load > 0) return stop();
+    if (!this.hung || this.load > 0) return stop();
     const wants = !this.over && (this.atBoom ? this.slung < min(ROOM, stakes.length - this.done) : !this.slung);
     if (this.over && !q) { stop(); if (!ctl.fast) this.act("fast"); return; }
-    let goal, still = false;
+    let goal;
     if (wants || this.over) {
       goal = boom.berth;
       if (hypot(goal[0] - this.x, goal[1] - this.y) < 0.8 && this.atBoom) {
@@ -360,15 +364,13 @@ export class Driver {
         // One who has been left to it with a pile in the leads that is done lets go of that first.
         if (!q) { ctl.pitch = +(this.engine.turns > 0.4 && !this.barred); return; }
       }
-      still = abs(this.y - y) < 0.2;
       // Into the row from its open end.
-      if (!still) goal = [min(goal[0], stakes[max(0, this.done - 1)].x - scow.leads) - 1.2, y];
+      if (abs(this.y - y) >= 0.2) goal = [min(goal[0], stakes[max(0, this.done - 1)].x - scow.leads) - 1.2, y];
     }
     if (ctl.fast) { if (this.act("fast") !== true) stop(); return; }
     // Back out of the leads before going to the side.
-    const mark = this.last, clear = !this.done || this.x < stakes[this.done - 1].x - scow.leads - 0.8 || abs(this.y - stakes[this.done - 1].y) > 0.7;
-    if (!clear) goal = [stakes[this.done - 1].x - scow.leads - 1.4, this.y];
-    this.last = mark;
+    const last = stakes[this.done - 1];
+    if (last && this.x >= last.x - scow.leads - 0.8 && abs(this.y - last.y) <= 0.7) goal = [last.x - scow.leads - 1.4, this.y];
     const steer = (left, v) => { const want = sign(left) * min(0.55, Math.sqrt(0.16 * abs(left))); return abs(left) < 0.08 && abs(v) < 0.06 ? 0 : clamp((want - v) * 9, -1, 1); };
     const e = steer(goal[0] - this.x, this.vx), n = steer(goal[1] - this.y, this.vy);
     Object.assign(ctl, { ahead: max(0, e), astern: max(0, -e), port: max(0, n), starboard: max(0, -n) });
@@ -380,7 +382,7 @@ export class Driver {
     if (this.wrecked) this.mend();
     // Nobody leaves a ton of iron hanging on a lever.
     const { hammer: h, pile: q } = this;
-    if (!h.held) Object.assign(h, { v: 0, jam: 0 }, q?.settled ? { z: this.head + (q.ring ? 0.04 : 0) } : { z: hammer.dogs, held: true });
+    if (!h.held) Object.assign(h, { v: 0, jam: 0 }, q?.settled ? { z: this.seat } : { z: hammer.dogs, held: true });
     h.top = h.z;
     this.ctl.dogs = +h.held;
   }

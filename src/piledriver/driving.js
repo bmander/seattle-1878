@@ -1,9 +1,10 @@
 import { inventory, money } from "../inventory.js";
 import { engineSteam } from "../machinery/steam.js";
-import { gaugeRow, hands, make, notches, panelRows, partOf } from "../machinery/hands.js";
+import { gaugeRow, hands, make, panelRows, partOf } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
 import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, placeRow, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound } from "../machinery/seat.js";
+import { psi } from "../mill/millEngine.js";
 import { clamp, wrap } from "../maths.js";
 import { sea } from "../tide.js";
 import { day, when } from "../time.js";
@@ -12,7 +13,8 @@ import { SHOVEL } from "./driverEngine.js";
 import { accountBook, driverBook } from "./driverBook.js";
 import { controls as all, controlsAt } from "./driverControls.js";
 import { driverModel } from "./driverModel.js";
-import { afloat, deck, driven, EYE, pile, START, stakes, stations } from "./driverPlan.js";
+import { afloat, DAY, driven, SEEN, START } from "./driverDates.js";
+import { BED, deck, each, EYE, pile, stakes, stations } from "./driverPlan.js";
 import { driverSounds } from "./driverSound.js";
 import { driverSteam } from "./driverSteam.js";
 import { advice, inches, readings, refusals, wrecks } from "./driverWords.js";
@@ -24,9 +26,10 @@ import { Driver, ROOM } from "./driverWorks.js";
 const { abs, hypot, max, min, round } = Math;
 const $ = (id) => document.getElementById(id);
 const STORE = "sea1878.piles.v1";
-const SEEN = 700, ALIVE = 130, NEAR = 5; // metres: drawn at all, seen to ride on the water, and close enough to the edge of the deck to be fetched
+const RIDES = 250; // milliseconds between two pictures of the empty scow, so that the page has time for other work
+const ALIVE = 130, NEAR = 5; // metres: seen to ride on the water, and close enough to the edge of the deck to be fetched
 const REST = 75; // seconds without anything done after which the clock for the wages stands
-const HALF = 0.5 / 365;
+const HALF = DAY / 2;
 const greetings = {
   fire: "This is the boiler. The book hangs by every place. (U)",
   engine: "The hoisting engine. One lever lifts the hammer, and gravity does the rest.",
@@ -39,12 +42,12 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const whole = (x, most) => (Number.isInteger(x) && x > 0 ? min(x, most) : 0);
   let account = new Account(kept.account), heads = Array.isArray(kept.heads) ? kept.heads.filter(Number.isFinite).slice(0, stakes.length) : [];
   const fresh = (slung = 0) => { const d = new Driver({ done: heads.length, slung: min(slung, stakes.length - heads.length) }); d.bed = bedAt; return d; };
-  const bedAt = (x, y) => { const z = terrain().outland?.bed?.(x, y); return Number.isFinite(z) ? z : -60.3; };
+  const bedAt = (x, y) => { const z = terrain().outland?.bed?.(x, y); return Number.isFinite(z) ? z : BED; };
   let works = fresh(whole(kept.slung, ROOM));
   const voices = driverSounds(sound), steam = engineSteam(viewer.scene), breathe = driverSteam();
   let model = null, aboard = false, at = stations[2], controls = [], inputs = new Map(), row = null;
-  let clock = 0, tick = 0, shown = 0, look = 0, idle = 0, pages = "", moving = false;
-  const held = new Set(), caught = new Set(), calls = offers(() => clock), fold = folding(), me = {};
+  let clock = 0, tick = 0, drawn = 0, shown = 0, look = 0, idle = 0, pages = "";
+  const held = new Set(), calls = offers(() => clock), fold = folding(), me = {};
 
   function keep() {
     const now = JSON.stringify({ heads, slung: works.slung, account: account.kept });
@@ -64,18 +67,17 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const waters = () => { works.water = sea.level; };
 
   // --- Going aboard, and ashore again. ---
-  function board(id) {
-    if (aboard || !available() || toDay() === false) return;
+  function board() {
+    if (aboard || !available() || !toDay()) return;
     model ??= driverModel(viewer.scene);
     waters();
     api.still();
     aboard = true;
-    at = stations.find((s) => s.id === id) ?? at;
     idle = 0;
     api.fly();
     calls.ride(true);
     model.group.visible = true;
-    draw(0);
+    draw();
     face();
     api.zoom(0.8);
     panel();
@@ -101,7 +103,6 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     const [x, y] = deck.edge, a = works.y - y, b = works.x - x;
     api.stand([x, y], Math.atan2(a, b));
   }
-  const ashore = () => leave();
   // To another place on the deck.
   function go(station) {
     if (!aboard || at === station) return;
@@ -119,7 +120,6 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   }
   function letGo() {
     held.clear();
-    caught.clear();
     grips.let();
     for (const c of controls) if (c.kind === "hold") works.ctl[c.id] = 0;
   }
@@ -194,8 +194,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (c.kind === "hold") {
       if (press) {
         touch(id);
-        const no = id === "pitch" ? works.barred : ["ahead", "astern", "port", "starboard"].includes(id) && ctl.fast ? "madeFast" : null;
-        if (works.wrecked) return say(refusals.wrecked);
+        const no = works.bars(id);
         if (no) return say(refusals[no]);
         if (id === "pitch" && works.engine.turns < 0.3) say(refusals.noSteam);
       }
@@ -206,9 +205,9 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (id === "crew") {
       const crew = (works.crew[at.id] = !works.crew[at.id]);
       for (const q of controls) if (q.kind === "hold") ctl[q.id] = 0;
-      return say(crew ? `The ${at.crew} takes the ${at.name.toLowerCase()} again, for $${(rates.day[at.id] / 100).toFixed(2)} a day.` : `The ${at.crew} steps back. The ${at.name.toLowerCase()} is yours.`);
+      return say(crew ? `The ${at.crew} takes the ${at.name.toLowerCase()} again, for ${money(rates.day[at.id])} a day.` : `The ${at.crew} steps back. The ${at.name.toLowerCase()} is yours.`);
     }
-    if (c.kind === "read") return void say(id === "gauge" ? `${round(works.boiler.pressure / 6.895)} pounds. The valve lifts at ninety.` : works.boiler.water <= 0 ? "No water in sight! Start the pump now, and let the fire die." : `The glass stands ${works.boiler.water > 0.75 ? "high" : works.boiler.water > 0.4 ? "about half full" : works.boiler.water > 0.18 ? "low" : "very low"}.`);
+    if (c.kind === "read") return void say(id === "gauge" ? `${round(works.boiler.pressure / psi)} pounds. The valve lifts at ninety.` : works.boiler.water <= 0 ? "No water in sight! Start the pump now, and let the fire die." : `The glass stands ${works.boiler.water > 0.75 ? "high" : works.boiler.water > 0.4 ? "about half full" : works.boiler.water > 0.18 ? "low" : "very low"}.`);
     touch(id);
     if (["damper", "feed"].includes(id)) { ctl[id] = ctl[id] ? 0 : 1; return voices.strike([["lever", 0.8, 0]]); }
     const answer = works.act(id);
@@ -222,7 +221,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     say(alone ? "The crew is back at every place, and on the payroll." : "All three places are yours. Only the two men on the lines are paid now.", 6);
   }
   const keys = keyboard({
-    pose, held, caught, work, stir: api.invalidate, free: ["escape", "f", "0", "e", "i"],
+    pose, held, work, stir: api.invalidate, free: ["escape", "f", "0", "e", "i"],
     find: (k) => byKey(controls, k),
     press(k) {
       const station = stations[+k - 1];
@@ -235,15 +234,11 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     },
   });
   const key = (e, down) => aboard && keys(e, down);
-  const turn = notches(work);
   const within = { get grabs() { return model.grabs.filter((g) => control(g.name)); }, get hot() { return model.hot; } };
   const grips = hands({
     viewer, canvas, control, work,
     model: () => (aboard && model && !pose.photo ? within : null),
-    pull(c, dx, dy) {
-      if (c.kind === "slide") return set(c.id, works.ctl[c.id] - dy / 190);
-      turn(c, dx, dy);
-    },
+    pull: (c, dx, dy) => set(c.id, works.ctl[c.id] - dy / 190), // the throttle
     invalidate: api.invalidate, far: 3.4,
   });
 
@@ -274,7 +269,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (pay) inventory.trade({ pay, did: "piles" });
     keep();
     const test = `${q.blows} blows, and the last drove it ${inches(q.set)} of an inch`.replace(" 0 of an inch", " not at all");
-    say(`Pile ${heads.length} will do: ${test}. ${pay ? `${money(pay)} go into your purse.` : left > 0 ? `Its ${money(left)} go to what you owed.` : `It has cost ${money(-left)} more than it brought, and you owe ${money(account.owed)}.`}${owed && pay ? " What you owed is paid." : ""}${heads.length % 8 ? "" : heads.length === stakes.length ? " That was the last one." : " This row is full, and the carpenters cap it."}`, 10);
+    say(`Pile ${heads.length} will do: ${test}. ${pay ? `${money(pay)} go into your purse.` : left > 0 ? `Its ${money(left)} go to what you owed.` : `It has cost ${money(-left)} more than it brought, and you owe ${money(account.owed)}.`}${owed && pay ? " What you owed is paid." : ""}${heads.length % each ? "" : heads.length === stakes.length ? " That was the last one." : " This row is full, and the carpenters cap it."}`, 10);
     toDay();
     api.changed();
   }
@@ -282,32 +277,30 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     account.repair(what);
     const mend = () => { works.mend(); clearWreck(); idle = 0; api.changed(); };
     const [title, text] = wrecks[what];
-    wreckNote([title, `${text} It costs you ${money(rates[what])}.`], ["Mend it and go on", mend], ["Leave it to the crew", () => { mend(); works.secure(); leave(); }]);
+    wreckNote([title, `${text} It costs you ${money(rates[what])}.`], ["Mend it and go on", mend], ["Leave it to the crew", () => { mend(); leave(); }]);
   }
 
   // --- The picture. ---
-  function draw(dt) {
+  function draw() {
     // The last one is drawn in the leads until the scow has cast off from it.
     const count = standing();
     model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, stakes[count]);
     model.raft(max(0, stakes.length - heads.length - works.slung - +!!(works.pile && !works.pile.passed)), sea.level, clock);
-    const move = model.show(works, reducedMotion.matches ? 0 : clock, dt);
+    model.show(works, reducedMotion.matches ? 0 : clock);
     for (const name in voices.places) model.spot({ hammer: "head", engine: "drum", stack: "stack", deck: "plug" }[name], voices.places[name]);
     // The blow comes from where the hammer is, and not from the block above it.
     voices.places.hammer.y = works.deck + works.hammer.z;
-    return move;
   }
   const distance = () => hypot(pose.x - works.x, pose.y - works.y);
   const atEdge = () => hypot(pose.x - deck.edge[0], pose.y - deck.edge[1]) < NEAR && abs(pose.z - deck.z) < 1.5;
 
   return {
-    board, leave, key, keep,
+    leave, key,
     stands: afloat,
     get aboard() { return aboard; },
     get model() { return model; },
     get works() { return works; },
     get account() { return account; },
-    get lively() { return moving; },
     release: letGo,
     has: (id) => id === "piledriver",
     show(id) {
@@ -322,7 +315,6 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     },
     step(dt, now) {
       const far = distance(), here = available() && far < SEEN;
-      moving = false;
       if (!here) {
         const was = !!model?.group.visible;
         if (aboard) leave(true);
@@ -339,26 +331,26 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       let moved = !model.group.visible;
       model.group.visible = true;
       if (aboard) {
-        push(controls, { held, caught, set, value: (id) => works.ctl[id] }, dt);
+        push(controls, { held, set, value: (id) => works.ctl[id] }, dt);
         works.step(min(dt, 0.25));
         // Nobody is paid for standing about.
         if ((idle += dt) < REST && !works.over && !works.wrecked) account.pass(dt, works.crew);
         hear();
-        moving = true;
       }
       shown += dt;
       const due = now >= tick;
-      if (aboard || moved || due && far < ALIVE && !viewer.software && !reducedMotion.matches || due && shown > 20) {
-        draw(shown);
+      if (aboard || moved || now >= drawn && far < ALIVE && !viewer.software && !reducedMotion.matches || due && shown > 20) {
+        draw();
         steam.update([], min(0.2, shown), viewer.camera, (tools, passed) => breathe(works, model, tools, passed));
         shown = 0;
+        drawn = now + RIDES;
         moved = true;
       }
       if (aboard) ride(dt);
       if (due) {
         tick = now + (viewer.software ? 400 : aboard ? 90 : 140);
         word();
-        if (aboard) { refresh(); calls.make("Go ashore", ashore, true); if (clock % 10 < 0.2) keep(); } else calls.make(atEdge() ? `Row out to the pile driver` : "", () => board(), true);
+        if (aboard) { refresh(); calls.make("Go ashore", () => leave(), true); if (clock % 10 < 0.2) keep(); } else calls.make(atEdge() ? `Row out to the pile driver` : "", () => board(), true);
       }
       voices.update(aboard ? works : null, dt);
       return moved;

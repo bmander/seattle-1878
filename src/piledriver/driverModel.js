@@ -2,16 +2,16 @@ import * as T from "three";
 import { randomSeries } from "../evening.js";
 import { carMaterial } from "../engines/carModel.js";
 import { dial, needle } from "../machinery/drawings.js";
-import { barrel, bucket, coil, stick } from "../machinery/things.js";
+import { barrel, both, bucket, coil, stick } from "../machinery/things.js";
 import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/workshop.js";
 import { chance } from "../maths.js";
-import { boom, CAP, each, hammer, pile, scow, stakes } from "./driverPlan.js";
+import { VALVE } from "./driverEngine.js";
+import { APART, boom, CAP, each, hammer, pile, scow, stakes } from "./driverPlan.js";
 import { bending } from "./pitching.js";
 // The scow with its leads, hammer, boiler and hoisting engine, the piles that lie in the boom,
 // hang alongside, stand in the leads and are driven, and the caps on the rows that are full.
 // The scow has its own frame, see driverPlan.js. The piles stand in the axes of the town.
 const { PI, atan2, cos, max, min, sin } = Math;
-const both = [-1, 1];
 const A = scow.long / 2, B = scow.wide / 2, S = scow.leads;
 const UP = { s: -3.4, r: 0.52, foot: 0.16, top: 2.5 }; // the boiler
 const DR = { s: 0.5, z: 0.72, r: 0.19 }; // the drum, and the shaft with the winch heads
@@ -21,7 +21,7 @@ const HEAD = [S + 0.02, 0, scow.tall - 0.35]; // the block over the leads
 const FOOT = [6.35, 0, 0.42]; // the sheave at the foot of them
 const LIFT = [S - 0.02, -0.62, scow.tall - 0.55]; // the block of the pile line
 const PULL = [-0.12, 1.02, 0.55]; // the pivot of the friction lever
-export const spots = { stack: [UP.s, 0, 5.3], valve: [UP.s + 0.2, 0.2, UP.top + 0.3], whistle: [UP.s - 0.2, 0.15, UP.top + 0.5], drum: [DR.s, 0, DR.z], head: HEAD, plug: [UP.s, -0.6, 0.5] };
+const spots = { stack: [UP.s, 0, 5.3], valve: [UP.s + 0.2, 0.2, UP.top + 0.3], whistle: [UP.s - 0.2, 0.15, UP.top + 0.5], drum: [DR.s, 0, DR.z], head: HEAD, plug: [UP.s, -0.6, 0.5] };
 
 // --- Parts of the scow that never move. ---
 function hull() {
@@ -185,7 +185,7 @@ function monkey() {
   b.open = 8;
   b.cut("cast", "z", [0, h], [[S - 0.24, -0.27], [S + 0.24, -0.27], [S + 0.24, 0.27], [S - 0.24, 0.27]], { bevel: 0.02 });
   // Lips that run on both sides of the leads, and the staple for the line.
-  for (const l of both) for (const s of both) b.block("cast", [S + s * 0.14 - 0.0, S + s * 0.24], [l * 0.26, l * 0.36], [0.06, h - 0.06], 0.012);
+  for (const l of both) for (const s of both) b.block("cast", [S + s * 0.14, S + s * 0.24], [l * 0.26, l * 0.36], [0.06, h - 0.06], 0.012);
   b.turned("worn", [S, 0, -0.004], [S, 0, 0.02], [[0, 0.2], [1, 0.22]], 24, 2);
   b.pipe("worn", [[S, -0.1, h - 0.02], [S, -0.1, h + 0.16], [S, 0.1, h + 0.16], [S, 0.1, h - 0.02]], 0.026, { bend: 0.09 });
   return b;
@@ -229,7 +229,9 @@ export function driverModel(scene) {
     grabs.push(box);
   }
   put(hull());
-  const frame = put(leads()), kettle = put(boiler()), bed = put(engine()), stores = put(cargo());
+  put(leads());
+  put(engine());
+  const kettle = put(boiler()), stores = put(cargo());
 
   // Shafts. The drum turns with the hammer line, the rest with the engine.
   const crank = new T.Group(), shaft = new T.Group();
@@ -283,13 +285,12 @@ export function driverModel(scene) {
   const friction = put(lever(PULL, 1.05)), throttle = put(lever([-1.25, 0.86, 0.95], 0.35));
   const swing = put((() => { const b = shop([UP.s - 0.05, -0.2, 3.25]); b.open = 8; b.rod("iron", [UP.s - 0.05, -0.12, 3.25], [UP.s - 0.05, -0.3, 3.25], 0.012, 0.012, 6).rod("iron", [UP.s - 0.05, -0.3, 3.25], [UP.s + 0.25, -0.3, 3.25], 0.012, 0.012, 6).rod("iron", [UP.s + 0.24, -0.3, 3.25], [UP.s + 0.24, -0.45, 1.95], 0.005, 0.005, 4).ring("iron", [UP.s + 0.24, -0.45, 1.9], [0, 1, 0], 0.045, 0.007, 12, 5); return b; })());
   // The gauge with its needle, and the water in the glass.
-  const face = plate(engineMaterial(metal.uniforms, dial(90)), [UP.s - 0.1, -UP.r - 0.066, 1.98], [1, 0, 0], [0, 0, 1], 0.24, 0.24);
+  const face = plate(engineMaterial(metal.uniforms, dial(VALVE)), [UP.s - 0.1, -UP.r - 0.066, 1.98], [1, 0, 0], [0, 0, 1], 0.24, 0.24);
   const hand = put((() => { const c = [UP.s - 0.1, -UP.r - 0.07, 1.98], b = shop(c); b.cut("black", "l", [c[1], c[1] - 0.002], rect(c[0] - 0.004, c[0] + 0.004, c[2] - 0.03, c[2] + 0.088)); return b; })());
   const water = put((() => { const c = [UP.s + 0.36, -0.48, 1.42], b = shop(c); b.open = 8; b.rod("water", c, [c[0], c[1], c[2] + 0.36], 0.0125, 0.0125, 8); return b; })());
   const fire = new T.Mesh(new T.PlaneGeometry(0.34, 0.16), glowMaterial([1, 0.32, 0.07], 1.4));
   fire.position.copy(three([UP.s, -UP.r - 0.105, 0.24]));
   scowGroup.add(face, fire);
-  fire.rotation.y = 0;
 
   const G = [["coal", stores, [-5.3, -1.75, 0.5], [0.9, 1.75, 1]], ["damper", swing, [UP.s + 0.24, -0.45, 1.95], [0.14, 0.12, 0.4]], ["feed", kettle, [UP.s + 0.74, -0.82, 0.55], [0.3, 0.34, 1]],
     ["whistle", kettle, [spots.whistle[0], spots.whistle[1], UP.top + 0.35], [0.2, 0.2, 0.5]], ["gauge", kettle, [UP.s - 0.1, -UP.r - 0.03, 1.98], [0.28, 0.1, 0.28]], ["glass", kettle, [UP.s + 0.36, -0.48, 1.6], [0.1, 0.12, 0.46]],
@@ -324,35 +325,33 @@ export function driverModel(scene) {
   const flag = put((() => { const b = shop(); b.open = 8; b.rod("fir", [0, 0, -8], [0, 0, 1.9], 0.035, 0.025, 7); b.shade = 1.5; b.face("red", [0, 0.02, 1.86], [-0.52, 0.06, 1.8], [-0.5, 0.02, 1.5], [0, 0.02, 1.46]); return b; })(), ware);
   // A twelve inch cap on every row that is full, notched to the piles and bolted.
   const caps = many((() => {
-    const b = shop(), wide = 3.2 * (each - 1) + 1.2;
+    const b = shop(), wide = APART * (each - 1) + 1.2;
     b.open = 8;
     b.block("fir", [-wide + 0.6, 0.6], [-0.155, 0.155], [0, 0.31], 0.01);
-    for (let i = 0; i < each; i++) b.rod("rust", [-3.2 * i, 0, 0.3], [-3.2 * i, 0, 0.33], 0.035, 0.03, 8);
+    for (let i = 0; i < each; i++) b.rod("rust", [-APART * i, 0, 0.3], [-APART * i, 0, 0.33], 0.035, 0.03, 8);
     return b.mesh(metal).geometry;
   })(), stakes.length / each);
 
-  const down = new T.Vector3(0, -1, 0), to = new T.Vector3(), from = new T.Vector3(), turn = new T.Quaternion(), one = new T.Vector3(1, 1, 1), matrix = new T.Matrix4(), way = new T.Vector3();
+  const down = new T.Vector3(0, -1, 0), to = new T.Vector3(), turn = new T.Quaternion(), one = new T.Vector3(1, 1, 1), matrix = new T.Matrix4(), way = new T.Vector3();
   // A strand from one point to another, both in the frame of the scow.
   function rope(mesh, a, c) {
-    from.copy(a);
     way.copy(c).sub(a);
     const long = way.length();
-    mesh.position.copy(from);
+    mesh.position.copy(a);
     mesh.quaternion.setFromUnitVectors(down, way.divideScalar(long || 1));
     mesh.scale.set(1, long, 1);
   }
   const headOf = three(HEAD), liftFrom = three(LIFT), eye = new T.Vector3(), foot = new T.Vector3();
-  let theta = null, reeled = 0, told = "";
+  let told = "";
   return {
     group, scow: scowGroup, grabs, hot,
-    parts: { frame, bed, standing, float, caps, flag },
-    spot: (name, out = new T.Vector3()) => out.copy(three(spots[name])).applyMatrix4(scowGroup.matrixWorld),
+    parts: { standing },
+    spot: (name, out) => out.copy(three(spots[name])).applyMatrix4(scowGroup.matrixWorld),
     // The heads of the driven piles, so many of them, where the sea stands, and the stake with the flag.
     stand(count, heads, sea, next) {
       const key = `${count} ${heads.slice(0, count).map((z) => z.toFixed(2)).join()}`;
       if (key !== told) {
         told = key;
-        turn.identity();
         for (let i = 0; i < count; i++) {
           const { x, y, bent } = stakes[i], full = count >= (bent + 1) * each;
           standing.setMatrixAt(i, matrix.compose(to.set(x + 0.07 * (chance(i, 4) - 0.5), full ? CAP : heads[i], -y + 0.07 * (chance(i, 6) - 0.5)), turn.setFromAxisAngle(way.set(0, 1, 0), 6.28 * chance(i, 8)), one));
@@ -372,7 +371,7 @@ export function driverModel(scene) {
     raft(count, sea, clock) {
       float.count = min(count, 14);
       for (let i = 0; i < float.count; i++) {
-        const y = boom.y[1] - 0.55 - 0.6 * i, x = boom.x[1] - 0.8 - 1.0 * chance(i, 12), flip = i % 2;
+        const y = boom.y[1] - 0.55 - 0.6 * i, x = boom.x[1] - 0.8 - chance(i, 12), flip = i % 2;
         to.set(flip ? x - pile.long - 0.2 : x, sea - 0.03 + 0.02 * sin(clock * 0.9 + i * 1.7), -y);
         way.set(flip ? 1 : -1, 0.004, 0.012 * (chance(i, 5) - 0.5)).normalize();
         float.setMatrixAt(i, matrix.compose(to, turn.setFromUnitVectors(down, way), one));
@@ -380,20 +379,17 @@ export function driverModel(scene) {
       float.instanceMatrix.needsUpdate = true;
     },
     // Everything on the scow as the works have it.
-    show(d, clock, dt) {
+    show(d, clock) {
       const { hammer: h, engine: e, boiler, ctl, pile: q } = d, calm = 0.004;
       scowGroup.position.set(d.x, d.deck + 0.012 * sin(clock * 0.8), -d.y);
       scowGroup.rotation.set(calm * sin(clock * 0.61 + 1), calm * 0.5 * sin(clock * 0.23), calm * 0.6 * sin(clock * 0.47));
       scowGroup.updateMatrixWorld(true);
       ram.position.y = h.z;
-      rope(line, headOf, from.set(S, h.z + hammer.long + 0.15, 0).clone());
+      rope(line, headOf, foot.set(S, h.z + hammer.long + 0.15, 0));
       // The drum follows the hammer, the wheels follow the engine.
-      const gone = theta === null ? 0 : e.theta - theta;
-      theta = e.theta;
       crank.rotation.z = -e.theta;
       shaft.rotation.z = e.theta / 5;
-      reeled = -(h.z / DR.r);
-      drum.rotation.z = reeled - shaft.rotation.z;
+      drum.rotation.z = -h.z / DR.r - shaft.rotation.z;
       for (const { mesh, head, l, long } of rods) {
         const w = e.theta + (l > 0 ? 0 : -PI / 2), cs = CR.arm * cos(w), cz = -CR.arm * sin(w), s = cs - Math.sqrt(long * long - cz * cz);
         mesh.position.copy(three([CR.s + cs, l * CY.l, CR.z + cz]));
@@ -401,7 +397,7 @@ export function driverModel(scene) {
         head.position.copy(three([CR.s + s, l * CY.l, CR.z]));
       }
       friction.rotation.z = ctl.friction ? 0.42 : -0.12;
-      throttle.rotation.z = 0.5 - ctl.throttle * 1.0;
+      throttle.rotation.z = 0.5 - ctl.throttle;
       swing.rotation.z = ctl.damper ? 0 : 0.5;
       hand.rotation.z = -needle(boiler.pressure);
       water.scale.y = max(0.01, min(1, boiler.water));
@@ -435,7 +431,6 @@ export function driverModel(scene) {
         rope(lift, liftFrom, foot.set(S - 0.2, 1.1, 0.85));
       }
       group.updateMatrixWorld(true);
-      return gone;
     },
     eye: ([s, l], tall) => eye.set(s, tall, -l).applyMatrix4(scowGroup.matrixWorld),
   };
