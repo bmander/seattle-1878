@@ -1457,9 +1457,7 @@ main.photo #activeFits{display:none}
 #weatherPanel table {width:100%;margin-top:11px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #weatherPanel :is(th,td) {padding:4px 0 4px 9px;text-align:right;vertical-align:top;font-weight:normal;white-space:nowrap;border-top:1px solid #fff3dc1c}
 #weatherPanel th:first-child {padding-left:0;text-align:left;white-space:normal;color:#bac8d0}
-#weatherPanel :is(thead,.across) th {padding-bottom:2px;font-size:11px;color:#adb8be}
-#weatherPanel thead th {border:0}
-#weatherPanel .across th {padding-top:9px}
+#weatherPanel thead th {padding-bottom:2px;border:0;font-size:11px;color:#adb8be}
 #weatherPanel th small {font-size:11px;white-space:nowrap;color:#adb8be}
 #weatherPanel th .seen {display:block}
 #weatherPanel .faint {color:#97a3ac}

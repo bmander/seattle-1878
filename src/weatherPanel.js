@@ -18,24 +18,19 @@ function entry(c) {
   const text = (SHORT[c.text] ?? c.text).replace(" °F", "°") + (c.doubted ? " *" : "");
   return h("td", { className: c.text === "Left blank" ? "faint" : "", title: c.more }, text);
 }
-// A line to a place, first of the day itself and then of the one whose weather the walk has.
-function record(days) {
-  if (!days.some(({ found }) => found)) return h("p", { className: "none" }, "No record of this day is known.");
-  const columns = COLUMNS.filter(([name]) => !name.startsWith("Snow") || days.some(({ found }) => of(found, name).some((c) => c && c.text !== "None")));
-  const across = (words) => h("tr", { className: "across" }, h("th", { colSpan: columns.length + 1 }, words));
+// A line to a place.
+function record(found) {
+  if (!found) return h("p", { className: "none" }, "No record of this day is known.");
+  const columns = COLUMNS.filter(([name]) => !name.startsWith("Snow") || of(found, name).some((c) => c && c.text !== "None")), seen = of(found, "Seen");
   return h("table", {},
     h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Record"), columns.map(([name, short]) => h("th", { scope: "col", title: name }, short)))),
-    days.map(({ found, heading }) => h("tbody", {}, heading && across(heading), found ? found.places.map((place, i) => {
-      const seen = of(found, "Seen")[i];
-      return h("tr", {}, h("th", { scope: "row" }, place, " ", h("small", {}, PLACES[place]), seen && h("small", { className: "seen" }, seen.text)),
-        columns.map(([name]) => entry(of(found, name)[i])));
-    }) : across("None known"))));
+    h("tbody", {}, found.places.map((place, i) => h("tr", {},
+      h("th", { scope: "row" }, place, " ", h("small", {}, PLACES[place]), seen[i] && h("small", { className: "seen" }, seen[i].text)),
+      columns.map(([name]) => entry(of(found, name)[i]))))));
 }
 function content(diaries, at) {
-  const day = Math.floor(at), other = lender(day), days = [{ found: written(diaries, day) }];
-  if (other !== null) days.push({ found: written(diaries, other), heading: `${date(other)}, the day the walk borrows` });
-  const table = record(days), own = days[0].found;
-  const read = own?.places.map((place, i) => [place, of(own, "When read")[i]]).filter(([, c]) => c).map(([place, c]) => `${c.text} at ${place}${c.doubted ? ", which the archive doubts" : ""}`);
+  const day = Math.floor(at), other = lender(day), found = written(diaries, day), table = record(found);
+  const read = found?.places.map((place, i) => [place, of(found, "When read")[i]]).filter(([, c]) => c).map(([place, c]) => `${c.text} at ${place}${c.doubted ? ", which the archive doubts" : ""}`);
   return {
     body: [
       h("p", { className: "origin" }, h("b", {}, "Inferred"), " " + origin(diaries, at)),
@@ -43,8 +38,8 @@ function content(diaries, at) {
       table.textContent.includes("*") && h("p", {}, "* The archive’s own checks doubt this entry."),
     ],
     method: [
-      own && h("p", {}, "A record gives the highest and lowest temperature of a day and its rain, not the hours or the clouds. Those are always inferred."),
-      other !== null && h("p", {}, `${own ? "The walk does not use the record of this day. It" : "The walk"} shows the weather of ${date(other)}, which is itself inferred.`),
+      found && h("p", {}, "A record gives the highest and lowest temperature of a day and its rain, not the hours or the clouds. Those are always inferred."),
+      other !== null && h("p", {}, `The walk shows the weather of ${date(other)}, which is itself inferred.`),
       h("p", {}, reasons(diaries, other ?? day)),
       h("p", {}, inferred(at).more + (read?.length ? ` When the thermometer was read that day it stood at ${read.join(" and ")}.` : "")),
     ],

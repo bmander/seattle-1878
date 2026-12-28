@@ -42,8 +42,8 @@ export function written(book, at) {
 export function basis(book, at) {
   const day = Math.floor(at), good = (place, ...list) => list.every((what) => { const e = entry(book, place, what, day); return e !== null && ![e].flat()[2]; });
   return {
-    hours: ["Olympia", "Esquimalt"].find((place) => good(place, "PRCP")) ?? null,
-    warmth: good("Olympia", "TMAX", "TMIN") ? "Olympia" : good("Esquimalt", "TMIN") ? "Esquimalt" : null,
+    hours: ["Seattle", "Olympia", "Esquimalt"].find((place) => good(place, "PRCP")) ?? null,
+    warmth: good("Seattle", "TMAX", "TMIN") ? "Seattle" : good("Olympia", "TMAX", "TMIN") ? "Olympia" : good("Esquimalt", "TMIN") ? "Esquimalt" : null,
   };
 }
 const WALK = dayOf(decimal("1878-05-01")), EVE = dayOf(decimal("1856-01-25"));
@@ -53,7 +53,8 @@ export function reasons(book, at) {
   const from = (place) => (place ? `the diary of ${place} and ${air}` : air);
   return [
     `Clouds, rain and fog are the hours of the most similar day at the Seattle airport from 1948 to 1978, found by ${from(hours)}.`,
-    `How warm and how cold it became is reckoned from ${warmth === hours ? "the same" : from(warmth)}.`,
+    hours === "Seattle" ? "A day with rain in the record has the hours of one with rain, and a dry day those of a dry one." : "",
+    warmth === "Seattle" ? "The highest and lowest temperature are those of the record." : `How warm and how cold it became is reckoned from ${warmth === hours ? "the same" : from(warmth)}.`,
     day === WALK ? "Of the similar days, one was taken with gaps in the evening clouds, as the walk was painted." : "",
     day === EVE || day === EVE + 1 ? "One was taken that fits the account of T. S. Phelps, who was at the Battle of Seattle: the night of January 25 set in overcast and misty, and they fought beneath an overcast sky." : "",
   ].filter(Boolean).join(" ");
@@ -70,7 +71,7 @@ export function inferred(at) {
 // What that rests on, in a few words.
 export function origin(book, at) {
   const day = Math.floor(at), other = lender(day), { hours, warmth } = basis(book, day), place = hours ?? warmth;
-  return other !== null ? `from ${date(other)}, twelve years ${other > day ? "later" : "earlier"}`
+  return other !== null ? `from ${date(other)}, twelve years later`
     : place ? `from the day’s record at ${place}` : "from old barometer readings";
 }
 // A date without the day of the week.
