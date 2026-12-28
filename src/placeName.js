@@ -47,6 +47,7 @@ export function region({ x, y }, terrain, year = 1878) {
   if (west) return west;
   const later = year >= GROWN && beyond(x, y);
   if (later) return later;
+  if (year < GROWN && x < -1700 && y < -2300) return x < -3500 && y > -3300 ? "Pigeon Point" : "Mouth of the Duwamish";
   const [u, v] = terrain.local(x, y);
   if (year < PLATTED) return unplatted(x, y, [u, v]);
   if (terrain.onPier(x, y)) return x < -479 ? "Yesler’s Wharf" : "Yesler’s Mill";
