@@ -326,9 +326,9 @@
   "28": 5.56, "29": 5.56, "30": 3.53, "31": 3.53, "289": 3.53, "288": 4.48, "287": 5.24, "38": 3.2, "41": 5.92, "42": 6.38,
   "44": 6.48, "45": 7.5, "43": 20.85, "0": 5.4, "33": 8.3, "32": 6.5, "34": 14.5, "36": 5.8},
  "shoreline": {
-  "note": "[v, u] at the tide. Shore break traced from AU. The bend nearest town and the southern taper are interpolated.",
+  "note": "[v, u] at the tide. Shore break traced from AU. From -964 to -1168 it is the edge of the water in EK of about 1890 and EL of about 1898, see docs/research/grant-street.md. The bend nearest town and the end in the south are interpolated.",
   "points": [
-   [-1300, 876], [-1080, 840], [-940, 793], [-820, 738], [-755, 701], [-717, 686], [-630, 635], [-530, 585], [-496, 569],
+   [-1300, 890], [-1168, 883], [-1123, 873], [-1091, 871], [-1056, 873], [-1019, 864], [-988, 837], [-964, 818], [-940, 793], [-820, 738], [-755, 701], [-717, 686], [-630, 635], [-530, 585], [-496, 569],
    [-448, 558], [-410, 560], [-365, 532], [-280, 400], [-180, 258]]},
  "first_trestle": {
   "note": "[u, v] of the Seattle and Walla Walla line of 1877. The bend and the piles from AU, the run beyond v=-800 from W, both met at the deck of the yard. Relaid on the shore by October 1880, AS.",

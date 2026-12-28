@@ -120,5 +120,8 @@
 "EG": {"there": ["CO0286"], "note": "The south end, the front and one of the kitchens behind."},
 "EH": {"there": ["CO0286"], "note": "Two bays and the door between them."},
 "EI": {"there": ["CO0295"], "note": "The front and the south end above the shops."},
-"EJ": {"there": ["S371"], "not yet": ["UN0350"], "note": "Fruit trees are where UN0350 was built. See docs/research/horton-home.md."}
+"EJ": {"there": ["S371"], "not yet": ["UN0350"], "note": "Fruit trees are where UN0350 was built. See docs/research/horton-home.md."},
+"EK": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "TF0522", "TF0513", "LW0046", "TF0564"], "not yet": ["TF0479", "TF0481", "TF0482"], "note": "Both rows of Grant Street, whole. The posts of a floor without walls stand over the water where the map of 1893 has the pattern shop, the office and the store room."},
+"EL": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "GS0001", "GS0002", "GS0003", "GS0004", "GS0005", "GS0006", "GS0009", "LW0045", "TF0485"], "gone": ["TF0513"], "note": "The five houses south of the old rows. The sawmill is a roof on posts."},
+"EM": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "GS0001", "GS0002", "GS0003", "GS0004", "GS0005", "GS0006", "GS0009", "LW0045", "TF0485"], "gone": ["TF0513", "TF0515"], "note": "The same houses as in EL."}
 }
