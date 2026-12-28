@@ -15,7 +15,7 @@ import { bedOf, unpack as unpackBed } from "./flats/bed.js";
 import { BOUNDS, point as pointOf } from "./alki/ground.js";
 import * as alki from "./alki/mesh.js";
 import { settle } from "./alki/shoals.js";
-import { drawBed, mudflats } from "./flats/mesh.js";
+import { mudflats } from "./flats/mesh.js";
 import { SEA, tide } from "./tide.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
@@ -888,7 +888,6 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   // The ground that the tide lays bare.
   const bed = unpackBed(flats), bedAt = bedOf(bed), mud = yield* mudflats(bed, { sky: cloud, air, uniforms });
   scene.add(mud.seen);
-  drawBed(bedAt);
   yield;
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
