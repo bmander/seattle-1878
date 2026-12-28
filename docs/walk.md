@@ -76,8 +76,9 @@ Nobody wrote down these hours in Seattle, so they are worked out from four thing
 
 So a wet week of 1878 is a wet week, but the hour of a single shower is borrowed. `python3 -m seattle.tools.weather check` tries the method on days whose weather is known:
 
-* On days of the 1950s, 62 percent come out rightly as clear, mixed or overcast, against 46 percent for any day of the season. Clear and overcast are confused on 5 percent. Wet and dry are right on 76 percent, against 55.
+* On days of the 1950s, 62 percent come out rightly as clear, mixed or overcast, against 46 percent for any day of the season. Clear and overcast are confused on 5 percent. Wet and dry are right on 76 percent, against 55. With a diary in Seattle itself, as from 1894 on, it is 63 and 83 percent.
 * In 1897 and 1898 the highest temperature of the day is off by 1.3 °C on average and the lowest by 1.0 °C.
+* From 1894 to 1903 the walk is within 0.7 °C of the highest and the lowest temperature that the observer noted, on average.
 * From 1851 to 1855 nothing is worked out. Each year has the weather of the year twelve years later.
 * From 1856 to 1871 there is only the reanalysis. In the years after, it has rain or none as the diaries do on about 80 percent of the days.
 

@@ -426,7 +426,7 @@ def later(tables, book):
     level = np.cumsum(tables[1], dtype=np.uint8)[-1]
     got = past(LAST + 1, ordinals(OWN)[1], book, before=(level/4 - 25, float(tables[2][-1])))
     more = written(got)
-    more[1][0] -= level  # the steps go on
+    more[1][0] = (int(more[1][0]) - int(level)) % 256  # the steps go on
     print(f"{(got['source'] == 3).sum()} of the {len(got['source'])} days after {date.fromordinal(LAST)} by the diary of Seattle")
     return [np.concatenate([a, b]) for a, b in zip(tables, more)]
 
