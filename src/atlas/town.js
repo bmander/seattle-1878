@@ -7,6 +7,7 @@ import { onPoint } from "../peninsula.js";
 import { GROWN } from "../placeName.js";
 import { prominent } from "../places.js";
 import { heading } from "../survey/photoGeometry.js";
+import { places, waters } from "./names.js";
 import { drawSheets, SEA } from "./sheets.js";
 
 export const evidence = {
@@ -18,7 +19,7 @@ const GOLD = "#ffd697", INK = "#121924", TEAL = "#2fd0b8";
 // Photographs so close on the screen share one number.
 const TOGETHER = 34;
 
-const BAY = [-790, -120], ALWAYS = { from: -Infinity, to: Infinity };
+const ALWAYS = { from: -Infinity, to: Infinity };
 const short = (name) => name.replace(/ (Street|Avenue)$/, "");
 
 // `show` says what to show and what is chosen. See index.js.
@@ -27,16 +28,18 @@ export function townPainter({ city, town, plan, ground, show }) {
   const old = city.roads.map(([a, b, half]) => ({ line: [a, b], width: 2 * half, box: boxOf([a, b]), ...ALWAYS }));
   const ways = (plan?.ways ?? []).filter((w) => w.record.kind === "street" && w.record.line?.length > 1)
     .map(({ record: r, start, end }) => ({ line: r.line, width: r.width ?? 12, name: r.name && short(r.name), from: start, to: end, box: boxOf(r.line) }));
+  const rails = (plan?.tracks ?? []).filter((t) => t.record.line?.length > 1).map(({ record: r, start, end }) => ({ line: r.line, from: start, to: end, box: boxOf(r.line), id: r.id }))
+    .filter((t, i, all) => t.id !== all[i - 1]?.id);
   const named = streets.roads.map((r) => ({ name: r.name, line: r.points, box: boxOf(r.points), ...ALWAYS }));
   const rights = [...streets.roads.flatMap((r) => r.edges), city.place.gulch.course, ...city.place.creek.lanes.map((lane) => lane.map((p) => onPoint(city.place, p)))];
-  let groups = [], labels = [];
+  let groups = [], labels = [], taken = [];
 
-  // A line through so many points. One more than it has closes a shape.
+  // A line through so many points. One more than it has closes a shape. This is view.px() for many.
   const trail = (g, view, line, points = line.length) => {
-    const s = view.scale, x = view.wide / 2 - view.x * s, y = view.high / 2 + view.y * s;
+    const [x, y] = view.px([0, 0]), [a, b] = view.px([1, 0]), [c, d] = view.px([0, 1]), [ax, ay, bx, by] = [a - x, b - y, c - x, d - y];
     for (let i = 0; i < points; i++) {
-      const p = line[i % line.length];
-      i ? g.lineTo(x + p[0] * s, y - p[1] * s) : g.moveTo(x + p[0] * s, y - p[1] * s);
+      const p = line[i % line.length], u = x + p[0] * ax + p[1] * bx, v = y + p[0] * ay + p[1] * by;
+      i ? g.lineTo(u, v) : g.moveTo(u, v);
     }
   };
   function fill(g, view, shapes, color) {
@@ -45,6 +48,34 @@ export function townPainter({ city, town, plan, ground, show }) {
     for (const shape of shapes) trail(g, view, shape, shape.length + 1);
     g.fillStyle = color;
     g.fill();
+  }
+  // Houses. From afar each is a dot, or it would be too small to see.
+  function houses(g, view, rows, color) {
+    if (view.scale > 0.3) return fill(g, view, rows.flatMap((r) => r.shapes), color);
+    const size = Math.max(1.3, 7.5 * view.scale), large = [];
+    g.fillStyle = color;
+    for (const r of rows) {
+      if ((r.box[2] - r.box[0]) * view.scale > 5) { large.push(...r.shapes); continue; }
+      const [x, y] = view.px(r.at);
+      g.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+    fill(g, view, large, color);
+  }
+  function railways(g, view, list) {
+    if (!list.length) return;
+    g.beginPath();
+    for (const { line } of list) trail(g, view, line);
+    const near = view.scale > 0.45;
+    g.lineJoin = "round";
+    g.strokeStyle = near ? "#2b3036" : "#1d2329";
+    g.lineWidth = near ? 3.4 : 1.4;
+    g.stroke();
+    if (!near) return;
+    g.setLineDash([6, 6]);
+    g.strokeStyle = "#a9a695";
+    g.lineWidth = 1.6;
+    g.stroke();
+    g.setLineDash([]);
   }
   // The streets go on together, so that no corner is lighter than the street.
   const paving = document.createElement("canvas");
@@ -62,7 +93,8 @@ export function townPainter({ city, town, plan, ground, show }) {
       p.lineWidth = Math.max(1, way.width * view.scale * 0.8);
       p.stroke();
     }
-    g.globalAlpha = 0.09;
+    // Thin lines need more light than broad ones.
+    g.globalAlpha = 0.13 + 0.13 * Math.max(0, Math.min(1, (0.6 - view.scale) / 0.5));
     g.drawImage(paving, 0, 0, view.wide, view.high);
     g.globalAlpha = 1;
   }
@@ -76,15 +108,34 @@ export function townPainter({ city, town, plan, ground, show }) {
     for (const s of groups) s.at = [0, 1].map((k) => s.all.reduce((sum, q) => sum + view.px(q.cam)[k], 0) / s.all.length);
   }
   const font = "600 14px ui, sans-serif";
+  // The waters and the country, before the buildings. A settlement has its name while houses stand there.
+  const settled = ({ at: [x, y] }) => town().within([x - 450, y - 450, x + 450, y + 450], show.year).length > 3;
+  function country(g, view) {
+    taken = groups.map(({ at: [x, y] }) => [x - 15, y - 15, x + 15, y + 15]);
+    if (!show.names) return;
+    for (const [list, face, color, space] of [[waters, "italic 400 19px display, serif", "#a3bed2", "0.5px"], [places, "600 12px ui, sans-serif", "#efe6cf", "1.4px"]]) {
+      g.font = face;
+      g.fillStyle = color;
+      if ("letterSpacing" in g) g.letterSpacing = space;
+      for (const place of list) {
+        const [x, y] = view.px(place.at), text = list === places ? place.name.toUpperCase() : place.name;
+        if (view.scale < place.least || view.scale >= place.most || x < -90 || y < -20 || x > view.wide + 90 || y > view.high + 20) continue;
+        if (list === places && (!stands(place, show.year) || (place.town && !settled(place)))) continue;
+        const half = g.measureText(text).width / 2 + 5, box = [x - half, y - 12, x + half, y + 9];
+        if (taken.some((b) => meets(b, box))) continue;
+        taken.push(box);
+        write(g, text, x, y + 5);
+      }
+      if ("letterSpacing" in g) g.letterSpacing = "0px";
+    }
+  }
   function name(g, view, rows) {
     labels = [];
     if (!show.names) return;
     g.font = font;
-    const taken = groups.map(({ at: [x, y] }) => [x - 15, y - 15, x + 15, y + 15]), bay = view.px(BAY);
-    taken.push([bay[0] - 62, bay[1] - 18, bay[0] + 62, bay[1] + 10]);
     // Others wait until they are wide enough on the screen.
     const wide = view.scale < 1.1 ? [] : rows.filter((r) => r.named && (r.box[2] - r.box[0]) * view.scale > 0.8 * g.measureText(r.name).width);
-    const chosen = [show.site, ...prominent].map((id) => id && town().byId(id)).filter((r) => r && stands(r, show.year));
+    const chosen = [show.site, ...(view.scale > 0.22 ? prominent : [])].map((id) => id && town().byId(id)).filter((r) => r && stands(r, show.year));
     for (const r of new Set([...chosen, ...wide])) {
       const [x, y] = view.px(r.at), w = g.measureText(r.name).width + 12, up = view.scale > 1 ? 33 : 25;
       if (x < 0 || y < 0 || x > view.wide || y > view.high) continue;
@@ -101,7 +152,7 @@ export function townPainter({ city, town, plan, ground, show }) {
     if (!show.names || view.scale < 0.35) return;
     g.font = "500 13px ui, sans-serif";
     g.fillStyle = show.paper ? "#fff7e9" : "#d8d3c6";
-    const put = [...labels.map(({ box: b }) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]), ...groups.map((s) => s.at)], said = new Map();
+    const put = taken.map((b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]), said = new Map();
     for (const way of show.year < GROWN || !ways.length ? named : ways) {
       if (!way.name || !meets(way.box, box) || !stands(way, show.year)) continue;
       const need = g.measureText(way.name).width + 16;
@@ -147,7 +198,7 @@ export function townPainter({ city, town, plan, ground, show }) {
     g.stroke();
   }
   function cone(g, view, q, bright) {
-    const [x, y] = view.px(q.cam), r = bright ? 90 : 34, turn = -heading(q), half = Math.min(1.45, (q.fov * Math.PI) / 360);
+    const [x, y] = view.px(q.cam), r = bright ? 90 : 34, turn = view.angle(heading(q)), half = Math.min(1.45, (q.fov * Math.PI) / 360);
     g.beginPath();
     g.moveTo(x, y);
     g.arc(x, y, r, turn - half, turn + half);
@@ -168,6 +219,7 @@ export function townPainter({ city, town, plan, ground, show }) {
     if (!paper) {
       fill(g, view, decks.filter((d) => stands(d, year) && meets(d.box, box)).map((d) => d.shape), "#66655f");
       pave(g, view, [...old, ...ways].filter((way) => meets(way.box, box) && stands(way, year)));
+      railways(g, view, rails.filter((way) => meets(way.box, box) && stands(way, year)));
     } else drawSheets(g, view, paper, view.again);
     if (show.rights) {
       g.beginPath();
@@ -176,10 +228,10 @@ export function townPainter({ city, town, plan, ground, show }) {
       g.lineWidth = 1.5;
       g.stroke();
     }
-    const rows = town().within(box, year), shapes = (list) => list.filter((r) => !r.ground).flatMap((r) => r.shapes);
+    const rows = town().within(box, year), built = rows.filter((r) => !r.ground);
     fill(g, view, rows.filter((r) => r.ground).flatMap((r) => r.shapes), paper ? "#29527230" : "#8fae8455");
-    if (show.evidence) for (const stage of ["later", "estimate", "control"]) fill(g, view, shapes(rows.filter((r) => r.stage === stage)), evidence[stage][0] + (paper ? "b0" : ""));
-    else fill(g, view, shapes(rows), paper ? "#29527280" : "#b9bdbb");
+    if (show.evidence) for (const stage of ["later", "estimate", "control"]) houses(g, view, built.filter((r) => r.stage === stage), evidence[stage][0] + (paper ? "b0" : ""));
+    else houses(g, view, built, paper ? "#29527280" : "#d3cfc2");
     for (const [id, color] of [[show.lit, "#fff7e9"], [show.site, "#ffb43c"]]) {
       const r = id && town().byId(id);
       if (!r || !stands(r, year)) continue;
@@ -190,14 +242,10 @@ export function townPainter({ city, town, plan, ground, show }) {
     }
 
     gather(view);
-    name(g, view, rows);
     g.textAlign = "center";
+    country(g, view);
+    name(g, view, rows);
     nameStreets(g, view, box);
-    if (show.names) {
-      g.fillStyle = "#9fb4c9";
-      g.font = "italic 400 21px display, serif";
-      write(g, "Elliott Bay", ...view.px(BAY));
-    }
     if (show.ray) {
       const { from, to, began } = show.ray, t = Math.max(0, Math.min(1, (now - began) / 420));
       const [a, b] = [view.px(from), view.px(to)], end = [0, 1].map((k) => a[k] + (b[k] - a[k]) * t);
@@ -227,7 +275,7 @@ export function townPainter({ city, town, plan, ground, show }) {
       const at = view.px([show.here.x, show.here.y]);
       g.beginPath();
       g.moveTo(...at);
-      g.arc(...at, 36, -show.here.yaw - 0.55, -show.here.yaw + 0.55);
+      g.arc(...at, 36, view.angle(show.here.yaw) - 0.55, view.angle(show.here.yaw) + 0.55);
       g.closePath();
       g.fillStyle = TEAL + "66";
       g.fill();

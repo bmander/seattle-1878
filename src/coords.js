@@ -22,3 +22,7 @@ export function mercator([x, y], n) {
 export function fromScene({ x, y, z }) {
   return { lat: lat0 + (s * x - c * z) / 111182, lng: lon0 + (c * x + s * z) / 75191, alt: y + 55 };
 }
+// The way from the axes of the walk to metres east and north of their origin, as a map with north up
+// has them, and back.
+export const northUp = ([x, y]) => [c * x - s * y, s * x + c * y];
+export const gridUp = ([east, north]) => [c * east + s * north, c * north - s * east];

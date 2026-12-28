@@ -221,7 +221,7 @@ write(dir + LAND_FILE, first);
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/survey/sightings.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(JSON.stringify(later.records)).update(ground);
-  for (const file of [...TOWN_FILES, "coast/base.bin"]) key.update(read("public/" + file));
+  for (const file of [...TOWN_FILES, "coast/base.bin", "distance/ranges.gz"]) key.update(read("public/" + file));
   const name = "build/sightings/" + key.digest("hex").slice(0, 16);
   if (!existsSync(name + ".gz")) {
     console.log("Finding the buildings in every photograph…");

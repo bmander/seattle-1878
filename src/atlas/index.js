@@ -14,14 +14,17 @@ import { credits, editions } from "../survey/sanborn.js";
 import { listed } from "../survey/sightedBy.js";
 import { sightingsOf } from "../survey/sightings.js";
 import { SUMMER as FIRST, LAST, WALK, lifeLine } from "../time.js";
+import { GROWN } from "../placeName.js";
+import { country } from "./names.js";
 import { loadGround } from "./sheets.js";
 import { evidence, townPainter } from "./town.js";
 import { MapView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-// The town from Denny Hill to the end of the peninsula.
-const TOWN = [-560, -930, 120, 620];
+// The town from Denny Hill to the end of the peninsula, and that of the later years from Lake Union
+// to the foot of Beacon Hill.
+const TOWN = [[-560, 0], [-330, 620], [120, 300], [60, -760], [-420, -930]], GROWN_TOWN = [[-620, 1500], [300, 1700], [2000, 500], [1500, -1900], [-900, -1500]];
 
 // `town()` gives the footprints and `plan()` the streets and wharves after 1878, null until they
 // are there. `site(id)` gives a building as the inspector knows it, `corner(at, year)` the words
@@ -32,7 +35,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   let ground = null, painter, keys, began, ending = null, wanted = null;
   // What to show and what is chosen, for the painter.
   const show = { photos: true, names: true, evidence: false, rights: false, paper: null, year: WALK, pool: photos, site: null, lit: null, bright: null, spot: null, here: null, ray: null };
-  const view = new MapView($("plan"), { paint: (g, v, now) => painter.paint(g, v, now), hover, pick });
+  const view = new MapView($("plan"), { paint(g, v, now) { painter.paint(g, v, now); measure(v); }, hover, pick });
   renew();
   loadGround().then((g) => { ground = g; view.draw(); }, (error) => console.error(error));
 
@@ -46,7 +49,16 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     const open = !panel.hidden;
     return wide() ? [40, 90, open ? panel.offsetWidth + 40 : 40, 90] : [24, 80, 24, open ? panel.offsetHeight + 24 : 150];
   };
-  const bring = ([x, y]) => view.fly(view.frame([x, y, x, y], margins(), Math.max(view.scale, 1.1)));
+  const bring = (at) => view.fly(view.frame([at], margins(), Math.max(view.scale, 1.1)));
+  // The scale bar, of a round length.
+  let long = 0;
+  function measure({ scale }) {
+    const most = 120 / scale, ten = 10 ** Math.floor(Math.log10(most)), metres = ten * [5, 2, 1].find((k) => k * ten <= most), px = Math.round(metres * scale);
+    if (px === long) return;
+    long = px;
+    $("mapScale").style.width = px + "px";
+    $("mapScale").textContent = metres < 1000 ? `${metres} m` : `${metres / 1000} km`;
+  }
   function year(value) {
     show.year = value;
     slider.value = value;
@@ -109,7 +121,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     // Come from a photograph: the camera, the building and the line between them.
     show.bright = from;
     const [x, y] = from.cam, [a, b] = place.at;
-    view.jump(view.frame([Math.min(x, a) - 25, Math.min(y, b) - 25, Math.max(x, a) + 25, Math.max(y, b) + 25], margins()));
+    view.jump(view.frame([[x, y], [a, b]].flatMap(([u, v]) => [[u - 25, v - 25], [u + 25, v + 25], [u - 25, v + 25], [u + 25, v - 25]]), margins()));
     show.ray = { from: [x, y], to: [a, b], began: calm.matches ? -Infinity : performance.now() };
     view.draw();
   }
@@ -125,7 +137,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     clear();
     const box = boxOf(all.map((q) => q.cam));
     open(`${all.length} photographs`, h("p", { className: "life" }, "Taken close together."),
-      Math.max(box[2] - box[0], box[3] - box[1]) > 6 && row(button("Come closer", () => { const to = view.frame(box, [110, 130, margins()[2] + 60, margins()[3] + 60], 5.5); view.fly({ ...to, scale: Math.max(to.scale, view.scale * 1.4) }); })),
+      Math.max(box[2] - box[0], box[3] - box[1]) > 6 && row(button("Come closer", () => { const to = view.frame(all.map((q) => q.cam), [110, 130, margins()[2] + 60, margins()[3] + 60], 5.5); view.fly({ ...to, scale: Math.max(to.scale, view.scale * 1.4) }); })),
       h("div", { className: "shots" }, [...all].sort((a, b) => a.when.best - b.when.best).map((q) => shot(q, null, () => print(q)))));
   }
   function spot(at, name, act) {
@@ -161,6 +173,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   // ---- the search box
   const places = placeNames.map(([key, name]) => ({ name, kind: "Place", at: findPlace(key, city).at, act: (year) => visit(key, year) }));
   const stops = landmarks.map((place, i) => ({ name: place.name, kind: "On foot, stop " + (i + 1), at: place.at, act: (year) => stand(place, year) }));
+  const afar = country.map(({ name, at }) => ({ name, kind: "Beyond the town", at, act: () => step(at, null, show.year) }));
   const starts = (place) => ({ name: place.name, kind: place.kind, run() { spot(place.at, place.name, place.act); bring(place.at); } });
   function matches(q) {
     const has = (text) => plain(text).includes(q);
@@ -168,7 +181,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     const houses = ranked(keys, q, (id) => sightingsOf(id).length);
     return [
       ...houses.slice(0, 14).map((r) => ({ name: r.name, kind: "Building", run: () => building(r.id) })),
-      ...[...stops, ...places].filter((p) => has(p.name)).slice(0, 8).map(starts),
+      ...[...stops, ...afar, ...places].filter((p) => has(p.name)).slice(0, 8).map(starts),
       ...corners.filter((c) => has(c.name)).slice(0, 6).map((c) => starts({ name: c.name.replace("&", "and"), kind: "Corner", at: c.at, act: () => step(c.at, null, show.year) })),
       ...photos.filter((q) => has(q.title)).slice(0, 5).map((q) => ({ name: q.title, kind: "Photograph", run() { print(q); bring(q.cam); } })),
     ];
@@ -177,7 +190,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     const q = plain(seek.value.trim()), rows = q.length < 2 ? null : matches(q);
     const line = (r) => h("button", { onclick() { hits.hidden = true; seek.value = ""; seek.blur(); r.run(); } }, r.name, h("small", {}, r.kind));
     hits.replaceChildren(...(rows ? rows.length ? rows.map(line) : [h("p", {}, "Nothing of that name on the map.")]
-      : [h("p", {}, "Good places to start"), ...stops.map(starts).map(line), h("p", {}, "All over town"), ...places.map(starts).map(line)]));
+      : [h("p", {}, "Good places to start"), ...stops.map(starts).map(line), h("p", {}, "Beyond the town"), ...afar.map(starts).map(line), h("p", {}, "All over town"), ...places.map(starts).map(line)]));
     hits.scrollTop = 0;
     hits.hidden = false;
   }
@@ -219,7 +232,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     const chosen = show.site && town().byId(show.site);
     if (chosen && !stands(chosen, show.year)) close();
   };
-  const whole = () => view.frame(TOWN, margins());
+  const whole = () => view.frame(show.year < GROWN ? TOWN : GROWN_TOWN, margins());
   $("mapHere").onclick = () => bring([show.here.x, show.here.y]);
   $("mapWhole").onclick = () => view.fly(whole());
   $("mapIn").onclick = () => view.fly({ scale: view.scale * 1.6 });
@@ -233,7 +246,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   dialog.addEventListener("keydown", (e) => {
     if (e.target.closest("input, button, a, summary, #mapFound") || e.ctrlKey || e.metaKey || e.altKey) return;
     const [x, y] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key] ?? [0, 0], step = 120 / view.scale;
-    if (x || y) view.fly({ x: view.x + x * step, y: view.y + y * step });
+    if (x || y) view.fly(view.moved(view, x * step, y * step));
     else if (e.key === "+" || e.key === "=") $("mapIn").click();
     else if (e.key === "-") $("mapOut").click();
     else return;

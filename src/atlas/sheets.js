@@ -1,7 +1,7 @@
 // What lies under the map: the ground, which mapGround.mjs has shaded in the build, and the
 // Sanborn maps as Web Mercator tiles, turned to the street grid.
 import { bytes } from "../bytes.js";
-import { mercator, toScene } from "../coords.js";
+import { gridUp, mercator, northUp, toScene } from "../coords.js";
 import { boxOf } from "../footprints.js";
 import { ALL, ARCHIVE, LOCAL, editions } from "../survey/sanborn.js";
 import { unpack } from "../survey/pointing.js";
@@ -76,35 +76,50 @@ export function drawSheets(g, view, year, loaded, single = false) {
 }
 
 // ---- The ground
-export const SEA = "#111d2c";
+const DEEP = [16, 28, 43], SHORE = [44, 72, 92], FLATS = [71, 76, 71];
+// Land by its height in metres. It is greener below and paler on the hills.
+const HEIGHTS = [[0, 70, 82, 72], [45, 88, 97, 80], [110, 116, 116, 95], [240, 142, 137, 116]];
+export const SEA = `rgb(${DEEP})`;
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function landAt(metres) {
+  const i = Math.max(1, HEIGHTS.findIndex(([h]) => h >= metres)), [[a, ...low], [b, ...high]] = [HEIGHTS[i - 1], HEIGHTS[i]];
+  return mix(low, high, (metres - a) / (b - a));
+}
 export async function loadGround() {
   const { head: parts, body } = unpack(await bytes("survey/seen/ground.gz"));
-  // The colour of every tone as four bytes, to write them all at once.
-  const colours = Uint8ClampedArray.from({ length: 1024 }, (_, i) => [17, 29, 44, 255][i % 4]);
-  for (let t = 1; t < 256; t++) colours.set([t * 0.5, t * 0.57, t * 0.62, 255], 4 * t);
-  const ink = new Uint32Array(colours.buffer);
+  // What mapGround.mjs means by the last byte of a square: for land its height, for water the flats
+  // in the upper half and the nearness of the shore in the lower.
+  const lands = Array.from({ length: 256 }, (_, k) => landAt(Math.min(k, 240))), waters = Array.from({ length: 256 }, (_, k) => mix(mix(DEEP, SHORE, (k & 15) / 15), FLATS, (k >> 4) / 15));
   let at = 0;
   for (const part of parts) {
-    const { wide, high } = part, tone = body.subarray(at, (at += wide * high)), canvas = document.createElement("canvas");
+    const { wide, high, step, fade = 0 } = part, n = wide * high, [cover, light, kind] = [0, 1, 2].map((k) => body.subarray(at + k * n, at + (k + 1) * n)), canvas = document.createElement("canvas");
+    at += 3 * n;
     canvas.width = wide;
     canvas.height = high;
-    const g = canvas.getContext("2d"), image = g.createImageData(wide, high), dots = new Uint32Array(image.data.buffer);
-    for (let k = 0; k < tone.length; k++) dots[k] = ink[tone[k]];
+    const g = canvas.getContext("2d"), image = g.createImageData(wide, high), { data } = image;
+    for (let k = 0, i = 0; k < n; k++, i += 4) {
+      const share = cover[k] / 255, lit = 0.3 + (0.7 * light[k]) / 160, land = lands[share === 1 ? kind[k] : 0], water = share < 1 ? waters[kind[k]] : DEEP;
+      for (let c = 0; c < 3; c++) data[i + c] = share * lit * land[c] + (1 - share) * water[c];
+      const x = k % wide, y = (k - x) / wide, rim = Math.min(x, y, wide - 1 - x, high - 1 - y) * step;
+      data[i + 3] = rim < fade ? (255 * rim) / fade : 255;
+    }
     g.putImageData(image, 0, 0);
-    Object.assign(part, { tone, canvas });
+    Object.assign(part, { cover, canvas });
   }
   return {
     draw(g, view) {
       g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "medium";
       for (const { canvas, x, y, wide, high, step } of parts) {
-        const [a, b] = view.px([x, y + high * step]);
-        g.drawImage(canvas, a, b, wide * step * view.scale, high * step * view.scale);
+        const [a, b] = view.px(gridUp([x, y + high * step])), k = step * view.scale;
+        if (a < view.wide && b < view.high && a + wide * k > 0 && b + high * k > 0) g.drawImage(canvas, a, b, wide * k, high * k);
       }
     },
     water(px, py) {
-      for (const { tone, x, y, wide, high, step } of [...parts].reverse()) {
-        const i = Math.floor((px - x) / step), j = Math.floor((y + high * step - py) / step);
-        if (i >= 0 && j >= 0 && i < wide && j < high) return !tone[j * wide + i];
+      const [east, north] = northUp([px, py]);
+      for (const { cover, x, y, wide, high, step } of [...parts].reverse()) {
+        const i = Math.floor((east - x) / step), j = Math.floor((y + high * step - north) / step);
+        if (i >= 0 && j >= 0 && i < wide && j < high) return cover[j * wide + i] < 128;
       }
       return true;
     },

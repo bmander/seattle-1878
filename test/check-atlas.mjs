@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { approach, during } from "../src/approach.js";
+import { country, waters } from "../src/atlas/names.js";
+import { gridUp, northUp, toScene } from "../src/coords.js";
 import { footprints, stands, wharves } from "../src/footprints.js";
 import { lives } from "../src/lives.js";
 import { inside } from "../src/outskirts.js";
@@ -62,8 +64,29 @@ const town = whole(footprints(city, records));
   console.log(met, "of", asked, "clear views can be clicked in", views.length, "photographs");
 }
 {
+  // The ground of the map: north is up, and it knows land from water, from the town out to the far shores.
   const { bytes: packed, meta: parts } = headed("dist/survey/seen/ground.gz"), start = packed.indexOf(10) + 1;
-  assert.equal(packed.length, start + parts.reduce((n, p) => n + p.wide * p.high, 0));
+  assert.equal(packed.length, start + parts.reduce((n, p) => n + 3 * p.wide * p.high, 0));
+  assert(Math.hypot(...gridUp(northUp([-7060, 430])).map((v, i) => v - [-7060, 430][i])) < 1e-6);
+  const sceneAt = (lat, lng) => { const p = toScene({ lat, lng, alt: 0 }); return [p.x, -p.z]; }, [a, b] = [sceneAt(47.6, -122.33), sceneAt(47.61, -122.33)].map(northUp);
+  assert(Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(b[1] - a[1] - 1112) < 1, "North is up");
+  let at = start;
+  for (const part of parts) (part.at = at), (at += 3 * part.wide * part.high);
+  // The share of land at a place, and how much of the water there is flats, from 0 to 15.
+  const square = (place) => {
+    const [east, north] = northUp(place);
+    for (const { x, y, wide, high, step, at } of [...parts].reverse()) {
+      const i = Math.floor((east - x) / step), j = Math.floor((y + high * step - north) / step), k = at + j * wide + i;
+      if (i >= 0 && j >= 0 && i < wide && j < high) return [packed[k] / 255, packed[k + 2 * wide * high] >> 4];
+    }
+  };
+  for (const { name, at } of country) assert.equal(square(at)[0], 1, `${name} lies in the water`);
+  for (const [name, ...at] of [["Seattle", 47.6019, -122.3325], ["the farm at Alki", 47.5775, -122.412], ["Bainbridge Island", 47.65, -122.54], ["Mercer Island", 47.565, -122.227]])
+    assert.equal(square(sceneAt(...at))[0], 1, `${name} lies in the water`);
+  for (const { name, at } of waters.filter(({ name }) => !/River/.test(name))) assert.equal(square(at)[0], 0, `${name} is dry`);
+  // In Lake Washington the close relief ends and the coarse one begins, at x 10000. No bar may show there.
+  for (let x = 9750; x < 10100; x += 8) for (let y = 300; y < 2600; y += 50) assert.equal(square([x, y])[0], 0, `Land in Lake Washington at ${x}, ${y}`);
+  assert(square([-2500, -2000])[1] > 8 && square([-790, -120])[1] === 0, "The tide flats show, and the bay is deep");
   assert.equal(new Set(town.rows.map((r) => r.id)).size, town.rows.length, "An id stands for one building");
   for (const id of prominent) assert(town.byId(id)?.named, `${id} has no name for the map`);
   const hotel = town.byId("S141");
