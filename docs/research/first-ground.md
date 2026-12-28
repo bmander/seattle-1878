@@ -4,6 +4,7 @@ The model of 1878 has streets that were filled, cut and planked. This is the gro
 
 ## Sources
 
+- The [Coast Survey of 1854](https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854), H-432, a "preliminary survey of Duwamish Bay" at 1:10,000 by the party of James Alden, drawn by W. B. McMurtrie and George Farquhar. It has a black block for each building. The month is not known. [Below](#the-houses-of-1854) is what the model takes from it.
 - The [plan of Lieutenant T. S. Phelps](https://en.wikipedia.org/wiki/Battle_of_Seattle_(1856)#/media/File:Plan_of_Seattle_1855-6.jpg), 1855 to 1856. It is not to scale. It was tied to the scene by Commercial, Mill and Main Street and by the houses that are known otherwise. North of Mill Street a place on it can be 50 m out, and more near the block house.
 - [Phelps's account of the war](https://archive.org/details/ReminiscencesOfSeattleWashingtonTerritoryAndTheU.S.Sloop-of-war), *Reminiscences of Seattle*, 1881, read in the text of the Internet Archive. The town stood on a small peninsula. A low neck of marshy ground joined it to the mainland, and a narrow channel through the bar of sand let the water of the swamp out to the bay. The south and west banks rose three to fifteen feet from the beach. In the model they rise 3 to 16. A mound "about thirty feet above the level of the bay" stood where the neck met the main. It is 26 to 28 here. Yesler made the neck firm with earth and sawdust before the war. In October 1855 there were about thirty houses. The second block house stood two hundred feet east of the hotel, as here.
 - [HistoryLink 11045](https://www.historylink.org/File/11045) on its errors: the north block house stood at Cherry Street, two blocks south of where he draws it, and the south one was built about two weeks after the battle.
@@ -43,13 +44,37 @@ The cut at Spring Street is less than the 25 feet of the record, for the hill be
 
 The course of the stream, the ford, the paths and the edge of the clearing are guesses. [Dzidzilalich, 1851](dzidzilalich.md) has the sources for the village.
 
+## The houses of 1854
+
+The survey draws 33 buildings in the town. Until it was used, the houses stood by Phelps's plan alone, and only 16 had a block of the survey within 30 m.
+
+**How it was laid on the scene.** NOAA's scan has 14,374 × 9,163 pixels. The ruled grid of the sheet gives north. Felker's house, Yesler's home and the cookhouse, whose places come from photographs, maps and documents, and the middle of Commercial Street give the rest. The four agree to 2, 4, 7 and 3 m, at 0.748 m a pixel. The mill, which was not used, comes out 3 m from its place.
+
+**A doubt.** By its scale of 1:10,000 the scan should have 0.847 m a pixel, and Alki fits that. With it, the known houses of Seattle miss by 13 to 31 m. So the draughtsmen seem to have drawn the town about an eighth too large, or the shore between is out. A single house is good to about 10 m.
+
+| On the survey | In the model |
+|---|---|
+| Felker's house, an L with its long side to the north and a wing at the east end | S406, as it was. The wing of the survey is shorter, see [its page](felker-house.md) |
+| A block of 19 by 8 m north of Mill Street | Yesler's mill, FT0023, now of that size |
+| Two blocks alone on the neck | the cookhouse, LE0009, which stays where the documents have it, and FT0008 |
+| Eight along the west side of Commercial Street from Washington to Jackson, and two behind them | FT0003 to FT0007, FT0026 to FT0030 |
+| Five along its east side, and six behind them in two lines | FT0013 to FT0017, FT0031 to FT0036 |
+| Three toward the south-east shore | Plummer's first house, FT0019, FT0037 and FT0038 |
+| Yesler's home and four more north of Mill Street | S382, FT0022, FT0039 to FT0041 |
+
+The houses were set in line with the streets, and those that fell on Main Street beside it. None was moved by more than 14 m for that. Plummer's house stays 23 m from its block, on the ground of his house of 1859.
+
+**What it does not have.** Nothing stands between the cookhouse and Washington Street. So the houses that Phelps has there, and those beside the cookhouse in photograph DE, now come in 1855 or later. That is a guess from an empty place on a map. It has no house at Second and Cherry, on First at Cherry or at Marion either, where texts put Boren, the Blaines, Latimer and the Dennys by 1854. So it does not draw every house, or draws some of them out of place. The model keeps those of the texts, and the three houses up the hill, FT0039 to FT0041, may be some of the same. They go before the pictures AE and AF of about 1859, which show others there.
+
+Outside the town it draws a house near Bell's cabin, a cabin at Duwamish Head and five houses by the Duwamish and its flats. The last six are not in the model.
+
 ## Guesses
 
 - The height of the neck. That high tides covered it is told, how deep is not. A walker crosses it dry in the model.
 - The years in which the marsh and the neck were filled. The fill spreads from each building on them from the year in which it was built.
 - The edge of the forest. Phelps draws woods close behind the houses. AF has bare ground with stumps up to about Third Street and tall firs beyond, and AZ only scattered firs on the ridge. The forest falls between those pictures and is gone from the streets by 1871. `src/first/woods.js` has the curve. Its 7,000 firs are not trees that anybody recorded.
 - The streets, yards and fences of 1878 appear one to three years after the forest around them was cut.
-- The houses. Phelps gives a small mark for each. Their size, shape and paint are guesses, and the year in which they went mostly so.
+- The houses. Place and size come from the survey of 1854 where it draws them. Phelps gives a small mark for each of the later ones, so that their size is a guess. The shape, the paint and the use of all are guesses, and the years in which they came and went mostly so.
 - The course of the breastwork, about 500 m of the 1,100 m that are told. The plan has the rest on ground that we could not place.
 - The rigging, size and heading of the Decatur and the Brontes. Their anchorages are on the plan. Until 19 January the Decatur lay on the beach at Yesler's wharf for repair. The side of the wharf is a guess.
 

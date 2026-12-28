@@ -29,6 +29,7 @@ Dates that decide many lives:
 |---|---|
 | 1851.5 | the walk begins, two months before the scouts of the Denny party |
 | 1852.8 | the first cabins, and Yesler's choice of ground for the mill |
+| 1854 | the Coast Survey of Duwamish Bay, a block for each building, month unknown |
 | 1856.07 | the Battle of Seattle, 26 January 1856, and the plan of Lieutenant Phelps |
 | 1878.42 | Glover's print and Peterson's panorama, F |
 | 1884.6 | Sanborn map of August 1884, `data/sanborn.json` |
@@ -54,7 +55,7 @@ them and the ground.
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
 | `data/later/records/landmarks-1852.json` | the first houses of the settlers, 1852 to 1855 |
-| `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
+| `data/later/records/landmarks-1856.json` | the houses of the Coast Survey of 1854 and of Phelps’s plan of 1856 that nothing else holds, Yesler’s first mill and the two block houses. [first-ground.md](research/first-ground.md) says how they were placed |
 | `data/later/records/landmarks-alki.json` | Alki Point: the winter of 1851, the town, the farm and the first summer houses, and the draw of 1902 on Spokane Avenue. [alki.md](research/alki.md) says what each rests on |
 | `data/alki.json` | the high-water line, the marsh and the creek of Alki Point, and the open ground along its beach |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
