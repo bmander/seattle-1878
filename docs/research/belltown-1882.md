@@ -47,7 +47,7 @@ direction of the sun and every width of the eaves.
 The sun stood at a declination between -2 and -8. That is 28 September to 14 October, or the end of February to the
 middle of March, when nothing is in leaf. The time is between 13:40 and 14:00, about ten to two. The hall has the
 largest and cleanest wall. The steep small gables pull the other way and are weaker. With the rest of
-Watkins' visit put in late summer, the walk takes 28 September, 1882.74. The day may be three weeks off
+Watkins' visit put in late summer, the scene takes 28 September, 1882.74. The day may be three weeks off
 and the time a quarter of an hour. The comparison with
 the photograph keeps the light of the evening. This link walks there at that hour:
 `#lat=47.612690&lng=-122.343657&az=291.9&alt=-8.4&fov=36.2&year=1882.74&hour=13.8`

@@ -6,7 +6,7 @@ Where the Pike Place Market now stands, squatters' cabins covered the bank betwe
 
 ## Where she lived
 
-The place is the finding of Ron Edge, Paul Dorpat and Jean Sherrard, in [Princess Angeline at home](https://pauldorpat.com/2017/10/22/seattle-now-and-then-princess-angeline-at-home/) (2017) and [The Princess and the Chief, revisited](https://pauldorpat.com/2019/12/12/seattle-now-then-the-princess-and-the-chief-revisited/) (2019). Edge numbered the same cabins in a panorama from the water and on the Sanborn map of 1893, and matched both with La Roche's portrait of her at her door. The tree, West Street, the cabins above it and the London House come into line only from cabin 24, between Pike and Pine just below West Street. The walk follows them and does not solve the place again.
+The place is the finding of Ron Edge, Paul Dorpat and Jean Sherrard, in [Princess Angeline at home](https://pauldorpat.com/2017/10/22/seattle-now-and-then-princess-angeline-at-home/) (2017) and [The Princess and the Chief, revisited](https://pauldorpat.com/2019/12/12/seattle-now-then-the-princess-and-the-chief-revisited/) (2019). Edge numbered the same cabins in a panorama from the water and on the Sanborn map of 1893, and matched both with La Roche's portrait of her at her door. The tree, West Street, the cabins above it and the London House come into line only from cabin 24, between Pike and Pine just below West Street. The scene follows them and does not solve the place again.
 
 - PH0001 is cabin 24, built for her by Amos Brown in 1891. The plan, 3.4 × 4.2 m, is the map's. The porch, the door, the slatted fence, the plank way up, the stump and the shed are La Roche's No. 99 (DB). The chimney and the netted garden are in a view of the back.
 - PH0002 is the older cabin of split boards and shakes that F. Jay Haynes photographed in 1890 (DC). The article puts it directly south of the new one, by the stump that both pictures show. Nobody recorded when she moved in.
@@ -58,7 +58,7 @@ Nineteen cabins are read from the panorama for floor, height, roof or walls, and
 
 ## Open
 
-- No figure of Kikisoblu stands in the walk.
+- No figure of Kikisoblu stands in the scene.
 - The panorama is of the later 1890s. Cabins that changed after 1893 would be drawn in their later form.
-- DB is dated to the years 1891 to 1896 only. The walk opens it in the spring of 1893.
+- DB is dated to the years 1891 to 1896 only. The scene opens it in the spring of 1893.
 - DD carries the numbers that Ron Edge drew on it. A clean print would be better.

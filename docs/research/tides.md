@@ -2,7 +2,7 @@
 
 South of the town of 1878 the bay ended in mud. Twice a day the water left some seven square kilometres of it between King Street and West Seattle, cut by channels in which the river found its way out. The railroad crossed it on piles. After 1895 the flats were filled, and the harbor, the railroad yards and the stadiums stand on them today.
 
-The walk has the tide of every hour from 1851 to 1903. It stands beside the weather at the upper left, in feet over the mean of the lower low waters, as the tables of this coast count. Point at it for the high and low waters of the day.
+The scene has the tide of every hour from 1851 to 1903. It stands beside the weather at the upper left, in feet over the mean of the lower low waters, as the tables of this coast count. Point at it for the high and low waters of the day.
 
 For a wide view of the mud, stand on the southern wharf at noon on 3 July 1878.
 
@@ -19,13 +19,13 @@ What this is worth:
 * Wind and air pressure move the water by some decimetres on a stormy day. That is lost.
 * The harbor was filled and dredged since, and this may have changed the waves a little. The sea has also risen since, by about 20 cm in a century at this gauge. The heights here count from the mean waters and leave that out.
 
-The clocks of the walk go by the sun over the town, and so do the hours of the tide.
+The clocks of the scene go by the sun over the town, and so do the hours of the tide.
 
 **High tide of the town.** All wharves, beaches and photographs were fitted with the water at -54.65 m. This is taken to be the mean of the higher high waters, 3.46 m above the zero of the tables. The highest tides rise about half a metre above it, and the lowest fall almost five metres below. The photographs are always compared at this high tide, for each was fitted to it. While days or years run past, the water comes to rest at its mean.
 
 ## The flats
 
-The first map of the Geological Survey, the [Seattle sheet](https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif) at 1:62,500, was surveyed in 1894 and printed in 1895. It hatches what falls dry, leaves the channels white, and draws the river and the marsh behind the flats. The shores of Beacon Hill, Pigeon Point and Duwamish Head lie on it within about 50 m of those of the walk, so nothing had to be moved.
+The first map of the Geological Survey, the [Seattle sheet](https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif) at 1:62,500, was surveyed in 1894 and printed in 1895. It hatches what falls dry, leaves the channels white, and draws the river and the marsh behind the flats. The shores of Beacon Hill, Pigeon Point and Duwamish Head lie on it within about 50 m of those of the scene, so nothing had to be moved.
 
 `seattle/tools/tideflats.py` traces it from two prints of the plate. The edge of the flats was drawn by hand, and the channels and the river come from the colours of the map (`data/tideflats.json`). The same tool takes the fill of later years out of the relief: Young's Cove below West Seattle, the port, and the low land where the marsh was.
 
@@ -37,7 +37,7 @@ The first map of the Geological Survey, the [Seattle sheet](https://prd-tnm.s3.a
 * The beach below the town falls by 85 cm in ten metres, as the bank above it does.
 * Between the southern wharf and King Street the map of 1894 has wharves and fill. There the edge of the mud follows the ships of the photographs, which needed water.
 
-Mud, pools, sea lettuce, eelgrass, shells and marsh grass are painted by eye. The channels of a tide flat wander, and those of 1894 need not be those of 1878 or 1851. The walk has the same ones in all years. It also has no fill of the last years, which began in 1895.
+Mud, pools, sea lettuce, eelgrass, shells and marsh grass are painted by eye. The channels of a tide flat wander, and those of 1894 need not be those of 1878 or 1851. The scene has the same ones in all years. It also has no fill of the last years, which began in 1895.
 
 ## What moves with the water
 

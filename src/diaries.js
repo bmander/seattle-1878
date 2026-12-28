@@ -54,7 +54,7 @@ export function reasons(book, at) {
   return [
     `Clouds, rain and fog are the hours of the most similar day at the Seattle airport from 1948 to 1978, found by ${from(hours)}.`,
     `How warm and how cold it became is reckoned from ${warmth === hours ? "the same" : from(warmth)}.`,
-    day === WALK ? "Of the similar days, one was taken with gaps in the evening clouds, as the walk was painted." : "",
+    day === WALK ? "Of the similar days, one was taken with gaps in the evening clouds, as the scene was painted." : "",
     day === EVE || day === EVE + 1 ? "One was taken that fits the account of T. S. Phelps, who was at the Battle of Seattle: the night of January 25 set in overcast and misty, and they fought beneath an overcast sky." : "",
   ].filter(Boolean).join(" ");
 }

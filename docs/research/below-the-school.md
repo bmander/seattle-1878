@@ -2,11 +2,11 @@
 
 The ground is the slope between Madison and Seneca Street from Sixth Street to beyond Seventh, in 1887.
 
-David Judkins stood in the tower of the wooden Central School and looked north (photograph BY). The school was in use from May 1883 to April 1888 and the trees are in leaf. Paul Dorpat thinks 1887 most likely, and the walk opens BY at 1887.5.
+David Judkins stood in the tower of the wooden Central School and looked north (photograph BY). The school was in use from May 1883 to April 1888 and the trees are in leaf. Paul Dorpat thinks 1887 most likely, and the scene opens BY at 1887.5.
 
 ## Camera
 
-BY had been solved from far points, and its eye fell on the south side of the tower. `seattle/fits/fit_valley.py` solves it again from corners of houses on the Sanborn map of 1888 and from the hills. It now stands at (210.9, −274.0, 39.65), in the north opening of the tower. The correction is in `data/cameras.json`. The walk clears the first 4.8 m in front of it, which takes away the louvres and the wall but leaves the crest of the north gable, as in the scan.
+BY had been solved from far points, and its eye fell on the south side of the tower. `seattle/fits/fit_valley.py` solves it again from corners of houses on the Sanborn map of 1888 and from the hills. It now stands at (210.9, −274.0, 39.65), in the north opening of the tower. The correction is in `data/cameras.json`. The scene clears the first 4.8 m in front of it, which takes away the louvres and the wall but leaves the crest of the north gable, as in the scan.
 
 ## Ground
 
@@ -57,4 +57,4 @@ BY has a pale roof at u 187 to 217, v 300 to 331. It bears on the date of the pi
 - If it is 601 University, then 1208 Sixth and the house south of it (UN0559) were not there yet. They would hide it. CN, of March 1887 at the latest, shows both at their places on the map. BY would then be older than CN.
 - A light line at u 218 to 240, v 302 lies where the ridge of 1208 Sixth should be, with a tree below it. So the house may be there after all.
 
-The church and eight houses on Dexter that are on the map of April 1888 and not in BY fit either answer. The library says about 1885, Dorpat 1887. The walk keeps 1887.5, with 1883.6 and 1887.85 as the bounds. A better scan could settle it.
+The church and eight houses on Dexter that are on the map of April 1888 and not in BY fit either answer. The library says about 1885, Dorpat 1887. The scene keeps 1887.5, with 1883.6 and 1887.85 as the bounds. A better scan could settle it.

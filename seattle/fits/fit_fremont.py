@@ -227,7 +227,7 @@ def houses():
             r.pop(k, None)
         r.update(at=place, size=[w, d], turn=NORTH, storeys=storeys, roof='hip' if lies == 'hip' else 'gable', paint=paint,
                  evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[UW+'1422', UW+'912'], gone=[1893.5, None],
-                 why='Seen in photograph DH of about 1891. Its foot is set on the ground of the walk along the line of sight, good to about 20 m. The hill is as full in DJ of 1893.'
+                 why='Seen in photograph DH of about 1891. Its foot is set on the ground of the scene along the line of sight, good to about 20 m. The hill is as full in DJ of 1893.'
                  + (' Koch draws a house near by.' if 'koch' in r else ''))
         r.pop('ridge', None)
         if lies != 'hip':

@@ -13,7 +13,7 @@
 | Sanborn 1888 | "Excavation for new building" |
 | Sanborn 1893 | The plan, 12.3 by 20.4 m, four floors, and low additions on the south side |
 
-Curtis 1658 and 3102 are not in the filmstrip of the walk.
+Curtis 1658 and 3102 are not in the filmstrip of the scene.
 
 ## What was measured
 
@@ -34,7 +34,7 @@ Heights are above the walk on Third.
 
 ## The next house
 
-The Coley House, next to the south, is on the map of 1893 and in Koch's view of the end of 1890. In CV the south wall of the Russell is bare to low down where it stood later, so the walk has it only after CV. The additions between the two houses are not in CV either.
+The Coley House, next to the south, is on the map of 1893 and in Koch's view of the end of 1890. In CV the south wall of the Russell is bare to low down where it stood later, so the scene has it only after CV. The additions between the two houses are not in CV either.
 
 ## What is guessed
 

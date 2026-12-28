@@ -2,7 +2,7 @@
 
 [DH, about 1891](http://127.0.0.1:3000/?photo=DH) · [DI, about 1890](http://127.0.0.1:3000/?photo=DI) · [DJ, 1893](http://127.0.0.1:3000/?photo=DJ) · [DK, 1892](http://127.0.0.1:3000/?photo=DK)
 
-Fremont was platted in 1888 at the outlet of Lake Union. The walk had it from two sources. The Sanborn map of 1893 gives the buildings by the lake. Koch's view of 1891 gives the rest, and it is 100 metres off or worse here. No photograph had been used. Four are now fitted, and the shore, the streets, the trestle, the mills and the houses on the hill follow them.
+Fremont was platted in 1888 at the outlet of Lake Union. The scene had it from two sources. The Sanborn map of 1893 gives the buildings by the lake. Koch's view of 1891 gives the rest, and it is 100 metres off or worse here. No photograph had been used. Four are now fitted, and the shore, the streets, the trestle, the mills and the houses on the hill follow them.
 
 ## The photographs
 
@@ -44,14 +44,14 @@ Paul Dorpat writes about [the raising of the street at the lake](https://pauldor
 - **Logs** lie in booms before the mill. The edge of the raft follows DH, three piles and the skids below the railway follow DK. Which log lies where is made up.
 - **The trestle** follows the shore as in DJ. It has two tracks with the poles between them, a plank road of 8 m for wagons on the west side and a plank walk by the lake. Before, it had one track. How far the second track and the planks went is a guess.
 - **55 houses on the hill** stand where DH shows them, 17 of them new. The other 38 were Koch's and moved 45 m in the middle, 116 m at most. Six more of Koch's stood on ground that DH shows bare, and are out.
-- **112 records known from Koch alone** used to end with his view, in December 1890. They stay to the end of the walk now, for the hill is full in DJ of 1893. That each of them stood so long is a guess.
+- **112 records known from Koch alone** used to end with his view, in December 1890. They stay to the end of the timeline now, for the hill is full in DJ of 1893. That each of them stood so long is a guess.
 - **Five buildings on the near shore** are new, from DH and DJ, good to about 20 m.
 - **The firs** between Queen Anne Hill and the lake are felled, as DH shows. Nine dead trunks on the hill are placed from it.
 - **The foundry** of the map of 1893 comes at the end of 1892. DK was taken from its corner of the shore, over open ground.
 
 ## Open
 
-- A house on the hill is placed where the line of sight to its foot meets the ground of the walk. The slope is gentle there, so the distance is good to about 20 m only.
+- A house on the hill is placed where the line of sight to its foot meets the ground of the scene. The slope is gentle there, so the distance is good to about 20 m only.
 - Houses that others hide are missing. The colours are from a grey print: white, or not white.
-- The large gabled building at the left edge of DJ is not in the walk. Nothing tells how far away it is.
-- At the west end the woods come further down the hill in DH than in the walk. Their edge there is Koch's.
+- The large gabled building at the left edge of DJ is not in the scene. Nothing tells how far away it is.
+- At the west end the woods come further down the hill in DH than in the scene. Their edge there is Koch's.

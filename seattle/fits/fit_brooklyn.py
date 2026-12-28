@@ -291,8 +291,8 @@ def houses():
 WORDS = dict(
     DL=dict(title='Brooklyn and Portage Bay from Denny Hall', dated='about 1896', library='from Paul Dorpat',
             notes='The new university on its hill looks south-west over Brooklyn, now the University District, soon after Denny Hall was built. The Latona Bridge crosses the narrows about where the '
-                  'Ship Canal Bridge is now. Lake Union and Queen Anne Hill lie behind it. The fence across the middle runs along Fifteenth Avenue. The walk ends in 1893 and shows that year, without the hall, the fence and '
-                  'the paths of the campus. The houses were placed from this picture, so they fit by themselves. Those far from the camera are good to some 25 metres. Which of them stood by 1893 is a guess. The bridge of the walk is not in its place here: its span stands about 60 metres too far north.'),
+                  'Ship Canal Bridge is now. Lake Union and Queen Anne Hill lie behind it. The fence across the middle runs along Fifteenth Avenue. The timeline ends in 1893 and shows that year, without the hall, the fence and '
+                  'the paths of the campus. The houses were placed from this picture, so they fit by themselves. Those far from the camera are good to some 25 metres. Which of them stood by 1893 is a guess. The bridge of the scene is not in its place here: its span stands about 60 metres too far north.'),
     DM=dict(title='The Latona Bridge', dated='before July 1891', library='Ron Edge · from Paul Dorpat',
             notes='The bridge from Latona to the foot of Capitol Hill was dedicated on 1 July 1891. There is no wire for the electric cars on it yet. Ron Edge lent this print to Paul Dorpat. The large house may have been a hotel, '
                   'and washing hangs beside it. The heights of the bridge and the place and size of the house were measured from this picture, so they fit by themselves. The camera stood near the present Northeast 40th Street, good to about 20 metres.'),

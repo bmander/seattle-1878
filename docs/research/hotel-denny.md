@@ -1,6 +1,6 @@
 # Inside the Hotel Denny
 
-Five photographs show the inside of the hotel, four of the lobby and one of the dining hall. They are fitted here to each other and compared with the insurance map of 1893. The empty lobby with its stairs and the empty dining hall behind it are built in the walk. The outside is in `src/later/landmarks/hotel-denny.js`.
+Five photographs show the inside of the hotel, four of the lobby and one of the dining hall. They are fitted here to each other and compared with the insurance map of 1893. The empty lobby with its stairs and the empty dining hall behind it are built in the scene. The outside is in `src/later/landmarks/hotel-denny.js`.
 
 ## The photographs
 
@@ -39,7 +39,7 @@ In the last column the sizes come from the other photographs and only the camera
 
 ## The dining hall
 
-`python3 -m seattle.fits.fit_denny_hall` solves the hall once more by itself, with one assumption: its south end is the same on both sides, a wall in the middle and a slanting wall to either side. The arch over the mantel stays where the lobby puts it. [The hall of the walk drawn over the photograph](../../public/research/hotel-denny/fit-dining-hall-walk.jpg), and [over the map](../../public/research/hotel-denny/fit-dining-hall-plan.jpg).
+`python3 -m seattle.fits.fit_denny_hall` solves the hall once more by itself, with one assumption: its south end is the same on both sides, a wall in the middle and a slanting wall to either side. The arch over the mantel stays where the lobby puts it. [The hall of the scene drawn over the photograph](../../public/research/hotel-denny/fit-dining-hall-walk.jpg), and [over the map](../../public/research/hotel-denny/fit-dining-hall-plan.jpg).
 
 | | m |
 |---|---|
@@ -90,7 +90,7 @@ The map can be trusted for the outer walls and for which room lies where. Its in
 - The map cuts the southwest corner of the dining hall, but not the southeast corner. The photograph has a slanting wall in both. We follow the photograph.
 - The printed scale bar is about 5 % too long against the 66 feet of the streets on the same sheet. The streets are used.
 
-## In the walk
+## In the scene
 
 From the middle of 1890 on the slider one can go up the porch, through the open front door and round the lobby, climb the stairs to the balcony and the landing above it, and go through the door beside the fireplace into the dining hall. Links lead [into the lobby](http://127.0.0.1:3000/?station=lobby), [onto the balcony](http://127.0.0.1:3000/?station=balcony) and [into the dining hall](http://127.0.0.1:3000/?station=dining). The rooms are empty, as Wilse saw them, without the chandeliers, carpets and furniture of 1903. The light in the windows follows the hour of the day.
 
@@ -117,7 +117,7 @@ From the middle of 1890 on the slider one can go up the porch, through the open 
 
 **The porch** follows the architect's drawing and an advertisement of 1903: brick posts under a flat beam, and a broad stair between low walls. How many steps it had is a guess.
 
-**The ground.** The hill was cut down for the hotel. We set the terrace at 17.0 m, the height at which the crown carries the house without high banks. The photographs CT and DA allow about 3 m more or less. Before, the walk had it on the uncut hill of 1878, which rises to 25 m there. The record is `Y-hotel-denny` in `data/later/ground/yards.json`.
+**The ground.** The hill was cut down for the hotel. We set the terrace at 17.0 m, the height at which the crown carries the house without high banks. The photographs CT and DA allow about 3 m more or less. Before, the scene had it on the uncut hill of 1878, which rises to 25 m there. The record is `Y-hotel-denny` in `data/later/ground/yards.json`.
 
 `src/hotel/hotelPlan.js` holds the measures of the lobby. `hotelRooms.js`, `hotelStairs.js` and `hotelThings.js` draw it. `hallPlan.js`, `hallRooms.js` and `hallRoof.js` are the same for the dining hall. `hotelPaint.js` has the light, `hotelFloors.js` the walking, and `visiting.js` builds both when somebody comes near. `node test/check-hotel.mjs` walks from the street to the second landing and to the far corners of the dining hall, and builds the model.
 

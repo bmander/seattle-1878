@@ -2,7 +2,7 @@
 
 [The photograph, DG](http://127.0.0.1:3000/?photo=DG)
 
-The plat of Gilman Park, later Ballard, [was laid out in May 1888](https://historylink.org/File/521). The Sanborn map of 1893 has its mills along Salmon Bay. The walk had their outlines from the map and their shapes from Koch or by rule. This page has the photographs and surveys found since, and what was changed from them: the bay itself, the way of the railways over it, the two mills of Stimson and the refuse burners.
+The plat of Gilman Park, later Ballard, [was laid out in May 1888](https://historylink.org/File/521). The Sanborn map of 1893 has its mills along Salmon Bay. The scene had their outlines from the map and their shapes from Koch or by rule. This page has the photographs and surveys found since, and what was changed from them: the bay itself, the way of the railways over it, the two mills of Stimson and the refuse burners.
 
 ## The photograph of the mills
 
@@ -32,13 +32,13 @@ One thing did not go into the fit. The map writes “250 feet to end of wharf”
 
 The water in the picture was taken as high tide. If it was lower, all heights are too large by the difference.
 
-**The pump house.** The map has a brick pump house at the edge of the bay. In the picture its ground is in view and empty, so it comes in 1892 in the walk.
+**The pump house.** The map has a brick pump house at the edge of the bay. In the picture its ground is in view and empty, so it comes in 1892 in the scene.
 
 ## The canal survey of 1895
 
-The United States Engineers surveyed the way of the ship canal in 1895. The Museum of History & Industry has [an index](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/13400) and [the sheets](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/13405) as traced in 1904 and 1905, with high and low water, contours of two feet, tracks and buildings. `python3 -m seattle.maps.canal` lays nine of them on the ground of the walk by the crosses of their grid. The mills of 1893 then lie on those of the survey within 3 m along the whole shore of Ballard.
+The United States Engineers surveyed the way of the ship canal in 1895. The Museum of History & Industry has [an index](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/13400) and [the sheets](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/13405) as traced in 1904 and 1905, with high and low water, contours of two feet, tracks and buildings. `python3 -m seattle.maps.canal` lays nine of them on the ground of the scene by the crosses of their grid. The mills of 1893 then lie on those of the survey within 3 m along the whole shore of Ballard.
 
-**The bay.** The locks raised Salmon Bay in 1916, and the relief of the walk comes from a modern model of the ground. In it the bay was dry land with firs on it. `salmon_bay` in `data/grades.json` now has the high water line of the survey, 217 points, and at the mills that of the map of 1893. `seattle/builders/lakes.py` shapes the ground to it.
+**The bay.** The locks raised Salmon Bay in 1916, and the relief of the scene comes from a modern model of the ground. In it the bay was dry land with firs on it. `salmon_bay` in `data/grades.json` now has the high water line of the survey, 217 points, and at the mills that of the map of 1893. `seattle/builders/lakes.py` shapes the ground to it.
 
 **The level.** The page bends the relief with the earth, and the sheet of the sea is flat. At Ballard that made 3.8 m, and the shore drowned. The land around the bay is lifted by as much. Behind it the lift fades out within 850 m. The slope behind the mills follows the contours. The bed of the bay is a guess.
 
@@ -65,22 +65,22 @@ In the water are log rafts, a pile driver at its place in the picture, and, befo
 
 ## Other pictures
 
-None of these is in the walk. Dates are those of the libraries.
+None of these is in the scene. Dates are those of the libraries.
 
 | Picture | What it shows | Use |
 |---|---|---|
-| [Asahel Curtis, 1904](https://digitalcollections.lib.washington.edu/digital/collection/panoram/id/104) | The Stimson mill, its yard and the log pond, a panorama of three pictures | Later than the walk. Its log pond has rafts and loose logs |
-| [MOHAI 1199](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/1199) | Office of the Stimson mill, about 1907 | Later than the walk |
+| [Asahel Curtis, 1904](https://digitalcollections.lib.washington.edu/digital/collection/panoram/id/104) | The Stimson mill, its yard and the log pond, a panorama of three pictures | After the timeline ends. Its log pond has rafts and loose logs |
+| [MOHAI 1199](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/1199) | Office of the Stimson mill, about 1907 | After the timeline ends |
 | [MOHAI 822](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/822) | Ships and small craft at the shore, about 1895 | Not placed |
 | [UW, seattle 561](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/561) | Salmon Bay toward Lake Union, “between 1880 and 1900?” | Not placed. It shows marsh and a low far shore |
 | [MOHAI 6431](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6431) | The mouth of Salmon Bay, about 1898 | Below the town, not placed |
-| [MOHAI 140](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/140) | “Salmon Bay waterway”, about 1900, a fast stream between cut banks | Later than the walk |
+| [MOHAI 140](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/140) | “Salmon Bay waterway”, about 1900, a fast stream between cut banks | After the timeline ends |
 | [MOHAI 4164](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/4164) | A sketch of the south side of the bay, marked 89 | Not measured. It has tall firs and an orchard with a house on that shore |
 | [MOHAI 1819](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/1819) | A. N. Kear, wines, liquors and cigars, and a dining hall, about 1890 | The place rests on a note typed on the back. A street lamp stands in front, so it may be Seattle. Not used |
 | [MOHAI 7078](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/7078) | Men and teams grading West Fifty-Seventh Street, about 1890 | Not placed |
-| [MOHAI 6996](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6996) | Ballard Avenue, about 1905 | Later than the walk |
-| [MOHAI 2984](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/2984) | The Oleson house on Sixty-Fourth Street, about 1900 | Later than the walk |
-| [MOHAI 9548](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9548) | The fire station, about 1907 | Later than the walk |
+| [MOHAI 6996](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6996) | Ballard Avenue, about 1905 | After the timeline ends |
+| [MOHAI 2984](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/2984) | The Oleson house on Sixty-Fourth Street, about 1900 | After the timeline ends |
+| [MOHAI 9548](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9548) | The fire station, about 1907 | After the timeline ends |
 | [UW, seattle 2961](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/2961) | A building at the end of a pier, October 1890 | “Possibly” Ballard for the library. Not used |
 
 [A plan of the harbor of November 1892](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/13398), [McKee's road map of 1894](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/13401) and [the plat of Ballard's Addition of 1890](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/14540) were found too. Nothing was measured from them.
@@ -90,4 +90,4 @@ None of these is in the walk. Dates are those of the libraries.
 - A better scan of WAR0253. In this one a pixel is 20 cm at the south mill.
 - The mills at the left edge of the picture, with a tall chimney and two small ones. They stand north of Stimson and are not told apart.
 - Whether the north mill is the older one, which Stimson bought in 1889.
-- The houses and shops of Ballard Avenue. They have their plans from the map, but no photograph of the years of the walk was found for them.
+- The houses and shops of Ballard Avenue. They have their plans from the map, but no photograph of the years of the timeline was found for them.

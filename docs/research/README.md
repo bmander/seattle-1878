@@ -1,8 +1,8 @@
 # Research by place
 
-What is known of each place, and from what. The walk shows most of these chapters beside a building, up to their first subheading.
+What is known of each place, and from what. The scene shows most of these chapters beside a building, up to their first subheading.
 
-To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js` and say there which sites open it. The build stops if a chapter is missing or links to a page that the site does not have. Write links to the walk as `http://127.0.0.1:3000/…` and links to files as `../../public/…`. Keep an id once it is in use. The heading may change.
+To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js` and say there which sites open it. The build stops if a chapter is missing or links to a page that the site does not have. Write links to the scene as `http://127.0.0.1:3000/…` and links to files as `../../public/…`. Keep an id once it is in use. The heading may change.
 
 ## Denny Hill and the north
 
@@ -134,7 +134,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 ## After 1878
 
-These have no chapter in the walk, which opens them only beside the buildings of 1878.
+These have no chapter in the scene, which opens them only beside the buildings of 1878.
 
 - [The water tower at King Street, 1880 to 1889](king-street-tank.md)
 - [King Street wharf, winter of 1887 to 1888](king-street-1888.md)

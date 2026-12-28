@@ -1,6 +1,6 @@
 # Alki Point
 
-The party that founded Seattle landed on Alki Point on 13 November 1851 and spent its first winter there. The walk has the point from that summer to 1903, with the forest, the first cabins, the farm that followed the town, and the first summer hotel. It also has the roads that led there.
+The party that founded Seattle landed on Alki Point on 13 November 1851 and spent its first winter there. The scene has the point from that summer to 1903, with the forest, the first cabins, the farm that followed the town, and the first summer hotel. It also has the roads that led there.
 
 The shore, the marsh, the hills and the places of the first buildings come from three surveys. Two of the buildings are known from photographs, the Maynard house and the Stockade Hotel. The panel of each building says what is a guess.
 
@@ -52,7 +52,7 @@ By tradition Hanson hung a lantern on the point from the 1870s, on a post or on 
 
 The Coney Island Baths opened in 1899 west of Duwamish Head. No picture or measure of them was found, and their model is a guess. In 1901 came a public bathing beach and the [Stockade Hotel](https://loghousemuseum.org/alki-walking-tour/), whose logs stood upright. It stood at the south-west corner of the present Alki and 63rd Avenues. A [paper](https://alkihistoryproject.com/wp-content/uploads/2019/01/if-at-first-you-don-protected.pdf) of the Alki History Project prints a photograph of about 1905 on its page 14, taken at a corner of the house. The model takes the gallery, the roof and the gables from it, and its size of 26 by 20 m, good to about 3 m.
 
-Fir Lodge was begun in 1903 and lived in by the spring of 1904, so at the end of the walk it is half built.
+Fir Lodge was begun in 1903 and lived in by the spring of 1904, so at the end of the timeline it is half built.
 
 ## The roads
 
@@ -66,7 +66,7 @@ In 1851 one came to Alki by water or along the beach. Three later roads matter h
 
 The first two are in the model. With them one can go on foot from Pioneer Place to Alki in the summer of 1903: down Grant Street, over Spokane Avenue, along the shore to the ferry landing, up into West Seattle and down to the beach. The link along the shore of West Seattle is on the sheet of 1908. That it was there by 1903 is a guess.
 
-The third is the plank road that people remember. It was built after the walk ends in the summer of 1903, so it is not here.
+The third is the plank road that people remember. It was built after the timeline ends in the summer of 1903, so it is not here.
 
 The sources disagree about the beach. The sheet of 1894 draws a road along it. [Michael Ostrogorsky](https://michaelostrogorsky.substack.com/p/west-seattles-1913-alki-avenue-seawall) writes that until 1905 the only road was the beach itself. The Alki History Project has a steep wagon road cut down the hill in the middle of the 1890s, the present Bonair Drive. The model has a narrow track of earth.
 

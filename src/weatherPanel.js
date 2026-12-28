@@ -28,10 +28,10 @@ function content(diaries, at) {
   const day = Math.floor(at), other = lender(day);
   return [
     records(diaries, day, "Written down that day"),
-    h("h3", {}, "In the walk at this hour: inferred"),
+    h("h3", {}, "In the scene at this hour: inferred"),
     h("table", {}, h("tbody", {}, inferred(at).map(([name, words]) => h("tr", {}, h("th", { scope: "row" }, name), h("td", {}, words))))),
     other === null ? h("p", {}, "No hourly record of Seattle’s weather is known. " + reasons(diaries, day))
-      : [h("p", {}, `The walk does not use a record of this day. It shows the weather of ${fullday(other)}, twelve years ${other > day ? "later" : "earlier"}, which is itself inferred. ${reasons(diaries, other)}`),
+      : [h("p", {}, `The scene does not use a record of this day. It shows the weather of ${fullday(other)}, twelve years ${other > day ? "later" : "earlier"}, which is itself inferred. ${reasons(diaries, other)}`),
         records(diaries, other, `Written down on ${fullday(other)}`)],
   ];
 }

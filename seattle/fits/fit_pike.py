@@ -129,7 +129,7 @@ def record(q, axes, houses):
         window=dict(captured_at_lower='1880-01-01', captured_at_upper='1882-12-31'), dated='about 1881',
         library='UW Libraries, Hester 121 · detail from Paul Dorpat', source='https://pauldorpat.com/pikepier-ruins-c1881-web-2/',
         notes='The bare piles at the left are what remained of the coal wharf and its bunker by about 1881. The picture was taken '
-              'from the King Street wharf that replaced it. The walk shows it whole, placed by this picture and B. For the bunker '
+              'from the King Street wharf that replaced it. The scene shows it whole, placed by this picture and B. For the bunker '
               'standing, open B and look behind the steamer. The camera was fitted with the roofs above the shore, '
               'so their errors do not test it independently.',
         cam=[float(v) for v in q[:3]], axes=axes.tolist(), lat=float(47.60791294304874+north/111182),

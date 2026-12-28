@@ -20,11 +20,11 @@ Three things that the fit does not use agree with it:
 
 * The corners of the Harrington & Smith building come out within a pixel.
 * The corner of the deck comes out within a metre.
-* The deck comes out at the height that the walk had already.
+* The deck comes out at the height that the scene had already.
 
 The wharf sheet of the map joins the town at a slant. The docks lie where the photograph has them when the sheet is turned by 1.7° about its seam and brought in by up to 8 m. The docks from Yesler's Wharf to the Ocean Dock, their sheds and the vessels moved with it. The City Dock and the King Street wharves are outside the picture and were left.
 
-The water stands 2.5 m below that of the walk, so the piles show to a greater depth.
+The water stands 2.5 m below that of the scene, so the piles show to a greater depth.
 
 ## The date
 
@@ -51,7 +51,7 @@ After the spring and before December 1890. The month is a guess.
 | Noyes, Knipe and Campbell blocks | The backs: broad lights between piers, three rows seen. |
 | Seven blocks from Columbia Street to Yesler Avenue, and the Epler Block | The backs: the place, width and number of the windows, and the top. CITY OF PARIS stands on the Union Block. |
 
-Heights of the cornices over the street of the walk, each within a metre:
+Heights of the cornices over the street of the scene, each within a metre:
 
 | Block | Photograph | Map of 1893 | Model before |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Heights of the cornices over the street of the walk, each within a metre:
 | Haller | 26.5 | 19.8 | 21.2 |
 | Epler | 17.7 | 16.5 | 18.5 |
 
-The records carry the difference as `tall`, a factor on the heights of the model. Eight blocks that went up before the new street was laid also carry its level as `floor`. Without it the walk set some of them on the ground of 1878, up to 4 m too low.
+The records carry the difference as `tall`, a factor on the heights of the model. Eight blocks that went up before the new street was laid also carry its level as `floor`. Without it the scene set some of them on the ground of 1878, up to 4 m too low.
 
 ## The vessels
 
@@ -88,7 +88,7 @@ The colours, the sides that face away from the bay, the front of the unfinished 
 
 ## What is open
 
-* **The height of First Avenue.** Nearly every block from Yesler to Marion stands higher over the street of the walk than the map says, by about 2 m in the middle. Part of it can be parapets. The spacing of the floors on the backs would also suit a street 1 to 2 m higher than the walk has it. The blocks do not agree well enough to move a street that other photographs share.
+* **The height of First Avenue.** Nearly every block from Yesler to Marion stands higher over the street of the scene than the map says, by about 2 m in the middle. Part of it can be parapets. The spacing of the floors on the backs would also suit a street 1 to 2 m higher than the scene has it. The blocks do not agree well enough to move a street that other photographs share.
 * **The Haller Building** comes out 6.7 m higher than on the map, more than any other block.
 * A white board on a grey wall beside Hatfield's shed, a board with letters on the roof of the storehouse, and a sign that begins with RISDON behind Hibbard's store are not modelled. The row under the windows of the storehouse begins with FISCHER, the rest is hidden.
 * The first lines of the sign of Harrington & Smith, left of the name, and the second row on the machinery store are only partly legible and are left out. The upper row of that store runs 5 m past the end that the map gives it.

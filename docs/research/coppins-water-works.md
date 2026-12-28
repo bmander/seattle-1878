@@ -17,7 +17,7 @@
 
 `data/chronology/cameras.json` has the reasons for the years, and `data/later/captions.json` the sources. DP and DQ may be later than the map of 1893. DP opens in 1894, DQ at the date of the map.
 
-The library dates DN to 1890. DR and DS show neither the smoke pipes nor the wind wheel, which would stand just before the lens. The map of 1893 has one iron pipe, "even with top of water tower", and that of 1888 has none. So the pipes and the wheel come in 1891 in the walk, and DN is given the summer of 1892. If DN is older, both went up earlier and were down again when DR was taken.
+The library dates DN to 1890. DR and DS show neither the smoke pipes nor the wind wheel, which would stand just before the lens. The map of 1893 has one iron pipe, "even with top of water tower", and that of 1888 has none. So the pipes and the wheel come in 1891 in the scene, and DN is given the summer of 1892. If DN is older, both went up earlier and were down again when DR was taken.
 
 Three more prints are copies. The museum's SHS245 is a third print of the negative of DN. MOHAI 9547 and Warner 304 of the University are the plate of DR.
 
@@ -69,7 +69,7 @@ The house corners there are good to about a metre and a half beside Ninth, and t
 
 * The south and east sides of the works below the tower, and the doors under the awning.
 * The colours. DO was painted by hand, by someone who may not have seen the place.
-* The front before 1893. The map of April 1888 draws a porch of two storeys along the dwelling and the pump house, and no balcony on the west side. No picture shows it, so the walk has the front of DN from the start.
+* The front before 1893. The map of April 1888 draws a porch of two storeys along the dwelling and the pump house, and no balcony on the west side. No picture shows it, so the scene has the front of DN from the start.
 * The year of the pipes and the wheel.
 * The first year of the works. The tower is in CN, probably of the winter of 1885 to 1886.
 * The year in which the three streets were graded. It lies between CL and Koch.
@@ -81,7 +81,7 @@ The house corners there are good to about a metre and a half beside Ninth, and t
 
 **The names.** Carrie Campbell Coe lettered them on the print. From the left: Haller, Patty Harrington at 1002 Cherry, Phinny, Holmes, Campbell, Backus, the windmill, a house that Blethen and then Henry rented, a fire station with a question mark, and John Campbell at 506 Terry. The ones used here are those whose arrow ends on a house of the map.
 
-Heights are elevations in the frame of the walk, in metres.
+Heights are elevations in the frame of the scene, in metres.
 
 | Building | Eave | Ridge | What the picture shows |
 |---|---|---|---|
@@ -109,7 +109,7 @@ The first five, 701 Boren and 1120 Jefferson have models of their own in `src/la
 
 ## The view to the east and north in DR and DS
 
-Sixteen buildings that these two pictures show have models of their own in `src/later/landmarks/marion-terry-1891.js`. Their corners and heights were read through the fitted cameras, with the outlines of the map of 1893 as a check. Heights are elevations in the frame of the walk, in metres.
+Sixteen buildings that these two pictures show have models of their own in `src/later/landmarks/marion-terry-1891.js`. Their corners and heights were read through the fitted cameras, with the outlines of the map of 1893 as a check. Heights are elevations in the frame of the scene, in metres.
 
 | Building | Eave | Ridge | What the picture shows |
 |---|---|---|---|
@@ -132,12 +132,12 @@ Sixteen buildings that these two pictures show have models of their own in `src/
 
 The fences, poles, firs and open lots are in `data/later/ground/yards-marion-terry-1891.json`, the walks in `streets.json`, and the board fences in `fences.json`. Slatted boxes for street trees stand along both sides of Terry and the south side of Columbia. The trees in them are too thin to see.
 
-**The house frame.** Koch does not draw a house at 1013 Marion at the end of 1890, and the map of 1893 has it finished. In DR it is a frame without a roof. The walk has it go up in the winter of 1890 to 1891. No paper read here gives the date.
+**The house frame.** Koch does not draw a house at 1013 Marion at the end of 1890, and the map of 1893 has it finished. In DR it is a frame without a roof. The scene has it go up in the winter of 1890 to 1891. No paper read here gives the date.
 
-**What is not there yet.** DR shows open ground where the map of 1893 has 1015 Marion, a double house at 814 Terry, a house north of 1020 Columbia, and some sheds. DS shows lumber where the map has two outhouses west of the stable on Marion. All of these come later in the walk.
+**What is not there yet.** DR shows open ground where the map of 1893 has 1015 Marion, a double house at 814 Terry, a house north of 1020 Columbia, and some sheds. DS shows lumber where the map has two outhouses west of the stable on Marion. All of these come later in the scene.
 
 **The large house on Marion.** The photograph puts it about a metre east of its outline on the map. The map draws its porch as a separate line, which had been taken for a shed.
 
-**The tower beyond Madison.** No map read here has it. Only its direction from the camera is known. The walk puts it near Spring Street, and its size follows from that place.
+**The tower beyond Madison.** No map read here has it. Only its direction from the camera is known. The scene puts it near Spring Street, and its size follows from that place.
 
 **What is a guess.** All sides that look north and east, the fronts to Marion of the row and to Madison of the other row, all colours, and how far the firs stand from the camera.

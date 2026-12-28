@@ -18,11 +18,11 @@ Errors are in pixels of a picture 1400 wide. The errors of the fitted marks are 
 - BG, 20 marks: middle 3.4 px, worst 8.6 px. The worst is the north-west corner of 1901 Ninth, 500 m away.
 - BD, 4 marks: middle 5.3 px, worst 10.4 px. The worst is the cottage 2004 Seventh. BG has it off to the same side, so the map is about 1.5 m out there and not the camera.
 
-Before this BG rested on 9 marks with an error of 2.2 px, and BD on 6 with 1.2 px. Those errors came from marks whose heights had been guessed from cameras about 6 m too low, so they were small and the cameras were still wrong. The desk of the walk now shows 7.5 for BG and 0.6 for BD. In BG four of the old marks still have such guessed places. They are 5 to 18 px off at 900 wide and have been left as they were.
+Before this BG rested on 9 marks with an error of 2.2 px, and BD on 6 with 1.2 px. Those errors came from marks whose heights had been guessed from cameras about 6 m too low, so they were small and the cameras were still wrong. The desk of the scene now shows 7.5 for BG and 0.6 for BD. In BG four of the old marks still have such guessed places. They are 5 to 18 px off at 900 wide and have been left as they were.
 
 ## Why both views had been raised
 
-The walk had raised BG by 10.7 m and BD by 12.4 m. Three things were wrong together.
+The scene had raised BG by 10.7 m and BD by 12.4 m. Three things were wrong together.
 
 1. The cameras had been set about 6 m too low.
 2. The hill of 1878 was still there under the pictures. Fourth and Fifth were cut 4 to 6 m into it before they were taken.
@@ -36,7 +36,7 @@ BD is older than BG. The bank above Fourth is bare in BD and overgrown in BG, an
 
 ## What was measured
 
-Heights are in metres in the frame of the walk. The outlines come from the map of 1893, moved where the pictures ask for it.
+Heights are in metres in the frame of the scene. The outlines come from the map of 1893, moved where the pictures ask for it.
 
 | Building | Eave | Ridge | What the pictures show |
 |---|---|---|---|

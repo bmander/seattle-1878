@@ -116,7 +116,7 @@ assert.deepEqual(basis(book, day("1882-03-09")), { hours: null, warmth: "Olympia
 assert.deepEqual(basis(book, day("1893-01-25")), { hours: "Esquimalt", warmth: "Olympia" });
 assert.deepEqual(basis(book, day("1878-01-07")), { hours: "Olympia", warmth: "Esquimalt" });
 assert.deepEqual(basis(book, day("1865-05-01")), { hours: null, warmth: null });
-assert.match(reasons(book, day("1878-05-01")), /as the walk was painted/);
+assert.match(reasons(book, day("1878-05-01")), /as the scene was painted/);
 assert.match(reasons(book, day("1856-01-26")), /Phelps/);
 assert.ok(inferred(day("1889-06-06") + 0.6).every(([name, words]) => name && !/NaN|undefined/.test(words)));
 assert.equal(title(day("1889-06-06") + 14.5 / 24), "Thu 6 June 1889, 2:30 pm".replace("June", "Jun"));

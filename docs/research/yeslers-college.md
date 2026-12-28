@@ -16,7 +16,7 @@ The map of August 1884 has a building of two storeys on Second north of Seneca a
 
 A [photograph of July 1889](https://pauldorpat.com/2021/07/15/seattle-now-then-second-avenue-post-fire-1889/) looks up at the belfry from the next block. It gives the base with its small square openings, the louvres under pointed heads, the bell-curved cap with the cresting, the paired brackets and the chimneys. The trim is dark there and pale in CO, so it was painted in between. The model has one grey for both. The front behind the gallery and the back are guesses.
 
-The same post has a second print, from farther south. It shows the street front of the Pavilion with two cornices, a gable and finials. The large tent of the Lake Union Furniture Company in the foreground stood in the walk north of Seneca, on the ground of the school. The print has it south of the Pavilion. Where the front of the Pavilion begins and ends gives the distances, and they put the tent on the south corner of Spring, a lot that is empty on the map of 1888. Durant's book tent stood 12 m farther south.
+The same post has a second print, from farther south. It shows the street front of the Pavilion with two cornices, a gable and finials. The large tent of the Lake Union Furniture Company in the foreground stood in the scene north of Seneca, on the ground of the school. The print has it south of the Pavilion. Where the front of the Pavilion begins and ends gives the distances, and they put the tent on the south corner of Spring, a lot that is empty on the map of 1888. Durant's book tent stood 12 m farther south.
 
 ## The corner before 1880
 
@@ -24,4 +24,4 @@ Dorpat also has a photograph of the Suffern house from the crossing, with no sch
 
 ## Houses that never were
 
-Two cottages stood in the roadway of Second, one at University in 1884 (PK0711) and one at Seneca in 1888 (PK0856). Both came from tracing the maps by colour. At those places there is only bare paper beside the edge of a sheet. The records stay with the reason, and the walk leaves them out.
+Two cottages stood in the roadway of Second, one at University in 1884 (PK0711) and one at Seneca in 1888 (PK0856). Both came from tracing the maps by colour. At those places there is only bare paper beside the edge of a sheet. The records stay with the reason, and the scene leaves them out.

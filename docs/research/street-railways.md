@@ -33,7 +33,7 @@ be about Butte in Montana, so it is not used.
   up to 10 per cent on the ground of the model, and there the horses have to rest on the way.
 - **Turnouts**: no source has them. CI (seen) shows one track, and a car beside the rails that run on up the street. So there is one turnout
   south of Pike. Two more are guesses, since four cars could not pass on one track.
-- **No. 6** stood on Front Street in the walk before. No source has a horse track there, so it stands in a turnout of Second Street now.
+- **No. 6** stood on Front Street in the scene before. No source has a horse track there, so it stands in a turnout of Second Street now.
 - **Not found**: how the cars turned at the ends, their weight, and the kind of brake.
 
 ## The five main lines

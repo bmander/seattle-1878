@@ -4,7 +4,7 @@
 
 The first building of the Central School stood in the middle of the block between Madison and Marion, Sixth and Seventh. It was of wood, opened on May 7, 1883, and burnt on April 10, 1888. The brick school LH0008 followed it on the same ground.
 
-Theodore Peiser took it from close by at Sixth and Marion, in [seattle/1627](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1627). The picture shows the south front with its porch and the west side. The model in `src/later/landmarks/central-school-1883.js` and the record LH0007 are measured in that view and in six photographs of the walk together.
+Theodore Peiser took it from close by at Sixth and Marion, in [seattle/1627](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1627). The picture shows the south front with its porch and the west side. The model in `src/later/landmarks/central-school-1883.js` and the record LH0007 are measured in that view and in six photographs of the scene together.
 
 ## What was wrong before
 
@@ -42,7 +42,7 @@ Corners, eaves, peaks, the deck line and the tower were picked in U, CC, CE, CF,
 
 The errors are those of the solution. Two things that did not go into it agree. Halfway between the middle lines of Madison and Marion lies −276, and survey point 162, the top of the tower as seen in ten photographs, is within a metre of the axis.
 
-BY was taken from the tower itself, looking north. The white crest of the north gable stands at its lower left. Its camera stands in the north opening of the tower and the walk clears the first 4.8 m before the lens. The lower edge of the picture sees neither the ridge of the north gable nor the ironwork on the roof, apart from the tip of one post. That puts the floor at 21.3 rather than at the 21.6 of the solution, well within its error. The ornament on the gable is drawn from BY, where it is 19 m from the lens: a post with a diamond on it, 1.4 m high, and two scrolls. See [the houses below the school](below-the-school.md).
+BY was taken from the tower itself, looking north. The white crest of the north gable stands at its lower left. Its camera stands in the north opening of the tower and the scene clears the first 4.8 m before the lens. The lower edge of the picture sees neither the ridge of the north gable nor the ironwork on the roof, apart from the tip of one post. That puts the floor at 21.3 rather than at the 21.6 of the solution, well within its error. The ornament on the gable is drawn from BY, where it is 19 m from the lens: a post with a diamond on it, 1.4 m high, and two scrolls. See [the houses below the school](below-the-school.md).
 
 ## Read from the photographs
 
@@ -59,14 +59,14 @@ Two sheds, a board fence and a picket fence stand in the yard. They are placed w
 
 - **Two privies** (LH0505 and LH0506, `src/later/landmarks/school-privy.js`). CL shows two equal white sheds at the east edge of the yard, one near Marion and one near Madison. Each has a hipped roof, a tall shaft, two openings high in the end and a screen of boards before each end. They measure 4.2 × 5.9 m without the screens, 4.2 m to the eave and 8.7 m to the top of the shaft. CE shows the southern one, and the lines of sight of CE and CL cross at its south end within a metre. No source says what they were. The shaft and the screens are those of a privy.
 - **Board fence.** Pale boards, 2.3 m high, from 5 m east of the east wing to the edge of Seventh Street. CL shows the whole and CE the middle. It runs between the two privies, so it may have kept the boys from the girls.
-- **Picket fence.** White flat pickets on a base board, 1.4 m high, from the steps of the south porch towards Sixth Street. [seattle/1555](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1555) shows it close up. CL and U show its length, and their lines of sight cross at its west end at x 183, the edge of Sixth Street. The walk ends it at x 190.5, where its bank down to Sixth begins. Peiser's view of 1883 has no fence there.
-- **The Sixth Street School** stood across the line of the board fence. [MOHAI 5965](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/5965) says that it was sold and moved in 1884, so the walk now takes it away in that year instead of 1886.
+- **Picket fence.** White flat pickets on a base board, 1.4 m high, from the steps of the south porch towards Sixth Street. [seattle/1555](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1555) shows it close up. CL and U show its length, and their lines of sight cross at its west end at x 183, the edge of Sixth Street. The scene ends it at x 190.5, where its bank down to Sixth begins. Peiser's view of 1883 has no fence there.
+- **The Sixth Street School** stood across the line of the board fence. [MOHAI 5965](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/5965) says that it was sold and moved in 1884, so the scene now takes it away in that year instead of 1886.
 
 Not drawn: a low line along Madison Street in CL that may be a fence or a walk, three tall posts near the northern privy, and a hole and a few darker boards in the board fence.
 
 ## Open
 
-- **Colour.** Peiser's walls are darker than his trim. In CE, CL and MOHAI 7144 all is white. The school was probably painted again by 1885. The walk has it white for all its years.
-- **The ground.** The photographs have the yard nearly level, about 1.4 m below the floor at the corners seen in Peiser's view, CL and U. The hill of the walk falls from 0.4 m below the floor at the south-east to 3.4 m at the north-west, so the yard is now cut and filled to 19.85 m, 1.45 m below the floor (Y-central-school in `data/later/ground/yards.json`). How far the level ground reached is a guess: 2 to 10 m beyond the walls. So are its banks, which run 1.3 m for each metre of height and end before the streets. After the fire of 1888 the ground of the walk is the old slope again, on which the brick school stands.
+- **Colour.** Peiser's walls are darker than his trim. In CE, CL and MOHAI 7144 all is white. The school was probably painted again by 1885. The scene has it white for all its years.
+- **The ground.** The photographs have the yard nearly level, about 1.4 m below the floor at the corners seen in Peiser's view, CL and U. The hill of the scene falls from 0.4 m below the floor at the south-east to 3.4 m at the north-west, so the yard is now cut and filled to 19.85 m, 1.45 m below the floor (Y-central-school in `data/later/ground/yards.json`). How far the level ground reached is a guess: 2 to 10 m beyond the walls. So are its banks, which run 1.3 m for each metre of height and end before the streets. After the fire of 1888 the ground of the scene is the old slope again, on which the brick school stands.
 - **The yard.** The year of the fences, 1884, is a guess between Peiser's view and U or CL. So are the west sides, the north ends and the doors of the privies, and that both stood until the fire.
 - **Guesses.** The flagpole's height, the double door behind each porch, the window at the east side of the north wing, which no photograph shows, and the boards in the north and east gables.

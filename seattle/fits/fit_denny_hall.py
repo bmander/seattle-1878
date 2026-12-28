@@ -141,7 +141,7 @@ if __name__ == '__main__':
     size, cam, h = dict(zip(SIZES, v)), v[5:], plan()
     e = errors(v)*900/768
     print(f'Error {np.sqrt(np.nanmean(e**2)):.1f} px at 900 wide, worst {np.nanmax(abs(e)):.1f}')
-    print('Sizes in metres, and those of the walk')
+    print('Sizes in metres, and those of the scene')
     for i, k in enumerate(SIZES):
         print(f'  {k:8}{v[i]:7.2f} ± {sd[i]:.2f}   {h[k]:.2f}')
         assert abs(h[k]-v[i]) < max(.05, sd[i]), k

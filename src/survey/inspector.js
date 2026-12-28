@@ -277,7 +277,7 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
     if (points.length) {
       const amount = el("h3", "", (local ? "Local fit points" : "Control points") + " · " + points.length);
       if (site.id === "S380") body.append(el("p","studySummary",
-        "Pin 112 marks the likely later ridge out on the wharf. The walk places the 1878 mill closer to the bank."));
+        "Pin 112 marks the likely later ridge out on the wharf. The scene places the 1878 mill closer to the bank."));
       body.append(amount, list, label, shots);
       if (local) list.classList.add("many");
       for (const [i, point] of points.entries()) {
@@ -352,7 +352,7 @@ export function buildingInspector(camera, openPhoto, goTo, sightedBy, actions) {
       const groups = GROUPS.map(([key, title]) => [key, title, sighted[key]]).filter(([, , rows]) => rows.length);
       const own = groups.filter(([key]) => key === "clear" || key === "hidden"), others = groups.filter((g) => !own.includes(g));
       for (const [, title, rows] of own) sights.append(...sightGroup(title, rows));
-      if (!own.length) sights.append(el("p", "noPoints", others.length ? "No photograph of its own years faces this building." : "No photograph of the walk faces this building."));
+      if (!own.length) sights.append(el("p", "noPoints", others.length ? "No photograph of its own years faces this building." : "No photograph of the scene faces this building."));
       if (others.length) {
         const box = el("details", "otherYears"), number = others.reduce((sum, [, , rows]) => sum + rows.length, 0);
         box.append(el("summary", "", number + (number === 1 ? " photograph" : " photographs") + " of other years"));

@@ -108,7 +108,7 @@ function sheet(found, row, sight) {
   link.title = "Source · " + name;
   link.setAttribute("aria-label", link.title);
   const words = map.view && !known ? "About here, going by the street corners."
-    : when === "own" && map.at > LAST ? "Drawn after the last year of the walk." : "";
+    : when === "own" && map.at > LAST ? "Drawn after the last year of the timeline." : "";
   const caption = el("figcaption", "", name);
   if (words) caption.append(el("small", "", words));
   card.append(button, caption, link);

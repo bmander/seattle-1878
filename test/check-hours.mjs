@@ -118,7 +118,7 @@ assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 2
 {
   when.set(WALK);
   when.rest();
-  assert.deepEqual(moment(), { time: "7:55 pm", date: "Wed 1 May 1878", about: "The walk" });
+  assert.deepEqual(moment(), { time: "7:55 pm", date: "Wed 1 May 1878", about: "The first scene" });
   when.to(walk + 1.5);
   assert.deepEqual(moment(), { time: "12:00 pm", date: "Thu 2 May 1878", about: "" }, "The walk is over on the next day");
   when.set(WALK);

@@ -1,6 +1,6 @@
 # Matching a panorama closely
 
-YOUR PART: one large photograph of the later town, named in your prompt with its ground. Two things are wanted, and both count: a camera that is fitted carefully, and buildings that are modelled closely, so that the scan and the model laid over each other agree building by building. When you are done the comparison in the walk (`?photo=XX`) should look like the photograph in outline, size, roof, openings and what stands between the houses.
+YOUR PART: one large photograph of the later town, named in your prompt with its ground. Two things are wanted, and both count: a camera that is fitted carefully, and buildings that are modelled closely, so that the scan and the model laid over each other agree building by building. When you are done the comparison in the scene (`?photo=XX`) should look like the photograph in outline, size, roof, openings and what stands between the houses.
 
 So far these cameras come straight from Viewfinder and rest on a few marks, mostly far away. The houses are drafts: the outline is from a Sanborn map, and the height, roof, porch, windows and colour are drawn by rule.
 
@@ -13,7 +13,7 @@ Read first: `docs/fitting.md`, `docs/ERAS.md`, `docs/later-town.md`, the part "A
 3. Solve position, direction, roll and lens in `seattle/fits/fit_<name>.py`, with a robust loss, together with the heights you do not know. Hold some points back as a check that never enters the fit. Say what the error is for the fitted points and for the held-back ones, in pixels of the scan, and the uncertainty of the camera.
 4. A height and a camera can trade against each other. Tie the heights to the ground, to street grades printed on the maps, and to other photographs that see the same houses.
 5. If a second photograph of the same ground is in your prompt, solve the two together where they share buildings.
-6. If the ground of the walk stands higher than the camera did (`lift`), find out whether the ground or the camera is wrong. Correct the ground on your own ground only, with evidence.
+6. If the ground of the scene stands higher than the camera did (`lift`), find out whether the ground or the camera is wrong. Correct the ground on your own ground only, with evidence.
 
 Aim for the middle of the errors at 2 px or less at 1400 px wide, and explain what stays above 6 px. That is an aim and not a gate: never bend a building or drop a point to reach it.
 
@@ -25,7 +25,7 @@ Aim for the middle of the errors at 2 px or less at 1400 px wide, and explain wh
 4. The ground between them belongs to the picture as well: street grades, plank walks, trestles, retaining walls, fences, stairs, sheds, wood piles, poles, trees, stumps, bare ground, and wharves, piles, cars and boats where they show.
 5. What the photograph does not show stays a guess and is called one. Set `evidence` and `why` to what was really read. Never invent a detail, a name or a source.
 6. Bring the dates in `seen.json`, `cameras.json` and the records in line with what the picture shows, by the rules in `ERAS.md`.
-7. Compare after each round with `python3 -m seattle.tools.photo_desk compare` at the size of single houses, look at the result, and correct what differs. Look at the houses from the street in the walk as well, so that nothing floats, sinks or blocks the way. Go round until what is left cannot be read from the scan.
+7. Compare after each round with `python3 -m seattle.tools.photo_desk compare` at the size of single houses, look at the result, and correct what differs. Look at the houses from the street in the scene as well, so that nothing floats, sinks or blocks the way. Go round until what is left cannot be read from the scan.
 
 ## Working beside the others
 
