@@ -5,7 +5,6 @@ import { foot, inch } from "../mill/millPlan.js";
 // from the middle, l to the left, z up from the deck. The town has x east and y north.
 // What of this is known and what is ours stands in docs/pile-driver.md.
 const { abs, max, min } = Math;
-const POUND = 1 / 2.20462; // kg
 
 // --- The scow. ---
 export const scow = {
@@ -13,7 +12,7 @@ export const scow = {
   leads: 7.42, // the middle of the leads, and of a pile in them, before the bow
   tall: 17.6, // the top of the leads over the deck
 };
-export const hammer = { pounds: 2000, mass: 2000 * POUND, long: 0.95, dogs: 15.7, top: 16.5 }; // kg. Its lower face when it hangs in the dogs, and when it meets the head block
+export const hammer = { pounds: 2000, mass: 2000 / 2.20462, long: 0.95, dogs: 15.7, top: 16.5 }; // kg. Its lower face when it hangs in the dogs, and when it meets the head block
 export const pile = { long: 50 * foot, butt: 7 * inch, tip: 4.5 * inch, mass: 860 }; // radii, and kg of green fir
 export const LEVEL = -51.6; // the deck of the wharf that comes to stand here, D84-star
 export const CAP = LEVEL - 0.36; // the top of a pile that is cut off for its cap

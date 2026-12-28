@@ -4,7 +4,7 @@ import { clamp } from "../maths.js";
 import { outputs, quiet } from "./houseVoice.js";
 // Places the voice of the wagon and of the carpenters around the listener: one worklet with
 // four outputs, as src/streetcars/electricSound.js has for a car.
-const { abs, max, sqrt } = Math;
+const { abs, max } = Math;
 const FAR = 230; // metres from which one hears a hammer
 const PATIENCE = 4; // seconds of quiet before the voice is let go
 
