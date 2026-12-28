@@ -81,6 +81,7 @@ let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds,
 let viewer,
   driver,
   later,
+  ferries = null, // see src/ferries/town.js
   footing,
   city,
   streamer,
@@ -456,6 +457,7 @@ function frame(now) {
   if (adapting) invalidate();
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
+  if (!pose.photo && !reducedMotion.matches && ferries?.step(pose)) invalidate();
   if (free && turn) {
     rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
   }
@@ -1138,7 +1140,7 @@ async function grow() {
   if (!LATER) return;
   const earth = await import("./later/all.js"), old = terrain.raw;
   // These come while the town is being made.
-  const ships = earth.records(), cars = earth.streetcars().catch((error) => console.warn("No street cars", error));
+  const ships = earth.records(), boats = earth.ferries().catch((error) => console.warn("No ferries", error)), cars = earth.streetcars().catch((error) => console.warn("No street cars", error));
   ships.catch(() => {});
   // The build has made the streets on the low grade of Mill Street, and for no fitted building.
   const phase = millPhase({ ...pose, photo: null }), fitted = Object.keys(city.fitParams).length > 0, ready = phase === LOWER && !fitted;
@@ -1154,6 +1156,8 @@ async function grow() {
   ground.update();
   const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, laid: ground.laid, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await earth.createFleet({ viewer, when, invalidate, list: await ships, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
+  const crossings = await boats;
+  if (crossings) ferries = earth.createFerries({ viewer, when, fleet, ...crossings });
   const lines = await cars;
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
   earth.doors(driver).forEach(workplaces.expect);

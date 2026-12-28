@@ -84,7 +84,8 @@ export function steamboat(b, spec, fine, sign) {
   if (w?.stern) {
     // The wheel turns behind the transom, between two beams of the hull.
     const z = w.z ?? w.r * 0.72, s = -w.r - 0.9, wide = w.half ?? beam * 0.4;
-    paddleWheel(b, s, [-wide, wide], z, w.r, { arms: w.arms ?? 16 }, fine);
+    // One that turns is a thing of its own, see sternWheel.
+    if (!w.apart) paddleWheel(b, s, [-wide, wide], z, w.r, { arms: w.arms ?? 16 }, fine);
     for (const side of both) {
       b.cut("white", "l", [side * (wide + 0.55), side * (wide + 0.8)], [[s - 1.1, z - 0.3], [2.4, deck(0) - 0.3], [2.4, deck(0) + 0.25], [s - 1.1, z + 0.2]]);
       if (w.box) {
@@ -409,42 +410,67 @@ function charleston(b, spec, fine, sign) {
   return h;
 }
 
-// The West Seattle ferry: a boat with two bows, the wheels under the house and
-// one wheelhouse block amidships. Wilse's picture of about 1898 (MOHAI, imlsmohai
-// 451) is a dark outline of her against the light, so the windows are ours.
+// The West Seattle ferry, a boat with two bows. La Roche's broadside of about 1891 gives the
+// measures. A dark hull, a white bulwark, one storey with a cabin along each side of the
+// carriage way, open at both ends, and one wheelhouse around the funnel. The wheels are hidden
+// under the guard. Half a turn brings her on herself, so what is written for one side
+// stands for the other from the other end.
 function ferry(b, spec, fine, sign) {
-  const long = 37, beam = 8.4, S = (k) => k * long, random = seeded("ferry");
-  const h = hull(b, { long, beam, free: [1.55, 1.25, 1.55], bulwark: 0.02, sharp: 0.38, stern: "double", rake: 0.5, bands: [["red", 0.12], ["white", 1]] }, fine);
-  const over = 1.75, full = (s) => 5.05 * max(0.55, 1 - abs(s / long * 2 - 1) ** 3.4 * 0.5), z = 1.36;
-  lid(b, { s0: -over, s1: long + over, half: full, z: z - 0.12, over: 0, roof: "board", trim: "walnut", thick: 0.16, crown: 0 });
-  // Carriage way open at both ends, a wall along each side with the wheels behind it.
+  const { long, over } = spec, mid = long / 2, z = 1.9, eave = 5.05, random = seeded("ferry");
+  const h = hull(b, { long, beam: 8.6, free: [z - 0.05, z - 0.1, z - 0.05], bulwark: 0.02, sharp: 0.4, stern: "double", rake: 0.4, bands: [["red", 0.1], ["black", 1]] }, fine);
+  const full = (s) => 5.05 * (1 - 0.42 * clamp((abs(s - mid) - 11) / (mid + over - 11)) ** 2.2);
+  lid(b, { s0: -over + 1.6, s1: long + over - 1.6, half: full, z: z - 0.2, over: 1.6, nose: 2.6, tail: 2.6, roof: "board", trim: "black", thick: 0.2, crown: 0.02 });
+  const [w0, w1] = [3, 34], [c0, c1] = [7.9, 29.1], half = (s) => full(s) - 0.12, parts = fine ? 16 : 8;
   for (const side of both) {
-    const line = Array.from({ length: 13 }, (_, i) => mix(S(0.07), S(0.93), i / 12));
-    b.surface("white", [0.04, 3.3].map((y) => line.map((s) => [s, side * full(s), z + y])));
-    for (const s of line.slice(1, -1)) if (abs(s - S(0.5)) > 3.4) { door(b, "jacket", s, side * full(s), z + 1.5, 0.8, 1.05); if (fine) door(b, "cream", s, side * (full(s) - 0.02), z + 1.42, 0.96, 1.2); }
-    const inner = side * 2.6;
-    b.box("white", [S(0.2), S(0.8)], [min(inner, side * full(S(0.5)) * 0.98), max(inner, side * full(S(0.5)) * 0.98)], [z + 0.05, z + 3.25]);
-    paddleWheel(b, S(0.5), side > 0 ? [4.35, 4.95] : [-4.95, -4.35], 1.1, 2.4, {}, fine);
-    names(sign, "CITY OF SEATTLE", S(0.5), 5.08, z + 2.55, 11, 0.62, { ink: "#1a1712", once: side });
+    const line = Array.from({ length: parts + 1 }, (_, i) => mix(w0, w1, i / parts));
+    const wall = (paint, l, z0, z1) => b.surface(paint, [z0, z1].map((y) => line.map((s) => [s, side * (full(s) - l), y])));
+    wall("white", 0.04, z, z + 1.05);
+    wall("white", 0.16, z, z + 1.05);
+    b.surface("walnut", [0, 0.2].map((l) => line.map((s) => [s, side * (full(s) - l), z + 1.06])));
+    // A cabin, from the side of the boat to the carriage way.
+    const inner = 2.35;
+    b.surface("white", [z + 1, eave].map((y) => line.filter((s) => s > c0 && s < c1).concat(c0, c1).sort((p, q) => p - q).map((s) => [s, side * half(s), y])));
+    b.surface("cream", [z, eave].map((y) => [[c0, side * inner, y], [c1, side * inner, y]]));
+    for (const [s, way] of [[c0, -1], [c1, 1]]) {
+      b.face("white", [s, side * inner, z], [s, side * half(s), z], [s, side * half(s), eave], [s, side * inner, eave]);
+      const l = side * 3.35, x = s + way * 0.03;
+      b.face("walnut", [x, l - 0.4, z + 0.05], [x, l + 0.4, z + 0.05], [x, l + 0.4, z + 2], [x, l - 0.4, z + 2]);
+      if (fine) for (let i = 0; i < 10; i++) { const p = (k, r) => [x + way * 0.02, l + r * cos((k * PI) / 5), z + 2.58 + r * sin((k * PI) / 5)]; b.face(i % 5 ? "cream" : "red", p(i, 0.2), p(i + 1, 0.2), p(i + 1, 0.34), p(i, 0.34)); }
+    }
+    for (const at of [8.85, 10.1, 17.7, 19.2, 21.1, 23, 25, 27.1]) {
+      const s = side < 0 ? at : long - at, l = side * half(s), lit = random() < 0.15;
+      if (fine) door(b, "cream", s, l, z + 1.42, 0.68, 1.36);
+      toned(b, lit ? 0.22 : 0.8, () => door(b, lit ? "lit" : "jacket", s, l + side * 0.015, z + 1.5, 0.5, 1.2));
+    }
+    // CITY OF SEATTLE, with a small OF.
+    const at = (s) => (side < 0 ? s : long - s), y = z + 2.12;
+    for (const [words, s, wide, high] of [["CITY", 11.75, 1.65, 0.66], ["OF", 13.05, 0.5, 0.34], ["SEATTLE", 15.3, 3.3, 0.66]]) sign?.({ text: words, at: [at(s), side * (half(at(s)) + 0.05), y], side, wide, high, ink: "#17130f" });
   }
-  const z2 = z + 3.35;
-  lid(b, { s0: S(0.015), s1: S(0.985), half: full, z: z2, over: 0.15, roof: "board", trim: "white", nose: 1.2, tail: 1.2 });
-  stanchions(b, S(0.02), S(0.98), (s) => full(s) - 0.1, z, 3.35, long / 2, "white");
-  house(b, { s0: S(0.1), s1: S(0.9), half: 3.75, z: z2 + 0.17, high: 2.5, nose: 1, tail: 1, random, over: 0.9, win: { step: 1.55, wide: 0.8, high: 1, sill: 0.95, lit: 0.55 } }, fine);
-  rails(b, S(0.03), S(0.97), (s) => full(s) - 0.15, z2 + 0.17, 0.95, { bars: 3, front: true, back: true }, fine);
-  const z3 = z2 + 2.95;
-  house(b, { s0: S(0.4), s1: S(0.6), half: 2, z: z3, high: 1.9, random, over: 0.3, win: { step: 1.5, wide: 0.6, high: 0.7, sill: 0.7 } }, fine);
-  for (const s of [S(0.44), S(0.56)]) house(b, { s0: s - 1.4, s1: s + 1.4, half: 1.6, z: z3 + 2.05, high: 2.2, random, over: 0.4, win: { step: 0.75, wide: 0.58, high: 0.95, sill: 0.95, frame: "walnut" } }, fine);
-  funnel(b, S(0.5), z3 + 1.6, 18.2, 0.56, { rake: 0 }, fine);
-  for (const k of [0.27, 0.73]) { boat(b, S(k), k < 0.5 ? 2.4 : -2.4, z3 + 0.4, 5, { davits: 1 }, fine); spar(b, "ash", [S(k), 0, z3], [S(k), 0, z3 + 6.4], 0.12, 0.05, 6); }
-  for (const s of [-1.2, long + 1.2]) { spar(b, "white", [s, 0, z2 + 0.2], [s, 0, z2 + 4], 0.06, 0.03, 4); if (fine) lantern(b, s, 0, z + 2.6); }
+  lid(b, { s0: c0, s1: c1, half, z: eave, over: 0.38, thick: 0.2, crown: 0.16, trim: "roof" });
+  if (fine) for (let s = c0 + 1.4; s < c1; s += 2.6) b.box("cream", [s - 0.06, s + 0.06], [-2.35, 2.35], [eave - 0.22, eave]);
+  const top = eave + 0.3;
+  house(b, { s0: mid - 2.85, s1: mid + 2.85, half: 1.3, z: top, high: 2.75, over: 0.28, random, win: { step: 0.92, wide: 0.66, high: 1.05, sill: 1.35, lit: 0.1, frame: "white" } }, fine);
+  funnel(b, spec.funnel.at * long, top + 2.6, spec.funnel.top, spec.funnel.r, { rake: 0 }, fine);
+  if (fine) b.rod("brass", [mid + 0.62, 0, top + 2.9], [mid + 0.6, 0, 10.6], 0.05, 0.05, 6);
+  for (const way of both) {
+    spar(b, "ash", [mid + way * 6.9, 0, top], [mid + way * 6.9, 0, 11], 0.09, 0.05, 6);
+    boat(b, mid - way, way * 3.55, top + 0.6, 4.6, { davits: 1 }, fine);
+    // The open ends: a rail at each side, a gate of rope between, a staff, and the post of the rudder below.
+    const end = way > 0 ? long + over : -over, foot = way > 0 ? w1 : w0, s1 = end - way * 1.5;
+    for (const side of both) railing(b, [[foot, side * (full(foot) - 0.1), z], [s1, side * (full(s1) - 0.15), z]], 1, { bars: 3, every: 1.3, paint: "iron" }, fine);
+    rope(b, [s1, full(s1) - 0.15, z + 0.95], [s1, 0.15 - full(s1), z + 0.95], 0.03, "iron");
+    spar(b, "white", [end - way * 0.35, 0, z], [end - way * 0.35, 0, z + 3.7], 0.05, 0.03, 4);
+    const stem = way > 0 ? long : 0;
+    b.box("black", [min(stem + way * 0.2, stem + way * 0.95), max(stem + way * 0.2, stem + way * 0.95)], [-0.08, 0.08], [-0.6, 1.5]);
+    if (fine) { for (const l of [-2, 2]) spar(b, "black", [stem - way * 1.6, l * 0.55, 0.9], [end - way * 0.7, l, z - 0.2], 0.1, 0.1, 4); lantern(b, end - way * 0.35, 0.12, z + 2.3); }
+  }
   return h;
 }
 
 // Measures read off photographs, in shares of the length from the stern and metres.
 export const vessels = {
   charleston: { draw: charleston, long: 95.5, beam: 14, look: "UW boydBraas 149, broadside in Elliott Bay" },
-  "city-of-seattle": { draw: ferry, long: 37, beam: 10.1, over: 1.75, look: "MOHAI imlsmohai 451, outline only" },
+  "city-of-seattle": { draw: ferry, long: 37, beam: 10.1, over: 1.75, draft: 1.7, funnel: { at: 0.5, top: 13.5, r: 0.5 }, look: "UW laroche 222, broadside, with HistoryLink's pictures of 1902 and MOHAI imlsmohai 451" },
   "walla-walla": { draw: oceanSteamer, look: "UW hester 7, broadside", long: 94.5, beam: 12.3, name: "WALLA WALLA", free: [7.6, 6.3, 8.2], bulwark: 1.1, rake: 0.8, over: 4.6,
     bands: [["red", 0.07], ["black", 0.66], ["white", 1]], lights: { at: 0.8, count: 40, from: 0.03, to: 0.93 }, nameAt: 0.9, nameInk: "#1a1712",
     houses: [{ from: 0.045, to: 0.64, inset: 1.9, high: 2.35 }, { from: 0.735, to: 0.785, inset: 2.4, high: 2.3 }, { from: 0.71, to: 0.765, half: 1.9, high: 2.3, z: 9.7, sash: 0.9 }],
@@ -484,7 +510,12 @@ export const vessels = {
   kirkland: { draw: steamboat, look: "UW transportation 485", long: 29, beam: 5.8, guard: 1.6, name: "KIRKLAND", free: [1.5, 1.3, 2], high: 2.5, from: 0.02, to: 0.72, bow: 0.6, cabin: [0.06, 0.5], up: 2.3, inset: 0.6, eave: 5, pilot: { at: 0.6, long: 2.3, half: 1.35, high: 2.4, lift: -2.1, name: true }, texas: [0.42, 0.56], texasHigh: 1.9, texasHalf: 1.3, funnel: { at: 0.44, top: 13.2, r: 0.42, rake: 0 }, masts: [{ at: 0.7, top: 15, stays: false, lower: 1, r: 0.09 }], doors: [0.6], wheel: { at: 0.2, r: 2.7, z: 1.4, box: 2.6, wide: 1.7, sign: 0.5, words: 5, tall: 0.55, rays: 19 }, taper: true, boats: [] },
   zephyr: { draw: steamboat, look: "UW transportation 754, seen from the bow in 1876", long: 30.5, beam: 6.2, guard: 0.5, name: "ZEPHYR", free: [1, 0.8, 1.9], high: 2.5, from: 0, to: 0.72, bow: 0.8, cabin: [0.06, 0.62], up: 2.2, inset: 0.9, stern: "square", over: 0.1, step: 2.3, pilot: { at: 0.68, long: 2.4, half: 1.35, high: 2.2, name: true }, funnel: { at: 0.6, top: 14, r: 0.42, rake: 0 }, hog: [{ at: 0.36, top: 10, pair: true, to: [0.04, 0.62] }], doors: [0.6], wheel: { stern: true, r: 2.3, z: 1.6, arms: 13 } },
   sternwheeler: { draw: steamboat, look: "UW transportation 848 (Nellie) and 279 (Clara Brown)", long: 31, beam: 6.8, guard: 0.5, name: "", free: [1, 0.8, 2.1], high: 2.6, from: 0, to: 0.7, bow: 0.6, cabin: [0.07, 0.6], up: 2.2, inset: 0.9, stern: "square", over: 0.1, eave: 3.4, lip: 3, braces: [0.24, 0.58], pilot: { at: 0.62, long: 2.4, half: 1.4, high: 2.3 }, funnel: { at: 0.5, top: 13.4, r: 0.45, rake: 0 }, masts: [{ at: 0.74, top: 15, stays: false, lower: 1, r: 0.12, foot: "deck", to: 0.96 }], doors: [0.64], wheel: { stern: true, r: 2.4, z: 1.65, arms: 13 } },
+  // UW transportation 556 shows her on the Snohomish: the house of the upper deck almost as wide as the lower one.
+  nellie: { draw: steamboat, look: "UW transportation 556 and 848", long: 31, beam: 6.4, guard: 0.5, name: "", draft: 1, free: [1, 0.8, 2], high: 2.4, from: 0, to: 0.72, bow: 0.6, cabin: [0.03, 0.7], up: 2.15, inset: 0.75, stern: "square", over: 0.1, eave: 1.6, lip: 4.6, step: 2.3, sash: 0.7, step2: 1.6, pilot: { at: 0.655, long: 2.5, half: 1.35, high: 2.25 }, funnel: { at: 0.463, top: 13.2, r: 0.45, rake: 0 }, masts: [{ at: 0.8, top: 14, stays: false, lower: 1, r: 0.11, foot: "deck", to: 0.96 }], doors: [0.67, 0.3], wheel: { stern: true, apart: true, r: 2.4, z: 1.65, arms: 13 } },
   fleetwood: { draw: propeller, look: "UW transportation 450", long: 34, beam: 6.4, name: "FLEETWOOD", free: [1.9, 1.7, 3.1], bulwark: 0.5, bands: [["red", 0.1], ["black", 0.34], ["white", 1]], cabins: [[0.03, 0.76, 2.35, 0.55, { rail: 0.93, step: 1.15 }]], braces: [0.2, 0.36, 0.52, 0.68], pilot: { at: 0.645, half: 1.55, high: 2.4, peak: 1.6 }, stack: [0.45, 11.4, 0.5], masts: [{ at: 0.77, top: 15 }], tow: false },
+  // No picture of her is known.
+  "garden-city": { draw: propeller, look: "build typical of the small passenger boats of the Sound", long: 20, beam: 4.6, draft: 1.2, name: "GARDEN CITY", free: [1.3, 1.1, 2], cabins: [[0.08, 0.76, 2.15, 0.5, { rail: 0.6, step: 1.3 }]], pilot: { at: 0.68, half: 1, high: 2.05 }, stack: [0.42, 8.4, 0.34], masts: [{ at: 0.83, top: 8.6, stays: false }], boat: 0.24, tow: false },
+  "lady-of-the-lake": { draw: propeller, look: "her registered measures, build typical", long: 20.9, beam: 4.94, draft: 1.3, name: "LADY OF THE LAKE", free: [1.45, 1.2, 2.2], bulwark: 0.4, bands: [["red", 0.1], ["white", 1]], cabins: [[0.06, 0.8, 2.25, 0.4, { rail: 0.62, step: 1.2 }]], pilot: { at: 0.7, half: 1.15, high: 2.15 }, stack: [0.45, 9.3, 0.38], masts: [{ at: 0.86, top: 9.8, stays: false }], boat: 0.2, tow: false },
   tug: { draw: propeller, look: "Koch and the common build of the harbour", long: 21, beam: 5.2, free: [1.3, 1.2, 2.3], bulwark: 0.6, cabins: [[0.2, 0.66, 2.1, 0.95]], pilot: { at: 0.64, z: 2.2, high: 2.6, half: 1.1 }, stack: [0.47, 8.6, 0.42], masts: [{ at: 0.8, top: 9.5, stays: false }] },
   launch: { draw: propeller, look: "UW warner 135 (Maud on Lake Union)", long: 12.5, beam: 3, free: [0.9, 0.7, 1.3], bulwark: 0.3, bands: [["black", 0.85], ["white", 1]], cabins: [[0.22, 0.72, 1.75, 0.42, { step: 1.1, over: 0.25 }]], pilot: false, stack: [0.44, 4.9, 0.2], tow: false },
   "lake-steamer": { draw: propeller, look: "Koch, build typical", long: 22, beam: 5, free: [1.3, 1.1, 1.9], cabins: [[0.1, 0.72, 2.2, 0.6, { rail: 0.55 }]], pilot: { at: 0.64, half: 1.1, high: 2.1 }, stack: [0.4, 9, 0.36], masts: [{ at: 0.8, top: 9, stays: false }], tow: false },

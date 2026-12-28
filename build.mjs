@@ -159,6 +159,7 @@ for (const folder of ["books", "sound", "coast", "survey", "distance", "tower"])
   for (const file of [...files, GONE_FILE, "coast/index.gz"]) copy(`${name}/${file}`, dir + file);
 }
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
+cpSync("data/later/ferries.json", dir + "later/ferries.json");
 // The street cars, and the tracks that their lines are strung from.
 cpSync("data/later/streetcars.json", dir + "later/streetcars.json");
 cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");

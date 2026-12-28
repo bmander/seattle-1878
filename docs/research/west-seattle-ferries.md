@@ -1,0 +1,68 @@
+# The boats to West Seattle, 1876 to 1903
+
+Four boats go to and fro between Seattle and West Seattle in the walk, each in the years in which it ran. Three of them are small steamers for passengers, of the kind that people called the Mosquito Fleet. The fourth is the big ferry *City of Seattle*, which also took wagons.
+
+They keep a timetable. Where a boat is depends only on the date and the hour, so whoever slides the hours sees it cross. At night it lies at its berth.
+
+| Boat | In the walk | Crossings | What is known |
+| --- | --- | --- | --- |
+| *Nellie*, stern wheel | end of July to the middle of August 1876 | 5 round trips, a guess | launch, owners and run, two photographs |
+| *City of Seattle*, side wheels | from 24 December 1888 | 10 round trips, 8 minutes over | measures, slip, trips, last boat, photographs |
+| *Garden City*, propeller | autumn 1902 to spring 1903, a guess | 17 round trips | the number of trips, and that she took passengers only |
+| *Lady of the Lake*, propeller | early 1903 to 18 June 1903 | 16 round trips, a guess | measures, captains, fares, two collisions, her end |
+
+From 1876 to 1888 no regular boat is known to us. Excursions went over in the 1880s.
+
+## Nellie
+
+Lewis and Dryden's *Marine History of the Pacific Northwest* (1895) says that she was "launched from Hammond's yard, July 22d, for Robbins, Wright & Stretch, and began running between Milton and Seattle, afterward working on the Snohomish and Skagit routes". Milton was the mill town of Freeport, now West Seattle. A search of the *Northern Star* of Snohomish finds her at a wharf there on 19 August 1876. We have not read the page itself. So she had about four weeks on the bay.
+
+Two photographs at the University of Washington show her in later years, [transportation 556](https://digitalcollections.lib.washington.edu/digital/collection/transportation/id/556) on the Snohomish and transportation 848 off Skagit Head. The model has the long white house, the funnel before the middle, the wheelhouse and the open wheel of both. The hull is about 31 m long by the height of the people on board.
+
+There was a dock at Freeport in the 1870s, for the mill tug *Celilo* sank at it. Its place and shape in the walk are guesses, and the mill beside it is not modelled.
+
+## City of Seattle
+
+John Steffen built her at Portland in 1888 for the West Seattle Land and Improvement Company. HistoryLink calls her the first regularly scheduled ferry on Puget Sound. She was double-ended, 121.5 feet long, 33.2 feet wide and 8.6 feet deep, with two engines and room for 500 people and 19 wagons. She first ran on 24 December 1888. In the summer of 1889 she made ten trips a day, and less than eight minutes were enough for the two miles. The last boat left Seattle at seven in the evening. The hours between are spread evenly.
+
+She ran on until about 1913. The model used to follow a picture that shows only her outline, and had two wheelhouses. La Roche's [broadside of about 1891](https://digitalcollections.lib.washington.edu/digital/collection/laroche/id/222) shows more, scaled by her registered length:
+
+- a dark hull up to the guard, with the wheels hidden under it
+- a white bulwark, and one low house about 21 m long, open at both ends for the wagons
+- eight upright windows on a side, unevenly spaced, with the name between the second and the third
+- one wheelhouse in the middle, about 5.7 m long, with the funnel standing in it
+- two thin masts, and a boat on each side, set diagonally
+
+What stands on one side stands on the other counted from the other end, for the photographs of 1902 show the same. The doors in the ends of the cabins and the life rings are from those. The colour below the guard is black by guess.
+
+At Seattle she lies in the slip that the map of 1893 draws at the foot of Marion Street. Where the slip of 1888 was is a guess, and so is that she used the later one from the day after the fire.
+
+## The landing at West Seattle
+
+The gate house and the waiting room come from Koch's view and a photograph of about 1890, [in an article by Paul Dorpat](https://pauldorpat.com/2011/09/10/seattle-now-then-luna-park-entrance/). They used to stand on the beach, with a wharf some 340 m to the south. Now the wharf lies under them and reaches out to where the ferry floats at the lowest tide. How long it was is a guess. The photograph has two gantries at the head of the slip. Between them the bridge to the boat goes up and down with the tide. We have not seen its length.
+
+The lumber wharf north of the landing has the long shed of the same photograph. Its length and its head are guesses.
+
+## Garden City and Lady of the Lake
+
+The *Garden City* was a small steamer for passengers only. She made 17 trips a day against the ferry, more than the few people of West Seattle could fill. We have no picture and no measures of her, and did not find her in the registers to 1902. A headline of January 1905 names her once more. The model is a common small propeller.
+
+N. C. Peterson built the *Lady of the Lake* in Seattle in 1897 for J. L. Anderson, with the engine of an older boat. The register of 1902 gives her 68.5 by 16.2 feet. In 1903 Captains Gaffner and Holbrook ran her to West Seattle, against the *Garden City* first and then against the ferry. The fare fell to five cents, and the ferry sold 40 rides for a dollar. She and the *City of Seattle* collided twice. She burned on the ways at West Seattle in the night of 18 June 1903, and her hull became the tug *Ruth*. There is [a photograph of her](https://commons.wikimedia.org/wiki/File:Lady_of_the_Lake_(steamboat).jpg) that we could not open. Apart from her measures her looks are guesses.
+
+Where these two landed is not known. In the walk they use the south side of Colman Dock and the north side of Yesler Wharf in Seattle, and the head of the lumber wharf across the bay. The *Lady of the Lake* keeps the interval of her rival, half an hour behind her. That is a guess too, and in the walk nobody collides.
+
+## How it works
+
+`data/later/ferries.json` has a record for each boat with its timetable and its route. `src/ferries/route.js` works out the place, the heading and the speed. A boat gathers way evenly, slows down in bends, and goes as fast between as the time of the crossing asks. `src/ferries/town.js` hands the boats to the fleet, which draws them. The models are in `src/later/fleet/ships.js` and `slip.js`.
+
+`node test/check-ferries.mjs` follows every boat through a day. None may jump, spin, touch a ship, a wharf or another boat, or run aground at the lowest tide of 1890.
+
+Later boats lie outside the walk, which ends in the summer of 1903: the *Dix* of 1904 and the ferry *West Seattle* of 1907.
+
+## Sources
+
+- E. W. Wright, editor, [Lewis & Dryden's Marine History of the Pacific Northwest](https://archive.org/details/cihm_16505), Portland 1895
+- *List of Merchant Vessels of the United States*, 1888 to 1903
+- [City of Seattle (ferry)](https://en.wikipedia.org/wiki/City_of_Seattle_(ferry)) and [Lady of the Lake (steamboat)](https://en.wikipedia.org/wiki/Lady_of_the_Lake_(steamboat)) on Wikipedia, which cite M. S. Kline and G. A. Bayless, *Ferryboats: A Legend on Puget Sound*, 1983
+- HistoryLink, essays [1968](https://www.historylink.org/File/1968) and [3428](https://www.historylink.org/File/3428)
+- Augustus Koch's view of 1891 and the Sanborn map of 1893
