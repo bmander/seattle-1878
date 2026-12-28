@@ -39,7 +39,7 @@ WORDS = dict(
             notes='From Beacon Hill to the north-west, by Asahel Curtis. At the right are the malt house of the brewery and the great cellars, before them the grain elevator beside Grant Street, '
                   'and across the street a saloon on piles. The long trestle belongs to Eugene Semple’s South Canal, which was to run through Beacon Hill to Lake Washington. '
                   'A flume comes down the hill over the street to it, for the earth that was washed out of the hill to fill the tide flats. The library puts the brewery at Holgate Street, but it stood at Hanford.'),
-    EM=dict(title='Tide flats north of the Bay View Brewery', dated='1901', library='University of Washington Libraries, CUR208',
+    EM=dict(title='Tide flats north of the Bay View Brewery', dated='1901–1902', library='University of Washington Libraries, CUR208',
             notes='From above Grant Street beside the brewery, by Asahel Curtis, looking north to the town. At the left is the trestle of the South Canal, at the lower right the saloon and boarding house on Grant Street '
                   'with a cottage on piles behind it. The plank road runs along the flats to the packing house of Frye and Bruhn. The tower on First Hill is the County Court House.'),
     EN=dict(title='A beer wagon at the Bay View Brewery', dated='about 1900', library='Museum of History & Industry, SHS12871',

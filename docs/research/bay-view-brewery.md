@@ -1,11 +1,11 @@
-# The Bay View Brewery and the trestle of the South Canal, about 1901
+# The Bay View Brewery and the trestle of the South Canal, about 1901 and 1902
 
 Notes on photographs EL, EM and EN.
 
 | | | size | looks |
 |---|---|---|---|
 | EL | [UW curtis/137](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/137), 1901 | 768 x 713 | north-west from Beacon Hill over the brewery |
-| EM | [UW curtis/167](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/167), 1901 | 768 x 627 | north along the flats from above Grant Street |
+| EM | [UW curtis/167](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/167), about 1902 | 768 x 627 | north along the flats from above Grant Street |
 | EN | [MOHAI SHS12871](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6962), about 1900 | 700 x 468 | south from Grant Street, with a beer wagon |
 
 `seattle/fits/fit_bay_view.py` solves the three cameras together with one set of heights. `src/later/landmarks/bay-view.js` draws
@@ -26,8 +26,11 @@ So `LW0052`, the brewery of his view, stands in the model to the end of 1891 and
 years are guesses.
 
 The South Canal was to run from the tide flats through Beacon Hill to Lake Washington. Eugene Semple's company
-[began it in 1901](https://www.historylink.org/File/3004). Water washed the earth out of the hill, and a flume took it to the
-flats. In EL and EM a flume crosses the road and trestles stand along the shore. On the map of 1904 a pig sty is on their line, so they were gone.
+[began it in 1901](https://www.historylink.org/File/3004). From 14 November [water washed the
+earth out of the hill](https://geologywriter.com/?p=1694) beside the brewery, and a flume took it to the flats. The first place filled was north of the
+brewery. EL has the flume and no fill yet. EM has the fill, so it is from the last weeks of 1901 or from 1902, though the library has 1901.
+
+In EL and EM a flume crosses the road and trestles stand along the shore. On the map of 1904 a pig sty is on their line, so they were gone.
 The trestle runs farther in EM than in EL, so EM is the later of the two.
 
 EN has a shed beside the wagon that EL does not have. The bottling works of the map of 1904 stood on its place, and
