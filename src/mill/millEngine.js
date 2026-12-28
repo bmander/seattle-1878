@@ -7,9 +7,9 @@ const { abs, cos, sin, min, max, PI } = Math;
 export const psi = 6.895;
 
 // Saturated steam, close enough between 1 and 12 bar.
-const boiling = (kPa) => 100 * ((kPa + 101) / 101) ** 0.25;
-const pressureAt = (c) => 101 * (c / 100) ** 4 - 101;
-const steamMass = (kPa) => 0.0053 * (kPa + 101); // kg per cubic metre
+export const boiling = (kPa) => 100 * ((kPa + 101) / 101) ** 0.25;
+export const pressureAt = (c) => 101 * (c / 100) ** 4 - 101;
+export const steamMass = (kPa) => 0.0053 * (kPa + 101); // kg per cubic metre
 
 const FULL = 3000, GLASS = 320; // kg of water at half a glass, and from bottom to top of it
 const BED = 120, HEAT = 5900; // kg of wood on a full grate, kJ in the water from a kg of wet slabs
