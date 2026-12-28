@@ -143,7 +143,8 @@ register("holy-names-academy", (kit) => {
   for (const m of masses) mansardWindows(kit, m, look, new Set(m === masses[1] ? ["front"] : []));
   for (const at of [[9, 2], [-9, 2], [-1, 12]]) kit.chimney(at, wall + 3.4, wall + 5.6, { wide: 0.9, deep: 0.7 });
   kit.steps([0, -8.7], [0, -1], { wide: 3, skin: "plank", rails: "white" });
-  kit.during(1887.5, 1900, () => kit.turret({ at: [0, -8.2], wide: 4.6, sides: 4, high: 17, from: 0, roof: "spire", rise: 14, facade: { ...look, bays: 1 }, skin: "slateroof/slateroof", trim: "white" }));
+  // The tip is at 31.2 in EN, and EY agrees. The spire is some 20 m of it in EY.
+  kit.during(1887.5, 1900, () => kit.turret({ at: [0, -8.2], wide: 4.6, sides: 4, high: 20, from: 0, roof: "spire", rise: 20.5, facade: { ...look, bays: 1 }, skin: "slateroof/slateroof", trim: "white" }));
 });
 
 // The old church on Weller Street, a plain box with a door in the gable and three windows on

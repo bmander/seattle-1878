@@ -9,6 +9,7 @@ two rows of cottages that the Sanborn map of 1893 has on both sides of Grant Str
 solved at once: the cameras, and for each house a box with a gable. The place and the sides come from
 the map with an error of their own. Houses built alike share their wall, their rise and their eaves.
 The four cottages S1 to S4 are on no map, for they stand between two sheets. EL and EM alone give them.
+After --write run fit_beacon_frames --write, which ties EK and EL to the far shore and to more of the town.
 
 The marks in CHECK never enter the fit. They show what it is worth.
 See docs/research/grant-street.md.

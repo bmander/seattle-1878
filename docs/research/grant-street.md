@@ -16,9 +16,9 @@ Three photographs from the brow of Beacon Hill show the rows of cottages that st
 
 These were looked at and not used:
 
-* Asahel Curtis 167, 1901, from the trestle of the South Canal by the Bay View Brewery. The cabins would be a few pixels high in it, and none can be told from the rest.
+* Asahel Curtis 167, 1901, from the trestle of the South Canal by the Bay View Brewery. It is ES now, on [the page of the south flats](south-flats.md). The cabins would be a few pixels high in it, and none can be told from the rest.
 * Curtis 1582, the Frye packing house at Ninth and Walker, about 1905, and University of Washington 736, north from Holgate Street on 10 June 1908. Both are after the end of the walk.
-* MOHAI’s trestles over the flats of about 1903, and the views of the South Canal of 1901.
+* The views of the South Canal of 1901 and of Spokane Avenue of about 1903, ET, EU and EX now. They look elsewhere.
 * Dorpat’s pages on the brewery and on the hole at Holgate Street.
 
 ## The cameras
@@ -39,13 +39,13 @@ These were looked at and not used:
 | Error of the place, m | 28, 20, 8 | 8 | 7 |
 | Lens across, degrees | 38.8 | 32.8 | 41.0 |
 
-The place of EK is weak, along its line of sight above all. The houses lie well all the same, for the map holds them.
+The place of EK is weak here, along its line of sight above all. The houses lie well all the same, for the map holds them. [The row of views from the hill](beacon-frames.md) ties EK and EL to the far shore and to the town as well. The walk uses the cameras from there.
 
 One check had no part in the fit. The deck of the trestle in front, read off EK, EL and EM at -51.4, runs within some 2 m of the Northern Pacific track of the map of 1893, over 230 m.
 
 ## The dates
 
-**EK is older than its name.** The sawmill on the spit is at work, with two stacks and logs in its pond. The map of 1893 calls it abandoned, to be removed. The ground of the pattern shop, the office and the store room of the Washington Iron Works is open water with posts and beams. Koch draws the pattern shop at the end of 1890. No wire hangs over Grant Street for the cars of 1892. On the other hand Koch leaves out the houses west of the street, which stand here. So the bounds are 1888.9 to 1893.4, and 1890.6 is a guess.
+**EK is older than its name.** The sawmill on the spit is at work, with two stacks and logs in its pond. The map of 1893 calls it abandoned, to be removed. The ground of the pattern shop, the office and the store room of the Washington Iron Works is open water with posts and beams. Koch draws the pattern shop at the end of 1890. No wire hangs over Grant Street for the cars of 1892. On the other hand Koch leaves out the houses west of the street, which stand here. The freight depot of June 1889 stands, and there is no court house yet in EN, the other half of the panorama. So the bounds are the middle of 1889 to the end of 1890, and 1890.6 is a guess.
 
 **EL and EM** show the sawmill as a ruin and five houses that the map of 1893 does not have.
 

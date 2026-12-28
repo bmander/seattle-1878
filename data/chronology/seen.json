@@ -121,7 +121,18 @@
 "EH": {"there": ["CO0286"], "note": "Two bays and the door between them."},
 "EI": {"there": ["CO0295"], "note": "The front and the south end above the shops."},
 "EJ": {"there": ["S371"], "not yet": ["UN0350"], "note": "Fruit trees are where UN0350 was built. See docs/research/horton-home.md."},
-"EK": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "TF0522", "TF0513", "LW0046", "TF0564"], "not yet": ["TF0479", "TF0481", "TF0482"], "note": "Both rows of Grant Street, whole. The posts of a floor without walls stand over the water where the map of 1893 has the pattern shop, the office and the store room."},
-"EL": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "GS0001", "GS0002", "GS0003", "GS0004", "GS0005", "GS0006", "GS0009", "LW0045", "TF0485"], "gone": ["TF0513"], "note": "The five houses south of the old rows. The sawmill is a roof on posts."},
-"EM": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "GS0001", "GS0002", "GS0003", "GS0004", "GS0005", "GS0006", "GS0009", "LW0045", "TF0485"], "gone": ["TF0513", "TF0515"], "note": "The same houses as in EL."}
+"EK": {"there": ["TF0896", "LW0027", "TF0462", "TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "TF0522", "TF0513", "LW0046", "TF0564"], "not yet": ["TF0479", "TF0481", "TF0482"], "note": "Both rows of Grant Street, whole. The posts of a floor without walls stand over the water where the map of 1893 has the pattern shop, the office and the store room."},
+"EL": {"there": ["GS0208", "TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "GS0001", "GS0002", "GS0003", "GS0004", "GS0005", "GS0006", "GS0009", "LW0045", "TF0485"], "gone": ["TF0513"], "note": "The five houses south of the old rows. The sawmill is a roof on posts."},
+"EM": {"there": ["TF0528", "TF0532", "TF0537", "TF0562", "TF0566", "TF0569", "TF0571", "TF0524", "TF0525", "TF0527", "TF0533", "TF0536", "TF0563", "GS0001", "GS0002", "GS0003", "GS0004", "GS0005", "GS0006", "GS0009", "LW0045", "TF0485"], "gone": ["TF0513", "TF0515"], "note": "The same houses as in EL."},
+"EN": {"there": ["BE0314", "BE0313", "BE0311", "BE0326", "BE0325", "BE0324", "BE0270", "JA0373", "JA0600", "JA0570"], "note": "The row on Twelfth Avenue South under hipped roofs, and the Academy with its spire. First Hill has no court house."},
+"EO": {"there": ["LW0046", "TF0462", "LW0027", "LH0004", "BE0314", "JA0373"], "gone": ["TF0896"], "note": "Three lanterns stand on the foundry. The great barn of the transfer company beside the track is gone."},
+"EP": {"there": ["GS0208", "LW0046", "TF0462", "LW0027", "BE0314", "TF0563", "TF0536", "TF0533", "GS0001", "GS0003", "GS0004", "GS0009", "LW0045"], "gone": ["TF0896", "TF0513"]},
+"EQ": {"there": ["LH0004", "JA0373", "BE0314", "BE0313", "BE0326", "JA0570"]},
+"ER": {"there": ["LW0046", "TF0462", "LW0027", "BE0314"], "gone": ["TF0896"], "note": "Cabins of the beach follow the track where the barn stood."},
+"ES": {"there": ["GS0201", "GS0202", "GS0203", "GS0204", "LH0004"], "gone": ["TF0914", "TF0915"], "note": "Grant Street runs free of houses from the brewery to the slaughterhouse."},
+"ET": {"there": ["GS0201", "GS0202", "GS0205", "GS0206", "GS0207", "LW0052"], "gone": ["TF0914", "TF0915"], "note": "The north end of the trestle is not built yet."},
+"EU": {"there": ["GS0201", "GS0205", "GS0206", "LW0052", "LH0004"]},
+"EV": {"there": ["GS0208"]},
+"EW": {"there": ["GS0208", "GS0009"]},
+"EY": {"there": ["LH0004", "LW0027", "JA0373"]}
 }

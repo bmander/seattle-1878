@@ -48,6 +48,10 @@
 
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EK of about 1890, EL of about 1898 and EM of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.
 
+**The row of views from Beacon Hill** is EN of about 1890 and Wilse’s EO, EP, EQ and ER of about 1898, solved with EK and EL. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
+
+**The south flats** have seven views of 1896 to 1903, ES to EY, with the South Canal, the Bay View Brewery, the elevator by the bay and Spokane Avenue. Their cameras are weaker than most, and [their page](research/south-flats.md) says how weak. `seattle/fits/fit_south_flats.py` and `fit_tide_flats_1896.py` solve them, and `src/later/landmarks/south-canal.js` has the trestle.
+
 **The Russell** at Third and Cherry is fitted to a photograph of its front of 1901, and its cornice to a view of July 1889. [Its page](research/russell.md) has the measurements. `seattle/fits/fit_russell.py` solves the camera and the front, and `src/later/landmarks/russell.js` has the model.
 
 **The new docks and the blocks behind them** are fitted to CW, taken from the coal wharves in 1890. [Its page](research/new-docks-1890.md) has the measurements. `seattle/fits/fit_new_docks_1890.py` solves the camera, `src/later/landmarks/new-docks-1890.js` has the sheds and stores, and the vessels are in `fleet.json`.

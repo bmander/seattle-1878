@@ -125,6 +125,8 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
 - [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 - [Grant Street · the cottages on the tide flats](grant-street.md)
+- [Beacon Hill · the row of views by Wilse](beacon-frames.md)
+- [The south flats · trestles, the brewery and the South Canal](south-flats.md)
 
 ## The whole town
 

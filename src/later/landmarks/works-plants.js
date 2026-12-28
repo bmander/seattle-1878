@@ -196,17 +196,17 @@ register("bay-view-brewery", (kit, record, plan) => {
     flat(kit, p, high, { rise: 0.7 });
     return p;
   };
+  // ET and EU of 1901 give the height of the main block and of the brew house, and its blind south wall.
   // Koch sets the parts in one line along the street.
   hall(kit, { at: [l + 7, y + 7], size: [13, 12], high: 7, rise: 3, along: "u", facade: { ...f, storeys: 2, first: 3.8, bays: 3 }, end: { ...f, storeys: 2, first: 3.8, bays: 2 }, trim: "sandstone" });
   const low = part(l + 13.4, l + 20, y + 1, y + 14, 11, { storeys: 3, first: 4, bays: 1 });
-  const brew = part(l + 20, l + 30, y - 0.6, y + 15, 17.5, { storeys: 4, first: 5.2, bays: 2, window: "lancet", side: 3, ground: "wagon", door: 1 });
-  const tall = part(l + 30, l + 37, y, y + 14, 15.5, { storeys: 3, first: 5.4, bays: 1, window: "loft" });
+  const brew = part(l + 20, l + 30, y - 0.6, y + 15, 23.4, { storeys: 4, first: 5.2, bays: 2, window: "lancet", side: 3, ground: "wagon", door: 1 });
+  const tall = part(l + 30, l + 37, y, y + 14, 19.5, { storeys: 3, first: 5.4, bays: 1, window: "loft" });
   const main = [l + 37, y, w / 2, d / 2 - 1], q = corners(main);
-  kit.walls(q, 12, (i) => ({ ...f, storeys: 3, first: 4.2, window: "round", bays: i % 2 ? 4 : 10 }));
-  piers(kit, q[0], q[1], 5, 11.2, { wide: 0.7 });
-  piers(kit, q[1], q[2], 2, 11.2, { wide: 0.7 });
-  kit.cornice(q, 11.3, { high: 0.9, out: 0.5, skin: "sandstone", style: "dentil" });
-  kit.hip(main, 12.1, 2.4, { over: 0.35, skin: "slateroof/slateroof", trim: "sandstone" });
+  kit.walls(q, 15.8, (i) => ({ ...f, storeys: 4, first: 4.4, window: "round", bays: [10, 0, 10, 4][i] }));
+  piers(kit, q[0], q[1], 5, 15, { wide: 0.7 });
+  kit.cornice(q, 15.1, { high: 0.9, out: 0.5, skin: "sandstone", style: "dentil" });
+  kit.hip(main, 15.9, 2.4, { over: 0.35, skin: "slateroof/slateroof", trim: "sandstone" });
   slider(kit, q[0], q[1], 6, { wide: 3, high: 3.4, trim: "sandstone" });
   shelter(kit, kit.onWall(q[0], q[1])(3, 0, 0).slice(0, 2), kit.onWall(q[0], q[1])(17, 0, 0).slice(0, 2), { z: 4.1, out: 2.6, drop: 0.6, trim: "brown" });
   // Chimneys: the great one with its collar, the pale round one, and one at the south end.
@@ -215,19 +215,19 @@ register("bay-view-brewery", (kit, record, plan) => {
     kit.cylinder(at, z0 + 5, z1, t * 0.92, t * 0.68, { sides: 10, skin: "brick/brick" });
     kit.fine(() => kit.lathe(at, [[t * 0.66, z1 - 1.6], [t * 0.95, z1 - 1.1], [t * 0.95, z1 - 0.4], [t * 0.75, z1], [t * 0.5, z1]], { sides: 10, skin: "brick/sandstone" }));
   };
-  chimney([l + 22.5, y + 18], -0.4, 34, 1.7);
-  kit.cylinder([l + 27.5, y + 10], 17, 29, 1.9, 1.8, { sides: 8, skin: "boards/white" });
+  chimney([l + 22.5, y + 18], -0.4, 31, 1.7);
+  kit.cylinder([l + 27.5, y + 10], 23, 29, 1.9, 1.8, { sides: 8, skin: "boards/white" });
   kit.spire([l + 27.5, y + 10], 1.9, 29, 0.7, { sides: 8, over: 0.2, bell: 0, skin: "tarroof/tin", finial: 0.4, trim: "white" });
-  chimney([w / 2 - 6, d / 2 - 3.4], 6, 20, 1.25);
+  chimney([w / 2 - 6, d / 2 - 3.4], 9, 21.5, 1.25);
   // The stair tower, eight-sided on top, with a pointed roof.
   const t = [l + 41.5, d / 2 + 1.5], tp = corners([t[0] - 2.8, t[1] - 2.8, t[0] + 2.8, t[1] + 2.8]);
-  kit.walls(tp, 17.4, { ...f, storeys: 4, first: 4.4, bays: 1 });
-  kit.cornice(tp, 16.8, { high: 0.7, out: 0.4, skin: "sandstone", style: "bracket" });
-  kit.cylinder(t, 17.4, 19.6, 2.5, 2.5, { sides: 8, skin: "brick/brick" });
-  kit.spire(t, 2.7, 19.6, 4.6, { sides: 8, over: 0.4, bell: 0.15, skin: "slateroof/slateroof", trim: "sandstone" });
+  kit.walls(tp, 19.4, { ...f, storeys: 4, first: 4.4, bays: 1 });
+  kit.cornice(tp, 18.8, { high: 0.7, out: 0.4, skin: "sandstone", style: "bracket" });
+  kit.cylinder(t, 19.4, 21.6, 2.5, 2.5, { sides: 8, skin: "brick/brick" });
+  kit.spire(t, 2.7, 21.6, 4.6, { sides: 8, over: 0.4, bell: 0.15, skin: "slateroof/slateroof", trim: "sandstone" });
   // The wing on the slope behind.
   const back = hall(kit, { at: [w / 2 - 16, d / 2 + 6], size: [20, 11], high: 11, rise: 3, along: "u", facade: { ...f, storeys: 3, first: 4, bays: 6 }, end: { ...f, storeys: 3, first: 4, bays: 3 }, trim: "sandstone", ends: [0.35, 0.35] });
-  kit.sign("BAY VIEW BREWERY", kit.onWall(q[0], q[1])(8, 0, 0).slice(0, 2), kit.onWall(q[0], q[1])(33, 0, 0).slice(0, 2), 11.15, 1.05, { board: "white", ink: "black", out: 0.55 });
+  kit.sign("BAY VIEW BREWERY", kit.onWall(q[0], q[1])(8, 0, 0).slice(0, 2), kit.onWall(q[0], q[1])(33, 0, 0).slice(0, 2), 14.95, 1.05, { board: "white", ink: "black", out: 0.55 });
   gap(kit, low[0], low[1], 3.3, { wide: 2.6, high: 3, trim: "sandstone" });
   void brew; void tall; void back;
 });
