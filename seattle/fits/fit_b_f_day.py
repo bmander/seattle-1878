@@ -187,7 +187,7 @@ WORDS = dict(
                   'The land behind Edgewater is cut over, with lone firs and dead trunks, and the forest begins again on the far ridge.'),
     FJ=dict(title='The B. F. Day School in Fremont', dated='about 1902', library='UW Libraries, A. Curtis 04314',
             notes='The front on Linden Avenue. The left half is the school of 1892 by John Parkinson, the right half and the entry between them were added in 1901 by James Stephen. '
-                  'A fence of two white rails goes round the yard, and young street trees stand behind it without leaves. Asahel Curtis stood some six metres above the ground, perhaps at a window.'),
+                  'A fence of two white rails goes round the yard, and young street trees stand behind it without leaves. Asahel Curtis stood on the slope across the street, which rises there, some two metres above the grass.'),
 )
 
 

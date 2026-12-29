@@ -124,7 +124,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and two poles on Twelfth in FA. The road, the tracks and the board walk of EX are in `streets.json`, `VC0101` to `VC0105`.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
-`step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is
+Beyond the town the old ground is not cut away. A yard there has `above`, and its ground lies on the old
+land where its spots would be lower. `step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is
 optional, and larger where the detail does not show, for the picture has a limit of triangles, those of any one date. A street with a `step` is not
 broken along the lines of the old ground.
 A street with a `bank` is cut to it where the ground stands higher. Set its `start` before the houses
@@ -136,6 +137,13 @@ estimated from the corners beside them.
 out along it. `wires` is the first year of the
 poles that the program sets along a street with shops, where a photograph shows none before. `unwired` is the
 year in which they go, because a photograph gives the real ones from then on.
+
+`gravel` true gives an earth street pale gravel with the wheel tracks in it, as Linden Avenue has in FJ.
+A yard may have `worn` lines, `[{line, wide, share}]`: there the grass is trodden down to gravel, all of it at a `share` of 1. With `green` the rest of it is grass and shows little earth.
+A fence of the style `hedge` is a clipped hedge, 2.8 m high.
+The kind `wild` strews plants over an outline by a rule. `per` gives for each sort how many stand on a hundred square metres
+and the least and the most height in metres. They keep clear of houses and streets, and no single one is real. The sorts for
+open ground are `grass`, `fern`, `bramble`, `weeds` and `stone`, besides the trees, shrubs and stumps.
 
 `start` is the best single year inside `built`. What lies beyond the Sanborn sheets rests on
 Koch and on the present street, and is good to about 100 m.

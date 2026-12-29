@@ -7,9 +7,9 @@ import { M, SQUARE, between, drape, middle, stilted, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
-export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12, stone: 13 };
+export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12, stone: 13, hedge: 14 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
-export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02 };
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02, 9: 2.8 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -200,7 +200,7 @@ export function* steps(square, plan, note) {
   for (const zone of square.zones) {
     yield;
     const { origin: [ox, oy], dir: [u, v], mat } = zone, arc = zone.arc ?? 0, seed = zone.id % 251;
-    const tall = heights.get(zone) ?? new Map();
+    const tall = heights.get(zone) ?? new Map(), worn = mat === M.fill && zone.record?.worn;
     const z = (x, y) => {
       const key = round(x * 50) * 1e7 + round(y * 50);
       if (!tall.has(key)) tall.set(key, zone.z(x, y));
@@ -214,11 +214,11 @@ export function* steps(square, plan, note) {
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
         for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && (zone.way.record.step || plan.curved(zone.way)) ? closer(zone.way.record.step) : ground.lines)) {
           if (area(cell) < 2e-4) continue;
-          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt && (zone.record?.trade || zone.record?.bare) ? 1 : 0, seed], top = [];
+          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt ? (zone.record?.gravel ? 2 : zone.record?.trade || zone.record?.bare ? 1 : 0) : 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1], h = z(x, y);
             top.push(h);
-            point(x, y, h, arc + (x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v, look, start, end);
+            point(x, y, h, arc + (x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v, worn ? [mat, max(rim(zone.record.outline, x, y), zone.record.green ? 140 : 0), bare(worn, x, y), seed] : look, start, end);
           }
           fan(first, n);
           note?.(first, n, ox, oy, u, v, arc);
@@ -330,7 +330,7 @@ export function* steps(square, plan, note) {
   }
   function side(zone, a, b, deep, paint, start, end) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), s = (a[0] + a[1]) * 0.7;
-    quad([a[0], a[1], a[2] - deep[0]], [b[0], b[1], b[2] - deep[1]], b, a, [[s, deep[0]], [s + l, deep[1]], [s + l, 0], [s, 0]], [paint, 0, 0, zone.id % 251], start, end);
+    quad([a[0], a[1], a[2] - deep[0]], [b[0], b[1], b[2] - deep[1]], b, a, [[s, deep[0]], [s + l, deep[1]], [s + l, 0], [s, 0]], [paint, 0, zone.record?.gravel || zone.record?.worn ? 2 : 0, zone.id % 251], start, end);
   }
 
   // Where the street was cut into the slope, a low wall holds the ground beside it.
@@ -675,6 +675,46 @@ export function* steps(square, plan, note) {
     beam([x, y, z + 3.1], [x, y, z + 3.52], 0.24, 0.24, P.lamp, start, end, "mid");
     beam([x, y, z + 3.52], [x, y, z + 3.62], 0.34, 0.34, P.iron, start, end, "near");
   }
+  // A young street tree: a bare stem, limbs that rise and fork, and a spray of leaves on the end of
+  // each. The limbs are the same in winter, when the sprays are twigs.
+  function limbed(x, y, z, tall, wide, start, end) {
+    const luck = (k) => chance(x, y, k), foot = 0.035 + tall * 0.011, bend = [0.03 * tall * (luck(1) - 0.5), 0.03 * tall * (luck(2) - 0.5)];
+    const stem = (t) => [x + bend[0] * t * t * 2, y + bend[1] * t * t * 2, z + tall * t], many = tall < 4.5 ? 5 : 8;
+    const rod = (p, q, r, where) => post(q[0], q[1], p[2], q[2], r, P.bark, start, end, where, [p[0] - q[0], p[1] - q[1]]);
+    const spray = ([u, v, w], size, k) => leaves.add([u, v, w - size * 0.42, size], [16 + min(0.99, (size * 1.2) / 40), luck(k)], [start, end]);
+    const joints = [-0.03, 0.2, 0.42, 0.62, 0.84];
+    for (let k = 0; k < 4; k++) rod(stem(joints[k]), stem(joints[k + 1]), foot * [1, 0.82, 0.56, 0.3][k], "mid");
+    for (let k = 0; k < many; k++) {
+      const from = 0.27 + (0.36 * k) / many, turn = 2.4 * k + 6.28 * luck(3), out = (wide / 2) * (0.62 + 0.3 * luck(k + 10)) * (1 - 0.35 * (k / many)), up = from + 0.2 + 0.2 * luck(k + 20);
+      const p = stem(from), way = (r, a = 0) => [p[0] + cos(turn + a) * r, p[1] + sin(turn + a) * r];
+      // First out, then up.
+      const elbow = [...way(out * 0.55), z + tall * (from + 0.09)], tip = [...way(out), z + tall * up], r = foot * (0.48 - 0.026 * k);
+      rod(p, elbow, r, "mid"), rod(elbow, tip, r * 0.66, "mid");
+      for (const s of [-1, 1]) {
+        const q = [...way(out * (0.86 + 0.24 * luck(k + 30)), s * 0.55), z + tall * (up - 0.03 + 0.1 * luck(k + 40 + s))];
+        rod(elbow, q, r * 0.42, "near");
+        spray(q, tall * 0.19, k + 60 + s);
+      }
+      spray(tip, tall * 0.24, k + 50);
+    }
+    spray(stem(0.88), tall * 0.25, 5), spray(stem(0.72), tall * 0.24, 6);
+  }
+  // A clipped hedge is a solid mass with a rough skin of twigs.
+  function hedge(x, y, a, b, start, end, at) {
+    const l = hypot(a - x, b - y), n = max(1, round(l / 1.6)), tall = FENCES[9], wide = 1.05, on = (t) => [x + (a - x) * t, y + (b - y) * t];
+    for (let k = 0; k < n; k++) {
+      const p = on(k / n), q = on((k + 1) / n), zp = at(...p), zq = at(...q);
+      if (zp === null || zq === null) continue;
+      const mid = (tall - 0.3) / 2;
+      beam([...p, zp + mid], [...q, zq + mid], wide, tall + 0.3, P.hedge, start, end, "mid");
+    }
+    for (let k = 0, m = ceil(l / 0.16); k < m; k++) {
+      const luck = chance(x, y, k), [u, v] = on((k + 0.5) / m), side = (k % 3) - 1, z = at(u, v), size = 0.5 + 0.25 * luck;
+      if (z === null) continue;
+      const [p, q] = [u + (((b - y) / l) * side * wide) / 2, v - (((a - x) / l) * side * wide) / 2];
+      leaves.add([p, q, z + (side ? 0.1 + (tall - 0.55) * chance(y, x, k) : tall - size * 0.72), size], [22 + (size * 1.5) / 40, 0.5 + 0.49 * luck], [start, end]);
+    }
+  }
   // What yards.js planted and fenced.
   for (const [kind, x, y, a, b, start, end] of square.yards) {
     yield;
@@ -685,13 +725,21 @@ export function* steps(square, plan, note) {
       // What a record plants. The width of a tree is that of its crown, of a trunk that of its foot.
       const luck = chance(x, y);
       if (kind < 13) leaves.add([x, y, z - 0.12, a], [kind + min(0.99, b / 40), luck], [start, end]);
+      // The herbs of open ground, see herbs.js.
+      if (kind > 19) leaves.add([x, y, z - 0.03, a], [kind + min(0.99, b / 40), luck], [start, end]);
+      // A stone lies deep in the ground.
+      if (kind === 16) {
+        // Rounds that shrink and lean over one another. A wide one is a heap of earth, or an old root.
+        const r = (b || a * 1.7) / 2, turn = 6.28 * luck, paint = b > 0.4 ? P.stump : P.stone;
+        for (const [wide, from, to, off] of [[0.96, -0.2, 0.42, 0], [0.8, 0.3, 0.7, 0.16], [0.52, 0.6, 1, 0.3]]) {
+          const [u, v] = [cos(turn + off * 9) * r * off, sin(turn + off * 9) * r * off];
+          post(x + u * 1.6, y + v * 1.6, z + a * from, z + a * to, r * wide, paint, start, end, "near", [-u * 0.9, -v * 0.9]);
+          post(x - v - u * 0.8, y + u - v * 0.8, z + a * from, z + a * (to - 0.13), r * wide * 0.72, paint, start, end, "near", [v * 0.6, u * 0.6]);
+        }
+      }
       // A garden tree is in leaf down to the grass: a second card without a trunk, a step aside.
       if (kind === 10) leaves.add([x + 0.3, y - 0.3, z + 0.1, a * 0.8], [15 + min(0.99, ((b || a) * 0.92) / 40), chance(y, x)], [start, end]);
-      // A street tree has a bare stem, and the card is its crown alone.
-      if (kind === 15) {
-        leaves.add([x, y, z + a * 0.28, a * 0.72], [10 + min(0.99, (b || a * 0.7) / 40), luck], [start, end]);
-        post(x, y, z - 0.2, z + a * 0.4, 0.05 + a * 0.012, P.bark, start, end);
-      }
+      if (kind === 15) limbed(x, y, z, a, b || a * 0.7, start, end);
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
@@ -711,6 +759,7 @@ export function* steps(square, plan, note) {
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
     } else {
       // A fence from a point to another, two rails and its boards as one face.
+      if (kind === 9) { hedge(x, y, a, b, start, end, at); continue; }
       const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind === 8 ? 2 : kind, 0, floor(chance(x, y) * 250)];
       for (let k = 0; k < n; k++) {
         const p = [x + ((a - x) * k) / n, y + ((b - y) * k) / n], q = [x + ((a - x) * (k + 1)) / n, y + ((b - y) * (k + 1)) / n], zp = at(...p), zq = at(...q);
@@ -736,6 +785,27 @@ export function* steps(square, plan, note) {
     leaves: flat(leaves, [Float32Array, Float32Array, Float32Array]),
     low, high,
   };
+}
+
+// How bare the ground of a yard is trodden, 0 to 255. Each row is a line, how many metres to each
+// side of it and how bare. Over as much again it goes back to grass.
+function bare(worn, x, y) {
+  let most = 0;
+  for (const { line, wide, share = 1 } of worn) for (let i = 1; i < line.length; i++) {
+    const [a, b] = line[i - 1], u = line[i][0] - a, v = line[i][1] - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
+    most = max(most, share * min(1, max(0, 2 - hypot(x - a - t * u, y - b - t * v) / wide)));
+  }
+  return round(255 * most);
+}
+
+// How near a place is to the outline of its yard, 255 on it and 0 from eight metres inside.
+function rim(outline, x, y) {
+  let near = 8;
+  for (let i = 0, n = outline.length; i < n; i += 2) {
+    const a = outline[i], b = outline[i + 1], u = outline[(i + 2) % n] - a, v = outline[(i + 3) % n] - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
+    near = min(near, hypot(x - a - t * u, y - b - t * v));
+  }
+  return round(255 * (1 - near / 8));
 }
 
 function within(ring, x, y) {

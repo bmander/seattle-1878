@@ -221,7 +221,8 @@ export function* planning(records, ground, known = null) {
       let z = nodes.get(key);
       if (z === undefined) {
         const x = i * step, y = j * step, under = ground.ground(x, y), k = record.walled ? 1 : ease(-apart(ring, x, y, true) / fade), wanted = surface(x, y);
-        nodes.set(key, z = under === null ? (k > 0 ? wanted : SEA) : under + (wanted - under) * k);
+        // Beyond the squares of trenches() nothing takes the old ground away, so a yard there only fills.
+        nodes.set(key, z = under === null ? (k > 0 ? wanted : SEA) : under + (record.above ? max(wanted - under, 0.09) : wanted - under) * k);
       }
       return z;
     };
