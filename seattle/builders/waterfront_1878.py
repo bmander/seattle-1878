@@ -25,7 +25,7 @@ from copy import deepcopy
 from math import ceil, hypot
 from random import Random
 
-from seattle.kit import kinds
+from seattle.kit import kinds, more_kinds
 
 PLANK = 48   # weathered wood with its grain, in the tone of each face
 SLOPES = {      # the ends of the eave and of the ridge, from the left, on each slope of a roof
@@ -149,7 +149,7 @@ class Skiff(Plain):
         f.face(p.get('paint', 22), rib(1, -1, 0), rib(1, 1, 0), rib(1, 1, 1), rib(1, -1, 1))
 
 
-kinds.update(panel=Panel(), skiff=Skiff(), boards=Boards(), courses=Courses(), spar=Spar(), plank=Plank(), sheet=Sheet())
+more_kinds(panel=Panel(), skiff=Skiff(), uprights=Boards(), courses=Courses(), spar=Spar(), plank=Plank(), sheet=Sheet())
 
 
 def raised(piece, floor):
@@ -163,7 +163,7 @@ def raised(piece, floor):
     for k in ('a', 'b'):
         if isinstance(p.get(k), list) and len(p[k]) == 3:
             p[k][2] += floor
-    for k in ('at', 'slope') if p['kind'] in ('sheet', 'courses') else ('line',) if p['kind'] == 'boards' else ():
+    for k in ('at', 'slope') if p['kind'] in ('sheet', 'courses') else ('line',) if p['kind'] == 'uprights' else ():
         if k in p:
             p[k] = [[*q[:-1], q[-1]+floor] for q in p[k]]
     return p
@@ -206,10 +206,10 @@ def dressed(row, made, floor):
             continue
         for side, (on, long, line) in walls(made, name, floor).items():
             if q.get('boards') is True or name+side in (q.get('boards') or []):
-                made[f'{name}boards {side}'] = dict(kind='boards', on=on, x=[0, long], foot=made[name+'body']['z'][0]-q.get('skirt', .12), line=line,
+                made[f'{name}boards {side}'] = dict(kind='uprights', on=on, x=[0, long], foot=made[name+'body']['z'][0]-q.get('skirt', .12), line=line,
                                                     wide=q.get('wide', .35), tone=q.get('tone '+name.strip() if name else 'tone', q.get('tone', [13, 23])), seed=seed+len(made))
             elif name+side in q.get('coat', {}):
-                made[f'{name}coat {side}'] = dict(kind='boards', on=on, x=[0, long], foot=made[name+'body']['z'][0], line=line,
+                made[f'{name}coat {side}'] = dict(kind='uprights', on=on, x=[0, long], foot=made[name+'body']['z'][0], line=line,
                                                   wide=long, tone=[26, 26], paint=q['coat'][name+side])
         roof = made.get(name+'roof', {})
         tone = q.get(('roof '+name).strip(), q.get('roof'))
@@ -232,7 +232,7 @@ RIDGE = 2.4+1.496
 SHORE = {
     'S478': dict(at=[-346.6, -383.727], size=[2.65, 3.8], floor=-54.45, wall=1.5, rise=1.002, piles=.35, looks=dict(
         boards=True, tone=[15, 29], drop=['door'], add={
-            'gable': dict(kind='boards', x=[0, 2.65], foot=1.5, line=[[0, 1.5], [1.32, 2.55], [2.65, 1.5]], tone=[14, 24]),
+            'gable': dict(kind='uprights', x=[0, 2.65], foot=1.5, line=[[0, 1.5], [1.32, 2.55], [2.65, 1.5]], tone=[14, 24]),
             'left slope': dict(kind='courses', slope=[[-.25, -.3, 1.38], [-.25, 4, 2.1], [1.32, 4, 3.3], [1.32, -.3, 2.6]], tone=[10, 18], high=2.4, long=.4),
             'right slope': dict(kind='courses', slope=[[2.9, 4, 2.1], [2.9, -.3, 1.38], [1.32, -.3, 2.6], [1.32, 4, 3.3]], tone=[22, 31], high=2.4, long=.4),
             'float': dict(kind='plank', a=[1.3, -.7, -.35], b=[1.3, 4.6, -.35], wide=4.4, high=.3, paint=16)})),

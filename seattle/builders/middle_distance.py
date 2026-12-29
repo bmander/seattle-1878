@@ -3,7 +3,7 @@
 from math import pi, cos, sin, tan, radians, hypot
 from random import Random
 
-from seattle import trees
+from seattle import pike_valley, trees
 
 # Full scan coordinates, top-left origin. Y is an assumed lot line or depth.
 # These are monocular constraints, never counted as solved control points.
@@ -31,6 +31,8 @@ def rays(photos):
 
 
 def tree(t, x, y, h, variant, spread, conifer=False, ground=None):
+    if pike_valley.bare(x, y):
+        return
     z = (ground or t.land)(x, y) - 0.18
     # Beside a house a crown grows narrower before it stays lower.
     spread = max(0.6 * spread, min(spread, trees.room(x, y) / (1.1 * h)))

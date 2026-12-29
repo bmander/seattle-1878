@@ -123,7 +123,7 @@ ROWS = {
 def lean_shed(row):
     """The small shed of AL behind the Felker House: its roof falls west, so it is built of single pieces."""
     (w, d), low, high = row['size'], row['wall'], row['wall']+row['rise']
-    boards = dict(kind='boards', foot=-.3, wide=.24)
+    boards = dict(kind='uprights', foot=-.3, wide=.24)
     at = lambda *q: [list(p) for p in q]
     row['looks']['add'] = {
         'west': boards | dict(on=[0, d, -90], x=[0, d], line=[[0, low], [d, low]], tone=[30, 31]),
@@ -430,7 +430,7 @@ GAS_ROWS = {
     looks=dict(boards=True, tone=[22, 28], wide=.8, roof=[14, 22], course=.35, eaves=16)),
  'lean-to of the long shed': dict(at=[461.3, -319.9], size=[3.0, 5.0], turn=WEST, wall=3.3, rise=0, floor=GAS, front='tank', roof='flat',
     looks=dict(drop=['cornice'], add={
-        'west': dict(kind='boards', x=[0, 3], foot=0, line=[[0, 4.3], [3, 3.3]], tone=[17, 27], wide=.3),
+        'west': dict(kind='uprights', x=[0, 3], foot=0, line=[[0, 4.3], [3, 3.3]], tone=[17, 27], wide=.3),
         'top': dict(kind='sheet', at=[[-.1, -.3, 4.4], [3.3, -.3, 3.3], [3.3, 5.2, 3.3], [-.1, 5.2, 4.4]], tone=29)})),
 }
 

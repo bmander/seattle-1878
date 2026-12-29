@@ -9,7 +9,7 @@ import { Front, blank, entry, rear, ringOf, roofOver, shop, wins } from "./stree
 
 // The heights were drawn for a block of 21.4 m. UP brings the floors to the height that the
 // photograph from the court house and the 68 feet of the map have at Second Avenue.
-const WALL = "plain/sandstone", TRIM = "plain/buff", SKIN = "sandstone", UP = 1.08, EAVE = 20 * UP, TOP = EAVE + 1.4;
+const WALL = "plain/sandstone", TRIM = "plain/buff", SKIN = "sandstone", UP = 1.11, EAVE = 20 * UP, TOP = EAVE + 1.4;
 const up = (list) => list.map(([a, b, ...rest]) => [a * UP, b * UP, ...rest]);
 
 register("occidental-block", (kit, record, plan) => {
@@ -36,7 +36,7 @@ register("occidental-block", (kit, record, plan) => {
         const [x0, x1] = [f.x[i], f.x[i + 1]];
         if (x1 - x0 > 1.6) {
           // Keystones and small panels under the third floor.
-          for (const s of [-0.81, 0.81]) if (x1 - x0 < 4.6) {
+          for (const s of [-0.81, 0.81]) if (x1 - x0 < 4.6 && x1 - x0 > 3.15) {
             f.bar((x0 + x1) / 2 + s - 0.12, (x0 + x1) / 2 + s + 0.12, 12.4 * UP, 12.8 * UP, 0.24, TRIM);
             f.bar((x0 + x1) / 2 + s - 0.42, (x0 + x1) / 2 + s + 0.42, 8.98 * UP, 9.38 * UP, 0.06, TRIM);
           }
@@ -79,8 +79,9 @@ register("occidental-block", (kit, record, plan) => {
   const cut = new Front(kit, c, d, look);
   cut.bays([[1, [entry({ w: 2, h: 4.2, back: 0.8, ring: 0.3 }), ...upper(1, 1.3)]]]);
   dress(cut);
-  const second = new Front(kit, d, e, look), n = Math.round((second.l - 0.9) / 4.8);
-  second.bays([pier, ...Array(n).fill([pair(store), pier]).flat()]);
+  // Photograph CZ counts nine pairs of windows there, 4 m apart, and a single one at the south end.
+  const second = new Front(kit, d, e, look), narrow = [0.8, pier[1]], small = shop({ w: 3, h: 4.4, wood: "bottle" });
+  second.bays([pier, [0.95, pier[1]], [3.1, [small, ...upper(1, 1.3)]], narrow, ...Array(9).fill([[3.2, [small, ...upper(2, 1.16, 1.62)]], narrow]).flat()]);
   dress(second);
 
   // The cornice goes all round, a low parapet behind it.

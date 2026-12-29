@@ -198,7 +198,7 @@ register("yesler-mansion", (kit, record) => {
   });
 
   // ---- chimneys with panels. The one on the north wall stands on a stepped foot of pale stone.
-  for (const [[u, v], z0, z1, wide, deep] of [[[-8.85, -8.78], 5.7, 12.55, 0.65, 1.02], [[-4.95, 7.75], 0, 11.6, 0.8, 0.9], [[7.1, 9.9], first, 12, 0.8, 1.3]]) {
+  for (const [[u, v], z0, z1, wide, deep] of [[[-8.85, -8.78], 5.7, 12.55, 0.65, 1.02], [[-4.95, 7.75], 0, 11.6, 0.8, 0.9], [[7.1, 9.9], first, 12, 0.8, 1.3], [[6.1, -8.5], 9.5, 14.7, 0.6, 1], [[7.4, -6.2], 9, 14.8, 0.75, 0.8]]) {
     kit.chimney([u, v], z0, z1, { wide, deep, skin: "brick/darkbrick" });
     kit.fine(() => {
       for (const y of [-1, 0, 1]) for (const x of [-1, 1]) kit.box([u + x * wide * 0.5 - 0.05, v + y * deep * 0.4 - 0.08, z0 + 0.9], [u + x * wide * 0.5 + 0.05, v + y * deep * 0.4 + 0.08, z1 - 0.5], "brick/darkbrick", { top: false });
