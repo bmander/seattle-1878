@@ -124,9 +124,9 @@ register("engine-house-1883", (raw) => raised(raw, 0.25, [0, -10], street, (kit)
 register("engine-house-1888", (raw) => raised(raw, 0.25, [0, -10], street, (kit) => firstHouse(kit, true)));
 
 register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8], [12.8, -8.8]], (kit) => {
-  const rect = [-12.8, -8.8, 12.8, 9.5], first = 5.6, eave = 9.8, brick = "brick/brick", stone = "sandstone", light = "plain/sandstone";
+  const rect = [-12.8, -8.8, 12.8, 9.5], first = 5.2, eave = 8.8, brick = "brick/brick", stone = "sandstone", light = "plain/sandstone";
   const wall = kit.facade({ on: "brick", paint: "brick", trim: stone, storeys: 2, first, window: "lintelpair", every: 4.6, foot: "stone", lit: 0.35 }), none = { ...wall, every: 0, bays: 0 };
-  volume(kit, rect, 0, eave, { all: wall, front: none }, { roof: "hip", rise: 2.6, over: 0.7, skin: "tinroof/tin", trim: stone, deck: 0.4 });
+  volume(kit, rect, 0, eave, { all: wall, front: none }, { roof: "hip", rise: 3.6, over: 0.7, skin: "roof/shingle", trim: stone, deck: 0.4 });
   const path = corners(rect), [a, b] = path, p = onto(kit, a, b), c = 12.8;
   // Five arches: three great ones, a smaller one at the left, one at the right.
   for (const [x, w] of [[1.6, 1.9], [6.2, 4.1], [12.8, 4.1], [19.4, 4.1]]) gate(kit, a, b, x, w, w > 3 ? 4.15 : 3.3, { ring: brick, thick: 0.75, out: 0.1 });
@@ -164,8 +164,8 @@ register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8]
   for (let i = 0; i <= 7; i++) kit.post([box[0] + 0.15 + (i * 9.5) / 7, box[1] + 0.15], deck + 0.9, deck + 2.7, 0.18, "tan");
   for (const s of [-1, 1]) for (const v of [-7.7, -5.4, -3.4]) kit.post([s * 4.75, v], deck + 0.9, deck + 2.7, 0.18, "tan");
   kit.hip(box, deck + 2.7, 1.9, { over: 0.9, trim: "tan" });
-  // The same at the back, lower. In DA its broad roof breaks the south slope over a dark open side.
-  volume(kit, [-4.35, 0.6, 4.35, 9.1], eave - 1.1, eave + 0.8, { ...none, on: "clapboard", paint: "brown", trim: "tan", storeys: 1, first: 0 }, { roof: "hip", rise: 2.4, over: 0.6, trim: "tan" });
+  // The same at the back, lower. In DA its broad roof breaks the south slope over a dark open side. DA gives the eave at 17.6 to 18 metres and the top of the roof at 22.
+  volume(kit, [-4.35, 0.6, 4.35, 9.1], eave - 0.3, eave + 1.75, { ...none, on: "clapboard", paint: "brown", trim: "tan", storeys: 1, first: 0 }, { roof: "hip", rise: 2.3, over: 0.6, trim: "tan" });
   // The tower for hoses and bell at the back. The map of 1893 gives 65 feet, and so does CX.
   const t = [9, 2, 13, 6.3], th = 13.4;
   volume(kit, t, 0, th, { ...none, storeys: 3, first, bays: 1, window: "brick" });
