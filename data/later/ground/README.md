@@ -22,7 +22,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-fremont-1902.json`: stumps, trunks, firs and thickets on the logged slope of Queen Anne Hill, the firs on the sky line
   behind Fremont and the brush below it, read from photographs FH and FI. `python3 -m seattle.fits.fit_fremont_slopes --write`
   makes the whole file. The clearings `C-1902-…` in `cleared.json` go with it.
-- `yards-fremont-1903.json`: the planks, poles, brush, fruit trees and the walk that photographs IE and IF of 1903 show in
+- `yards-fremont-1903.json`: the poles, rail, brush, fruit trees and the walk that photographs IE and IF of 1903 show in
   Fremont, and the fences of two homes. The curve of the track in IF is in `carlines.json`.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
