@@ -174,3 +174,20 @@ register("judkins-open-stable", (kit, record, p) => {
   kit.bar(kit.onWall([m.l, m.f], [m.r, m.f]), 0, m.r - m.l, m.high - 0.3, m.high, 0.02, old);
   for (let i = 0; i < 4; i++) kit.post([m.l + 0.1 + ((m.r - m.l - 0.2) * i) / 3, m.f + 0.1], -0.6, m.high - 0.25, 0.16, old);
 });
+
+// The house on Third with a walk on its roof: a hip cut off flat, and a balustrade of turned
+// posts round the deck, as GV shows it from above. The share of the deck is measured. That the
+// posts are square here and stand 0.3 m apart is a guess.
+register("judkins-deck-house", (kit, record, p) => {
+  const deck = 0.38, t = "plain/" + (record.trim ?? "white"), [m] = house(kit, record, p, { deck });
+  const half = Math.min(m.r - m.l, m.b - m.f) / 2, g = half * (1 - deck) + 0.12, z = m.high + m.rise * (1 - deck);
+  const corners = [[m.l + g, m.f + g], [m.r - g, m.f + g], [m.r - g, m.b - g], [m.l + g, m.b - g]];
+  corners.forEach((a, i) => {
+    const b = corners[(i + 1) % 4], long = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s, h) => [a[0] + ((b[0] - a[0]) * s) / long, a[1] + ((b[1] - a[1]) * s) / long, z + h];
+    kit.post([a[0], a[1]], z - 0.05, z + 1.1, 0.2, t);
+    kit.beam(at(0, 0.92), at(long, 0.92), 0.13, 0.1, t, { ends: false });
+    kit.beam(at(0, 0.12), at(long, 0.12), 0.1, 0.1, t, { ends: false });
+    const n = Math.round(long / 0.3);
+    for (let k = 1; k < n; k++) kit.beam(at((long * k) / n, 0.12), at((long * k) / n, 0.92), 0.09, 0.09, t, { ends: false });
+  });
+});

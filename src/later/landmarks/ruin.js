@@ -170,7 +170,7 @@ const SHAPES = {
   },
   // Front Street 60 to 62: three fronts that still stood in a line, without floors or roofs.
   LK0031(kit, ring) {
-    const [a, b, c, d] = ring, l = span(a, b), n1 = 8.9, n2 = 18.3, tan = { skin: "plain/tan", inside: BRICK, thick: 0.6 };
+    const [a, b, c, d] = ring, l = span(a, b), n1 = 10.8, n2 = 21, tan = { skin: "plain/tan", inside: BRICK, thick: 0.6 };
     const win = (x0, x1, z, arch) => { const w = x1 - x0; return [0.15, 0.42, 0.6, 0.86].map((k) => ({ x: x0 + k * w, w: 1.05, z0: z, z1: z + 2.2, arch })); };
     const shop = (x0, x1) => [{ x: (x0 + x1) / 2, w: x1 - x0 - 1.3, z0: 0.05, z1: 4.1 }];
     broken(kit, a, along(a, b, n1), [[0, 12.6], [0.7, 12.4], [0.9, 10.6], [3.2, 10.4], [3.4, 11.9], [3.9, 11.9], [4.1, 10.2], [7, 9.9], [n1, 9.7]], [...shop(0, n1), ...win(0, n1, 5.9, 1)], tan);

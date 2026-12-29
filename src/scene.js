@@ -512,9 +512,9 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
       const q = pose.photo;
       photoLens(camera,q,q.box);
       const cut = document.getElementById("cutaway").checked;
-      // F and S look over open water. Preserve depth precision for
+      // F, S and AS look over open water. Preserve depth precision for
       // window casings and fences several hundred metres up the hill.
-      camera.near = ["F", "S"].includes(q.letter) ? 4 : !cut ? 0.15 : q.near ?? (material.uniforms.schoolCut.value ? 18 : 0.15);
+      camera.near = ["F", "S", "AS"].includes(q.letter) ? 4 : !cut ? 0.15 : q.near ?? (material.uniforms.schoolCut.value ? 18 : 0.15);
     } else {
       camera.near = 0.075;
       camera.position.set(pose.x, pose.z + 1.67, -pose.y);

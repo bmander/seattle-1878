@@ -7,7 +7,8 @@ The places and sizes are read off the real estate atlas of Baist, 1908. A footpr
 over only where FH shows a building. FR0025, FR0027 and FR0042 differ
 from the atlas and are set by where FH shows them. FH sees most of these as a pale front of some ten pixels, so storeys,
 roofs and colours are partly guesses. Run it again after seattle.fits.fit_fremont, which sets three
-of the older houses in ENDS back."""
+of the older houses in ENDS back. Seven houses and the heights of both landmarks come from photograph IE
+of 1903: run seattle.fits.fit_fremont_1903_houses write after this one, which puts the seven back."""
 import json
 import sys
 
@@ -123,18 +124,18 @@ ENDS = {
 
 DORPAT = 'https://pauldorpat.com/'
 LANDMARKS = [
-    dict(id='FR0001', name='Fire Station No. 9', kind='public', model='fire-station-9', at=[1801, 4874.7], size=[12, 16.5], turn=E, storeys=2, wall=9, rise=4, roof='hip', paint='white', floor=-6.5,
+    dict(id='FR0001', name='Fire Station No. 9', kind='public', model='fire-station-9', at=[1801, 4874.7], size=[12, 16.5], turn=E, storeys=2, wall=9, rise=4, roof='hip', paint='white', floor=-8.2,
          built=[1901, 1901.99], start=1901.5, gone=[1903.5, None], guessed='the month, the back and the north side',
          evidence=dict(place='map', size='map', shape='photo'),
          about='A fire station of wood at 3829 Linden Avenue. The horses stood on the ground floor, the men and the hay were above. It was replaced in the early 1950s.',
-         why='Paul Dorpat gives 1901. FH of 1902 shows its row of upper windows below the school. The looks are those of a photograph of 1923.',
+         why='Paul Dorpat gives 1901. FH of 1902 shows its row of upper windows below the school. IE of 1903 has its eave, which puts the floor 1.7 m lower than FH alone did. The looks are those of a photograph of 1923.',
          sources=[DORPAT+'2012/02/04/seattle-now-then-fire-station-no-9/', 'https://pcad.lib.washington.edu/building/6305', CURTIS, ATLAS]),
-    dict(id='FR0002', name='Fremont Baptist Church', kind='church', model='fremont-baptist', at=[1635, 4644.9], size=[11, 19], turn=NE, storeys=1, basement=True, wall=5.4, rise=6.4, roof='gable', ridge='in', paint='white', floor=-24.7,
-         built=[1900.5, 1901.23], start=1901.2, gone=[1903.5, None], guessed='the back and the south side, and the colour',
+    dict(id='FR0002', name='Fremont Baptist Church', kind='church', model='fremont-baptist', at=[1635, 4644.9], size=[11, 19], turn=NE, storeys=1, basement=True, wall=5.4, rise=6.4, roof='gable', ridge='in', paint='white', floor=-26.0,
+         built=[1900.5, 1901.23], start=1901.2, gone=[1903.5, None], guessed='the south side and the colour',
          evidence=dict(place='map', size='map', shape='photo'),
          about='The first church of the Baptists of Fremont, of wood, with an open belfry. It was dedicated on 24 March 1901. The church that took its place was begun in 1924.',
-         why='PCAD gives the dedication and 44 by 66 feet, which the footprint on the atlas of 1908 agrees with. The looks are those of an undated photograph, and FH of 1902 has it.',
-         sources=['https://pcad.lib.washington.edu/building/5283', DORPAT+'2009/05/10/seattle-now-then-the-musical-baptists-of-fremont/', CURTIS, ATLAS]),
+         why='PCAD gives the dedication and 44 by 66 feet, which the footprint on the atlas of 1908 agrees with. The front is that of an undated photograph. IE of 1903 shows the back, 13.3 m wide, with a wing across it, and puts the floor 1.3 m lower than FH did.',
+         sources=['https://pcad.lib.washington.edu/building/5283', DORPAT+'2009/05/10/seattle-now-then-the-musical-baptists-of-fremont/', DORPAT+'2010/10/16/queen-anne-addendum-2-ralph-waldo-johnson-his-darkroom/', CURTIS, ATLAS]),
     dict(id='FR0003', name='Edgewater Congregational Church', kind='church', at=[1887.9, 4556], size=[12.5, 12], turn=328.8, storeys=1, wall=5.5, rise=6.5, roof='gable', ridge='in', paint='white',
          towers=[dict(at=[-8, -3.5], wide=4.2, sides=4, high=12.5, roof='pyramid', rise=9)],
          built=[1889, 1890.95], gone=[1903.5, None], replaces=['NS0596'], guessed='the year, that the church of Koch is this one, and which way it faces',

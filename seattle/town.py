@@ -160,7 +160,7 @@ def main():
  with owners.of('wharf:yesler',loose=True):waterfront=mill.build(t)
  # Preserve draw positions in the old city-wide generator after separating mill details.
  t.spend_words(1261)
- with owners.of('wharf:commercial',loose=True):wharves.build(t)
+ with owners.of('wharf:commercial'):wharves.build(t)
  street_furniture.walks(t)
  street.central()
  street_furniture.poles(t)
