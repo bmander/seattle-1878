@@ -1,9 +1,7 @@
 // Warehouses on the wharves between Jackson and Pike Street. All stand on decks of
 // data/later/ground, so their walls end at the planks.
 //
-// ocean-dock, city-dock: the two docks of the Columbia & Puget Sound Railroad, 1882 to 1889,
-// from a picture at MOHAI taken from the town (roofs with their letters, the square ventilator)
-// and the maps of 1884 and 1888.
+// The Ocean Dock and the City Dock of 1882 to 1889 are in ocean-dock.js.
 // improvement-b: a warehouse of the Oregon Improvement Company built on the same ground after the
 // fire, with a roof on bowed trusses, from pictures of 1891 and 1895. Its neighbour A and the sheds
 // on Yesler's and Hatfield's Wharf are in new-docks-1890.js.
@@ -13,52 +11,9 @@
 // taken after the fire, from the railway.
 import { register } from "./index.js";
 import { corners } from "../build.js";
-import { bowed, cargo, curved, gap, hall, onDeck, onRoof, painted, shelter, slider } from "./works-parts.js";
+import { bowed, cargo, curved, gap, hall, onDeck, painted, shelter, slider } from "./works-parts.js";
 
 const shed = (kit, paint, more = {}) => kit.facade({ on: "boards", paint, trim: paint, bays: 0, foot: "boards", corners: false, lit: 0.1, ...more });
-
-register("ocean-dock", (kit, record, plan) => {
-  onDeck(kit);
-  const { w, d } = plan.q, high = 5, rise = 6.2, f = shed(kit, "barn"), [a, b, c, e] = corners([-w / 2, -d / 2, w / 2, d / 2]);
-  kit.walls([a, b, c, e], high, f);
-  kit.hip([a[0], a[1], c[0], c[1]], high, rise, { over: 0.5, skin: "roof/shingle", trim: "weathered" });
-  // The ventilator at the south end of the ridge.
-  const r = w / 2 - d / 2;
-  kit.walls(corners([r - 1.6, -1.3, r + 1.6, 1.3]), 2.3, "boards/barn", { from: high + rise - 0.7 });
-  kit.flat(corners([r - 1.8, -1.5, r + 1.8, 1.5]), high + rise + 1.62, "roof/weathered");
-  kit.band(corners([r - 1.6, -1.3, r + 1.6, 1.3]), high + rise + 1.4, high + rise + 1.62, 0.2, "plain/weathered");
-  const on = (u, t) => [u, d / 2 - (d / 2) * t, high + rise * t + 0.12];
-  onRoof(kit, "C.&P.S.R.R.CO'S OCEAN DOCK", on(15.5, 0.74), on(-15.5, 0.74), on(15.5, 0.9), 1.9);
-  for (const x of [w * 0.2, w * 0.5, w * 0.8]) for (const [p, q] of [[a, b], [c, e]]) slider(kit, p, q, x, { wide: 3.6, high: 3.9, trim: "barn" });
-  for (const [p, q] of [[b, c], [e, a]]) slider(kit, p, q, d / 2, { wide: 3.6, high: 3.9, trim: "barn" });
-  cargo(kit, [-w / 2, d / 2 + 2, w / 2, d / 2 + 6], 14);
-});
-
-register("city-dock", (kit, record, plan) => {
-  onDeck(kit);
-  const { w, d } = plan.q, high = 5, rise = 3.9, f = shed(kit, "barn"), [a, b, c, e] = corners([-w / 2, -d / 2, w / 2, d / 2]);
-  kit.walls([a, b, c, e], high, f);
-  kit.hip([a[0], a[1], c[0], c[1]], high, rise, { over: 0.5, skin: "roof/shingle", trim: "weathered" });
-  for (const x of [w * 0.15, w * 0.38, w * 0.62, w * 0.85]) slider(kit, a, b, x, { wide: 3.6, high: 3.9, trim: "barn" });
-  // The two ells towards the town, with a yard of rails between them.
-  for (const [u0, u1] of [[-w / 2, -w / 2 + 12.4], [w / 2 - 12.2, w / 2]]) {
-    const deep = 30.7, r = [u0, 0, u1, d / 2 + deep], p = corners(r), low = 4.6;
-    kit.wall([u1, d / 2], p[2], low, f);
-    kit.wall(p[2], p[3], low, f, { gable: 2.9 });
-    kit.wall(p[3], [u0, d / 2], low, f);
-    kit.gable(r, low, 2.9, { along: "v", over: 0.4, skin: "roof/shingle", trim: "weathered" });
-    slider(kit, [u1, d / 2], p[2], deep * 0.3, { wide: 3.4, high: 3.6, trim: "barn" });
-    slider(kit, p[3], [u0, d / 2], deep * 0.6, { wide: 3.4, high: 3.6, trim: "barn" });
-    slider(kit, p[2], p[3], (u1 - u0) / 2, { wide: 3.4, high: 3.6, trim: "barn" });
-  }
-  // Offices of two floors at the end of the north ell.
-  const g = kit.facade({ on: "clapboard", paint: "brown", trim: "white", storeys: 2, first: 3, window: "sash", foot: "boards", bays: 3 });
-  hall(kit, { at: [-w / 2 + 8.4, d / 2 + 26], size: [17, 10], high: 6, rise: 2.4, along: "u", facade: g, trim: "white" });
-  const on = (u, t) => [u, d / 2 - (d / 2) * t, high + rise * t + 0.12];
-  onRoof(kit, "C.&P.S.R.R.CO'S", on(13, 0.6), on(-13, 0.6), on(13, 0.9), 2.2);
-  onRoof(kit, "CITY DOCK", on(4, 0.32), on(-13, 0.32), on(4, 0.5), 1.5);
-  cargo(kit, [-w / 2 + 16, d / 2 + 2, w / 2 - 16, d / 2 + 7], 10);
-});
 
 register("improvement-b", (kit, record, plan) => {
   onDeck(kit);
