@@ -93,7 +93,6 @@ void main(){
 // What casts a shadow: walls, ground and leaves, but no water and no fence that stands in
 // for a nearer one.
 export const cast = `
-uniform sampler2D pine,hardwood;
 ` + grain + presence + cardGLSL + `
 void main(){
  int k;
@@ -103,8 +102,8 @@ void main(){
   vec2 uv=vec2((float(look%8)+props.y/255.)*.125,props.z/255.);
   float own=float((look/32)%4)/3.;
   vec4 leaves;
-  if(k==52)leaves=texture2D(pine,uv);
-  else if(cardLeaf(hardwood,uv,phase((look/8)%4,own),own,leaves)<.5&&look>127&&look%8>0)discard;
+  if(k==52)leaves=firAt(uv);
+  else if(cardLeaf(uv,phase((look/8)%4,own),own,leaves)<.5&&look>127&&look%8>0)discard;
   if(leaves.a<.38)discard;
  }
  gl_FragColor=vec4(0.);
@@ -120,7 +119,6 @@ export const fragment = presence + `
 uniform bool earlyMill;
 uniform float seaTime;
 uniform float visibility;
-uniform sampler2D pine,hardwood;
 uniform vec3 palette[48];
 ${air}
 uniform sampler2D streetField,outskirts;
@@ -161,9 +159,9 @@ void main(){
   int marks=int(props.w+.5);
   look=marks%8;sort=(marks/8)%4;own=float((marks/32)%4)/3.;
   vec2 uv=vec2((float(look)+props.y/255.)*.125,props.z/255.);
-  if(k==52)leaves=texture2D(pine,uv);
+  if(k==52)leaves=firAt(uv);
   else{
-   time=phase(sort,own);spray=cardLeaf(hardwood,uv,time,own,leaves);
+   time=phase(sort,own);spray=cardLeaf(uv,time,own,leaves);
    // Of a crown of a hundred cards a few are enough for the bare boughs.
    if(spray<.5&&marks>127&&look>0)discard;
   }

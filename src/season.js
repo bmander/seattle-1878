@@ -128,19 +128,24 @@ vec3 leafColour(vec3 green,int kind,float own,vec4 p,float spot){
 }
 #endif
 `;
-// The cards of the hardwoods. Needs noise(). uv is within the atlas, which has eight crowns
-// side by side. show gets the light and the hold of the leaves there, or of the bare boughs.
+// Where the crowns lie on the sheet that horizon.js draws: left, top, width and height in dots, and
+// how many dots to one of the drawing. Each strip has eight crowns side by side.
+export const SHEET = { size: [4096, 768], boughs: [0, 0, 4096, 512, 2], leaves: [0, 512, 2048, 256, 1], firs: [2048, 512, 1024, 256, 1] };
+const at = ([x, y, wide, high], [w, h] = SHEET.size) => `texture2D(crowns,vec2(${f(x / w)},${f((h - y - high) / h)})+uv*vec2(${f(wide / w)},${f(high / h)}))`;
+// The cards of the trees. Needs noise(). uv is within a strip of the sheet. show gets the light and the hold of the leaves there, or of the bare boughs.
 // Returns 0 for a bough, 1 for a leaf and 2 for a blossom.
 export const cardGLSL = `
-uniform sampler2D boughs;
-float cardLeaf(sampler2D hardwood,vec2 uv,vec4 p,float own,out vec4 show){
- if(p.x>=1.&&p.z<=0.){show=texture2D(hardwood,uv);return 1.;}
+uniform sampler2D crowns;
+vec4 firAt(vec2 uv){return ${at(SHEET.firs)};}
+vec4 leafAt(vec2 uv){return ${at(SHEET.leaves)};}
+float cardLeaf(vec2 uv,vec4 p,float own,out vec4 show){
+ if(p.x>=1.&&p.z<=0.){show=leafAt(uv);return 1.;}
  vec2 q=vec2(uv.x*8.,uv.y)*13.+own*37.,wide=fwidth(q);
  // Single sprays near by. Far off, where they are finer than the picture, all of a crown.
  float spray=smoothstep(.16,.84,noise(q)*.7+noise(q*2.7+5.)*.3);
  spray=mix(spray,.12+.76*own,smoothstep(.5,1.6,max(wide.x,wide.y)));
- vec4 leaves=texture2D(hardwood,uv);
- show=texture2D(boughs,uv);
+ vec4 leaves=leafAt(uv);
+ show=${at(SHEET.boughs)};
  if(spray<max(p.x,p.z*.9)&&leaves.a>.36){show=leaves;return spray<p.z*.9?2.:1.;}
  // Twigs are thinner than a pixel far off, and must not vanish there.
  show.a*=1.+.22*max(0.,log2(max(wide.x,wide.y)*39.4+.001));
