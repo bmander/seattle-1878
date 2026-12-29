@@ -13,7 +13,10 @@ L,R,B,T=-270,78,-1168,-944
 DECK=-52.60
 # Holder house, then the sheds of king_street_1880.py: a low one on the piles before it,
 # the furnace house, the long shed and its lean-to.
-lots=[[*world(433,-300),14.4,14.4,angle],*[list(q) for b in king.gas_houses() for q in b.footprints()]]
+def lots():
+    # The sheds ask for the ground of the bake, which is not there before town.py has worked it out.
+    return [[*world(433,-300),14.4,14.4,angle],*[list(q) for b in king.gas_houses() for q in b.footprints()]]
+
 # The connecting planks run down the beach. A cargo berth projects south.
 decks=[(420,475,-312,-286),(445,475,-328,-312),(431,475,-336,-328),
        (409,420,-291,-286),(409,414,-286,-264)]
@@ -47,8 +50,9 @@ def shore(t):
 
 def build(t):
     shore(t)
-    t.footprints.extend(lots)
-    t.place['boxes'].extend(lots[1:])
+    ours=lots()
+    t.footprints.extend(ours)
+    t.place['boxes'].extend(ours[1:])
     # Follow the facets of the holder instead of blocking its square lot.
     for i in range(4):
         t.place['boxes'].append([*world(433,-300),13.35,5.55,angle+i*pi/4])
