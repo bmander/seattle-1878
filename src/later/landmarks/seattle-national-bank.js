@@ -5,6 +5,7 @@
 // has the door of the bank. The front on Occidental Avenue follows photographs of 1891 and
 // the 1920s; that on Yesler Way is seen at a slant and taken to be like it.
 import { register } from "./index.js";
+import { strip } from "./pioneer-square-parts.js";
 import { Front, blank, bow, entry, rear, ringOf, roofOver, wins } from "./street-front.js";
 
 const BRICK = "brick/brick", STONE = "ashlar/terracotta", FINE = "plain/terracotta", TOP = 25.6;
@@ -87,7 +88,16 @@ register("seattle-national-bank", (kit, record, plan) => {
   });
   kit.walls(drum, TOP - 24, kit.facade({ on: "brick", paint: "brick" }), { from: 24, foot: 0, open: true, relief: false });
   kit.cornice([a, ...drum, c], 23.75, { high: 0.75, out: 0.5, skin: "terracotta", style: "dentil", closed: false });
-  kit.wall(e, a, TOP, kit.facade({ on: "brick", paint: "brick", window: "brick", storeys: 6, first: 5, bays: 7, ground: "blank", door: 1, foot: "stone" }));
+  // The wall on the alley: fourteen windows on a floor and two painted signs, from photograph KD.
+  const alley = new Front(kit, e, a, { ...look, levels: [0, 4.3, 8.15, 12, 15.85, 19.7], deep: 0.15 });
+  const sash = wins(1, { w: 1, h: 2.35, sill: 0.75, head: 1, up: 2 });
+  alley.rect(0, alley.l, 0, 4.3, BRICK);
+  for (const y of [4.3, 8.15, 12, 15.85, 19.7]) strip(alley, y, y + 3.85, [2, 4.1, 6.4, 8.8, 11, 13.4, 15.5, 18.4, 20.5, 23.1, 25.3, 27.9, 30, 32.5].map((x) => [x, sash]));
+  alley.rect(0, alley.l, 23.55, TOP, BRICK);
+  kit.fine(() => {
+    kit.letters("DEPOSIT AND AUXILIARY SAVINGS BANK", alley.at(8), alley.at(alley.l - 1), 24.4, 0.75, { ink: "white", board: "brick", out: 0.03 });
+    kit.letters("HOMER M. HILL PUBLISHING CO.", alley.at(14), alley.at(26.5), 19.75, 0.5, { ink: "white", board: "brown", out: 0.05 });
+  });
   kit.wall(c, e, TOP, kit.facade({ on: "brick", paint: "brick", foot: "stone" }));
   roofOver(kit, [a, ...drum, c, e], TOP - 1, { parapet: 1, huts: [], lights: [], chimneys: [] });
   kit.at({ at: [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 2], z: 0 }, () => {

@@ -70,6 +70,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-yesler-hill.json`: the bank below 227 Alder, the lots of 415 to 421 Terrace, 402 Fifth and 523 Terrace, two walks down Terrace, and the
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
+- `yards-pioneer-square.json`: the open street at Second South and Yesler and the walk before the Seattle Theatre, from photographs KD and KC.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
 
