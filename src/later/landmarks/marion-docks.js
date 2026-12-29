@@ -415,7 +415,7 @@ register("marion-fenders", (kit) => {
     q.forEach((c, i) => kit.quad([...c, 0], [...q[(i + 1) % 4], 0], [...t[(i + 1) % 4], h], [...t[i], h], skin));
     kit.quad(...t.map((c) => [...c, h]), skin);
   };
-  heap(X + 0.5, at(-343.2), X + 2.9, at(-337.3), 1.1, 0.55, "coal/canvas");
+  heap(X + 0.5, at(-343.2), X + 2.9, at(-337.3), 1.1, 0.55, "plain/canvas");
 });
 
 register("columbia-hull", (kit, record, plan) => {

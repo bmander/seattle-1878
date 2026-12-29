@@ -69,6 +69,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
+- `yards-ocean-dock.json`: the trees between the University and the church at Second and Madison, from photographs CD and CF, and those on the bluff north of University Street, from CQ, and those on the slope of 1882, from CA.
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.

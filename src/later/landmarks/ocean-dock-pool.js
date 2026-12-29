@@ -28,7 +28,7 @@ register("cps-pool", (kit, record) => {
   });
   // A stick that leans on the bank with one end in the water.
   kit.beam([...at(-609.3, -762.5), up(-53)], [...at(-603.8, -784.0), water + 0.1], 0.3, 0.3, "timber/canvas");
-  wading(kit, () => { for (const [x, y, r, top] of HEAPS) kit.lathe(at(x, y), [[r, water - 0.02], [r * 0.86, water + (up(top) - water) * 0.3], [r * 0.5, water + (up(top) - water) * 0.82], [r * 0.2, up(top)], [0, up(top)]], { sides: 9, skin: "coal/canvas" }); });
+  wading(kit, () => { for (const [x, y, r, top] of HEAPS) kit.lathe(at(x, y), [[r, water - 0.02], [r * 0.86, water + (up(top) - water) * 0.3], [r * 0.5, water + (up(top) - water) * 0.82], [r * 0.2, up(top)], [0, up(top)]], { sides: 9, skin: "plain/canvas" }); });
   kit.fine(() => wading(kit, () => {
     // The track runs north-east of the piles. Each bent is a pair of piles with a cap that sticks out.
     for (const [i, [x, y, top]] of PILES.entries()) {
