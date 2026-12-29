@@ -23,11 +23,13 @@ SEEN = {'sources': ['photograph DD', 'https://pauldorpat.com/2017/10/22/seattle-
 # The ground of 1878 south of the slope, down to the wharf: x, y, z.
 SOUTH = [(-452, 291, -52.7), (-450, 295, -52.5), (-440, 291, -50.4), (-440, 295, -49.9), (-430, 291, -47.1), (-430, 295, -46.9), (-417, 291, -44.0), (-417, 300, -43.0), (-392, 291, -38.4)]
 # Trees: x, a guess but for the first. Then the left and right edge of the crown, its top and the foot, in pixels.
-TREES = [(-330, 3130, 3400, 870, 1240), (-330, 3450, 3760, 930, 1320), (-262, 1900, 2110, 465, 700)]
+TREES = [(-330, 3130, 3400, 870, 1240), (-330, 3450, 3760, 930, 1320), (-262, 1900, 2110, 465, 700), (-285, -80, 125, 670, 900)]
 # Poles: x, a guess, then the column, the top and the foot. The feet of the tall ones are hidden.
 POLES = [
     ('Poles on Front Street', 1, [(-315, 3700, 320, None), (-315, 8020, 760, None)]),
     ('Pole above Miles House', 0, [(-245, 1521, 35, None)]),
+    ('Poles at Front and Pine', 0, [(-309, 150, 325, None), (-309, 2, 360, None)]),
+    ('Pole with one arm at Front and Pine', 1, [(-301, 315, 385, None)]),
     ('Poles at the foot of the bluff', 0, [(-462, 7532, 2860, None), (-462, 6436, 2640, None), (-462, 6136, 2660, None)]),
     ('Poles by the stair of Pike Street', 0, [(-395, 7230, 2000, None), (-395, 6740, 2050, None)]),
 ]
@@ -74,6 +76,17 @@ def main():
             patch = scan[int(v)-22:int(v)+22, int(max(u-30, 0)):int(u)+30]
             if patch.mean() < DARK:
                 shrubs.append([round(float(x1), 1), round(float(y1), 1), round(float(np.clip(.8+(DARK-patch.mean())/28+rng.uniform(-.2, .4), .7, 2.4)), 1), round(float(rng.uniform(1.6, 2.8)), 1)])
+    # Along the walk of Front Street the brush stands as high as the planks.
+    for y in np.arange(395, 446, 1.7):
+        for x in (-343, -338, -333):
+            x1, y1 = x+rng.uniform(-1, 1), y+rng.uniform(-.6, .6)
+            u, v = pixel(p, [(x1, y1, -15)])[0]
+            if 1290 < u < 2560:      # Miles House
+                continue
+            z = float(np.interp(y1, [395, 420, 430, 440, 450], [-17.6, -16., -16.9, -16.4, -15.9]))
+            high = meet(p, x1, u, np.interp(u, [-300, 300, 400, 1290], [905, 930, 1000, 1100])+rng.uniform(0, 30))[2]-z
+            if high > .7:
+                shrubs.append([round(float(x1), 1), round(float(y1), 1), round(float(min(high, 4)), 1), round(float(rng.uniform(2.2, 3.2)), 1)])
     out = [
         {'id': 'O-waterfront-cabins', 'kind': 'bare', 'name': 'The hillside in photograph DD', 'outline': [-486, 486, -486, 398, -472, 372, -464, 330, -444, 303, -341, 303, -341, 486], 'built': [1878.4, 1878.5], 'start': 1878.5, 'gone': [1894.4, None],
          'why': 'DD looks over this slope. What grows on it is given one by one, and it has no garden fence of pickets.', 'guessed': 'that this was so in the years before', **SEEN},
@@ -102,11 +115,11 @@ def main():
         line, high = [], []
         for x, u, top, _ in poles:
             y, z = meet(p, x, u, top)[1:]
-            z0 = float(height(x, y)) if x < -340 else np.interp(y, [280, 315, 420, 440], [-22.5, -21.7, -14.3, -13.]) if x < -300 else -7.
+            z0 = float(height(x, y)) if x < -340 else np.interp(y, [280, 317, 400, 417, 433, 447], [-22.5, -21.5, -15., -13.2, -11.9, -11.4]) if x < -300 else -7.
             line.append([x, round(float(y), 1)])
             high.append(round(float(z+52.6 if np.isnan(z0) else z-z0), 1))
         if len(line) == 1:    # a line needs two places, and the second is only a stub in the ground
-            line.append([line[0][0], line[0][1]-.5])
+            line.append([line[0][0]+.5, line[0][1]])
             high.append(.1)
         out.append({'id': f'V-waterfront-{k+1}', 'kind': 'pole line', 'name': name, 'line': line, 'high': high, 'arms': arms, **WHEN,
                     'why': 'DD shows them. Their feet are hidden.', 'guessed': 'how far off they stand', **SEEN})

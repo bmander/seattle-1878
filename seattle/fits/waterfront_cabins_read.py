@@ -115,14 +115,14 @@ for u, v in [(2480, 606), (2799, 616), (3158, 625)]:
 h = House('PK0216', -292.95, 370.1, on='clapboard', paint='white', trim='white')
 h.box(3447, (832, 862), 4424, (1180, 1215), 18.4, floor=street(370.1), roof='gable', ridge=(3930, 756), along='u', sides=dict(front=dict(storeys=3, first=3.9, ground='shop', trim='white'), back=dict(three, bays=6), left=dict(three), right=dict(three)), roofing='roof/weathered')
 for u0, v0, u1, v1 in [(3514, 864, 3552, 966), (3598, 868, 3638, 968), (4010, 886, 4050, 984), (4094, 888, 4136, 988), (4168, 1004, 4192, 1080), (4010, 1048, 4050, 1140), (4094, 1050, 4136, 1140), (3514, 1026, 3552, 1130)]:
-    h.hole(u0, v0, u1, v1, trim='white', sash='grey')
+    h.hole(u0, v0, u1, v1, trim='grey', sash='grey')
 h.bay(3780, 830, 3925, 1140, (3852, 762), paint='white')
 h.v = -0.9
-h.holes([(3802, 874, 3844, 980), (3862, 876, 3904, 982), (3800, 1040, 3842, 1140), (3856, 1040, 3900, 1140)], sash='grey')
+h.holes([(3802, 874, 3844, 980), (3862, 876, 3904, 982), (3800, 1040, 3842, 1140), (3856, 1040, 3900, 1140)], trim='grey', sash='grey')
 h.v = 0
 h.bay(4234, 852, 4376, 1160, (4304, 784), paint='white')
 h.v = -0.9
-h.holes([(4256, 892, 4298, 994), (4312, 894, 4354, 996), (4256, 1056, 4298, 1150), (4312, 1056, 4354, 1150)], sash='grey')
+h.holes([(4256, 892, 4298, 994), (4312, 894, 4354, 996), (4256, 1056, 4298, 1150), (4312, 1056, 4354, 1150)], trim='grey', sash='grey')
 h.v = 0
 h.add('awning', u=[h.u[0], h.u[1]], v=[-1.6, 0], z=[h.front(3950, 1165)[1], h.front(3950, 1145)[1]], skin='roof/shingle', trim='white', thick=0.15)
 for u, v in [(3746, 704), (4088, 734), (4398, 744)]:
@@ -262,8 +262,11 @@ for u0, v0, u1, v1, d in [(9790, 3245, 9860, 3290, 0.7), (9796, 3290, 9880, 3345
 # Louch, Augustine and Company. The map of 1893 draws its front askew to the street. The photograph
 # shows it some metres longer toward the north.
 h = House('PK0161', -517.9, 370.65, turn=288.4, on='boards', paint='brown', trim='brown', name='Louch, Augustine and Company, warehouse')
-h.box(2985, (2668, 2700), 4960, (3330, 3440), 14, floor=-53.0, roof='gable', ridge=(3300, 2592), along='u', over=0.4)
-h.box(3560, 2700, 4955, 3440, 45, at=14, floor=-53.0, top=h.front(4000, 2690, 0)[1]-0.6, roof='gable', rise=2.2, along='v', main=None)
+# Its north end wall does not show, though the front stands at an angle. So the first metres are drawn thin.
+h.box(3350, (2673, 2700), 4960, (3347, 3440), 14, floor=-53.0, roof='gable', ridge=(3700, 2592), along='u', over=0.4)
+h.box(2985, (2666, 2672), 3352, (3330, 3347), 0.8, floor=-53.0, roof='flat', high=0.1, main=True)
+# Behind its front the house lies square to the streets, as the map has it.
+h.box(3560, 2700, 4955, 3440, 32, at=0, floor=-53.0, top=h.front(4000, 2690, 0)[1]-0.6, roof='gable', rise=2.2, along='v', main=None, wide=(-9., 9.), spin=[*h.back(-506., 370.), -18.4])
 h.v = 0
 h.box(3822, (2592, 2600), 4566, (2760, 2760), 1.6, at=-0.12, roof='none', main=None)
 h.v = -0.12
@@ -631,6 +634,8 @@ h.box(6206, (2646, 2650), 6430, (2856, 2862), 6, roof='gable', along='v', ridge=
 h.hole(6246, 2670, 6296, 2748, trim='weathered', sash='white', bars=[2, 3])
 h.box(6028, (2690, 2690), 6150, (2820, 2820), 4.5, at=1.0, roof='lean', up='right', rise=0.7, over=0.2, main=True)
 h.dark(6058, 2682, 6090, 2730)
+# Whitewashed boards before the yard to its north.
+h.patch(5567, (2738, 2749), 5913, (2868, 2880), 'boards/white', on=-1.5, out=0.1)
 h.add('awning', u=[h.front(5936, 2680)[0], h.front(6206, 2680)[0]], v=[0.2, 3.0], z=[h.front(6060, 2690, 0.2)[1], h.front(6060, 2640, 3.0)[1]], skin='roof/shingle', trim='weathered', thick=0.12)
 h = House('VD0004', -432.0, 335.5, paint='weathered', trim='weathered')
 h.box(6466, (2618, 2622), 6686, (2724, 2728), 4.6, roof='gable', along='v', ridge=(6572, 2566), over=0.3)
@@ -786,13 +791,27 @@ h.v = 0.4
 h.line(4736, 1808, 4910, 1810, on=0.4, wide=0.12).patch(4756, 1826, 4862, 1892, 'boards/weathered', on=0.5)
 h.pole(4870, 1830, 1925, on=0.3, thick=0.28).line(4870, 1862, 5010, 1860, on=0.4, wide=0.2, skin='cream').line(4740, 1902, 4870, 1896, on=0.4, wide=0.12)
 
-# The fence with bills along Front Street. It stands on posts over the slope.
-h = House('VD0009', -338.0, 423.4, on='boards', paint='white', trim='white')
+# The fence with bills, on the east side of Front Street. The planks of the street hide its foot. The west
+# walk of the street runs before it on posts, with two rails, 17 m nearer to the camera.
+h = House('VD0009', -295.0, 426.1, on='boards', paint='white', trim='white')
 h.box(420, (872, 955), 1290, (972, 1062), 0.16, roof='none', foot=h.front(850, 1014, 0)[1]-1.3, main=True)
 h.parts.clear()
-for u0, u1, a, b, c, d in [(420, 700, 872, 896, 972, 998), (700, 1000, 896, 923, 998, 1030), (1000, 1290, 923, 955, 1030, 1062)]:
-    h.patch(u0, (a, b), u1, (c, d), 'boards/white', on=0)
-for u, v in [(700, 990), (940, 1016), (1290, 1056), (424, 966)]:
-    h.pole(u, v-94, v+80, on=0.12, thick=0.18)
-for u0, u1, top, low, skin in [(800, 836, 926, 986, 'black'), (874, 990, 952, 1004, 'grey'), (1030, 1084, 966, 1022, 'grey'), (1142, 1196, 974, 1040, 'brown'), (720, 790, 936, 978, 'cream'), (1212, 1270, 984, 1040, 'cream')]:
-    h.patch(u0, top, u1, low, skin, on=0, out=0.05)
+for k in range(10):
+    a, b = 420+87*k, 507+87*k
+    top, low = (float(np.interp((a+b)/2, [420, 700, 1000, 1290], q)) for q in ([872, 896, 923, 955], [1000, 1024, 1056, 1088]))
+    h.patch(a, top, b, low, 'boards/weathered' if b < 660 else 'boards/white', on=0)
+for u0, top, u1, low, skin in [(440, 900, 470, 980, 'white'), (836, 962, 880, 1016, 'grey'), (918, 966, 966, 1029, 'grey'), (1026, 975, 1080, 1042, 'black'), (1130, 985, 1175, 1045, 'black'), (886, 996, 912, 1016, 'cream'), (1218, 1012, 1262, 1036, 'grey')]:
+    h.patch(u0, top, u1, low, skin, on=0, out=0.12)
+# A square bill on a pole at its north end, and a small house beyond.
+h.pole(424, 732, 1000, on=0.1, thick=0.2).patch(424, 740, 490, 832, 'white', on=0, out=0.1).patch(432, 768, 482, 806, 'black', on=0, out=0.16).patch(424, 838, 490, 866, 'cream', on=0, out=0.1)
+h.box(284, 812, 346, 905, 2, at=1, roof='flat', on='boards', paint='weathered', main=None)
+WALK = -17.6
+h.line(380, 982, 1310, 1076, on=WALK, wide=0.3, high=0.22)
+for up in (30, 57):
+    h.line(380, 982-up, 1310, 1076-up, on=WALK, wide=0.07, high=0.09)
+for u in range(400, 1310, 108):
+    v = float(np.interp(u, [380, 1310], [982, 1076]))
+    h.pole(u, v-58, v, on=WALK, thick=0.1)
+for u in (703, 948, 1060, 1296):
+    v = float(np.interp(u, [380, 1310], [982, 1076]))
+    h.pole(u, v, v+90, on=WALK+0.3, thick=0.28)

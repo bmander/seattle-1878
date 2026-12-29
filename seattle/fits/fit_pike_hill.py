@@ -19,11 +19,11 @@ from seattle.paths import DATA
 # Where the ground can be seen: x on the map of 1893, then the pixel.
 GROUND = {
     'below cabin 25': (-424, 4950, 2600), 
-    'below cabin 28': (-437, 5750, 2700), 'cabin 29': (-440, 6300, 2815), 'porch of 29': (-444, 6350, 2990),
+    'below the whitewashed boards': (-440, 5750, 2885), 'below cabin 28': (-439, 6310, 2895), 'porch of 29': (-444, 6350, 2990),
     'cabin 30': (-430, 6600, 2735), 'cabin 34': (-428, 6850, 2745), 'below cabin 32': (-425, 7250, 2950),
     'carpenter shop': (-450, 7000, 3290), 'south of it': (-450, 7300, 3290), 'foot of its stairs': (-458, 6650, 3190),
     'cabin 11, whitewashed': (-459, 1650, 2690), 'cabin 10': (-454, 1100, 2535), 'cabin 13': (-454, 2240, 2675),
-    'cabin 16': (-450, 2900, 2550), 'cabin 23': (-425, 3500, 2520), 'cabin 14': (-461, 2700, 2920),
+    'below cabin 12': (-466, 2150, 2860), 'cabin 16': (-450, 2900, 2550), 'cabin 23': (-425, 3500, 2520), 'cabin 14': (-461, 2700, 2920),
     'stones below the row': (-465, 1700, 2870), 'foot of the row': (-468, 1700, 2930), 'whitewashed lean-to': (-456, 700, 2580),
     'under the trestle': (-420, 1100, 2215),
     'house above Pike': (-395, 6700, 2440), 'foot of the Pike stairs': (-396, 7070, 2560), 'head of the Pike stairs': (-376, 7050, 1910),

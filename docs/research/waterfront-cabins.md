@@ -44,6 +44,8 @@ Railroad Avenue north of Pike lies at −53.1 in this picture, 1.5 m lower than 
 
 **The front of the wharf** (VD0010) has its posts, beams, ladders and hoist from DD. A house on a scow (VD0011), four boats with canvas over their loads and a small sloop lie before it. The tide was about 2 m lower than the sea of the scene, so all that floats stands higher here than in the print, and the lower rows of piles are under water.
 
+**Front Street before the Miles House** is higher than the model had it, by up to 1.5 m between 385 and 425 m north. Its west walk stands on posts there and has two rails. The white fence with bills (VD0009) stands on the far side of the street.
+
 **Pike Street** runs on past Front Street as a bare grade, down to a fence of rails at the head of the long stair. A wagon stands at its top.
 
 ## Guessed
