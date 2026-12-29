@@ -73,7 +73,7 @@ bool present(float depth,out int k){
  // AD school study. Preserve the terrain so the base of the wall remains legible.
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))return false;
  // The ground and the boardwalks of 1878 give way to the later streets.
- if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:(k>=37&&k<=40)?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
+ if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:((k>=37&&k<=40)||(k==22&&props.w>29.5))?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
  if(k==45 || at.z<tideline || ajar(at))return false;
  // Before the town was graded and filled another ground lay here, with nothing planted.
  if((bare>.5||(k>=37&&k<=40)||k==52||k==53)&&firstGround(at.xy))return false;

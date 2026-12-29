@@ -3,14 +3,18 @@ import math
 from math import cos, hypot, pi, sin
 from seattle.builders import front_wall
 
+COLUMBIA = -403 # the north side of the crossing
+
 def walks(t):
  chunk,face=t.chunk,t.face
  land,owners,choice=t.land,t.owners,t.choice
- owners.start('walk:front')
  def walkstrip(x,y,X,Y,w):
+  # North of Columbia the street was filled out to the shops years before the fire.
+  owners.start('walk:front')
   n=math.ceil(hypot(x-X,y-Y)/.285)
   a=0 if X==x else w/2;b=w/2 if X==x else 0
   for j in range(n):
+   if y+(Y-y)*(j-1)/n<COLUMBIA<=y+(Y-y)*j/n:owners.stop();owners.start('walk:front:north')
    u=x+(X-x)*j/n;v=y+(Y-y)*j/n;du=.97*(X-x)/n;dv=.97*(Y-y)/n
    chunk(u,v,2)
    def P(t,s):
@@ -22,10 +26,10 @@ def walks(t):
    if x==-309.5 and v>-401.4:continue  # Raised walk in front_street.py
    if x==-323.62 and v<front_wall.NORTH and v+dv>front_wall.SOUTH:continue
    face(m,P(0,-1),P(1,-1),P(1,1),P(0,1),ao=ao)
+  owners.stop()
  walkstrip(-326.08,-555.98,-326.08,-450,2.65)
  walkstrip(-323.62,-450,-323.62,-232,2.65)
  walkstrip(-309.5,-554,-309.5,-232,2.65)
- owners.stop()
 
 def poles(t):
  chunk,box,pole,block=t.chunk,t.box,t.pole,t.block
@@ -56,7 +60,7 @@ def rail(t):
  chunk,box,pole=t.chunk,t.box,t.pole
  land,owners=t.land,t.owners
  # Stop at the opening for the stair. The inset wall has its own rail.
- owners.start('walk:front')
+ owners.start('walk:front:north')
  for v in range(-402,-321,3):
   chunk(-325,v,1);h=land(-325,v)
   box(22,-325,v,h,.14,.14,1.12)

@@ -280,7 +280,13 @@ export function* steps(square, plan, note) {
         return;
       }
     }
-    if (mark === CUT) return;
+    if (mark === CUT) {
+      // What joins later, as planks over a street that was laid after this one, closes its step then.
+      const l = hypot(b[0] - a[0], b[1] - a[1]), p = (0.06 * (b[1] - a[1])) / l, q = (-0.06 * (b[0] - a[0])) / l;
+      const day = zone.way && zone.kind !== "cross" ? plan.joined((a[0] + b[0]) / 2 + p, (a[1] + b[1]) / 2 + q, zone, start, end) : null;
+      if (day) skirt(zone, a, b, mark, day, end);
+      return;
+    }
     if (mark === EDGE) {
       if (zone.way && zone.kind !== "cross") bank(zone, a, b, start, end);
       const out = [a, b].map(([x, y, z]) => z - plan.foot(x, y, start + 0.01));
@@ -333,10 +339,11 @@ export function* steps(square, plan, note) {
     quad([a[0], a[1], a[2] - deep[0]], [b[0], b[1], b[2] - deep[1]], b, a, [[s, deep[0]], [s + l, deep[1]], [s + l, 0], [s, 0]], [paint, 0, zone.record?.gravel || zone.record?.worn ? 2 : 0, zone.id % 251], start, end);
   }
 
-  // Where the street was cut into the slope, a low wall holds the ground beside it.
+  // Where the street was cut into the slope, a low wall holds the ground beside it, as far as
+  // that street or another one beside it has left it.
   function bank(zone, a, b, start, end) {
     const l = hypot(b[0] - a[0], b[1] - a[1]), p = (b[1] - a[1]) / l, q = -(b[0] - a[0]) / l;
-    const up = [a, b].map(([x, y, z]) => (ground.ground(x + p * 0.12, y + q * 0.12) ?? z) + 0.04 - z);
+    const up = [a, b].map(([x, y, z]) => (plan.earth(x + p * 0.12, y + q * 0.12, start + 0.01) ?? z) + 0.04 - z);
     if (max(...up) < 0.14 || max(...up) > 4) return;
 
     const [h, k] = up.map((v) => max(0.02, v)), s = (a[0] + a[1]) * 0.7;

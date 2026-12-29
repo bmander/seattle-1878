@@ -55,5 +55,4 @@ Both photographs look across the ground of the blacksmith on Columbia Street, CO
 
 ## What is open
 
-- The ground of Front Street west of the middle falls to about −51.4 between Madison and Marion. The backs of 907 to 917 and the Opera House need the street at −46.5 to −47.3. The floors follow the photographs, so the shops stand high over the ground there.
 - The three pale dormers behind the Clayton Block in CF have no record yet.
