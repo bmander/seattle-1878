@@ -115,8 +115,8 @@ there. The tall firs begin beyond the hall. The camera does not show how far nor
 ## Open
 
 - The name of whoever lived at 124 Blanchard.
-- The white house with a porch below Front, VV0008. Its foot meets the ground of the model at (-504, 1083). Without the ground it
-  could stand up to 40 m farther along the line of sight.
+- The white house with a porch below Front, VV0008. Its foot meets the ground of the model at (-504, 1083). Its distance rests on that
+  ground alone. An earlier note here had it 26 m farther along the line of sight.
 - The long building behind the hall toward Battery, with a dark porch, and the houses at First and Cedar.
 - The hill in Second Street beside the camera. The model has it at 11 m, 5 m above the ground under the camera, and no
   corner of BE measures it.

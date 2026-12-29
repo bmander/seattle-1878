@@ -79,6 +79,19 @@ register("front-1725", house(({ kit, P, Q, Z, low, part, white, planks, north, s
     for (const e of [-18.62, -18.2]) stick(on(0.98, e === -18.2 ? -18.7 : e), on(e === -18.2 ? 0.8 : 0.62, e + (e === -18.2 ? 0.55 : 0)), 0.06, skin);
     stick(on(0.8, -18.15), on(0.62, -18.62), 0.06, skin);
   });
+  // The rail along the west edge of the walk, from the post at its north end to beyond Stewart, with the
+  // heights of the walk. Posts of heavy scantling, one flat plank on top and one between.
+  const walk = [[40, -10.93], [60, -11], [95, -11.3], [110, -10.7], [130, -9.7], [146.2, -8.76]], on = (s) => { const i = Math.max(1, walk.findIndex(([q]) => s <= q)), [a, b] = [walk[i - 1], walk[i]]; return a[1] + ((s - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); };
+  kit.fine(() => {
+    for (let i = 0; i < 44; i++) {
+      const [s, t] = [146.2 - i * 2.4, 146.2 - (i + 1) * 2.4];
+      stick([-12.3, s, on(s) - 0.2], [-12.3, s, on(s) + 0.92], 0.13, "timber/weathered");
+      for (const [h, thick] of [[0.95, 0.05], [0.5, 0.12]]) stick([-12.3, s, on(s) + h], [-12.3, t, on(t) + h], h > 0.9 ? 0.16 : 0.04, "timber/weathered", thick);
+    }
+    // Long squared timbers and two boulders in the hollow north of the fill.
+    for (const [a, b, thick] of [[[-14.6, 144, -10.2], [-18.9, 134.8, -12], 0.16], [[-20.9, 135.2, -12.25], [-24.5, 143.5, -11.25], 0.22], [[-25.1, 144.2, -11.3], [-28.4, 144.6, -11.7], 0.16]]) stick(a, b, thick, "timber/canvas");
+    for (const [e, s, z, r] of [[-25, 139.2, -12.1, 0.28], [-26.4, 145.3, -11.8, 0.4]]) kit.lathe(P(e, s), [[r, Z(z) - 0.1], [r * 1.05, Z(z) + r * 0.35], [r * 0.7, Z(z) + r * 0.9], [0, Z(z) + r * 1.1]], { sides: 7, skin: "plain/canvas" });
+  });
   // A white post in the yard.
   stick([-33.5, 95, Math.min(-13.9, low(-33.5, 95))], [-33.5, 95, -12], 0.1, "plain/white");
   kit.solid(...P(-22.7, 88.2), ...P(-13.9, 90.6));
@@ -89,7 +102,7 @@ register("front-1725", house(({ kit, P, Q, Z, low, part, white, planks, north, s
 register("front-1723", house(({ kit, P, Q, Z, part, white, north, side, stick }) => {
   const [E, W, B, S, M] = [-14.75, -21.9, -26.1, 75.75, 81.85], floor = -9.75;
   const main = part(W, S, E, M, -6.1, -3.48, { ridge: "across", storeys: 1.5, over: 0.3 });
-  const rear = part(B, S + 0.4, W, M - 1.4, -7, -4.75, { ridge: "across", over: 0.25 });
+  const rear = part(B, S + 0.4, W, M - 1.4, -9.3, -7.6, { roof: "lean", up: "right", over: 0.2 });
   // Two blocks and not one, for the roof of the first would else run on over the second.
   for (const block of [main, rear]) kit.body([block], { facade: white });
   courses(kit, [Q(-14.45, 82.15, -6.2), Q(-22.2, 82.15, -6.2), Q(-22.2, 78.8, -3.45), Q(-14.45, 78.8, -3.45)], 20, shingle);
@@ -110,15 +123,15 @@ register("front-1723", house(({ kit, P, Q, Z, part, white, north, side, stick })
   for (const e of [-16.6, -20.2]) north(M, e, e - 0.85, -9.1, -7.4);
   side([W, S], [E, S], 1.9, -9.1, 0.85, 1.7);
   side([W, S], [E, S], 5.2, -9.1, 0.85, 1.7);
-  side([B, M - 1.4], [B, S + 0.4], 2.1, -9.1, 0.85, 1.5);
+  side([B, M - 1.4], [B, S + 0.4], 2.1, -11.2, 0.85, 1.3);
   kit.solid(...P(E, S), ...P(-13.3, M));
 }));
 
 // 1719 Front. The same ridge again, seen over that of 1723.
 register("front-1719", house(({ kit, P, Q, Z, part, white, north, side }) => {
-  const [E, W, S, M] = [-14.2, -24.7, 69, 73.7], floor = -9.9;
+  const [E, W, S, M] = [-14.2, -23, 69, 73.7], floor = -9.9;
   kit.body([part(W, S, E, M, -5.5, -3.45, { ridge: "across", storeys: 1.5, over: 0.3 })], { facade: white });
-  courses(kit, [Q(-13.9, 74, -5.6), Q(-25, 74, -5.6), Q(-25, 71.35, -3.42), Q(-13.9, 71.35, -3.42)], 16, shingle);
+  courses(kit, [Q(-13.9, 74, -5.6), Q(-23.3, 74, -5.6), Q(-23.3, 71.35, -3.42), Q(-13.9, 71.35, -3.42)], 16, shingle);
   door(kit, P(E, S), P(E, M), { x: 1.1, y: Z(floor), w: 0.9, h: 2, light: 0.3, trim: "white", paint: "brown" });
   side([E, S], [E, M], 3.3, -9.25, 0.85, 1.7);
   side([E, S], [E, M], 2.35, -6.2, 0.8, 1.35);
