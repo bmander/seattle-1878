@@ -14,9 +14,22 @@ import { doorway, lowPilaster } from "./yesler-leary.js";
 
 const BRICK = "brick/darkbrick";
 
+// A flat piece with the places of its corners on the texture, so that the courses of a wall
+// run on from one piece to the next.
+export function sheet(kit, points, places, skin) {
+  if (!kit.on) return;
+  const k = kit.skin(skin), low = Math.floor(Math.min(...places.map((q) => q[1])));
+  let first = -1;
+  points.forEach((q, i) => {
+    const n = kit.vertex(q[0], q[1], q[2], places[i][0], places[i][1] - low, 0, 0, k);
+    if (!i) first = n;
+  });
+  kit.fan(first, points.length);
+}
+
 // A wall from a to b with a broken top. top: [[x, z], …], the line of the break. holes:
 // { x, w, z0, z1, arch }, openings one can see through. It is cut into upright strips.
-function broken(kit, a, b, top, holes = [], { thick = 0.5, skin = BRICK, inside = skin, foot = -1.4, rough = 0.5, step = 0.9 } = {}) {
+export function broken(kit, a, b, top, holes = [], { thick = 0.5, skin = BRICK, inside = skin, foot = -1.4, rough = 0.5, step = 0.9 } = {}) {
   const l = span(a, b), cuts = new Set([0, l]);
   for (let x = step; x < l; x += step) cuts.add(x);
   for (const [x] of top) if (x > 0 && x < l) cuts.add(x);
@@ -35,8 +48,8 @@ function broken(kit, a, b, top, holes = [], { thick = 0.5, skin = BRICK, inside 
   const block = (i, l0, l1, h0, h1, ends) => {
     const [x0, x1] = [xs[i], xs[i + 1]];
     if (h0 - l0 < 0.05 && h1 - l1 < 0.05) return;
-    kit.quad(p(x0, l0), p(x1, l1), p(x1, h1), p(x0, h0), skin);
-    kit.quad(p(x1, l1, 1), p(x0, l0, 1), p(x0, h0, 1), p(x1, h1, 1), inside);
+    sheet(kit, [p(x0, l0), p(x1, l1), p(x1, h1), p(x0, h0)], [[x0, l0], [x1, l1], [x1, h1], [x0, h0]], skin);
+    sheet(kit, [p(x1, l1, 1), p(x0, l0, 1), p(x0, h0, 1), p(x1, h1, 1)], [[l - x1, l1], [l - x0, l0], [l - x0, h0], [l - x1, h1]], inside);
     kit.quad(p(x0, h0), p(x1, h1), p(x1, h1, 1), p(x0, h0, 1), skin);
     if (l0 > foot + 0.01) kit.quad(p(x0, l0, 1), p(x1, l1, 1), p(x1, l1), p(x0, l0), skin);
     if (ends[0]) kit.quad(p(x0, l0, 1), p(x0, l0), p(x0, h0), p(x0, h0, 1), skin);
@@ -63,7 +76,7 @@ function broken(kit, a, b, top, holes = [], { thick = 0.5, skin = BRICK, inside 
 }
 
 // A heap of bricks and iron.
-function heap(kit, [x, y], r, high) {
+export function heap(kit, [x, y], r, high) {
   const n = 9, rim = [], mid = [], turn = kit.rand() * 6;
   for (let i = 0; i < n; i++) {
     const t = turn + (i * 2 * Math.PI) / n, q = r * (0.75 + 0.5 * kit.rand()), s = q * (0.35 + 0.25 * kit.rand());
