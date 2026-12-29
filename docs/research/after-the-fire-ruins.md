@@ -10,7 +10,7 @@
 | BN | Commercial Street at Washington Street | the bank of Dexter Horton without a roof | 1889.45 |
 | HK | a window of the Boston Block | the fronts on Front Street, a new floor on Second Avenue | 1889.452 |
 | HL | Yesler Avenue at Post Street | the backs of the same stores, the inside of the Post Building | 1889.45 |
-| CV | the south-west | the bank with a new roof, cellars, pile drivers, tents | 1889.5 |
+| CV | the south-west | the bank with a new roof, cellars, pile drivers, tents | 1889.55 |
 
 HK and HL are new. They are [Prosch Washington Views 167](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/167) and [Boyd and Braas 93](https://digitalcollections.lib.washington.edu/digital/collection/boydBraas/id/93) of the University of Washington Libraries. Both are cut to the print. The days within June are guesses.
 

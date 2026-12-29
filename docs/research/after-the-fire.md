@@ -1,10 +1,10 @@
 # After the fire: Second Avenue and the hillside above Columbia Street · CV, CX, HM
 
-[Compare the photograph](http://127.0.0.1:3000/?photo=CX). Warner & Randolph took it late in 1890 from the Hinckley Block ([MOHAI imlsmohai/10113](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/10113)). [An earlier page](columbia-street-1890.md) gives its date and the buildings nearest the camera. This page is about its camera, measured again, and about the houses behind them.
+[Compare the photograph](http://127.0.0.1:3000/?photo=CX). Warner & Randolph took it late in 1890 from the Hinckley Block ([MOHAI imlsmohai/10113](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/10113)). CV and HM show Second Avenue in the first weeks after the fire of 6 June 1889. The houses of 1878 that still stood there, and those that came between them, are measured in these three.
 
 ## The camera
 
-`python3 -m seattle.fits.fit_after_the_fire` solves the camera from forty corners of the Sanborn map of 1893, from Second Avenue to Sixth. The camera of the earlier page left the houses at Fourth and Fifth up to 20 pixels from their place. Of the corners used, half lie within 0.6 pixels, and the mean error is 2.8. Of the corners held back, half lie within 5.4 pixels. At Fourth Avenue a pixel is about 11 cm.
+`python3 -m seattle.fits.fit_after_the_fire` solves the camera from forty corners of the Sanborn map of 1893, from Second Avenue to Sixth. [An earlier page](columbia-street-1890.md) gives the date of CX and the buildings nearest its camera. The camera of that page left the houses at Fourth and Fifth up to 20 pixels from their place. Of the corners used, half lie within 0.6 pixels, and the mean error is 2.8. Of the corners held back, half lie within 5.4 pixels. At Fourth Avenue a pixel is about 11 cm.
 
 Two independent measures agree with it. The posts of the railing on the Boston Block come out 1.59 m apart along the whole front, and the six chimneys on its north wall all end at one height, to 7 cm.
 

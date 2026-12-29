@@ -176,6 +176,10 @@ register("shorey-block", (kit, record, plan) => {
   }
   // CV has five windows on the upper floor of the south side.
   for (const [p, q, bays] of [[b, c, 5], [c, d, 4], [d, a, 0]]) kit.wall(p, q, eave, kit.facade({ on: "clapboard", paint: "white", trim: "white", storeys: 3, first: shop, window: "sash", bays, corners: true, foot: "boards" }));
+  // In CV the south side goes up to a parapet with a white cornice, as high as the board on the front.
+  kit.wall(b, c, 1, kit.facade({ on: "clapboard", paint: "white", trim: "white", bays: 0 }), { from: eave, foot: 0, relief: false });
+  kit.quad([...c, eave], [...b, eave], [...b, eave + 1], [...c, eave + 1], "plain/white");
+  kit.cornice([b, c], eave + 0.7, { high: 0.35, out: 0.35, skin: "white", style: "plain", closed: false });
   kit.flat(path, eave + 0.1, "tarroof/tar");
   kit.band(path, eave, eave + 0.18, 0.02, "plain/white", { top: false });
   // The cornice goes out round the bays.
