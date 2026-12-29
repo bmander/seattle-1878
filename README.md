@@ -55,6 +55,7 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 - [Build, check, publish and extend](docs/development.md)
 - [Evidence and uncertainties](docs/evidence.md), with cartography and dating
 - [Model quality](docs/precision.md): how precise and how detailed the scene is, where, in which year, and what to work on next
+- [How light the houses were](docs/tones.md): what all photographs together say of the paint, and why it is no colour
 - [Research by place](docs/research/README.md): what is known of each building and block, and from what
 
 ## License
