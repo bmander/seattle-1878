@@ -37,7 +37,7 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 | `seattle/` | the Python. `town.py` is the bake, `ground.py` the ground and `pen.py` what the builders draw with. What else several parts share lies beside them |
 | `seattle/builders/` | one module for each place or kind of thing in the town |
 | `seattle/fits/` | measurements of buildings and cameras in the photographs |
-| `seattle/maps/` | the Sanborn maps, Glover’s and Koch’s views, and the streets |
+| `seattle/maps/` | the Sanborn maps, Harris’s map, Glover’s and Koch’s views, and the streets |
 | `seattle/studies/`, `seattle/tools/` | comparison pages, and the bakes of the distance, roads, sound and previews |
 | `seattle/blender/` | scripts of the early Blender studies |
 | `data/` | what people edit: the register, grades, buildings, houses, dates and the records of the later town. `orders/` holds bills of lumber that `seattle/orders.py` works out |

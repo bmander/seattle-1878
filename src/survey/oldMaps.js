@@ -3,12 +3,15 @@
 import { mercator } from "../coords.js";
 import { boxOf, stands } from "../footprints.js";
 import { clamp } from "../maths.js";
+import { inside } from "../outskirts.js";
 import { MAPPED } from "../time.js";
-import { credits } from "./sanborn.js";
+import { credits, harris } from "./sanborn.js";
 
 const loc = "https://www.loc.gov/", scan = "https://tile.loc.gov/image-services/iiif/service:gmd:gmd428:g4284:g4284s:";
 // `at` is the date that each of them shows. A `view` was drawn as if from the air. Its size is that of the scan.
+// A plan can ask to be shown at least so many metres `across`.
 export const oldMaps = [
+  { id: "harris", at: 1875.5, name: "Harris’s map", date: "1875", source: harris.url, note: "Streets and lots, drawn anew. It shows no houses.", across: 260 },
   { id: "glover", at: 1878.42, name: "Glover’s view", date: "1878", source: loc + "item/75696660/", scan: scan + "pm009730", view: [9536, 5936] },
   { id: "1884", at: 1884.6, name: "Sanborn map", date: "August 1884", source: loc + "item/sanborn09315_001/" },
   { id: "1888", at: 1888.27, name: "Sanborn map", date: "April 1888", source: loc + "item/sanborn09315_002/" },
@@ -32,9 +35,11 @@ export function pixel(data, id, at) {
   const [u, v] = where(at, flat), shares = [...bent.map(([a, b]) => kernel((a - u) ** 2 + (b - v) ** 2)), 1, u, v];
   return flat.map((p, k) => shares.reduce((sum, share, i) => sum + share * weights[i][k], p));
 }
-// Whether a sheet of an edition covers a place. See placed.py for the rows.
+// Whether a sheet of an edition covers a place. See placed.py for the rows. The one sheet of Harris has its edge.
 export function covered(sheets, id, at) {
-  const { west, north, rows } = sheets[id], [x, y] = mercator(at, sheets.squares);
+  const { west, north, rows, ring } = sheets[id];
+  if (ring) return inside(...at, ring);
+  const [x, y] = mercator(at, sheets.squares);
   // An odd number of edges to the left is paper.
   return (rows[Math.floor(y - north)] ?? []).filter((edge) => edge <= x - west).length % 2 === 1;
 }
