@@ -1,11 +1,12 @@
 // How precisely each building is known: its place, its size and its height, each in metres, and
 // whether it stood in a year. What it rests on comes from its record, and how good
 // that is from data/precision.json and from what measure() finds in the records.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { boxOf, sites1878, stands } from "../footprints.js";
 import { detailOf, evidenceOf, usual } from "./detail.mjs";
 import { frame, plan } from "../later/plan.js";
-import { covered } from "../survey/oldMaps.js";
+import { covered, oldMaps } from "../survey/oldMaps.js";
+import { editions } from "../survey/sanborn.js";
 import { span } from "../time.js";
 import { FIRE, MAPPED, SUMMER } from "../years.js";
 
@@ -15,7 +16,11 @@ const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 export const rules = json("data/precision.json");
 export const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 const photograph = (word) => ["photograph", "photo", "view"].includes(word);
-const EDITIONS = ["1884", "1888", "1893"];
+const SECOND = oldMaps.find((m) => m.id === "1888").at;
+// Whether an insurance map shows a place, of all of them or of those that `when` allows.
+export const surveyed = (sheets, at, when = () => true) => editions.some((year) => when(year) && covered(sheets, year, at));
+// Whether a place is in a box or within a metre of it.
+export const onto = ([l, b, r, t], [x, y]) => x > l - 1 && x < r + 1 && y > b - 1 && y < t + 1;
 
 export const areaOf = (shape) => abs(shape.reduce((sum, [x, y], i) => { const [a, b] = shape[(i + 1) % shape.length]; return sum + x * b - a * y; }, 0)) / 2;
 
@@ -44,24 +49,35 @@ export function measure(records, sources) {
   let stood = 0, went = 0;
   for (const r of records) {
     const [, built] = r.built ?? [], [last, gone] = r.gone ?? [];
-    if (!known(built) || built > 1888.27 || !(last >= 1888.27) || gone === FIRE) continue;
+    if (!known(built) || built > SECOND || !(last >= SECOND) || gone === FIRE) continue;
     const { w, d } = frame(r);
     stood += w * d;
     if (known(gone) && gone <= MAPPED) went += w * d;
   }
-  return { ridge: middle(ridges), map: { place: middle(off), size: middle(wide) }, turnover: -Math.log(1 - went / stood) / (MAPPED - 1888.27), from: { ridge: ridges.length, map: off.length } };
+  return { ridge: middle(ridges), map: { place: middle(off), size: middle(wide) }, turnover: -Math.log(1 - went / stood) / (MAPPED - SECOND), from: { ridge: ridges.length, map: off.length } };
 }
 
 // The error of a view at a place: the middle one of its five nearest corners.
 export function viewError(ties) {
-  return ([x, y], map) => middle(ties.filter((t) => t.map === map).sort((a, b) => hypot(a.at[0] - x, a.at[1] - y) - hypot(b.at[0] - x, b.at[1] - y)).slice(0, 5).map((t) => t.error));
+  const of = Object.groupBy(ties, (t) => t.map);
+  return ([x, y], map) => {
+    // Asked for every few metres of street, so nothing is sorted but the five.
+    const best = [];
+    for (const { at, error } of of[map]) {
+      const far = (at[0] - x) ** 2 + (at[1] - y) ** 2;
+      if (best.length === 5 && far >= best[4][0]) continue;
+      best.splice(best.findLastIndex(([d]) => d <= far) + 1, 0, [far, error]);
+      best.length = min(best.length, 5);
+    }
+    return middle(best.map(([, error]) => error));
+  };
 }
 
 // How likely the scene is wrong about a building in a year: that it shows one that was not there,
 // or leaves one out. Between two bounds each day is as likely as another, and what nobody has
 // followed after a date goes as fast as others went, see measure().
-export function doubt(life, year, turnover) {
-  const [from, to] = span(life), [a, b] = life?.built ?? [], [c, d] = life?.gone ?? [];
+export function doubt(life, year, turnover, [from, to] = span(life)) {
+  const [a, b] = life?.built ?? [], [c, d] = life?.gone ?? [];
   const last = known(b) ? b : from, first = known(a) ? a : min(last, from, 1852.8);
   const built = year >= last ? 1 : year <= first ? 0 : (year - first) / (last - first);
   const gone = !known(c) || year <= c ? 0 : known(d) ? min(1, d > c ? (year - c) / (d - c) : 1) : 1 - Math.exp(-turnover * (year - c));
@@ -73,7 +89,7 @@ export function doubt(life, year, turnover) {
 // the error is the house itself. Null if the scene is right to leave it out. `late` says that the
 // dates weigh more than the rest.
 export function inYear({ row, life, error, area }, year, turnover) {
-  const there = stands(row, year), wrong = year < SUMMER + 1 && there ? 0 : doubt(life, year, turnover);
+  const there = stands(row, year), wrong = year < SUMMER + 1 && there ? 0 : doubt(life, year, turnover, [row.from, row.to]);
   if (!there) return wrong < 0.05 ? null : { there, share: wrong, metres: Math.sqrt(area), late: true };
   return { there, share: 1, metres: Math.sqrt((1 - wrong) * error ** 2 + wrong * area), late: wrong * area > (1 - wrong) * error ** 2 };
 }
@@ -81,30 +97,31 @@ export function inYear({ row, life, error, area }, year, turnover) {
 // Every building with the error of each of its parts. `town` is that of footprints.js, `sources`
 // the records as they are in data/, by id, `points` the network and `parts` what parts.mjs counts.
 export function appraise({ city, records, sources, town, points, ties, sheets, measured, parts: made }) {
-  const houses = Object.assign({}, ...["campus", "centre", "hill", "north", "south"].map((part) => json(`data/houses/${part}.json`)));
+  const houses = Object.assign({}, ...readdirSync("data/houses").filter((f) => f.endsWith(".json")).map((f) => json("data/houses/" + f)));
   const files = (id) => { try { return json(`data/buildings/${id}.json`); } catch { return null; } };
   const near = viewError(ties), value = ([metres]) => metres, { photograph: seen, guess } = rules, users = new Map();
   for (const { model } of records) if (model) users.set(model, (users.get(model) ?? 0) + 1);
   const control = points.filter((p) => p.error !== null);
-  function parts({ evidence: e, at, view, measuredHeight, surveyed }) {
-    const map = surveyed ? measured.map.place : value(rules.unsurveyed);
+  function parts({ evidence: e, at, view, measuredHeight, mapped }) {
+    const map = mapped ? measured.map.place : value(rules.unsurveyed);
     return {
       place: photograph(e.place) ? value(seen.place) : e.place === "map" ? map : e.place === "print" ? near(at, view) : value(guess.place),
-      size: photograph(e.size) ? value(seen.size) : e.size === "map" ? (surveyed ? measured.map.size : value(guess.size)) : value(guess.size),
-      height: photograph(e.shape) && measuredHeight ? value(seen.height) : photograph(e.shape) || (surveyed && e.place === "map") ? measured.ridge : value(guess.height),
+      size: photograph(e.size) ? value(seen.size) : e.size === "map" && mapped ? measured.map.size : value(guess.size),
+      height: photograph(e.shape) && measuredHeight ? value(seen.height) : photograph(e.shape) || (mapped && e.place === "map") ? measured.ridge : value(guess.height),
     };
   }
   const rows = [];
   function add(id, life, facts, detail, own) {
     const row = town.byId(id);
     if (!row || row.ground) return;
-    const surveyed = EDITIONS.some((year) => row.from <= +year + 1 && row.to > +year && covered(sheets, year, row.at));
-    const errors = parts({ ...facts, at: row.at, surveyed });
-    // A solved point on the building fixes its place.
-    const [l, b, r, t] = row.box, on = control.filter(({ at: [x, y] }) => x > l - 1 && x < r + 1 && y > b - 1 && y < t + 1);
+    const mapped = surveyed(sheets, row.at, (year) => row.from <= year + 1 && row.to > year);
+    const errors = parts({ ...facts, at: row.at, mapped });
+    // A solved point on the building fixes its place, if the building stood when it was photographed.
+    // What stood on the lot before or after has points of its own.
+    const on = control.filter(({ at, photos }) => onto(row.box, at) && photos.some((q) => stands(row, city.cameras[q].best)));
     if (on.length) errors.place = min(errors.place, ...on.map((p) => p.error));
     const error = hypot(...Object.values(errors)), [weakest] = Object.entries(errors).sort((x, y) => y[1] - x[1])[0];
-    rows.push({ row, life, errors, error, weakest, detail, model: own, area: max(1, row.shapes.reduce((sum, s) => sum + areaOf(s), 0)) });
+    rows.push({ row, life, error, weakest, detail, model: own, area: max(1, row.shapes.reduce((sum, s) => sum + areaOf(s), 0)) });
   }
   for (const s of sites1878(city)) {
     const house = houses[s.id];

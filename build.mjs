@@ -259,8 +259,7 @@ let made;
   made = readJSON(name + ".json");
 }
 const precise = precision({ records: later.records, sightings, ground: dir + "survey/seen/ground.gz", parts: made });
-write(dir + "survey/precision.gz", gzipSync(packPrecision(precise), { level: 9 }));
-write(dir + "survey/quality.gz", gzipSync(JSON.stringify(listed(precise)), { level: 9 }));
+await Promise.all([["precision", packPrecision(precise)], ["quality", JSON.stringify(listed(precise))]].map(async ([name, data]) => write(`${dir}survey/${name}.gz`, await promisify(gzip)(data, { level: 9 }))));
 write(dir + "survey/control-points.geojson", JSON.stringify(geojson(precise)));
 write("build/precision.json", JSON.stringify({ summary: precise.summary, photos: precise.photos, work: precise.work }));
 write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings, ratings: precise.photos })));

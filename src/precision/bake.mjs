@@ -1,22 +1,23 @@
 // Works out all that the page and `npm run precision` know of the precision of the scene: the map,
 // the control points, the ratings of the photographs and where work would help the most.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { fromScene, northUp } from "../coords.js";
 import { boxOf, footprints } from "../footprints.js";
 import { read } from "../later/ground/bake.js";
 import { lives } from "../lives.js";
+import { headOf } from "../repack.js";
 import { whole } from "../spare.js";
 import { views } from "../survey/controls.js";
 import { pack, unpack } from "../survey/pointing.js";
 import { appraise, areaOf, inYear, measure, middle, viewError } from "./buildings.mjs";
 import { CELL, GRID, YEARS, chart, districts } from "./map.mjs";
 import { marked, tied } from "./network.mjs";
-import { FITTED, about, gains, rate } from "./ratings.mjs";
-import { byteOf, classOf, partNames } from "./scale.js";
+import { about, gains, rate } from "./ratings.mjs";
+import { byteOf, classOf } from "./scale.js";
 
 const open = (file) => { let data = readFileSync(file); while (data[0] === 31 && data[1] === 139) data = gunzipSync(data); return new Uint8Array(data); };
-const head = (file) => { const data = open(file); return JSON.parse(new TextDecoder().decode(data.subarray(0, data.indexOf(10)))); };
+const head = (file) => headOf(open(file));
 const round = (v, digits = 2) => (v === null ? null : +v.toFixed(digits));
 
 // Whether a place is land, from the ground of the map, see mapGround.mjs.
@@ -37,7 +38,7 @@ function landOf(file) {
 export function precision({ records, sightings, ground, parts }) {
   const city = JSON.parse(new TextDecoder().decode(open("public/coast/index.gz"))), maps = JSON.parse(readFileSync("public/coast/maps.json", "utf8"));
   lives.load(city);
-  const sources = new Map(readdirSync("data/later/records").filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync("data/later/records/" + f, "utf8"))).map((r) => [r.id, r]));
+  const sources = new Map(read("data/later/records").map((r) => [r.id, r]));
   const town = whole(footprints(city, records)), points = marked(views), ties = tied(maps), measured = measure(records, sources);
   const houses = appraise({ city, records, sources, town, points, ties, sheets: maps.sheets, measured, parts }), photos = rate({ views, houses, points, sightings, cameras: city.cameras });
   const planes = chart({
@@ -54,21 +55,19 @@ export function precision({ records, sightings, ground, parts }) {
     }),
     measured, control: points.filter((p) => p.error !== null).length, single: points.filter((p) => p.error === null).length,
   };
-  return { summary, points, ties, photos, houses, planes, work: work({ houses, photos, points, measured, near: districts(JSON.parse(readFileSync("data/later/districts.json", "utf8"))) }) };
+  return { summary, points, ties, photos, houses, planes, work: work({ houses, photos, points, near: districts(JSON.parse(readFileSync("data/later/districts.json", "utf8"))) }) };
 }
 
 const names = { "north-shore": "Fremont, Ballard and Latona", "south-central": "South of Jackson Street", central: "Central district", commercial: "Commercial and Front Street", university: "University Hill", beacon: "Beacon Hill", jackson: "Jackson Street", madison: "Madison Street", pike: "Pike Street", "denny-east": "East of Denny Hill" };
 const title = (id) => names[id] ?? (id ? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Farther out");
 
 // Where work would help the most. Each list says by itself what is to be done.
-function work({ houses, photos, points, measured, near }) {
+function work({ houses, photos, points, near }) {
   const areas = new Map();
   for (const h of houses) {
-    const id = near(h.row.at), area = areas.get(id) ?? areas.set(id, { name: title(id), at: [], houses: 0, own: 0, short: 0, parts: {}, errors: [] }).get(id);
+    const id = near(h.row.at), area = areas.get(id) ?? areas.set(id, { name: title(id), at: [], own: 0, parts: {}, errors: [] }).get(id);
     const { fit, look } = gains(h);
-    area.houses++;
     area.own += h.own ? 1 : 0;
-    area.short += fit + look;
     area.errors.push(h.error);
     area.at.push(h.row.at);
     area.parts[h.weakest] = (area.parts[h.weakest] ?? 0) + fit;
@@ -76,8 +75,8 @@ function work({ houses, photos, points, measured, near }) {
   }
   return {
     photos: photos.filter((p) => p.left > 0).sort((a, b) => b.left - a.left).map(({ letter, title: name, toDo, error, plain }) => ({ letter, name, buildings: toDo.length, plain, error: round(error) })),
-    areas: [...areas.values()].map(({ name, at, houses: n, own, short, parts, errors }) => ({
-      name, buildings: n, own, error: round(middle(errors)), short: round(short, 0), weakest: Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0],
+    areas: [...areas.values()].map(({ name, at, own, parts, errors }) => ({
+      name, buildings: at.length, own, error: round(middle(errors)), short: round(Object.values(parts).reduce((a, b) => a + b), 0), weakest: Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0],
       at: [0, 1].map((k) => round(middle(at.map((p) => p[k])), 0)),
     })).sort((a, b) => b.short - a.short),
     // One more photograph would make these control points. Those that others stand close to matter less.
@@ -89,10 +88,10 @@ function work({ houses, photos, points, measured, near }) {
 // weighs most in it, how many buildings stand there, how many particular things there are, and how
 // many of the buildings have a look of their own.
 export const packed = ({ summary, points, ties, photos, planes, work: { photos: prints, areas } }) => pack({
-  cell: CELL, ...GRID, years: YEARS, parts: partNames, summary: { ...summary, measured: undefined },
+  cell: CELL, ...GRID, years: YEARS, summary: { ...summary, measured: undefined },
   points: points.map((p) => [round(p.at[0], 1), round(p.at[1], 1), round(p.error), p.photos.join(" "), p.name, p.ids]),
   ties: ties.map((t) => [round(t.at[0], 0), round(t.at[1], 0), round(t.error, 1), t.map === "koch" ? 1 : 0]),
-  photos: Object.fromEntries(photos.map((p) => [p.letter, { error: round(p.error), ...about(p) }])),
+  photos: Object.fromEntries(photos.map((p) => { const { short, long } = about(p); return [p.letter, { short, long }]; })),
   work: { photos: prints.slice(0, 8), areas: areas.slice(0, 6) },
 }, ...planes);
 

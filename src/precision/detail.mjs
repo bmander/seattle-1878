@@ -28,7 +28,7 @@ export function facts(r) {
     if (sure("paint", "paint|colou?r")) n++;
     if (sure("trim", "trim|paint|colou?r")) n++;
   }
-  for (const field of ["sign", "title", "wall", "rise", "balcony", "basement", "piles", "clip", "tall"]) if (r[field] && sure(field, field === "wall" || field === "rise" ? "wall|heights?" : field)) n++;
+  for (const field of ["sign", "title", "wall", "rise", "balcony", "basement", "piles", "clip", "tall"]) if (r[field] && sure(field, field === "wall" || field === "rise" ? `${field}\\b|heights?` : field)) n++;
   return n;
 }
 

@@ -5,9 +5,9 @@
 // ten, so that one house a kilometre off does not stand for its street.
 import { boxOf, stands } from "../footprints.js";
 import { inside } from "../outskirts.js";
-import { covered } from "../survey/oldMaps.js";
+import { GROWN, PLATTED } from "../placeName.js";
 import { span } from "../time.js";
-import { areaOf, inYear, rules } from "./buildings.mjs";
+import { areaOf, inYear, rules, surveyed } from "./buildings.mjs";
 import { NONE, byteOf, manyByte, partNames } from "./scale.js";
 
 const { ceil, floor, hypot, log10, max, min } = Math;
@@ -15,7 +15,6 @@ export const CELL = 100; // metres
 export const GRID = { x: -11000, y: -9000, wide: 260, high: 205 };
 export const YEARS = [1851.6, 1853, 1856.1, 1860, 1865, 1870, 1875, 1878.4, 1881, 1884.6, 1886.5, 1888.3, 1889.5, 1891, 1893.5, 1897, 1900, 1903.4];
 const kind = Object.fromEntries(partNames.map((name, i) => [name, i]));
-const EDITIONS = ["1884", "1888", "1893"];
 
 // How far apart the heights of the ground are at a place, in metres. Nothing smaller is there.
 function spacing(city, relief, alki, beacon) {
@@ -45,7 +44,7 @@ export function chart({ city, houses, grounds, land, relief, alki, beacon, sheet
   const built = houses.map((h) => ({ ...h, over: spreadOver(h.row.box, h.area) }));
 
   // Streets, wharves and yards, with a life and an error.
-  const surveyed = (at) => EDITIONS.some((year) => covered(sheets, year, at)), things = [];
+  const things = [];
   const along = (line, width, metres, part, from, to) => {
     const over = new Map();
     for (let i = 1; i < line.length; i++) {
@@ -59,33 +58,34 @@ export function chart({ city, houses, grounds, land, relief, alki, beacon, sheet
     }
     for (const [k, [area, sum]] of over) things.push({ k, area, metres: 10 ** (sum / area), part, from, to });
   };
-  const way = (at) => (surveyed(at) ? measured.map.place : min(rules.street[0], near(at, "koch")));
-  for (const [a, b, half] of city.roads) along([a, b], 2 * half, () => measured.map.place, "street", 1853.39, 1884.6);
-  const yard = (box, area, record) => { const [from, to] = span(record); for (const [k, m2] of spreadOver(box, area)) things.push({ k, area: m2, metres: rules.yard[0], part: "ground", from, to }); };
+  const way = (at) => (surveyed(sheets, at) ? measured.map.place : min(rules.street[0], near(at, "koch")));
+  for (const [a, b, half] of city.roads) along([a, b], 2 * half, () => measured.map.place, "street", PLATTED, GROWN);
+  const lay = (box, area, metres, part, from, to) => { for (const [k, m2] of spreadOver(box, area)) things.push({ k, area: m2, metres, part, from, to }); };
   const photographed = (r) => JSON.stringify([r.sources, r.why]).includes("photograph");
   for (const r of grounds) {
     const [from, to] = span(r), ring = r.outline && Array.from({ length: r.outline.length / 2 }, (_, i) => [r.outline[2 * i], r.outline[2 * i + 1]]);
     if (["street", "rail"].includes(r.kind) && r.line?.length > 1) along(r.line, r.width ?? 4, way, "street", from, to);
-    else if (r.kind === "deck" && ring) for (const [k, area] of spreadOver(boxOf(ring), areaOf(ring))) things.push({ k, area, metres: way(ring[0]), part: "street", from, to });
+    else if (r.kind === "deck" && ring) lay(boxOf(ring), areaOf(ring), way(ring[0]), "street", from, to);
     else if (!photographed(r)) continue;
-    else if (["yard", "bare"].includes(r.kind) && ring) yard(boxOf(ring), areaOf(ring), r);
+    else if (["yard", "bare"].includes(r.kind) && ring) lay(boxOf(ring), areaOf(ring), rules.yard[0], "ground", from, to);
     else if (["fence", "board fence", "wall"].includes(r.kind) && r.line?.length > 1) along(r.line, 2, () => rules.yard[0], "ground", from, to);
     // The room of a tree.
-    else if (r.kind === "plants") for (const [a, b] of r.at) yard([a, b, a, b], 25, r);
+    else if (r.kind === "plants") for (const [a, b] of r.at) lay([a, b, a, b], 25, rules.yard[0], "ground", from, to);
   }
 
   // What else there is to see that somebody put there for itself, as [square, how many, from, to].
   const extras = parts.things.map(([a, b, many, from, to]) => [cellOf(a, b), many, from ?? -Infinity, to ?? Infinity]).filter(([k]) => k >= 0);
-  const once = (record, cells, many = 1) => { const [from, to] = span(record); for (const k of new Set(cells)) if (k >= 0) extras.push([k, many, from, to]); };
+  const once = (record, cells) => { const [from, to] = span(record); for (const k of new Set(cells)) if (k >= 0) extras.push([k, 1, from, to]); };
+  // The squares that a line runs through.
+  const crossed = (line) => line.flatMap(([a, b], i) => { const [c, d] = line[i + 1] ?? [a, b], steps = max(1, ceil(hypot(c - a, d - b) / 20)); return Array.from({ length: steps }, (_, s) => cellOf(a + ((c - a) * s) / steps, b + ((d - b) * s) / steps)); });
   for (const r of grounds) {
-    const line = r.line ?? r.at ?? (r.outline ? [[r.outline[0], r.outline[1]]] : []);
-    if (r.kind === "plants") for (const [a, b] of r.at) once(r, [cellOf(a, b)]);
-    // Every point of a line or a yard that has a height of its own was measured.
-    else if (r.spots) once(r, [cellOf(r.spots[0][0], r.spots[0][1])], r.spots.length);
-    else once(r, line.map(([a, b]) => cellOf(a, b)));
+    // Every spot of a yard has a height that somebody measured.
+    const each = r.kind === "plants" ? r.at : r.spots;
+    if (each) for (const [a, b] of each) once(r, [cellOf(a, b)]);
+    else once(r, crossed(r.line ?? (r.outline ? [r.outline.slice(0, 2)] : [])));
   }
 
-  const planes = YEARS.flatMap((year) => {
+  return YEARS.flatMap((year) => {
     const weight = new Float64Array(n), sum = new Float64Array(n), share = partNames.map(() => new Float64Array(n)), count = new Uint8Array(n), many = new Float64Array(n), detail = new Uint8Array(n).fill(NONE), own = new Uint8Array(n);
     const put = (k, area, metres, part) => {
       const far = log10(metres);
@@ -119,7 +119,6 @@ export function chart({ city, houses, grounds, land, relief, alki, beacon, sheet
     }
     return [error, weakest, count, detail, own];
   });
-  return planes;
 }
 // The part of town of a place, by the districts of the records.
 export const districts = (rings) => ([x, y]) => Object.entries(rings).find(([, { ring }]) => inside(x, y, ring))?.[0] ?? null;

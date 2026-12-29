@@ -4,18 +4,20 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import * as T from "three";
+import { beacon } from "../beacon.js";
 import { landmarkNames } from "../later/landmarks/index.js";
 import { Kit, Sink, raise, survey } from "../later/town.js";
+import { oldMaps } from "../survey/oldMaps.js";
 import { lives } from "../lives.js";
+import { headOf } from "../repack.js";
 import { decode } from "../scene.js";
 
 const open = (path) => { const data = readFileSync(path); return new Uint8Array(data[0] === 31 ? gunzipSync(data) : data); };
-const head = (bytes) => JSON.parse(new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(10))));
 // Water, leaves and the stand-ins for afar, as in sightings.mjs.
 const thin = (kind) => kind === 45 || (kind >= 52 && kind <= 55) || (kind >= 59 && kind <= 61);
 // Fences, yards and trees are counted from the files that say which of them somebody saw.
 const thing = /^(walk|wharf|street|ship|raft|sign|rails|lamp|poles|cars)\b/;
-export const CELL = 100; // metres
+const CELL = 100; // metres
 
 // Adds the parts of some triangles [corner, corner, corner, …] to `shapes`, by a shape, with the
 // middle of the first of its kind. What hangs together by its corners, to a centimetre, is one part.
@@ -51,19 +53,22 @@ export function parts(records) {
   const city = JSON.parse(new TextDecoder().decode(open("public/coast/index.gz"))), found = new Map(), paint = new T.MeshBasicMaterial();
   const of = (id) => found.get(id) ?? found.set(id, new Map()).get(id);
   lives.load(city);
+  const count = ({ attributes: { position, ink, owner }, index: { array: index } }) => {
+    const by = new Map();
+    for (let i = 0; i < index.length; i += 3) {
+      const n = owner.array[index[i]];
+      if (n && !(ink && thin(ink.getX(index[i]) % 64))) (by.get(n) ?? by.set(n, []).get(n)).push(index[i], index[i + 1], index[i + 2]);
+    }
+    for (const [n, corners] of by) partsOf(position.array, corners, of(lives.id(n)));
+  };
   for (const [file, runs] of [["public/grounds.bin", city.campusOwners], ["public/coast/base.bin"], ...city.tiles.map((t) => [`public/coast/${t}.bin`])]) {
     const scene = new T.Scene(), data = open(file);
-    decode(data, head(data), scene, paint, runs);
-    scene.traverse(({ geometry: g }) => {
-      if (!g?.attributes.owner) return;
-      const { position, ink, owner } = g.attributes, index = g.index.array, by = new Map();
-      for (let i = 0; i < index.length; i += 3) {
-        const n = owner.array[index[i]];
-        if (n && !thin(ink.getX(index[i]) % 64)) (by.get(n) ?? by.set(n, []).get(n)).push(index[i], index[i + 1], index[i + 2]);
-      }
-      for (const [n, corners] of by) partsOf(position.array, corners, of(lives.id(n)));
-    });
+    decode(data, headOf(data), scene, paint, runs);
+    scene.traverse(({ geometry: g }) => g?.attributes.owner && count(g));
   }
+  // The houses of Beacon Hill are in the file of its ground.
+  const { hill } = beacon(open("public/distance/beacon.gz"), new T.Scene(), "", {}, city.inventory.filter((s) => s.parts && s.district === "Beacon Hill"));
+  count(hill.geometry ?? hill);
   const kit = new Kit(new Sink(1 << 15));
   for (const e of survey(records, () => -40)) if (e.r.model) for (const near of [false, true]) {
     kit.sink.reset();
@@ -89,7 +94,7 @@ export function parts(records) {
   const grown = city.owners.filter((id) => /^(tree|fence)@/.test(id)).map((id) => [id, ...id.split("@")[1].split(",").map(Number)]);
   const put = (kind, x, y) => {
     const [id] = grown.filter(([id, a, b]) => id.startsWith(kind) && Math.hypot(a - x, b - y) < 5).sort((p, q) => Math.hypot(p[1] - x, p[2] - y) - Math.hypot(q[1] - x, q[2] - y))[0] ?? [];
-    const [from, to] = id ? lives.span(lives.number(id)) : [1870, 1888.27];
+    const [from, to] = id ? lives.span(lives.number(id)) : [1870, oldMaps.find((m) => m.id === "1888").at];
     things.push([Math.round(x), Math.round(y), 1, ...[from, to].map((v) => (Math.abs(v) < 1e5 ? +v.toFixed(2) : null))]);
   };
   for (const [, x, y] of [...yards.trees, ...yards.landmarks.flatMap((g) => g.rows)]) put("tree", x, y);

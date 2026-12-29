@@ -6,7 +6,8 @@
 // fit on the whole, and the error is that of the worst direction, mostly the one toward the
 // cameras. One line of sight gives a direction and no place. Such a point has no error but null,
 // and its place comes from the model, so that it cannot tell whether the model is right.
-import { centre } from "../survey/photoGeometry.js";
+import { projectPoint } from "../survey/photoGeometry.js";
+import { pointAt } from "../survey/pointing.js";
 
 const WIDTH = 900; // the pixels in which the errors of marks are given
 const LEAST = 1; // pixels, for nobody marks a scan closer
@@ -16,9 +17,8 @@ const SAME = 0.02; // metres between two marks of one feature under two names
 const lens = (q) => 0.5 / Math.tan((q.fov * Math.PI) / 360);
 export const spread = (q) => Math.max(LEAST, q.rms ?? LEAST) / WIDTH / lens(q);
 function sight(q, [u, v]) {
-  const f = lens(q), [mu, mv] = centre(q), a = (u - mu) / f, b = (mv - v) / (f * q.aspect), long = Math.hypot(a, b, 1);
-  const [right, up, ahead] = q.axes;
-  return right.map((r, i) => (r * a + up[i] * b + ahead[i]) / long);
+  const ray = pointAt(q, u, v, 1).map((c, i) => c - q.cam[i]), long = Math.hypot(...ray);
+  return ray.map((c) => c / long);
 }
 
 function inverse([a, b, c, d, e, f]) {
@@ -84,8 +84,8 @@ export function marked(views) {
     if (!point.sights.some((s) => s.q === q)) point.sights.push({ q, obs: m.obs });
   }
   return points.map(({ id, ids, name, stored, sights }) => {
-    const found = sights.length > 1 ? solve(sights, stored) : null, letters = sights.map((s) => s.q.letter);
-    // Two cameras at one spot see along the same line.
+    // Photographs from one spot see along the same line, and their lines cross in the camera.
+    const spots = new Set(sights.map((s) => s.q.cam.join())), found = spots.size > 1 ? solve(sights, stored) : null, letters = sights.map((s) => s.q.letter);
     if (!found || found.error > 1000) return { id, ids, name, at: stored, photos: letters, error: null, across: Math.min(...sights.map(({ q }) => spread(q) * Math.hypot(...stored.map((v, i) => v - q.cam[i])))) };
     return { id, ids, name, at: found.at, photos: letters, error: found.error, off: Math.hypot(...found.at.map((v, i) => v - stored[i])), sights };
   });
@@ -98,10 +98,8 @@ export function leftOut(points) {
   for (const p of points) if (p.sights?.length > 2) for (const one of p.sights) {
     const found = solve(p.sights.filter((s) => s !== one), p.at);
     if (!found || found.error > 5) continue;
-    const { q } = one, d = found.at.map((v, i) => v - q.cam[i]), [a, b, deep] = q.axes.map((r) => r.reduce((s, v, i) => s + v * d[i], 0));
-    const f = lens(q), [mu, mv] = centre(q), far = Math.hypot(...d);
-    const miss = WIDTH * Math.hypot(mu + (f * a) / deep - one.obs[0], (mv - (f * q.aspect * b) / deep - one.obs[1]) / q.aspect);
-    all.push({ miss, expected: WIDTH * f * Math.hypot(spread(q), found.error / far) });
+    const { q, obs } = one, shown = projectPoint(q, found.at), far = Math.hypot(...found.at.map((v, i) => v - q.cam[i]));
+    if (shown) all.push({ miss: WIDTH * Math.hypot(shown[0] - obs[0], (shown[1] - obs[1]) / q.aspect), expected: WIDTH * lens(q) * Math.hypot(spread(q), found.error / far) });
   }
   return all;
 }

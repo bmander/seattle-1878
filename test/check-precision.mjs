@@ -6,14 +6,13 @@ import { boxOf } from "../src/footprints.js";
 import { housed, opened, quality } from "../src/precision/load.js";
 import { leftOut, marked, solve, spread } from "../src/precision/network.mjs";
 import { BANDS, MANY, NONE, bandOf, byteOf, manyBand, manyByte, manyOf, metresOf, partNames, words } from "../src/precision/scale.js";
-import { doubt } from "../src/precision/buildings.mjs";
+import { doubt, middle } from "../src/precision/buildings.mjs";
 import { detailOf, evidenceOf, facts, usual } from "../src/precision/detail.mjs";
 import { views } from "../src/survey/controls.js";
 import { check, finish, log } from "./kit/check.mjs";
 import { json, read } from "./kit/files.mjs";
 
 const data = opened(read("dist/survey/precision.gz")), points = marked(views), { planes, years } = data;
-const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 const at = (place, year) => {
   const i = Math.floor((place[0] - data.x) / data.cell), j = Math.floor((place[1] - data.y) / data.cell), k = j * data.wide + i;
   const plane = planes.reduce((best, p) => (Math.abs(p.year - year) < Math.abs(best.year - year) ? p : best));
@@ -55,6 +54,9 @@ await check("the network", () => {
   for (const id of marks) assert(quality(data.pointOf.get(id)).length > 20, id);
   for (const p of single) assert(p.photos.length === 1 || !p.sights, `${p.id} is seen from ${p.photos} and has no error`);
   for (const p of solved) assert(p.photos.length > 1 && p.error > 0.02, `${p.id}: ${p.error}`);
+  // Two photographs from one spot, such as DN and DO, solve nothing, though their lines meet in the camera.
+  for (const p of solved) assert(p.sights.every(({ q }) => Math.hypot(...p.at.map((v, i) => v - q.cam[i])) > 1), `${p.id} is solved in a camera`);
+  assert.equal(points.find((p) => p.id === "dn-10").error, null);
   // What the other photographs say of a mark misses by about as much as the errors allow.
   const cases = leftOut(points), share = cases.map((c) => c.miss / c.expected);
   log(cases.length, "left out, middle", middle(share), "beyond twice the error", share.filter((v) => v > 2).length / share.length);
@@ -80,6 +82,9 @@ await check("details of a record", () => {
   assert.equal(facts(house), 4, "The outline, the storeys and two wings. Nobody saw the roof or the paint");
   assert.equal(facts({ ...house, evidence: { size: "map", shape: "photograph" } }), 6, "A photograph shows the roof and the paint");
   assert.equal(facts({ ...house, evidence: { size: "map", shape: "photograph" }, guessed: ["paint"] }), 5, "A guess does not count");
+  assert.equal(facts({ ...house, wall: 3 }), 5);
+  assert.equal(facts({ ...house, wall: 3, guessed: ["Rear walls and paint"] }), 5, "A guess about the rear walls leaves the measured height");
+  assert.equal(facts({ ...house, wall: 3, guessed: ["wall"] }), 4);
   const model = { ...house, model: "x", evidence: { size: "map", shape: "photograph" } };
   assert.equal(detailOf(model, 100), 100);
   assert.equal(detailOf(model, 100, 5), 20, "Five that share a model have a fifth each");
@@ -93,6 +98,10 @@ await check("detail", () => {
   assert(houses.length > 16000 && houses.every((h) => h.detail >= 0 && h.usual > 0 && h.name && h.shape.flat().every(Number.isFinite)));
   // The Yesler mansion and the University have models of their own.
   for (const id of ["LC0002", "S370"]) assert(find(id).kind === 3 && find(id).detail > 100, `${id}: ${find(id).detail} details`);
+  // The houses of Beacon Hill come in a file of their own. A point in photographs of the old bank
+  // says nothing of the one of 1892 on its lot.
+  for (const id of ["S1720", "S1733"]) assert(find(id).detail > 0, `${id} has no details`);
+  assert(find("LP0010").metres > 2, `LP0010: ${find("LP0010").metres} m`);
   // The town on the hill is richer than the rows of Fremont, though both are where they should be.
   const front = at([-160, -300], 1878.4), fremont = at([-200, 4800], 1893.5);
   log({ front, fremont });

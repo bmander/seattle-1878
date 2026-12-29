@@ -2,14 +2,14 @@
 // is known. Each building in it counts by the part of the picture that it fills, with its own error
 // and that of the camera at its distance. And what is still to be read from it.
 import { stands } from "../footprints.js";
-import { rules } from "./buildings.mjs";
+import { onto, rules } from "./buildings.mjs";
 import { spread } from "./network.mjs";
 import { words } from "./scale.js";
 
 const { hypot, log10, max, min } = Math;
 const [place, size, height] = ["place", "size", "height"].map((k) => rules.photograph[k][0]);
 // What a building is known to once it is fitted to a photograph and drawn after it.
-export const FITTED = hypot(place, size, height);
+const FITTED = hypot(place, size, height);
 // How much closer it would come, and how much more there would be to see, in powers of ten.
 export const gains = ({ error, detail, wanted }) => ({ fit: max(0, log10(error / FITTED)), look: max(0, log10(wanted / max(1, detail))) });
 
@@ -40,7 +40,7 @@ export function rate({ views, houses, points, sightings, cameras }) {
     // Where the list has nothing of the picture, the buildings that its marks lie on tell.
     const solved = marks.filter((p) => p.error !== null);
     if (!weight) for (const { row, error } of houses) {
-      const [l, b, r, t] = row.box, on = marks.filter(({ at: [x, y] }) => x > l - 1 && x < r + 1 && y > b - 1 && y < t + 1).length;
+      const on = marks.filter(({ at }) => onto(row.box, at)).length;
       if (on && stands(row, cameras[q.letter].best)) (weight += on), (sum += on * log10(hypot(error, hypot(row.at[0] - q.cam[0], row.at[1] - q.cam[1]) * spread(q))));
     }
     return {

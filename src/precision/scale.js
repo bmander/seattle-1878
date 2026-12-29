@@ -7,11 +7,9 @@ export const NONE = 255;
 export const byteOf = (metres) => Math.max(0, Math.min(NONE - 1, Math.round(STEPS * Math.log10(metres / FINEST))));
 export const metresOf = (byte) => FINEST * 10 ** (byte / STEPS);
 
-// What an error is made of. A square of the map names the one that weighs most, by its number. The last
-// words are for a list of buildings.
+// What an error is made of. A square of the map names the one that weighs most, by its number.
 export const PARTS = [
-  ["place", "where the buildings stand", "where they stand"], ["size", "how large they are", "how large they are"], ["height", "how high they are", "how high they are"],
-  ["date", "whether they stood in this year", "their dates"],
+  ["place", "where the buildings stand"], ["size", "how large they are"], ["height", "how high they are"], ["date", "whether they stood in this year"],
   ["ground", "the open ground, its shape and what grew on it"], ["street", "the streets and wharves"],
 ];
 // What is right to so many metres is where it should be: nobody in the street would see it.

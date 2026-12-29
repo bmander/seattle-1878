@@ -25,9 +25,9 @@ npm run precision -- DD
 | Buildings | 1,014 | 13,106 |
 | Half of them are right to | 2.3 m | 2.3 m |
 | Look of its own, right to 3 m | 183 | 253 |
-| Look of its own, place or size uncertain | 29 | 9 |
-| Stock, right to 3 m | 516 | 11,730 |
-| Stock, place or size uncertain | 286 | 1,114 |
+| Look of its own, place or size uncertain | 36 | 9 |
+| Stock, right to 3 m | 511 | 11,730 |
+| Stock, place or size uncertain | 284 | 1,114 |
 
 - What is missing most is detail. In the middle a stock house of 1893 has 3 details of its own, where a building with a look of its own has 57.
 - The richest buildings are the Yesler mansion with 381 details, the New York Kitchen Block with 277 and the First Methodist church with 264.
@@ -38,9 +38,9 @@ npm run precision -- DD
 
 A control point is a feature that somebody marked in two photographs or more. `src/precision/network.mjs` solves each again from its lines of sight. The error is that of its worst direction, which is mostly the one toward the cameras. A line of sight is as good as the marks of its photograph fit on the whole, but never better than one pixel at 900 wide. Lines that pass each other farther than that make the error larger.
 
-A mark in one photograph gives a direction and no place. It is not a control point, and the map shows it as a ring. Its place comes from the model, so it cannot tell whether the model is right. One more photograph that shows it would make it one.
+A mark in one photograph, or in several from the same spot, gives a direction and no place. It is not a control point, and the map shows it as a ring. Its place comes from the model, so it cannot tell whether the model is right. One more photograph that shows it would make it one.
 
-Of 894 features 468 are solved, half of them to 90 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
+Of 894 features 461 are solved, half of them to 90 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
 
 The corners that tie the views of Glover and Koch to the ground are part of the network. The error of each is how far it misses when the other corners place it. The build writes the network to `survey/control-points.geojson`.
 
@@ -54,7 +54,7 @@ Each building has an error for its place, its size and its height, by what its r
 | the rule for heights | misses the ridges of 542 buildings with a height from photographs by 0.8 m in the middle |
 | Glover’s and Koch’s views | the five nearest corners, 13 m and 12 m in the middle and far more in the suburbs |
 
-The rest is in `data/precision.json`, with the reason for each number. A solved control point on a building takes the place of the number for its place.
+The rest is in `data/precision.json`, with the reason for each number. A solved control point on a building takes the place of the number for its place, if the building stood when one of the photographs was taken.
 
 Dates count as well. Between two dates that a record leaves open each day is as likely as another. After the last date that anybody checked, buildings go at the rate that the maps of 1888 and 1893 show outside the fire, about 7 in 100 each year. When the scene may show a house that was not there, the house itself is the error. This is why the map gets darker after 1893.
 
@@ -68,7 +68,7 @@ Dates count as well. Between two dates that a record leaves open each day is as 
 
 A building has a look of its own when it has at least half the details that are usual for its size among the buildings with a model of their own.
 
-Trees and fences of 1878 count one each if a photograph shows them, and wharves, ships, walks and signs by their parts. Later yards, poles and fences count by the points that their records give.
+Trees and fences of 1878 count one each if a photograph shows them, and wharves, ships, walks and signs by their parts. Later streets, pole lines, fences and yards count one each in every square that they run through. Planted trees and the measured heights of yards count one by one.
 
 ## The squares
 
