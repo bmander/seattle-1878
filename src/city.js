@@ -24,7 +24,7 @@ function signs(meta, g) {
     const painted = [
       "SADDLERY & HARNESS", "S. BAXTER & CO.", "PIONEER DRUG STORE",
       "SPRING-BEDS.",
-      "SASH & DOOR FACTORY", "SEATTLE BAKERY & GROCERY",
+      "SASH & DOOR FACTORY.", "SEATTLE BAKERY & GROCERY",
       "S T O V E S", "WADDELL & MILES", "CITY           MARKET",
       "ELEPHANT STORE", "GROCERIES", "HARDWARE", "BOOTS & SHOES", "BATHS",
       "BRUNSWICK HOTEL",
@@ -56,6 +56,39 @@ function signs(meta, g) {
       ctx.fillText("OCCIDENTAL",512,112,900);
       ctx.fillText("GROCERY.",512,226,700);
       ctx.restore();
+    } else if (title === "SASH & DOOR FACTORY.") {
+      // AT shows a bare board that tall narrow block letters with small serifs nearly fill.
+      // They are drawn here, stroke by stroke, because no common typeface has them.
+      ctx.fillStyle = "#e5dabc";
+      ctx.fillRect(0, 0, 1024, 128);
+      ctx.strokeStyle = "#39261a";
+      ctx.lineJoin = "miter";
+      const foot = (x, y) => `M${x - 1.6} ${y}H${x + 1.6}`;
+      const letters = {
+        S: "M8 5V3.6L6.4 1H3.6L2 3.6V5.4L3.4 7.2 6.6 8.8 8 10.6V12.4L6.4 15H3.6L2 12.4V11",
+        A: `M2 15 4.6 1H5.4L8 15M3 10.4H7${foot(2, 15)}${foot(8, 15)}`,
+        H: `M2 1V15M8 1V15M2 8H8${foot(2, 1)}${foot(8, 1)}${foot(2, 15)}${foot(8, 15)}`,
+        "&": "M8.6 8.4 6.6 14 5 15H3.4L2 12.6V10.6L6.4 6V3L5.4 1H4L3 3V5L8.6 15",
+        D: "M1 1H6L8 4V12L6 15H1M2.4 1V15",
+        O: "M2 4 4 1H6L8 4V12L6 15H4L2 12Z",
+        R: `M1 1H6L8 3.4V5.8L6 8H2.4M2.4 1V15M5.4 8 8 15${foot(2.4, 15)}${foot(8, 15)}`,
+        F: `M1 1H8.4V4M2.4 1V15M2.4 8H6.4M6.4 6.4V9.6${foot(2.4, 15)}`,
+        C: "M8 5V4L6 1H4L2 4V12L4 15H6L8 12V11",
+        T: `M1.4 4V1H8.6V4M5 1V15${foot(5, 15)}`,
+        Y: `M2 1 5 8.4 8 1M5 8.4V15${foot(2, 1)}${foot(8, 1)}${foot(5, 15)}`,
+        ".": "M1.4 14.2H3",
+      };
+      let x = 10;
+      for (const letter of title) {
+        const wide = letter === " " ? 13 : letter === "." ? 24 : 57.5;
+        if (letters[letter]) {
+          const placed = new Path2D();
+          placed.addPath(new Path2D(letters[letter]), new DOMMatrix([wide / (letter === "." ? 4 : 10), 0, 0, 6.9, x, 9]));
+          ctx.lineWidth = letter === "." ? 18 : 15;
+          ctx.stroke(placed);
+        }
+        x += wide;
+      }
     } else ctx.fillText(title, 512, 97, 958);
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
