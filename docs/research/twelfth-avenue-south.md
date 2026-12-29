@@ -18,7 +18,7 @@ Each house is a box under a gable or a hip. Its place and its sides start from t
 
 These are pixels of the scans. EX is 754 pixels wide, FA 640 and GA 1400. At a width of 900 the root mean squares are 1.4, 2.7 and 1.2 pixels. The place of EX is good to 2 m and that of FA to 6 m along its line of sight.
 
-The fit uses all of these marks. The page of the photographs gets one per house from EX and two from FA and GA, because it loads them before the first picture.
+The fit uses all of these marks, and the page of the photographs shows all of them.
 
 The marks of GA alone leave its tripod free by about 9 m along its line of sight. The tripod of CG stands at (99, -2123, 38), and from behind it the crest would hide the houses. In front of it the slope has the height of GA at (92.6, -2112), and the marks fit there nearly as well, with 1.8 pixels instead of 1.6. So the place of GA rests on the slope too.
 

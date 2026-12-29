@@ -227,6 +227,34 @@ register("twelfth-half-cottage", (kit, record) => {
   });
 });
 
+// 1124 Norman Street as EX, FA and the map of 1893 have it, 7 m south east of the house of CG. A
+// gable to the south west stands before a hip roof, flush with it on the south east side. EX shows a
+// window and a door in the gable, two tall windows beside, and a low part of grey boards to the left.
+register("norman-white-house", (kit, record) => {
+  const [w, d] = record.size, r = w / 2, b = d / 2, high = record.wall, cut = r - 4.4;
+  house(kit, {
+    paint: record.paint,
+    masses: [box(-r, -b + 3.4, r, b, high, { roof: "hip", rise: record.rise + 1.1 }), box(cut, -b, r, -b + 3.4, high, { ridge: "in", rise: record.rise, into: ["back", 1.6] }), box(cut - 2.8, -b + 0.4, cut, -b + 3.4, high - 1.2, { roof: "lean", up: "right", rise: 0.7 })],
+    seen: [[1, "front", 1.4, 1.2, 0.95, 2.1], [1, "front", 3.25, 0.05, 0.95, 2.3, "door"], [1, "right", 1.5, 1.2, 0.8, 2.3], [0, "right", 2.3, 1.2, 0.8, 2.3]],
+    guessed: [[0, "right", 5.6, 1.2, 0.8, 2.1], [0, "back", 1.8, 1, 0.85, 1.8], [0, "back", 4.4, 0.05, 0.9, 2.1, "door"], [0, "left", 5, 1, 0.85, 1.8]],
+    chimneys: [[-0.6, 1.6, high + record.rise, high + record.rise + 2]],
+  });
+});
+
+// The house below the tripod of CG, as EX has it: a gable of upright boards, and before it a low
+// front under a lean roof with a small window, a tall one, a door and another tall window. The
+// picture ends 1.5 m to the right of the last one, so the right end is a guess. The side wings are on the map.
+register("near-house-front", (kit, record) => {
+  const [w, d] = record.size, r = w / 2, b = d / 2, l = -r - 1.6, f = -b - 3;
+  house(kit, {
+    paint: record.paint, trim: record.paint, on: "boards", foot: "posts",
+    masses: [box(-r, -b, r, b, record.wall, { ridge: "in", rise: record.rise, over: 0.4 }), box(l, f, r, -b, 3, { roof: "lean", up: "back", rise: 1.15 }), box(l, -b, -r, -b + 4, 3.5, { roof: "lean", up: "right", rise: 0.8 }), box(r, -b + 0.2, r + 1.5, -b + 4.2, 2.9, { roof: "lean", up: "left", rise: 0.8 })],
+    seen: [[1, "front", 1.6, 2.1, 0.85, 0.75], [1, "front", 3.65, 1.05, 0.8, 1.75], [1, "front", 5.2, 0.05, 0.95, 2.3, "door"], [1, "front", 6.7, 1, 0.75, 1.8]],
+    guessed: [[0, "right", 7, 0.8, 0.85, 1.75], [0, "right", 9.4, 0.8, 0.85, 1.75], [0, "back", 3.8, 0.8, 0.85, 1.75], [0, "left", 2.6, 0.8, 0.85, 1.75]],
+    chimneys: [[-0.6, 0.75, record.wall + record.rise - 0.6, record.wall + record.rise + 1.6, 0.6]],
+  });
+});
+
 // The sheds that EX shows and no map has: upright boards and a plain roof. Where the picture shows
 // an opening it is here. The doors on the far sides are guesses. A lean roof rises to the back, that of VC0003 to the right.
 const OPEN = { VC0001: [[0, "front", 2.0, 3.35, 0.45, 0.5]], VC0008: [[0, "front", 2.0, 0.05, 0.75, 1.75, "door"]] };
