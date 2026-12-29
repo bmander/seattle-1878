@@ -31,11 +31,13 @@ register("sixth-1114", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
   const wing = part(202.2, -83.7, 209.9, -78.7, 16.15, 17.35, { ridge: "across", storeys: 1 });
   kit.body([front, wing], { dress: (s) => (s.side === "front" ? plain : guess(s.mass.storeys, s.long ?? 5)) });
   // A small roof over the side of the front house. Only its light top shows.
-  kit.lean([X(199.2), Y(-85.9), X(202.2), Y(-84.05)], Z(15.75), Z(16.75), { up: "back", over: 0.1, trim, skin: "roof/shingle" });
+  kit.lean([X(199.2), Y(-85.9), X(202.2), Y(-84.05)], Z(15.8), Z(16.85), { up: "back", over: 0.1, trim, skin: "plain/white" });
   kit.fine(() => { for (const x of [199.3, 202.1]) kit.post(P(x, -85.8), Math.min(0, kit.ground(...P(x, -85.8))), Z(15.75), 0.12, trim); });
   // The south wall of the wing: a door with a light in its upper half, and a wide low window.
-  door(kit, P(202.2, -83.7), P(209.9, -83.7), { x: 5.4, w: 0.85, h: 1.9, light: 0.5, trim, paint: "brown" });
-  south(-83.7, 206.2, 14.25, 15.05, 1, { bars: [3, 1] });
+  door(kit, P(202.2, -83.7), P(209.9, -83.7), { x: 5.5, w: 0.85, h: 1.95, light: 0.5, trim, paint: "brown" });
+  south(-83.7, 206.45, 13.9, 14.36, 0.93, { bars: [1, 1] });
+  // A light of small panes at the east end.
+  south(-83.7, 209.03, 13.9, 15, 0.55, { bars: [2, 3] });
   south(-83.7, 203.6, 14.1, 15.2, 0.75);
   // The porch round the two street sides, dashed on the map of 1888.
   kit.veranda([X(193.6), Y(-84.05), X(195.1), Y(-76.3)], { open: { front: true, left: true, back: true }, steps: "left", eave: 2.35, rise: 0.5, trim });
