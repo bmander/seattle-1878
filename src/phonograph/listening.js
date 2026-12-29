@@ -84,7 +84,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
   // By a link or a click one is there at once.
   function go() {
     if (pose.photo || !stands()) return;
-    model ??= towerModel(viewer.scene, api.invalidate);
+    model ??= towerModel(viewer.scene, api.invalidate, floors.doors);
     while (model.grow());
     restock();
     model.show(machine, clock, 1, there);
@@ -221,7 +221,18 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     },
     // A click on the machine or its records from the floor.
     pick(hit) {
-      if (!partOf(hit, model?.group) || landing(hit, terrain())) return false;
+      if (!partOf(hit, model?.group)) return false;
+      if (floors.doors.toggle(hit.object)) {
+        api.invalidate();
+        return true;
+      }
+      const note = hit.object.parent.userData.note;
+      if (note) {
+        say(note, 8);
+        api.invalidate();
+        return true;
+      }
+      if (landing(hit, terrain())) return false;
       const [x, y] = inside(hit.point.x, -hit.point.z);
       if (hit.point.y > FLOOR + 12.2 && hypot(x - stand.at[0], y - stand.at[1]) < 1.5) offer(true);
       return true;
@@ -232,7 +243,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       if (!here || far > BUILD) leave();
       const changed = built && restock();
       if (model) model.group.visible = here && far < SEEN && model.ready;
-      model?.parts.neighbours?.focus(within(pose.x,pose.y,pose.z) ? inside(pose.x,pose.y)[0] : null);
+      model?.parts.neighbours?.focus(within(pose.x, pose.y, pose.z) ? inside(pose.x, pose.y)[0] : null);
       dark.visible = built && !model?.group.visible;
       near = here && far < CLOSE;
       let turning = false;
@@ -249,8 +260,8 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
         }
       }
       tell(news);
-      if (!here || far > BUILD) { calls.end(); return false; }
-      model ??= towerModel(viewer.scene, api.invalidate);
+      if (!here || far > BUILD) { calls.end(); hush(); return false; }
+      model ??= towerModel(viewer.scene, api.invalidate, floors.doors);
       if (model.grow()) {
         if (model.ready) model.show(machine, clock, 1, there);
         return true;
@@ -259,6 +270,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       clock += dt;
       shown += dt;
       let moved = far < SEEN && model.shade(viewer.software ? 40 : 5, dt);
+      if (floors.doors.step(dt, ...inside(pose.x, pose.y), pose.z - FLOOR, reducedMotion.matches)) moved = true;
       if (changed) model.show(machine, clock, 0, there), moved = true;
       if (at) lookRound({ pose, held, rotate: api.rotate }, dt);
       const due = now >= tick, calm = reducedMotion.matches, stir = turning, inRoom = at || storey(pose.x, pose.y, pose.z) === 4 && near;

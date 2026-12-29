@@ -1,3 +1,4 @@
+import { slidingDoors } from "./slidingDoors.js";
 import { offsets, offsetAt, rear, wing, pitch } from "./residencePlan.js";
 // Walking up to the room in the tower, from Second by the long stair, or from Marion over the
 // terrace once the shops stand.
@@ -26,7 +27,7 @@ const { abs, hypot, max } = Math;
 export const stands = (year) => year >= START && year < GONE;
 const cell = (x, y) => Math.floor(x) * 64 + Math.floor(y);
 
-export function towerFloors(at, now) {
+export function towerFloors(at, now, doors = slidingDoors()) {
   let known = {};
   // The outside stairs go down to the street, so they are made for the height that it has.
   const parts = (town) => {
@@ -79,7 +80,7 @@ export function towerFloors(at, now) {
     let best = null;
     for (const [a, b, c, d, h] of floors) if (x >= a && x <= b && y >= c && y <= d && (best === null || abs(h - z) < abs(best - z))) best = h;
     if (best === null) return null;
-    const free = !solids.some(
+    const free = !doors.blocks(x, y, best, margin) && !solids.some(
       ([a, b, c, d, from, to]) => x > a - margin && x < b + margin && y > c - margin && y < d + margin && best + 0.3 < to && best + 1.7 > from,
     );
     return [best, free];
@@ -94,7 +95,7 @@ export function towerFloors(at, now) {
         return got && [FLOOR + got[0], got[1]];
       },
     });
-  return { extend };
+  return { extend, doors };
 }
 // How far a place is from the house with the tower and the door before it, in metres.
 export function distance(X, Y, Z) {

@@ -2,7 +2,7 @@ import { backDoor, crossDoor, largeDoors, rooms, service, thickness } from "./re
 import { plate } from "../machinery/workshop.js";
 import { chance } from "../power/powerWalls.js";
 import { balustrade, frame, leaf, lining, newel, piece, plaster, side, toned, WOOD, without } from "../hotel/hotelWood.js";
-import { bracketed, clockHands, cradle, crate, cushion, dial, drawers, dressForm, framed, hatBox, hats, mirror, oilLamp, set, spyglass, vase, wheel } from "./furnish.js";
+import { bracketed, clockHands, cradle, crate, cushion, dial, drawers, framed, hatBox, hats, mirror, oilLamp, set, spyglass, vase, wheel } from "./furnish.js";
 import { boarded, corners, curtains, deck, flight, fronted, pane, papered, sash, skirting, spandrel } from "./joinery.js";
 import { sheets } from "./surfaces.js";
 import { arch, attic, bellAt, bench, boards, chest, flights, front, gate, hall, hatch, hatStand, high, lamps, landing, levels, oculus, parlour, rows, telescope, tower, upper, windows } from "./towerPlan.js";
@@ -186,7 +186,7 @@ export function buildAttic(kit) {
   crate(kit, b, at(1.45, 2.6), 0.86, 0.5, 0.52, ["STETSON & POST", "SEATTLE, W. T."]), crate(kit, b, at(1.32, 2.66, 3, 0.525), 0.56, 0.36, 0.36, ["CRACKERS"], { tone: 0.95 });
   crate(kit, b, at(-0.25, 2.66), 0.7, 0.52, 0.46, ["SAN FRANCISCO", "THIS SIDE UP"], { tone: 0.62 });
   hatBox(b, at(-0.35, 2.66, 3, 0.47), [0, 0], 0, 0.17, 0.2, "slate"), hatBox(b, at(-0.33, 2.67, 3, 0.68), [0, 0], 0, 0.14, 0.15, "wine");
-  cradle(b, at(-1.45, 2.65)), wheel(b, at(-2.75, 2.72)), dressForm(b, at(-0.45, -3.05, 0));
+  cradle(b, at(-1.45, 2.65)), wheel(b, at(-2.75, 2.72));
   // A carpet that somebody has rolled up, and pictures that nobody hangs up again.
   toned(b, 0.9, () => { b.turned("claret", [3.08, -2.6, z + 0.14], [3.08, -0.45, z + 0.14], [[0, 0], [0, 0.125], [0.02, 0.135], [0.98, 0.135], [1, 0.125], [1, 0]], 20); for (const r of [0.1, 0.07, 0.04]) b.ring("cream", [3.08, -0.447, z + 0.14], [0, 1, 0], r, 0.003, 18, 4); for (const y of [-2.1, -0.9]) b.ring("rope", [3.08, y, z + 0.14], [0, 1, 0], 0.137, 0.008, 20, 5); });
   for (const [i, h] of [[0, 0.75], [1, 0.6], [2, 0.45]]) { const lean = (x, o, u) => [2.9 - i * 0.05 - o - 0.0 + u * 0.09, -0.82 + x, z + u]; for (const q of [[[-0.3, -0.25], [0, h]], [[0.25, 0.3], [0, h]], [[-0.25, 0.25], [0, 0.05]], [[-0.25, 0.25], [h - 0.05, h]]]) piece(b, i % 2 ? "gilt" : "walnut", lean, q[0], [0, 0.025], q[1]); piece(b, "drab", lean, [-0.26, 0.26], [0, 0.006], [0.03, h - 0.03]); }

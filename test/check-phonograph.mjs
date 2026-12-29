@@ -133,6 +133,60 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-1
     model.show(machine, 1, 0.1, there);
     assert.deepEqual([...hold()].sort(), ["needle", "turn", ...more, ...there.map((_, i) => `record-${i + 1}`)].sort(), `What a hand finds in ${year}`);
   }
+  // Pick real panels from either parlor, then walk the same cached cell
+  // with the doors open, partly shut and shut. Each house moves alone.
+  const { centre, track, travel } = await import("../src/phonograph/slidingDoors.js");
+  const { doors } = model,
+    walker = { z: FLOOR };
+  const roomsOnly = towerFloors(walker, () => 1883, doors).extend({ height: () => FLOOR - 5, valid: () => false, clear: () => false });
+  const across = (x) => roomsOnly.clear(...outside(x, track - 0.37), ...outside(x, track + 0.37));
+  const themes = [],
+    papers = new Set();
+  model.group.traverse((o) => {
+    if (o.userData.family) themes.push(o.userData.family);
+    if (o.name === "Parlour, parlour") papers.add(o.material.uniforms.drawn.value);
+  });
+  assert.deepEqual(themes.sort(), ["Burke", "Ferry", "Frauenthal", "Post", "Stetson"]);
+  assert.equal(papers.size, 5);
+  assert(!doors.toggle(model.group));
+  for (const [i, pair] of doors.pairs.entries()) {
+    const x = centre + pair.offset;
+    assert.equal(pair.leaves.length, 2);
+    assert(across(x));
+    const hit = (side, from) => {
+      const point = (u, y) => new T.Vector3(u, 1.17, -y).applyMatrix4(model.group.matrixWorld);
+      const start = point(x, track + from * 1.2),
+        end = point(x + side * (pair.gap.value + 0.099), track);
+      const ray = new T.Raycaster(start, end.sub(start).normalize(), 0, 2);
+      const hits = [];
+      model.parts.neighbours.focus(x);
+      model.group.traverseVisible((o) => {
+        if (o.isMesh && o.material.depthWrite) o.raycast(ray, hits);
+      });
+      const first = hits.sort((a, b) => a.distance - b.distance)[0]?.object;
+      assert.equal(first?.userData.house, i, first?.name);
+      assert.equal(first.userData.slide, side);
+      assert(doors.toggle(first));
+    };
+    hit(-1, -1);
+    assert(doors.step(0.36, x, track - 1, 0));
+    assert(Math.abs(pair.gap.value - travel / 2) < 0.001);
+    assert(across(x) && !across(x + 0.39));
+    doors.step(0.4, x, track - 1, 0);
+    assert(!across(x));
+    for (const other of doors.pairs) if (other !== pair) assert(across(centre + other.offset));
+    hit(1, 1);
+    doors.step(0.01, x, track + 1, 0, true);
+    assert(across(x));
+    // Reverse a partial close, including automatic reopening for a walker.
+    hit(1, -1);
+    doors.step(0.23, x, track - 1, 0);
+    doors.step(1, x, track, 0);
+    assert.equal(pair.gap.value, travel);
+    assert(!doors.step(0.1, x, track, 0));
+  }
+  model.parts.neighbours.focus(null);
+  console.log("Verified all five interiors and the sliding doors from both sides");
   const geometry = new Set();
   const box = new T.Box3(), to = new T.Matrix4().copy(model.group.matrixWorld).invert(), v = new T.Vector3();
   model.group.traverse((o) => {

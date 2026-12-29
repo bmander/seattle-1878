@@ -1,3 +1,4 @@
+import { centre, track } from "./slidingDoors.js";
 // The matching houses in the Daily Intelligencer of 28 July 1880. Room
 // dimensions and the paired grates are from the account, the effects are ours.
 import { frame, leaf, lining, side } from "../hotel/hotelWood.js";
@@ -134,11 +135,11 @@ export function buildBack(kit) {
   });
   deck(b, [...sliding, parlour.y[1], y], 0);
   deck(b, [x - thickness, x, ...backDoor], 0);
-  const middle = y - thickness / 2;
+  const middle = track;
   for (const s of [-1, 1]) {
-    const edge = s < 0 ? sliding[0] + 0.23 : sliding[1] - 0.23;
+    const b = lining(), edge = centre - s * 0.004;
     const put = (u, v, z) => [edge + s * u, middle + v, z];
-    leaf(b, put, 0.914, [0.01, 2.63], { rows: [0.26, 0.52, 0.22] });
+    leaf(b, put, centre - sliding[0] + 0.008, [0.01, 2.63], { rows: [0.26, 0.52, 0.22] });
     for (const d of [-1, 1]) {
       b.turned(
         "brass",
@@ -154,6 +155,8 @@ export function buildBack(kit) {
       );
       b.rod("slate", put(0.064, d * 0.049, 1), put(0.064, d * 0.051, 1), 0.023, 0.023, 12);
     }
+    const panel = kit.add(b, "Sliding door", kit.moving());
+    panel.userData.slide = s;
   }
   b.box("brass", sliding, [middle - 0.01, middle + 0.01], [0.001, 0.005]);
   const hearth = corner(b, true);
@@ -166,8 +169,6 @@ export function buildBack(kit) {
   rocker(b, set([-0.58, 1.63, 0], 3));
   const desk = set([0.92, 2.61, 0]);
   table(b, desk, 0.52, 0.76);
-  books(b, desk, [-0.29, 0.02], 0.06, 0.764, 0.2, 3);
-  vase(b, desk, [0.23, -0.1], 0.765, 0.29, "slate", 1.4);
   framed(kit, b, g, seen(S, 3.04 - y), 0, 1.97, 1.04, 0.64, "snow-1880", { nail: 0.52 });
   pendant(8, 3.6);
   finish("Back parlour");

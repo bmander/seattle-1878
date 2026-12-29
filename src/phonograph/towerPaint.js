@@ -1,3 +1,4 @@
+import { centre, track } from "./slidingDoors.js";
 import { rear, wing } from "./residencePlan.js";
 import { f, painted, pours } from "../machinery/lamplit.js";
 import { made } from "./surfaces.js";
@@ -41,7 +42,8 @@ export const house = painted({
  return vec3(.21,.235,.31)*skyShare()*sum;`,
   lights: "reaches(l.xyz,p)",
   swept: " float round_=1.;",
-  more: `float storey(vec3 p){return p.y<3.9?(p.x>${f(wall)}&&-p.z<${f(rear)}?5.:0.):p.y<${f(levels.attic - 0.05)}?1.:p.y>${f(levels.bell - 0.05)}?4.:p.z<3.45?2.:3.;}
+  more: `uniform float opening;
+float storey(vec3 p){return p.y<3.9?(p.x>${f(wall)}&&-p.z<${f(rear)}?5.:0.):p.y<${f(levels.attic - 0.05)}?1.:p.y>${f(levels.bell - 0.05)}?4.:p.z<3.45?2.:3.;}
 // What comes through the open door of the parlour, from a flame at l to the place p.
 float door(vec3 l,vec3 p){
  vec3 a=mix(l,p,clamp((${f(wall)}-l.x)/(p.x-l.x),0.,1.));
@@ -51,6 +53,11 @@ float door(vec3 l,vec3 p){
 // From one storey to the next there is only the well: nothing gets far beyond its own floor.
 float reaches(vec3 l,vec3 p){
  float a=storey(l),b=storey(p);
+ // A moving pair interrupts the lamplight between parlors.
+ if(a==5. && b==5. && (l.z+${f(track)})*(p.z+${f(track)})<0.){
+   vec3 hit=mix(l,p,(p.z+${f(track)})/(p.z-l.z));
+   return (1.-smoothstep(opening-.03,opening+.03,abs(hit.x-${f(centre)})))*step(hit.y,2.64)*step(.001,opening);
+ }
  if(a==b)return 1.;
  if(a>4.5||b>4.5)return min(a,b)<.5?door(l,p):0.;
  if(b<1.5&&a<1.5)return (1.-smoothstep(-2.45,-2.2,p.x))*(1.-smoothstep(.2,1.1,abs(p.y-3.9)));

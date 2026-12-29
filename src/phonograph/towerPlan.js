@@ -179,7 +179,6 @@ export const solids = [
   w(...attic.x,rear,backWall,4,6.9), w(...parlour.x,rooms.main[3],rooms.second[2],4,6.9),
   ...[[rooms.small[3],rooms.small[3]+thickness],[rooms.bath[2]-thickness,rooms.bath[2]]].flatMap(y => partition(hall.x,y,4,6.9,[crossDoor])),
   ...breasts,
-  ...[sliding[0],sliding[1]-.23].map(x=>w(x,x+.23,parlour.y[1],rooms.back[2],0,2.64)),
   w(kitchenDoor[1]-.05,kitchenDoor[1]+.01,rooms.kitchen[2],rooms.kitchen[2]+.91,0,2.2),
   ...Object.entries(furniture).flatMap(([key, boxes]) => {
     const z = ["back","dining","kitchen"].includes(key) ? 0 : levels.upper;

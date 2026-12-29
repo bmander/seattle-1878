@@ -66,9 +66,6 @@ export function buildParlour(kit) {
   const turned = (at, w) => (x, y, z = 0) => { const c = cos(w), s = sin(w); return [at[0] + x * s + y * c, at[1] - x * c + y * s, z]; }; // y looks along the angle w
   upholstered(b, turned(mid(its.chair), 2.2), 0.7, { paint: "moss" });
   rocker(b, turned(mid(its.rocker), 0.75));
-  const music = organ(kit, b, g, set([x1-0.29,mid(its.organ)[1],0], 1)), back = 0.3 / Math.hypot(1, 0.3);
-  kit.hang(plate(kit.paper(score()), music(0, 0.2 - 0.3 * 0.16 + 0.016, 0.97 + 0.16), [0, -1, 0], [-back, 0, 1 / Math.hypot(1, 0.3)], 0.37, 0.28));
-  for (const s of [-1, 1]) vase(b, music, [s * 0.42, 0.11], 1.525, 0.17, "porcelain", s > 0 ? 1 : 0.95);
   stool(b, set([...mid(its.stool), 0], 0));
 
   const chest = set([x1 - 0.225, mid(its.desk)[1], 0], 1);
@@ -77,14 +74,6 @@ export function buildParlour(kit) {
   // The table under the lamp: an album, a glass for looking at views, and flowers.
   const T = its.table[4], desk = set([...mid(its.table), 0], 0);
   table(b, desk, 0.5, T);
-  const album = (x, y, z) => desk(-0.22 + x * 0.94 - y * 0.34, 0.12 + x * 0.34 + y * 0.94, T + 0.004 + z);
-  piece(b, "claret", album, [-0.13, 0.13], [-0.1, 0.1], [0, 0.05]), piece(b, "gilt", album, [-0.127, 0.133], [-0.097, 0.097], [0.006, 0.044]), piece(b, "claret", album, [-0.13, 0.135], [-0.1, 0.1], [0.044, 0.05]);
-  const view = (x, y, z) => desk(0.2 + x * 0.7 + y * 0.7, -0.2 - x * 0.7 + y * 0.7, T + 0.05 + z);
-  piece(b, "walnut", view, [-0.085, 0.085], [-0.03, 0.05], [-0.045, 0.045]), piece(b, "walnut", view, [-0.012, 0.012], [0.05, 0.26], [-0.045, -0.032]), piece(b, "cream", view, [-0.088, 0.088], [0.2, 0.203], [-0.04, 0.045]);
-  const pot = desk(0.2, 0.22, T);
-  vase(b, desk, [0.2, 0.22], T, 0.17);
-  for (let i = 0; i < 46; i++) { const w = i * 2.4, r = 0.02 + 0.095 * Math.sqrt(chance(i, 2)), h = 0.26 + 0.1 * chance(3, i) - r * 0.5, p = [pot[0] + r * cos(w), pot[1] + r * sin(w), T + h]; b.rod("fern", [pot[0] + 0.01 * cos(w), pot[1] + 0.01 * sin(w), T + 0.16], p, 0.002, 0.002, 4); toned(b, 1 + chance(i, 6), () => b.ball(["claret", "fern", "cream", "fern", "wine", "gold"][i % 6], p, 0.011 + 0.007 * chance(i, 7), 5)); }
-
   // --- The lamp that hangs over it, under a rose of plaster. ---
   const [lx, ly, lz] = lamps[6];
   b.turned("plaster", [lx, ly, top], [lx, ly, top - 0.07], [[0, 0.42], [0.2, 0.4], [0.3, 0.33], [0.45, 0.3], [0.5, 0.18], [0.8, 0.13], [1, 0.05]], 44, 3);
@@ -116,4 +105,25 @@ export function corner(b, back) {
   }
   cornice(b, put, [-r,r], 3.6, "cream", [0.4,0.4]);
   return put;
+}
+
+// The tower household receiving callers. The instrument and flowers are
+// an interpretation of the occasion, not an inventory of the Ferrys.
+export function reception(kit, b, g, desk) {
+  const x1=parlour.x[1], T=its.table[4];
+  const music = organ(kit, b, g, set([x1-0.29,mid(its.organ)[1],0], 1)), back = 0.3 / Math.hypot(1, 0.3);
+  kit.hang(plate(kit.paper(score()), music(0, 0.2 - 0.3 * 0.16 + 0.016, 0.97 + 0.16), [0, -1, 0], [-back, 0, 1 / Math.hypot(1, 0.3)], 0.37, 0.28));
+  for (const s of [-1, 1]) vase(b, music, [s * 0.42, 0.11], 1.525, 0.17, "porcelain", s > 0 ? 1 : 0.95);
+  const album = (x, y, z) => desk(-0.22 + x * 0.94 - y * 0.34, 0.12 + x * 0.34 + y * 0.94, T + 0.004 + z);
+  piece(b, "claret", album, [-0.13, 0.13], [-0.1, 0.1], [0, 0.05]), piece(b, "gilt", album, [-0.127, 0.133], [-0.097, 0.097], [0.006, 0.044]), piece(b, "claret", album, [-0.13, 0.135], [-0.1, 0.1], [0.044, 0.05]);
+  const view = (x, y, z) => desk(0.2 + x * 0.7 + y * 0.7, -0.2 - x * 0.7 + y * 0.7, T + 0.05 + z);
+  piece(b, "walnut", view, [-0.085, 0.085], [-0.03, 0.05], [-0.045, 0.045]), piece(b, "walnut", view, [-0.012, 0.012], [0.05, 0.26], [-0.045, -0.032]), piece(b, "cream", view, [-0.088, 0.088], [0.2, 0.203], [-0.04, 0.045]);
+  const pot = desk(0.2, 0.22, T);
+  vase(b, desk, [0.2, 0.22], T, 0.17);
+  for (let i = 0; i < 46; i++) { const w = i * 2.4, r = 0.02 + 0.095 * Math.sqrt(chance(i, 2)), h = 0.26 + 0.1 * chance(3, i) - r * 0.5, p = [pot[0] + r * cos(w), pot[1] + r * sin(w), T + h]; b.rod("fern", [pot[0] + 0.01 * cos(w), pot[1] + 0.01 * sin(w), T + 0.16], p, 0.002, 0.002, 4); toned(b, 1 + chance(i, 6), () => b.ball(["claret", "fern", "cream", "fern", "wine", "gold"][i % 6], p, 0.011 + 0.007 * chance(i, 7), 5)); }
+
+  // Visiting cards laid out on a brass salver.
+  const at = (x,y,z) => desk(-.23+x,-.2+y,T+z);
+  b.turned("brass",at(0,0,0),at(0,0,.023),[[0,.1],[.4,.123],[1,.132],[1,.122],[.52,.115]],24,3);
+  for(let i=0;i<3;i++) piece(b,"linen",at,[-.08+.026*i,.02+.026*i],[-.05+.023*i,.009+.023*i],[.015+i*.002,.017+i*.002]);
 }
