@@ -70,6 +70,8 @@ The scene has the ground of today under this camera, and it hangs some 20 m over
 * **The Seattle Box Works**, XB0105. The plan is that of 1908. FF shows it dark against the light, so only the height of its south end is read. The roofs, the walls and the height of the largest building are guesses.
 * **The piles in the water**, XB0106, each at its place and height, with a pole and two posts on the near shore. **The broken wharf** at the right edge, XB0107, whose deck and inner rows are guesses.
 * **Poles** with cross arms on Grant Street and Spokane Avenue, XB0111 to XB0113, and the plank road to the hill across from the avenue, XB0118.
+* **The piles under Grant Street**, XB0133, in bents 4.9 m apart, from FF. Five piles in a bent are a guess.
+* **A low trestle, a row of piles and a hut on the washed flats**, XB0131 and XB0132, from FC. The trestle and the row come out due east and west, as the streets on the tide lands ran. The camera did not know that.
 * **Three trestles across the flats**, XB0114 to XB0116. FF shows them one behind the other. Their lines, and the names of the railroads, are from the map of 1908. The low trestle behind the box works, XB0117, is from FF alone.
 
 `python3 -m seattle.fits.fit_south_seattle_flats` reads these from FF.
@@ -92,10 +94,11 @@ The scene has the ground of today under this camera, and it hangs some 20 m over
 
 ## Still open
 
-* In FF the water comes up to the foot of the hill, and a dark bank with brush lies before the camera at the left. The scene has the flats bare there, 0.4 m above the water. The picture was taken at high water.
+* In FF the water comes up to the foot of the hill, and a dark bank with brush lies before the camera at the left. The model cannot yet cut the old flats below the water. The scene has the flats bare there, 0.4 m above the water. The picture was taken at high water.
 * The dark banks behind the box works in FF, and the smoke over its far end. Neither can be told apart well enough.
 * The house TF0925, from Koch, stands in the scene where FF has open water at the right edge. The place of the house is a guess.
 * How much of the bare flats in FC was filled by the South Canal, and how much the tide had left dry.
+* The pools and the pale straight line across the flats in FC, and the bank with a cut face before the camera of FF.
 * The dark mass of roofs behind the shore in FD and FE. Only the parts that stand out of it are built. TF0341 and TF0336 lie in it, and cannot be told.
 * The ship behind the town in FE. Her water line is hidden, so her place is not known.
 * What the tall dark building at the left of FD was, XB0249, and what the round roof on the wharf was, XB0229.
