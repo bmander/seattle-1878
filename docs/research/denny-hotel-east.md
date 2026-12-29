@@ -148,6 +148,44 @@ The letters are in full sight, so what stands before them is low or not there ye
 greatest height that leaves them free. The storehouse UN0148 and the dwelling DE0841 are on the map of 1893 only.
 CT has open ground at both places, so both come after it.
 
+## The mansion at Ninth and University
+
+The map of 1893 has a house with a round tower, a porch around it, an open gallery and curved steps on a lawn over the
+whole block (UN0439). Behind it stands a "windmill and tank house" with a round tank, one storey as high as four (UN0438).
+CT shows both. `seattle/fits/fit_denny_hotel_east_lawn.py` measures them and
+`src/later/landmarks/denny-hotel-east-lawn.js` builds them.
+
+The tank house is a white tower that draws in from 5.6 m to 3.1 m. Its top is 12.5 m up, with three windows one over the other
+on the west side. A dark platform and the tank stand on it. The windmill cannot be told from the dark trees
+behind, so it is left out.
+
+At the place of the map the mansion misses its marks in CT by 12 px. A seam between two sheets runs through the house. Moved
+4.1 m to the south and 1.2 m to the west, the dome, both posts of the gallery and the porch fit to half a pixel. CT gives only
+the place across the line of sight. The way of the move is taken from the 102 feet that the map prints from the house
+to the stable.
+
+| | elevation |
+|---|---|
+| foot of the porch | 23.5 |
+| porch | 24.7 |
+| second floor | 28.1 |
+| eaves | 31.7 |
+| gable of the gallery | 33.3 |
+| tip of the dome | 36.8 |
+| highest chimney | 38.5 |
+
+The sides away from Ninth are by rule, on the plan of the map.
+
+## The ground between Ninth and Eleventh
+
+The relief there was up to 4.6 m too low. The map of 1893 prints 257, 281 and 309 feet along Seneca at Ninth, Tenth
+and Eleventh, 292 at Eleventh and University and 255 at Eleventh and Union, and the relief did not have them. At
+Tenth and University it prints 165. That is far below all around it, and is taken for a slip for 265.
+
+With these six in `data/grades.json` the ground is 24.5 m at the tank house and 24.0 at 1312 Tenth (UN0435). CT has the foot of
+the first at 24.3, and the second had been raised by a guess to 24.2. The feet of 1020 and 1108 Seneca (UN0628, UN0653) lie 1
+to 2 m under a straight line between the corners, so they are rows of their own.
+
 ## A picture by Haynes
 
 Photograph GM is a view from beside the place of the Hotel Denny over Fourth and Pike to First Hill. The
@@ -159,7 +197,7 @@ of houses and ten sides of houses on the map. The marks are off by 1.9 px at 900
 off by less than 4 px when it is held back from the fit. The eye was at (-99, 558, 20), good to 2 m along the ground.
 
 The houses between Sixth and Ninth are too far off to be read in it. It shows those about Fourth, Pike and Pine, and
-between Pike and Union, and they had only the plan of the map. 22 of them are measured in it as above, by
+between Pike and Union, and they had only the plan of the map. 25 of them are measured in it as above, by
 `gm.picks.json`. A pixel is 18 cm at Pine, 25 cm north of Pike and 32 cm on its south side.
 
 | record | house | floor | eave | ridge | middle error, px |
@@ -185,6 +223,9 @@ between Pike and Union, and they had only the plan of the map. 22 of them are me
 | UN0043 | Dwelling, 501 Pike | -15.7 | -10.9 |  | 0.2 |
 | PK0224 | Tenement | -13.5 | -7.4 |  | 0.0 |
 | VF0002 | Gabled building, corner of Fourth and Pike | -18.1 | -13.5 | -10.4 | 2.3 |
+| UN0056 | Dwelling, 1429 Fifth | -12.6 | -6.8 | -4.1 | 0.8 |
+| UN0062 | Dwelling | -12.0 | -9.4 | -7.2 | 0.7 |
+| PK0306 | Shed | -21.4 | -15.6 | -13.1 | 0.8 |
 
 **What the maps do not have.** A gabled building with a light roof stands on the corner of Fourth and Pike (VF0002).
 In April 1888 the ground was open, and in 1893 a row of six stores had it.
@@ -197,7 +238,7 @@ and the two low stores of 1888 are still west of it. So its west part, 415 and 4
 must be lower.
 
 **A shift.** The stores on the south side of Pike between Fourth and Fifth stand west of their place on the map in GM:
-UN0836 by 1.4 m, UN0050 by 1.8, UN0038 by 3.8 and UN0037 by 1.0. The dwelling UN0232 on Union, in the same block, stands
+UN0836 by 1.4 m, UN0050 by 1.8, UN0038 by 3.8 and UN0037 by 1.0. So does UN0062 behind them, by 1.5. The dwelling UN0232 on Union, in the same block, stands
 3.7 m west. The houses north of Pike have no such shift.
 
 **The street is lower than our ground.** GM has the street at -18.2 to -18.7 by the corners of Fourth and Pike, and the
@@ -215,8 +256,6 @@ pixels to within 2, so it is taken for the street and has no fence here. `N-swal
 
 - **UN0316** shows CT its white wall 3 m lower than our ground on the slope under Union. It has the windows of the
   picture and stands on our ground.
-- **UN0435**, on Tenth, stands 3 to 4 m higher in CT than our ground, so its lot is raised (`Y-he-tenth-terrace`). Its
-  neighbour UN0433 looks the same in CT and belongs to another part.
 - **PK0534** has the longest wing of the map behind it. The eave of its north wall is 5 px off at the far end.
 - **DE0313** misses its marks by 7 px. Its roof and the map do not agree, and it was left near the map.
 - **DE0178**: the main ridge is 19 px off across, though the heights fit.
@@ -228,6 +267,10 @@ pixels to within 2, so it is taken for the street and has no fence here. `N-swal
 - **DE0365 and DE0369** stand behind bushes in BG. The map gives them no porch and BG shows none.
 
 ## What cannot be told
+
+Of the other houses of GM, trees hide PK0240, PK0254, PK0262, PK0263, PK0298, PK0300, PK0302, PK0303, PK0312, PK0313 and
+PK0912. Those between Fifth and Seventh south of Pike are 5 to 10 px wide, and where they stand close together
+a roof cannot be given to one of them. A white wall at u 211 to 220 fits UN0242 and not UN0236. They keep the stock shape.
 
 DE0337, DE0449, DE0301, DE0306, DE0310, DE0453, DE0338, DE0318, DE0467, DE0581, DE0848, DE0850, DE0353 and
 DE0622 are hidden in BF, or cannot be told from the houses beside them. DE0650 shows CT only its dark back

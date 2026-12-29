@@ -1026,5 +1026,120 @@
    ],
    "why": "GM shows a low dark front beside the corner house."
   }
+ },
+ "UN0056": {
+  "photo": "GM",
+  "shape": {
+   "BRe": [
+    277,
+    363.5
+   ],
+   "BLe": [
+    284,
+    364
+   ],
+   "FRe": [
+    259,
+    363.5
+   ],
+   "r1": [
+    null,
+    355.5
+   ],
+   "1:BLe": [
+    294.5,
+    367.5
+   ],
+   "1:R2": [
+    291,
+    361.5
+   ]
+  },
+  "sides": {},
+  "record": {
+   "at": [
+    61.75,
+    277.09
+   ],
+   "size": [
+    6,
+    8.5
+   ],
+   "roof": "hip",
+   "ridge": "in",
+   "wings": [
+    [
+     0,
+     7.0,
+     6,
+     5.5,
+     1.5,
+     "gable",
+     "in",
+     4.6,
+     1.6
+    ]
+   ],
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The openings, which are too small to tell"
+   ],
+   "why": "GM shows a hipped roof over the east part and a lower white gable at the west end."
+  }
+ },
+ "UN0062": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    321.5,
+    372
+   ],
+   "BRe": [
+    328.5,
+    371.5
+   ],
+   "R2": [
+    325,
+    365.5
+   ]
+  },
+  "sides": {},
+  "record": {
+   "ridge": "across",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The openings on the north, where GM has one light door frame"
+   ],
+   "why": "GM shows a white gable to the west and a dark roof. It stands 2 m west of the map, as its neighbours on Pike do."
+  }
+ },
+ "PK0306": {
+  "photo": "GM",
+  "shape": {
+   "FLe": [
+    126.5,
+    445
+   ],
+   "FRe": [
+    141,
+    444
+   ],
+   "R1": [
+    134,
+    433.5
+   ]
+  },
+  "sides": {},
+  "record": {
+   "ridge": "in",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM",
+    "That this gable is the one on the map 2 m to the south west"
+   ],
+   "why": "GM shows a white gable to the west between the trees."
+  }
  }
 }

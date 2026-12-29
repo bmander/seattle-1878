@@ -42,3 +42,6 @@ register("hotel-east-un0043", measured(data.UN0043));
 register("hotel-east-un0081", measured(data.UN0081));
 register("hotel-east-un0226", measured(data.UN0226));
 register("hotel-east-un0232", measured(data.UN0232));
+register("hotel-east-un0056", measured(data.UN0056));
+register("hotel-east-un0062", measured(data.UN0062));
+register("hotel-east-pk0306", measured(data.PK0306));
