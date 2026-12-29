@@ -4,36 +4,10 @@
 // Its camera is solved against the map of 1893, and the fronts were drawn flat from it, so the heights and the
 // widths of piers and windows here are measured to about 0.2 m. The shops lie in the dark there or behind awnings, and
 // so do the fronts on Washington Street beyond the first bay. Those are guesses, as are colors and all backs.
-// Heights count from the walk at the row, 51.4 m below the zero of the walk of 1878.
+// Heights count from the walk at the row, 49.7 m below the zero of the map.
 import { register } from "./index.js";
+import { BRICK, DARK, ROCK, SAND, angle, pier, shell, side, steps } from "./pioneer-square-parts.js";
 import { Front, blank, rear, ringOf, roofOver, shop, wins } from "./street-front.js";
-
-const BRICK = "brick/brick", DARK = "brick/darkbrick", SAND = "plain/sandstone", ROCK = "rustic/sandstone";
-const side = (kit, a, b, high, paint = "brick") => kit.wall(a, b, high, kit.facade({ on: "brick", paint, foot: "stone" }), { relief: false });
-// The ground lies lower than the floor on the east side of the street, so steps lead up to the doors.
-const steps = (kit, f, x, wide) => {
-  const q = f.at(x, 0.05), r = f.at(x, 1.05), low = Math.max(0, -kit.ground(...f.at(x, 1)));
-  if (low > 0.25) kit.steps(q, [r[0] - q[0], r[1] - q[1]], { wide, top: 0, skin: "sandstone", solid: true });
-};
-// A square post on the parapet with a cap.
-const post = (f, x, y0, y1, w = 0.7, skin = BRICK, cap = SAND) => {
-  f.bar(x - w / 2, x + w / 2, y0, y1 - 0.3, 0.14, skin, { under: false });
-  f.kit.fine(() => f.bar(x - w / 2 - 0.12, x + w / 2 + 0.12, y1 - 0.3, y1, 0.26, cap));
-};
-// The pier of a front with posts takes its whole depth, so it stands free against the sky.
-const pier = (kit, f, x, z0, z1, w, skin, cap) => {
-  const [u, v] = f.at(x, 0.1 - w / 2), turn = (Math.atan2(f.b[1] - f.a[1], f.b[0] - f.a[0]) * 180) / Math.PI;
-  kit.at({ at: [u, v], z: 0, turn }, () => {
-    kit.box([-w / 2, -w / 2, z0], [w / 2, w / 2, z1], skin);
-    kit.fine(() => kit.box([-w / 2 - 0.1, -w / 2 - 0.1, z1 - 0.3], [w / 2 + 0.1, w / 2 + 0.1, z1], cap));
-  });
-};
-const shell = (kit, ring, high, paint) => {
-  const [, b, c, d] = ring, a = ring[0];
-  side(kit, b, c, high, paint);
-  side(kit, d, a, high, paint);
-  rear(kit, c, d, high - 0.4, { paint, storeys: 3, first: 4.9, cap: 0 });
-};
 
 // 213, the Waco House: three bays between piers. Only the north half is in view.
 register("ps-waco-house", (kit, record, plan) => {
@@ -227,8 +201,7 @@ register("ps-terry-block", (kit, record, plan) => {
   kit.cornice([b, c], 18.6, { high: 0.85, out: 0.3, skin: "terracotta", style: "corbel", closed: false });
   // The posts, the tall one at the corner.
   const at = front.at(front.l - 0.75, -0.6), k = front.at(0.6, -0.5);
-  const angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-  for (const [q, w, z] of [[at, 1.5, 21.9], [k, 1, 21.7]]) kit.at({ at: q, z: 0, turn: angle }, () => {
+  for (const [q, w, z] of [[at, 1.5, 21.9], [k, 1, 21.7]]) kit.at({ at: q, z: 0, turn: angle(a, b) }, () => {
     kit.box([-w / 2 - 0.05, -w / 2 - 0.05, EAVE], [w / 2 + 0.05, w / 2 + 0.05, z], BRICK);
     kit.box([-w / 2 - 0.2, -w / 2 - 0.2, z], [w / 2 + 0.2, w / 2 + 0.2, z + 0.2], "plain/terracotta");
     kit.pyramid([0, 0], w + 0.35, z + 0.2, w * 0.62, { skin: "plain/terracotta", over: 0 });
@@ -243,4 +216,26 @@ register("ps-terry-block", (kit, record, plan) => {
   rear(kit, c, d, TOP - 0.8, { storeys: 4, first: 5, cap: 0 });
   side(kit, d, a, TOP - 0.6);
   roofOver(kit, ring, 19.6, { parapet: 0.9, lights: [[-5, 0, 3, 8], [5, 0, 3, 8]], huts: [[0, 9, 3, 3]], chimneys: [[-11, 8, 2.4], [11, 9, 2.4]] });
+});
+
+// 106 to 110, built after the map of 1893: five storeys, white, two bays with pairs of windows. A cornice runs
+// below the fifth floor and a larger one above it. It stands far from the camera and at a flat angle, so the
+// heights are good and the widths are not.
+register("ps-106-first-south", (kit, record, plan) => {
+  const ring = ringOf(plan.q), [a, b] = ring, EAVE = 21.9, TOP = 22.6, WHITE = "brick/cream", CREAM = "plain/cream";
+  const f = new Front(kit, a, b, { levels: [0, 6.2, 11, 15.5, 19.4, EAVE], skin: WHITE, stone: CREAM, wood: "brown", high: TOP, deep: 0.45 });
+  const two = (h, sill, o) => wins(2, { w: 1.9, pitch: 2.3, h, sill, across: 2, lintel: "long", ...o }), p = Array(5).fill(blank()), store = shop({ h: 5, w: 4.3, door: 0.5 });
+  const bay = [store, two(3.3, 0.4), two(2.8, 0.4), two(2.7, 0.4, { head: 2, lintel: false, ring: 0.2, ringSkin: CREAM }), wins(3, { w: 1, pitch: 1.5, h: 1.5, sill: 0.7, head: 1 })];
+  f.bays([[1.4, p], [5, bay], [2.4, p], [5, bay], [1.3, p]]);
+  f.rect(0, f.l, EAVE, TOP, WHITE);
+  kit.cornice([a, b], 18.8, { high: 0.9, out: 0.55, skin: "cream", style: "dentil", closed: false });
+  kit.cornice([a, b], EAVE, { high: 0.9, out: 0.7, skin: "brown", style: "bracket", every: 0.7, closed: false });
+  kit.fine(() => {
+    f.course(5.4, 6.2, 0.3, "plain/brown");
+    for (const y of [10.9, 15.4]) f.course(y, y + 0.25, 0.14, CREAM);
+    for (const i of [0, 2, 4]) f.bar(f.x[i] + 0.05, f.x[i + 1] - 0.05, 6.2, 18.8, 0.15, WHITE, { under: false });
+  });
+  for (const i of [1, 3]) steps(kit, f, (f.x[i] + f.x[i + 1]) / 2, 1.6);
+  shell(kit, ring, TOP - 0.2, "brick");
+  roofOver(kit, ring, 21.6, { parapet: 0.9, lights: [[0, 2, 3, 6]], huts: [[4, 10, 3, 3]] });
 });

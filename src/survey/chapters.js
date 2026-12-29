@@ -15,6 +15,7 @@ export const titles = {
   "pike-coal-wharf": "The coal wharf at Pike Street",
   "denny-residence": "The Denny residence near Union",
   "beach-below-front": "The beach below Front Street",
+  "waterfront-1878": "The waterfront of 1878 to 1881 in six photographs",
   "union-street": "Union Street north of the university",
   "campus-gardens": "Gardens and houses between campus and the bay",
   "central-school-views": "Pike Street toward the university, about 1883",
@@ -72,6 +73,9 @@ export const titles = {
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
+  "water-tower": "The houses seen from the water tower",
+  "yesler-city-hall": "Yesler Way and the City Hall, 1895 to 1902",
+  "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
 };
@@ -88,12 +92,14 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (site.record) return ["glover-print"];
+  if (/^(MT00(06|08|09)|YT0248|CT000\d)$/.test(id)) add("water-tower");
+  if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
   if (id === "S218") add("little-white-church");
   if (id === "S306") add("good-help");
   if (site.ridgePicks) add("block-31");
   else if (site.detailS) add("columbia-hillside");
-  if (district === "Peterson waterfront") add("from-the-wharf");
+  if (district === "Peterson waterfront") add("from-the-wharf","waterfront-1878");
   if (district === "Gas Cove" && id !== "S450") add("main-to-gas-cove");
   if (id === "S450") add("gas-works");
   if (id === "S449") add("mill-street-white-gable");
@@ -131,7 +137,7 @@ export function chapters(site) {
     add("lava-beds","lava-beds-foreground");
   if (["Jackson Street","King Street"].includes(district)) add("south-peninsula");
   if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("beacon-hill");
-  if (district === "Beacon Hill") add("beacon-panorama");
+  if (district === "Beacon Hill") add("beacon-panorama"), add("beacon-railway");
   if (district === "Seneca wharves") add("seneca-wharves");
   if (district === "Below Front Street" || id === "S260") add("beach-below-front");
   if (id === "S260") add("denny-residence");

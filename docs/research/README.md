@@ -127,6 +127,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
 - [Beacon Hill · the panorama of 1885](beacon-panorama.md)
+- [Beacon Hill · the railway trestles, the cove and Twelfth Street](beacon-railway.md)
 
 ## The whole town
 
@@ -149,6 +150,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Yesler mansion, its garden and the hill behind it, about 1893](yesler-mansion.md)
 - [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
+- [The houses seen from the water tower, 1887 to 1895](water-tower.md)
 - [The Yesler-Leary Building](yesler-leary.md)
 - [Mill Street and Front Street before the fire](mill-street.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
@@ -173,3 +175,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Fremont, Edgewater, Latona and Brooklyn, a second look](fremont-latona.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
 - [After the fire · Second Avenue in 1889 and the hillside above Columbia Street in 1890](after-the-fire.md)
+- [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)

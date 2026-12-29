@@ -22,6 +22,8 @@
 
 **Fremont** is fitted to four photographs of its own, DH to DK. [Its page](research/fremont.md) has the measurements. `seattle/fits/fit_fremont.py` solves the cameras and sets the houses on the hill, and `src/later/landmarks/fremont.js` has the mills, the tannery, the depot, the Shorey House and the log booms. [A second round](research/fremont-latona.md) solved the cameras anew with a sharper scan of DH: `seattle/fits/fit_fremont_latona.py` has the measurements of the houses and of the bank that was graded away, and `src/later/landmarks/fremont-latona.js` the houses nearest the camera, the opera house and the store with the lodge hall.
 
+**First Hill round the water tower** is fitted to CL, DP and DR to DT, and two photographs taken in the street, HC and HD, show some of its houses from close by. [Its page](research/water-tower.md) has the measurements. Eaves, ridges, porches and windows of the sides that the pictures show are measured, the sides to the north and east and the colours are guessed, and the ground about Ninth and Spring is open. `seattle/fits/fit_water_tower.py` and `fit_water_tower_close.py` solve the cameras, `water-tower*.js` in `src/later/landmarks/` has the houses, and `data/later/ground/yards-water-tower.json` the slope, the fences and the firs.
+
 **The B. F. Day School in Fremont** is fitted to FJ, and two plates of 1902 from Queen Anne Hill, FH and FI, show the hill round it. [Its page](research/b-f-day-school.md) has the sources. `seattle/fits/fit_b_f_day.py` solves the cameras, `src/later/landmarks/b-f-day-school.js` has the school before and after 1901, and `data/later/ground/yards-day-school.json` its yard. `seattle/fits/fit_fremont_1902.py` sets the houses, the engine house and the churches round it, and `seattle/fits/fit_fremont_slopes.py` the woods and the logged slope.
 
 **The north-east foot of Denny Hill** is fitted to BG and BD, with two more photographs to help. [Its page](research/denny-east-1892.md) has the cameras and the heights. `seattle/fits/fit_denny_east_1892.py` solves the four cameras together, `data/later/ground/yards-denny-east-1892.json` cuts the hill down to the grades of about 1890, and `src/later/landmarks/denny-east-1892.js` has the houses near the cameras and the church at Sixth and Virginia.
@@ -65,6 +67,8 @@
 
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EU of about 1890, EV of about 1898 and EW of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.
 
+**The cove, the trestles and two houses on Twelfth** are fitted to BC and BS of 1882, BX, CG and CH. [Their page](research/beacon-railway.md) has the camera of BC, solved from the houses on the map of 1893, and tells what is measured and what is a guess.
+
 **The row of views from Beacon Hill** is EX of about 1890 and Wilse’s EY, EZ, FA and FB of about 1898, solved with EU and EV. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
 
 **Twelfth Avenue South and the slope below it** are fitted to EX, FA and GA, a print of about 1887 from the same hill, solved together. [Their page](research/twelfth-avenue-south.md) has the cameras, the houses and what is open. `seattle/fits/fit_twelfth_avenue_south.py` solves them, `house_feet` in `data/grades.json` lowers the slope of Beacon Hill east of the avenue, and `src/later/landmarks/twelfth-avenue-south.js` has the models.
@@ -76,6 +80,8 @@
 **The new docks and the blocks behind them** are fitted to CW, taken from the coal wharves in 1890. [Its page](research/new-docks-1890.md) has the measurements. `seattle/fits/fit_new_docks_1890.py` solves the camera, `src/later/landmarks/new-docks-1890.js` has the sheds and stores, and the vessels are in `fleet.json`.
 
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
+
+**The southern wharves about 1880** have the livery stable on piles, the boarded shed, the ballast, the pile driver and the frames of new piles that T and AC show. [Its page](research/waterfront-1878.md) has the measurements. Places and sizes come from the two pictures with their old cameras. The days, the far sides and what the pile driver stands on are guesses, and the ship and the steamers of AC are still open. `src/later/landmarks/waterfront-1880.js` has the models.
 
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 
