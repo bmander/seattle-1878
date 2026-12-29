@@ -272,51 +272,53 @@ register("od-ymca", (kit, record) => {
 
 // The long dark row south of it, on piles, with one low hipped roof after the other. HIPS are the
 // middles and the half widths of the hips.
-const ROWS = {
-  CO0312: { hips: [[-341.6, 6.1]], windows: [[-337, -337.9, -46.15, -44.6, 0.5], [-339.4, -340.4, -47.5, -45.2, 1, true]], sign: [-341.2, -344.5] },
-  CO0325: { hips: [[-353.9, 6]], windows: [[-357.2, -358.1, -46.3, -45.1, 1]] },
-  LD0018: { hips: [[-365.9, 6.4], [-378.2, 5.9]], windows: [[-359.8, -360.6, -46.3, -44.85, 0.15], [-361.5, -362.4, -46.4, -44.9, 0.55], [-365.4, -366.3, -46.4, -44.9, 0.5], [-368, -368.8, -46.4, -44.9, 0.5], [-370, -370.7, -46.4, -45.1, 0]], doors: [[-363.6, -364.4, "black"], [-366.95, -367.75, "grey"], [-371.75, -372.45, "white"]], stack: true },
-};
-ROWS.CO0457 = ROWS.LD0018;
-register("od-front-hips", (kit, record) => {
-  const [wide, deep] = record.size, w = wide / 2, d = deep / 2, [a, b, c, e] = corners([-w, -d, w, d]), at = place(kit), own = ROWS[record.id], high = record.wall, back = kit.ox - d, z = (h) => h - kit.oz;
-  const wood = bare(kit, "pile", { trim: "pile" });
-  shopFront(kit, a, b, high + 1.6, { paint: record.id === "CO0325" ? "cream" : "tan", storeys: 1, bays: 4 });
-  kit.wall(b, c, high, wood);
-  kit.wall(c, e, high, wood);
-  kit.wall(e, a, high, wood);
-  wings(kit, record, "brown");
-  let north = w;
-  own.hips.forEach(([m, half], i) => {
-    const south = i === own.hips.length - 1 ? -w : m - half - kit.oy, u = m - kit.oy, top = high + record.rise, peak = d - 3.4, o = 0.3, lo = high - 0.1;
-    kit.plane([[north, d + o, lo], [south, d + o, lo], [u, peak, top]], "roof/shingle");
-    kit.quad([north, -d + 0.1, lo], [north, d + o, lo], [u, peak, top], [u, -d + 0.1, top], "roof/shingle", 0, 0);
-    kit.quad([south, d + o, lo], [south, -d + 0.1, lo], [u, -d + 0.1, top], [u, peak, top], "roof/shingle", 0, 0);
-    kit.plane([[south, -d + 0.1, lo], [north, -d + 0.1, lo], [u, -d + 0.1, top]], "boards/weathered");
-    north = south;
-  });
-  kit.beam([w, d + 0.32, high - 0.14], [-w, d + 0.32, high - 0.14], 0.06, 0.14, "plain/weathered");
-  westWindows(kit, at, back, own.windows.map(([n, s, y0, y1, blind, leaf]) => [n, s, y0, y1, { blind, leaf }]));
-  westWindows(kit, at, back, (own.doors ?? []).map(([n, s, shade]) => [n, s, -47.3, -45, { leaf: true, shade, trim: shade === "black" ? "brown" : "weathered" }]));
-  // CF has a pale lean-to on the walk where CD shows the dark wall, and a porch at its south end.
-  if (own.stack) kit.during(1886.05, 1890, () => {
-    const u = (y) => y - kit.oy, x = kit.ox + 348.3, [n, s] = [u(-369.4), u(-379.5)], end = u(-381.2), foot = z(-47.6), eave = z(-44.85), pale = bare(kit, "cream");
-    kit.wall([n, x], [s, x], eave, pale, { from: foot, foot }), kit.wall([s, x], [s, d], eave, pale, { from: foot, foot }), kit.wall([n, d], [n, x], eave, pale, { from: foot, foot });
-    kit.quad([n + 0.15, x + 0.25, eave], [end, x + 0.25, eave], [end, d, z(-43.9)], [n + 0.15, d, z(-43.9)], "roof/weathered");
-    kit.post([end + 0.1, x], foot, eave, 0.14, old);
-    westWindows(kit, at, kit.ox - x, [[-373.7, -374.95, -47.5, -45.4, { leaf: true, shade: "weathered", trim: "weathered" }], [-376.4, -377, -46.6, -45.6, { blind: 0 }]]);
-  });
-  const p = kit.onWall(flat(at(back, 0, 0)), flat(at(back, -1, 0)));
-  // A white board of two lines, half behind the sail in CD.
-  if (own.sign) kit.bar(p, -own.sign[0], -own.sign[1], z(-44.3), z(-42.95), 0.12, "plain/white");
-  if (own.stack) {
-    // A stack with a wide cap, and paper on the wall under the window beside the door.
-    const q = at(-338, -373.4, 0);
-    kit.box([q[0] - 0.32, q[1] - 0.32, high], [q[0] + 0.32, q[1] + 0.32, z(-42.75)], "brick/darkbrick");
-    kit.box([q[0] - 0.42, q[1] - 0.42, z(-43.6)], [q[0] + 0.42, q[1] + 0.42, z(-42.65)], "plain/cream", { under: true });
-    kit.fine(() => kit.bar(p, 370.05, 370.75, z(-47.3), z(-46.6), 0.05, "plain/cream"));
+const ROWS = [
+  { ends: [-335.8, -347.5], hips: [[-341.6, 6.1]], windows: [[-337, -337.9, -46.15, -44.6, 0.5], [-339.4, -340.4, -47.5, -45.2, 1, true]], sign: [-341.2, -344.5] },
+  { ends: [-347.5, -359.5], hips: [[-353.9, 6]], windows: [[-357.2, -358.1, -46.3, -45.1, 1]] },
+  { ends: [-359.5, -384.1], hips: [[-365.9, 6.4], [-378.2, 5.9]], windows: [[-359.8, -360.6, -46.3, -44.85, 0.15], [-361.5, -362.4, -46.4, -44.9, 0.55], [-365.4, -366.3, -46.4, -44.9, 0.5], [-368, -368.8, -46.4, -44.9, 0.5], [-370, -370.7, -46.4, -45.1, 0]], doors: [[-363.6, -364.4, "black"], [-366.95, -367.75, "grey"], [-371.75, -372.45, "white"]] },
+];
+// They are the back of XA0023, whose front is measured in IQ. back: the line of the wall in the scene, front: where
+// the ridges end behind the false front. It returns the south end and the height of the eaves.
+export function hippedBacks(kit, back, front) {
+  const at = place(kit), z = (h) => h - kit.oz, eave = z(-43.5), top = z(-40.65), lo = eave - 0.1, wood = bare(kit, "pile", { trim: "pile" }), p = kit.onWall(flat(at(back, 0, 0)), flat(at(back, -1, 0)));
+  for (const own of ROWS) {
+    let north = own.ends[0];
+    kit.wall(flat(at(back, own.ends[0], 0)), flat(at(back, own.ends[1], 0)), eave, wood);
+    own.hips.forEach(([m, half], i) => {
+      const south = i === own.hips.length - 1 ? own.ends[1] : m - half, q = (x, y, h) => [...flat(at(x, y, 0)), h], over = back - 0.3, peak = back + 3.4;
+      kit.plane([q(over, north, lo), q(over, south, lo), q(peak, m, top)], "roof/shingle");
+      kit.quad(q(front, north, lo), q(over, north, lo), q(peak, m, top), q(front, m, top), "roof/shingle", 0, 0);
+      kit.quad(q(over, south, lo), q(front, south, lo), q(front, m, top), q(peak, m, top), "roof/shingle", 0, 0);
+      kit.plane([q(front, south, lo), q(front, north, lo), q(front, m, top)], "boards/weathered");
+      north = south;
+    });
+    westWindows(kit, at, back, own.windows.map(([n, s, y0, y1, blind, leaf]) => [n, s, y0, y1, { blind, leaf }]));
+    westWindows(kit, at, back, (own.doors ?? []).map(([n, s, shade]) => [n, s, -47.3, -45, { leaf: true, shade, trim: shade === "black" ? "brown" : "weathered" }]));
+    // A white board of two lines, half behind the sail in CD.
+    if (own.sign) kit.bar(p, -own.sign[0], -own.sign[1], z(-44.3), z(-42.95), 0.12, "plain/white");
   }
-});
+  const [north, south] = [ROWS[0].ends[0], ROWS.at(-1).ends[1]];
+  kit.beam([...flat(at(back - 0.32, north, 0)), eave - 0.14], [...flat(at(back - 0.32, south, 0)), eave - 0.14], 0.06, 0.14, "plain/weathered");
+  // CF has a pale lean-to on the walk where CD shows the dark wall, and a porch at its south end.
+  kit.during(1886.05, 1890, () => {
+    const x = -348.3, q = (e, y) => flat(at(e, y, 0)), [n, s, end] = [-369.4, -379.5, -381.2], foot = z(-47.6), high = z(-44.85), pale = bare(kit, "cream");
+    kit.wall(q(x, n), q(x, s), high, pale, { foot }), kit.wall(q(x, s), q(back, s), high, pale, { foot }), kit.wall(q(back, n), q(x, n), high, pale, { foot });
+    kit.quad([...q(x - 0.25, n + 0.15), high], [...q(x - 0.25, end), high], [...q(back, end), z(-43.9)], [...q(back, n + 0.15), z(-43.9)], "roof/weathered");
+    kit.post(q(x, end + 0.1), foot, high, 0.14, old);
+    westWindows(kit, at, x, [[-373.7, -374.95, -47.5, -45.4, { leaf: true, shade: "weathered", trim: "weathered" }], [-376.4, -377, -46.6, -45.6, { blind: 0 }]]);
+  });
+  // The storehouse behind it on the map of 1888, which is not there yet in CF.
+  kit.during(1887, 1890, () => {
+    const [u, v] = at(-334.7, -371.8, 0);
+    wings(kit, { wings: [[u - 0.9, v + 15.6, 7.8, 13.5, 2, "gable", "across"], [u + 5.4, v + 10.9, 4.8, 4.2, 1, "flat"]] }, "brown");
+  });
+  // A stack with a wide cap, and paper on the wall under the window beside the door.
+  const q = at(-338, -373.4, 0);
+  kit.box([q[0] - 0.32, q[1] - 0.32, eave], [q[0] + 0.32, q[1] + 0.32, z(-42.75)], "brick/darkbrick");
+  kit.box([q[0] - 0.42, q[1] - 0.42, z(-43.6)], [q[0] + 0.42, q[1] + 0.42, z(-42.65)], "plain/cream", { under: true });
+  kit.fine(() => kit.bar(p, 370.05, 370.75, z(-47.3), z(-46.6), 0.05, "plain/cream"));
+  return [south, eave];
+}
 
 // The Methodist Protestant Church, whose back is a high white gable without windows, a round one
 // but faintly to be seen. A small cross gable and a belfry with a spire stand on the south side.

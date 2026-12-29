@@ -7,6 +7,7 @@
 // of the awnings, and the words that the pictures leave unclear.
 import { register } from "./index.js";
 import { along, awning, front, outline, piers, span } from "./burnt-parts.js";
+import { hippedBacks } from "./ocean-dock-front.js";
 
 // Places of the scene in the frame of a record.
 export function scene(record) {
@@ -1238,10 +1239,16 @@ register("mill-street-colman-row", (kit, record) => {
   storefront(kit, a, b, low, "white", "brown", 18, 3);
   kit.wall(a, b, top - low, plain, { from: low });
   wing(kit, a, b, low, top, 0.35, plain, "plain/weathered");
-  kit.wall(b, c, roof, side);
-  kit.wall(c, d, roof, kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 14, window: "old", ground: "old" }));
+  // CD and CF show its back: dark walls and low hipped roofs, but for the shops at the south end. Behind the false front the
+  // roof is flat, which is a guess.
+  const F = -331, [end, eave] = hippedBacks(kit, B, F), n = at(F, N), m = at(F, end), h = at(B, end);
+  kit.wall(b, n, roof, side), kit.wall(n, c, eave, side);
+  kit.wall(n, m, roof + 0.05 - eave, side, { from: eave }), kit.wall(m, h, roof - eave, side, { from: eave });
+  kit.wall(h, d, roof, kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 4, window: "old", ground: "old" }));
   kit.wall(d, a, roof, side);
-  kit.quad([...a, roof + 0.25], [...b, roof + 0.25], [...c, roof], [...d, roof], "tarroof/tar");
+  const tar = (...q) => kit.quad(...q.map(([x, y, z]) => [...at(x, y), z]), "tarroof/tar");
+  tar([X(end), end, roof + 0.25], [X(N), N, roof + 0.25], [F, N, roof + 0.05], [F, end, roof + 0.05]);
+  tar([X(S), S, roof + 0.25], [X(end), end, roof + 0.25], [B, end, roof], [B, S, roof]);
   kit.fine(() => kit.bar(p, 0, l, top - 0.16, top + 0.05, 0.32, "plain/brown"));
   shelter(kit, a, b, up(-44.95), { out: 3.2, drop: 1.05, skin: "plain/cream", posts: Array.from({ length: 17 }, (_, i) => 0.4 + ((l - 0.8) * i) / 16) });
 });
