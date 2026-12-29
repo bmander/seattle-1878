@@ -181,7 +181,7 @@ def write(s):
             continue
         m, p, old = s['marks'][v], s['eyes'][v], stored.get(v, {})
         at = m.places(s['h'])
-        picks = {said(*m.names[i]): (at[i], m.at[i]) for i in few(m.names, m.at)}
+        picks = {said(*m.names[i]): (at[i], m.at[i]) for i in few(m.names, m.at, 1 if v == 'EX' else 2)}
         for k, q in s['sight'][v].items():
             if k in s['points'] and q[1] is not None and (v, 'points', k) not in CHECK:
                 picks[k] = (s['points'][k], q[:2])

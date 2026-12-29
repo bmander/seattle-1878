@@ -51,6 +51,7 @@ HOUSES = dict(
     # The right edge of EX. BE0254 is the whole row of the map, 22.5 m long, and BE0332 its front.
     BE0254=dict(map=((163.3, -1828.7), (9.0, 22.5)), ridge='SE', foot=0, wall=3.2, rise=2.2, free=dict(foot=3)),
     # The map has these four, like BE0254, 2 to 4 m too far west for EX.
+    BE0187=dict(ridge='SE', foot=-31, wall=4.2, rise=3, size=(6.2, 6.5), at=(34.9, -1720.9), free=dict(xy=8, side=.8)),
     BE0203=dict(map=((126.6, -1765.5), (9.5, 6.5)), ridge='SE', foot=-10.4, wall=3.1, rise=3, free=dict(xy=3, foot=3, eave=4, ridge=4, side=1)),
     BE0180=dict(map=((125.6, -1693.1), (7.0, 10.5)), ridge='SE', foot=-15.5, wall=3.2, rise=2.5, free=dict(xy=3, foot=3, eave=4, ridge=4, side=1)),
     BE0200=dict(map=((155.9, -1742.1), (9.0, 5.0)), ridge='NE', foot=-5, wall=3.1, rise=2, free=dict(xy=3, foot=3, eave=4, ridge=4, side=1)),
@@ -67,6 +68,7 @@ HOUSES = dict(
 )
 PICKS = dict(
     EX=dict(
+        BE0187=dict(Wo=(294, 175.6), So=(306, 176.4)),
         BE0326=dict(r1=(93.5, 275), r2=(107, 277, 2), Eo=(143.5, 291.5), So=(116, 304)),
         BE0311=dict(r1=(54, 286), Eo=(107, 303), So=(75.5, 316)),
         BE0313=dict(Eo=(67, 312.5), So=(33, 325)),
@@ -98,6 +100,7 @@ PICKS = dict(
         BE0189=dict(Wo=(360.5, 157), So=(376, 158.5), r1=(364, 152), r2=(378.5, 153)),
         points={'Academy, tip of the spire': (440.3, 42), 'Academy, west end of the roof': (433.6, 69, 2)}),
     FA=dict(
+        BE0187=dict(Wo=(106, 361), So=(120.4, 361)),
         BE0314=dict(Ww=(25.5, 429, 1.5), Sw=(75, 432), Sf=(75, 450), Wf=(25.5, 446, 1.5), So=(76.5, 431.5, 1.5), r2=(66.5, 414), r1=(31, 409.5, 2)),
         BE0313=dict(r2=(86.5, 407.5), So=(96, 425)),
         BE0311=dict(r2=(104, 406), So=(111, 418)),
@@ -107,6 +110,7 @@ PICKS = dict(
         BE0366=dict(Ww=(190.5, 440), Wf=(191, 470.5), Sw=(226, 440, 2), Sf=(226, 471, 2), r1=(208.5, 422.5)),
         points={'Court House, tip of the dome': (263.6, 193.6), 'Central School, north tower': (116.4, 214.8), 'Providence Hospital, central tower': (29.1, 225, 2)}),
     GA=dict(
+        BE0187=dict(Wo=(1317.5, 591), So=(1364, 595.3)),
         TF0467=dict(r2=(658, 594), So=(640, 616), Wo=(603, 611), Sf=(641, 651)),
         TF0461=dict(r1=(675, 577), r2=(711, 580), So=(696, 600), Wo=(660, 594.5)),
         TF0456=dict(Ww=(598, 551, 2), Sw=(637, 555)),
