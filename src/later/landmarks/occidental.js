@@ -6,8 +6,10 @@
 // with its arches over a basement, the shops with their entrances and steps, and the count of
 // dormers and chimneys. From the maps of 1884 and 1888: the other outlines, three storeys and a
 // basement under a mansard, heights of 64 feet in the middle and 75 feet at the west tip.
+// In DX and ED by seattle/fits/fit_mill_street_hotel.py: the west end with its pair of windows on
+// each floor and its door, and the wall on James Street with the places of its three oriels.
 // Guesses: the shops east of the second entrance, the front of 1888 beyond the old corner, the
-// windows on James Street and all colours.
+// windows between the oriels on James Street and all colours.
 import { register } from "./index.js";
 import { grow } from "../build.js";
 import { along, dormer, mansard, oriel, outline, piers, rank, span } from "./burnt-parts.js";
@@ -31,15 +33,15 @@ const MORE = { strips: [49.9, 56.4, 62.9, 69.9], windows: [51.4, 53.4, 55, 64.2,
 register("occidental", (kit, record, plan) => {
   const ring = outline(plan), n = ring.length, long = n > 6;
   const low = 5.32, each = 4.97, floors = [low, each, each], top = low + 2 * each;
-  const face = kit.facade({ on: "plain", paint: "buff", trim: "cream", window: "hotel", lit: 0.4 });
+  const face = kit.facade({ on: "plain", paint: "canvas", trim: "cream", window: "hotel", lit: 0.4 });
   const rear = kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "brick", storeys: 3, first: low, lit: 0.25 });
   // The oriels are square boxes with four windows in front and a narrow one in each side.
   const hung = { out: 0.96, slant: 0.1, cresting: false, high: 1.15, brow: 0.6, side: 1, face: { ...face, window: "hotelslit", top: "hotelslit" }, window: "hotelfour" };
-  const james = [{ wide: 2, ...one }, bay(), { wide: 4.5, ...two }, { wide: 6, ...three }, bay(), { wide: 6, ...three }, { wide: 2.4, ...one, low: "door" }, bay(), { wide: 2.4, ...one, ...glass, low: "blank" }];
+  const james = [{ wide: 2.4, ...one }, bay(4.92), { wide: 4.33, ...two }, { wide: 5.8, ...three }, bay(4.92), { wide: 5.7, ...three }, { wide: 4.18, ...two, low: "door" }, bay(4.92), { wide: 5.05, ...two, ...glass, low: "blank" }];
   const east = [{ wide: 2.4, ...one }, { wide: 6, ...three, low: "blank" }, bay(6), { wide: 6, ...three, low: "blank" }, { wide: 2.4, ...one, low: "blank" }];
   // Each front in turn: Mill Street from the tip, the cut corner, Second Street, James Street.
-  const fronts = long ? { 1: [{ wide: 1, ...two }], 2: east, 8: james, 9: [{ wide: 1, ...two, low: "blank" }] }
-    : { 1: [{ wide: 2.4, ...one }, bay(5.5), { wide: 2.4, ...one }], 4: james, 5: [{ wide: 1, ...two, low: "blank" }] };
+  const fronts = long ? { 1: [{ wide: 1, ...two }], 2: east, 8: james, 9: [{ wide: 1, low: "blank" }] }
+    : { 1: [{ wide: 2.4, ...one }, bay(5.5), { wide: 2.4, ...one }], 4: james, 5: [{ wide: 1, low: "blank" }] };
   const tip = n - 1, chimneys = [];
 
   const deck = mansard(kit, ring, top + 0.75, 4.4, { inset: 1.35, cresting: false, skin: "slateroof/slateroof", trim: "cream" });
@@ -47,9 +49,13 @@ register("occidental", (kit, record, plan) => {
   for (let i = 0; i < n; i++) {
     const a = ring[i], b = ring[(i + 1) % n], l = span(a, b), parts = fronts[i];
     if (!i) {
-      kit.cornice([a, b], top - 0.55, { high: 1.35, out: 0.85, skin: "cream", every: 0.95, closed: false });
+      kit.cornice([a, b], top - 0.35, { high: 1.15, out: 0.8, skin: "cream", every: 0.55, closed: false });
       const more = long ? MORE : { dormers: [], chimneys: [l - 0.6] };
-      for (const x of [...DORMERS, ...more.dormers]) dormer(kit, a, b, x, top + 0.8, { wide: 3, n: 1, high: 3.2, deep: 1.7, face: { ...face, window: "roundtriple" }, rise: 0.8, back: 0.4 });
+      // Those over an oriel stand forward on it, in DX.
+      for (const x of [...DORMERS, ...more.dormers]) {
+        const fore = [...ORIELS, ...(long ? MORE.oriels : [])].some((m) => Math.abs(m - x) < 1);
+        dormer(kit, a, b, x, top + 0.8, { wide: 3, n: 1, high: 3.2, deep: fore ? 2.5 : 1.7, face: { ...face, window: "roundtriple" }, rise: 0.8, back: fore ? -0.4 : 0.4 });
+      }
       dormer(kit, a, b, 14.7, top + 1.6, { wide: 1.5, n: 1, high: 2.1, deep: 1.7, face: { ...face, window: "round" }, rise: 0.4, back: 0.4 });
       for (const x of [...CHIMNEYS, ...more.chimneys]) chimneys.push([a, b, x]);
       continue;
@@ -59,7 +65,10 @@ register("occidental", (kit, record, plan) => {
       continue;
     }
     const { mids, edges } = rank(kit, a, b, { floors, parts, face, hung, piers: 0.62, out: 0.2, shop: { paint: "cream", trim: "maroon" } });
-    kit.cornice([a, b], top - 0.55, { high: 1.35, out: 0.85, skin: "cream", every: 0.95, closed: false });
+    kit.cornice([a, b], top - 0.35, { high: 1.15, out: 0.8, skin: "cream", every: 0.55, closed: false });
+    // The foot of the wall is plastered.
+    kit.quad(kit.onWall(a, b)(0, -2.6, 0.02), kit.onWall(a, b)(l, -2.6, 0.02), kit.onWall(a, b)(l, 0.02, 0.02), kit.onWall(a, b)(0, 0.02, 0.02), "plain/cream");
+    if (i === tip) west(kit, a, b, { low, each, top });
     kit.fine(() => {
       const p = kit.onWall(a, b);
       // Pediments between the floors on the oriels, curved ones above the cornice.
@@ -85,11 +94,13 @@ register("occidental", (kit, record, plan) => {
       const w = edges[k + 1] - edges[k], round = { ...face, window: "round" };
       if (i === tip) return;
       if (w > 5.4 && !q.oriel) for (const s of [-0.25, 0.25]) dormer(kit, a, b, mids[k] + s * w, top + 0.8, { wide: 1.65, high: 3.05, deep: 1.7, face: round, rise: 0.6, back: 0.4 });
-      else if (w > 1.9) dormer(kit, a, b, mids[k], top + 0.8, { wide: q.oriel ? 2.3 : 1.65, n: 1, high: 3.05, deep: 1.7, face: q.oriel ? { ...face, window: "roundpair" } : round, rise: q.oriel ? 0.75 : 0.6, back: 0.4 });
-      if (k && k % 2 === 0) chimneys.push([a, b, edges[k]]);
+      else if (w > 1.9) dormer(kit, a, b, mids[k], top + 0.8, { wide: q.oriel ? 3 : 1.65, n: 1, high: q.oriel ? 3.2 : 3.05, deep: q.oriel ? 2.5 : 1.7, face: q.oriel ? { ...face, window: "roundtriple" } : round, rise: q.oriel ? 0.8 : 0.6, back: q.oriel ? -0.4 : 0.4 });
+      if (k && !(i === (long ? 8 : 4)) && k % 2 === 0) chimneys.push([a, b, edges[k]]);
     });
   }
-  for (const [a, b, x] of chimneys) piers(kit, a, b, [x], top + 0.8, top + 4.7, { wide: 0.85, deep: 0.75, skin: "plain/buff", cap: "plain/cream" });
+  // On James Street, counted from the west in DX. The two farthest are guesses.
+  for (const x of [12, 17.3, 23.8, 30.5, 37.5]) chimneys.push([ring[tip - 1], ring[tip], span(ring[tip - 1], ring[tip]) - x]);
+  for (const [a, b, x] of chimneys) piers(kit, a, b, [x], top + 0.8, top + 5.1, { wide: 0.5, deep: 0.5, skin: "plain/canvas", cap: "plain/cream" });
   kit.fine(() => {
     // A chimney standing in the roof here and there.
     for (const [a, b, x] of chimneys.filter((_, i) => i % 3 === 1)) kit.chimney(along(a, b, x, -3.6), top + 4, top + 7, { wide: 0.9, deep: 0.7 });
@@ -97,24 +108,23 @@ register("occidental", (kit, record, plan) => {
 
   // The tower-like mansard over the west tip.
   const a = ring[0], b = ring[1], j = ring[tip], i = ring[tip - 1], z = top + 0.8;
-  const cap = [along(a, b, 0.05), along(a, b, 7.4), along(j, i, 7.4), along(j, i, 0.05)], up = grow(cap, -1.25), head = z + 6.6;
+  const cap = [along(a, b, 0.05), along(a, b, 7.4), along(j, i, 7.4), along(j, i, 0.05)], up = grow(cap, -0.9), head = z + 4.85;
   for (let k = 0; k < 4; k++) kit.plane([[...cap[k], z], [...cap[(k + 1) % 4], z], [...up[(k + 1) % 4], head], [...up[k], head]], "slateroof/slateroof");
   kit.flat(up, head, "tarroof/tar");
-  kit.cornice(up, head - 0.3, { high: 0.6, out: 0.4, skin: "cream", style: "dentil", every: 0.4 });
-  kit.fine(() => { for (let k = 0; k < 4; k++) kit.rail(up[k], up[(k + 1) % 4], head + 0.3, { high: 0.8, pattern: "cresting", skin: "iron" }); });
-  const west = span(j, a);
-  dormer(kit, j, a, west / 2, z, { wide: 1.7, high: 3, deep: 1.7, face: { ...face, window: "round" }, rise: 0.8, back: 0.35 });
-  piers(kit, j, a, [0.45, west - 0.45], z, z + 4.9, { wide: 0.7, skin: "plain/buff", cap: "plain/cream" });
+  kit.cornice(up, head - 0.35, { high: 0.55, out: 0.3, skin: "cream", style: "plain" });
+  const wide = span(j, a);
+  dormer(kit, j, a, wide / 2, z + 0.9, { wide: 1.5, high: 2.45, deep: 1.7, face: { ...face, window: "round" }, rise: 0.8, back: 0.35 });
+  piers(kit, j, a, [0.2, wide - 0.2], z, z + 4.1, { wide: 0.55, deep: 0.55, skin: "plain/canvas", cap: "plain/cream" });
   kit.post([(up[0][0] + up[2][0]) / 2, (up[0][1] + up[2][1]) / 2], head, head + 9, 0.12, "plain/white");
 
   // The way into the bank.
   kit.fine(() => {
-    const p = kit.onWall(j, a), m = west / 2, r = 1.15, foot = 2.8;
-    const arc = Array.from({ length: 9 }, (_, k) => p(m + r * Math.cos((k * Math.PI) / 8), foot + r * Math.sin((k * Math.PI) / 8), 0.04));
-    kit.plane([p(m - r, 0.6, 0.04), p(m + r, 0.6, 0.04), ...arc], "glass/black");
-    kit.bar(p, m - r, m + r, foot - 0.12, foot + 0.06, 0.12, "plain/cream");
+    const p = kit.onWall(j, a), m = wide / 2, r = 1.38, rise = 0.85, foot = 3.25;
+    const arc = Array.from({ length: 9 }, (_, k) => p(m + r * Math.cos((k * Math.PI) / 8), foot + rise * Math.sin((k * Math.PI) / 8), 0.04));
+    kit.plane([p(m - r, 0.6, 0.04), p(m + r, 0.6, 0.04), ...arc], "plain/black");
+    kit.bar(p, m - r, m + r, foot - 0.12, foot + 0.06, 0.12, "plain/brown");
     kit.bar(p, m - 0.05, m + 0.05, 0.6, foot, 0.1, "plain/maroon");
-    kit.arch(j, a, { at: m, foot, wide: 2 * r, high: r, thick: 0.35, out: 0.16, skin: "plain/cream" });
+    kit.arch(j, a, { at: m, foot, wide: 2 * r, high: rise, thick: 0.35, out: 0.16, skin: "plain/cream" });
     for (const x of [m - r - 0.2, m + r + 0.2]) kit.bar(p, x - 0.18, x + 0.18, 0, foot, 0.2, "plain/cream");
     kit.letters("BANK", along(j, a, m - 0.7, 0.1), along(j, a, m + 0.7, 0.1), foot + 0.15, 0.36, { ink: "gold", board: "black" });
     kit.box([...along(j, a, m - 1.4, 1), 0].map((v, k) => v - (k < 2 ? 0.0 : 0)), [...along(j, a, m + 1.4, 1.02), 0.3], "plain/sandstone");
@@ -139,6 +149,29 @@ register("occidental", (kit, record, plan) => {
   });
 });
 
+// The narrow wall at the west: a pair of round windows on each floor in a light panel, between quoins.
+function west(kit, a, b, { low, each, top }) {
+  const p = kit.onWall(a, b), l = span(a, b), m = l / 2;
+  for (const [y0, y1, z0, z1] of [[5.45, 10.05, 6.55, 9.65], [11.2, 14.9, 11.45, 14.33]]) {
+    kit.bar(p, m - 1.24, m + 1.24, y0, y1, 0.08, "plain/cream");
+    for (const s of [-0.5, 0.5]) {
+      const x = m + s, r = 0.32;
+      kit.plane([p(x - r, z0, 0.1), p(x + r, z0, 0.1), ...Array.from({ length: 9 }, (_, k) => p(x + r * Math.cos((k * Math.PI) / 8), z1 - r + r * Math.sin((k * Math.PI) / 8), 0.1))], "glass/black");
+      kit.fine(() => {
+        kit.arch(a, b, { at: x, foot: z1 - r, wide: 2 * r, high: r, thick: 0.13, out: 0.17, skin: "plain/cream", sides: 8 });
+        kit.bar(p, x - r, x + r, (z0 + z1) / 2, (z0 + z1) / 2 + 0.07, 0.13, "plain/canvas");
+      });
+    }
+    kit.fine(() => {
+      for (const s of [-0.93, 0, 0.93]) kit.bar(p, m + s - 0.1, m + s + 0.1, z0, z1 - 0.32, 0.16, "plain/cream");
+      kit.bar(p, m - 1.24, m + 1.24, z0 - 0.14, z0, 0.2, "plain/cream");
+    });
+  }
+  kit.fine(() => {
+    for (const x of [0.62, l - 1.22]) for (const y of [low, low + each]) for (let k = 0; k < 9; k++) kit.bar(p, x, x + 0.6, y + 0.72 + k * 0.42, y + 1.08 + k * 0.42, 0.09, k % 2 ? "plain/cream" : "plain/canvas");
+  });
+}
+
 // Pediments on an oriel between its floors, and curved ones above the cornice.
 function pediments(kit, a, b, m, wide, out, belt, top) {
   kit.pediment(along(a, b, m - wide, out), along(a, b, m + wide, out), belt - 0.1, 0.75, { skin: "cream", out: 0.28 });
@@ -147,11 +180,11 @@ function pediments(kit, a, b, m, wide, out, belt, top) {
 // A low wall before the dormers.
 function parapet(kit, p, l, top) {
   kit.bar(p, 0, l, top + 0.8, top + 1.15, 0.12, "plain/cream");
-  kit.bar(p, 0, l, top + 1.15, top + 1.65, -0.25, "plain/buff");
+  kit.bar(p, 0, l, top + 1.15, top + 1.65, -0.25, "plain/canvas");
 }
 
 function mill(kit, a, b, { long, low, each, top, face, hung }) {
-  const l = span(a, b), p = kit.onWall(a, b), at = (x, out = 0) => along(a, b, x, out), cream = "plain/cream", buff = "plain/buff", dark = "glass/black", iron = "castiron/black";
+  const l = span(a, b), p = kit.onWall(a, b), at = (x, out = 0) => along(a, b, x, out), cream = "plain/cream", buff = "plain/canvas", dark = "glass/black", iron = "castiron/black";
   const more = long ? MORE : { strips: [l], windows: [], oriels: [], glass: [], doors: [] }, join = (list, name) => [...list, ...more[name]].filter((q) => (Array.isArray(q) ? q[1] : q) <= l + 0.01);
   const strips = join(STRIPS, "strips"), oriels = join(ORIELS, "oriels"), panes = join(GLASS, "glass"), doors = join(DOORS, "doors"), shops = STRIPS[2];
   const blank = kit.facade({ ...face, bays: 0, window: "none", top: "none" }), white = kit.facade({ ...blank, paint: "cream" });
