@@ -43,7 +43,7 @@ The school district gives May 1892 for the opening, PCAD September. The scene op
 
 Curtis stood across the street some seven metres above the ground, perhaps at a window.
 
-FH and FI are solved together, with one eye and one lens. The marks are the eaves of the school, the engine house, two churches with their spires, the Shorey House, the railway trestle in the lake and the shore. The school fits to about a pixel. The spires at Edgewater fit sideways and come out some seven pixels high, for the ground there is known on a coarse grid only. The eye is on the north slope of Queen Anne Hill, good to about 50 m.
+FH and FI are solved together, with one eye and one lens. The marks are the eaves of the school, the engine house, two churches with their spires, the Shorey House, the railway trestle in the lake and the shore. The school fits to about a pixel. The spires at Edgewater fit sideways and come out some seven pixels high, for the ground there is known on a coarse grid only. The eye is on the north slope of Queen Anne Hill, good to about 50 m. The marks do not say how high it was above the ground. The stumps before it come out as thick as in life when it stands some seven metres above the ground of the scene, which is too coarse there to show a brow.
 
 ## The yard
 
@@ -53,7 +53,17 @@ The picture of 1900 and FJ show a bare lot without a tree of the old forest. A f
 - In about 1902 the hedge is gone and the yard is gravel and thin grass. Four young street trees stand just inside the fence on Linden Avenue, without leaves. The tallest, by the entry, is some nine metres high.
 - A flagpole of about 28 m stands by the fence, and a white pole with four cross arms in front of the entry.
 
-<!-- slopes -->
+## The slopes round it in 1902
+
+**Behind the school** a closed row of tall firs stands on the sky line in FH, at the south edge of Woodland Park. It ends a little to the right of the school. To the left the crest of Phinney Ridge has houses and single small firs, with low brush on the slope below them. The hillside from the school down to the stores has houses, brush and grass, and no wood. To the right the land is open up to the sky line, with a few lone firs.
+
+**Across the water** the north slope of Queen Anne Hill was freshly logged. Stumps, slash and long trunks cover the ground before the camera. A few dead trunks and thin firs were left, the tallest about 19 and 25 m high. Young broad-leaved trees, probably alder and maple, grow in a belt along the lower edge.
+
+**To the east** FI shows open ground with houses from the railway trestle up through Edgewater and Wallingford. Closed forest begins again on the far ridge.
+
+The scene follows this by 1902. `seattle/fits/fit_fremont_slopes.py` sets 25 stumps, 9 dead trunks, 11 firs and 25 firs on the sky line where the plates show them. The small stumps, the thickets, the brush and the trees within the row behind the school are strewn over the ground where the plates have them, and no single one is real. The scene has nothing for logs and slash on the ground.
+
+When the woods went is a guess. Koch still draws forest on the slope of Queen Anne Hill in December 1890, and the plates prove only that it was gone by 1902. The scene fells it in the middle of 1900, since the cut wood looks fresh. The clearings behind Fremont are set to 1897 and 1898.
 
 <!-- neighbours -->
 
