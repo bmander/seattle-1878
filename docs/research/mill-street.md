@@ -37,6 +37,18 @@ The pictures do not carry dates that can be trusted, but things in them do.
 
 The error is the root of the mean square. To test the fit, each house was left out in turn and then looked for with the cameras of the rest. The stores 604 and 606 and the Masonic Hall came back within 1.3 pixels in DV and DW, the corner store within 1.3 in DV, 4.2 in DW and 5.2 in DY. The bank corner came back within 2 in EA, 7 in DX and 9 in ED. DU, DZ, EB and EC keep the cameras that they had.
 
+## IQ, from the roof of the hotel
+
+The library has a print of 4000 pixels that no study here had used. It looks up Front Street from the west end of the roof of the Occidental Hotel. `fit_mill_street_roofs.py` solves the camera from the walls that DW and DY measured and from Frye's Opera House. Six of the seven marks are within 2 pixels at 900 wide, the south wall of the Safe Deposit Building is 3.5 off. The camera comes out 27.4 m below the zero of the scene, 21 m over the street, and within 2 m of the west end of the roof.
+
+Marks that were not in the fit agree with it. The eave and the top of the front of the Masonic Hall are 6 cm from the heights that DV and DW gave. The last of the wooden stores ends 10 cm from the south wall of no. 59.
+
+* **The day.** Firs stand at the curbs and flags hang over the street, as for the Fourth of July. A banner reads "Portlands vs. Seattles, base ball matches, Saturday & Monday afternoons, at race track". The Fourth was a Saturday in 1885 and a Sunday in 1886, and both fit. The library has about 1884, but Frye's Opera House was opened in December of that year. The brick stores 56 to 58 are missing, which DU has after May 1886, so 1885 is taken.
+* **The wooden stores, XA0020.** Three false fronts stand where nos 56 to 58 were built later. The first is the Chicago Boot & Shoe Store, with the three windows and the brackets of S080. The third may be S1901. The second fills a gap of the scene of 1878.
+* **The Masonic Hall, XA0005,** has its false front already.
+* **The stepped shops, XA0015,** are not there yet. Low gabled roofs stand in their place.
+* **No. 61** has its south wall in bare brick. Its cornice is lower than it was drawn, with plain wall above.
+
 ## The south side of Mill Street
 
 * **The line of the street.** All houses on the south side stand 1 to 3 m farther north in the photographs than on the maps. Korn's corner and the bank corner agree on one line.

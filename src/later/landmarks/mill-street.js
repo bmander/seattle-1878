@@ -1078,3 +1078,66 @@ register("mill-street-cherry-shelters", (kit, record) => {
   shelter(kit, at(-302, -496), at(-308.2, -496), up(-45.6), { out: 2.6, posts: [0.3, 5.9] });
   shelter(kit, at(-332, -505), at(-332, -512.4), up(-45.4), { out: 3.2, posts: [0.3, 3.7, 7.1] });
 });
+
+// The three wooden stores on the ground of Front Street 56 to 58 before its brick row, from IQ. The first has
+// brackets and hoods, the others plain boards. Walls, tops, windows, roofs and awnings are measured in IQ.
+register("mill-street-chicago-boot-store", (kit, record) => {
+  const { at, up } = scene(record), X = -329.7, floor = up(-45.5), wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 2, bays: 0, window: "none" });
+  const back = kit.facade({ ...wood, paint: "weathered", storeys: 2, bays: 2, window: "old", ground: "door" });
+  const houses = [
+    { y0: -544.7, y1: -536.05, top: -39.65, eave: -41.75, ridge: -39.9, west: -341, paint: "cream" },
+    { y0: -535.8, y1: -529.1, top: -39.9, eave: -41.7, ridge: -39.95, west: -342, paint: "white", windows: [-534.85, -530.85] },
+    { y0: -528.7, y1: -522.55, top: -39.7, eave: -41.4, ridge: -39.3, west: -342.6, paint: "white", windows: [-526.95, -523.75] },
+  ];
+  for (const { y0, y1, top, eave, ridge, west, paint, windows } of houses) {
+    const a = at(X, y0), b = at(X, y1), c = at(west, y1), e = at(west, y0), brow = up(top), l = y1 - y0, p = kit.onWall(a, b);
+    storefront(kit, a, b, floor, paint, "brown", 3, 1);
+    kit.wall(a, b, brow - floor, kit.facade({ ...plain, paint }), { from: floor });
+    kit.wall(b, c, up(eave), side);
+    kit.wall(c, e, up(eave), back, { gable: up(ridge) - up(eave) });
+    kit.wall(e, a, up(eave), side);
+    kit.gable([a[0], a[1] + 0.4, c[0], c[1]], up(eave), up(ridge) - up(eave), { along: "v", over: 0.3, ends: [0, 0.3], skin: "roof/shingle", trim: "weathered" });
+    wing(kit, a, b, floor, brow, 0.5, kit.facade({ ...plain, paint: "weathered" }), "plain/weathered");
+    if (windows) {
+      kit.bar(p, -0.05, l + 0.05, brow - 0.12, brow + 0.05, 0.3, "plain/cream");
+      kit.fine(() => { for (const y of windows) sash(kit, p, y - y0, up(-44.05), 0.8, 1.62, { cap: 0.1, trim: "plain/cream", lights: 2 }); });
+      // The awning hangs on two poles.
+      shelter(kit, a, b, up(-45), { posts: windows[0] < -530 ? [] : [0.4, l - 0.4], out: 3.3, drop: 0.52, skin: "plain/cream" });
+      kit.fine(() => { for (const x of [0.12, l - 0.12]) kit.beam(p(x, up(-42.9), 0.05), p(x, up(-44.95), 3.2), 0.13, 0.13, "timber/pile"); });
+    } else {
+      crown(kit, a, b, brow, { at: [0.3, 2.95, 5.7, l - 0.3], out: 0.8, high: 1.35, skin: "plain/cream", ends: "plain/cream" });
+      kit.fine(() => {
+        for (const x of [1.35, 4.05, 6]) sash(kit, p, x + 0.35, up(-44.05), 0.92, 1.75, { cap: 0.3, trim: "plain/cream" });
+        const z = up(-41.35), q = 0.17;
+        kit.plane(Array.from({ length: 10 }, (_, i) => p(2.05 + q * Math.cos((i * Math.PI) / 5), z + q * Math.sin((i * Math.PI) / 5), 0.04)), "plain/black");
+        kit.letters("CHICAGO BOOT & SHOE STORE", along(a, b, 0.2), along(a, b, l - 0.2), up(-44.72), 0.42, { ink: "white", board: "black", out: 0.1 });
+      });
+      awning(kit, a, b, 0.4, l - 0.4, up(-45.1), { out: 2.6, drop: 1.4, skin: "plain/canvas" });
+    }
+  }
+  for (const [x, y, z] of [[-341.2, -526, -39.1], [-333, -526, -39.45], [-333, -532.4, -40.1], [-341.4, -532.4, -40.2]]) stackOf(kit, at(x, y), up(z) - 0.9, up(z) + 1, 0.55);
+  // The staffs: one on the roof with two props, one at the curb.
+  kit.post(at(-332.3, -535.9), up(-41), up(-33.1), 0.13, "plain/white");
+  kit.fine(() => { for (const y of [-538.4, -533.6]) kit.beam([...at(-332.3, -535.9), up(-38.1)], [...at(-332.3, y), up(-40.6)], 0.09, 0.09, "timber/pile"); });
+  kit.post(at(-325.7, -526.8), up(-49.6), up(-33.6), 0.16, "plain/white");
+  // The street on the Fourth of July: banners, strings of flags and cut firs at the curb.
+  kit.during(1885.49, 1885.53, () => kit.fine(() => {
+    const line = (p, q, sag, n, each) => { for (let i = 0; i < n; i++) { const s = [i / n, (i + 1) / n].map((k) => p.map((v, j) => v + (q[j] - v) * k - (j === 2 ? 4 * sag * k * (1 - k) : 0))); each(s[0], s[1], i); } };
+    const banner = (p, q, high, texts) => {
+      const [a, b] = [at(p[0], p[1]), at(q[0], q[1])];
+      for (const [text, z, size] of texts) for (const [s, t] of [[a, b], [b, a]]) kit.letters(text, s, t, up(p[2]) + z, size, { ink: "black", board: "white", out: 0.02 });
+      kit.box([Math.min(a[0], b[0]), Math.min(a[1], b[1]), up(p[2])], [Math.max(a[0], b[0]) + 0.02, Math.max(a[1], b[1]) + 0.02, up(p[2]) + high], "plain/white", { under: true });
+    };
+    banner([-325.8, -535, -46.3], [-316, -535, -46.3], 0.95, [["THE CHICAGO BOOT AND SHOE STORE", 0.18, 0.6]]);
+    banner([-327.4, -499, -43.3], [-317.1, -499, -43.3], 1, [["PORTLANDS VS. SEATTLES.", 0.64, 0.3], ["BASE BALL MATCHES", 0.31, 0.3], ["SATURDAY & MONDAY AFTERNOONS AT RACE TRACK", 0.06, 0.2]]);
+    for (const [y, z] of [[-516, -44], [-488, -44], [-459, -43.8], [-440, -43.5], [-420, -43.2]]) line([...at(-325.6, y), up(z)], [...at(-311, y + 1), up(z)], 1, 14, (s, t, i) => {
+      kit.beam(s, t, 0.03, 0.03, "plain/weathered");
+      if (i % 2) for (const [f, g] of [[s, t], [t, s]]) kit.quad([f[0], f[1], f[2] - 0.62], [g[0], g[1], g[2] - 0.62], g, f, i % 4 === 1 ? "plain/white" : "plain/cream");
+    });
+    for (const [x, y, high] of [[-327.2, -506.2, 4], [-327.2, -503.5, 4.8], [-327.1, -499.3, 4.2], [-327.3, -491.3, 4.6], [-327.5, -485.3, 4], [-324.9, -470, 4], [-324.8, -462, 4.4], [-311.3, -503.6, 3.8]]) {
+      const c = at(x, y), g = kit.ground(...c), f = Math.max(g, up(y > -500 ? -48.6 : -49.1));
+      kit.lathe(c, [[0.06, f], [0.06, f + 0.5], [1.15, f + 0.55], [0.5, f + high * 0.45], [0.85, f + high * 0.45], [0.35, f + high * 0.75], [0.5, f + high * 0.75], [0.02, f + high]], { sides: 9, skin: "plain/olive" });
+    }
+  }));
+});

@@ -61,11 +61,11 @@ function cove(kit, p, x0, x1, z0, z1, out, skin, trim, ribs) {
 }
 
 // Rear and party walls and the roof, the same for all.
-function shell(kit, ring, top, { high = 0.6, bays = 3, storeys = 3, low, skip = [], paint = "brick", signs }) {
+function shell(kit, ring, top, { high = 0.6, bays = 3, storeys = 3, low, skip = [], paint = "brick", bare = [], signs }) {
   const rear = kit.facade({ on: "brick", paint, trim: "brick", window: "brick", storeys, first: low, lit: 0.2 });
   for (let i = 1; i < ring.length; i++) if (!skip.includes(i)) {
     const a = ring[i], b = ring[(i + 1) % ring.length], back = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]);
-    kit.wall(a, b, top + high, { ...rear, bays: back && i === Math.floor(ring.length / 2) ? bays : 0 });
+    kit.wall(a, b, top + high, { ...rear, ...(bare.includes(i) ? { paint: "brick" } : {}), bays: back && i === Math.floor(ring.length / 2) ? bays : 0 });
   }
   kit.flat(ring, top + 0.15, "tarroof/tar");
   // The painted back over the water, as CC has it from the coal wharf.
@@ -110,10 +110,11 @@ const HOUSES = {
     const [a, b] = ring, l = span(a, b), low = 5.4, each = 5.55, top = low + 2 * each + 0.6;
     const face = kit.facade({ on: "plain", paint: "tan", trim: "cream", window: "round", lit: 0.35 });
     const { edges } = front(kit, a, b, { floors: [low, each, each + 0.6], face, piers: 0.55, parts: [{ wide: 2.4, up: ["brick", "round"] }, { wide: 4, up: ["brickpair", "roundpair"] }, { wide: 2.4, up: ["brick", "round"] }], shop: { paint: "tan", trim: "black" } });
-    shell(kit, ring, top, { low, paint: "tan" });
-    kit.cornice([a, b], top - 0.7, { high: 1.5, out: 0.95, skin: "cream", every: 0.65, closed: false });
+    // IQ has the south wall in bare brick, the cornice below the plain edge of the wall, and the pediment on it.
+    shell(kit, ring, top, { low, paint: "tan", bare: [3] });
+    kit.cornice([a, b], top - 0.95, { high: 0.9, out: 0.95, skin: "cream", every: 0.65, closed: false });
     kit.parapet(ring, top + 0.2, 0.9, "plain/tan", { cap: "cream" });
-    peak(kit, a, b, l / 2, 4.2, top + 1.1, 1.9, "plain/tan", "plain/cream");
+    peak(kit, a, b, l / 2, 4.2, top + 1.1, 1.3, "plain/tan", "plain/cream");
     kit.fine(() => { for (const x of [0.5, edges[1], edges[2], l - 0.5]) urn(kit, along(a, b, x, 0.1), top + 1.1, "plain/cream"); });
     kit.fine(() => kit.letters("HARDWARE", along(a, b, 1.6, 0.18), along(a, b, l - 1.6, 0.18), low - 0.55, 0.45, { ink: "gold", board: "black", out: 0.04 }));
   },
@@ -235,14 +236,14 @@ function twin(kit, ring, south) {
   const [a, b] = ring, l = span(a, b), low = 6.1, top = 11.85, p = kit.onWall(a, b), trim = "plain/cream", paint = south ? "tan" : "buff";
   kit.wall(a, b, low, kit.facade({ on: "plain", paint: "cream", trim: "maroon", storeys: 1, first: low, bays: 3, ground: "shop", door: 1, window: "none", lit: 0.6 }));
   kit.wall(a, b, top - low, kit.facade({ on: "plain", paint, trim: "cream", storeys: 1, bays: 0, window: "none" }), { from: low, relief: false });
-  shell(kit, ring, top, { storeys: 2, low, bays: 3, high: 0.6, paint: "tan", signs: south ? { text: ["THE ARCADE", "W. P. BOYD & CO."] } : { text: ["HARDWARE CO."], ink: "black" } });
+  shell(kit, ring, top, { storeys: 2, low, bays: 3, high: 0.7, paint: "tan", bare: south ? [3] : [], signs: south ? { text: ["THE ARCADE", "W. P. BOYD & CO."] } : { text: ["HARDWARE CO."], ink: "black" } });
   const part = l / 3, groups = [0.5, 1.5, 2.5].map((k) => k * part), strips = [0.2, part, 2 * part, l - 0.2];
   if (south) {
     const m = l * 0.5, h = 1.55;
     cove(kit, p, 0, m - h, top - 1.05, top - 0.1, 0.72, "plain/tan", trim, [0.2, part * 0.7]);
     cove(kit, p, m + h, l, top - 1.05, top - 0.1, 0.72, "plain/tan", trim, [2.3 * part, l - 0.2]);
     kit.box([...along(a, b, m - h, 0.3), top - 1.1], [...along(a, b, m + h, -0.5), top + 0.4], "plain/buff");
-    peak(kit, a, b, m, 2 * h, top + 0.35, 1.9, "plain/buff", trim, { blind: true, finial: false });
+    peak(kit, a, b, m, 2 * h, top + 0.35, 2.25, "plain/buff", trim, { blind: true, finial: false });
   } else cove(kit, p, 0, l, top - 1.05, top - 0.1, 0.72, "plain/tan", trim, strips);
   slope(kit, a, b, top + 0.1, 0.9, 1.4);
   piers(kit, a, b, south ? [0.5, l - 0.5] : [l * 0.36, l - 0.5], top + 0.3, top + 1.9, { wide: 0.65, skin: "plain/buff", cap: trim });
