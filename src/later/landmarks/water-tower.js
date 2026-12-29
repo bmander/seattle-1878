@@ -306,7 +306,8 @@ register("tower-eighth-911", house((t) => {
     kit.body(blocks(), { dress: () => bare });
     for (const [x, sill, head, w] of holes) { south(W[1], x, sill, head, w, { trim: "buff", sash: "buff", ring: 0.1, bars: [1, 1], lit: 0 }); }
     for (const y of [-276.9, -273.6]) for (const z of [23.0, 20.6]) east(t, W[2], y, z, z + 1.9, 0.85, { trim: "buff", sash: "buff", bars: [1, 1], lit: 0 });
-    kit.fine(() => {
+    // The poles and the rows of boards are seen from far off, the rest from near.
+    {
       const s = W[1] - 1.15, r = W[2] + 1.4, wood = "plain/buff", old = "plain/weathered";
       const g = (x, y) => kit.ground(X(x), Y(y)) - 0.2;
       const row = [345.2, 347.6, 350.1, 352.5, 354.9, 357.4, 359.7], col = [-277.9, -275.6, -273.3, -271];
@@ -330,7 +331,7 @@ register("tower-eighth-911", house((t) => {
       for (const o of [-0.24, 0.24]) kit.beam([X(a[0]), Y(a[1] + o), Z(a[2])], [X(b[0]), Y(b[1] + o), Z(b[2])], 0.07, 0.09, wood);
       for (let i = 1; i < 11; i++) { const k = i / 11, q = (j) => a[j] + (b[j] - a[j]) * k; kit.beam([X(q(0)), Y(q(1)) - 0.26, Z(q(2))], [X(q(0)), Y(q(1)) + 0.26, Z(q(2))], 0.05, 0.05, wood); }
       kit.beam([X(r + 0.05), Y(-274.6), Z(20.3)], [X(r + 1.2), Y(-273.8), g(r + 1.2, -273.8) + 0.2], 0.2, 0.05, wood);
-    });
+    }
     deck(W[2], -278, W[2] + 1.4, -270.9, 20.25);
     lumber(t, 361.5, -279, 366.5, -256, 70, 3);
   });
@@ -466,4 +467,172 @@ register("tower-alley-shed", house((t) => {
   const white = kit.facade({ on: "boards", paint: "white", trim: "white", bays: 0, corners: true, foot: "boards" }), pale = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" });
   kit.body([part(...W, 19.85, 21.05, { roof: "gable", ridge: "in", over: 0.3 })], { dress: (s) => (s.side === "front" ? white : pale) });
   plank(t, "south", W[1], 315.6, 17.95, 19.95, 0.95, "white");
+}));
+
+// What DP shows of the block of the works, from the crossing of Ninth and Cherry.
+
+// A square bay of two storeys on a wall. path is its three outer sides, seen from outside from
+// left to right. Hoods of shingles flare out over both storeys.
+const storeyBay = (t, path, { floor, low, high, belt, top, inward }) => {
+  const { kit, X, Y, Z, P, plain, trim } = t, white = "plain/" + trim;
+  const inset = (k) => path.map(([x, y]) => [x + inward[0] * k, y + inward[1] * k]);
+  const spread = (o) => {
+    // The two ends stay on the wall, and all four points move out by o.
+    const [a, b, c, d] = path, u = [(c[0] - b[0]) / Math.hypot(c[0] - b[0], c[1] - b[1]), (c[1] - b[1]) / Math.hypot(c[0] - b[0], c[1] - b[1])];
+    return [[a[0] - u[0] * o, a[1] - u[1] * o], [b[0] - (u[0] + inward[0]) * o, b[1] - (u[1] + inward[1]) * o], [c[0] + (u[0] - inward[0]) * o, c[1] + (u[1] - inward[1]) * o], [d[0] + u[0] * o, d[1] + u[1] * o]];
+  };
+  for (let i = 1; i < 4; i++) {
+    kit.wall(P(...path[i - 1]), P(...path[i]), Z(low + 0.3), plain, { relief: false });
+    kit.wall(P(...path[i - 1]), P(...path[i]), high + 0.3 - belt, plain, { relief: false, from: Z(belt) });
+  }
+  const hood = (rings) => {
+    for (let r = 1; r < rings.length; r++) for (let i = 1; i < 4; i++) {
+      const [a, za] = rings[r - 1], [b, zb] = rings[r];
+      kit.plane([[...P(...a[i - 1]), Z(za)], [...P(...a[i]), Z(za)], [...P(...b[i]), Z(zb)], [...P(...b[i - 1]), Z(zb)]], "roof/shingle");
+    }
+    const [a, za] = rings[0];
+    kit.fine(() => {
+      for (let i = 1; i < 4; i++) {
+        kit.beam([...P(...a[i - 1]), Z(za) - 0.03], [...P(...a[i]), Z(za) - 0.03], 0.09, 0.13, white);
+        kit.plane([[...P(...path[i - 1]), Z(za) - 0.14], [...P(...path[i]), Z(za) - 0.14], [...P(...a[i]), Z(za) - 0.08], [...P(...a[i - 1]), Z(za) - 0.08]], white);
+        // Brackets under the edge.
+        const p = kit.onWall(P(...path[i - 1]), P(...path[i])), l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]), n = l > 1.6 ? 4 : 2;
+        for (let k = 0; k < n; k++) { const u = 0.08 + ((l - 0.16) * k) / (n - 1); kit.bar(p, u - 0.05, u + 0.05, Z(za) - 0.42, Z(za) - 0.12, 0.26, white); }
+      }
+    });
+  };
+  hood([[spread(0.5), low], [spread(0.12), low + 0.36], [inset(0.8), belt + 0.02]]);
+  if (top) hood(top(spread, inset));
+  kit.fine(() => {
+    for (const [x, y] of path.slice(1, 3)) { kit.post(P(x, y), Z(floor), Z(low), 0.16, trim); kit.post(P(x, y), Z(belt), Z(high), 0.16, trim); }
+    for (let i = 1; i < 4; i++) {
+      const p = kit.onWall(P(...path[i - 1]), P(...path[i])), l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+      kit.bar(p, 0, l, Z(floor + 0.5), Z(floor + 0.62), 0.07, white);
+      // The panel under the lower lights.
+      kit.bar(p, 0.1, l - 0.1, Z(floor + 0.06), Z(floor + 0.14), 0.05, white);
+    }
+  });
+  const xs = path.map((p) => p[0]), ys = path.map((p) => p[1]);
+  kit.solid(X(Math.min(...xs)), Y(Math.min(...ys)), X(Math.max(...xs)), Y(Math.max(...ys)));
+};
+
+// 704 Ninth. A gable with a truss and a spike to the street, a bay of two storeys under it and
+// another on Cherry with a pointed cap, and a porch with a vine in the corner to the north.
+register("tower-ninth-704", house((t) => {
+  const { kit, X, Y, Z, P, trim, dress, part, south, west, lean, posts, deck, stack } = t, white = "plain/" + trim, floor = 39.95;
+  const M = [480.4, -502.2, 491.4, -498.1], N = [483.4, -498.1, 490.3, -491.9], eave = 46.95, ridge = 49.12;
+  kit.body([
+    part(...M, eave, ridge, { roof: "gable", ridge: "across", storeys: 2, over: 0.68 }),
+    part(N[0], -500.15, N[2], N[3], 46.75, 49.05, { roof: "gable", ridge: "in", storeys: 2, over: 0.5 }),
+    part(490.3, -498.1, 496.1, -493.8, 44.9, 46.6, { roof: "hip", storeys: 2, over: 0.4 }),
+  ], { dress: dress(["front", "left"], 2, 3.4) });
+  const sash = { bars: [1, 2], ring: 0.13, lit: 0.25 };
+  // The south wall: two windows over two.
+  for (const [x, sill, head, w] of [[482.86, 44.28, 46.12, 0.72], [485.5, 44.25, 46.15, 0.72], [482.8, 40.65, 42.78, 0.66], [485.3, 40.62, 42.75, 0.7]]) south(M[1], x, sill, head, w, { ...sash, hood: 0.08 });
+  // The bay under the gable, whose hood runs up into the gable below an arch.
+  storeyBay(t, [[480.4, -498.7], [479.45, -498.7], [479.45, -501.6], [480.4, -501.6]], {
+    floor, low: 43.22, high: 46.35, belt: 44.0, inward: [1, 0],
+    top: (spread) => [[spread(0.42), 46.36], [spread(0.1), 46.72], [[[480.3, -499.0], [480.02, -499.5], [480.02, -500.8], [480.3, -501.3]], 47.45], [[[480.36, -499.75], [480.34, -499.9], [480.34, -500.4], [480.36, -500.55]], 47.98]],
+  });
+  for (const [y, w] of [[-499.32, 0.68], [-500.18, 0.7], [-501.05, 0.72]]) west(479.45, y, 40.6, 42.72, w, { ...sash, sill: false });
+  for (const [y, w] of [[-499.45, 0.62], [-500.25, 0.62], [-501.08, 0.64]]) west(479.45, y, 44.02, 45.86, w, { ...sash, sill: false });
+  for (const [sill, h] of [[40.6, 2.12], [44.02, 1.84]]) opening(kit, P(479.45, -501.6), P(480.4, -501.6), { x: 0.5, y: Z(sill), w: 0.5, h, trim, ...sash, sill: false });
+  // The bay on Cherry and its cap.
+  storeyBay(t, [[487, -502.2], [487, -503.1], [490.2, -503.1], [490.2, -502.2]], {
+    floor, low: 43.28, high: 46.4, belt: 43.98, inward: [0, 1],
+    top: (spread) => [[spread(0.62), 46.42], [spread(0.2), 46.78], [spread(-0.12), 47.05]],
+  });
+  // Over the cap the four sides run to a point with a spike.
+  const cap = [[486.9, -503.0], [490.3, -503.0], [490.3, -500.8], [486.9, -500.8]], tip = [488.55, -501.8, 48.3];
+  for (let i = 0; i < 4; i++) kit.plane([[...P(...cap[i]), Z(46.98)], [...P(...cap[(i + 1) % 4]), Z(46.98)], [...P(tip[0], tip[1]), Z(tip[2])]], "roof/shingle");
+  for (const x of [487.68, 488.56, 489.46]) { south(-503.1, x, 44.02, 45.88, 0.64, { ...sash, sill: false }); south(-503.1, x, 40.52, 42.78, 0.68, { ...sash, sill: false }); }
+  for (const [sill, h] of [[40.52, 2.26], [44.02, 1.86]]) opening(kit, P(487, -502.2), P(487, -503.1), { x: 0.45, y: Z(sill), w: 0.46, h, trim, ...sash, sill: false });
+  const spike = (x, y, z, high) => kit.fine(() => {
+    kit.post(P(x, y), Z(z) - 0.2, Z(z + high * 0.55), 0.1, "black");
+    kit.box([X(x) - 0.09, Y(y) - 0.09, Z(z + high * 0.3)], [X(x) + 0.09, Y(y) + 0.09, Z(z + high * 0.4)], "plain/black");
+    kit.post(P(x, y), Z(z + high * 0.55), Z(z + high), 0.045, "black");
+  });
+  spike(tip[0], tip[1], tip[2], 0.95);
+  spike(479.75, -500.15, 49.15, 1.05);
+  // The boards of the gable, with an arch between them that shades the hood of the bay.
+  kit.fine(() => {
+    const at = (y, z, o = 0.66) => [X(480.4 - o), Y(y), Z(z)], peak = [-500.15, 49.05];
+    for (const [y, z] of [[-502.95, 46.24], [-497.38, 46.24]]) {
+      kit.beam(at(y, z), at(...peak), 0.09, 0.34, white);
+      kit.beam(at(y, z - 0.02, 0.05), at(y, z - 0.02, 0.7), 0.1, 0.16, white);
+    }
+    const n = 8, arch = Array.from({ length: n + 1 }, (_, i) => { const a = (Math.PI * i) / n; return [-500.15 - 1.62 * Math.cos(a), 46.95 + 1.12 * Math.sin(a)]; });
+    for (let i = 0; i < n; i++) {
+      // Boards from the arch up to the slope.
+      const up = ([y]) => peak[1] - 0.12 - Math.abs(y - peak[0]) * 1.01, [a, b] = [arch[i], arch[i + 1]];
+      kit.beam(at(...a, 0.6), at(...b, 0.6), 0.08, 0.12, white);
+      if (up(a) > a[1] || up(b) > b[1]) kit.plane([at(b[0], b[1], 0.58), at(a[0], a[1], 0.58), at(a[0], Math.max(a[1], up(a)), 0.58), at(b[0], Math.max(b[1], up(b)), 0.58)], white);
+    }
+    kit.beam(at(-500.15, 48.0, 0.63), at(-500.15, 49.1, 0.63), 0.12, 0.12, white);
+  });
+  // The narrow window of the north wing, over the porch.
+  west(N[0], -493.95, 45.05, 46.15, 0.52, { ...sash, sill: false });
+  lean(481.6, -498.0, 483.4, -492.3, 43.22, 44.05, "right", { over: 0.4 });
+  deck(481.6, -498.0, 483.4, -492.3, floor);
+  posts([[481.7, -492.42], [481.7, -494.95], [481.7, -497.9]], floor, 43.05, 0.17);
+  kit.fine(() => {
+    kit.beam([X(481.62), Y(-492.2), Z(43.0)], [X(481.62), Y(-498.05), Z(43.0)], 0.14, 0.24, white);
+    kit.beam([X(481.62), Y(-492.36), Z(43.0)], [X(483.4), Y(-492.36), Z(43.0)], 0.14, 0.24, white);
+    kit.screen([X(481.68), Y(-492.45), Z(42.5)], [X(481.68), Y(-497.9), Z(42.5)], 0.38, "fringe", trim);
+  });
+  kit.rail(P(481.7, -492.42), P(481.7, -494.95), Z(floor), { high: 0.8, skin: trim });
+  kit.rail(P(483.4, -492.42), P(481.7, -492.42), Z(floor), { high: 0.8, skin: trim });
+  kit.steps(P(481.55, -496.2), [-1, 0], { wide: 1.6, top: Z(floor) - 0.02, skin: "plank", sides: "white" });
+  door(kit, P(N[0], N[3]), P(N[0], N[1]), { x: 4.75, y: 0, w: 0.95, h: 2.15, light: 0.35, trim, paint: "brown" });
+  west(N[0], -494.2, 40.6, 42.5, 0.75, sash);
+  stack(483.05, -500.15, 48.6, 49.95, { wide: 0.85, deep: 0.7 });
+}));
+
+// The barn of 704 on Cherry, with a white gable like a pediment over a door of two leaves.
+register("tower-cherry-barn", house((t) => {
+  const { kit, X, Y, Z, P, trim, plain, guess, part } = t, W = [496.2, -504.8, 500.1, -496.5], white = "plain/" + trim, floor = 39.55;
+  kit.body([part(...W, 42.85, 44.2, { roof: "gable", ridge: "in", over: 0.34 })], { dress: (s) => (s.side === "front" || s.side === "left" ? plain : guess(1, s.long, 3)) });
+  const p = kit.onWall(P(W[0], W[1]), P(W[2], W[1]));
+  door(kit, P(W[0], W[1]), P(W[2], W[1]), { x: 2.95, y: Z(floor + 0.08), w: 1.5, h: 2.05, light: 0.28, trim, paint: "white" });
+  kit.fine(() => {
+    kit.bar(p, -0.3, 4.2, Z(42.62), Z(42.78), 0.32, white);
+    kit.bar(p, 0, 0.26, Z(floor), Z(42.62), 0.06, "plain/grey");
+    // Two tall lights in the leaves.
+    for (const x of [2.58, 3.32]) kit.plane([p(x - 0.24, Z(floor + 0.75), 0.06), p(x + 0.24, Z(floor + 0.75), 0.06), p(x + 0.24, Z(41.62), 0.06), p(x - 0.24, Z(41.62), 0.06)], "plain/grey");
+  });
+}));
+
+// 912 Cherry, whose long roof with two chimneys shows over the barn, and its porch at the end.
+register("tower-cherry-912", house((t) => {
+  const { kit, X, Y, Z, trim, plain, guess, part, south, lean, posts, deck, stack } = t, W = [502.6, -503, 507.6, -493.9], floor = 39.9;
+  kit.body([part(...W, 43.95, 46.0, { roof: "gable", ridge: "in", over: 0.5 })], { dress: (s) => (s.side === "front" ? plain : guess(1, s.long, 3)) });
+  lean(502.6, -504.5, 507.6, -503, 43.12, 43.65, "back", { over: 0.35 });
+  deck(502.6, -504.5, 507.6, -503, floor);
+  posts([[502.75, -504.4], [505.1, -504.4], [507.45, -504.4]], floor, 43.0, 0.13);
+  kit.fine(() => { for (const [x, s] of [[502.75, 1], [505.1, -1], [505.1, 1], [507.45, -1]]) kit.beam([X(x), Y(-504.4), Z(42.45)], [X(x + s * 0.5), Y(-504.4), Z(43.0)], 0.06, 0.1, "plain/" + trim); });
+  south(W[1], 503.7, 40.7, 42.4, 0.8, { bars: [1, 2] });
+  south(W[1], 506.5, 40.7, 42.4, 0.8, { bars: [1, 2] });
+  south(W[1], 505.1, 44.1, 45.1, 0.6, { bars: [1, 2] });
+  stack(505.1, -496.85, 45.3, 46.75, { wide: 0.5, deep: 0.62 });
+  stack(504.6, -498.2, 44.6, 46.65, { wide: 0.6, deep: 0.75 });
+}));
+
+// 714 Ninth. A low gable to the street whose roof runs on over the porch, a long side with two
+// windows far back, and a kitchen under a leaning roof.
+register("tower-ninth-714", house((t) => {
+  const { kit, X, Y, Z, P, trim, plain, guess, part, south, west, posts, deck, lean, stack } = t, W = [479.95, -467.8, 488, -461.8], floor = 39.45;
+  kit.body([part(...W, 42.15, 44.0, { roof: "gable", ridge: "across", over: 0.45 })], { dress: (s) => (s.side === "front" || s.side === "left" ? plain : guess(1, s.long, 3)) });
+  // The kitchen, lower and lower toward the east.
+  for (const [a, b] of [[P(488, -467.8), P(490.4, -467.8)], [P(490.4, -467.8), P(490.4, -461.8)], [P(490.4, -461.8), P(488, -461.8)]]) kit.wall(a, b, Z(41.25), plain, { relief: false });
+  kit.plane([[...P(488, -467.8), Z(41.2)], [...P(490.4, -467.8), Z(41.2)], [...P(490.4, -467.8), Z(41.25)], [...P(488, -467.8), Z(42.0)]], "plain/white");
+  lean(488, -467.8, 490.4, -461.8, 41.22, 42.0, "left", { over: 0.25 });
+  kit.solid(X(488), Y(-467.8), X(490.4), Y(-461.8));
+  for (const x of [485.45, 486.88]) south(W[1], x, 40.05, 41.55, 0.72, { bars: [1, 2] });
+  for (const y of [-464.6, -466.2]) west(W[0], y, 40.15, 41.62, 0.68, { bars: [1, 2] });
+  door(kit, P(W[0], W[3]), P(W[0], W[1]), { x: 1.2, w: 0.9, h: 2.0, light: 0, trim, paint: "brown" });
+  lean(478.3, -467.8, 479.95, -461.8, 41.45, 41.98, "right", { over: 0.25 });
+  deck(478.3, -467.8, 479.95, -461.8, floor);
+  posts([[478.4, -467.7], [478.4, -464.8], [478.4, -461.9]], floor, 41.4, 0.12);
+  kit.steps(P(478.3, -466.2), [-1, 0], { wide: 1.2, top: Z(floor) - 0.02, skin: "plank", sides: "white" });
+  stack(481.65, -464.8, 43.7, 44.85, { wide: 0.6, deep: 0.6 });
 }));
