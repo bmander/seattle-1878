@@ -74,7 +74,7 @@ def rows():
     # Its east side lies under the street, for the fade must not reach the walk.
     ring = [(-3, 56), (-3, 182), (-30, 184), (-54, 176), (-60, 140), (-60, 80), (-50, 60), (-30, 52)]
     add('Y-belltown-1884', 'Lots at Front and Virginia', 'yard', 'The ground of 1878 lies up to six metres too low here. The spots are the feet of the houses, fences and stumps in photograph BU, and the rough fill of Virginia Street west of Front. The foot of 1725 Front agrees with the view from the shore of 1881. '
-        'Nothing tells of filling outside the streets, so the ground keeps this height.', 'the ground between the spots, what lies behind the camera, and the date', outline=[a for e, s in ring for a in place(e, s)], fade=9, step=2,
+        'Nothing tells of filling outside the streets, so the ground keeps this height.', 'the ground between the spots, what lies behind the camera, and the date', outline=[a for e, s in ring for a in place(e, s)], surface='dirt', fade=9, step=2,
         spots=[[*place(e, s), z] for e, s, z in SPOTS], **lots)
     del out[-1]['end']
     bare = [(-12.4, -66), (-12.4, 176), (-75, 176), (-90, 60), (-90, -38), (-67, -38), (-67, -66)]

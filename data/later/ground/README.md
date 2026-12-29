@@ -56,6 +56,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   photograph CT and the heights printed in 1893.
 - `yards-belltown-1884.json`: the lots at Front and Virginia with the fill of that street, fences, stumps, burnt trunks and brush,
   read from photograph BU by `seattle/fits/fit_belltown_yards.py`.
+- `yards-belltown-second.json`: the hollow at Second and Virginia, fences, stumps, burnt trunks and brush, read from photograph IA.
+  `python3 -m seattle.fits.fit_belltown_second` makes the whole file. The cart tracks are in `streets.json`.
 - `yards-belltown-1882.json`: the ground about Front and Bell and the slope below the camera, two fences and a rail,
   stumps, burnt trunks and brush, read from photograph BE.
 - `yards-after-the-fire.json`: the bare lots, the brush, the fence and the poles on both sides of Columbia between Third
