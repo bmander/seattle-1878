@@ -185,6 +185,8 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Fremont, Edgewater, Latona and Brooklyn, a second look](fremont-latona.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
 - [After the fire · Second Avenue in 1889 and the hillside above Columbia Street in 1890](after-the-fire.md)
+- [The great fire · the houses round Pike and Second on 6 June 1889](after-the-fire-pike.md)
+- [The ruins of June 1889 · Front Street, the Post Building and the bank of Dexter Horton](after-the-fire-ruins.md)
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
 - [Capitol Hill and the lakes: Columbia School, Lake View Avenue, Leschi and Madison Park](capitol-hill.md)
 - [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)

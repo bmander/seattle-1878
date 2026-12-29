@@ -33,6 +33,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   makes the whole file. The clearings `C-1902-…` in `cleared.json` go with it.
 - `yards-fremont-1903.json`: the poles, rail, brush, fruit trees and the walk that photographs IE and IF of 1903 show in
   Fremont, and the fences of two homes. The curve of the track in IF is in `carlines.json`.
+- `yards-after-the-fire-ruins.json`: the burnt lots, cellars and wharves of June and July 1889, bare earth and burnt planks, from
+  photographs BN, CV, EE, HK and HL. `docs/research/after-the-fire-ruins.md` has the evidence.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
@@ -97,6 +99,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
 - `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
+- `yards-after-the-fire-pike.json`: the open field between Pike and Union, the light fences about it, the poles on Second and
+  the bushes of the yards at Pike, read from photograph CU. Three board fences are in `fences.json`.
 - `yards-yesler-city-hall.json`: the poles on Yesler and Third, and the steep walk at Fourth, from photograph EP. The fence beside it is in `fences.json`.
 - `yards-yesler-hill.json`: the bank below 227 Alder, the lots of 415 to 421 Terrace, 402 Fifth and 523 Terrace, two walks down Terrace, and the
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.

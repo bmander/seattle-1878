@@ -153,9 +153,9 @@ register("atf-third-713", house((k) => {
 
 // ---- The small false front on the alley, with two tall windows under a white cornice, in CV
 // and HM. It is later than the map of 1888 and gone before the Seattle Block. CV and HM look
-// almost the same way, so it may be 2 m off from west to east. Its depth is a guess.
+// almost the same way, so it may be 2 m off from west to east. No side of it shows in CV, so it is shallow here.
 register("atf-alley-front", house((k) => {
-  const { kit, X, Y, Z, P, trim, plain, guess, part, west } = k, l = -169, r = -161, s = -470.5, n = -466.2, top = -31.35;
+  const { kit, X, Y, Z, P, trim, plain, guess, part, west } = k, l = -169, r = -166.6, s = -470.5, n = -466.2, top = -31.35;
   const main = part(l + 0.05, s, r, n, -32.1, -32, { roof: "flat", storeys: 1 });
   kit.body([main], { dress: (q) => (q.side === "left" ? plain : guess(1, q.long)) });
   kit.box([X(l), Y(s), Z(-32.2)], [X(l) + 0.15, Y(n), Z(top)], "clapboard/" + k.paint);

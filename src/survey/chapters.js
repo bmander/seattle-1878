@@ -78,6 +78,7 @@ export const titles = {
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "south-of-jackson": "South of Jackson Street",
+  "after-the-fire": "After the fire · Second Avenue and the slope above Columbia Street",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "water-tower": "The houses seen from the water tower",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
@@ -117,6 +118,7 @@ export function chapters(site) {
   if (id === "S449") add("mill-street-white-gable");
   if (id === "S441") add("madison-above-second");
   if (id === "S005") add("house-5");
+  if (["S209","S429","S494","S496","S1034"].includes(id)) add("after-the-fire");
   if (id === "S274") add("stewart-124");
   if (["S273","S274","S439","S440"].includes(id)) add("front-and-stewart");
   if (id === "S001") add("brown-church");
