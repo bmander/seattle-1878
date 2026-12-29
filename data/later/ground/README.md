@@ -16,6 +16,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   along the line, and `paint` can be grey. `board` is the width of a board and `gap` the space beside it.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
+- `yards-third-avenue-1903.json`: the trees, the poles and the open lots along Third Avenue in photograph CY. Written by
+  `seattle/fits/fit_third_avenue_yards.py`, as are the records `VY0101` to `VY0108` of the streets and the rails.
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
   photograph FJ and a picture of 1900. The fence and the flagpole are in the model.
 - `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.

@@ -7,7 +7,9 @@
 //                      that on Post. CY itself gives the stack its place, the width of its
 //                      foot, 6.9 m, and of its shaft, 4.4 m.
 //   lumber-exchange    Second and Seneca, 1903. The north side and the cornice are from CY.
-//   hotel-federal      Third and Pine. The turret, the cornice and the oriel on Pine are from CY.
+//   third-avenue-row   the saloon, the lodgings and the low front south of Pike on Fourth.
+//   hotel-federal      Third and Pine. The upper floor on Pine, dark timber and light panels, the
+//                      oriel, the turret and the roof are measured in CY. Third repeats Pine.
 //   third-avenue-brick the business blocks of 1893 to 1903, see below.
 import { register } from "./index.js";
 import { opening } from "./church-parts.js";
@@ -69,25 +71,43 @@ register("lumber-exchange", (kit) => {
 
 register("hotel-federal", (kit) => {
   // u runs west along Pine, v south along Third.
-  const path = [[-16.5, -17.7], [16.5, -17.7], [16.5, -0.3], [-1.5, -0.3], [-1.5, 17.7], [-16.5, 17.7]], high = 11, first = 5.3, paint = "tan", trim = "cream";
-  const wall = kit.facade({ on: "clapboard", paint, trim, storeys: 2, first, window: "pair", foot: "stone", lit: 0.35, belts: true });
-  const looks = [{ bays: 7, ground: "shop" }, { bays: 0 }, { bays: 4, window: "sash" }, { bays: 4, window: "sash" }, { bays: 3, window: "sash" }, { bays: 7, ground: "shop" }];
+  const path = [[-16.5, -17.7], [16.5, -17.7], [16.5, -0.3], [-1.5, -0.3], [-1.5, 17.7], [-16.5, 17.7]], high = 11.2, first = 5.3, paint = "cream", trim = "white", dark = "plain/brown";
+  const wall = kit.facade({ on: "plain", paint, trim, storeys: 2, first, window: "pair", foot: "stone", lit: 0.35, bays: 0 });
+  const looks = [{ ground: "shop" }, {}, { on: "clapboard", bays: 4, window: "sash" }, { on: "clapboard", bays: 4, window: "sash" }, { on: "clapboard", bays: 3, window: "sash" }, { ground: "shop" }];
   path.forEach((p, i) => kit.wall(p, path[(i + 1) % 6], high, { ...wall, ...looks[i] }));
-  kit.flat(path, high - 0.35, "tinroof/tin");
-  kit.cornice([path[5], path[0], path[1]], high - 0.9, { high: 0.95, out: 0.6, skin: trim, style: "bracket", every: 0.9, closed: false });
+  kit.flat(path, high - 0.05, "tinroof/tin");
+  // The upper floor toward both streets: light panels between dark posts, windows three by three,
+  // two white lines under the brackets, and a skirt of shingles below the edge of the roof.
+  const u = -9.5, v = path[0][1];
+  for (const [a, b, long, groups] of [[path[0], path[1], 33, [3.4, 10.3, 14.6, 20.8, 27]], [path[5], path[0], 35.4, [3.5, 9.8, 16.1, 22.4, 28.7]]]) {
+    const p = kit.onWall(a, b);
+    kit.quad(p(0, 10.35, 0.75), p(long, 10.35, 0.75), p(long, high, 0), p(0, high, 0), "roof/shingle");
+    kit.quad(p(long, 10.35, 0.75), p(0, 10.35, 0.75), p(0, 10.3, 0), p(long, 10.3, 0), dark);
+    for (const x of groups) for (const e of [-0.62, 0, 0.62]) opening(kit, a, b, { x: x + e, y: 6.2, w: 0.48, h: 2.4, trim: "brown", ring: 0.08, bars: [1, 3], sash: "brown", lit: 0.35 });
+    kit.fine(() => {
+      for (const [y0, y1, out, skin] of [[10.05, 10.35, 0.3, dark], [9.55, 9.68, 0.28, "plain/white"], [9.2, 9.33, 0.28, "plain/white"], [8.95, 9.2, 0.1, dark], [9.33, 9.55, 0.1, dark], [5.65, 6, 0.14, dark], [4.95, 5.15, 0.2, dark]]) kit.bar(p, 0, long, y0, y1, out, skin);
+      for (let x = 0.4; x < long; x += 0.95) kit.bar(p, x - 0.12, x + 0.12, 9.68, 10.1, 0.5, dark);
+      for (const x of groups) for (const e of [-1.05, 1.05]) kit.bar(p, x + e - 0.16, x + e + 0.16, 5.15, 9, 0.1, dark);
+    });
+  }
   // The turret over the corner, with an open top under a bell of shingles and a tall pole.
-  const at = [path[0][0] + 0.2, path[0][1] + 0.2];
-  kit.turret({ at, wide: 3, sides: 8, from: 0, high: 12.6, facade: { ...wall, storeys: 3, first, bays: 1, window: "sash", ground: "same" }, roof: "none" });
-  kit.lathe(at, [[2.1, 12.5], [1.85, 13], [1.5, 14.1], [0.95, 15.1], [0.25, 15.6], [0.05, 15.8]], { sides: 12, skin: "roof/shingle" });
-  kit.post(at, 15.6, 22, 0.12, "white");
-  // The oriel on Pine under its own small gable.
-  const u = -8.9, v = path[0][1];
-  kit.box([u - 1.5, v - 0.9, first + 0.3], [u + 1.5, v, high - 0.6], "clapboard/" + paint, { under: true });
-  for (const s of [-0.7, 0.7]) opening(kit, [u - 1.5, v - 0.9], [u + 1.5, v - 0.9], { x: 1.5 + s, y: first + 1.4, w: 0.85, h: 2.3, trim, bars: [1, 2] });
-  kit.gable([u - 1.7, v - 1.1, u + 1.7, v + 2], high - 0.6, 1.5, { along: "v", over: 0.2, trim });
-  kit.wall([u - 1.5, v - 0.9], [u + 1.5, v - 0.9], 0.02, { ...wall, bays: 0, storeys: 1 }, { from: high - 0.6, gable: 1.4 });
-  kit.chimney([8, -9], high - 0.4, high + 1.8);
-  kit.chimney([-9, 6], high - 0.4, high + 1.8);
+  const at = [path[0][0] + 0.1, path[0][1] + 0.2], ring = (r) => Array.from({ length: 8 }, (_, i) => [at[0] + r * Math.cos(((i + 0.5) * Math.PI) / 4), at[1] + r * Math.sin(((i + 0.5) * Math.PI) / 4)]);
+  kit.turret({ at, wide: 3.4, sides: 8, from: 0, high: 12.4, facade: { ...wall, storeys: 3, first, bays: 1, window: "sash", ground: "same" }, roof: "none" });
+  kit.fine(() => {
+    const c = ring(1.72);
+    c.forEach((a, i) => kit.beam([...a, 0], [...a, 12.3], 0.24, 0.24, dark, { ends: false, seed: i }));
+    for (const [z0, z1] of [[5, 5.3], [5.75, 6], [9.1, 9.4], [10.1, 10.4], [12, 12.4]]) kit.band(c, z0, z1, 0.06, dark, { closed: true });
+  });
+  kit.lathe(at, [[2.55, 12.35], [2.1, 12.75], [1.5, 13.7], [1.05, 14.6], [0.55, 15.4], [0.05, 15.9]], { sides: 8, skin: "roof/shingle" });
+  kit.post(at, 15.6, 20.5, 0.12, "white");
+  // The oriel on Pine under its own small gable, white with a dark edge.
+  kit.box([u - 1.05, v - 0.9, first + 0.3], [u + 1.05, v, high - 1.1], "plain/brown", { under: true });
+  for (const s of [-0.55, 0.55]) for (const [y, h] of [[6.2, 2.2], [8.65, 0.8]]) opening(kit, [u - 1.05, v - 0.9], [u + 1.05, v - 0.9], { x: 1.05 + s, y, w: 0.7, h, trim: "brown", ring: 0.08, bars: [1, 1], sash: "brown", lit: 0.35 });
+  kit.gable([u - 1.35, v - 1.1, u + 1.35, v + 2], high - 1.1, 1.75, { along: "v", over: 0.25, trim: "brown" });
+  kit.wall([u - 1.35, v - 1.08], [u + 1.35, v - 1.08], 0.02, { ...wall, storeys: 1 }, { from: high - 1.1, gable: 1.6 });
+  // What stands on the roof: a stack, skylights with raised lids and hatches.
+  for (const [l, f, r, b, tall, skin] of [[-10.2, 8.4, -8.4, 10, 0.8, "plain/tin"], [-9.8, 3.5, -7.5, 4.7, 0.45, "glass/slate"], [-9.9, -13.6, -8.3, -12, 0.9, "boards/weathered"], [-5.8, -5.2, -4.6, -4.2, 1.3, "brick/brick"], [-9, 0.4, -8.2, 1.1, 0.9, "plain/tin"]]) kit.box([l, f, high - 0.05], [r, b, high + tall], skin);
+  kit.lean([-9.8, 3.3, -7.4, 4.9], high + 0.4, high + 0.85, { up: "back", over: 0.1, trim: "weathered" });
 });
 
 // The brick blocks that went up round Third between 1893 and 1903. Their plans, storeys and
@@ -124,14 +144,18 @@ const BRICKS = {
   // a court open to the south.
   VY0011: { paint: "cream", trim: "white", roof: "plain/canvas", walls: { front: { ...FRONT, bays: 8, window: "lintelpair" }, right: { ...FRONT, bays: 8, window: "lintelpair" }, back: { bays: 8 } }, wells: [[8, -4.4, 17, 2.8]], crown: true, huts: [[-14.2, -7, -11, -4.4, 2.2, "brick/buff"]],
     holes: { left: [[12.1, 8.6, 1.3, 2.3, "round"], [15.8, 8.6, 1.3, 2.3, "round"], [19.3, 8.7, 1.3, 2.3, "round"], [22.9, 8.8, 1.3, 2.3, "round"], [26.4, 8.9, 1.3, 2.3, "round"], [29.6, 8.9, 1.3, 2.3, "round"]] } },
-  // The Arcade Building of 1903. Of its long front CY shows the upper part, dark, with piers.
   // The Burke Building of 1890, then the Plaza House, with the round oriel at the corner and a long
   // board on posts over the north edge of its roof.
   PK0648: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "roundpair" }, left: { ...FRONT, bays: 6, window: "roundpair" }, back: { bays: 4 } }, oriel: true, huts: [[2, 0, 5, 3, 1.4, "boards/weathered"]],
     signs: [{ side: "right", from: 0.4, to: 18.7, z: 12, high: 1.6, text: "PLAZA HOUSE. FURNISHED ROOMS", board: "black", ink: "white", posts: true }] },
   // The Abbott, whose board stands over its cornice on Pike near the corner of Third.
   UN0001: { paint: "brick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 15 }, right: { bays: 6, window: "lintel" }, back: { bays: 9 } }, huts: [[-13, -3, -9, 0, 1.2, "glass/slate"], [-3, -3, 1, 0, 1.2, "glass/slate"], [7, -3, 11, 0, 1.2, "glass/slate"]],
-    signs: [{ side: "front", from: 30.4, to: 37.2, z: 12.4, high: 1.4, text: "ABBOTT", board: "black", ink: "white", posts: true }] },
+    chimneys: [[5, 8]], signs: [{ side: "front", from: 30.4, to: 37.2, z: 12.4, high: 1.4, text: "ABBOTT", apart: true, board: "black", ink: "white" }] },
+  // The Lincoln Hotel, seven floors with light wells and a garden on the roof by the map. CY has its north and west sides.
+  VY0020: { paint: "tan", trim: "white", roof: "tarroof/tar", walls: { front: { bays: 9, window: "lintelpair" }, right: { bays: 9, window: "lintelpair" }, back: { bays: 4 }, left: { bays: 9 } }, crown: true, wells: [[-12.9, -13.7, -8, -7.5], [9, -4.9, 13.4, -0.4], [9, -14.5, 13.4, -10]], huts: [[-3.6, -9, 3.6, 9.5, 2.4, "glass/slate"]] },
+  // Rooms over shops below Seneca. CY has its plain light north wall, and the map a tiled front.
+  VY0027: { paint: "tan", trim: "white", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "lintelpair" }, back: { bays: 6 } }, huts: [[-1.5, -6, 1.5, 13, 0.8, "glass/slate"]] },
+  // The Arcade Building of 1903. Of its long front CY shows the upper part, dark, with piers.
   VY0012: { paint: "darkbrick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 22, window: "triple", piers: true }, right: { bays: 5 }, left: { bays: 5 }, back: { bays: 20 } }, crown: true, huts: [[-30, -2, -14, 4, 1.8, "glass/slate"], [10, -2, 26, 4, 1.8, "glass/slate"]] },
 };
 register("third-avenue-brick", (kit, r) => {
@@ -179,12 +203,16 @@ register("third-avenue-brick", (kit, r) => {
     const i = sides.indexOf(q.side), at = kit.onWall(c[i], c[(i + 1) % 4]), a = at(q.from, 0, 0).slice(0, 2), b = at(q.to, 0, 0).slice(0, 2), p = kit.onWall(a, b, q.z);
     kit.quad(p(0, 0, 0.14), p(q.to - q.from, 0, 0.14), p(q.to - q.from, q.high, 0.14), p(0, q.high, 0.14), "plain/" + q.board);
     kit.quad(p(q.to - q.from, 0, 0.02), p(0, 0, 0.02), p(0, q.high, 0.02), p(q.to - q.from, q.high, 0.02), "boards/weathered");
-    kit.letters(q.text, a, b, q.z + q.high * 0.13, q.high * 0.76, { font: 1, ink: q.ink, board: q.board, out: 0.17 });
+    if (q.apart) [...q.text].forEach((c, i, l) => {
+      const at = (n) => p(0.25 + ((q.to - q.from - 0.5) * n) / l.length, 0, 0).slice(0, 2);
+      kit.letters(c, at(i), at(i + 1), q.z + q.high * 0.08, q.high * 0.86, { font: 1, ink: q.ink, board: q.board, out: 0.17, fill: 1 });
+    });
+    else kit.letters(q.text, a, b, q.z + q.high * 0.13, q.high * 0.76, { font: 1, ink: q.ink, board: q.board, out: 0.17 });
     for (const [x0, x1, y0, y1] of [[0, q.to - q.from, 0, 0.12], [0, q.to - q.from, q.high - 0.12, q.high], [0, 0.12, 0, q.high], [q.to - q.from - 0.12, q.to - q.from, 0, q.high]]) kit.bar(p, x0, x1, y0, y1, 0.2, "plain/white");
     for (let x = 0.3; x < q.to - q.from; x += 2.4) kit.beam(p(x, high - q.z, -0.05), p(x, q.high * 0.8, -0.05), 0.1, 0.1, "plain/weathered"), kit.beam(p(x, high - q.z, -1.6), p(x, q.high * 0.7, -0.05), 0.08, 0.08, "plain/weathered");
   }
   if (s.oriel) kit.turret({ at: [-w + 0.2, -d + 0.2], wide: 2.8, sides: 16, from: high / r.storeys + 0.7, high: top - high / r.storeys - 0.4, facade: { ...dress, on: "plain", paint: s.trim, storeys: 2, first: high / r.storeys, bays: 1, window: "sash" }, roof: "cone", rise: 2.6, trim: s.trim });
-  for (const [u, v] of [[w - 0.7, d * 0.45], [-w + 0.7, d * 0.6]]) kit.chimney([u, v], high, top + 1.1, { wide: 0.65, deep: 0.95 });
+  for (const [u, v] of s.chimneys ?? [[w - 0.7, d * 0.45], [-w + 0.7, d * 0.6]]) kit.chimney([u, v], high, top + 1.1, { wide: 0.65, deep: 0.95 });
 });
 
 // Engine House No. 2 as CY shows it from behind: a long gable roof now runs north from the hip of
@@ -208,9 +236,9 @@ register("engine-house-2-1903", (kit) => {
   opening(kit, s, t, { x: 5.5, y: 3.2, w: 1.0, h: 1.75, trim, bars: [1, 2], lit: 0.2 });
   opening(kit, s, t, { x: 10.8, y: 3.1, w: 0.95, h: 1.75, trim, bars: [1, 2], lit: 0.2 });
   // The dormer on Third: windows in a row under a roof that leaves the slope low.
-  const d = [-1, 6.6], front = l - 0.05, back = l + 3.7, top = eave + 0.9;
-  kit.wall([front, d[1]], [front, d[0]], 2.6, { ...wall, storeys: 1, first: 0, corners: true, bays: 4 }, { from: eave - 1.7, foot: 0 });
-  for (const v of d) kit.plane(v > 0 ? [[back, v, top + 1.35], [front, v, top], [front, v, eave - 0.5]] : [[front, v, eave - 0.5], [front, v, top], [back, v, top + 1.35]], "clapboard/" + paint);
+  const d = [-1, 9.6], front = l - 0.05, back = m - 0.9, top = eave + 1.9;
+  kit.wall([front, d[1]], [front, d[0]], 3.6, { ...wall, storeys: 1, first: 0, corners: true, bays: 4 }, { from: eave - 1.7, foot: 0 });
+  for (const v of d) kit.plane(v > 0 ? [[back, v, top + 1.45], [front, v, top], [front, v, eave - 0.5]] : [[front, v, eave - 0.5], [front, v, top], [back, v, top + 1.45]], "clapboard/" + paint);
   kit.quad([front - 0.4, d[1] + 0.3, top - 0.1], [front - 0.4, d[0] - 0.3, top - 0.1], [back + 0.4, d[0] - 0.3, top + 1.5], [back + 0.4, d[1] + 0.3, top + 1.5], rf);
   kit.quad([front - 0.4, d[0] - 0.3, top - 0.12], [front - 0.4, d[1] + 0.3, top - 0.12], [back + 0.4, d[1] + 0.3, top + 1.4], [back + 0.4, d[0] - 0.3, top + 1.4], "plain/" + trim);
   // The front of 1890: two doors for the engines and the open arches over them.
@@ -229,6 +257,37 @@ register("engine-house-2-1903", (kit) => {
 
 // The white cottage behind the engine house. Its north side, the west gable and the roof are
 // measured, the rest is a guess.
+// The white wooden row on Fourth south of Pike: walls to the flat top, with the windows of CY.
+const ROW = {
+  UN0836: { holes: { front: [[2.15, 2.9, 0.8, 1.85], [3.75, 2.9, 0.75, 1.85]], right: [[2.2, 3, 0.9, 2.1], [8.5, 3, 0.8, 1.8], [11.2, 3, 0.8, 1.9]] }, shop: 2.35 },
+  UN0050: { holes: { front: [[2.45, 2.75, 0.85, 1.95], [7.2, 2.6, 0.85, 2.1], [0.7, 0.4, 0.8, 1.7], [2.3, 0.5, 0.8, 1.8]] }, step: [2.9, 6.1, 0.85] },
+  UN0837: { low: true },
+};
+register("third-avenue-row", (kit, r) => {
+  const s = ROW[r.id], [w, d] = [r.size[0] / 2, r.size[1] / 2], high = r.wall, trim = "white", c = corners([-w, -d, w, d]);
+  const wall = kit.facade({ on: "clapboard", paint: r.paint, trim, storeys: 2, first: high / 2, window: "sash", foot: "boards", lit: 0.3, bays: 0, corners: true });
+  if (s.low) {
+    // Open below a wide white fascia, with a roof that rises to the middle of the lot.
+    ["front", "right", "back", "left"].forEach((side, i) => i && kit.wall(c[i], c[(i + 1) % 4], high, { ...wall, storeys: 1, on: "boards", paint: "weathered" }));
+    kit.wall([c[0][0], c[0][1] + 0.9], [c[1][0], c[1][1] + 0.9], high, { ...wall, storeys: 1, on: "boards", paint: "brown" });
+    kit.gable([-w, -d, w, d], high, 1.5, { along: "u", over: 0.3, trim, ends: [0.1, 0.1] });
+    for (const x of [-w, w]) kit.quad(...(x < 0 ? [[x, d, high], [x, -d, high], [x, 0, high + 1.5], [x, 0, high + 1.5]] : [[x, -d, high], [x, d, high], [x, 0, high + 1.5], [x, 0, high + 1.5]]), "boards/weathered");
+    kit.box([-w, -d - 0.05, high - 0.85], [w, -d + 0.1, high], "plain/white", { under: true });
+    for (let x = -w + 0.12; x <= w; x += (2 * w - 0.24) / 5) kit.beam([x, -d + 0.05, 0], [x, -d + 0.05, high - 0.8], 0.18, 0.18, "plain/white");
+    return;
+  }
+  ["front", "right", "back", "left"].forEach((side, i) => {
+    const [a, b] = [c[i], c[(i + 1) % 4]], shop = side === "front" && s.shop;
+    kit.wall(a, b, high, shop ? { ...wall, ground: "shop", first: s.shop } : wall);
+    for (const [x, y, wide, tall] of s.holes[side] ?? []) opening(kit, a, b, { x, y, w: wide, h: tall, trim, bars: [1, 2], lit: 0.3 });
+  });
+  kit.flat(c, high - 0.45, "tarroof/tar");
+  c.forEach((a, i) => kit.quad([...c[(i + 1) % 4], high - 0.45], [...a, high - 0.45], [...a, high], [...c[(i + 1) % 4], high], "boards/weathered"));
+  kit.cornice(c, high - 0.2, { high: 0.2, out: 0.12, skin: trim, style: "plain", closed: true });
+  if (s.step) kit.box([-w + s.step[0], -d - 0.02, high - 0.02], [-w + s.step[1], -d + 0.2, high + s.step[2]], "clapboard/white");
+  if (s.shop) kit.box([-w, -d - 1.1, s.shop], [w, -d, s.shop + 0.12], "plain/weathered", { under: true });
+  kit.chimney([0.4, d * 0.4], high - 0.45, high + 1);
+});
 register("third-avenue-cottage", (kit, rec) => {
   const [w, d] = [rec.size[0] / 2, rec.size[1] / 2], high = rec.wall, rise = rec.rise, trim = "white", c = corners([-w, -d, w, d]);
   const wall = kit.facade({ on: "clapboard", paint: "white", trim, storeys: 1, first: 0, window: "sash", foot: "boards", lit: 0.3, corners: true, bays: 0 });
@@ -264,4 +323,53 @@ register("third-avenue-bank-house", (kit, rec) => {
   kit.lean([-3.4, -d - 1.8, 1.6, -d], 2.7, 3.3, { up: "back", trim });
   for (const u of [-3.2, -0.9, 1.4]) kit.post([u, -d - 1.55], 0, 2.7, 0.14, trim);
   kit.chimney([1.9, 1.4], high + 0.8, high + rec.rise + 0.7);
+});
+
+// The First Presbyterian Church on Fourth and Spring. The map of 1893 has its plan while it was
+// being built, that of 1905 40 feet to the eave. The north side, the ridge with its vent and the
+// gable walls at both ends are measured in CY, where it has no tower. The rest is a guess.
+register("first-presbyterian", (kit, rec) => {
+  const [w, d] = [rec.size[0] / 2, rec.size[1] / 2], eave = 12.2, ridge = 24.9, paint = "buff", trim = "sandstone", on = "brick/" + paint, stone = "plain/" + trim, c = corners([-w, -d, w, d]);
+  const wall = kit.facade({ on: "brick", paint, trim, bays: 0, foot: "stone" }), slope = (ridge - eave) / w;
+  c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], eave, wall, i % 2 ? {} : { gable: ridge - eave + 0.5 }));
+  for (const s of [-1, 1]) {
+    const q = [[s * (w + 0.4), -d + 0.4, eave - 0.4 * slope], [s * (w + 0.4), d - 0.4, eave - 0.4 * slope], [0, d - 0.4, ridge], [0, -d + 0.4, ridge]];
+    kit.plane(s > 0 ? q : q.reverse(), "slateroof/slateroof");
+    kit.eaves([[s * w, -s * d], [s * w, s * d]], eave - 0.3, { trim, over: 0.35, deep: 0.25, closed: false });
+    // Pairs of windows under light hoods, with a row in the basement storey below.
+    const [a, b] = s > 0 ? [c[1], c[2]] : [c[3], c[0]], p = kit.onWall(a, b);
+    for (const v of [-13.7, -8, -1.4, 5.2, 11]) for (const e of [-0.65, 0.65]) {
+      const x = s > 0 ? v + e + d : d - v - e;
+      opening(kit, a, b, { x, y: 8.2, w: 0.85, h: 2.4, trim, ring: 0.1, bars: [1, 2], lit: 0.2 });
+      kit.fine(() => kit.bar(p, x - 0.55, x + 0.55, 10.6, 10.95, 0.12, "plain/white"));
+      opening(kit, a, b, { x, y: 2.2, w: 0.85, h: 2.6, trim, ring: 0.1, bars: [1, 2], lit: 0.3 });
+    }
+    kit.fine(() => { kit.bar(p, 0, 2 * d, 7.2, 7.45, 0.1, stone); kit.bar(p, 0, 2 * d, 1.2, 1.5, 0.12, stone); });
+  }
+  // The gable walls stand over the roof under a coping.
+  for (const [a, b, s] of [[c[0], c[1], -1], [c[2], c[3], 1]]) {
+    const p = kit.onWall(a, b);
+    for (const e of [-1, 1]) kit.beam(p(w + e * (w + 0.1), eave + 0.2, -0.15), p(w, ridge + 0.55, -0.15), 0.5, 0.25, stone);
+    kit.plane([[-w, s * (d - 0.35), eave], [0, s * (d - 0.35), ridge + 0.45], [w, s * (d - 0.35), eave]], on);
+    for (const [x, y, wide, high] of [[w, 9, 3.4, 7.5], [w - 5, 9, 1.4, 4], [w + 5, 9, 1.4, 4], [w - 5.5, 2.4, 1.4, 3], [w + 5.5, 2.4, 1.4, 3]]) opening(kit, a, b, { x, y, w: wide, h: high, head: "round", trim, ring: 0.2, bars: [Math.round(wide), 4], sides: 8, lit: 0.3 });
+  }
+  // The entry on Fourth's far side, toward the alley, as both maps have it.
+  kit.box([-3.2, -d - 3.6, -0.3], [3.2, -d, 4.2], on);
+  kit.solid(-3.2, -d - 3.6, 3.2, -d);
+  opening(kit, [-3.2, -d - 3.6], [3.2, -d - 3.6], { x: 3.2, y: 0, w: 2.2, h: 3, head: "round", trim, ring: 0.2, bars: [2, 1], sides: 7, sill: false, lit: 0.6 });
+  // A long vent on the ridge, the chimney of the east end and a pier on the north side.
+  kit.box([-0.5, -0.1, ridge - 0.4], [0.5, 2.6, ridge + 1.1], "plain/tin");
+  kit.box([-3, d - 3.6, ridge - 5], [-1.4, d - 1.6, ridge + 1.6], on);
+  kit.box([-w - 0.5, 7, -0.3], [-w + 0.6, 9.2, 15], on);
+});
+
+// 319 Seneca, the old Christian church. By 1903 it was a house with two floors of windows and a round one.
+register("third-avenue-church-house", (kit, rec) => {
+  const [w, d] = [rec.size[0] / 2, rec.size[1] / 2], high = rec.wall, trim = "white", c = corners([-w, -d, w, d]);
+  const wall = kit.facade({ on: "clapboard", paint: "grey", trim, storeys: 2, first: 2.7, window: "sash", foot: "boards", lit: 0.3, corners: true, bays: 0 });
+  c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], high, { ...wall, bays: i % 2 ? 5 : 0 }, i % 2 ? {} : { gable: rec.rise }));
+  kit.gable([-w, -d, w, d], high, rec.rise, { along: "v", over: 0.45, ends: [0.4, 0.4], trim });
+  for (const x of [w - 0.9, w + 1.6]) for (const y of [0.6, 3.3]) opening(kit, c[0], c[1], { x, y, w: 0.85, h: 1.9, trim, bars: [1, 2], lit: 0.3 });
+  opening(kit, c[0], c[1], { x: w - 1, y: 7.1, w: 1.1, h: 1.1, head: "round", trim, ring: 0.12, bars: [2, 2], sill: false, lit: 0 });
+  opening(kit, c[0], c[1], { x: 0.95, y: 0, w: 0.95, h: 2.2, trim, bars: [1, 1], sill: false, lit: 0.3 });
 });
