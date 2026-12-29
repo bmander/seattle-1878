@@ -692,3 +692,51 @@ register("mill-street-korn", (kit, record) => {
     kit.box([m(0.6, 0, 0)[0] - 0.05, f - 0.4, up(-43.1)], [m(0.6, 0, 0)[0] + 0.05, f - 0.12, up(-41.5)], "plain/black", { under: true });
   });
 });
+
+// The wooden block between the bank corner and the alley, with one long cornice over two floors, in ED and DX.
+register("mill-street-frame-block", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
+  const top = up(-42.2), eave = up(-42.75), floor = up(-47.3), wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards", storeys: 1, window: "none", bays: 0 };
+  const plain = kit.facade(wood), side = kit.facade({ ...wood, paint: "grey", storeys: 2, bays: 3, window: "old", ground: "same" });
+  storefront(kit, [-h, f], [h, f], floor, "white", "brown", 5, 1);
+  kit.wall([-h, f], [h, f], top - floor, plain, { from: floor, relief: false });
+  kit.wall([h, f], [h, b], eave - 0.4, side);
+  kit.wall([h, b], [-h, b], eave - 0.4, kit.facade({ ...wood, paint: "grey", storeys: 2, bays: 5, window: "old", ground: "door" }));
+  kit.wall([-h, b], [-h, f], eave - 0.4, side);
+  kit.quad([-h, f, top - 0.1], [h, f, top - 0.1], [h, b + 0.2, eave - 0.4], [-h, b + 0.2, eave - 0.4], "roof/shingle");
+  const p = kit.onWall([-h, f], [h, f]), n = 14, bays = 7;
+  kit.bar(p, 0, w, top - 0.14, top, 0.6, "plain/white");
+  kit.fine(() => {
+    kit.bar(p, 0, w, top - 0.32, top - 0.14, 0.42, "plain/white");
+    kit.bar(p, 0, w, top - 1.05, top - 0.95, 0.08, "plain/white");
+    for (let i = 0; i <= n; i++) {
+      const x = 0.12 + ((w - 0.24) * i) / n;
+      kit.bar(p, x - 0.08, x + 0.08, top - 0.72, top - 0.32, 0.38, "plain/white");
+      kit.bar(p, x - 0.08, x + 0.08, top - 0.95, top - 0.72, 0.2, "plain/white");
+    }
+    for (let i = 0; i < bays; i++) sash(kit, p, (w * (i + 0.5)) / bays, up(-46.35), 0.86, 1.95, { trim: "plain/white", cap: 0.2 });
+  });
+  shelter(kit, [-h, f], [h, f], up(-47.6), { posts: [0.2, w / 3, (2 * w) / 3, w - 0.2], out: 2.6, post: "plain/weathered" });
+});
+
+// The furniture store at 7 Mill, two and a half floors clad in iron, with the sign that EA reads from the west.
+register("mill-street-furniture", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, eave = up(-43), rise = 3.1, floor = up(-46.2);
+  const iron = { on: "corrugated", paint: "tin", trim: "weathered", foot: "boards" };
+  storefront(kit, [-h, f], [h, f], floor, "tin", "brown", 3, 1);
+  kit.wall([-h, f], [h, f], eave - floor, kit.facade({ ...iron, storeys: 1, bays: 4, window: "sash" }), { from: floor, gable: rise });
+  const side = kit.facade({ ...iron, storeys: 2, bays: 6, window: "sash", ground: "same" });
+  kit.wall([h, f], [h, b], eave, side);
+  kit.wall([h, b], [-h, b], eave, kit.facade({ ...iron, storeys: 2, bays: 3, window: "sash", ground: "wagon" }), { gable: rise });
+  kit.wall([-h, b], [-h, f], eave, side);
+  kit.gable([-h, f, h, b], eave, rise, { over: 0.3, skin: "roof/shingle", trim: "weathered" });
+  kit.fine(() => {
+    sash(kit, kit.onWall([-h, f], [h, f]), h, eave + 0.55, 0.9, 1.4, { trim: "plain/weathered" });
+    // The board stands out over the walk from the west corner.
+    const u = h - 0.25, a = [u, f - 0.05], c = [u, f - 2.8];
+    kit.box([u - 0.06, f - 2.85, up(-45.35)], [u + 0.06, f, up(-44.2)], "plain/black", { under: true });
+    kit.letters("FURNITURE", [u + 0.06, c[1]], [u + 0.06, a[1]], up(-45.2), 0.8, { ink: "white", board: "black", out: 0.02 });
+    kit.letters("FURNITURE", [u - 0.06, a[1]], [u - 0.06, c[1]], up(-45.2), 0.8, { ink: "white", board: "black", out: 0.02 });
+    kit.beam([u, f - 2.7, up(-44.2)], [u, f, up(-43.2)], 0.04, 0.04, "plain/iron");
+  });
+});

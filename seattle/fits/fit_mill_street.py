@@ -7,8 +7,8 @@
 fit_yesler_leary.py solves these cameras from the Yesler-Leary Building alone. It fills one side of each picture,
 and on the other side the cameras were 5 to 9 px off at 900 wide. Here they keep every mark on that building and take
 in what stands on the other side: in DV, DW and DY the wooden stores on the east side of Front Street, north of
-James, and in DX, EA and ED the brick corner of Mill and Commercial. The Occidental Hotel holds the last three
-too, at the places of fit_first_street_car.py.
+James, and in DX, EA and ED the brick corner of Mill and Commercial. The corner of the Occidental Hotel holds the
+last three too, at the place of fit_first_street_car.py. Its edges farther along Mill Street hold ED alone.
 
 Two pictures from places 5 m apart say little about depth along the street, so the walls between the stores
 are drawn to those of the map of 1888, with `MAP` metres of freedom. DY looks from farther east and higher. It was
@@ -68,7 +68,6 @@ LOTS = {'corner store, eave at the front': -586.5, 'corner store, north end of t
 HOTEL = dict(DX={(-299.42, -610): 1131, (-298.87, -611.46): 1150, (-282.95, -621.27): 1204, (-266.86, -631.18): 1250},
              ED={(-299.42, -610): 331, (-299.43, -605.76): 300, (-298.87, -611.46): 339, (-282.95, -621.27): 361},
              EA={(-299.42, -610): 757, (-299.43, -605.76): 700, (-298.87, -611.46): 766, (-282.95, -621.27): 790, (-266.86, -631.18): 812})
-HOTEL_SCAN = dict(DX=5000/1800, ED=1, EA=1)
 
 
 class Camera:
@@ -123,8 +122,8 @@ def part(cams, leave):
             s = 900/c.size[0]
             out += [((c.draw(moves[k], c.at)-c.seen)*s).ravel(), moves[k]/FREE]
             if k in HOTEL:
-                at = [(*a, -41.4) for a in HOTEL[k]]
-                out.append((c.draw(moves[k], at)[:, 0]-np.array(list(HOTEL[k].values()))/HOTEL_SCAN[k])*s*0)
+                near = {a: u for a, u in HOTEL[k].items() if k == 'ED' or a[0] < -298}
+                out.append((c.draw(moves[k], [(*a, -41.4) for a in near])[:, 0]-np.array(list(near.values())))*s)
         for n in names:
             out += [(cams[k].draw(moves[k], points[n])[0]-p)*900/cams[k].size[0] for k, p in SEEN[n].items()]
         out += [[(points[n][1]-y)/MAP] for n, y in LOTS.items() if n in points]
@@ -144,6 +143,9 @@ def main():
     for k, c in cams.items():
         e = np.hypot(*(c.draw(moves[k], c.at)-c.seen).T)*900/c.size[0]
         print(k, 'moved', moves[k].round(3), '±', sd[k][:3].round(2), f'old marks, median {np.median(e):.2f}, worst {e.max():.1f}')
+        if k in HOTEL:
+            u = c.draw(moves[k], [(*a, -41.4) for a in HOTEL[k]])[:, 0]
+            print('   edges of the hotel, left or right by', ((u-np.array(list(HOTEL[k].values())))*900/c.size[0]).round(1))
     for n, at in points.items():
         off = {k: np.round((cams[k].draw(moves[k], at)[0]-p)*900/cams[k].size[0], 1).tolist() for k, p in SEEN[n].items()}
         print(n.ljust(50), at.round(2), '±', sd[n].round(2), off)
