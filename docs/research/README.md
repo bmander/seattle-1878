@@ -31,7 +31,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Union Street north of the university](union-street.md)
 - [The Denny residence near Union](denny-residence.md)
 - [The beach below Front Street](beach-below-front.md)
-- [From the Central School and from Pike Street, BY and BZ](central-school-views.md)
+- [From the Central School and from Pike Street, BY and BZ, and two views of the University ground, IM and IN](central-school-views.md)
 - [Houses below the Central School, 1887](below-the-school.md)
 - [The edges of the valley in photograph BY](valley-edges.md)
 - [The middle of the valley](valley-middle.md)

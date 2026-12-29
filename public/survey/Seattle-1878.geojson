@@ -31254,48 +31254,48 @@
      [
       [
        [
-        -122.33334952,
-        47.61049981
+        -122.33333648,
+        47.6105161
        ],
        [
-        -122.33329593,
-        47.61044292
+        -122.33328288,
+        47.61045921
        ],
        [
-        -122.33317255,
-        47.61049608
+        -122.33319764,
+        47.61049593
        ],
        [
-        -122.33322614,
-        47.61055297
+        -122.33325123,
+        47.61055283
        ],
        [
-        -122.33334952,
-        47.61049981
+        -122.33333648,
+        47.6105161
        ]
       ]
      ],
      [
       [
        [
-        -122.33335006,
-        47.61054224
+        -122.33333702,
+        47.61055852
        ],
        [
-        -122.33332148,
-        47.6105119
+        -122.33330844,
+        47.61052818
        ],
        [
-        -122.33325418,
-        47.61054089
+        -122.33324114,
+        47.61055718
        ],
        [
-        -122.33328276,
-        47.61057123
+        -122.33326972,
+        47.61058752
        ],
        [
-        -122.33335006,
-        47.61054224
+        -122.33333702,
+        47.61055852
        ]
       ]
      ]
@@ -31308,7 +31308,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west with a low part on the north. Glover draws the low part on the south. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west with a low part on the north. Glover draws the low part on the south. The insurance map of 1888 has a building on this ground, which gives the line of its front. BY, a view from the school of about 1887, shows its white south wall under a dark roof. Wall, eave and ridge are measured there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East wall.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -32569,48 +32569,48 @@
      [
       [
        [
-        -122.33219128,
-        47.60993986
+        -122.33220093,
+        47.6099501
        ],
        [
-        -122.33213054,
-        47.60987538
+        -122.33216948,
+        47.60991672
        ],
        [
-        -122.33204081,
-        47.60991404
+        -122.33207975,
+        47.60995538
        ],
        [
-        -122.33210155,
-        47.60997852
+        -122.33211119,
+        47.60998876
        ],
        [
-        -122.33219128,
-        47.60993986
+        -122.33220093,
+        47.6099501
        ]
       ]
      ],
      [
       [
        [
-        -122.33210811,
-        47.60988505
+        -122.33216948,
+        47.60991672
        ],
        [
-        -122.33209024,
-        47.60986608
+        -122.3321309,
+        47.60987576
        ],
        [
-        -122.33203416,
-        47.60989025
+        -122.33205799,
+        47.60990717
        ],
        [
-        -122.33205202,
-        47.60990921
+        -122.33209658,
+        47.60994814
        ],
        [
-        -122.33210811,
-        47.60988505
+        -122.33216948,
+        47.60991672
        ]
       ]
      ]
@@ -32623,7 +32623,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west and a row of windows on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls.",
+    "notes": "Drawn on the bird's-eye view of 1878. A plate of 1882 shows a white house here, gable to the west and a row of windows on the north. The insurance map of 1888 has a building on this ground, which gives the line of its front. In BY, a view from the school of about 1887, a grey slope runs down from the ridge over a low south part, which the map also has. BY has the ridge at about -0.1. The house is drawn half a metre higher, on the ground that the plate of 1882 gives. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls. Height of the eaves.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -32746,24 +32746,48 @@
      [
       [
        [
-        -122.332176,
-        47.60893599
+        -122.33214938,
+        47.60894959
        ],
        [
-        -122.33213312,
-        47.60889048
+        -122.33210651,
+        47.60890408
        ],
        [
-        -122.33197609,
-        47.60895813
+        -122.33202575,
+        47.60893887
        ],
        [
-        -122.33201896,
-        47.60900365
+        -122.33206862,
+        47.60898439
        ],
        [
-        -122.332176,
-        47.60893599
+        -122.33214938,
+        47.60894959
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33206862,
+        47.60898439
+       ],
+       [
+        -122.33202575,
+        47.60893887
+       ],
+       [
+        -122.33197752,
+        47.60895965
+       ],
+       [
+        -122.33202039,
+        47.60900517
+       ],
+       [
+        -122.33206862,
+        47.60898439
        ]
       ]
      ]
@@ -32776,7 +32800,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a dark house with a white gable to the west over a porch. The insurance map of 1888 has a building on this ground, which gives the line of its front. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls. Height.",
+    "notes": "Drawn on the bird's-eye view of 1878. Two plates of 1882 show a dark house with a white gable to the west over a porch. The insurance map of 1888 has a building on this ground, which gives the line of its front. The roof of the front part is measured in BY, a view from the school of about 1887. The low part behind it is on the map only. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: East and south walls. Height.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
