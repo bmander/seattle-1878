@@ -8,6 +8,7 @@ export const titles = {
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
   "denny-winter": "Pike and Pine from Denny Hill, winter of 1886",
+  "judkins-1884": "Pike, Union and Third in Judkins’s panorama, 1884",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
   "belltown-1882": "Belltown from the hill at Lenora, autumn 1882",
@@ -160,6 +161,7 @@ export function chapters(site) {
   if (district === "Front Street") add("front-street-grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("cherry-street");
   if (["S698", "S802", "S803"].includes(id)) add("pike-coal-wharf");
+  if (["S689","S690","S842","S843","S867","S874","S1790"].includes(id)) add("judkins-1884");
   if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("hill-houses","denny-hill-south");
   if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");
