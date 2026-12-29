@@ -1,0 +1,188 @@
+// What stood on the southern wharves about 1880 and 1881 and is not in the model of 1878.
+//
+// AC, from the tank at King Street, shows the livery stable on piles with its lower sheds,
+// the lean-to of the barn, the two frames of piles in the slip and the heaps of ballast.
+// T, from the bay, shows the ballast again, the pile driver and a shed of upright boards
+// behind the store at the head of the wharf. Places and sizes are read off the two scans
+// with their cameras, on the level of the wharf. What neither shows, the far sides, is a guess.
+import { register } from "./index.js";
+import { gap, hall, onDeck, pathOf, rectOf } from "./works-parts.js";
+import { sash } from "./commercial-1865.js";
+
+const pile = "timber/pile", old = "timber/weathered";
+const boards = (kit, paint) => kit.facade({ on: "boards", paint, trim: paint, bays: 0, foot: "boards", corners: false, lit: 0 });
+const sea = (kit) => -54.65 - kit.oz;
+
+// Upright planks of uneven tone before a wall, some paler than the rest. Few of them are pale.
+function planks(kit, a, b, z0, high, { every = 0.55, gable = 0, paints = ["weathered", "brown"], share = 0.4 } = {}) {
+  kit.fine(() => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b, z0);
+    for (let x = 0.1; x < l - 0.3; x += every) {
+      const wide = kit.between(0.12, 0.34), top = high + gable * (1 - Math.abs(x + 0.15 - l / 2) / (l / 2)) - 0.1;
+      if (kit.chance(share)) kit.bar(p, x, x + wide, kit.chance(0.15) ? high * 0.4 : 0, top, 0.025, "boards/" + kit.pick(paints), { top: false, under: false });
+    }
+  });
+}
+
+// Posts under a floor that stands clear of the water, in pairs as AC has them.
+function legs(kit, rect, foot, every = 2.4) {
+  const [l, f, r, b] = rect;
+  kit.box([l, f, -0.3], [r, b, 0], "deck/weathered", { under: true });
+  for (let u = l + 0.3; u < r; u += every) for (let v = f + 0.25; v < b; v += 3.7) kit.cylinder([u + kit.between(-0.35, 0.35), v], foot, -0.3, 0.2, 0.17, { sides: 6, skin: pile, cap: false });
+}
+
+register("livery-on-piles", (kit, record, plan) => {
+  const { w, d } = plan.q, high = record.wall, rise = record.rise, foot = sea(kit) - 1.5;
+  onDeck(kit);
+  const it = hall(kit, { size: [w, d], high, rise, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.3 }), [a, b, c, e] = it.path;
+  legs(kit, rectOf(0, 0, w, d), foot, 1.9);
+  for (const [p, q, g] of [[a, b, 0], [b, c, rise], [e, a, rise]]) planks(kit, p, q, 0, high, { gable: g });
+  // The deck before the west end, with a rail post.
+  kit.box([-w / 2 - 5.6, -d / 2 + 2.2, -0.3], [-w / 2, d / 2, 0], "deck/weathered", { under: true });
+  kit.fine(() => {
+    for (const v of [2.5, 5.4, 8.6, 11.6]) for (const u of [5.3, 2.7]) kit.cylinder([-w / 2 - u, -d / 2 + v], foot, -0.3, 0.2, 0.17, { sides: 6, skin: pile, cap: false });
+    kit.post([-w / 2 - 1.2, -d / 2 + 2.6], 0, 1.1, 0.16, old);
+    // Four windows of six panes under the eave and smaller ones below. AC has them all in the south wall.
+    const p = kit.onWall(a, b);
+    for (const x of [3.04, 8.51, 14, 19.4]) sash(kit, p, x - 0.5, x + 0.5, high - 1.38, high - 0.52, { trim: "plain/tan" });
+    for (const [x, half] of [[5.96, 0.26], [12.9, 0.45], [16.5, 0.42], [20, 0.26], [23.6, 0.26]]) sash(kit, p, x - half, x + half, 1.95, 2.75, { trim: "plain/brown" });
+  });
+  gap(kit, e, a, d / 2, { wide: 3, high: 3 });
+  // The board on the ridge.
+  const z = high + rise + 0.05, x0 = w / 2 - 7.5, x1 = w / 2 + 0.4;
+  kit.box([x0, -0.06, z], [x1, 0.06, z + 0.78], "plain/white", { under: true });
+  kit.sign("LIVERY STABLE", [x0, -0.07], [x1, -0.07], z + 0.06, 0.66, { ink: "black", board: "white", out: 0.03 });
+});
+
+// The lower sheds that go on from the stable toward the bank, their boards ending well above the beach.
+register("livery-sheds", (kit, record, plan) => {
+  const { w, d } = plan.q, high = record.wall, rise = record.rise, low = -4.2;
+  onDeck(kit);
+  const it = hall(kit, { size: [w, d], high, rise, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 }), [a, b, c, e] = it.path;
+  for (const [p, q, g] of [[a, b, 0], [b, c, rise], [e, a, rise]]) planks(kit, p, q, 0, high, { gable: g, share: 0.3 });
+  legs(kit, rectOf(0, 0, w, d), low, 3.4);
+  // A second roof behind it, higher, that stops short of the first at its east end.
+  hall(kit, { at: [-1.8, d / 2 + 3.1], size: [w - 3.6, 6], high: high + 1.75, rise: 1.9, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 });
+  legs(kit, rectOf(-1.8, d / 2 + 3.1, w - 3.6, 6), low, 3.4);
+});
+
+register("wharf-boarded-shed", (kit, record, plan) => {
+  const { w, d } = plan.q, high = record.wall, rise = record.rise;
+  onDeck(kit);
+  const it = hall(kit, { size: [w, d], high, rise, facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.35 }), [a, b, c] = it.path;
+  planks(kit, a, b, 0, high, { gable: rise, paints: ["tan", "brown", "grey"] });
+  planks(kit, b, c, 0, high, { paints: ["tan", "brown"] });
+  // A dark opening right of the middle under a short board, and a window by the south corner.
+  gap(kit, a, b, w * 0.56, { wide: 1.1, high: 2.6 });
+  kit.fine(() => {
+    const p = kit.onWall(a, b);
+    kit.bar(p, w * 0.43, w * 0.68, 2.6, 2.95, 0.12, "plain/brown");
+    sash(kit, p, w * 0.83, w * 0.9, 1.9, 3.1, { trim: "plain/brown" });
+  });
+});
+
+// The lean-to at the south wall of the barn S1547. Its roof falls along the barn, to the east.
+register("barn-lean-to", (kit, record, plan) => {
+  const { w, d } = plan.q, [a, b, c, e] = pathOf(0, 0, w, d), [hi, lo] = [record.wall, record.wall - record.rise], f = boards(kit, "weathered"), l = w / 2;
+  onDeck(kit);
+  kit.wall(a, b, lo, f, { top: [[w, lo], [0, hi]] });
+  kit.wall(b, c, lo, f);
+  kit.wall(c, e, lo, f, { top: [[w, hi], [0, lo]] });
+  kit.wall(e, a, hi, f);
+  const o = 0.3, k = (hi - lo) / w, z = (u) => hi - (u + l) * k + 0.06;
+  const roof = [[-l - o, -d / 2 - o, z(-l - o)], [l + o, -d / 2 - o, z(l + o)], [l + o, d / 2, z(l + o)], [-l - o, d / 2, z(-l - o)]];
+  kit.plane(roof, "boards/tan");
+  kit.plane(roof.map(([u, v, h]) => [u, v, h - 0.1]).reverse(), "boards/brown");
+  planks(kit, a, b, 0, lo, { paints: ["tan", "brown"], share: 0.5 });
+});
+
+// Heaps of ballast from the ships: stones and earth. A heap is [u, v, reach along, across, height], the
+// height from the floor. Each course of its slope is a little out of round.
+function ballast(kit, heaps, foot, seed) {
+  const rough = (i, j) => { const x = Math.sin(i * 12.9 + j * 78.2 + seed) * 437.5; return x - Math.floor(x); }, rows = 6, n = 18;
+  heaps.forEach(([u, v, long, deep, top], k) => {
+    const at = (i, j) => {
+      const t = ((j % n) / n) * 2 * Math.PI, y = i / rows, r = (1 - y) * (0.86 + 0.26 * rough(i + 9 * k, j % n)) + 0.06;
+      return [u + Math.cos(t) * long * r, v + Math.sin(t) * deep * r, foot + (top - foot) * Math.min(1, y * (i === rows ? 1 : 0.92 + 0.16 * rough(j % n, i)))];
+    };
+    for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) kit.quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), rough(j, i + k) > 0.62 ? "plain/tan" : rough(j, i + k) > 0.3 ? "plain/weathered" : "plain/brown");
+    kit.plane(Array.from({ length: n }, (_, j) => at(rows, j)), "plain/weathered");
+    kit.fine(() => {
+      for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) for (let m = 0; m < 2; m++) {
+        const a = at(i, j), b = at(i + 1, j + 1), f = rough(i + 3 * m, j + 7), s = 0.09 + 0.2 * rough(j, i + 5 * m), [x, y, z] = a.map((q, c) => q + (b[c] - q) * f);
+        kit.box([x - s, y - s * 0.8, z - s * 0.6], [x + s, y + s * 0.8, z + s * 0.7], "plain/" + ["grey", "tan", "weathered", "brown"][Math.floor(rough(i + m, j) * 4)]);
+      }
+    });
+  });
+}
+register("ballast-heaps", (kit, record) => {
+  const foot = -56 - kit.oz;
+  kit.terrain = () => foot + kit.oz;
+  ballast(kit, [[-6.6, 0.4, 7.5, 5.5, record.wall - 0.9], [4.6, -0.5, 9, 6.5, record.wall]], foot, 1);
+});
+// On the planks. Its top is long and level, and it falls more slowly to the south.
+register("ballast-on-wharf", (kit, record) => {
+  onDeck(kit);
+  const h = record.wall;
+  ballast(kit, [[-4.6, 0.4, 6.4, 5, h - 0.5], [-0.5, 0, 6.8, 5.4, h], [3.4, 0.3, 6, 5, h - 0.6], [6.6, -0.6, 5, 4.6, h - 2.4]], -0.05, 4);
+});
+
+// A pile driver on its scow: two leads, a back brace on each side, a boiler and the hammer.
+register("pile-driver-1880", (kit, record, plan) => kit.afloat(() => {
+  const { w, d } = plan.q, top = record.wall, low = sea(kit) - 0.6;
+  kit.box([-w / 2, -d / 2, low], [w / 2, d / 2, 0], "boards/brown", { under: true });
+  const f = -d / 2 + 0.7, back = d / 2 - 2.2;
+  for (const u of [-0.42, 0.42]) {
+    kit.box([u - 0.11, f - 0.14, 0], [u + 0.11, f + 0.14, top], old, { under: true });
+    kit.beam([u * 1.6, back, 0], [u * 1.15, f + 0.2, top * 0.86], 0.16, 0.2, old, { ends: false });
+  }
+  kit.box([-0.75, f - 0.3, top], [0.75, f + 0.3, top + 0.35], old, { under: true });
+  // A slanting stay at the north side, plain in T.
+  kit.beam([-2.4, f, 0.1], [-0.6, f, top * 0.79], 0.16, 0.16, old, { ends: false });
+  kit.beam([2.4, f, 0.1], [0.6, f, top * 0.6], 0.16, 0.16, old, { ends: false });
+  kit.fine(() => {
+    for (let z = 1.4; z < top; z += 1.5) kit.beam([-0.42, f + 0.18, z], [0.42, f + 0.18, z], 0.1, 0.14, old, { ends: false });
+    for (let k = 1; k < 6; k++) {
+      const s = k / 6, v = back + (f + 0.2 - back) * s, z = top * 0.86 * s;
+      kit.beam([-0.6, v, z], [0.6, v, z], 0.1, 0.12, old, { ends: false });
+      kit.beam([0, f + 0.2, z], [0, v, z], 0.1, 0.12, old, { ends: false });
+    }
+    kit.box([-0.26, f - 0.2, top * 0.18], [0.26, f + 0.24, top * 0.18 + 1.2], "plain/iron", { under: true });
+    kit.cylinder([0, f], top * 0.18 + 1.2, top, 0.03, 0.03, { sides: 4, skin: "plain/tan" });
+    kit.cylinder([0.2, d / 2 - 1.6], 0, 2.2, 0.62, 0.62, { sides: 12, skin: "plain/iron" });
+    kit.cylinder([0.2, d / 2 - 1.6], 2.2, 4.4, 0.16, 0.16, { sides: 8, skin: "plain/iron" });
+    kit.box([-1.6, d / 2 - 1.4, 0], [-0.8, d / 2 - 0.4, 0.9], "boards/weathered");
+  });
+}));
+
+// Piles with their caps and stringers and no deck yet.
+register("pile-frame", (kit, record, plan) => {
+  const { w, d } = plan.q, foot = sea(kit) - 2, n = Math.max(3, Math.round(w / 2.6)), m = Math.max(3, Math.round(d / 3.6));
+  kit.terrain = () => foot + kit.oz;
+  const u = (i) => -w / 2 + (w * i) / n, v = (j) => -d / 2 + (d * j) / m;
+  for (let j = 0; j <= m; j++) {
+    // Caps lie along the front. The one at the back runs past the corner in AC.
+    kit.box([-w / 2 - 0.3, v(j) - 0.17, -0.34], [w / 2 + (j === m ? 1.2 : 0.3), v(j) + 0.17, 0], old, { under: true });
+    for (let i = 0; i <= n; i++) if (kit.chance(0.9)) kit.cylinder([u(i) + kit.between(-0.2, 0.2), v(j)], foot, j === 0 && i < 3 ? kit.between(0.2, 0.9) : -0.34, 0.2, 0.17, { sides: 6, skin: pile });
+  }
+  kit.fine(() => {
+    for (let i = 0; i <= n; i += 3) kit.box([u(i) - 0.13, -d / 2 - 0.3, 0], [u(i) + 0.13, d / 2 + 0.3, 0.28], old, { under: true });
+    for (let j = 0; j <= m; j += 2) kit.beam([-w / 2, v(j) + 0.2, foot + 2.6], [w / 2, v(j) + 0.2, foot + 2.9], 0.07, 0.2, old, { ends: false });
+  });
+});
+
+register("wharf-end-shed", (kit, record, plan) => {
+  const { w, d } = plan.q, high = record.wall, rise = record.rise;
+  onDeck(kit);
+  const it = hall(kit, { size: [w, d], high, rise, facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "weathered", over: 0.3 }), [a, b, c, e] = it.path;
+  for (const [p, q, g] of [[a, b, rise], [b, c, 0], [c, e, rise], [e, a, 0]]) planks(kit, p, q, 0, high, { gable: g, paints: ["tan", "brown"], share: 0.55 });
+});
+
+register("yesler-wharf-shed", (kit, record, plan) => {
+  const { w, d } = plan.q;
+  onDeck(kit);
+  const it = hall(kit, { size: [w, d], high: record.wall, rise: record.rise, facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "weathered", over: 0.2 }), [a, b, c] = it.path;
+  planks(kit, a, b, 0, record.wall, { gable: record.rise });
+  planks(kit, b, c, 0, record.wall);
+  kit.fine(() => sash(kit, kit.onWall(a, b), w * 0.5, w * 0.72, 0.9, 1.9, { trim: "plain/brown" }));
+});

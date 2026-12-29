@@ -112,7 +112,36 @@ class Sheet(Plain):
         f.face(p.get('paint', PLANK), *[(*q, *uv, p.get('tone', 22)) for q, uv in zip(p['at'], ((40, 0), (200, 0), (200, 255), (40, 255)))])
 
 
-kinds.update(boards=Boards(), courses=Courses(), spar=Spar(), plank=Plank(), sheet=Sheet())
+class Panel(Plain):
+    """A pale or dark sheet of boards on a wall. Fields: x limits, z limits, tone, paint, out."""
+    def draw(self, f, p):
+        (l, r), (lo, hi), out = p['x'], p['z'], p.get('out', .06)
+        f.start()
+        f.b(p.get('paint', PLANK), (l+r)/2, .02-out, lo, r-l, .04+out, hi-lo, p.get('tone', 27))
+
+
+class Skiff(Plain):
+    """An open boat on land or on a deck. Fields: a (bow), b (stern), both at the keel, beam, high, paint."""
+    def draw(self, f, p):
+        a, b, wide, high = p['a'], p['b'], p.get('beam', 1.4), p.get('high', .5)
+        n = hypot(b[0]-a[0], b[1]-a[1])
+        u, v = -(b[1]-a[1])/n, (b[0]-a[0])/n
+
+        def rib(k, side, up):
+            w = wide/2*min(1, (k/.42)**.6)*(1-.22*max(0, k-.6)/.4)*(.55+.45*up)
+            z = a[2]+(b[2]-a[2])*k+high*up*(1+.35*(2*k-1.1)**2)
+            return a[0]+(b[0]-a[0])*k+u*w*side, a[1]+(b[1]-a[1])*k+v*w*side, z
+        f.start()
+        for i in range(8):
+            k, m = i/8, (i+1)/8
+            for s in (-1, 1):
+                f.face(p.get('paint', 22), rib(k, s, 0), rib(m, s, 0), rib(m, s, 1), rib(k, s, 1))
+                f.line(p.get('rim', 2), rib(k, s, 1), rib(m, s, 1), .04)
+            f.face(16, rib(k, -1, .2), rib(k, 1, .2), rib(m, 1, .2), rib(m, -1, .2))
+        f.face(p.get('paint', 22), rib(1, -1, 0), rib(1, 1, 0), rib(1, 1, 1), rib(1, -1, 1))
+
+
+kinds.update(panel=Panel(), skiff=Skiff(), boards=Boards(), courses=Courses(), spar=Spar(), plank=Plank(), sheet=Sheet())
 
 
 def raised(piece, floor):
@@ -126,8 +155,9 @@ def raised(piece, floor):
     for k in ('a', 'b'):
         if isinstance(p.get(k), list) and len(p[k]) == 3:
             p[k][2] += floor
-    if p['kind'] == 'sheet':
-        p['at'] = [[x, y, z+floor] for x, y, z in p['at']]
+    for k in ('at', 'slope') if p['kind'] in ('sheet', 'courses') else ('line',) if p['kind'] == 'boards' else ():
+        if k in p:
+            p[k] = [[*q[:-1], q[-1]+floor] for q in p[k]]
     return p
 
 
@@ -181,3 +211,149 @@ def dressed(row, made, floor):
     for name, piece in q.get('add', {}).items():
         made[name] = raised(piece, floor)
     return made
+
+
+# The four sheds that stand north of S1060 in the row below Front Street, in F and S.
+# The register has them from peterson.py. Here is what the two pictures show of each.
+# Fronts and sizes come from S with the front at the station of F, 2 to 5 m off the water's edge.
+RIDGE = 2.4+1.496
+SHORE = {
+    'S478': dict(at=[-346.6, -383.727], size=[2.65, 3.8], floor=-54.45, wall=1.5, rise=1.002, piles=.35, looks=dict(
+        boards=True, tone=[15, 29], drop=['door'], add={
+            'gable': dict(kind='boards', x=[0, 2.65], foot=1.5, line=[[0, 1.5], [1.32, 2.55], [2.65, 1.5]], tone=[14, 24]),
+            'left slope': dict(kind='courses', slope=[[-.25, -.3, 1.38], [-.25, 4, 2.1], [1.32, 4, 3.3], [1.32, -.3, 2.6]], tone=[10, 18], high=2.4, long=.4),
+            'right slope': dict(kind='courses', slope=[[2.9, 4, 2.1], [2.9, -.3, 1.38], [1.32, -.3, 2.6], [1.32, 4, 3.3]], tone=[22, 31], high=2.4, long=.4),
+            'float': dict(kind='plank', a=[1.3, -.7, -.35], b=[1.3, 4.6, -.35], wide=4.4, high=.3, paint=16)})),
+    'S479': dict(at=[-346.8, -390.431], size=[3.7, 5.65], floor=-53.45, wall=2.85, rise=2.099, piles=2, looks=dict(
+        boards=True, tone=[12, 22], roof=[8, 13], eaves=22, drop=['door'], add={
+            'loft': dict(kind='panel', x=[1.5, 2.45], z=[3.05, 4.4], tone=30),
+            'patch': dict(kind='panel', x=[1.55, 2.3], z=[.5, 1.95], tone=26),
+            'door': dict(kind='panel', x=[2.88, 3.62], z=[0, 1.58], tone=30),
+            'low patch': dict(kind='panel', x=[.35, 1.0], z=[.55, 1.75], tone=24),
+            'sill': dict(kind='plank', a=[-.6, -.55, -.06], b=[4.6, -.55, -.06], wide=.25, high=.16, paint=22),
+            **{f'post {i}': dict(kind='spar', a=[x, -.5, -1.9], b=[x, -.5, .04], thick=.24) for i, x in enumerate((-.4, 1.1, 3.4), 1)}})),
+    'S480': dict(at=[-343.6, -395.45], size=[3.5, 4.1], floor=-53.5, wall=2.4, rise=1.496, piles=1.6, ridge='across',
+                 wings=[dict(at=[-1.05, -.5], size=[1.05, 2.6], roof='lean', wall=1.2, rise=1.5)], looks=dict(
+        boards=True, tone=[12, 21], roof=[9, 14], eaves=22, drop=['door', 'wing 1 door'], set={'roof': dict(at=2.65, ends=1.1, lap=0.839)}, add={
+            # Its near end is the point of the ridge that is measured in F.
+            'ridge cap': dict(kind='gable', on=[3.5, 0, 90], x=[2.5, 2.8], y=[0, 3.5], at=2.65, eave=RIDGE-.06, ridge=RIDGE, over=0, lap=-2, ends=1.1, trim=22, gable=22),
+            'dark 1': dict(kind='panel', x=[.3, .95], z=[.8, 1.85], paint=5, tone=12),
+            'dark 2': dict(kind='panel', x=[1.35, 2.0], z=[.8, 1.85], paint=5, tone=12),
+            'door': dict(kind='panel', x=[2.45, 3.35], z=[-.1, 2.0], tone=28),
+            'cloth': dict(kind='sheet', at=[[.25, -.2, 2.42], [.9, -.2, 2.42], [.9, 1.3, 3.36], [.25, 1.3, 3.36]], tone=31),
+            'rail': dict(kind='plank', a=[0, -.7, .85], b=[2.3, -.7, .85], wide=.08, high=.12, paint=22),
+            'sill': dict(kind='plank', a=[-.6, -.7, -.12], b=[3.9, -.7, -.12], wide=.25, high=.16, paint=22),
+            **{f'post {i}': dict(kind='spar', a=[x, -.7, -1.6], b=[x, -.7, h], thick=.16) for i, (x, h) in enumerate(((.05, 2.2), (1.15, 2.2), (2.3, .9)), 1)}})),
+    'S481': dict(at=[-348.57, -400.964], size=[3.5, 4.15], floor=-54, wall=3.6, rise=1.653, piles=1.2,
+                 wings=[dict(at=[3.5, 1.15], size=[1.4, 3], roof='lean', wall=2, rise=1.75)],
+                 openings=[dict(side='front', at=1.76, wide=.7, sill=1.61, high=1.26)], looks=dict(
+        boards=True, tone=[11, 23], roof=[8, 14], eaves=22, skirt=.2, drop=['door', 'wing 1 door'], add={
+            'sill': dict(kind='plank', a=[-.1, -.35, -.26], b=[4, -.35, -.26], wide=.3, high=.24, paint=22)})),
+}
+
+
+def shed(n):
+    """One of them as a building like those of houses.py."""
+    from seattle.houses import house
+    return house(f'S{n}', dict(name='Shed', about='', facing='west', storeys=1, evidence=dict(place='photograph', size='photograph', shape='photograph'),
+                               front='shed', porch='none', paint=22, chimneys=0) | SHORE[f'S{n}'])
+
+
+def lot(n):
+    """Its place for the register: middle, depth, width and turn."""
+    q = SHORE[f'S{n}']
+    return [*q['at'], q['size'][1], q['size'][0], 0]
+
+
+def lots(n):
+    """Its place and those of its lean-tos."""
+    q = SHORE[f'S{n}']
+    (x, y), (w, d) = q['at'], q['size']
+    return [lot(n)]+[[round(x-d/2+k['at'][1]+k['size'][1]/2, 3), round(y+w/2-k['at'][0]-k['size'][0]/2, 3), k['size'][1], k['size'][0], 0] for k in q.get('wings', [])]
+
+
+def strand(t):
+    """The beach under the row, south of the one of foreshore.py. S has it dry to about 2 m before the sheds."""
+    vertices, indices, _ = t.bins['base']
+    rows, lines = 13, ((-324, -53.0), (-332, -53.5), (-340, -53.95), (-347, -54.35), (-353, -54.66), (-360, -55.3))
+    for j in range(rows):
+        y = -387.4-j*2.3
+        for i, (x, z) in enumerate(lines):
+            v = len(vertices)
+            vertices.append((round(x+.8*((j*7+i*3) % 5)/5, 2), round(y, 2), round(z+.05*((j*5+i*2) % 3), 3), 62, 120 if i < 4 else 60, 0, 26))
+            if i and j:
+                b = v-len(lines)
+                # Order as in foreshore.py, where y grows from row to row. Here it falls.
+                indices.extend((b-1, b, v, b-1, v, v-1))
+
+
+def log_wall(t, y, length):
+    """A stretch of the wall of logs below Front Street, by its middle and length. S and F show round logs of
+    uneven length and tone, some peeled nearly white, and between them the dark ends of the ties. The course
+    of a log, its length and its tone are not those of the picture one by one."""
+    rand = Random(round(abs(y)*10))
+    south, north = y-length/2, y+length/2
+    at = lambda v, j: (-325.1, v, t.blend(-54.52, t.land(-325, v)-.14, j/15))
+    for j in range(16):
+        v = south-rand.uniform(0, 5)
+        while v < north:
+            w = v+rand.uniform(6, 14)
+            a, b = max(south, v), min(north, w)
+            if b-a > .6:
+                t.chunk(-325, (a+b)/2, 1)
+                r, out = rand.uniform(.17, .235), rand.uniform(-.09, .06)
+                p, q = at(a+.04, j), at(b-.04, j)
+                t.pole(rand.choice((39, 39, 39, 22, 22, 24, 16)), (p[0]+out, *p[1:]), (q[0]+out, *q[1:]), r, r*rand.uniform(.84, 1), 7)
+            v = w
+        # Ties run back into the bank and show their ends, on every third course at uneven steps.
+        if j % 3 == 1:
+            v = south+rand.uniform(.5, 3)
+            while v < north-.3:
+                x, _, z = at(v, j+.5)
+                t.chunk(-325, v, 1)
+                t.pole(rand.choice((5, 39, 39)), (x+.3, v, z), (x-rand.uniform(.24, .5), v+rand.uniform(-.06, .06), z), .17, .16, 7)
+                v += rand.uniform(2.2, 4.6)
+
+
+def landing(t):
+    """The edge of the wharf before the boat shed and the white shed, and two sailing boats tied up there, in S."""
+    from seattle.builders import foreshore
+    x = -365.5
+    t.chunk()
+    t.box(24, x, -433, -53.95, .3, 26, .3)
+    t.box(22, x-.02, -433, -53.63, .36, 26, .3)
+    # Piles by their places in the picture, some past the edge of the deck.
+    for y, top in ((-420.8, -53.9), (-422.85, -53.9), (-424.06, -53.9), (-425.3, -53.9), (-426.77, -53.9), (-427.3, -53.9), (-430, -53.2), (-433.3, -53.9), (-433.9, -53.9),
+                   (-435.9, -53.9), (-441.3, -53.9), (-443, -53.9), (-444.66, -53.9)):
+        t.chunk(x, y, 1)
+        t.pole(39 if y < -427 else 22, (x-.05, y, -56.6), (x, y, top), .19, .17, 7)
+    for y in (-431.4, -442.4):
+        # Ladders down to the boats.
+        t.chunk(x, y, 1)
+        for s in (-.2, .2):
+            t.pole(22, (x-.35, y+s, -55.6), (x-.2, y+s, -53.4), .04, .04, 4)
+        for k in range(7):
+            z = -55.3+k*.3
+            t.pole(22, (x-.33+.02*k, y-.2, z), (x-.33+.02*k, y+.2, z), .025, .025, 4)
+    for bow, stern, mast in (((-395.2, -429.4), (-390.3, -428.3), -47.4), ((-393.6, -431.6), (-389.3, -434.2), -46.9)):
+        a, b, n = foreshore.hull(t, bow, stern, 1.75, .5, .25, paint=2)
+        z = foreshore.WATER
+        t.pole(22, (a+n*.18, b, z), (a+n*.18, b, mast), .06, .035, 6)
+        # The sail is furled along the boom.
+        t.pole(22, (a+n*.17, b, z+1.1), (a-n*.42, b, z+1.2), .045, .04, 5)
+        t.pole(2, (a+n*.12, b, z+1.24), (a-n*.36, b, z+1.33), .11, .07, 6)
+        for s in (-.8, .8):
+            t.pole(5, (a+n*.18, b, mast+.4), (a+n*.05, b+s, z+.55), .012, .012, 4)
+        t.rotate()
+        t.chunk()
+
+
+def shore(t, n):
+    """Draw one of the four sheds, and with the first what lies before the row."""
+    if n == 478:
+        strand(t)
+        landing(t)
+    x, y, d, w, _ = lot(n)
+    t.footprints.append([x, y, d, w, 0])
+    t.block(x, y, d, w)
+    shed(n).draw(t)

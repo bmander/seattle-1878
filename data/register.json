@@ -6350,26 +6350,26 @@
   "id": "S478",
   "stage": "estimate",
   "controls": [],
-  "name": "Low shed at the waterline",
+  "name": "Cabin on a float below the log wall",
   "district": "Peterson waterfront",
   "parts": [
    [
-    -349.65,
-    -385.21173,
-    6,
-    3,
+    -346.6,
+    -383.727,
+    3.8,
+    2.65,
     0
    ]
   ],
-  "notes": "The smallest shed stands lower and further out than its neighbours. The water hides its foundation.",
+  "notes": "The smallest of the row stands on a float. F shows it at high tide with the water at its sill, S at low tide on the beach. It has upright boards and a roof of a few loose planks. No opening shows. Its depth and its back are inferred.",
   "mesh": "town",
   "views": [
    "F",
    "S"
   ],
   "detailF": [
-   1383,
-   571
+   1379,
+   583
   ]
  },
  {
@@ -6380,22 +6380,22 @@
   "district": "Peterson waterfront",
   "parts": [
    [
-    -345.65,
-    -390.5907,
-    8,
-    4.5,
+    -346.8,
+    -390.431,
+    5.65,
+    3.7,
     0
    ]
   ],
-  "notes": "A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.",
+  "notes": "A shed of upright boards on piles, in F and S. A white square under the ridge, a pale patch and a white door at the right show in both. The back is inferred.",
   "mesh": "town",
   "views": [
    "F",
    "S"
   ],
   "detailF": [
-   1462,
-   540
+   1461,
+   539
   ]
  },
  {
@@ -6406,22 +6406,29 @@
   "district": "Peterson waterfront",
   "parts": [
    [
-    -342.15,
-    -395.436,
-    7,
-    4.7,
+    -343.6,
+    -395.45,
+    4.1,
+    3.5,
+    0
+   ],
+   [
+    -344.85,
+    -393.175,
+    2.6,
+    1.05,
     0
    ]
   ],
-  "notes": "A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.",
+  "notes": "Its roof runs along the shore between two gables, in F and S. A rail, two dark openings and a pale door show in the front, and a white cloth lies on the roof. A narrow boarded lean-to stands at its north end.",
   "mesh": "town",
   "views": [
    "F",
    "S"
   ],
   "detailF": [
-   1547,
-   552
+   1541.75,
+   550.59
   ]
  },
  {
@@ -6432,14 +6439,21 @@
   "district": "Peterson waterfront",
   "parts": [
    [
-    -347.15,
-    -401.0259,
-    7,
-    4,
+    -348.57,
+    -400.964,
+    4.15,
+    3.5,
+    0
+   ],
+   [
+    -347.995,
+    -403.414,
+    3,
+    1.4,
     0
    ]
   ],
-  "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.",
+  "notes": "Only the rake reaches the edge of F. S supplies the rest: a gable of upright boards with one window of six panes and no door. A low lean-to fills the gap to the next gable.",
   "mesh": "town",
   "views": [
    "F",

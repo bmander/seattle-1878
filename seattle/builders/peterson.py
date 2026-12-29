@@ -10,6 +10,7 @@ from seattle.paths import DATA, PUBLIC
 from seattle.builders.middle_distance import tree as orchard_tree
 from seattle.viewfinder import photos, sight
 from seattle import trees
+from seattle.builders import waterfront_1878
 
 survey = PUBLIC/'survey'
 
@@ -17,27 +18,22 @@ def ray(u,v,x):
     """Intersect a photographic bearing with an assumed station up the slope."""
     return sight('F',u,v,x)
 
-# Four sheds on piles. West rake tip (or near edge of ridge), x station,
-# frontage, depth, roof rise, storeys, finish, form, other views, description.
+# Four sheds on piles: the tip of the roof in F, name and note. waterfront_1878.py has their shapes.
 roofs = {
- 478:(1383,571,-353,3,6,1.1,1,22,'pier','S','Low shed at the waterline','The smallest shed stands lower and further out than its neighbours. The water hides its foundation.'),
- 479:(1462,540,-350,4.5,8,1.95,1,18,'pier','S','Pile shed with a loft window','A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.'),
- 480:(1547,552,-346,4.7,7,1.5,1,22,'pierSide','S','Shore shed · cross roof','A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.'),
- 481:(1600,542,-351,4,7,1.8,1,23,'pier','S','Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.'),
+ 478:((1379,583),'Cabin on a float below the log wall','The smallest of the row stands on a float. F shows it at high tide with the water at its sill, S at low tide on the beach. It has upright boards and a roof of a few loose planks. No opening shows. Its depth and its back are inferred.'),
+ 479:((1461,539),'Pile shed with a loft window','A shed of upright boards on piles, in F and S. A white square under the ridge, a pale patch and a white door at the right show in both. The back is inferred.'),
+ 480:((1541.75,550.59),'Shore shed · cross roof','Its roof runs along the shore between two gables, in F and S. A rail, two dark openings and a pale door show in the front, and a white cloth lies on the roof. A narrow boarded lean-to stands at its north end.'),
+ 481:((1600,542),'Shore shed · south gable','Only the rake reaches the edge of F. S supplies the rest: a gable of upright boards with one window of six panes and no door. A low lean-to fills the gap to the next gable.'),
 }
 over=.35
-
-def lot(row):
-    u,v,x,w,d = row[:5]
-    return [round(x+over+d/2,5), round(tip(row)[1],5), d,w,0]
 
 def register():
     path=DATA/'register.json'
     sites=json.loads(path.read_text())
-    for n,r in roofs.items():
+    for n,(pick,name,note) in roofs.items():
         key='S'+str(n)
-        site=dict(id=key,stage='estimate',controls=[],name=r[-2],district='Peterson waterfront',
-                  parts=[lot(r)],notes=r[-1],mesh='town',views=['F',*r[-3].split()],detailF=r[:2])
+        site=dict(id=key,stage='estimate',controls=[],name=name,district='Peterson waterfront',
+                  parts=waterfront_1878.lots(n),notes=note,mesh='town',views=['F','S'],detailF=list(pick))
         old=next((s for s in sites if s['id']==key),None)
         if old:
             assert old['district']==site['district']
@@ -46,11 +42,6 @@ def register():
             sites.append(site)
     path.write_text(json.dumps(sites,indent=1,ensure_ascii=False)+'\n')
 
-
-def tip(row):
-    u,v,x,w,d = row[:5]
-    side=row[8]=='pierSide'
-    return ray(u,v,x+over+d/2 if side else x)
 
 def porch(t,x,y,w,floor,height,depth=1.65):
     t.chunk()
@@ -68,58 +59,6 @@ def porch(t,x,y,w,floor,height,depth=1.65):
         t.box(1,x-depth,y+sign*w*.325,floor+.83,.092,w*.35,.09)
         for j in range(int(w*1.7)):
             t.box(1,x-depth,y+sign*(w*.15+j*.2),floor,.044,.044,.83)
-
-def building(t,n,row):
-    """One of the sheds on piles."""
-    u,v,x,w,d,rise,_,paint,form=row[:9]
-    lotbox=lot(row)
-    X,Y=lotbox[:2]
-    _,_,z=tip(row)
-    west,east=x+over,x+d+over
-    north,south=Y+w/2,Y-w/2
-    side=form=='pierSide'
-    floor={478:-54.06,479:-53.12,480:-53.31,481:-53.17}[n]
-    eave=z-rise
-    box,face=t.box,t.face
-    t.chunk()
-    t.footprints.append(lotbox)
-    t.block(X,Y,d,w)
-    box(43,X-.42,Y,floor-.21,d+1.6,w+.39,.21)
-    for a in [west-.65,X,east]:
-        for b in [south+.16,north-.16]:
-            t.pole(39,(a,b,-55.4),(a,b,floor),.15,.136,6)
-    for a in [west-.61,east]:
-        box(16,a,Y,floor-.39,.18,w+.37,.21)
-    box(paint,X,Y,floor,d,w,eave-floor)
-    # For the cross roof the pick is halfway along the ridge. Split it at
-    # the pick so the vertex survives quantization in the resident mesh.
-    def local(a,b,h):
-        return (X+b,Y+a,h) if side else (X+a,Y+b,h)
-    L,R=(w/2,d/2) if side else (d/2,w/2)
-    for s in (-1,1):
-        face(paint,local(s*L,-R,eave),local(s*L,R,eave),local(s*L,0,z))
-        for a,b in [(-L-over,0),(0,L+over)]:
-            face(15,local(a,0,z),local(b,0,z),local(b,s*(R+over),eave-.16),local(a,s*(R+over),eave-.16))
-        for a in [-L-over,L+over]:
-            p,q=local(a,0,z),local(a,s*(R+over),eave-.16)
-            face(16,p,q,(*q[:2],q[2]-.17),(*p[:2],z-.17))
-        box(16,X,Y+s*(w/2+.02),eave-.14,d+.21,.13,.16)
-    def sash(b,h,width,height):
-        def board(m,y0,W,H,k):
-            face(m,(west-k,b-W/2,y0),(west-k,b+W/2,y0),(west-k,b+W/2,y0+H),(west-k,b-W/2,y0+H),uv=True)
-        t.chunk()
-        board(16,h-.1,width+.24,height+.2,.045)
-        board(6,h,width,height,.064)
-        t.chunk(X,Y,1)
-        board(4,h+height*.5,width,.055,.092)
-        board(4,h,.045,height,.094)
-        box(16,west,b,h-.115,.24,width+.38,.11)
-    if n==479:sash(Y,eave+.12,.71,min(1.14,rise*.47))
-    t.chunk()
-    # S shows one window and no door in the front of 481.
-    if n==481:sash(Y,-52.4,.74,1.28)
-    else:box(16,west-.04,Y,floor,.09,1.23,min(1.95,eave-floor-.09))
-    if n==479:sash(Y+1.33,floor+.77,.61,.93)
 
 # Silhouette samples. A crown may stand for several trees. Keep the roads,
 # the school yard and the open ascent at Madison clear.
@@ -166,7 +105,7 @@ def replaced(x,y):
     # Keep consuming the town's original seeded draws outside this study.
     return (-302<x<0 and -398<y<-145) or on_lot(x,y)
 
-lots=[lot(r) for r in roofs.values()]
+lots=[waterfront_1878.lot(n) for n in roofs]
 
 def tree(t,pick,fir):
     u,v,x=pick
@@ -198,8 +137,8 @@ def tree(t,pick,fir):
 
 def build(t):
     t.rotate()
-    for n,row in roofs.items():
-        building(t,n,row)
+    for n in roofs:
+        waterfront_1878.shore(t,n)
     t.chunk()
     # S shows the portico across the wide house and the porch next door.
     for idx,depth in [(327,2.1)]:

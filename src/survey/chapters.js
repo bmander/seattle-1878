@@ -13,6 +13,7 @@ export const titles = {
   "pike-coal-wharf": "The coal wharf at Pike Street",
   "denny-residence": "The Denny residence near Union",
   "beach-below-front": "The beach below Front Street",
+  "waterfront-1878": "The waterfront of 1878 to 1881 in six photographs",
   "union-street": "Union Street north of the university",
   "campus-gardens": "Gardens and houses between campus and the bay",
   "campus-cottage": "The campus cottage in AB",
@@ -81,13 +82,13 @@ export function chapters(site) {
   const { id, district } = site;
   const result = [];
   const add = (...names) => result.push(...names);
-  if (site.record) return ["glover-print"];
+  if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
   if (id === "S218") add("little-white-church");
   if (id === "S306") add("good-help");
   if (site.ridgePicks) add("block-31");
   else if (site.detailS) add("columbia-hillside");
-  if (district === "Peterson waterfront") add("from-the-wharf");
+  if (district === "Peterson waterfront") add("from-the-wharf","waterfront-1878");
   if (district === "Gas Cove" && id !== "S450") add("main-to-gas-cove");
   if (id === "S450") add("gas-works");
   if (id === "S449") add("mill-street-white-gable");
