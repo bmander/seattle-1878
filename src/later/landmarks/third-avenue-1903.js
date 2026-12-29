@@ -8,6 +8,7 @@
 //                      foot, 6.9 m, and of its shaft, 4.4 m.
 //   lumber-exchange    Second and Seneca, 1903. The north side and the cornice are from CY.
 //   hotel-federal      Third and Pine. The turret, the cornice and the oriel on Pine are from CY.
+//   third-avenue-brick the business blocks of 1893 to 1903, see below.
 import { register } from "./index.js";
 import { opening } from "./church-parts.js";
 import { corners } from "./public-parts.js";
@@ -87,4 +88,85 @@ register("hotel-federal", (kit) => {
   kit.wall([u - 1.5, v - 0.9], [u + 1.5, v - 0.9], 0.02, { ...wall, bays: 0, storeys: 1 }, { from: high - 0.6, gable: 1.4 });
   kit.chimney([8, -9], high - 0.4, high + 1.8);
   kit.chimney([-9, 6], high - 0.4, high + 1.8);
+});
+
+// The brick blocks that went up round Third between 1893 and 1903. Their plans, storeys and
+// light wells are those of the map of 1904 and 1905. What CY shows of them is measured in it: the
+// tops, the openings of the walls that look north, the roofs and what stands on them. The fronts
+// that look away from it follow the map alone, storeys and shops, and are otherwise plain.
+//
+//   walls    what kit.facade gets for each side, over the common dress
+//   holes    side: [[from the left end, above the floor, wide, high, head], ...]
+//   wells    [l, f, r, b] in the frame of the record, open to the sky
+//   huts     [l, f, r, b, high, skin] on the roof
+//   party    [l, f, r, b] walls that rise through the roof, with a white cap
+const FRONT = { window: "lintel", ground: "shop" }, BLIND = { bays: 0 };
+const BRICKS = {
+  // Acme. Dark brick, with an arched pair and a square one on its Pike side near the alley.
+  VY0001: { paint: "darkbrick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 10 }, left: { ground: "shop", bays: 0 }, right: BLIND, back: { bays: 9 } }, huts: [[7, 5, 11, 10, 0.5, "plain/tin"], [-6, -3, -3.6, 1.6, 0.6, "glass/slate"]],
+    holes: { left: [[0.75, 6.8, 0.75, 3.2], [2.6, 6.75, 0.95, 2.1, "round"], [3.75, 6.75, 0.95, 2.1, "round"], [3.9, 3.8, 1.1, 2]], } },
+  VY0002: { paint: "darkbrick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 5 }, back: { bays: 4 } }, huts: [[-2, 4, 1, 8, 0.6, "glass/slate"], [2, -8, 4, -5, 0.6, "glass/slate"]] },
+  // A. W. Denny. Long light side, a white cap on the wall between its halves, two huts by it.
+  VY0003: { paint: "buff", trim: "sandstone", roof: "tarroof/weathered", walls: { front: { ...FRONT, bays: 12, window: "lintelpair" }, back: { bays: 9 } }, wells: [[-16.6, -7.1, -13.5, 7.9], [-2.9, -7.6, 3.7, 6.6], [14.4, -7.6, 17, 9.1]], party: [[-0.1, -16, 0.3, 15.8]], huts: [[4.2, 0, 7, 4, 1.6, "boards/weathered"], [-13, 0.5, -10.4, 4, 1.5, "boards/weathered"], [8, -12, 11, -8, 0.7, "glass/slate"]] },
+  VY0004: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "lintelpair" }, right: { ...FRONT, bays: 10, window: "lintelpair" }, back: { bays: 4 } }, huts: [[-4, -4, -1, 0, 1.6, "boards/weathered"], [2, 5, 5, 9, 0.7, "glass/slate"]] },
+  // The Manhattan. Light side wall with narrow windows in pairs, white cornice on Third.
+  VY0005: { paint: "buff", trim: "white", roof: "tarroof/weathered", walls: { front: { ...FRONT, bays: 6, window: "lintelpair" }, left: { bays: 9, window: "lintel" }, back: { bays: 4 } }, wells: [[-0.1, -6.5, 4, 10.8]], crown: true,
+    holes: { right: [5.6, 7.7, 9.2, 13, 18.1, 19.4, 21.5, 26.4, 31].flatMap((x) => [[x, 11.1, 0.75, 1.9], [x, 7.4, 0.75, 1.9]]) } },
+  VY0006: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 5, window: "lintelpair" }, back: { bays: 5 }, right: BLIND, left: { bays: 4 } }, wells: [[-0.7, 0.6, 2.3, 8]], huts: [[-6, -4, -3, 0, 0.7, "glass/slate"]] },
+  // The Sterling. A blind light wall to the north under a white cap.
+  VY0007: { paint: "buff", trim: "white", roof: "tarroof/canvas", walls: { front: { ...FRONT, bays: 5, window: "lintelpair" }, back: { bays: 5 } }, wells: [[-2.2, -9.3, 2.9, 10.4]], crown: true },
+  // Antlers Hotel. Light common brick to the north with a few openings, a white rear with flat piers.
+  VY0008: { paint: "cream", trim: "white", roof: "tarroof/canvas", walls: { front: { ...FRONT, bays: 9 }, left: { ...FRONT, bays: 10, window: "lintelpair" }, back: { bays: 9, piers: true } }, wells: [[7.3, -11.3, 10.9, 11.8], [-7.5, -11.3, -3.4, 11.5]], crown: true, party: [[2.6, -17.8, 3, 18]],
+    holes: { right: [[12.9, 6.3, 0.95, 2.1], [19.9, 6.3, 0.95, 2.1], [26.4, 6.3, 0.95, 2.1], [26.4, 3.3, 0.95, 2]] } },
+  VY0009: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 5, window: "lintelpair" }, back: { bays: 4 } }, wells: [[5, 1.1, 8, 7.2], [5.5, -10.2, 8, -0.7], [-8, 1.4, -5.2, 9.3], [-8, -6.6, -5.2, -0.7]] },
+  VY0010: { paint: "brick", trim: "sandstone", roof: "tarroof/weathered", walls: { front: { ...FRONT, bays: 5 }, back: { bays: 5 } }, huts: [[-4, -2, 2, 4, 1.4, "glass/slate"]] },
+  // Walker Building. White roof, light brick, round heads in the top floor of its north wall and
+  // a court open to the south.
+  VY0011: { paint: "cream", trim: "white", roof: "plain/canvas", walls: { front: { ...FRONT, bays: 8, window: "lintelpair" }, right: { ...FRONT, bays: 8, window: "lintelpair" }, back: { bays: 8 } }, wells: [[8, -4.4, 17, 2.8]], crown: true, huts: [[-14.2, -7, -11, -4.4, 2.2, "brick/buff"]],
+    holes: { left: [[12.1, 8.6, 1.3, 2.3, "round"], [15.8, 8.6, 1.3, 2.3, "round"], [19.3, 8.7, 1.3, 2.3, "round"], [22.9, 8.8, 1.3, 2.3, "round"], [26.4, 8.9, 1.3, 2.3, "round"], [29.6, 8.9, 1.3, 2.3, "round"]] } },
+  // The Arcade Building of 1903. Of its long front CY shows the upper part, dark, with piers.
+  VY0012: { paint: "darkbrick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 22, window: "triple", piers: true }, right: { bays: 5 }, left: { bays: 5 }, back: { bays: 20 } }, crown: true, huts: [[-30, -2, -14, 4, 1.8, "glass/slate"], [10, -2, 26, 4, 1.8, "glass/slate"]] },
+};
+register("third-avenue-brick", (kit, r) => {
+  const s = BRICKS[r.id], [w, d] = [r.size[0] / 2, r.size[1] / 2], high = r.wall, top = high + 1.15;
+  const c = corners([-w, -d, w, d]), sides = ["front", "right", "back", "left"], on = "brick/" + s.paint;
+  const dress = kit.facade({ on: "brick", paint: s.paint, trim: s.trim, storeys: r.storeys, first: high / r.storeys + 0.35, window: "brick", foot: "wall", lit: 0.3, bays: 0 });
+  sides.forEach((side, i) => {
+    const [a, b] = [c[i], c[(i + 1) % 4]], long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    kit.wall(a, b, high, { ...dress, ...s.walls[side] }, { top: [[long, top], [0, top]] });
+    for (const [x, y, wide, tall, head = "flat"] of s.holes?.[side] ?? []) opening(kit, a, b, { x, y, w: wide, h: tall, head, ring: 0.08, trim: s.trim, bars: [1, 2], sash: "white", lit: 0.2 });
+  });
+  // The roof, cut up along the edges of the wells, and the walls of these.
+  const wells = s.wells ?? [], cuts = (i, e) => [...new Set([-e, e, ...wells.flatMap((q) => [q[i], q[i + 2]])])].filter((x) => Math.abs(x) <= e).sort((p, q) => p - q), us = cuts(0, w), vs = cuts(1, d);
+  for (let j = 1; j < vs.length; j++) {
+    let from = null;
+    for (let i = 1; i <= us.length; i++) {
+      const [x, y] = [(us[i - 1] + us[i]) / 2, (vs[j - 1] + vs[j]) / 2], open = i === us.length || wells.some((q) => x > q[0] && x < q[2] && y > q[1] && y < q[3]);
+      if (open && from !== null) kit.flat([[from, vs[j - 1]], [us[i - 1], vs[j - 1]], [us[i - 1], vs[j]], [from, vs[j]]], high, s.roof), (from = null);
+      if (!open && from === null) from = us[i - 1];
+    }
+  }
+  const deep = Math.max(3.4, high - high / r.storeys - 0.6);
+  for (const q of wells) {
+    const p = corners(q);
+    p.forEach((a, i) => kit.quad([...p[(i + 1) % 4], high - deep], [...a, high - deep], [...a, high + 0.5], [...p[(i + 1) % 4], high + 0.5], "corrugated/grey"));
+    kit.flat(p, high - deep, "tarroof/tar");
+    kit.fine(() => p.forEach((a, i) => kit.beam([...a, high + 0.5], [...p[(i + 1) % 4], high + 0.5], 0.2, 0.12, "plain/tin")));
+  }
+  // The back of the parapet and its cap.
+  const inner = corners([-w + 0.35, -d + 0.35, w - 0.35, d - 0.35]), cap = "plain/" + (s.crown ? "white" : "granite");
+  c.forEach((a, i) => {
+    const j = (i + 1) % 4;
+    kit.quad([...inner[j], high], [...inner[i], high], [...inner[i], top], [...inner[j], top], on);
+    kit.quad([...a, top], [...c[j], top], [...inner[j], top], [...inner[i], top], cap);
+  });
+  for (const [l, f, e, b] of s.party ?? []) kit.box([l, f, high], [e, b, high + 0.75], on), kit.box([l - 0.06, f, high + 0.75], [e + 0.06, b, high + 0.85], "plain/white");
+  for (const [l, f, e, b, tall, skin] of s.huts ?? []) kit.box([l, f, high], [e, b, high + tall], skin);
+  const streets = sides.filter((x) => s.walls[x]?.ground === "shop");
+  for (const x of streets) {
+    const i = sides.indexOf(x);
+    kit.cornice([c[i], c[(i + 1) % 4]], top - 1.25, { high: 1.1, out: s.crown ? 0.7 : 0.4, skin: s.crown ? s.trim : on, style: s.crown ? "bracket" : "corbel", closed: false, every: 1.1 });
+    kit.cornice([c[i], c[(i + 1) % 4]], high / r.storeys + 0.1, { high: 0.45, out: 0.3, skin: s.trim, style: "plain", closed: false });
+  }
+  for (const [u, v] of [[w - 0.7, d * 0.45], [-w + 0.7, d * 0.6]]) kit.chimney([u, v], high, top + 1.1, { wide: 0.65, deep: 0.95 });
 });
