@@ -79,6 +79,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the brush, trees, fences and poles, read from photographs BG and BD.
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
+- `yards-south-seattle-mill.json`: the poles, the trestles over the flats and the narrow trestle at Spokane Avenue, read from
+  photograph FF. `python3 -m seattle.fits.fit_south_seattle_flats --write` makes the whole file.
 - `yards-grant-street.json`: bare piles, a narrow trestle, planks and the deck of the south row, read from
   photographs EU, EV and EW. Also the railroad beside Spokane Avenue, from FF.
 - `yards-alki.json`: the pier, the field, the orchard and the stumps of Alki Point. Its roads and Spokane Avenue are in `streets.json`.
@@ -98,6 +100,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   Cherry, from photographs DA and CZ.
 - `yards-pioneer-square.json`: the open street at Second South and Yesler and the walk before the Seattle Theatre, from photographs KD and KC.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
+- `yards-south-seattle.json`: the yard of the Bay View Brewery, the hill south of it before and after it was washed, the sand of the
+  South Canal, poles and trees, from photographs EL, EM, EN and FC (`seattle/fits/bay_view_ground.py` writes the heights) and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
 - `yards-twelfth-avenue-south.json`: trees, thickets, stumps and a fence on the slope below Beacon Hill, read from photograph EX,
   and two poles on Twelfth in FA. The road, the tracks and the board walk of EX are in `streets.json`, `VC0101` to `VC0105`.
