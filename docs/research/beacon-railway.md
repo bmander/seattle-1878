@@ -66,5 +66,9 @@ The logs behind the boom (XC0003) and the lumber on the wharf (XC0004) lie where
 * The pair of houses on Twelfth could move 2 to 3 m east as a whole, see above. AU has not been solved again.
 * The south side of the first mill is not in any picture.
 * BS has railings along the plank deck in its foreground. They are not modelled. The timbers moored along the curve are. The forked track of the wharf lies 1 to 3 m off BS.
+* Nine corners of 822 and 826 are now the marks of BC, with an rms of 1.8 px. The fit used the same corners, so they do not test it from outside.
+* The New Arlington House (PS0442) shows its long white back in BX and CG. The top is 16.3 m above the street in both. BX has nine windows on each of two floors, with those of the stairs lower, and a wide opening and a door below. The foot of the wall is hidden, and the other three sides are guesses. The corners in the two pictures fall 8 m north of the map, along the sight, so the place is the map's.
+* The City Stables (PS0554) and the saloon before them (PS0782) have their eaves at 10.2 and 8.8 m in CG, 11.4 and 10 m in BX. The model takes values between.
+* The high gable of the Washington Iron Works (PS0755) lies within 2 m of the map of 1884 when BX and CG are taken together. It now stands at the date of BX.
 * At Seventh and Weller, BX and CG have a small white gable and a larger house beside it. The gable lies 2.5 m from JA0348 of the map of 1888, with its eave at -45.4 and its ridge at -42.9. The larger house may be JA0349 or stand where JA0519 is. The pictures have 2 px for a metre there and cannot tell, so all three keep the heights of the rule.
 * CG has a gabled coal shed at the gas works, that of the map of 1888, already in 1885.

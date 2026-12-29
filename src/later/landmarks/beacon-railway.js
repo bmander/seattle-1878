@@ -7,7 +7,7 @@
 // railway-log-pond: the logs behind their boom before that mill. The boom and its piles stand
 // where BS has them. Which log lies where is made up.
 // cove-double-shed, grand-central-1884, hall-paulson-1884, hall-paulson-shed-1884 and railway-car-shop are measured from BX and
-// CH together, 1.1 km away, where a pixel is 0.35 to 0.6 m.
+// CH together, 1.1 km away, where a pixel is 0.35 to 0.6 m. new-arlington-1884 is measured from BX.
 // docs/research/beacon-railway.md has the numbers.
 import { register } from "./index.js";
 import { mass } from "../mass.js";
@@ -536,4 +536,28 @@ register("railway-residence-826", (kit) => {
     // The planter against the front.
     kit.during(1880, 1888, () => kit.fine(() => kit.box([0.05, 1.65, -0.3], [0.65, 2.75, 0.5], "timber/weathered")));
   });
+});
+
+// The New Arlington House, Main and Second South. The long back to the south west is measured in BX: its top 16.3 m above the
+// street, nine windows on each of two floors, those of the stairs lower than the rest, a wide opening and a door on the floor
+// below. What is under that floor is hidden, as are the other three sides. The map of 1884 has three storeys, that of 1888
+// stalls in a basement.
+register("new-arlington-1884", (kit) => {
+  // u runs north west along Main and v south west.
+  const [w, d, high] = [36.5, 14, 16.1], [main, second, back, east] = sides(-w / 2, -d / 2, w / 2, d / 2);
+  const f = kit.facade({ on: "clapboard", paint: "white", trim: "white", storeys: 4, first: 4.6, window: "tall", bays: 9, corners: true, foot: "posts", ground: "shop", door: 4 });
+  kit.wall(...main, high, f);
+  kit.wall(...second, high, { ...f, bays: 4, door: 1 });
+  kit.wall(...east, high, { ...f, bays: 3, ground: "blank" });
+  kit.wall(...back, high, { ...f, storeys: 1, bays: 0, first: 0, ground: "blank" });
+  const look = { w: 0.95, trim: "white", ring: 0.1, bars: [2, 2] };
+  for (const x of [6, 9.6, 12.9, 19.7, 23.5, 26.6, 30.2, 33.6]) for (const y of [12.6, 9.15]) opening(kit, ...back, { ...look, x, y, h: 1.95 });
+  for (const y of [11.55, 7.5]) opening(kit, ...back, { ...look, x: 16.5, y, h: 1.95 });
+  opening(kit, ...back, { ...look, x: 13.05, y: 5.4, h: 1.8 });
+  hole(kit, ...back, 8.5, 4.95, 5.2, 2.3, "white");
+  door(kit, ...back, { x: 20.2, y: 4.7, w: 1.1, h: 2.4, light: 0, trim: "white", paint: "brown" });
+  const path = [main[0], main[1], back[0], back[1]];
+  kit.cornice(path, high, { high: 0.3, out: 0.18, skin: "white", style: "plain" });
+  kit.flat(path, high + 0.1, "tarroof/tar");
+  for (const [u, v] of [[10, -3], [-7, 2.5]]) kit.chimney([u, v], high, high + 1.3, { wide: 0.7, deep: 0.5 });
 });
