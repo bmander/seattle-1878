@@ -36,6 +36,9 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - The end of the south wharf had a shed on Glover's view and in AC. T, between the two in time, shows bare planks there. The model has a first shed (S1548) that goes before T and a second one (VS0009) that comes before AC.
 - The stores of 1878 on the south side of Mill Street and Yesler's wharf, S1522, S1524 to S1526, S1534, S1536, S1537 and S1539, are not in AC, and T has lumber and another house there. They are taken to have gone with the mill in the fire of July 1879. The stores with the same outlines on the map of 1884 are new ones (VS0021 to VS0028).
 - S1538 stands in AC, 4.3 m wide, with a door and a window in its south gable, and a small shed (VS0011) beside it.
+- S1556 is a white house of one storey in T, with a flat top and a door between two windows. T is stretched near its right edge, so the map keeps the place. S1557, the shed at the foot of Main Street, is not in T.
+- A bark lies in the slip south of Yesler's wharf in AC (V-ac-bark). Her masts and rail give 44 m of length and 37 m of height.
+- A small steamboat (VS0012) lies between the two southern wharves in AC. Her deck houses are measured. The hull, the wheel and the stack are guesses.
 - S1681 and S1682, two houses on the bank that Glover draws, are gone in AC.
 
 ## Guesses and open questions
@@ -46,4 +49,3 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - Whether S1523, the easternmost of the stores, also burned.
 - How far the ballast (VS0005) reached down into the water.
 - The east end of the livery's lower sheds, which run out of AC.
-- The three-masted ship and the two sternwheelers at the wharf in AC are not the vessels of the model.

@@ -43,7 +43,7 @@ class Boards(Plain):
     """Upright boards on a wall. Fields: x limits, foot, line (the top of the wall as
     points [x, z] from left to right), wide, tone, out."""
     def draw(self, f, p):
-        (l, r), foot, line, y = p['x'], p['foot'], p['line'], -p.get('out', .025)
+        (l, r), foot, line, y = p['x'], p['foot'], p['line'], -p.get('out', .05)
         lo, hi = p['tone']
         rand = Random(p.get('seed', 7))
         n = max(1, round((r-l)/p.get('wide', .35)))
@@ -335,7 +335,7 @@ def landing(t):
         for k in range(7):
             z = -55.3+k*.3
             t.pole(22, (x-.33+.02*k, y-.2, z), (x-.33+.02*k, y+.2, z), .025, .025, 4)
-    for bow, stern, mast in (((-395.2, -429.4), (-390.3, -428.3), -47.4), ((-393.6, -431.6), (-389.3, -434.2), -46.9)):
+    for bow, stern, mast in (((-377.6, -428.9), (-372.6, -429.3), -47.9), ((-376.9, -432.2), (-373.8, -435.4), -47.4)):
         a, b, n = foreshore.hull(t, bow, stern, 1.75, .5, .25, paint=2)
         z = foreshore.WATER
         t.pole(22, (a+n*.18, b, z), (a+n*.18, b, mast), .06, .035, 6)

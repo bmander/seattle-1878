@@ -51,7 +51,7 @@ register("livery-on-piles", (kit, record, plan) => {
   // The board on the ridge.
   const z = high + rise + 0.05, x0 = w / 2 - 7.5, x1 = w / 2 + 0.4;
   kit.box([x0, -0.06, z], [x1, 0.06, z + 0.78], "plain/white", { under: true });
-  kit.sign("LIVERY STABLE", [x0, -0.07], [x1, -0.07], z + 0.06, 0.66, { ink: "black", board: "white", out: 0.03 });
+  kit.sign("LIVERY STABLE", [x0, -0.07], [x1, -0.07], z + 0.03, 0.74, { ink: "black", board: "white", out: 0.03 });
 });
 
 // The lower sheds that go on from the stable toward the bank, their boards ending well above the beach.
@@ -105,12 +105,12 @@ function ballast(kit, heaps, foot, seed) {
       const t = ((j % n) / n) * 2 * Math.PI, y = i / rows, r = (1 - y) * (0.86 + 0.26 * rough(i + 9 * k, j % n)) + 0.06;
       return [u + Math.cos(t) * long * r, v + Math.sin(t) * deep * r, foot + (top - foot) * Math.min(1, y * (i === rows ? 1 : 0.92 + 0.16 * rough(j % n, i)))];
     };
-    for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) kit.quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), rough(j, i + k) > 0.62 ? "plain/tan" : rough(j, i + k) > 0.3 ? "plain/weathered" : "plain/brown");
+    for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) kit.quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), rough(j, i + k) > 0.88 ? "plain/tan" : "plain/weathered");
     kit.plane(Array.from({ length: n }, (_, j) => at(rows, j)), "plain/weathered");
     kit.fine(() => {
       for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) for (let m = 0; m < 2; m++) {
         const a = at(i, j), b = at(i + 1, j + 1), f = rough(i + 3 * m, j + 7), s = 0.09 + 0.2 * rough(j, i + 5 * m), [x, y, z] = a.map((q, c) => q + (b[c] - q) * f);
-        kit.box([x - s, y - s * 0.8, z - s * 0.6], [x + s, y + s * 0.8, z + s * 0.7], "plain/" + ["grey", "tan", "weathered", "brown"][Math.floor(rough(i + m, j) * 4)]);
+        kit.box([x - s, y - s * 0.8, z - s * 0.6], [x + s, y + s * 0.8, z + s * 0.7], "plain/" + ["weathered", "weathered", "grey", "tan", "weathered", "brown"][Math.floor(rough(i + m, j) * 6)]);
       }
     });
   });
@@ -157,16 +157,16 @@ register("pile-driver-1880", (kit, record, plan) => kit.afloat(() => {
 
 // Piles with their caps and stringers and no deck yet.
 register("pile-frame", (kit, record, plan) => {
-  const { w, d } = plan.q, foot = sea(kit) - 2, n = Math.max(3, Math.round(w / 2.6)), m = Math.max(3, Math.round(d / 3.6));
+  const { w, d } = plan.q, foot = sea(kit) - 2, n = Math.max(3, Math.round(w / 2.6)), m = Math.max(2, Math.round(d / 5.2));
   kit.terrain = () => foot + kit.oz;
   const u = (i) => -w / 2 + (w * i) / n, v = (j) => -d / 2 + (d * j) / m;
   for (let j = 0; j <= m; j++) {
     // Caps lie along the front. The one at the back runs past the corner in AC.
-    kit.box([-w / 2 - 0.3, v(j) - 0.17, -0.34], [w / 2 + (j === m ? 1.2 : 0.3), v(j) + 0.17, 0], old, { under: true });
+    kit.box([-w / 2 - 0.3, v(j) - 0.14, -0.28], [w / 2 + (j === m ? 1.2 : 0.3), v(j) + 0.14, 0], old, { under: true });
     for (let i = 0; i <= n; i++) if (kit.chance(0.9)) kit.cylinder([u(i) + kit.between(-0.2, 0.2), v(j)], foot, j === 0 && i < 3 ? kit.between(0.2, 0.9) : -0.34, 0.2, 0.17, { sides: 6, skin: pile });
   }
   kit.fine(() => {
-    for (let i = 0; i <= n; i += 3) kit.box([u(i) - 0.13, -d / 2 - 0.3, 0], [u(i) + 0.13, d / 2 + 0.3, 0.28], old, { under: true });
+    for (let i = 0; i <= n; i += 3) kit.box([u(i) - 0.13, -d / 2 - 0.3, 0], [u(i) + 0.13, d / 2 + 0.3, 0.2], old, { under: true });
     for (let j = 0; j <= m; j += 2) kit.beam([-w / 2, v(j) + 0.2, foot + 2.6], [w / 2, v(j) + 0.2, foot + 2.9], 0.07, 0.2, old, { ends: false });
   });
 });
@@ -186,3 +186,31 @@ register("yesler-wharf-shed", (kit, record, plan) => {
   planks(kit, b, c, 0, record.wall);
   kit.fine(() => sash(kit, kit.onWall(a, b), w * 0.5, w * 0.72, 0.9, 1.9, { trim: "plain/brown" }));
 });
+
+// A small steamboat of two decks in the slip behind the ballast, in AC. Only her upper works show.
+register("small-steamer-1881", (kit, record, plan) => kit.afloat(() => {
+  const { w, d } = plan.q, water = sea(kit), wall = "boards/white", trim = "plain/white", dark = "plain/black", b = d / 2;
+  const ring = (z, k) => [[-w / 2 + 0.6, -b * k], [w / 2 - 5, -b * k], [w / 2 - 2, -b * k * 0.62], [w / 2, 0], [w / 2 - 2, b * k * 0.62], [w / 2 - 5, b * k], [-w / 2 + 0.6, b * k]].map(([u, v]) => [u, v, z]);
+  const low = ring(water - 0.5, 0.86), rim = ring(0, 1);
+  for (let i = 0; i < rim.length; i++) { const j = (i + 1) % rim.length; kit.quad(low[i], low[j], rim[j], rim[i], "boards/grey"); }
+  kit.plane(rim, "deck/weathered");
+  const house = (u0, u1, z0, z1, deep) => { kit.box([u0, -deep, z0], [u1, deep, z1 - 0.12], wall); kit.box([u0 - 0.25, -deep - 0.35, z1 - 0.12], [u1 + 0.35, deep + 0.35, z1], trim, { under: true }); };
+  const [z1, z2, z3] = [1.95, 4.2, 6.3];
+  house(-7.4, 6.5, 0, z1, b - 0.5), house(-5.1, 6.3, z1, z2, b - 0.75), house(3.5, 6.1, z2, z3, 1.4);
+  kit.fine(() => {
+    for (const side of [-1, 1]) {
+      const at = (deep) => (u0, u1, z0, z, skin) => kit.box([u0, side * deep - 0.03, z0], [u1, side * deep + 0.03, z], skin);
+      const lower = at(b - 0.5), upper = at(b - 0.75), pilot = at(1.4);
+      // Below: a wide opening and two small windows aft of it. Above: four doors with small windows between them.
+      lower(-2.9, -1.1, 0.3, 1.6, dark);
+      for (const u of [-7.0, -4.8]) lower(u, u + 0.4, 1.2, 1.62, dark);
+      for (const u of [-3.6, -1.35, 2.1, 4.2]) upper(u, u + 0.65, z1 + 0.05, z2 - 0.3, dark);
+      for (const u of [-4.5, -2.25, -0.3, 0.75]) upper(u, u + 0.42, z2 - 0.75, z2 - 0.35, dark);
+      pilot(4.2, 4.65, z2 + 0.1, z3 - 0.35, dark), pilot(5.4, 5.8, z2 + 0.95, z3 - 0.35, "glass/grey");
+    }
+    kit.box([6.08, -0.9, z2 + 0.95], [6.14, 0.9, z3 - 0.35], dark);
+    kit.cylinder([1.2, 0], z2, z3 + 1.6, 0.24, 0.24, { sides: 10, skin: "plain/iron" });
+  });
+  // The wheel at the stern.
+  kit.box([-w / 2 - 1.9, -b * 0.62, water - 0.1], [-w / 2 + 0.5, b * 0.62, 1.5], "boards/weathered", { under: true });
+}));

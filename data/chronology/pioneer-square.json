@@ -64,7 +64,7 @@
 "S1554": {"gone": [1884.6, 1888.27], "why": "On the map of 1884. The map of 1888 shows another building in its place.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
 "S1555": {"built": [1869, 1878.42], "gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889. Not in BH of 1869, where open water is at its place.", "sources": ["Sanborn 1884", "Sanborn 1888", "photograph BH"]},
 "S1556": {"built": [1869, 1878.42], "gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889. Not in BH of 1869, where open water is at its place.", "sources": ["Sanborn 1884", "Sanborn 1888", "photograph BH"]},
-"S1557": {"built": [1869, 1878.42], "gone": [1878.42, 1884.6], "why": "The map of 1884 shows a larger building. Not in BH of 1869, where open water is at its place.", "sources": ["Sanborn 1884", "photograph BH"]},
+"S1557": {"built": [1869, 1878.42], "gone": [1878.42, 1880.4], "why": "T of about 1880 shows the open wharf here. The map of 1884 has a larger building. Not in BH of 1869, where open water is at its place.", "sources": ["photograph T", "Sanborn 1884", "photograph BH"]},
 "S1558": {"gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
 "S1559": {"gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
 "S1560": {"gone": [1889.43, 1889.43], "why": "On the maps of 1884 and 1888. Burnt in the fire of June 6, 1889.", "sources": ["Sanborn 1884", "Sanborn 1888"]},
