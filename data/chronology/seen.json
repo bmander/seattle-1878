@@ -145,5 +145,10 @@
 "FG": {"there": ["LH0004", "LW0027", "JA0373"]},
 "FH": {"there": ["LH0509", "LH0507"], "note": "The school is on the sky line, the Shorey House is the long white front by the tracks at the foot of the hill."},
 "FJ": {"there": ["LH0509"]},
-"IA": {"there": ["S668", "S663", "S673", "S670", "S661", "S664"], "note": "Second Street winds down from the right foreground. The square houses are on it, the house with eight sides at the left edge. See docs/research/belltown-1882.md."}
+"IA": {"there": ["S668", "S663", "S673", "S670", "S661", "S664"], "note": "Second Street winds down from the right foreground. The square houses are on it, the house with eight sides at the left edge. See docs/research/belltown-1882.md."},
+"JK": {"there": ["LH0015"]},
+"JL": {"there": ["XE0001", "XE0002", "XE0003", "XE0004"], "note": "The two sheds nearest to the camera are not on the map of 1893."},
+"JM": {"there": ["XE0001", "XE0002", "XE0003", "XE0004"]},
+"JO": {"there": ["XE0007", "XE0010", "XE0011"], "not yet": ["XE0012"], "note": "Open water lies where the boat works and their wharf were built."},
+"JP": {"there": ["XE0008"], "not yet": ["XE0011"], "note": "The water beyond the bandstand is open as far as the wharf."}
 }
