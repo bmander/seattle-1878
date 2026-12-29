@@ -64,9 +64,12 @@ register("rainier-hotel", (kit) => {
     for (let v = f + 5.5; v < (s < 0 ? b : -1.2) - 1; v += 5.2) list.push([l + 0.75, v]);
     dormers(kit, list, "left", { wide: 2.4, high: 2, rise: 1.6, deep: 2.8, z: eave + 0.7, facade: small, skin: roof });
     kit.chimney([mid - s * 2, -20], eave + 5, eave + 8.6, { wide: 1.4, deep: 0.8 });
+    // At the foot of each gable a pair of sashes, and three in the broad one.
+    const sash = (u, v) => opening(kit, [u, v - 3], [u, v + 3], { x: 3, y: eave + 0.3, w: 1.0, h: 1.6, trim: "white", bars: [1, 2], lit: 0.4, ring: 0.12 });
     if (s < 0) {
       dormers(kit, [-13, -7.5, -2].map((v) => [r - 0.75, v]), "right", { wide: 2.4, high: 2, rise: 1.6, deep: 2.8, z: eave + 0.7, facade: small, skin: roof });
-      kit.dormer([r + 0.05, 6.4], "right", { ...peaks, wide: 6.2, facade: { ...gabled, bays: 2 } });
+      kit.dormer([r + 0.05, 6.4], "right", { ...peaks, wide: 6.2, facade: { ...gabled, bays: 0 } });
+      sash(r + 0.05, 5.0), sash(r + 0.05, 7.8);
       // The archway for wagons under the north wing.
       kit.fine(() => {
         const [g, e] = [[l, 2.6], [l, -1.2]], p = kit.onWall(g, e);
@@ -76,7 +79,9 @@ register("rainier-hotel", (kit) => {
     } else {
       // The south side as DA has it: three gables of dark shingles flush with the wall, a wider one
       // in the middle over a whole storey that stands out, and two small dormers between them.
-      for (const [v, wide] of [[-29.5, 6.4], [-18.9, 6.6], [5.9, 5.8]]) kit.dormer([r + 0.05, v], "right", { ...peaks, wide, facade: { ...gabled, bays: 2 } });
+      for (const [v, wide] of [[-29.5, 6.4], [-18.9, 6.6], [5.9, 5.8]]) kit.dormer([r + 0.05, v], "right", { ...peaks, wide, facade: { ...gabled, bays: 0 } });
+      for (const v of [-29.5, -18.9, 5.9]) sash(r + 0.05, v - 1.4), sash(r + 0.05, v + 1.4);
+      for (const v of [-12.5, -9.2, -5.9]) sash(r + 0.6, v);
       kit.dormer([r + 0.6, -9.2], "right", { wide: 12.4, high: each, rise: 5.7, deep: 2, over: 0.4, out: 0.5, z: first + each, skin: roof, facade: { ...gabled, bays: 4 } });
       for (const v of [-25.1, 0.3]) kit.dormer([r - 0.5, v], "right", { wide: 2.8, high: 1.6, rise: 1.4, deep: 2.6, z: eave + 0.2, facade: { ...gabled, bays: 1 }, skin: roof });
     }
