@@ -1,9 +1,10 @@
-"""Solve three views of Belltown that are not in our set, with the houses in them.
+"""Solve three views of Belltown, with the houses in them.
 
     python3 -m seattle.fits.fit_belltown            cameras, houses and errors
     python3 -m seattle.fits.fit_belltown check      each house left out in turn, and a mirrored control
     python3 -m seattle.fits.fit_belltown sun        the sun of 5227 from the shadows of the eaves
-    python3 -m seattle.fits.fit_belltown --write    puts the camera of BE, our 5227, into the captions
+    python3 -m seattle.fits.fit_belltown --write [FOLDER]    puts BE, our 5227, into the captions, and with
+                                                    the scans also IA, our 5226, and IB, the shore
 
 5227   C. E. Watkins, 1882, north-west from the knoll at Lenora. Photograph BE of our set.
        Pixels of the 1400 x 920 copy at pauldorpat.com, "Rowe's Row at 1st and Bell".
@@ -286,17 +287,66 @@ def sun():
         print(f'{k:7}', best([k]), ' the rest', best([a for a in SOUTH if a != k]))
 
 
-def write():
+CORNER = {'P': 'point of the roof', 'Wr': 'west end of the ridge', 'Er': 'east end of the ridge', 'Sr': 'south end of the ridge', 'Nr': 'north end of the ridge',
+          **{f'{a}{b}': f'{words}, {end}' for a, words in (('SW', 'south west'), ('SE', 'south east'), ('NE', 'north east'), ('NW', 'north west')) for b, end in (('e', 'eave'), ('b', 'foot'))}}
+NAMES = {'hall': "Odd Fellows' hall", 'corner': 'house at Second and Blanchard', 'stable': 'stable at Second and Blanchard', 'cottage': 'cottage at Virginia'}
+LETTER, FIRST = {'5227': 'BE', '5226': 'IA', 'shore': 'IB'}, {'BE': -5101, 'IA': -5201, 'IB': -5301}
+OLD = {i: 'its place on record was solved with the old camera of this picture alone' for i in ('61', '62', '64', '65', '66', '67')}
+UW = 'https://digitalcollections.lib.washington.edu/digital/collection/'
+WORDS = {
+    'IA': dict(title='Belltown from the brow of Denny Hill', dated='1882', library='UW Libraries, A. Curtis 16392',
+               notes='Carleton Watkins looked north over Belltown on the day of BE or near it. The road that winds down from the right foreground is Second Avenue. '
+                     'The house with eight sides at the left was that of John Nations. The hill in the distance is the bluff of Magnolia. Asahel Curtis copied the print.'),
+    'IB': dict(title='Belltown and Denny Hill from the water', dated='about 1881', library='UW Libraries, Hester 11174',
+               notes='The left part of a panorama from the end of a wharf. The houses of Belltown stand in a row on the bluff, and the pilings of a wharf that was never finished cross the beach below them. '
+                     'The photographer is not known.'),
+}
+
+
+def few(picks, most):
+    """So many points of the roof and one foot of a house. More would only fill the page that everybody loads."""
+    roof, foot = [k for k in picks if len(k) < 3], [k for k in picks if k.endswith('b')]
+    return {k: picks[k] for k in (roof or [k for k in picks if k not in foot])[:most]+foot[:1]}
+
+
+def write(folder=None):
+    """The camera of BE and its corners into the captions. With a folder that holds the two scans of the
+    library, curtis-1160.jpg and hester-121.jpg, IA and IB into the photographs too."""
+    from pathlib import Path
+
+    from PIL import Image
+
+    from seattle.free_camera import entry
+    from seattle.paths import PUBLIC
     from seattle.tools import later_photographs
-    q = solve(PICKS)[0]['5227']
+    cameras, houses, _, _ = solve(PICKS)
+    seen = {v: {f'{NAMES.get(h, h)}, {CORNER[k]}': (np.round(corners(houses[h], HOUSES[h][0])[k], 3), np.array(pixel, float))
+                for h, p in PICKS[v].items() for k, pixel in (p if v == '5226' else few(p, 1 if v == 'shore' else 2)).items()} for v in PICKS}
+    q = cameras['5227']
     file = DATA/'later/captions.json'
     captions = json.loads(file.read_text())
     captions['BE']['pose'] = dict(
         cam=[round(float(a), 3) for a in q[:3]], az=round(float(q[3]-np.pi/2+np.radians(32.5)), 6), tilt=round(float(q[4]), 6),
         roll=round(float(q[5]), 6), fov=round(float(np.degrees(2*np.arctan2(SIZE['5227'][0]/2, np.exp(q[6])))), 3))
+    captions['BE']['drop'] = OLD
+    captions['BE']['marks'] = [dict(i=FIRST['BE']-n, id=f'be-{n+1}', name=name, xyz=at.tolist(), obs=np.round(pixel/SIZE['5227'], 5).tolist(), modeled=False)
+                               for n, (name, (at, pixel)) in enumerate(seen['5227'].items())]
     file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
+    if folder:
+        rows = []
+        for v, scan, link in ('5226', 'curtis-1160.jpg', 'curtis/id/1160'), ('shore', 'hester-121.jpg', 'hester/id/121'):
+            n, p = LETTER[v], [*cameras[v][:6], np.exp(cameras[v][6])]
+            row = entry(n, np.array(p), seen[v], size=SIZE[v], source=UW+link, first=FIRST[n], **WORDS[n])
+            with Image.open(Path(folder)/scan) as im:
+                im = im.convert('RGB').crop((0, 0, *SIZE[v]))
+                im.save(PUBLIC/f'survey/later/{n}.jpg', quality=90, optimize=True)
+                row['size'] = im.size
+                im.thumbnail((248, 170))
+                im.save(PUBLIC/f'survey/thumb/{n}.jpg', quality=78)
+            rows.append(row)
+        later_photographs.write([r for r in later_photographs.stored() if r['letter'] not in WORDS]+rows)
     later_photographs.recaption()
 
 
 if __name__ == '__main__':
-    check() if 'check' in sys.argv else sun() if 'sun' in sys.argv else write() if '--write' in sys.argv else main()
+    check() if 'check' in sys.argv else sun() if 'sun' in sys.argv else write(*sys.argv[2:]) if '--write' in sys.argv else main()
