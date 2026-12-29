@@ -341,6 +341,12 @@ LAKE = {
 HEAP = dict(name='Heap of slabs before the mill', kind='shed', model='fremont-slab-heap', at=[1509, 4401], size=[36, 11], turn=51, storeys=1, floor=-52.65, built=[1891.95, 1892.97], start=1892.2, end=1892.8, gone=[1892.5, 1893.5],
             guessed='start, end, its back and which slab lies where', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'961'],
             why='A grey heap with pale slabs on it hides the lower half of the planing mill in photograph DK of 1892. DH of about 1891 and the map of 1893 have none. Its height fits a place on the shore, good to about 15 m.')
+# DJ of 1893 shows them over the roofs of the stores, on a slope that is bare in DH. The line of sight to their feet meets the ground there.
+BEHIND = {i: dict(q, turn=327.3, storeys=2, roof='gable', built=[1890.95, 1893.5], start=1892.5, gone=[1893.5, None], read=1, sources=[old.UW+'912', old.UW+'1422'], evidence=dict(place='photograph', size='photograph', shape='photograph')) for i, q in {
+    'VX0013': dict(name='White house behind the stores', kind='dwelling', at=[1541.5, 4635], size=[8.6, 9], wall=5.6, rise=2.2, ridge='in', paint='white', guessed='start, how deep it is and its use',
+                   why='A white front of two storeys over the Shorey House in photograph DJ of 1893. DH of about 1891 shows the slope bare. Good to about 20 m along the line of sight.'),
+    'VX0014': dict(name='Long building behind the stores', kind='warehouse', at=[1559, 4625.5], size=[26, 11], wall=6.8, rise=3, ridge='across', paint='weathered', guessed='start, how deep it is and its use',
+                   why='A dark wall 26 m long under a light roof, above the row of stores in photograph DJ of 1893. DH of about 1891 shows the slope bare. Good to about 20 m along the line of sight.')}.items()}
 CAPS = dict(name='Caps and leaning poles of the trestle', kind='shed', model='fremont-trestle-caps', at=[1486, 3950], size=[1.5, 1.5], turn=0, floor=-52.46, storeys=1, roof='flat', built=[1890.78, 1893.5], start=1891, gone=[1893.5, None],
             guessed='start, the feet of two of the leaning poles and how deep the piles go', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'912'],
             why='The caps of the bents stand out some 3 m west of the planks in photograph DJ of 1893, one every 4.9 m. Poles that lean on them hold up the telegraph poles.')
@@ -459,6 +465,11 @@ def houses(cams):
         index['VX0011'] = dict(id='VX0011')
         rows.append(index['VX0011'])
     index['VX0011'].update(HEAP)
+    for i, q in BEHIND.items():
+        if i not in index:
+            index[i] = dict(id=i)
+            rows.append(index[i])
+        index[i].update(q)
     if 'VX0012' not in index:
         index['VX0012'] = dict(id='VX0012')
         rows.append(index['VX0012'])
