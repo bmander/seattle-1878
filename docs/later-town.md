@@ -30,6 +30,8 @@
 
 **The home of Dexter Horton** at Third and Seneca, with its walls, its fence and both streets, is fitted to BQ of about 1888 and EJ of about 1885. EJ is by Theodore Peiser and shows a family on the veranda. `seattle/fits/fit_horton.py` solves both cameras together with the house, and `seattle/builders/horton.py` draws it into the mesh of the campus. [Its page](research/horton-home.md) has the measurements, the date and the guesses.
 
+**The City Hall, called the Katzenjammer Castle,** is fitted to six photographs, EO of 1882 to ET of about 1902. `seattle/fits/fit_city_hall.py` solves them together with the sizes, and `src/later/landmarks/city-hall.js` has the court house of 1882 and what the city built against it, in three states. [Its page](research/city-hall.md) has the measurements, the dates and the guesses.
+
 **Newell's mill in South Seattle** is fitted to EK of about 1902. `seattle/fits/fit_newell.py` solves the camera and the heights, and `src/later/landmarks/newell-mill.js` has the mill, its sheds and its planing mill. [Its page](research/newell-mill.md) has the measurements, the date and the guesses.
 
 **The Bay View Brewery** and the trestle of the South Canal are fitted to EL, EM and EN of about 1900 to 1902. `seattle/fits/fit_bay_view.py` solves the three cameras together, `src/later/landmarks/bay-view.js` has the models and `data/later/ground/yards-south-seattle.json` the terrace under them. [Its page](research/bay-view-brewery.md) has the measurements and the guesses.
