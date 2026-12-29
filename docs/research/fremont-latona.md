@@ -40,6 +40,10 @@ The camera of DH comes out 15 m above the ground of today. If it is tied to that
 - **DI is of 1890 at the latest.** The ground of the opera house is open in it, and Koch draws the house at the end of 1890.
 - **Between the houses** there are a rail fence, a board fence, brush, five dead trunks, the firs on the hill, the thicket and the path beside the trestle, and three telegraph poles, all read from DH and DJ.
 
+## Latona and Brooklyn
+
+The view from Denny Hall and the one across the bridge were solved together with the atlas of 1908. [Their page](brooklyn.md) has the cameras, the Latona Bridge and the houses.
+
 ## Open
 
 - A house on the hill is placed where the line of sight to its foot meets the ground of the scene. The slope is gentle, so the distance is good to about 15 m.
