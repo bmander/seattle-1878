@@ -62,7 +62,7 @@
   "S1030": {"gone": [1884.6, 1888.27], "why": "On the map of 1884. Another building or an empty lot in 1888."},
   "S1031": {"gone": [1878.42, 1884.6], "why": "The St. Charles Hotel stands there in 1884."},
   "S1032": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884."},
-  "S1034": {"gone": [1888.27, 1893.5], "why": "On the map of 1888, east of the fire, and gone or built over in 1893."},
+  "S1034": {"gone": [1888.27, 1889.43], "end": 1889.3, "why": "On the map of 1888. The ground beside the Boston Block is bare in UW seattle/3194, taken while the ruins still smoked in June 1889, and carries a tent in CV.", "sources": ["Sanborn map 1888", "https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3194", "photograph CV"]},
   "S1038": {"built": [1869, 1878.42], "gone": [1884.6, 1888.27], "why": "On the map of 1884. Another building or an empty lot in 1888. Not in AG of 1869, where brush and logs are at its place.", "sources": ["photograph AG"]},
   "S1039": {"gone": [1888.27, 1893.5], "why": "On the map of 1888, east of the fire, and gone or built over in 1893."},
   "S1040": {"gone": [1888.27, 1893.5], "why": "On the map of 1888, east of the fire, and gone or built over in 1893."},

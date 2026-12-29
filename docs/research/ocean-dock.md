@@ -61,7 +61,7 @@ North of University Street a pixel is 60 cm or more. The bluff there has brush, 
 | What | Size |
 |---|---|
 | Hipped shed, VR0008 | 11.7 by 17.6 m, eaves 4.8 m |
-| Shed at the edge, VR0009 | 11.4 by 8.1 m, eaves 3.1 m, ridge 5.8 m |
+| Shed at the edge, VR0009 | 11.4 by 8.1 m, eaves 3.1 m, ridge 5.8 m. AC of about 1881 has it on the same place to a metre |
 | Shed beside it, VR0010 | 14.4 m long, eaves 4.2 m, ridge 6 m |
 | Shed behind them, VR0011 | its west side only |
 | City Dock being built, VR0013 | planks 18 m wide and 66 m long, open joists for 4 m along the west side, beams on piles to the east, pile drivers 11 to 15 m high |
@@ -91,7 +91,7 @@ The deck of the old wharves comes out at −52.8, and that of Yesler's wharf in 
 
 ## Open
 
-- **The height of the wharves.** Yesler's and Harrington's decks look 0.8 to 1.5 m lower than the scene has them, in BW, CQ and CA. They carry many buildings and are left.
+- **The height of the wharves.** Yesler's and Harrington's decks look 0.8 to 1.5 m lower than the scene has them, in BW, CQ and CA. In CA the feet of the four old sheds put the deck at −52.8. The scene has −51.6. The other pictures were not measured for it, so it is not known whether they agree to 0.3 m. The decks carry many buildings and are left.
 - **Three stores on Front Street** south of Columbia, CO0502, CO0510 and CO0517, may be the white, grey and white backs in CA. Their tops lie on the horizon of the camera, so the picture does not tell how far off they are, and they are left.
 - **A wall with two rows of letters** at the right edge of BW, behind the receiving house, cannot be read or matched with a building.
 - **Tracks and slips in the yard of the City Dock** lie 5 to 13 m off the map of 1888 in BW. The cars and rails follow the picture, the decks the map.

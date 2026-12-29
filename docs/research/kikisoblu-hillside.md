@@ -17,7 +17,7 @@ The place is the finding of Ron Edge, Paul Dorpat and Jean Sherrard, in [Princes
 
 | | DB, La Roche | DC, Haynes |
 |---|---|---|
-| Camera, x, y, z | −435.3, 357.4, −41.7 | −420.6, 347.3, −41.4 |
+| Camera, x, y, z | −435.3, 357.4, −43.2 | −420.6, 347.3, −43.0 |
 | Field of view | 66° | 33° |
 | Error at 900 px wide | 8.6 px | 8.2 px |
 | Eave and ridge above the floor | 2.2 and 3.8 m | 1.9 and 3.6 m |
@@ -28,7 +28,7 @@ So the older cabin stood about 9 m south of the later one, from middle to middle
 
 - Cabin 16 has in DC the height and the falling roof that the panorama gives it. Its direction went into the fit, its height did not.
 - The house at the right edge of DB stands within about 4° of cabin 25.
-- Both photographers stood on ground near −43 m, which agrees with the shelf in the panorama. This moved the ground by cabins 27 and 28, where a wall and a roof had been read as the ground.
+- Both photographers stood on ground near −44.6 m, which agrees with the shelf in the panorama. This moved the ground by cabins 27 and 28, where a wall and a roof had been read as the ground.
 
 The tree behind the shed is not on the map. It is drawn where its bearing in DB crosses that of its crown in DD.
 
@@ -36,17 +36,17 @@ DC looks across the ground of cabin 27, which is not there, so that cabin starts
 
 ## The ground
 
-The model had this bank up to 6 m too low and as one even slope. `python3 -m seattle.fits.fit_pike_hill` finds the camera of the panorama from nine upright edges of buildings on the map and seven points along West Street, and reads heights where the ground can be seen.
+The model had this bank up to 6 m too low and as one even slope. `python3 -m seattle.fits.fit_pike_hill` reads heights in the panorama where the ground can be seen. The camera is that of `seattle/fits/fit_waterfront_cabins.py`, [solved from corners of houses on the map](waterfront-cabins.md).
 
 | | |
 |---|---|
-| Camera, x, y, z | −1008, 390, −34 |
-| Field of view | 14.7° |
-| Error across, of 10,000 px | 17 or less for seven edges, 47 and 69 for two |
-| Error of the street deck, up and down | 26 px or less |
+| Camera, x, y, z | −892, 385.2, −49.5 |
+| Field of view | 18.8° |
+| Error across, of 10,000 px | 33 or less |
+| Error of the street deck, up and down | 28 px or less |
 | Scale at the cabins | about 65 px to the metre |
 
-It shows a shelf at about −41 to −43 m below West Street, 11 to 14 m above high tide, and then a steep drop to the tracks. The map of 1893 letters the same two edges, the upper line of the bluff and the lower line of the hill. The bank between the readings is drawn smoothly through them. North of Pine it is a guess.
+It shows a shelf at about −42 to −45 m below West Street, 10 to 13 m above high tide, and then a steep drop to the tracks. The map of 1893 letters the same two edges, the upper line of the bluff and the lower line of the hill. The bank between the readings is drawn smoothly through them. North of Pine it is a guess.
 
 West Street from Pike to Stewart was a trestle with a rail. The map of 1888 has it as not graded. Koch shows it in 1890 or 1891.
 
@@ -54,7 +54,7 @@ West Street from Pike to Stewart was a trestle with a rail. The map of 1888 has 
 
 The map of April 1888 writes across this ground that it is steep, uneven and covered with squatters' shanties, and draws one of them. The map of 1893 draws and numbers all of them. So their places and sizes are from 1893, and the year in which each went up is drawn by chance: from 1883 to 1892 below West Street, where the older map only says that there were shanties, and after April 1888 above it.
 
-Nineteen cabins are read from the panorama for floor, height, roof or walls, and their records say so. The rest have a common builder, `src/later/landmarks/squatters.js`: one low room, boards or siding with little paint, a shake or tarred roof, a stovepipe, posts on the side of the bay. What stands beside them, the washing, the barrels, the firewood and the bits of fence, is typical of the photographs and not known for any one cabin.
+Most of the cabins are read from the panorama, [house by house](waterfront-cabins.md), and their records say so. The rest have a common builder, `src/later/landmarks/squatters.js`: one low room, boards or siding with little paint, a shake or tarred roof, a stovepipe, posts on the side of the bay. What stands beside them, the washing, the barrels, the firewood and the bits of fence, is typical of the photographs and not known for any one cabin.
 
 ## Open
 

@@ -5,8 +5,8 @@
 // 1175), which Prosch says burnt in 1885. The eaves and the ridge are measured in photograph CO.
 // stetson-mill: the mill after the great fire, plan of 1893, bowed roof, arch over the log way
 // and the stack on a brick foot after Koch.
-// western-mill: from La Roche's picture over Westlake (Dorpat): iron-clad power house with
-// three stacks behind it and the tank on its braced tower, the long clerestory of the mill beyond.
+// western-mill: photograph JG, La Roche's picture over Westlake: iron-clad power house, three stacks behind it,
+// the tank on its tower and the long clerestory of the mill. Their places are those of the sheet of 1893.
 // lake-shore-mill, kerry-mill, kerry-power, union-bay-mill: plans of 1893 (Union Bay has none),
 // masses after Koch. fremont.js has the mill of Fremont and works-stimson.js those of Stimson.
 // yesler-mill-1884, mechanics-mill: the mill on Yesler's wharf on the maps of 1884 and 1888. Only
@@ -85,73 +85,94 @@ register("western-mill", (kit, record, plan) => {
   kit.terrain = () => z;
   const iron = (more) => kit.facade({ on: "corrugated", paint: "tin", trim: "weathered", storeys: 1, first: 4.2, window: "cottage", foot: "boards", bays: 0, lit: 0.3, ...more });
   const board = mill(kit, { bays: 10, foot: "boards" }), y0 = -d / 2, cut = y0 + 41;
-  // The planing mill towards the street.
+  // The planing mill at the south end, after the sheet.
   const plane = hall(kit, { at: [0, (y0 + cut) / 2], size: [22, 41], high: 6.8, rise: 5, facade: { ...board, bays: 6, attic: 2 }, side: { ...board, bays: 9 }, skip: ["back"], over: 0.5 });
   slider(kit, plane.path[0], plane.path[1], 6.2, { wide: 4, high: 3.6 });
   gap(kit, plane.path[0], plane.path[1], 15.5, { wide: 4, high: 3.6 });
   kit.sign("WESTERN MILL CO.", [-6.5, y0], [6.5, y0], 7.35, 1.05, { board: "white", ink: "black" });
-  // The saw mill, higher, with a long row of glass along its ridge.
-  const m = hall(kit, { at: [2.7, (cut + d / 2) / 2], size: [17.4, d / 2 - cut], high: 8.4, rise: 4.2, facade: { ...board, first: 4.6, bays: 4, attic: 1 }, side: { ...iron(), storeys: 2, first: 4.6, window: "mill", bays: 16 }, skin: "roof/weathered", over: 0.5 });
-  const top = [0.3, cut + 3, 5.1, d / 2 - 3], ring = corners(top), glass = kit.facade({ on: "boards", paint: "white", trim: "weathered", storeys: 1, first: 1.5, window: "pair", foot: "boards", lit: 0.5 });
-  kit.walls(ring, 1.75, (i) => ({ ...glass, bays: i % 2 ? 26 : 2 }), { from: m.top - 1.1 });
-  kit.gable(top, m.top + 0.65, 0.8, { along: "v", over: 0.4, skin: "tarroof/tar", trim: "weathered" });
-  leanTo(kit, [-6, cut + 27], [-6, cut], { out: 13, high: 7.6, low: 4.2, facade: { ...board, bays: 5 } });
-  logway(kit, [2.7, d / 2], [0, 1], { long: 30, wide: 3.4, top: 4.4, end: -3.2 });
-  gap(kit, m.path[2], m.path[3], 8.7, { from: 4.5, wide: 5, high: 3.2 });
-  // Boiler house with three stacks. The picture shows the first one thicker and taller.
-  const boil = hall(kit, { at: [-23.1, 35.1], size: [10, 23], high: 5, rise: 2.8, facade: iron({ bays: 2 }), side: iron({ bays: 6 }), skin: "tarroof/tin" });
-  lantern(kit, { from: 28, to: 42, u: -23.1, z: boil.top - 0.5, wide: 1.8, high: 0.9, rise: 0.4, skin: "tarroof/tin" });
-  [[43, 27, 1.35], [35, 24.5, 1.1], [27, 23, 1]].forEach(([v, h, t]) => pipe(kit, [-19.6, v], 5.3, h, { wide: t, guys: 8, low: 4.4 }));
-  // The power house on the street: corrugated iron, ridge along the street, sliding doors.
-  const p = hall(kit, { at: [-45.7, 39.5], size: [15, 18.4], high: 5.3, rise: 3.6, facade: iron(), side: iron(), skin: "tarroof/tin", over: 0.35 });
+  // What follows was measured in photograph JG and stands by the sheet of 1893. The saw mill has a low broad roof
+  // and a long row of glass along its ridge.
+  const mid = -6.9, m = hall(kit, { at: [mid, (cut + 61) / 2], size: [22.8, 61 - cut], high: 7.8, rise: 2.85, facade: { ...board, first: 4.4, bays: 5, attic: 1 }, side: { ...iron(), storeys: 2, first: 4.4, window: "mill", bays: 16 }, skin: "tarroof/tar" });
+  const top = [-9, cut + 4, mid - (-9 - mid), 54.6], ring = corners(top), glass = kit.facade({ on: "boards", paint: "white", trim: "weathered", storeys: 1, first: 1.5, window: "pair", foot: "boards", lit: 0.5 });
+  kit.walls(ring, 1.75, (i) => ({ ...glass, bays: i % 2 ? 34 : 2 }), { from: 9.95 });
+  kit.gable(top, 11.7, 0.7, { along: "v", over: 0.4, skin: "tarroof/tar", trim: "weathered" });
+  logway(kit, [-8.8, 61], [0, 1], { long: 30, wide: 3.4, top: 4.4, end: -3.2 });
+  gap(kit, m.path[2], m.path[3], 13.3, { from: 4.5, wide: 5, high: 3.2 });
+  // The smithy, a gable to the north and a row of small panes to the street.
+  const smith = hall(kit, { at: [-21.6, -2.2], size: [6.8, 14.6], high: 4.75, rise: 2.2, facade: { ...board, storeys: 1, bays: 0 }, side: { ...board, storeys: 1, bays: 0 }, skin: "roof/shingle" });
+  kit.fine(() => {
+    const w = kit.onWall(smith.path[3], smith.path[0]);
+    kit.quad(w(0.4, 1.35, 0.03), w(7.6, 1.35, 0.03), w(7.6, 2.9, 0.03), w(0.4, 2.9, 0.03), "plain/black");
+    for (let k = 0; k <= 18; k++) kit.bar(w, 0.4 + k * 0.4 - 0.03, 0.4 + k * 0.4 + 0.03, 1.35, 2.9, k % 3 ? 0.05 : 0.09, "plain/white");
+    for (let k = 0; k <= 4; k++) kit.bar(w, 0.35, 7.65, 1.33 + k * 0.39, 1.38 + k * 0.39, 0.06, "plain/white");
+  });
+  // Boiler house with three stacks. The sheet prints a hundred feet, and the picture gives that to the first.
+  const boil = hall(kit, { at: [-29.3, 32.6], size: [11.2, 28.6], high: 5, rise: 2.8, facade: iron({ bays: 2 }), side: iron({ bays: 7 }), skin: "tarroof/tin" });
+  lantern(kit, { from: 22, to: 43, u: -29.3, z: boil.top - 0.5, wide: 1.8, high: 0.9, rise: 0.4, skin: "tarroof/tin" });
+  [[40.4, 30.3, 1.5], [31.3, 28.7, 1.4], [19.3, 27.7, 1.2]].forEach(([v, h, t]) => pipe(kit, [-27.5, v], 5.3, h, { wide: t, guys: 8, low: 4.4 }));
+  // The power house on the street: corrugated iron, ridge along the street, a rail with one door open and one shut.
+  const p = hall(kit, { at: [-52.45, 36.35], size: [15.3, 18.3], high: 4.7, rise: 3.6, facade: iron(), side: iron(), skin: "tarroof/tin", over: 0.2 });
   const [a, , , c] = p.path, west = kit.onWall(c, a);
-  slider(kit, c, a, 7.2, { wide: 2.7, high: 3.3, skin: "weathered", brace: "none" });
-  gap(kit, c, a, 10.4, { wide: 2.6, high: 3.2 });
+  slider(kit, c, a, 7.95, { wide: 2.85, high: 2.75, skin: "weathered", brace: "none" });
+  gap(kit, c, a, 10.8, { wide: 2.8, high: 2.75 });
   kit.fine(() => {
-    const win = kit.facade({ on: "corrugated", paint: "tin", trim: "white", storeys: 1, first: 2.6, window: "cottage", bays: 1, foot: "boards", lit: 0.5 });
-    for (const x of [1.4, 4.3, 13, 15.8]) kit.wall(west(x, 0, 0.04).slice(0, 2), west(x + 1.2, 0, 0.04).slice(0, 2), 2.3, win, { from: 0.9, foot: 0.9 });
-  });
-  // The tank on its tower over a small gabled house.
-  hall(kit, { at: [-45, 7.3], size: [9.5, 9], high: 2.7, rise: 2.6, facade: { ...board, storeys: 1, bays: 1, paint: "white" } });
-  tower(kit, [-45, 7.3], { foot: 3.6, low: 3.7, top: 13.5, up: 2.5 });
-  // The derrick of white timbers and the wood beside it.
-  kit.fine(() => {
-    const [x, y] = [-50.5, 53], t = "timber/white";
-    kit.post([x, y], 0, 14.6, 0.34, t);
-    kit.beam([x + 1.2, y - 7.5, 0], [x + 0.1, y - 0.1, 14.2], 0.3, 0.3, t, { ends: false });
-    for (const h of [4.8, 9.4]) kit.beam([x, y + 0.2, h], [x + 1, y - 6.8 * (1 - h / 15), h], 0.22, 0.22, t);
-    kit.beam([x, y, 4.8], [x + 1.2, y - 7, 0.5], 0.18, 0.22, t, { ends: false });
-    for (let i = 0; i < 40; i++) kit.beam([x + 2 + 3 * kit.rand(), y + 2 + 6 * kit.rand(), 0.2 + 2 * kit.rand()], [x + 3 + 3 * kit.rand(), y + 3 + 5 * kit.rand(), 0.2 + 2.2 * kit.rand()], 0.2, 0.2, "timber/plank");
-  });
-  for (const [u, v, h] of [[-46, 22, 1.4], [-46, 27, 1], [-31, 12, 2.6], [-31, 5, 3.4], [-31, -3, 3]]) lumber(kit, [u, v], { high: h, long: 6.5, along: "v" });
-});
-
-// The water tower of the Western Mill: posts that lean in, crossed braces and a round tank.
-function tower(kit, at, { foot, low, top, up }) {
-  const w = (z) => foot + ((up - foot) * (z - low)) / (top - low), sides = [[-1, -1], [1, -1], [1, 1], [-1, 1]], skin = "timber/brown";
-  const p = (s, z) => [at[0] + s[0] * w(z), at[1] + s[1] * w(z), z];
-  for (const s of sides) kit.beam(p(s, low), p(s, top), 0.3, 0.3, skin, { ends: false });
-  const step = (top - low) / 4;
-  kit.fine(() => {
-    for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) {
-      const [s, e] = [sides[i], sides[(i + 1) % 4]], [z0, z1] = [low + k * step, low + (k + 1) * step], m = [(s[0] + e[0]) / 2, (s[1] + e[1]) / 2];
-      for (const [q, r] of [[s, m], [m, s], [m, e], [e, m]]) kit.beam(p(q, z0), p(r, z1), 0.09, 0.2, skin, { ends: false });
-      kit.beam(p(s, z1), p(e, z1), 0.2, 0.26, skin, { ends: false });
-      kit.beam(p(m, z0), p(m, z1), 0.2, 0.2, skin, { ends: false });
+    kit.bar(west, 6.1, 12.8, 2.8, 2.95, 0.2, "plain/white");
+    for (const x of [1.15, 4.15, 13.15, 16.15]) {
+      kit.quad(west(x, 1.12, 0.04), west(x + 0.95, 1.12, 0.04), west(x + 0.95, 2.75, 0.04), west(x, 2.75, 0.04), "plain/black");
+      kit.bar(west, x - 0.12, x + 1.07, 1.02, 1.12, 0.14, "plain/white");
+      for (const k of [0, 1, 2, 3]) kit.bar(west, x + k * 0.317 - 0.025, x + k * 0.317 + 0.025, 1.12, 2.75, 0.07, "plain/white");
+      for (const k of [1, 2, 3, 4]) kit.bar(west, x, x + 0.95, 1.12 + k * 0.4075 - 0.03, 1.12 + k * 0.4075 + 0.02, 0.07, "plain/white");
     }
   });
-  const r = up * 1.02;
-  kit.box([at[0] - up * 1.25, at[1] - up * 1.25, top], [at[0] + up * 1.25, at[1] + up * 1.25, top + 0.25], "deck/brown", { under: true });
-  kit.cylinder(at, top + 0.25, top + 4.6, r, r * 0.95, { sides: 16, skin: "boards/barn" });
-  kit.spire(at, r, top + 4.6, 0.9, { sides: 16, over: 0.25, bell: 0, skin: "roof/barn", finial: 0, trim: "weathered" });
+  // The tank on its tower of eight posts, which stand on the roof of a small house.
+  const q = hall(kit, { at: [-48.4, 4.8], size: [8.6, 8.9], high: 3.2, rise: 3.2, along: "v", facade: { ...board, storeys: 1, bays: 0 }, side: { ...board, storeys: 1, bays: 0, paint: "white" }, over: 0.45 });
   kit.fine(() => {
-    for (let i = 0; i < 5; i++) kit.lathe(at, [[r - 0.1, top + 0.6 + i * 0.85], [r + 0.03, top + 0.6 + i * 0.85], [r + 0.03, top + 0.7 + i * 0.85], [r - 0.1, top + 0.7 + i * 0.85]], { sides: 16, skin: "plain/iron" });
-    const h = 1.1, z = top + 5.4, q = [[at[0] - h, at[1] - h], [at[0] + h, at[1] - h], [at[0] + h, at[1] + h], [at[0] - h, at[1] + h]];
+    const w = kit.onWall(q.path[3], q.path[0]);
+    kit.quad(w(0.5, 0.9, 0.03), w(2.3, 0.9, 0.03), w(2.3, 2, 0.03), w(0.5, 2, 0.03), "plain/black");
+    for (const x of [0.45, 1.35, 2.25]) kit.bar(w, x, x + 0.1, 0.85, 2.05, 0.08, "plain/white");
+    for (const y of [0.85, 1.4, 1.98]) kit.bar(w, 0.45, 2.35, y, y + 0.07, 0.08, "plain/white");
+  });
+  tower(kit, [-48.8, 4.6]);
+  // The derrick of white timbers and the slabs beside it.
+  kit.fine(() => {
+    const [x, y] = [-67.4, 50], t = "timber/white", foot = [-58.6, 45.7], head = [x + 0.6, y - 0.3, 12.1];
+    kit.post([x, y], 0, 12.5, 0.32, t);
+    kit.beam([foot[0], foot[1], 0], head, 0.3, 0.3, t, { ends: false });
+    for (const h of [3.7, 6.4, 9.9]) { const k = 1 - h / 12.1; kit.beam([x, y, h], [x + 0.6 + (foot[0] - x - 0.6) * k, y - 0.3 + (foot[1] - y + 0.3) * k, h], 0.22, 0.24, t); }
+    kit.beam([x, y, 5.6], [-60, 47.5, 0.2], 0.2, 0.24, t, { ends: false });
+    for (let i = 0; i < 60; i++) { const u = -64 + 5.5 * kit.rand(), v = 49 + 7 * kit.rand(), z = 0.2 + 2.4 * kit.rand() * (1 - Math.abs(v - 52.5) / 5); kit.beam([u, v, z], [u + 0.6 * kit.rand(), v + 1.4, z + 0.15 * kit.rand()], 0.2, 0.12, "timber/plank"); }
+  });
+  for (const [u, v, h, n] of [[-70.6, 46.4, 1.5, 6], [-51, 13, 0.7, 5], [-47, 17.5, 0.9, 6], [-56, -2, 1, 6], [-31, 5, 2.4, 6.5], [-31, -3, 2, 6.5]]) lumber(kit, [u, v], { high: h, long: n, along: "v" });
+});
+
+// The water tower of the Western Mill, measured in JG: eight posts that lean in, braces in crosses, a round tank.
+function tower(kit, at) {
+  const low = 3.6, top = 16.2, skin = "timber/brown", r = 2.6;
+  const p = (i, z) => { const a = ((i + 0.5) * Math.PI) / 4, w = 4.45 - ((z - low) * 1.6) / (top - low); return [at[0] + w * Math.cos(a), at[1] + w * Math.sin(a), z]; };
+  for (let i = 0; i < 8; i++) kit.beam(p(i, low), p(i, top), 0.32, 0.32, skin, { ends: false });
+  kit.fine(() => {
+    const rows = [low, 6.65, 9.8, 12.9, top];
+    for (let k = 0; k < 4; k++) for (let i = 0; i < 8; i++) {
+      kit.beam(p(i, rows[k]), p(i + 1, rows[k + 1]), 0.09, 0.2, skin, { ends: false });
+      kit.beam(p(i + 1, rows[k]), p(i, rows[k + 1]), 0.09, 0.2, skin, { ends: false });
+      kit.beam(p(i, rows[k + 1]), p(i + 1, rows[k + 1]), 0.18, 0.26, skin, { ends: false });
+    }
+    // Two poles put through it below the floor.
+    kit.beam([at[0] - 4.6, at[1] - 1, 15], [at[0] + 3.6, at[1] - 1, 14.6], 0.16, 0.16, skin);
+    kit.beam([at[0] - 1, at[1] - 4.6, 14.6], [at[0] - 1, at[1] + 4, 14.4], 0.16, 0.16, skin);
+  });
+  kit.lathe(at, [[3.7, top], [3.7, top + 0.15], [r, top + 0.45]], { sides: 8, turn: Math.PI / 8, skin: "plain/brown" });
+  kit.cylinder(at, top + 0.3, 21.2, r, r * 0.95, { sides: 20, skin: "boards/barn" });
+  kit.spire(at, r, 21.2, 0.9, { sides: 16, over: 0.35, bell: 0, skin: "roof/barn", finial: 0, trim: "weathered" });
+  kit.fine(() => {
+    for (let i = 0; i < 5; i++) kit.lathe(at, [[r - 0.1, 17 + i * 0.85], [r + 0.03, 17 + i * 0.85], [r + 0.03, 17.1 + i * 0.85], [r - 0.1, 17.1 + i * 0.85]], { sides: 20, skin: "plain/iron" });
+    const h = 1.4, z = 22, q = [[at[0] - h, at[1] - h], [at[0] + h, at[1] - h], [at[0] + h, at[1] + h], [at[0] - h, at[1] + h]];
     kit.box([at[0] - h, at[1] - h, z - 0.12], [at[0] + h, at[1] + h, z], "deck/brown", { under: true });
     q.forEach((s, i) => kit.screen([...s, z], [...q[(i + 1) % 4], z], 0.9, "rail", "brown"));
-    kit.post(at, z, z + 5.6, 0.12, "plain/brown");
-    for (const o of [-0.25, 0.25]) kit.beam([at[0] - r - 0.12, at[1] + o, top], [at[0] - r * 0.95 - 0.1, at[1] + o, z], 0.06, 0.06, "plain/brown");
-    for (let s = top + 0.3; s < z; s += 0.35) kit.beam([at[0] - r - 0.1, at[1] - 0.25, s], [at[0] - r - 0.1, at[1] + 0.25, s], 0.05, 0.05, "plain/brown", { ends: false });
+    kit.post(at, z, 27.8, 0.12, "plain/brown");
+    const [x, y] = [at[0] - r - 0.12, at[1] + 1];
+    for (const o of [-0.25, 0.25]) kit.beam([x, y + o, top], [x + 0.4, y + o, z], 0.07, 0.07, "plain/white");
+    for (let s = top + 0.3; s < z; s += 0.35) kit.beam([x + 0.02, y - 0.25, s], [x + 0.02, y + 0.25, s], 0.05, 0.05, "plain/white", { ends: false });
   });
 }
 

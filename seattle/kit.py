@@ -635,3 +635,10 @@ class Beast:
 kinds = dict(walls=Walls(), gable=Gable(), hip=Hip(), eight=Eight(), spire=Spire(), piles=Piles(), lean=Lean(), cornice=Cornice(), windows=Windows(), bays=Bays(),
              chimney=Chimney(), sign=Sign(), opening=Opening(), awning=Awning(), stairs=Stairs(), ramp=Ramp(), railing=Railing(),
              prism=Prism(), block=Block(), rail=Rail(), mortar=Mortar(), stove=Stove(), antlers=Antlers(), beast=Beast())
+
+
+def more_kinds(**more):
+    """For a module with kinds of its own. Two of one name would draw each other's pieces."""
+    if twice := sorted(k for k in more if k in kinds and type(kinds[k]).__qualname__+type(kinds[k]).__module__ != type(more[k]).__qualname__+type(more[k]).__module__):
+        raise ValueError(f"The kit has {', '.join(twice)} already. Take another name.")
+    kinds.update(more)

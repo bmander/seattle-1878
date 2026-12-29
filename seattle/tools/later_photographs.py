@@ -77,6 +77,9 @@ def recaption():
         if 'drop' in c:
             # Marks left out, each with its reason: the number of the point, and why.
             q = q | dict(marks=[m for m in q['marks'] if str(m['i']) not in c['drop']])
+        if 'marks' in c:
+            # Corners that a fit of our own has read in the scan. They need a "pose", which says how far off they are.
+            q = q | dict(marks=[m for m in q['marks'] if m['i'] > 0]+c['marks'])
         if 'pose' in c:
             q = placed(q, c['pose'])
         if 'lift' not in c:
