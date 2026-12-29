@@ -54,5 +54,5 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 - [Fit a building to photographs](docs/fitting.md)
 - [Build, check, publish and extend](docs/development.md)
 - [Evidence and uncertainties](docs/evidence.md), with cartography and dating
-- [How precise the scene is](docs/precision.md), where, in which year, and what to work on next
+- [Model quality](docs/precision.md): how precise the scene is, where, in which year, and what to work on next
 - [Research by place](docs/research/README.md): what is known of each building and block, and from what

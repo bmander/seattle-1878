@@ -166,7 +166,7 @@ The four corner rays in `src/survey/photoGeometry.js` use the right, up and forw
 
 ## The limits of the scene
 
-The button with an **i** has a map of how precise the scene is, by place and year. Click a square or a control point to read what is known of it. [How precise the scene is](precision.md) explains it.
+The button with an **i** has **Model quality**, a map of how precise the scene is by place and year. Click a square or a control point to read what is known of it. [Model quality](precision.md) explains it.
 
 One can walk wherever something is modelled: First Hill, the streets to Lake Union, Belltown, Beacon Hill, the beach at Marion, and the wharves. The limits are the tide line, the walls of buildings, and 150 m from the nearest building or street. The coal wharf at Pike and the wharves above are open to their ends.
 

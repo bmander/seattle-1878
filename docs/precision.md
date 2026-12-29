@@ -1,4 +1,4 @@
-# How precise the scene is
+# Model quality
 
 The dialog about the walk has a map of how far off the scene may be, in metres, at every place and in 18 years from 1851 to 1903. Every photograph has a rating on the same meter, and so has every control point. The build works all of it out from the records and the marks in the photographs. Nobody scores anything by hand, so a better record makes a better map, and nothing else does.
 
