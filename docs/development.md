@@ -18,6 +18,7 @@ Shared code to reuse when adding a building or view:
 - `canal.py` lays the canal survey of 1895 on the ground from Salmon Bay to Lake Washington.
 - `sightlines.py` traces a photograph through the baked town, to see what hides what.
 - `python3 -m seattle.tools.photo_desk` puts a piece of a photograph above the same piece of the model, draws the records with their ids on the scan, and gives the point of a ray through a pixel. It asks `node test/photo-desk.mjs`, which keeps the scene open. The first picture of a photograph takes a minute, the others some seconds. A second worktree needs ports of its own: `DESK=3120` before both commands.
+- `python3 -m seattle.tools.plans_1905` fetches the sheets of the Sanborn map of 1904 and 1905 from the Library of Congress and lays the blocks that are tied in `data/later/plans-1905.json` on the ground of the scene. They are the only map of the whole town between 1893 and 1908, with names, storeys and heights.
 - `python3 -m seattle.tools.merge_records install` teaches git to merge the files of `data/` by the record and its fields instead of by the line. Two branches that each add buildings to one file then go together. After such a merge make `data/later/years.json` anew, see [ERAS.md](ERAS.md).
 - `viewfinder.py` holds the camera poses, scan sizes and pixel projection for the fit scripts. `verify.py` keeps its own projection as an independent check.
 - `free_camera.py` is the camera of a photograph that the Viewfinder has not solved: its projection, the spread of a fit and its entry in `data/later/photographs.json`.
