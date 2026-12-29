@@ -10,6 +10,7 @@
 // Stewart, along the streets, and elevations.
 import { register } from "./index.js";
 import { dwelling } from "../houses.js";
+import { mass } from "../mass.js";
 import { battens, courses, house, shingle } from "./belltown-parts.js";
 import { door } from "./church-parts.js";
 
@@ -27,13 +28,11 @@ const joints = (kit, [a, b, c, d], every = 0.3) => kit.fine(() => {
 
 // 124 Blanchard, a tall house of two storeys. BE looks down on its roof, on which a ladder hangs, and on
 // the chimney of brick that comes out of the nearly flat roof of its kitchen.
-const ladder = house(({ kit, Q, low, stick }) => {
+const ladder = house(({ kit, Q, stick }) => {
   // Fallen trunks and poles, bleached, that lie in the brush of the slope between the camera and Blanchard.
   kit.fine(() => {
-    for (const [a, b, thick] of [[[76.9, 318.7], [74.6, 326.4], 0.22], [[74.4, 327.2], [68.3, 346.9], 0.24], [[78.6, 317.7], [79, 320.6], 0.16], [[82.3, 322.7], [82.8, 329.7], 0.42]]) {
-      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)), on = (t) => { const e = a[0] + (b[0] - a[0]) * t, s = a[1] + (b[1] - a[1]) * t; return [e, s, low(e, s) + 0.55]; };
-      for (let i = 0; i < n; i++) stick(on(i / n), on((i + 1) / n), thick, "timber/canvas");
-    }
+    for (const [thick, ...on] of [[0.08, [77.7, 316, 4.1], [76.4, 319.8, 2.95], [74.9, 325.8, 1.7], [68.3, 346.9, -3.6]], [0.06, [78.5, 318.6, 3.6], [79, 318.8, 3.75]], [0.17, [82.2, 323.5, 3.1], [82.9, 327.5, 2.8]]])
+      for (let i = 1; i < on.length; i++) stick(on[i - 1], on[i], thick, "timber/canvas");
   });
   kit.fine(() => {
     const on = (t, e) => [e, 367.35 + t * 4.35, -0.72 + t * 3.24 + 0.1], skin = "plain/weathered";
@@ -209,3 +208,11 @@ register("store-battery-front", house(({ kit, P, Q, Z, part, white, side }) => {
   door(kit, P(E, S), P(E, N), { x: 3.5, y: Z(foot + 0.05), w: 1.2, h: 2.3, light: 0.4, trim: "white", paint: "brown" });
   for (const [x, z, w] of [[1.5, -23.6, 1.4], [5.5, -23.6, 1.4], [1.7, -20.6, 0.8], [5.3, -20.6, 0.8]]) side([E, S], [E, N], x, z, w, 1.6);
 }));
+
+// A low shed of upright boards under a roof of light ones that falls to the south, in the frame of its record.
+register("shed-light-roof", (kit, record) => {
+  const [w, d] = record.size, high = record.wall, rise = record.rise, q = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+  kit.body([mass({ at: [0, 0], size: [w, d], high, rise, roof: "lean", up: "back", over: 0.2, skin: pale, trim: "weathered" })], { facade: kit.facade({ on: "boards", paint: "pile", trim: "pile", bays: 0, foot: "boards" }) });
+  q.forEach((a, i) => battens(kit, a, q[(i + 1) % 4], 0, high, 0.3));
+  joints(kit, [[-w / 2 - 0.2, -d / 2 - 0.2, high], [w / 2 + 0.2, -d / 2 - 0.2, high], [w / 2 + 0.2, d / 2 + 0.2, high + rise + 0.03], [-w / 2 - 0.2, d / 2 + 0.2, high + rise + 0.03]], 0.34);
+});
