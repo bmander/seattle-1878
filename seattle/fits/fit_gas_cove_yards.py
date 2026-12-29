@@ -67,13 +67,20 @@ WALK, LEVEL = [(445, 497), (520, 473), (590, 450), (650, 433), (690, 423)], -14.
 SOUTH = [(180, 421.5), (216, 418), (300, 408.5), (400, 395), (500, 380), (560, 372), (636, 361.5)]
 # The old ground 42 m from the cameras of FB and EZ, along the rays to the ends and the points of the walk.
 BROW = dict(FB=[15.3, 15.8, 16.6, 17.4, 18.1, 18.5, 19.0], EZ=[15.8, 16.0, 16.9, 18.4, 20.4, 21.0, 22.8])
-# A second walk runs along the slope. Its points are in EZ and in FB.
-SECOND = [((450, 414), (548, 514)), ((478, 410), (585, 505.5)), ((505, 406), (607, 498))]
+# A second walk runs on the other side of the street, 20 m from the first. Its points are in EZ, and in FB or EY,
+# which stood 85 m apart. The first two are the ends of the cross walks, where the rays pass within half a metre.
+SECOND = [((393, 420), 'EY', (403, 357)), ((447, 414), 'EY', (440, 343)), ((450, 414), 'FB', (548, 514)), ((478, 410), 'FB', (585, 505.5)), ((505, 406), 'FB', (607, 498))]
+# The upper ends of the cross walks in EZ, on the first walk.
+ACROSS = [(368, 399), (430, 396)]
 
-# The foot of VE0030 in EZ. It lies low enough that FB does not have the roof.
-SHED = [-41.8, -2154.2, -4.1]
+# The feet of VE0030, by EZ and EY, and of VE0032, by EY.
+SHED = [[-50.3, -2144.5, -11.0], [-59.3, -2138.8, -11.6], [-60.5, -2203.9, 7.0], [-55.0, -2195.4, 6.8], [-57.7, -2199.6, 7.0]]
 # The foot of the privy VE0031 in EZ, and a point below the ray that goes there.
 PRIVY = [[-30.6, -2117.6, -8.3], [-21.7, -2133.3, -1.6]]
+# The flat round the electric plant and the Standard Oil. At -53.4 the feet of the walls in GI fall on
+# their lines in the map, and the map prints 6 feet, -53.2, beside them. Between the grades of the streets it was 2 to 3 m higher.
+FLAT = [[-174.5, -1628.4, -54], [-166.1, -1633.9, -54], [-176.6, -1615.2, -54], [-157.2, -1638.5, -53.7], [-143.4, -1654, -53.6], [-126.8, -1628.4, -53], [-157.3, -1611, -53.4],
+        [-116.6, -1677.7, -53.5], [-104, -1685.8, -53.4], [-92.2, -1693.4, -53.2], [-102.8, -1658, -53], [-79.2, -1673.1, -52]]
 # The box of these two is not sure enough to hold the ground.
 LOOSE = ['TF0575', 'TF0576']
 # The walk along the west side of South Eleventh. The map prints 70 and 69 feet at its crossings, which is
@@ -101,7 +108,7 @@ def slope(sights):
     its height 30 m above the first, and the hollow form between is the one that passes there. EU looks
     over the open ground in the east. The heights are among beacon_hill.house_feet in data/grades.json,
     for the hill of 1878 is the same."""
-    second = [crossing(sights['EZ'].ray(*a), sights['FB'].ray(*b)) for a, b in SECOND]
+    second = [crossing(sights['EZ'].ray(*a), sights[k].ray(*b)) for a, k, b in SECOND]
     walk, spots = {}, []
     for letter, marks in dict(FB=[(400, 511), *WALK, (740, 411)], EZ=SOUTH).items():
         walk[letter] = []
@@ -125,13 +132,13 @@ def slope(sights):
     west = [ELEVENTH[0]+way*k+SIDE*np.array([way[1], -way[0]]) for k in range(55, 276, 20)]
     # Where two views look over the same ground, the lower height holds, and the second walk before both.
     near = lambda p, q, reach: np.hypot(p[0]-q[0], p[1]-q[1]) < reach
-    spots = [p for p in spots if not any(near(p, q, 9) for q in [*second, SHED, *PRIVY]) and not any(near(p, q, 9) and q[2] < p[2]-.3 for q in spots)]
-    return walk, second, west, [[round(float(c), 2) for c in p] for p in [*spots, *second, SHED, *PRIVY, *houses(), *[[*p, HIGH-.25] for p in west]]]
+    spots = [p for p in spots if not any(near(p, q, 9) for q in [*second, *SHED, *PRIVY]) and not any(near(p, q, 9) and q[2] < p[2]-.3 for q in spots)]
+    return walk, second, west, [[round(float(c), 2) for c in p] for p in [*spots, *second, *SHED, *PRIVY, *FLAT, *houses(), *[[*p, HIGH-.25] for p in west]]]
 
 
 def main():
     eyes = fit.Cameras().eyes
-    sights = {k: Sight(eyes[k], k) for k in ('EU', 'GI', 'FB', 'EZ')}
+    sights = {k: Sight(eyes[k], k) for k in ('EU', 'GI', 'FB', 'EZ', 'EY')}
     wanted = [(r['view'], q[0], q[1], r.get('plane')) for r in PLANTS+POLES for q in r['at']]+[(r['view'], *q, r.get('plane')) for r in LINES for q in r['line']]
     found, rows = iter(feet(sights, wanted)), []
 
@@ -165,7 +172,12 @@ def main():
     rows.append(dict(id='VE0172', kind='deck', name='Plank walk on South Twelfth', line=[[round(float(c), 1) for c in p] for p in [*walk['EZ'][:4], *walk['FB'][1:]]], width=2.4, level=LEVEL+.45, piles=True,
                      **YEARS['GI'], why='The broad white walk in the front of FB, and in EZ. EU does not have it.', sources=['photograph FB', 'photograph EY', 'photograph EZ']))
     rows.append(dict(id='VE0175', kind='deck', name='Second walk above South Twelfth', line=[[round(float(c), 1) for c in p[:2]] for p in second], width=1.4, level=[round(float(p[2])+.2, 1) for p in second], piles=True,
-                     **YEARS['GI'], why='A narrower walk that EZ and FB both show. The two give its height.', sources=['photograph FB', 'photograph EZ']))
+                     **YEARS['GI'], why='A narrower walk that EZ, EY and FB show. Two of them at a time give its height.', sources=['photograph FB', 'photograph EY', 'photograph EZ']))
+    for i, (mark, low) in enumerate(zip(ACROSS, second)):
+        o, d = sights['EZ'].ray(*mark)
+        high = o+d*(LEVEL+.45-o[2])/d[2]
+        rows.append(dict(id=f'VE{177+i:04d}', kind='deck', name='Cross walk over South Twelfth', line=[[round(float(c), 1) for c in p[:2]] for p in (high, low)], width=1.3, level=[LEVEL+.45, round(float(low[2])+.2, 1)], piles=True,
+                         **YEARS['GI'], why='EZ and EY both show it.', sources=['photograph EY', 'photograph EZ']))
     out = DATA/'later/ground/yards-gas-cove.json'
     out.write_text('[\n'+',\n'.join(json.dumps(r, ensure_ascii=False) for r in rows)+'\n]\n')
     for r in rows:
