@@ -7,7 +7,7 @@ from seattle.fits.fit_denny import solve
 from seattle.grades import grades
 from seattle import houses
 from seattle.builders import residences, middle_distance, north_union
-from seattle import trees, underpinning
+from seattle import pike_valley, trees, underpinning
 
 levels=grades["denny_hill"]
 xs,sections=levels["x"],levels["sections"]
@@ -267,6 +267,7 @@ def build(t):
  # Peak at (1483,985), far end of the ridge at (1592,935), eaves at
  # (1382,1100) and (1602,1125).
  house(-223.95,340,-12.58,4.7,7.1,-18.4,2.17,N+.03,color=22,simple=True)
+ pike_valley.barn(t)
  # North wing of the house facing Third as seen from the clearing in X.
  for _ in range(8):rnd.randrange(7)
  # Broad side of the board cabin at the foot of Third in Y.
@@ -341,7 +342,7 @@ def build(t):
    (a,b+7,11.24,14,0),(u,v+6.5,9.61,13,0),(-251,505,7,12,0)]
  samples=arthur.planting_lots(samples)
  def occupied(x,y,pad):
-  if -299<x<-272 and 134<y<161 or measured.covered(t,x,y,pad*.3):return True
+  if pike_valley.bare(x,y) or -299<x<-272 and 134<y<161 or measured.covered(t,x,y,pad*.3):return True
   for a,b,w,d,r in t.footprints[first:last]:
    u=(x-a)*cos(r)+(y-b)*sin(r)
    v=(y-b)*cos(r)-(x-a)*sin(r)
