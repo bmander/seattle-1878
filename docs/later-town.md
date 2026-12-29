@@ -44,6 +44,8 @@
 
 **Pike to Howell, east of Terry**, is measured in BF of about 1892. 59 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
 
+**The smaller houses east of the Denny Hotel** have their shapes from CT, BF and BG of about 1892. 61 of them stand with the eaves, roofs, windows and doors that the photographs show on the sides in sight, by `src/later/landmarks/denny-hotel-east-*.js`. [Its page](research/denny-hotel-east.md) has the tables, and names the houses that cannot be told apart.
+
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.
 
 **The water tower at King Street**, from which AC, AL, AS, AT and BW were taken, is fitted to AQ, BS and CO. [Its page](research/king-street-tank.md) has the measurements. `seattle/fits/fit_king_street_tank.py` finds its place and sizes, and `src/later/landmarks/king-street-tank.js` has the model. The five cameras keep their older poses, some metres off the gallery, so `near` hides the tower from four of them.
