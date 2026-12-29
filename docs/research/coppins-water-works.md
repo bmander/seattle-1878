@@ -63,7 +63,7 @@ The map of 1888 has no sheet for the block between Eighth, Ninth, Columbia and M
 * The rest is stumps, slash and low brush. The firs that the model had here since 1878 are gone, and so is the cottage of 1878 at Eighth and Marion.
 * Below Eighth, 810 Seventh is tall and dark with a hipped roof, and the old tenement on Marion and the cottage beside it have hipped roofs too.
 
-The house corners there are good to about a metre and a half beside Ninth, and to about eight metres for the cottage on Columbia. The ground of the model is one to five metres higher than that of the picture on the block below Eighth and around Marion. It was left as it is, and the houses there keep their places on the map of 1888.
+The house corners there are good to about a metre and a half beside Ninth, and to about eight metres for the cottage on Columbia. The ground of the block below Eighth and round Marion was up to five metres too high in the model. It is now cut to the picture, and [the houses there are measured in it](water-tower.md).
 
 ## What is guessed
 
@@ -109,7 +109,7 @@ The first five, 701 Boren and 1120 Jefferson have models of their own in `src/la
 
 ## The view to the east and north in DR and DS
 
-Sixteen buildings that these two pictures show have models of their own in `src/later/landmarks/marion-terry-1891.js`. Their corners and heights were read through the fitted cameras, with the outlines of the map of 1893 as a check. Heights are elevations in the frame of the scene, in metres.
+Sixteen buildings that these two pictures show have models of their own, most of them in `src/later/landmarks/marion-terry-1891.js`. The Ranke mansion and the houses at 1016 to 1024 Columbia are measured anew in [the houses seen from the water tower](water-tower.md). Their corners and heights were read through the fitted cameras, with the outlines of the map of 1893 as a check. Heights are elevations in the frame of the scene, in metres.
 
 | Building | Eave | Ridge | What the picture shows |
 |---|---|---|---|
@@ -118,11 +118,11 @@ Sixteen buildings that these two pictures show have models of their own in `src/
 | 1013 Marion | 49.0 | | bare studs and braces, no roof |
 | 1014 Marion | 47.4 | 51.4 | white, with a narrow gabled wing |
 | Cottage on the alley north of Marion | 46.3 | 49.3 | twin windows in a white gable over a porch |
-| The Ranke mansion | 47.8 | 55.1 | a round tower with an open top, a square turret, a porch of two floors with arches |
+| The Ranke mansion | 47.6 | 54.8 | two round towers with cones, a porch of two floors with arches |
 | 1015 to 1019 Madison, from behind | 47.1 | 50.6 | a white end and a dark back |
 | 813 Boren, from behind | 48.6 | 50.9 | square and dark, with a lower part to the west |
-| 1016 Columbia | 47.5 | 50.2 | a pale square house with a porch to the street |
-| 1020 to 1024 Columbia | 48.0 | 53.4 | three steep gables over bays, and a tall roof cut off flat |
+| 1016 Columbia | 47.8 | 50.2 | a pale square house with a porch to the street |
+| 1020 to 1024 Columbia | 48.4 | 51.9 | two gables, and a pointed roof between them |
 | 1110 Columbia | 47.6 | 53.4 | a broad dark gable to the west |
 | Large house on Marion near Terry | 48.0 | 53.5 | dark shingles over pale boards, four gables, two tall chimneys |
 | Its stable | 45.8 | 50.0 | the same colours, a gable with its peak cut off |
