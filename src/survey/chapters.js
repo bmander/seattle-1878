@@ -77,6 +77,7 @@ export const titles = {
   "lake-union": "Lake Union, its mill and the foot of Queen Anne Hill",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
+  "south-of-jackson": "South of Jackson Street",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "water-tower": "The houses seen from the water tower",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
