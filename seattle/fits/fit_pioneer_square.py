@@ -104,12 +104,41 @@ VIEWS = dict(
             ('Seattle National Bank, course over the great arches on Yesler Way', 'LP0009', 0, 1, [(1592, 1998), (1846, 1861)]),
             ('Seattle National Bank, course over the small arches on Yesler Way', 'LP0009', 0, 1, [(1631, 1792), (1846, 1611), (1992, 1492)]),
             ('foot', 'LP0009', 1, 2, [(2500, 2540)])]),
+    KF=dict(
+        size=(2000, 1350), start=(-258, -769, -43, .0, 0, 0, 1800), first=-11501, read=-37, about=-37, tilt=.05, roll=.03, foot=-47.5, centre=(.5, .5), source='https://pauldorpat.com/2017/02/11/seattle-now-then-seattles-first-chinatown/',
+        words=dict(title='Phoenix Hotel and Chin Gee Hee Building, South Second and Washington Streets', dated='about 1900', library='Museum of History and Industry, by way of pauldorpat.com',
+                   notes='From an upper window across the crossing. The Phoenix Hotel at the corner, the Chin Gee Hee Building behind it on Washington Street, part of the C. C. H. Block at the left and the Catholic church at the right.'),
+        corners=[
+            ('Phoenix Hotel, north corner', 'PS0501', 0, 158), ('Phoenix Hotel, corner on Washington Street', 'PS0501', 1, 1035), ('Phoenix Hotel, east corner', 'PS0501', 2, 1443), ('Chin Gee Hee Building, west corner', 'PS0509', 0, 1463),
+            ('Chin Gee Hee Building, east corner', 'PS0509', 1, 1636)],
+        levels=[
+            ('Phoenix Hotel, course over the second floor', 'PS0501', 0, 1, [(200, 500), (300, 499), (400, 496), (900, 479), (960, 478)]),
+            ('Phoenix Hotel, course over the second floor on Washington Street', 'PS0501', 1, 2, [(1060, 485), (1140, 495), (1200, 503)]),
+            ('Phoenix Hotel, under the corbels', 'PS0501', 0, 1, [(200, 283), (300, 277), (400, 266), (920, 222), (1000, 216)]),
+            ('Phoenix Hotel, under the corbels on Washington Street', 'PS0501', 1, 2, [(1080, 232), (1160, 256), (1210, 276)]),
+            ('foot', 'PS0501', 0, 1, [(1000, 1088)])]),
+    KG=dict(
+        size=(1200, 922), start=(-223, -692, -43.5, -1.65, 0, 0, 1000), first=-11601, read=-38, about=-38, tilt=.05, roll=.03, eye=(-41.25, .3), centre=(.5, .5), source='https://pauldorpat.com/2017/02/11/seattle-now-then-seattles-first-chinatown/',
+        words=dict(title='South Second Street from Yesler Way', dated='about 1903', library='pauldorpat.com',
+                   notes='South from the small park on Yesler Way. At the left the St. James Hotel and the Phoenix Hotel, at the right the winery at 112 and the Metropole, with a car to South Park.'),
+        corners=[
+            ('St. James Hotel, north corner', 'PS0477', 0, 189), ('St. James Hotel, south corner', 'PS0477', 1, 299), ('Phoenix Hotel, corner on Washington Street', 'PS0501', 1, 372),
+            ('109 Second Avenue South, south corner', 'PS0287', 3, 1120), ('112 Second Avenue South, south corner', 'PS0292', 3, 936)],
+        levels=[
+            ('St. James Hotel, course under the fourth floor', 'PS0477', 0, 1, [(200, 316), (240, 339), (290, 368)]),
+            ('St. James Hotel, course under the third floor', 'PS0477', 0, 1, [(195, 427), (225, 438), (275, 455), (292, 462)]),
+            ('Phoenix Hotel, course over the second floor', 'PS0501', 0, 1, [(305, 516), (325, 520), (350, 524), (366, 527)]),
+            ('Phoenix Hotel, edge of the cornice', 'PS0501', 0, 1, [(304, 404), (328, 419), (350, 430)]),
+            ('112 Second Avenue South, foot of the parapet', 'PS0292', 0, 3, [(940, 338), (1000, 325), (1095, 304)]),
+            ('112 Second Avenue South, over the shop', 'PS0292', 0, 3, [(950, 562), (1090, 555)])]),
 )
 CHECK = {('KA', 'Skagit Building, northeast corner'), ('KA', '204 First Avenue South, southwest corner'), ('KA', 'The Weaver, southeast corner'),
          ('KA', 'Terry Block, heads of the second floor'), ('KA', '209 First Avenue South, heads of the second floor'),
          ('KB', 'Winehill Block, cut corner, west edge'), ('KC', 'Seattle Theatre, west wall of the hall'),
          ('KD', 'Seattle National Bank, corner at the alley'), ('KD', 'Seattle National Bank, back corner'),
-         ('KE', 'Queen City Hotel, south corner'), ('KE', 'Seattle National Bank, course over the small arches on Yesler Way')}
+         ('KE', 'Queen City Hotel, south corner'), ('KE', 'Seattle National Bank, course over the small arches on Yesler Way'),
+         ('KF', 'Chin Gee Hee Building, east corner'), ('KF', 'Chin Gee Hee Building, west corner'), ('KF', 'Phoenix Hotel, under the corbels on Washington Street'),
+         ('KG', 'Phoenix Hotel, corner on Washington Street')}
 # name: photograph, record, first and last corner, lowest and highest height
 FRONTS = {
     'terry-west': ('KA', 'PS0146', 0, 1, -51, -26), 'terry-south': ('KA', 'PS0146', 1, 2, -51, -26), 'kenyon': ('KA', 'PS0174', 0, 1, -51, -32),

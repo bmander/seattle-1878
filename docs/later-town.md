@@ -34,6 +34,8 @@
 
 **The City Hall, called the Katzenjammer Castle,** is fitted to six photographs, EO of 1882 to ET of about 1902. `seattle/fits/fit_city_hall.py` solves them together with the sizes, and `src/later/landmarks/city-hall.js` has the court house of 1882 and what the city built against it, in three states. [Its page](research/city-hall.md) has the measurements, the dates and the guesses.
 
+**The brick blocks south of Yesler Way** have measured fronts where KA to KG show them: the row on First South, the Owens Building, the hotels on South Second, the bank at Occidental Avenue. [Their page](research/pioneer-square.md) has the cameras and the guesses.
+
 **What stands round the City Hall** follows EP of about 1895 and ET of about 1902. The Tyee Saloon, the hardware row, the shops of the wedge, the row on Yesler with the tenement on posts and the houses up to Eighth are measured in EP, whose camera is solved again from 27 corners of the map of 1893. The Hotel Mansfield, the Pioneer Hotel, the First Baptist Church and the houses with bays on Fourth are read in ET on the plan of the map of 1905. The colours, the fronts on Yesler and the years of what only the map of 1905 has are guesses. ET shows Fourth and James 1.5 m beside their place on the map, and that is still open. [One page](research/yesler-city-hall.md) has the streets, [another](research/yesler-city-hall-hill.md) the hill.
 
 **Newell's mill in South Seattle** is fitted to EK of about 1902. `seattle/fits/fit_newell.py` solves the camera and the heights, and `src/later/landmarks/newell-mill.js` has the mill, its sheds and its planing mill. [Its page](research/newell-mill.md) has the measurements, the date and the guesses.
