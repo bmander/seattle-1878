@@ -88,6 +88,13 @@ moved to the strip beside the road, for the hill stood where it was.
 
 Two red buildings of Koch's view on the flats, `TF0914` and `TF0915`, are not in EM and go in 1898, which is a guess.
 
+## The packing house at the end of the road
+
+EM shows the plant of Frye and Bruhn 750 m off. `XB0005` has its outline: two stacks to 24 m above the planks, a tall block, a house with
+two rows of windows and low sheds along the south edge of its wharf. Sheet 71 of the map of 1904 has the same row of sheds, in front of
+a larger plant, and places the wharf. The heights are good to about 1.5 m and the distance to about 30 m. Six buildings of the
+map of 1893 on its place, `TF0672` to `TF0678` without `TF0674`, end in 1897, which is a guess. The cattle shed `TF0679` stays, for the map of 1904 has one there.
+
 ## What is guessed
 
 - the sides of the brewery to the hill, and the windows that other houses hide
