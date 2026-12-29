@@ -91,13 +91,13 @@ Koch is the last to show most of Latona and Ravenna. Nothing shows that these ho
 
 DL is of about 1896. Few houses were built after the panic of 1893, so each has a start drawn by chance in the years before it. How many of them were there by 1893 is not known.
 
-DL also gives the fence of two rails on Fifteenth Avenue, a pale fence of boards, the path and the boardwalk up to Denny Hall, the firs and stumps on the slope and the trees at the shore. The four firs nearest to the camera have their feet hidden, so how far away they stand is a guess. NS0992 in Latona, which only Koch shows, was moved 27 m, since DM has open ground where it stood.
+DL also gives the fence of two rails on Fifteenth Avenue, a pale fence of boards, the path and the boardwalk up to Denny Hall, the firs and stumps on the slope, five poles and the trees at the shore. The four firs nearest to the camera have their feet hidden, so how far away they stand is a guess. NS0992 in Latona, which only Koch shows, was moved 27 m, since DM has open ground where it stood.
 
 ## Left out and open
 
 - The height of the bridge over the lake, see above.
 - Buildings at the north end of the bridge in DL, too small to measure.
-- The poles in DL. Six were measured, 4 to 7 m high, but not set. Which line they belong to is not known.
+- Which line the five poles of DL belong to. They stand in the scene without arms or wires.
 - The boat houses, the wood piles and the track beside 41st Street in DL.
 - [Brooklyn Avenue about 1905](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3692) and [Latona and Brooklyn in 1902](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/214) were looked at. Neither has a camera here.
 - When the Congregational church was built. The congregation dates from 1890.

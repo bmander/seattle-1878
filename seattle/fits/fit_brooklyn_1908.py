@@ -60,7 +60,7 @@ FENCE_ENDS = 395, 655
 BOARDS = [((615, 323.5), 319), ((648.5, 327), 321)]
 PATH = [(410, 381), (430, 395), (445, 405), (460, 414), (475, 422), (490, 437), (505, 455), (513, 477)]
 BOARDWALK = [(18, 450), (45, 463), (75, 478), (120, 501), (165, 525), (225, 549)]
-POLES = [((549, 316), 296), ((441, 343), 309), ((207, 305), 282), ((263, 305), 285), ((134, 293), 277), ((290, 303), 291)]
+POLES = [((549, 316), 296), ((441, 343), 309), ((207, 305), 282), ((263, 305), 285), ((134, 293), 277)]
 # The feet of the first four are hidden or below the edge of the picture, so their distance is a guess.
 FIRS = [((334, 552), 172), ((685, 490), 185), ((18, 537), 262), ((806, 490), 290), ((447, 350), 257), ((227, 353), 252), ((186, 361), 277), ((151, 361), 281)]
 SHORE_TREES = [((381, 262), 232, 7), ((426, 262), 232, 9), ((575, 261), 221, 14), ((550, 259), 241, 6), ((564, 259), 249, 5)]
@@ -403,9 +403,8 @@ def yards(p):
         dict(id='G-brooklyn-shore-trees', kind='plants', sort='tree', at=[[*tall(a, b)[0], tall(a, b)[1], round(w*foot(a)[1]/p[6], 1)] for a, b, w in SHORE_TREES]) | old | dict(why='Slender trees at the shore of Portage Bay, in the view from the belfry of Denny Hall of about 1896.', guessed='The kind of tree') | note,
         dict(id='G-brooklyn-campus-stumps', kind='plants', sort='stump', at=grown(STUMPS)) | dict(built=[1888.27, 1896.3], start=1890.9, gone=[1896.3, None]) | dict(why='Stumps on the cleared slope below Denny Hall, in the view from its belfry of about 1896. Only those that can be told from the brush are here.') | note,
     ]
-    for i, (a, b) in enumerate(POLES):
-        at, high = tall(a, b)
-        print('pole', at, np.round(compass(*at), 1), high)
+    stood = [tall(a, b) for a, b in POLES]
+    made.append(dict(id='VX0204', kind='pole line', name='Poles in Brooklyn', line=[at for at, _ in stood], high=[high for _, high in stood], arms=0) | dict(built=[1890.95, 1896.7], start=1892.0, gone=[1896.3, None]) | dict(why='Five poles stand among the houses in the view from the belfry of Denny Hall of about 1896. Place and height were measured there, each by itself.', guessed='When they were put up. No wire or arm can be made out, so they have none') | note)
     path = DATA/'later/ground/yards-brooklyn.json'
     rows = [line.rstrip(',') for line in path.read_text().strip().splitlines()[1:-1]]
     rows = [r for r in rows if json.loads(r)['id'] not in {m['id'] for m in made}]+[json.dumps(m, ensure_ascii=False) for m in made]
