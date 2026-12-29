@@ -25124,48 +25124,48 @@
      [
       [
        [
-        -122.33724252,
-        47.61012947
+        -122.33721273,
+        47.61011542
        ],
        [
-        -122.33713484,
-        47.61017586
+        -122.33709182,
+        47.61016752
        ],
        [
-        -122.33723488,
-        47.61028206
+        -122.337184,
+        47.61026538
        ],
        [
-        -122.33734256,
-        47.61023567
+        -122.33730492,
+        47.61021328
        ],
        [
-        -122.33724252,
-        47.61012947
+        -122.33721273,
+        47.61011542
        ]
       ]
      ],
      [
       [
        [
-        -122.33728905,
-        47.61015208
+        -122.33727415,
+        47.6102131
        ],
        [
-        -122.3372711,
-        47.61015981
+        -122.3371944,
+        47.61024746
        ],
        [
-        -122.33731398,
-        47.61020532
+        -122.33722377,
+        47.61027863
        ],
        [
-        -122.33733192,
-        47.61019759
+        -122.33730352,
+        47.61024427
        ],
        [
-        -122.33728905,
-        47.61015208
+        -122.33727415,
+        47.6102131
        ]
       ]
      ]
@@ -25178,7 +25178,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "Glover draws a two-storey house with a cross roof and a porch near the corner of Pike and Fourth. The 1884 plan has a large house there. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height. Openings.",
+    "notes": "Glover draws a two-storey house near the corner of Pike and Fourth. The plate of 1884 from Denny Hill shows it from the north: a hipped roof, tall narrow windows, and a low hipped block before the back door. The plan of 1884 has the same outline, with two small bays to Pike. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Whether it had this form in 1878. Street front. East side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

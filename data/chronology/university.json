@@ -6,7 +6,7 @@
 "S459": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
 "S867": {"gone": [1888.27, 1890.95], "why": "On the maps of 1884 and 1888. The Abbott Block has its place in Koch's view.", "sources": ["Sanborn 1884", "Sanborn 1888", "Koch 1891"]},
 "S868": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
-"S873": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
+"S873": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884, nor in U of that autumn. The map has three houses on this side of Fourth, and this may be one of them under another number.", "sources": ["Sanborn 1884", "photograph U"]},
 "S874": {"built": [null, 1873.6], "gone": [1884.6, 1888.27], "start": 1872.2, "guessed": ["start"], "why": "The map of 1888 has a building of another outline on its place, UN0349. It may be this one, altered. BP and X show it dark and unpainted, without the wing and the porches. It stood by 1873. The start is a guess.", "sources": ["photograph BP", "photograph X", "Sanborn 1888"]},
 "S875": {"built": [1869, 1873.6], "gone": [1884.6, 1888.27], "start": 1872.2, "guessed": ["start"], "why": "The map of 1888 has a building of another outline on its place, UN0469. It may be this one, altered. BP shows the white house with its porches. It stood by 1873. The start is a guess. Not in AZ of 1869, where brush is at its place.", "sources": ["photograph BP", "Sanborn 1888", "photograph AZ"]},
 "S876": {"built": [1869, 1878.42], "gone": [1893.5, null], "why": "Its outline is on the map of 1893. Not in AZ of 1869, where brush is at its place.", "sources": ["Sanborn 1888", "Sanborn 1893", "photograph AZ"]},

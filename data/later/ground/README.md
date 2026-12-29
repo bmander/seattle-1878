@@ -37,6 +37,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   Its posts stand on the right of the line.
 - `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
+- `yards-judkins-1884.json`: the open lots, fences and street trees at Pike, Union and Third and the wood below the
+  university, read from photographs U and CO.
 - `yards-denny-swale-1892.json`: the lots between Pike and Olive, Sixth and Ninth, from the feet of the houses in
   photograph CT and the heights printed in 1893.
 - `yards-belltown-1882.json`: the ground about Front and Bell and the slope below the camera, two fences and a rail,
