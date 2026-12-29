@@ -59,6 +59,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the fences on Terry in DR and DS.
 - `yards-cherry-terry-1891.json`: fences, trees, poles and yards about Cherry, Terry and Boren, read from photograph DT, and the
   raised lot of the Haller house with its stone wall. The paths are in `streets.json`, two board fences in `fences.json`.
+- `yards-water-tower.json`: the slope between Seventh and Ninth with its fences and stumps, from photograph CL, the belt of firs
+  in DR, thickets and weeds in DT, and the lawn of the Campbell house in HD.
 - `yards-marion-terry-1891.json`: fences, firs, poles and open lots about Marion, Terry and Columbia, read from
   photographs DR and DS. The walks are in `streets.json`, the board fences in `fences.json`.
 - `yards-central-school.json`: the lots and the walk south of Pike at Second, the grove below Third and the trees by the

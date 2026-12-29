@@ -104,7 +104,7 @@
 "DP": {"there": ["LC0006", "FH0389", "FH0534", "FH0536"], "note": "The works over the houses of Ninth, with 704 Ninth in front."},
 "DQ": {"there": ["LC0006"], "note": "Only the tower stands clear of the roofs."},
 "DR": {"there": ["FH0179", "FH0433", "FH0435", "LC0010", "LC0016", "MT0001", "MT0002", "MT0003", "MT0004", "MT0005", "MT0006", "MT0007", "MT0008", "MT0009", "MT0010", "MT0015"], "not yet": ["FH0159", "FH0160", "FH0398", "FH0399", "FH0400", "FH0401", "FH0404"], "note": "From the Ranke mansion at the left to the houses on Columbia. The ground at Terry and Columbia, north of 804, is open, and 1013 Marion is a frame without a roof."},
-"DS": {"there": ["FH0608", "MT0006", "MT0011", "MT0012", "MT0013", "MT0014", "MT0016", "UN0774", "UN0781", "UN0785"], "not yet": ["FH0143", "FH0146"], "note": "The block between Ninth and Terry is empty but for a shed. The house on Marion is in the middle, with the mansion on Spring behind it."},
+"DS": {"there": ["FH0608", "MT0006", "MT0011", "MT0012", "MT0013", "MT0014", "MT0016", "UN0628", "UN0633", "UN0649", "UN0774", "UN0778", "UN0781", "UN0785"], "not yet": ["FH0143", "FH0146", "UN0777"], "note": "The block between Ninth and Terry is empty but for a shed. The house on Marion is in the middle, with the mansion on Spring behind it. The ground of 1100 Tenth is open."},
 "DT": {"there": ["CT0001", "CT0002", "CT0003", "CT0004", "CT0005", "CT0006", "CT0007", "FH0560", "FH0565", "FH0569", "FH0570", "FH0571", "FH0575", "FH0591", "FH0592", "YT0053", "YT0054", "YT0056", "YT0063", "YT0064", "YT0232", "YT0234", "YT0240", "YT0248", "YT0256", "LC0011"], "not yet": ["FH0584", "FH0576"], "gone": ["S1410"], "note": "From 1002 Cherry at the left and the cottage in the middle out to the Haller house. A lawn lies where 616 Terry was built."},
 "DU": {"there": ["LK0001", "LK0003", "LK0010"], "not yet": ["LK0002"], "note": "The corner with the door of the bank. The spire is whole but the vane is lost in the sky."},
 "DV": {"there": ["LK0001", "LK0003", "XA0001", "XA0002", "XA0003", "XA0004", "XA0005"], "not yet": ["LK0002"], "note": "The whole corner, with the stores of Front Street behind it."},
@@ -146,6 +146,8 @@
 "FG": {"there": ["LH0004", "LW0027", "JA0373"]},
 "FH": {"there": ["LH0509", "LH0507"], "note": "The school is on the sky line, the Shorey House is the long white front by the tracks at the foot of the hill."},
 "FJ": {"there": ["LH0509"]},
+"HC": {"there": ["MT0008", "MT0009"], "note": "1016 at the left and the row of three houses beside it."},
+"HD": {"there": ["YT0248"]},
 "GA": {"there": ["BE0083", "BE0079", "BE0066", "BE0069", "BE0097", "BE0100", "BE0175", "BE0005", "TF0440", "TF0456", "TF0461", "TF0467", "TF0425", "TF0426", "TF0430", "TF0433", "TF0372", "TF0383", "BE0253", "VC0004"], "not yet": ["TF0452", "TF0460", "BE0169"], "note": "The houses round the end of the curved trestle, a little before the map of April 1888. The two houses TF0452 and TF0460 of that map are not yet there."},
 "IA": {"there": ["S668", "S663", "S673", "S670", "S661", "S664"], "note": "Second Street winds down from the right foreground. The square houses are on it, the house with eight sides at the left edge. See docs/research/belltown-1882.md."}
 }
