@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { boxOf } from "../src/footprints.js";
-import { housed, opened, quality } from "../src/precision/load.js";
-import { leftOut, marked, solve, spread } from "../src/precision/network.mjs";
+import { placed, tells } from "../src/precision/cameras.mjs";
+import { across, housed, opened, quality } from "../src/precision/load.js";
+import { area, inverse, leftOut, marked, solve, spread } from "../src/precision/network.mjs";
 import { BANDS, MANY, NONE, bandOf, byteOf, manyBand, manyByte, manyOf, metresOf, partNames, words } from "../src/precision/scale.js";
 import { doubt, middle } from "../src/precision/buildings.mjs";
 import { detailOf, evidenceOf, facts, usual } from "../src/precision/detail.mjs";
@@ -42,6 +43,39 @@ await check("a point from made sights", () => {
   // A sight that passes by makes it worse, and two are worse than three.
   assert(solve([sights[0], sights[1], { q: cameras[2], obs: [0.53, 0.5] }], place).error > 2 * found.error);
   assert(solve(sights.slice(0, 2), place).error > found.error);
+});
+
+// Whether two directions of an axis agree to so many radians.
+const along = (a, b, most) => Math.abs(Math.sin(a - b)) < most;
+await check("where a place may be", () => {
+  // Three metres one way and one across it, turned by 0.6.
+  const c = Math.cos(0.6), s = Math.sin(0.6), [long, short, turn] = area([9 * c * c + s * s, 8 * c * s, 0.3, 9 * s * s + c * c, 0.2, 4]);
+  assert(Math.abs(long - 3) < 1e-9 && Math.abs(short - 1) < 1e-9 && along(turn, 0.6, 1e-9), `${[long, short, turn]}`);
+  assert.equal(across([2.5, 0.2]), "10 m by 80 cm");
+  // Two cameras side by side see a far point well across and badly along their view.
+  const q = (cam, bearing) => ({ letter: cam.join(), cam, axes: [[Math.sin(bearing), -Math.cos(bearing), 0], [0, 0, 1], [Math.cos(bearing), Math.sin(bearing), 0]], fov: 60, aspect: 1.4, rms: 1 });
+  const pair = [[0, 0, 0], [0, 20, 0]].map((cam) => ({ q: q(cam, Math.atan2(100 - cam[1], 200)), obs: [0.5, 0.5] })), found = solve(pair, [200, 100, 0]);
+  assert(found.area[0] > 5 * found.area[1] && along(found.area[2], Math.atan2(90, 200), 0.05), `${found.area}`);
+  assert(found.area[0] <= found.error + 1e-6);
+  // A camera before a group of marks is known worst toward them, and better by more of them.
+  const camera = q([0, 0, 0], 0), marks = [[80, -20, 4], [95, 15, -3], [110, -5, 10], [90, 5, 0], [100, 25, 6], [120, -25, 2]].map((xyz) => ({ xyz, rays: [] }));
+  const [few, all, closer] = [[marks.slice(0, 5), 1], [marks, 1], [marks, 0.1]].map(([some, loose]) => area(inverse(tells(camera, some, loose))));
+  assert(all[0] > all[1] && along(all[2], 0, 0.3), `${all}`);
+  assert(few[0] > all[0] && all[0] > closer[0], "More marks and better points place it better");
+  assert.equal(tells(camera, marks.slice(0, 3), 1), null, "Three marks leave a camera free");
+});
+
+await check("the cameras", () => {
+  const cameras = placed(views, points, 1.9), none = views.filter((v) => !data.cameras[v.letter]);
+  assert.deepEqual(Object.keys(data.cameras).sort(), views.map((v) => v.letter).sort());
+  assert(none.length < 8 && views.filter((v) => v.marks.length < 4 && views.filter((o) => o.cam.join() === v.cam.join()).length === 1).every((v) => none.includes(v)), `${none.map((v) => v.letter)}`);
+  const found = [...cameras.values()].filter(Boolean);
+  log("cameras to", middle(found.map((c) => c.error)), "without", none.map((v) => v.letter));
+  for (const { error, area: [long, short] } of found) assert(error > 0.1 && long >= short && short > 0 && long <= error * 1.001);
+  // V and W were taken from one tripod.
+  assert.deepEqual(data.cameras.V, data.cameras.W);
+  for (const p of data.points) assert.equal(p.area === null, p.error === null, p.name);
+  for (const p of data.points) if (p.area) assert(p.area[0] >= p.area[1] && p.area[0] <= p.error + 0.011, `${p.name}: ${p.area} and ${p.error}`);
 });
 
 await check("the network", () => {

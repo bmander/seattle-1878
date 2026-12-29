@@ -42,7 +42,15 @@ A mark in one photograph, or in several from the same spot, gives a direction an
 
 Of 925 features 480 are solved, half of them to 85 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
 
+On the map of the scene **Control points** under **Layers** shows them as triangles in the colors of the fit. Click one to see where it may be: an ellipse of twice the standard error each way in the plan, as Viewfinder draws it. If the errors are right it holds the point 86 times in 100. For a mark seen from one side only the map draws the line of sight.
+
 The corners that tie the views of Glover and Koch to the ground are part of the network. The error of each is how far it misses when the other corners place it. The build writes the network to `survey/control-points.geojson`.
+
+## Cameras
+
+Click a photograph on the map of the scene for the same outline around its camera. `src/precision/cameras.mjs` works it out from the marks of the photograph, with the place, the turn and the lens of the camera all free. Each mark counts by how well the photograph fits, and by how far off its feature may be, from what the photographs taken elsewhere say of it. A feature that no other photograph shows has its place from the model, and is taken to be off by as much as the insurance maps misplace a building. Photographs from one spot count together.
+
+A camera with fewer than four marks has no outline, nor has one whose marks leave more than a kilometre open. Where a photograph was also placed by something else, such as a known tower, the camera is known better than its outline says. For the 98 photographs whose stations have an error in Viewfinder as well, the outline is 0.8 of Viewfinder’s size in the middle, and half of them lie between 0.5 and 1.2.
 
 ## The fit of a building
 
@@ -86,7 +94,7 @@ The list of photographs to work from adds up what each could still tell of the b
 
 ## What it leaves out
 
-- The cameras are taken as they are. Where a camera is wrong as a whole, its control points may be off together without a sign of it.
+- The control points take the cameras as they are. Where a camera is wrong as a whole, its control points may be off together without a sign of it.
 - Detail says how much there is and not whether it is right. A part that somebody made without a source counts as well.
 - Windows of the later town are painted on the walls and not made of parts, so they do not count. This makes brick blocks look plainer than they are.
 - The line between stock and a look of its own is a choice, half of what is usual, and so are the 3 m.
