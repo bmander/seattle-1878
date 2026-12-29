@@ -37,6 +37,7 @@ In metres of the scene, where the printed 100 feet is -24.5. An eave is the edge
 | S286 | Shed behind the cottage below Third | -21.8 | -19.2 | -17.7 | BZ |
 | S1260 | 1212 Sixth | 6.6 | 9.8 | 11.4 | BY |
 | S1232 | 608 Union | -10.7 | -6.6 | -4.6 | BY |
+| UN0248 | 1321 Sixth | -8.4 | -4.3 | -2.7 | BY |
 | S1257 | 1313 Seventh | hidden | not clear | -0.1 | BY |
 | VZ0006 | Stable behind 614 Spring | 12.9 | 15.4 | 17.4 | BY |
 | UN0496 | Outhouse on Seneca | 1.7 | 4.6 | 5.9 | IN |
@@ -48,6 +49,17 @@ lower there than those of 1893. This is open, and the house stands on the ground
 
 BY sees S1249, at Eighth and University, over the roof of 714 Seneca. The length of its roof, 9.7 m, is that on the map of 1888. Its
 ridge is at 0.4.
+
+BY shows one big fir at the left. The rays of BY and CL cross at [200, -120], so that is its place, and it is 10 m wide at the foot.
+Spring Street runs level in front of 704 Spring. The foot of the board fence lies at 11.9 to 12.1 as far as x 312, and the street
+climbs only beyond it.
+
+### The dormitory of the university in BZ
+
+S372, the boarding house north-east of the University, is on the list of another part and was not changed. In BZ it is already 16 m
+long, as on the map of 1884, and white, under one hipped roof. Its west wall is at x 46.1 and runs from y 39.9 to 56.1. The eave is
+at 7.5 and the ridge at 10.0, from about y 51 to 44. Of the windows in the west wall four can be made out on the upper floor, near
+y 52.5, 49, 45.5 and 42.5. The model has the shorter house of X here, and the yellow house S1242 shows behind it.
 
 VZ0003, VZ0004 and VZ0005 are on the maps of 1884 and 1888 but were not in the traced plan, because
 they had gone before the map of 1893. VZ0001 and VZ0002, a white hut and a long low shed, stand in the yards of BZ and are not on

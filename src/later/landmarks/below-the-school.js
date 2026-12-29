@@ -241,11 +241,14 @@ register("spring-614", house(({ kit, X, Y, Z, P, trim, plain, bare, edges, guess
 // 704 Spring, in its garden behind a board fence. A small house with a roof of its own, and a
 // broad veranda on the two sides toward the streets.
 register("spring-704", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, stack, lean, deck, posts }) => {
-  kit.body([part(299.9, -122.1, 307, -117.4, 14.75, 16.3, { ridge: "across", storeys: 1, over: 0.35 }), part(307, -122.1, 310.7, -115.2, 14.2, 15.3, { roof: "hip", storeys: 1, over: 0.3 })], { dress: (s) => (s.side === "front" || s.side === "left" ? plain : guess(1, s.long)) });
-  // Its roof slopes to the south and the west and meets at the corner.
+  const dress = (s) => (s.side === "front" || s.side === "left" ? plain : guess(1, s.long));
+  kit.body([part(299.9, -122.1, 307, -117.4, 14.75, 16.3, { ridge: "across", storeys: 1, over: 0.35 })], { dress });
+  // Lower, so that the verge of the front roof stands clear as in BY.
+  kit.body([part(307, -122.1, 310.4, -115.2, 13.95, 14.65, { roof: "hip", storeys: 1, over: 0.25 })], { dress });
+  // The pale roof of the porch slopes to the south and the west and meets at the corner.
   const o = [297.5, -124.4], i = [299.9, -122.1], low = 14.05, high = 14.6, far = [306.9, -116.6];
-  kit.plane([[X(o[0]), Y(o[1]), Z(low)], [X(far[0]), Y(o[1]), Z(low)], [X(far[0]), Y(i[1]), Z(high)], [X(i[0]), Y(i[1]), Z(high)]], SHINGLE);
-  kit.plane([[X(o[0]), Y(far[1]), Z(low)], [X(o[0]), Y(o[1]), Z(low)], [X(i[0]), Y(i[1]), Z(high)], [X(i[0]), Y(far[1]), Z(high)]], SHINGLE);
+  kit.plane([[X(o[0]), Y(o[1]), Z(low)], [X(far[0]), Y(o[1]), Z(low)], [X(far[0]), Y(i[1]), Z(high)], [X(i[0]), Y(i[1]), Z(high)]], "boards/weathered");
+  kit.plane([[X(o[0]), Y(far[1]), Z(low)], [X(o[0]), Y(o[1]), Z(low)], [X(i[0]), Y(i[1]), Z(high)], [X(i[0]), Y(far[1]), Z(high)]], "boards/weathered");
   kit.fine(() => kit.eaves([P(o[0], far[1]), P(...o), P(far[0], o[1])], Z(low), { trim, deep: 0.14, over: 0, closed: false }));
   deck(297.7, -124.2, 306.8, -122.1, 12.35);
   deck(297.7, -122.1, 299.9, -116.8, 12.35);
