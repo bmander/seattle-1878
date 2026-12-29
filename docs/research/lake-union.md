@@ -1,0 +1,46 @@
+# Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902
+
+[Compare the south end of the lake](http://127.0.0.1:3000/?photo=JC), [Denny’s swale](http://127.0.0.1:3000/?photo=JD), [the mansion of the Bagleys](http://127.0.0.1:3000/?photo=JE), [the swale in 1896](http://127.0.0.1:3000/?photo=JF), [the Western Mill](http://127.0.0.1:3000/?photo=JG) and [Westlake at Thomas](http://127.0.0.1:3000/?photo=JH).
+
+The scene had about 2,200 buildings here from the Sanborn sheets of 1893, and hardly one was known from a photograph. These six pictures show the ground north and west of the lake’s south end most plainly.
+
+## The cameras
+
+`python3 -m seattle.fits.fit_lake_union SCANS` solves them against corners of the sheets of 1888, 1893 and 1905. The addresses of the scans are at its head. Errors are in pixels of a picture 900 wide, across and up and down.
+
+| Picture | Date | x, y, z | Uncertain by | Lens | Fitted marks | Held back |
+|---|---|---|---|---|---|---|
+| JC, McDonald | about 1893 | 341.2, 2536.5, 25.3 | 0.3, 0.4, 0.4 m | 45.1° | 2.5, 2.0 | 2.6, 4.3 |
+| JD, McDonald | about 1895 | -4.6, 2645.8, 37.0 | 0.4, 3.9, 1.3 m | 43.4° | 1.9, 1.2 | 2.6, 3.0 |
+| JE, McDonald | about 1895 | 1.4, 2689.9, 47.1 | 2.5, 3.4, 0.9 m | 44.1° | 2.3, 1.0 | 3.6, 2.4 |
+| JF, Andrews | 1896 | 44.4, 2583.7, 15.5 | 0.6, 2.5, 0.9 m | 34.7° | 2.4, 1.4 | 3.9, 3.0 |
+| JG, La Roche | winter of 1890 to 1891 | 772.9, 1833.2, -44.9 | 1.4, 1.6, 1.0 m | 60.8° | 1.9, 1.4 | 10.0, 0.2 |
+| JH, unknown | about 1902 | 534.7, 1419.9, -38.6 | 2.4, 2.9, 0.8 m | 41.5° | 1.3 across | 5.5 across |
+
+In JG the held marks are far off across because of one of them, the second stack, 12.9 px away from its place on the sheet. The model has the stack where the picture shows it. In JH only two marks have a height, so the fit says little up and down. The tower of the Hotel Denny, 1 km away, comes out 6.7 px off across.
+
+## What was measured
+
+`python3 -m seattle.fits.read_lake_union` turns the marks in `data/later/lake-union/*.picks.json` into heights, windows and doors. Places and sizes are those of the sheets. Models are in `src/later/landmarks/lake-union.js`, `lake-union-westlake.js` and `works-mills.js`.
+
+* **The houses of JC to JF**: heights of walls and roofs, and the doors, windows and chimneys on the sides that show.
+* **The mansion of Clarence and Alice Bagley** (QA0189): its tower on the diagonal, eight-sided bay, dormer and arched veranda. It stands about 9 m north-east of its place on the sheet.
+* **The Western Mill** (LW0032): the power house with three stacks of 28 to 30 m, about 7 m west of where they stood before, the saw mill with its low roof, the smithy and the tank on eight posts.
+* **Westlake at Thomas**: the grocery of W. D. Graves (XD0001) with its bay windows and the painted wall, the meat market (XD0002), the cottage at 921 Thomas (XD0003), the store at 222 Westlake (XD0004), and the drug store, shed and shop of the sheet of 1893 (LU0804, LU0833, LU0810). The four XD buildings came after the sheet of 1893 and are on that of 1905.
+* **Yards**: fences, poles and trees that the pictures show, from `seattle/fits/fit_lake_union_yards.py`.
+
+## The dates
+
+QA0258 is on the sheet of 1893 and a garden lies in its place in JD, so it went between 1893.5 and 1896.9.
+
+## What is a guess
+
+The sides that no picture shows, the colours, the year in which each of the XD buildings was built, and what stands behind the awnings in JH. The front window of the grocery is read from the shape under the awning.
+
+## What is open
+
+* The ground at LU0021 lies about 3 m below the floor measured in JC.
+* The shed on piles at the left of JG is on no sheet and is not drawn.
+* The double house at 913 and 915 Thomas at the right edge of JH and the flats at 218 to 221 Westlake are not measured.
+* More houses of JC and JD stand plainly in the pictures and are not read: LU0068 to LU0070, LU0073, LU0082, LU0115, LU0116, LU0140, LU0154, LU0202, QA0267, QA0356, QA0359, QA0360, QA0451, QA0453 and QA0454.
+* The Cascade side and the east shore have no fitted picture yet.
