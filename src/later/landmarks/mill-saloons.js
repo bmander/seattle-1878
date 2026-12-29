@@ -51,10 +51,18 @@ register("mill-saloons", (kit, record) => {
     // The brewer's sign that hangs out over Mill Street.
     const u = l + 0.35;
     kit.box([u - 0.02, f - 0.66, 2.7], [u + 0.02, f - 0.08, 3.55], dark, { under: true });
-    kit.box([u - 0.02, f - 0.36, 3.55], [u + 0.02, f - 0.12, 3.95], dark);
+    // The figure that sits on it with one arm raised.
+    const bone = (v0, z0, v1, z1, thick, skin) => kit.beam([u, f - v0, z0], [u, f - v1, z1], thick, thick, skin);
+    bone(0.32, 3.62, 0.26, 4.1, 0.2, "plain/cream");
+    bone(0.32, 3.6, 0.52, 3.55, 0.12, "plain/cream");
+    bone(0.52, 3.55, 0.42, 3.25, 0.1, "plain/cream");
+    bone(0.3, 4.02, 0.5, 4.05, 0.08, "plain/cream");
+    bone(0.5, 4.05, 0.5, 4.32, 0.08, "plain/cream");
+    bone(0.24, 4.14, 0.23, 4.36, 0.17, "plain/tan");
+    bone(0.23, 4.36, 0.22, 4.44, 0.2, dark);
     kit.letters("SLORAH'S", [u - 0.03, f - 0.12], [u - 0.03, f - 0.62], 2.98, 0.16, { ink: "cream", board: "black", out: 0.01 });
     kit.letters("BEER", [u - 0.03, f - 0.12], [u - 0.03, f - 0.5], 2.78, 0.16, { ink: "cream", board: "black", out: 0.01 });
-    kit.beam([u, f, 3.98], [u, f - 0.7, 3.98], 0.04, 0.04, "plain/iron");
+    kit.beam([u, f, 3.6], [u, f - 0.66, 3.6], 0.04, 0.04, "plain/iron");
   });
 
   // The house beside it, two floors with the gable to Mill Street.

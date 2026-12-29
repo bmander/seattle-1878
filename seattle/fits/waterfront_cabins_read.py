@@ -379,6 +379,8 @@ for u in (4530, 4646, 4756, 4834):
     h.pole(u, 1455 if u < 4600 else 1590, 1720, on=0.15, thick=0.16)
 h.line(4530, 1590, 4640, 1470, on=0.9, wide=0.1).line(4460, 1460, 4530, 1540, on=0.9, wide=0.1)
 h.deck(4186, (1440, 1446), 4530, 0, back=1.4, posts=3, brace=True)
+h.patch(4200, 1460, 4640, 1570, 'black', on=2.2).patch(4650, 1592, 4836, 1660, 'black', on=1.8)
+h.line(4190, 1450, 4330, 1446, on=0, wide=0.12).pole(4394, 1446, 1530, on=0.1, thick=0.16)
 
 # Cabin 2, two floors with a gallery on each, and washing.
 h = House('PK0328', -372.6, 351.7, paint='weathered', trim='weathered')
@@ -388,6 +390,10 @@ h.v = 0
 h.hole(4970, 1582, 5002, 1628, trim='cream', open=True).dark(4984, 1708, 5012, 1754).dark(4964, 1824, 4982, 1858)
 h.v = 1.6
 h.dark(5142, 1580, 5250, 1640).hole(5352, 1580, 5400, 1645, trim='grey', open=True).door(5150, 1705, 5200, 1840, paint='brown').dark(5300, 1710, 5420, 1800)
+# Both galleries lie in shade, and the lower floor stands free over the bank.
+h.patch(5206, 1702, 5540, 1752, 'black', out=0.02).patch(5140, 1868, 5540, 1910, 'black', on=1.7)
+h.box(4776, (1700, 1690), 4912, (1800, 1800), 2.4, at=0.6, roof='lean', up='right', rise=0.7, over=0.2, main=False)
+h.dark(4800, 1706, 4906, 1770, on=0.6)
 h.v = 0
 h.roof(5130, (1545, 1552), 5560, (1560, 1572), 0.2, trim='brown')
 h.v = 1.6
@@ -396,7 +402,14 @@ h.deck(5130, (1856, 1864), 5545, 1.6, high=0.7, rail='weathered', posts=4, skin=
 h.v = 0
 for u in (5134, 5250, 5345, 5480, 5545):
     h.pole(u, 1570, 1692, on=0.06, thick=0.1)
-h.wash(5130, 1572, 5550, 1580, [(5176, 5196, 1625), (5256, 5340, 1645), (5404, 5476, 1660), (5494, 5530, 1650)], 0.0)
+# The lower gallery runs on to the south as a walk on posts, with a rail, and a gangway comes up to its other end.
+h.box(5560, (1852, 1848), 5792, (1858, 1854), 1.6, roof='none', main=None)
+h.line(5545, 1785, 5790, 1783, on=0, wide=0.12).line(5545, 1805, 5790, 1803, on=0, wide=0.1)
+for u in (5585, 5718, 5790):
+    h.pole(u, 1783, 1900, on=0, thick=0.16)
+h.patch(5560, 1858, 5790, 1886, 'black', on=1.5)
+h.line(4996, 1916, 5130, 1862, on=-0.4, wide=0.9, high=0.14)
+h.wash(5130, 1572, 5550, 1580, [(5176, 5196, 1625, 'plain/cream'), (5256, 5340, 1645, 'plain/white'), (5404, 5476, 1660, 'plain/white'), (5494, 5530, 1650, 'plain/white')], 0.0)
 
 # Cabin 1, above and behind it.
 h = House('PK0330', -362.0, 346.9, paint='weathered', trim='weathered')
@@ -432,7 +445,7 @@ h.box(528, (1406, 1414), 944, (1500, 1504), 4.6, roof='gable', ridge=(740, 1290)
 h.dark(606, 1420, 640, 1456)
 h = House('PK0130', -363.6, 430.2, paint='weathered', trim='weathered')
 h.box(20, (1468, 1472), 232, (1580, 1584), 6, roof='gable', along='v', ridge=(116, 1416), over=0.2)
-h.hole(92, 1436, 130, 1500, trim='weathered', sash='grey')
+h.hole(88, 1436, 132, 1500, trim='weathered', sash='grey').patch(18, 1512, 88, 1530, 'white', on=-0.5).dark(74, 1572, 168, 1676, on=-0.05)
 h.box(232, (1530, 1538), 520, (1640, 1645), 5, at=0.8, roof='gable', ridge=(400, 1418), along='u', over=0.2, main=True)
 h.box(178, 1514, 246, 1576, 1.4, at=-1.4, roof='lean', up='back', rise=0.4, main=None, paint='grey')
 h.dark(344, 1546, 400, 1612, on=0.8)
@@ -444,8 +457,15 @@ h.box(505, (1622, 1624), 860, (1794, 1798), 4.4, roof='lean', up='back', ridge=(
 h.dark(516, 1626, 552, 1670).patch(560, 1630, 622, 1720, 'grey').dark(706, 1632, 754, 1692).patch(630, 1624, 690, 1790, 'boards/tan', out=0.03).patch(704, 1700, 760, 1790, 'boards/tan', out=0.03)
 h.box(860, (1624, 1630), 1050, (1756, 1758), 4.0, roof='lean', up='back', ridge=(960, 1562), over=0.3, main=True)
 h.hole(904, 1636, 930, 1680, trim='cream', open=True).patch(938, 1636, 1022, 1712, 'cream').dark(948, 1684, 1018, 1712, out=0.06)
+h.v = 0
+h.dark(522, 1744, 624, 1786).patch(562, 1716, 626, 1738, 'cream', out=0.03)
+# The yard of the cabin has a fence of old boards and a line of washing.
+h.box(74, (1672, 1676), 470, (1790, 1790), 0.1, at=-1.2, roof='none', main=None, paint='weathered')
+h.wash(166, 1628, 416, 1616, [(178, 240, 1664, 'plain/cream'), (266, 304, 1656, 'plain/white'), (318, 404, 1658, 'plain/white')], -0.8)
 h = House('VD0003', -378.0, 418.0, paint='weathered', trim='weathered')
 h.box(1112, (1644, 1650), 1266, (1772, 1778), 4, roof='lean', up='back', ridge=(1190, 1566), over=0.25)
+# A plank way comes down the bank beside it.
+h.line(1214, 1470, 1326, 1690, on=2.5, on2=-1, wide=0.5, high=0.08)
 
 # Cabin 9, a gable with a long slope to the north and a wing to the south.
 h = House('PK0144', -382.6, 404.2, paint='weathered', trim='weathered')
@@ -455,15 +475,20 @@ h.hole(1722, 1722, 1768, 1776, trim='weathered', sash='white').hole(1904, 1684, 
 h.box(2094, (1680, 1684), 2306, (1808, 1812), 4.5, at=1.4, roof='gable', ridge=(2200, 1590), along='u', over=0.3, main=True)
 h.hole(2208, 1712, 2248, 1808, trim='weathered', sash='white').dark(2100, 1690, 2170, 1806)
 h.line(2094, 1764, 2166, 1690, on=0.4, wide=0.1)
+# A long low shed of upright boards runs on to the north.
+h.box(1330, (1664, 1668), 1664, (1812, 1816), 3, at=0.6, roof='lean', up='back', rise=0.4, over=0.15, main=False)
+h.patch(1410, 1652, 1664, 1660, 'grey', on=0.5).hole(1594, 1712, 1632, 1738, trim='weathered', sash='white', on=0.6)
+h.dark(1590, 1744, 1660, 1780, on=0.6)
 
 # Cabin 31, the whitewashed one above West Street, with a porch to the south.
 h = House('PK0147', -395.6, 400.1, paint='white', trim='white')
 h.box(1556, (1858, 1880), 2010, (2060, 2066), 4.6, roof='gable', ridge=(1800, 1786), along='u', over=0.25)
 h.box(2010, (1884, 1912), 2196, (2010, 2014), 4.4, at=0.05, roof='lean', up='left', rise=0.7, over=0.2, main=True)
-h.hole(1672, 1878, 1736, 1936, trim='white', sash='grey', bars=[2, 2]).hole(1896, 1900, 1944, 1958, trim='white', open=True).hole(2046, 1904, 2098, 1958, trim='white', open=True).patch(2136, 1916, 2164, 1964, 'grey')
+h.hole(1672, 1878, 1736, 1936, trim='white', sash='grey', bars=[2, 2]).hole(1896, 1900, 1950, 1960, trim='white', sash='grey').patch(1900, 1904, 1946, 1956, 'grey', out=0.075).hole(2042, 1906, 2100, 1962, trim='white', sash='grey').patch(2046, 1910, 2096, 1958, 'grey', out=0.075).patch(2136, 1916, 2164, 1964, 'grey')
 h.deck(1838, (2010, 2016), 2196, 1.3, skin='weathered', posts=4)
 h.patch(1838, (1964, 1968), 2196, (2006, 2012), 'boards/cream', on=-1.24).patch(1838, 2042, 1920, 2072, 'white', on=-1.0)
 h.pole(1656, 1850, 2100, on=-0.9)
+h.patch(1845, 2016, 2196, 2050, 'black', on=-0.2).patch(1930, 2050, 2196, 2112, 'boards/weathered', on=-0.24)
 
 # Cabin 7, the long one with a white door.
 h = House('PK0155', -378.9, 390.5, paint='weathered', trim='weathered')
@@ -473,6 +498,7 @@ h.door(3012, 1700, 3066, 1814, paint='white', trim='white').hole(3164, 1712, 321
 h.hole(2690, 1740, 2712, 1780, trim='white', open=True)
 h.patch(2744, (1812, 1812), 2970, (1930, 1932), 'boards/weathered', out=0.1)
 h.deck(2970, (1824, 1830), 3306, 1.4, posts=3)
+h.patch(2990, 1828, 3316, 1850, 'black', on=-0.02).patch(3006, 1850, 3310, 1894, 'boards/tan', on=-0.03)
 
 # Cabin 6, with a lean-to at either end over a whitewashed base.
 h = House('PK0158', -383.0, 374.4, paint='weathered', trim='weathered')
@@ -484,6 +510,12 @@ h.v = 0
 h.deck(3800, (1948, 1952), 4020, 1.2, posts=2)
 h.box(3552, 1960, 3792, 2046, 3.6, at=-1.0, paint='white', main=None)
 h.dark(3650, 1954, 3696, 2030)
+# A porch on posts stands north of it, and the space below the floor is dark.
+h.v = 0
+h.box(3462, (1852, 1836), 3632, (1960, 1960), 3, at=-0.6, roof='lean', up='right', rise=0.4, over=0.15, main=False, paint='weathered')
+h.dark(3498, 1864, 3556, 1952, on=-0.6).dark(3570, 1858, 3628, 1900, on=-0.6).patch(3482, 1862, 3496, 1954, 'cream', on=-0.62)
+h.patch(3800, 1960, 4020, 2010, 'black', on=-0.02)
+h.wash(3890, 1992, 4000, 1992, [(3910, 3984, 2030, 'plain/white')], -0.7)
 h.v = -0.4
 h.stair(4130, 2060, 4200, 1972, wide=0.8)
 
@@ -571,7 +603,7 @@ h.box(712, (2360, 2430), 904, (2552, 2556), 4.2, roof='none', high=0)
 h.parts[-1]['z'][1] = h.front(904, 2434)[1]
 h.parts[-1].update(roof='lean', up='left', rise=h.front(712, 2360)[1]-h.front(904, 2434)[1], over=0.12)
 h.box(636, (2384, 2384), 712, (2560, 2560), 4.0, at=0.05, roof='lean', up='right', rise=0.35, over=0.1)
-h.hole(736, 2422, 804, 2486, trim='white', open=None, sash='grey').patch(734, 2422, 804, 2486, 'grey', out=0.045).dark(860, 2494, 890, 2508)
+h.hole(736, 2422, 804, 2486, trim='white', open=None, sash='grey').patch(734, 2422, 804, 2486, 'grey', out=0.075).dark(860, 2494, 890, 2508)
 h.v = 0
 h.stair(784, 2600, 778, 2556, on=-0.8, on2=-0.1, wide=0.8, rail=False)
 
@@ -645,6 +677,65 @@ h = House('VD0008', -488.0, 326.5, paint='tan', trim='weathered')
 h.box(6880, (3340, 3342), 7160, (3400, 3402), 4, roof='hip', rise=1.1, over=0.35)
 h.dark(6900, 3346, 6980, 3396).patch(6986, 3346, 7010, 3398, 'cream').patch(7086, 3346, 7120, 3398, 'cream')
 
+# ---------------------------------------------------------------- the front of Railroad Avenue
+
+# The posts, the beams and the slip of the wharf. They stand along the edge of the planks in waterfront.json,
+# which runs slantwise to the picture, so each one gets its own depth.
+h = House('VD0010', -560.0, 372.0, paint='weathered', trim='weathered')
+EDGE = [(291.0, -524.2), (359.0, -544.8), (359.7, -550.9), (370.2, -554.1), (434.9, -573.0)]
+
+
+def edge(u, out=0.2):
+    """How far behind the front plane the edge of the wharf is, where column u meets it."""
+    on = 0.
+    for _ in range(12):
+        on = float(np.interp(h.at[1]-h.front(u, 3390, on)[0], *zip(*EDGE)))-h.at[0]-out
+    return on
+
+
+h.box(1600, 3380, 1660, 3420, 0.6, at=edge(1630), roof='none')
+h.v = 0
+for u0, u1, v, thick, skin in [(225, 1570, 3335, 0.34, 'grey'), (225, 1570, 3409, 0.26, 'grey'), (1720, 3250, 3397, 0.3, 'weathered'), (1720, 3250, 3476, 0.24, 'grey'), (3420, 4700, 3400, 0.16, 'weathered'), (3965, 4700, 3464, 0.2, 'weathered'),
+                               (5750, 7600, 3463, 0.24, 'grey'), (7600, 9980, 3490, 0.24, 'grey'), (7961, 9325, 3414, 0.24, 'grey')]:
+    h.line(u0, v, u1, v, on=edge(u0), on2=edge(u1), wide=0.3, high=thick, skin=skin)
+for u, v, thick, skin in [(218, 3345, 0.34, 'grey'), (275, 3420, 0.24, 'weathered'), (590, 3420, 0.3, 'weathered'), (935, 3420, 0.3, 'grey'), (1245, 3420, 0.32, 'grey'), (1610, 3300, 0.42, 'weathered'), (1722, 3300, 0.62, 'grey'), (2245, 3480, 0.42, 'grey'), (2408, 3355, 0.55, 'grey'), (2650, 3480, 0.32, 'weathered'), (2866, 3480, 0.4, 'grey'),
+                          (3277, 3380, 0.62, 'grey'), (3369, 3390, 0.42, 'grey'), (3706, 3500, 0.3, 'grey'), (3965, 3470, 0.36, 'weathered'), (4504, 3470, 0.42, 'grey'),
+                          (5929, 3470, 0.4, 'weathered'), (6396, 3470, 0.36, 'grey'), (6743, 3470, 0.36, 'grey'), (7055, 3470, 0.55, 'grey'), (7462, 3470, 0.32, 'weathered'), (7826, 3110, 0.22, 'grey'),
+                          (8112, 3425, 0.42, 'grey'), (8208, 3490, 0.3, 'grey'), (8533, 3355, 0.34, 'grey'), (9230, 2780, 0.2, 'weathered'), (9663, 3480, 0.3, 'weathered'), (9773, 3430, 0.4, 'grey')]:
+    h.pole(u, v, 3900 if u != 9230 else 3420, on=edge(u, 0.45) if u != 9230 else edge(u)+6, thick=thick, skin=skin)
+h.line(3503, 3510, 3560, 3760, on=edge(3503), wide=0.3, high=0.3, skin='grey')
+# The slip, an apron that slopes to the water, and the hoist behind it.
+a, b = edge(4770), edge(5170)
+h.line(4920, 3405, 5010, 3486, on=a+0.6, on2=a-3.4, wide=4.6, high=0.16)
+h.line(4804, 3618, 5244, 3490, on=a-3.6, on2=b-2.6, wide=0.3, high=0.4, skin='grey')
+h.pole(4904, 3600, 3900, on=a-3.5, thick=0.42, skin='grey').pole(5132, 3535, 3900, on=b-2.7, thick=0.36, skin='grey').pole(5244, 3340, 3900, on=b-2.9, thick=0.42, skin='grey')
+h.pole(4768, 3025, 3400, on=a+1, thick=0.34, skin='grey').pole(5112, 3090, 3400, on=b+1, thick=0.34, skin='grey')
+h.line(4668, 3218, 5132, 3074, on=a+0.8, on2=b+0.8, wide=0.08, skin='black')
+h.line(4668, 3218, 4748, 3180, on=a+0.7, wide=0.3, high=0.34, skin='grey')
+h.line(4772, 3234, 5092, 3402, on=a+0.7, on2=b+0.7, wide=0.24, skin='grey').line(4876, 3290, 5092, 3098, on=a+0.6, on2=b+0.6, wide=0.24, skin='grey')
+# A tall ladder before the fish market and one down to the water.
+for u0, u1, top, low, step, on in [(5475, 5558, 2860, 3390, 48, edge(5500)+2), (6436, 6475, 3475, 3860, 36, edge(6455, 0.7))]:
+    for u in (u0, u1):
+        h.pole(u, top, low, on=on, thick=0.09)
+    for v in range(top+20, low, step):
+        h.line(u0, v, u1, v, on=on, wide=0.05)
+# What lies on the wharf before the London House and the packers: a heap under a cloth and cases.
+on = edge(8400)+5
+h.box(8262, 3340, 8590, 3404, 2.6, at=on, roof='hip', rise=1.0, over=0.05, paint='grey', main=None)
+for u0, v0, u1 in [(9780, 3310, 9850), (9800, 3260, 9870), (9850, 3215, 9925), (9870, 3310, 9940), (9930, 3240, 9995)]:
+    h.box(u0, v0, u1, 3432, 1.1, at=edge(9850)+4, roof='none', paint='cream', main=None)
+
+# A house on a scow, tied up south of the slip. The water in DD is about 2.2 m under high tide, by the feet of the posts.
+# The sea of the scene stands at high tide, so the scow is lifted by that much, 200 rows here.
+h = House('VD0011', -556.0, 356.0, paint='weathered', trim='weathered')
+up = 200
+h.box(5344, 3532-up, 5776, 3664-up, 4, at=0.6, roof='none')
+h.v = 0
+h.box(5270, 3672-up, 5865, 3780-up, 5.2, at=0, roof='none', main=None, paint='weathered')
+h.patch(5270, 3672-up, 5865, 3736-up, 'boards/cream', on=0)
+h.box(5325, 3512-up, 5785, 3532-up, 4.8, at=0.2, roof='none', main=None, paint='grey')
+h.dark(5372, 3596-up, 5432, 3640-up, on=0.58).pole(5480, 3462-up, 3520-up, on=2, thick=0.35)
+
 # ---------------------------------------------------------------- south of Pike Street
 
 h = House('PK0350', -369.4, 301.4, paint='weathered', trim='weathered')
@@ -680,11 +771,20 @@ h.box(9290, (1850, 1856), 9470, (2020, 2020), 9.6, roof='gable', along='v', ridg
 h = House('PK0150', -424.6, 393.7, paint='brown', trim='brown')
 h.box(2350, (2390, 2396), 2640, (2470, 2476), 3.6, roof='lean', up='back', rise=0.4, over=0.2)
 h.patch(2424, 2400, 2480, 2462, 'grey')
-# Cabin 25: a low wall of boards beside the tree, on the bank above West Street.
+# Cabin 25: a low platform of boards with rails over it, and a hut like a privy at its south end.
 h = House('PK0169', -391.0, 362.0, paint='weathered', trim='weathered')
-h.box(4374, (1796, 1800), 4690, (1900, 1905), 3, roof='lean', up='back', rise=0.3, over=0.15)
-for u in (4676, 4720):
-    h.pole(u, 1770, 1920, on=-0.3, thick=0.16)
+h.box(4380, (1842, 1846), 4670, (1925, 1930), 2.4, roof='none', wide=None)
+h.v = 0
+h.line(4366, 1840, 4680, 1846, on=-0.08, wide=0.14, skin='cream').line(4384, 1793, 4560, 1794, on=0, wide=0.1).line(4362, 1759, 4562, 1762, on=0, wide=0.16)
+h.line(4350, 1748, 4378, 1925, on=-0.1, wide=0.3, skin='black')
+for u, v in [(4386, 1759), (4456, 1793), (4562, 1766), (4620, 1840)]:
+    h.pole(u, v, 1846 if u < 4600 else 1900, on=0, thick=0.16 if u != 4562 else 0.3)
+h.box(4666, (1762, 1764), 4736, (1892, 1892), 1.3, at=0.3, roof='lean', up='back', rise=0.25, over=0.14, main=False)
+h.patch(4682, 1772, 4700, 1880, 'cream', on=0.27)
+# Planks and dark boards between the hut and cabin 2.
+h.v = 0.4
+h.line(4736, 1808, 4910, 1810, on=0.4, wide=0.12).patch(4756, 1826, 4862, 1892, 'boards/weathered', on=0.5)
+h.pole(4870, 1830, 1925, on=0.3, thick=0.28).line(4870, 1862, 5010, 1860, on=0.4, wide=0.2, skin='cream').line(4740, 1902, 4870, 1896, on=0.4, wide=0.12)
 
 # The fence with bills along Front Street. It stands on posts over the slope.
 h = House('VD0009', -338.0, 423.4, on='boards', paint='white', trim='white')

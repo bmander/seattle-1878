@@ -774,15 +774,17 @@ register("mill-street-furniture", (kit, record) => {
   kit.wall([h, f], [h, b], eave, side);
   kit.wall([h, b], [-h, b], eave, kit.facade({ ...iron, storeys: 2, bays: 3, window: "sash", ground: "wagon" }), { gable: rise });
   kit.wall([-h, b], [-h, f], eave, side);
-  kit.gable([-h, f, h, b], eave, rise, { over: 0.3, skin: "roof/shingle", trim: "weathered" });
+  kit.gable([-h, f, h, b], eave, rise, { over: 0.12, skin: "roof/shingle", trim: "weathered" });
   kit.fine(() => {
     sash(kit, kit.onWall([-h, f], [h, f]), h, eave + 0.55, 0.9, 1.4, { trim: "plain/weathered" });
-    // The board stands out over the walk from the west corner.
+    // The board stands out over the walk from the west corner. It hangs in EA. DZ, taken from here, has nothing of it in view.
     const u = h - 0.25, a = [u, f - 0.05], c = [u, f - 2.8];
-    kit.box([u - 0.06, f - 2.85, up(-45.35)], [u + 0.06, f, up(-44.2)], "plain/black", { under: true });
+    kit.during(1885, 1889.3, () => {
+          kit.box([u - 0.06, f - 2.85, up(-45.35)], [u + 0.06, f, up(-44.2)], "plain/black", { under: true });
     kit.letters("FURNITURE", [u + 0.06, c[1]], [u + 0.06, a[1]], up(-45.2), 0.8, { ink: "white", board: "black", out: 0.02 });
     kit.letters("FURNITURE", [u - 0.06, a[1]], [u - 0.06, c[1]], up(-45.2), 0.8, { ink: "white", board: "black", out: 0.02 });
     kit.beam([u, f - 2.7, up(-44.2)], [u, f, up(-43.2)], 0.04, 0.04, "plain/iron");
+    });
   });
 });
 
@@ -942,7 +944,7 @@ register("mill-street-north-walk", (kit, record) => {
   kit.during(1887.45, 1887.7, () => kit.fine(() => {
     // The barrels and the heap of earth in the street when the Miles store was begun.
     const keg = ([u, v], z) => kit.lathe([u, v], [[0.24, z], [0.31, z + 0.3], [0.32, z + 0.45], [0.31, z + 0.6], [0.24, z + 0.9], [0.02, z + 0.9]], { sides: 10, skin: "boards/weathered" });
-    for (const [x, y, z] of [[-360.8, -579.2, -52.6], [-361.4, -580, -52.6], [-361.5, -580.65, -52.6], [-361.1, -581.3, -52.6], [-360.8, -581.9, -52.6], [-360.4, -582.5, -52.6], [-361.6, -580.3, -51.7], [-361.1, -581.2, -51.7]]) keg(at(x, y), Math.max(up(z), kit.ground(...at(x, y)) + (z > -52 ? 0.9 : 0)));
+    for (const [x, y, z] of [[-360.8, -579.2, -52.6], [-361.4, -580, -52.6], [-361.5, -580.65, -52.6], [-361.1, -581.3, -52.6], [-360.8, -581.9, -52.6], [-360.4, -582.5, -52.6], [-361.6, -580.3, -51.7], [-361.1, -581.2, -51.7]]) keg(at(x, y), up(z));
     kit.lathe(at(-351.5, -583.5), [[2.9, up(-52.1)], [1.8, up(-51)], [0.8, up(-50.2)], [0.02, up(-49.95)]], { sides: 9, skin: "plain/brown" });
     kit.lathe(at(-360, -577.4), [[1.7, up(-52.6)], [1.1, up(-51.9)], [0.02, up(-51.6)]], { sides: 9, skin: "plain/weathered" });
   }));
@@ -981,7 +983,8 @@ register("mill-street-north-walk", (kit, record) => {
 // Measured in DU, DV and DW.
 register("mill-street-bank-walk", (kit, record) => {
   const { at, up } = scene(record), [x0, y0] = record.at, ns = at(x0, y0 + 1), bill = record.bills?.nellie ?? 1887.1;
-  pole(kit, at(-325.4, -591.2), up(-51.5), up(-42.3), { thick: 0.24, skin: "plain/tan", arms: [0.15, 0.5, 0.85, 1.2, 1.55, 1.9].map((down) => ({ down, half: 0.75, way: ns })), pins: 3 });
+  // EC and DZ are without this pole.
+  kit.during(1885, 1888.3, () => pole(kit, at(-325.4, -591.2), up(-51.5), up(-42.3), { thick: 0.24, skin: "plain/tan", arms: [0.15, 0.5, 0.85, 1.2, 1.55, 1.9].map((down) => ({ down, half: 0.75, way: ns })), pins: 3 }));
   const board = (a, b, z0, z1, skin, thick = 0.05) => {
     const p = kit.onWall(at(...a), at(...b)), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     kit.box([...p(0, 0, -thick).slice(0, 2), up(z0)], [...p(l, 0, 0).slice(0, 2), up(z1)], skin);
@@ -995,7 +998,7 @@ register("mill-street-bank-walk", (kit, record) => {
   kit.fine(() => {
     // The white band on the pole of the corner.
     const [u, v] = at(-325.4, -591.2);
-    kit.box([u - 0.15, v - 0.15, up(-48.75)], [u + 0.15, v + 0.15, up(-48.4)], "plain/white");
+    kit.during(1885, 1888.3, () => kit.box([u - 0.15, v - 0.15, up(-48.75)], [u + 0.15, v + 0.15, up(-48.4)], "plain/white"));
     // The bulletin board hangs from the second pole. It is gone in DW.
     kit.during(1886.34, bill, () => {
       flat([-324.92, -581.6], [-324.05, -581.6], -48.05, -46.6, "plain/black", 0.04);
@@ -1037,7 +1040,41 @@ register("mill-street-bank-walk", (kit, record) => {
       kit.plane([[lo[0], lo[1], z], [hi[0], lo[1], z], [m, lo[1], r - 0.08]], "boards/brown");
       kit.plane([[hi[0], hi[1], z], [lo[0], hi[1], z], [m, hi[1], r - 0.08]], "boards/brown");
     });
+    // An eight-sided white sign with a dark ring, and a post with the names of the streets. Both are in EC and DZ.
+    kit.during(1888.3, 1890, () => {
+      const [u, v] = at(-327.7, -589.2), dir = [0.78, -0.62], back = kit.onWall([u + dir[0], v - dir[1]], [u - dir[0], v + dir[1]]), front = kit.onWall([u - dir[0], v + dir[1]], [u + dir[0], v - dir[1]]);
+      kit.post([u, v], up(-50.2), up(-47.7), 0.12, "plain/weathered");
+      for (const p of [front, back]) {
+        const ring = (rx, rz, out, skin) => kit.plane(Array.from({ length: 8 }, (_, k) => p(1 + rx * Math.cos(((k + 0.5) * Math.PI) / 4), up(-47.7) + rz * Math.sin(((k + 0.5) * Math.PI) / 4), out)), skin);
+        ring(0.58, 0.78, 0.07, "plain/white"); ring(0.24, 0.27, 0.085, "plain/black"); ring(0.13, 0.15, 0.1, "plain/white");
+      }
+      const post = at(-323, -587.9);
+      kit.post(post, up(-50.6), up(-46.45), 0.14, "plain/white");
+      kit.box([post[0] + 0.05, post[1] - 0.03, up(-46.8)], [post[0] + 1.05, post[1] + 0.03, up(-46.47)], "plain/white", { under: true });
+      kit.box([post[0] - 0.03, post[1] - 1.05, up(-46.8)], [post[0] + 0.03, post[1] - 0.05, up(-46.47)], "plain/white", { under: true });
+    });
     // The steps down to the crossing of Front Street.
     [[-324.3, -50.43], [-323.85, -50.6], [-323.45, -50.75]].forEach(([x, z], i) => board([x, -582.6], [x + 0.45, -582.6], -51.3, z, i % 2 ? "plain/tan" : "plain/weathered", 1.7));
   });
+});
+
+// Squared timbers and a barrel on Mill Street the day before the fire, in DZ alone.
+register("mill-street-timbers", (kit, record) => {
+  const { at } = scene(record), g = (x, y) => { const [u, v] = at(x, y); return [u, v, kit.ground(u, v)]; };
+  const lay = (a, b, up = 0, s = 0.36) => { const [p, q] = [g(...a), g(...b)]; kit.beam([p[0], p[1], p[2] + s / 2 + up], [q[0], q[1], q[2] + s / 2 + up], s, s, "plain/tan"); };
+  lay([-304.4, -616.1], [-297.5, -621]);
+  lay([-304.6, -615.3], [-296.9, -620.7]);
+  lay([-304.9, -614.6], [-297.1, -620]);
+  lay([-304.2, -614.4], [-297.3, -619.2]);
+  lay([-302.6, -615.6], [-297.2, -619.4], 0.36, 0.3);
+  const [u, v, z] = g(-301.5, -615.1);
+  kit.beam([u - 0.4, v - 0.2, z + 0.55], [u + 0.4, v + 0.2, z + 0.55], 0.5, 0.5, "boards/weathered");
+});
+
+// Roofs over the walk at Front and Cherry, from the outlines of the maps.
+register("mill-street-cherry-shelters", (kit, record) => {
+  const { at, up } = scene(record);
+  shelter(kit, at(-308.2, -498.4), at(-308.2, -483), up(-45.6), { out: 3, posts: [0.3, 5.2, 10.2, 15.1] });
+  shelter(kit, at(-302, -496), at(-308.2, -496), up(-45.6), { out: 2.6, posts: [0.3, 5.9] });
+  shelter(kit, at(-332, -505), at(-332, -512.4), up(-45.4), { out: 3.2, posts: [0.3, 3.7, 7.1] });
 });
