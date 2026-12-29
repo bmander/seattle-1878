@@ -45,7 +45,7 @@ kbd {
   opacity: 0.8;
 }
 main:has(#cab:not([hidden])) footer,
-.aboard footer,
+.aboard:not(.timed) footer,
 .aboard #spotPhotos,
 .aboard #map,
 .photo #cab,

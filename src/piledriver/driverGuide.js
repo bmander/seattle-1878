@@ -46,8 +46,10 @@ export class Guide {
   // Two hours, unless one lets them go by.
   wait(d) {
     const { pressure: p, t } = d.boiler, live = p < psi ? `The water has ${round(t * 1.8 + 32)} °F` : `${round(p / psi)} pounds`;
-    if (d.rush || d.stays) return { thing: "gauge", act: "wait", title: d.rush ? "The hours go by" : "Wait for steam", text: d.rush ? "The hands mind the fire. Press the clock again, and time goes at its own pace." : "The gauge has to show sixty pounds.", live };
-    return { thing: "clock", act: "press", title: "Wait for steam", text: "It takes about two hours. Press the clock on the shelter, and they go by.", why: "Or take the time. Then the fire wants coal now and then, and the guide calls you.", live };
+    const step = { thing: "gauge", act: "wait", title: "Wait for steam", live };
+    // glass: the glass with the hours is of use now.
+    return d.stays ? { ...step, text: "The gauge has to show sixty pounds." }
+      : { ...step, glass: true, text: "It takes about two hours. Drag the glass with the hours to the left, and they go by. Hold Shift for a finer hand.", why: "The hands mind the fire. Or take the time: then it wants coal now and then, and the guide calls you." };
   }
   // Whatever comes next, a man of the crew has it.
   idle({ pile: q, crew }) {

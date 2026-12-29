@@ -428,7 +428,7 @@ function follow(v, so, { lag = 0.4, most = 1500 } = {}) {
       if (guide.step?.thing !== q.id || guide.step.act === "wait") continue;
       if (q.kind === "slide") { guide.use(q, true); place.works.ctl[q.id] = step.to; guide.use(q, false); } else assert(guide.use(q, true), `${q.id}: ${nodes.cabWord.textContent}`);
       wait(0.2);
-    } else wait(0.1);
+    } else { if (step?.glass) when.pass(300); wait(0.1); } // a hand on the glass with the hours
   }
   if (holds) guide.use(holds, false);
   assert(so(), `after ${t} s: ${last}, ${nodes.cabWord.textContent}`);
@@ -461,13 +461,13 @@ await check("the guide leads from a cold scow to a pile, and on to the next one"
   place.show("piledriver");
   go(0.2);
   const morning = when.at, { seen, t } = follow(v, () => d.done === 1);
-  assert(d.boiler.pressure > 25 * psi && !d.rush);
+  assert(d.boiler.pressure > 25 * psi);
   const hours = (when.at - morning) * 24;
   assert(hours > 1.5 && hours < 2.6, `the clock of the town went on by ${hours} hours`);
   // Everything that belongs to it, in its order, and by one's own hand.
   const order = seen.map((s) => s.thing).filter((id, i, all) => id && all.indexOf(id) === i);
   const first = (id) => { assert(order.includes(id), `${id} is missing in ${order}`); return order.indexOf(id); };
-  const line = ["wheel", "damper", "wood", "match", "coal", "oil", "cup0", "cocks", "clock", "main", "throttle", "fast", "take", "ring", "butt", "pitch", "dogs", "friction"].map(first);
+  const line = ["wheel", "damper", "wood", "match", "coal", "oil", "cup0", "cocks", "gauge", "main", "throttle", "fast", "take", "ring", "butt", "pitch", "dogs", "friction"].map(first);
   assert.deepEqual(line, [...line].sort((a, b) => a - b), order.join());
   assert.deepEqual([...new Set(seen.map((s) => s.part))].sort(), [0, 1, 2, 3, 4, 5], "all the parts up to the last");
   assert(Object.values(d.crew).every((on) => !on) && t < 900, `${t} s`);
@@ -503,6 +503,7 @@ await check("the guide also serves whoever is slow, or has some of the crew", ()
       assert(parts[step.part] && step.title && !/undefined|NaN/.test([step.title, step.text, step.why, step.live].join()), name);
       assert(!step.thing || thing(step.thing) && (thing(step.thing).kind === "read" || !crewed.includes(thing(step.thing).trade)), `${step.thing} belongs to the crew`);
       if (name !== last) { last = name; since = t; }
+      if (step.glass) assert(d.pass(1e5) > 3600);
       if (want === holds) rest = t;
       else if (t - rest >= lag) { if (holds) d.ctl[holds] = 0; if ((holds = want)) d.ctl[want] = 1; rest = t; }
       if (holds || !["press", "slide"].includes(step.act) || t - since < 2.5) continue;
@@ -514,7 +515,6 @@ await check("the guide also serves whoever is slow, or has some of the crew", ()
       else if (id === "butt" || id === "ladder") { act(id === "butt" ? "band" : "ring"); hand = null; }
       else if (id.startsWith("cup")) { act(id); if (d.engine.oil > 0.9) hand = null; }
       else if (["fast", "dogs", "take"].includes(id)) act(id);
-      else if (id === "clock") assert(d.pass(1e5) > 3600);
       else d.ctl[id] ^= 1;
     }
     assert.equal(d.done, done, `${lag} s, ${crewed}: ${last}`);
@@ -548,19 +548,24 @@ await check("a visitor who turns the guide off has everything in their own hands
   hand("damper"); assert(!d.crew.fire && nodes.cabWord.textContent.includes("boiler"));
   hand("tag-engine"); hand("gauge"); assert(d.crew.engine, "looking at something takes nothing from anybody");
   hand("tag-engine"); assert(!d.crew.engine);
-  // The clock wants a fire that lasts, and stops for whoever does something.
-  assert(!hand("clock") && !d.rush && nodes.cabWord.textContent.includes("boiler"));
+  // Hours that somebody sends by are of no use without a fire that lasts. With one the boiler has them.
+  when.pass(1200); go(0.1);
+  assert(d.boiler.t < 15 && nodes.cabWord.textContent.includes("boiler"), nodes.cabWord.textContent);
   d.boiler.mass = 520;
   for (let i = 0; i < 4; i++) { hand("coal"); assert(hand("door")); }
-  const { t: cold } = d.boiler, at = when.at;
-  assert(hand("clock") && d.rush);
-  go(2);
-  assert(d.boiler.t > cold + 15 && (when.at - at) * 24 > 0.3, `${d.boiler.t}`);
-  hand("gauge"); assert(d.rush);
-  hand("whistle"); assert(!d.rush); guide.use(thing("whistle"), false);
-  assert(hand("clock") && d.rush && hand("clock") && !d.rush, "and at a second touch");
-  assert(go(0) && hand("clock") && go(12, () => !d.rush) && d.boiler.pressure >= 60 * psi && nodes.cabWord.textContent.includes("Sixty"), nodes.cabWord.textContent);
-  assert(!hand("clock"));
+  const { t: cold } = d.boiler;
+  assert(main.classList.contains("timed") && main.classList.contains("steaming"));
+  when.pass(1800); go(0.1);
+  assert(d.boiler.t > cold + 15 && d.boiler.pressure === 0, `${d.boiler.t}`);
+  const { t: warm } = d.boiler, at = when.at;
+  when.to(at - 1 / 24); go(0.1);
+  near(d.boiler.t, warm, 0.5, "backward it stays warm");
+  when.to(at + 3 / 24); go(0.3);
+  assert(d.boiler.pressure >= 60 * psi && nodes.cabWord.textContent.includes("Sixty"), nodes.cabWord.textContent);
+  assert(main.classList.contains("steaming"), "the glass does not go from under a finger");
+  go(3); assert(!main.classList.contains("steaming") && main.classList.contains("timed"));
+  assert(d.boiler.pressure < 63 * psi, "and the hands keep it at that");
+  hand("clock"); assert(nodes.cabWord.textContent.startsWith("Clock: "));
   place.works.boiler.cool();
   // Space is a hand as well. Here nobody points at anything, and without the guide it does nothing.
   key(" "); go(0.1); key(" ", false);
@@ -706,7 +711,7 @@ await check("the words fit the works", () => {
   assert(warning(d).includes("Let go"));
   assert(Object.values(refusals).every((text) => text.endsWith(".")));
   // Every reason that the works give has its words.
-  for (const code of ["wrecked", "hasSteam", "noFire", "lowGlass", "thinFire", "noWood", "unlit", "laid", "burns", "choked", "oiled", "pileIn", "hammerLow", "noBoom", "underWay", "coming", "slungFull", "enough", "noSteam", "noneSlung", "ringOn", "noPile", "doneWith", "noRoom", "nothingUnder", "castOff", "stands", "over", "notFast", "offStake", "madeFast"]) assert(refusals[code], code);
+  for (const code of ["wrecked", "noFire", "lowGlass", "thinFire", "noWood", "unlit", "laid", "burns", "choked", "oiled", "pileIn", "hammerLow", "noBoom", "underWay", "coming", "slungFull", "enough", "noSteam", "noneSlung", "ringOn", "noPile", "doneWith", "noRoom", "nothingUnder", "castOff", "stands", "over", "notFast", "offStake", "madeFast"]) assert(refusals[code], code);
   assert(each === 8 && ROOM === 4 && sea.level < -54);
 });
 finish("The pile driver");

@@ -659,7 +659,7 @@ function wire() {
       keys.add(k);
       return;
     }
-    if (!pose.photo && !aboard() && (years.key(e) || hours.key(e))) return;
+    if (!pose.photo && (aboard() ? workplaces.vehicle.timed && hours.key(e) : years.key(e) || hours.key(e))) return;
     if (e.repeat) return;
     if (k === "e" && !$("aboard").hidden) $("aboard").click();
     if (k === "i") $("inventoryButton").click();

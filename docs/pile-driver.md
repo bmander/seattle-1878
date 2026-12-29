@@ -20,7 +20,7 @@ Two hands are always aboard. They take the lines, go aloft and hook the piles. A
 
 **Raising steam takes about two hours**, as long as the clock of the town says, which goes at its own pace. Cold water comes to the boil after an hour and a half, and sixty pounds follow twenty minutes later. The fire wants coal every half hour or so. The two hours are **our estimate**: we found no source for a small upright boiler. They come out of the heat of the coal, the water and the iron, and of a fire that hardly draws under a cold stack.
 
-**Nobody has to wait.** A clock hangs on the side of the shelter. Once the coal has caught, press it, and the hours go by in some eight seconds, until there are sixty pounds. The light, the weather and the tide go along. The hands mind the fire meanwhile, and their coal is on the account. The clock stops for whoever presses it again or takes hold of something else. It serves whenever steam has to come up, and not for anything else.
+**Nobody has to wait.** The magnifier with the hours, from the rule of the years, stays at the foot of the page for whoever is aboard. Drag it to the left, and the hours go by. With Shift a minute takes a pixel, so steam comes up in some 115 pixels. The full stop goes on by an hour. The boiler has every minute that goes by in this way, up to sixty pounds. The hands mind the fire meanwhile, and their coal is on the account. The light, the weather and the tide go along, and so does the clock on the shelter. Without a fire that lasts the hours are of no use, and the crew says what is missing. All other work on the scow only goes at its own pace, and hours that one takes back do not cool the boiler. On a narrow page the glass shows only while steam comes up.
 
 The work stands still while nobody is aboard. Whoever comes back within thirty minutes finds the boiler as it was.
 
@@ -35,11 +35,12 @@ Point at a thing, and a word tells what it is and what it does. Click a valve, h
 | G | guide on or off |
 | T | go to what comes next |
 | U, P | the book, the account |
+| , and . | an hour back or on |
 | E | go ashore |
 
 ## The guide
 
-It is on at first. A card says what to do next, why, and how far it has come. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hauls, the arrow points to the frame, and while one hoists, to the mark.
+It is on at first. A card says what to do next, why, and how far it has come. While steam comes up the magnifier with the hours glows. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hauls, the arrow points to the frame, and while one hoists, to the mark.
 
 The guide reads the state of the machine at every moment and keeps no list of steps done. So it also finds the way back when something went wrong or was done out of order, and it leaves out what the crew does. Without the guide the foreman’s book in the shelter teaches the whole work.
 

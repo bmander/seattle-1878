@@ -130,6 +130,52 @@
 main:has(#guide:not([hidden])) #aboard {
   bottom: max(16px, env(safe-area-inset-bottom));
 }
+/* Where time matters aboard, the glass with the hours stays, without the rule of the years. */
+.timed footer {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.timed #years,
+.timed #days,
+.timed #note {
+  display: none;
+}
+.timed #timeline {
+  height: 48px;
+  margin: 0;
+  background: none;
+  border: 0;
+}
+.timed #strip {
+  top: 0;
+  width: min(396px, 100%);
+}
+main.timed:has(#guide:not([hidden])) #aboard {
+  left: auto;
+  right: 16px;
+  transform: none;
+}
+#timeline.wanted #strip {
+  animation: wanted 1.6s ease-in-out infinite;
+}
+@keyframes wanted {
+  50% {
+    box-shadow: 0 0 0 5px #ffd69766, 0 0 26px #ffd697;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #timeline.wanted #strip {
+    animation: none;
+    box-shadow: 0 0 0 5px #ffd69766;
+  }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  .timed footer {
+    left: 380px;
+    right: 160px;
+    width: auto;
+    transform: none;
+  }
+}
 .photo #guide,
 .photo #guideEdge {
   display: none;
@@ -159,6 +205,23 @@ main:has(#guide:not([hidden])) #aboard {
     left: auto;
     right: 8px;
     transform: none;
+  }
+}
+@media (max-width: 860px) {
+  /* Below the card, and only while steam comes up. */
+  .timed:not(.steaming) footer,
+  .timed #trip {
+    display: none;
+  }
+  .timed footer {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+  }
+  .timed.steaming #guide {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 58px);
+  }
+  main.timed:has(#guide:not([hidden])) #aboard {
+    right: 8px;
   }
 }
 @media (max-height: 520px) {

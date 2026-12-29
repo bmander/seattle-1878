@@ -11,7 +11,7 @@ import { PerspectiveCamera } from "three";
 import { filled, iris, opened, placed } from "../src/iris.js";
 import { walkFov } from "../src/lens.js";
 import { DISC, SIZE, SLOPES } from "../src/moon.js";
-import { called, geared, glass } from "../src/ribbon.js";
+import { CLOSE, called, geared, glass } from "../src/ribbon.js";
 import { moment } from "../src/dateline.js";
 import { stirring } from "../src/evening.js";
 import { parseView, viewHash } from "../src/viewHash.js";
@@ -135,9 +135,9 @@ assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 2
 
 // The magnifier: a day is as wide as it says around the needle, time runs one way up to the rim,
 // and there it meets the tape. A place and its time are each other's inverse.
-for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) {
+for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13], [196, 34, CLOSE, 22], [98, 22, CLOSE, 13]]) {
   const g = glass({ half, rim, unit, pixels });
-  near(g.x(0.5), unit / 2, 1e-9, "Half a day under the glass");
+  near(g.x(1 / 24), unit / 24, 1e-9, "An hour under the glass");
   near(g.day(half), (half / pixels) * YEAR, 1e-6, "The rim meets the tape");
   for (let x = -half * 1.5; x < half * 1.5; x++) {
     assert.ok(g.day(x + 1) > g.day(x), `Time runs back at ${x}`);
@@ -149,7 +149,7 @@ for (const [half, rim, unit, pixels] of [[196, 34, 104, 22], [98, 22, 82, 13]]) 
 // shift a week on the rule is wide enough to choose, and a year still fits on the page.
 for (const [unit, pixels] of [[104, 22], [82, 13]]) {
   assert.equal(geared({ hours: true, fine: false }, unit, pixels), unit);
-  assert.equal(geared({ hours: true, fine: true }, unit, pixels), unit);
+  assert.equal(geared({ hours: true, fine: true }, unit, pixels), 24 * 60, "With shift a minute in the glass takes a pixel");
   near(geared({ hours: false, fine: false }, unit, pixels) * YEAR, pixels, 1e-9, "A year on the rule");
   const day = geared({ hours: false, fine: true }, unit, pixels);
   assert.ok(day * 7 >= 5 && day * YEAR < 500, `A week takes ${day * 7} pixels`);

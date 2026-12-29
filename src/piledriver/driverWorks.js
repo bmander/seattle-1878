@@ -41,7 +41,6 @@ export class Driver {
     this.hammer = { z: hammer.dogs, v: 0, held: true, top: hammer.dogs, jam: 0 };
     this.load = 0; // seconds until the pile that is being taken on hangs alongside
     this.wrecked = null;
-    this.rush = false; // whether the hours fly while steam comes up
     this.thrown = this.time = 0; // shovelfuls of coal, and seconds
     this.news = [];
     this.wait = 0;
@@ -377,7 +376,7 @@ export class Driver {
     if (p > lifts * 0.985) ctl.damper = 0;
     if (p < lifts * 0.93) ctl.damper = 1;
   }
-  // Why nobody can let the hours go by just now, or null. They may while steam comes up.
+  // Why it is of no use to let the hours go by just now, or null. It is while steam comes up.
   get stays() {
     const { boiler, crew } = this, { fire } = boiler;
     if (this.wrecked) return "wrecked";

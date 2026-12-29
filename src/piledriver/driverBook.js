@@ -23,7 +23,7 @@ const pages = () => bind([
     `<strong>Put on coal</strong> while the wood burns, three or four shovelfuls from the bin. Wood alone burns out in a quarter of an hour.`,
     `<strong>Shut the fire door.</strong> Open, it lets cold air in over the fire.`,
     `<strong>Wait for the gauge.</strong> Nothing moves for more than an hour. At twenty-five pounds the engine can be started, and sixty are enough to work with.`]) +
-    `<p>From cold water to sixty pounds it takes about two hours. Feed the fire every half hour, or <strong>press the clock</strong> on the side of the shelter once the coal has caught. Then the hours go by, and the hands mind the fire. Press it again to stop.</p>`],
+    `<p>From cold water to sixty pounds it takes about two hours. Feed the fire every half hour, or <strong>let the hours go by</strong> once the coal has caught: drag the glass with the hours, at the foot of the page, to the left. Hold ${kbd("Shift")}, and every minute takes a pixel. ${kbd(".")} goes on by an hour. The hands mind the fire meanwhile.</p>`],
   ["start", "To start the engine", steps([
     `<strong>Oil it</strong> while the steam comes up. The can stands on the shelf in the shelter, and there are three brass cups: on the cylinder, on the slide of the crosshead, and over the drum shaft.`,
     `<strong>Open the drain cocks</strong> with the small lever low down beside the cylinder. Overnight the steam in there has turned to water.`,

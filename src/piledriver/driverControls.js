@@ -43,7 +43,7 @@ export const things = [
   { id: "ladder", trade: "lines", kind: "put", name: "Rungs of the leads", at: [5.85, 0], does: "The way up for the hands, and not for you. They take a ring aloft if you have forgotten it." },
   { id: "pitch", trade: "lines", kind: "hold", name: "Pile line", at: [0.05, -1.7], does: "Hold the end as it comes off the winch head, and the pile goes up into the leads." },
   // In the shelter, and astern.
-  { id: "clock", trade: null, kind: "press", name: "Clock", at: [-6.2, -0.5], does: "While steam comes up, press it, and the hours go by. The hands mind the fire. Press it again to stop." },
+  { id: "clock", trade: null, kind: "read", name: "Clock", at: [-6.2, -0.5], does: "The time of the town. The glass with the hours below moves it." },
   { id: "book", trade: null, kind: "press", name: "The foreman’s book", at: [-5.15, 1.25], does: "Everything about this machine, in the order in which one needs it." },
   { id: "account", trade: null, kind: "press", name: "The account book", at: [-5.15, 1.0], does: "What the piles have cost and brought." },
   { id: "tag-fire", trade: null, kind: "press", name: "Tag of the fireman", at: [-5.35, -0.35], does: "Turn it, and he comes to work or goes ashore." },
