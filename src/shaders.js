@@ -493,8 +493,10 @@ void main(){
   float split=noise(vec2(uv.x*29.,uv.y*3.25)+floor(props.w)*3.);
   float sheen=smoothstep(.47,.94,.75*noise(at.xy*.67)+.46*grit);
   col=vec3(.062,.052,.045)*(.49+.39*knot+.41*split)*shade*shade;
-  // Walls and roofs of old boards have low values, and little of the sky lies on them.
-  col+=vec3(.038,.049,.082)*(.17+sheen)*(.63+.57*grit)*smoothstep(-.35,.8,shade)*(abs(n.z)<.3?.35:1.);
+  col+=vec3(.038,.049,.082)*(.17+sheen)*(.63+.57*grit)*smoothstep(-.35,.8,shade);
+  // Walls and roofs stay dry, without the gleam of a wet deck. The palest boards are new wood.
+  float level=smoothstep(.93,.985,abs(n.z));
+  col=mix(vec3(.071,.062,.053)*(.62+.34*knot+.36*split)*shade*shade*(1.+2.3*shade*shade*shade*shade)+.004,col,level);
   if(columbiaBoards)col=col*1.35+vec3(.025,.022,.019);
   col*=.62+.38*smoothstep(.0,.066,min(uv.x,1.-uv.x));
  }

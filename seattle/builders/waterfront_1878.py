@@ -8,6 +8,7 @@ A record in data/houses/ says it under "looks", beside its place and its size:
       "wide": 0.35,           width of a board in metres
       "roof": [20, 30],       a roof in courses, with the same scale of tones. New shingles were pale.
       "roof wing 1": [..],    another for a wing
+      "coat": {"back": 2},    one wall in a paint of its own, where the rest is bare or dark
       "eaves": 16,            the paint of eaves, corners and openings, in place of white
       "drop": ["porch"],      pieces of the plain house that the picture does not have
       "set": {"door": {"x": [1, 2]}},     fields of a piece to change
@@ -207,6 +208,9 @@ def dressed(row, made, floor):
             if q.get('boards') is True or name+side in (q.get('boards') or []):
                 made[f'{name}boards {side}'] = dict(kind='boards', on=on, x=[0, long], foot=made[name+'body']['z'][0]-q.get('skirt', .12), line=line,
                                                     wide=q.get('wide', .35), tone=q.get('tone '+name.strip() if name else 'tone', q.get('tone', [13, 23])), seed=seed+len(made))
+            elif name+side in q.get('coat', {}):
+                made[f'{name}coat {side}'] = dict(kind='boards', on=on, x=[0, long], foot=made[name+'body']['z'][0], line=line,
+                                                  wide=long, tone=[26, 26], paint=q['coat'][name+side])
         roof = made.get(name+'roof', {})
         tone = q.get(('roof '+name).strip(), q.get('roof'))
         if tone and roof.get('kind') in SLOPES:
