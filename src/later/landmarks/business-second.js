@@ -84,7 +84,8 @@ register("burke-building", (kit, record, plan) => {
 // Tenino sandstone on both streets, square openings only, a frieze under a plain cornice.
 register("bailey-block", (kit, record, plan) => {
   const u = plan.q.w / 2, v = plan.q.d / 2, path = corners([-u, -v, u, v]), [a, b, c, d] = path;
-  const z = [0, 5.4, 9.5, 13.4, 17.2, 20.9, 24.2], top = 26.6;
+  // The floors as photograph CZ has them on Second Avenue, 4 m apart, the last close below the crown.
+  const z = [0, 5.5, 9.7, 13.8, 17.8, 21.9, 25.1], top = 26.6;
   const pane = { panes: [1, 2], sill: SMOOTH, deep: 0.45, trim: "brown" };
   const rows = (n) => [open({ n, wide: 0.74, low: 0.9, top: 0.7, ...pane }), open({ n, wide: 0.78, low: 0.75, top: 0.6, ...pane, panes: [1, 3] }), open({ n, wide: 0.78, low: 0.75, top: 0.6, ...pane, panes: [1, 3] }), open({ n, wide: 0.78, low: 0.75, top: 0.65, ...pane })];
   const attic = (n) => open({ n, wide: 0.72, low: 0.55, top: 0.7, ...pane, sill: undefined });
@@ -98,7 +99,9 @@ register("bailey-block", (kit, record, plan) => {
   const g = front(kit, b, c, { z, skin: STONE, trim: "sandstone", cols: [
     [0.6, null], [5.6, ...wide(sheet)], [6.4, ...wide(solid)], [5, ...wide(solid, 2)], [5, ...wide(open({ wide: 0.4, low: 0.05, top: 1.6, panes: [2, 2], deep: 0.7, trim: "brown" }), 2)], [5, ...wide(solid, 2)], [0.5, null],
   ] });
-  plainWalls(kit, path, [[2, 8], [3, 0]], z[6], { storeys: 6, first: 5.4 });
+  plainWalls(kit, path, [[2, 8]], z[6], { storeys: 6, first: 5.5 });
+  // In CZ the wall over the Butler Block is almost white, with a few faint windows.
+  plainWalls(kit, path, [[3, 5]], z[6], { storeys: 6, first: 5.5, skin: "brick/white" });
   roofs(kit, path, z[6], top - z[6], { skin: SMOOTH, chimneys: [[-u + 0.6, 4], [-4, v - 0.6], [8, v - 0.6]], lights: [[-3, 3, 5, 9], [8, 2, 2.4, 4]], hut: [2, 11] });
   const line = [a, b, c];
   course(kit, line, 5.05, 0.5, 0.16, SMOOTH);

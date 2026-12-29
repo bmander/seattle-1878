@@ -87,6 +87,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-mill-street.json`: the walks, the poles and the bare ground of Mill Street and of Front Street at James,
   from photographs DU to EA. The foot of James Street is here too, the rest of it in `streets.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
+- `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at
+  Cherry, from photographs DA and CZ.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
 

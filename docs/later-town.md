@@ -85,6 +85,7 @@
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
 
 **The southern wharves about 1880** have the livery stable on piles, the boarded shed, the ballast, the pile driver and the frames of new piles that T and AC show. [Its page](research/waterfront-1878.md) has the measurements. Places and sizes come from the two pictures with their old cameras. The days, the far sides and what the pile driver stands on are guesses, and the ship and the steamers of AC are still open. `src/later/landmarks/waterfront-1880.js` has the models.
+**Seventh Street down to Fifth** in the summer of 1891 is fitted to DA and CZ, both taken from the court house. [Its page](research/court-house-hill.md) has the measurements, the guesses and what is still open. `seattle/fits/fit_court_house_hill.py` solves the camera of DA, `src/later/landmarks/court-house-hill.js` has the models, and `yards-court-house-hill.json` the bank below the walk of Seventh, its fence and poles.
 
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 

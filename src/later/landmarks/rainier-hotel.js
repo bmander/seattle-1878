@@ -7,7 +7,9 @@
 // heights are measured on photograph CX, which has the whole front above its bank of earth. So
 // are the towers, the lookout, the loggia, the balcony and every window of the west front above
 // the veranda, to about 0.4 m. In CX the wall below the eaves is pale and the gables, the roofs
-// and the middle are dark. Guessed: the yard, the back, the colours.
+// and the middle are dark. The south side and the two ends toward Sixth are read from photograph
+// DA: the map gives those ends a storey less, but there the ridge and the eave run through.
+// Guessed: the yard, the colours.
 import { register } from "./index.js";
 import { opening } from "./church-parts.js";
 import { corners, dormers, gambrel, volume } from "./public-parts.js";
@@ -23,21 +25,25 @@ register("rainier-hotel", (kit) => {
   const two = [4.4, 6.35], three = [7.9, 9.7], high = [8.7, 9.65];
   const small = kit.facade({ on: "shingles", paint: "weathered", trim, window: "pair", bays: 1, lit: 0.4 });
 
-  // The wings run back up the hill, the last piece a storey lower. A great gambrel to Fifth.
+  // The gables of the roof and the ends toward Sixth are of darker shingles.
+  const gabled = kit.facade({ ...body, paint: "brown", window: "pair", every: 3.2 });
+  const peaks = { rise: 4.3, high: 0.9, deep: 2.4, over: 0.35, out: 0.45, z: eave, skin: roof };
+
+  // The wings run back up the hill with one ridge. A great gambrel to Fifth, another to Sixth.
   for (const [l, r, s] of [[-26.5, -15.2, -1], [16.2, 27.4, 1]]) {
-    const f = -33.6, b = -1.2, end = s < 0 ? 11.6 : 10.8, rise = 7.6, mid = (l + r) / 2;
-    const top = gambrel(kit, [l, f, r, b], eave, { rise, over: 0.6, ends: [0.7, 0.1], trim, knee: 0.56, step: 0.42 });
+    const f = -33.6, b = s < 0 ? 11.6 : 10.8, rise = 7.6, mid = (l + r) / 2;
+    const top = gambrel(kit, [l, f, r, b], eave, { rise, over: 0.6, ends: [0.7, 0.4], trim, knee: 0.56, step: 0.42 });
     kit.wall([l, f], [r, f], eave, blank);
     kit.wall([l, f], [r, f], 0.1, dark, { from: eave, foot: 0, relief: false, top: top.map(([x, y]) => [x, y - eave]) });
-    kit.wall([r, b], [l, b], eave, { ...body, bays: 0 }, { top });
+    kit.wall([r, b], [l, b], eave, { ...gabled, bays: 3 }, { top });
     // S: a window at each side of a small high one, and a pair beyond. N: three together, then
     // the small one, and the last beside the round tower.
     const rows = s > 0 ? [[17.2, 1.05], [19.4, 1.1], [23.74, 1.1], [25.9, 1.1]] : [[-26, 0.9], [-24.7, 0.85], [-23.4, 0.9], [-19.9, 0.95]];
     for (const [x, w] of rows) for (const [y0, y1] of [two, three]) pane(f, x, w, y0, y1);
     for (const y of [5.4, 8.7]) pane(f, s > 0 ? 21.43 : -21.8, 1.1, y, y + 0.95);
     for (const x of s > 0 ? [18, 21.6, 25.2] : [-24.7, -20.8]) pane(f, x, 1.5, 0.7, 2.5, { bars: [2, 2] });
-    kit.wall([r, f], [r, b], eave, { ...body, bays: s < 0 ? 9 : 10 });
-    kit.wall([l, b], [l, f], eave, { ...body, bays: s < 0 ? 10 : 9 });
+    kit.wall([r, f], [r, b], eave, { ...body, bays: 13 });
+    kit.wall([l, b], [l, f], eave, { ...body, bays: 13 });
     // The window of the gable: a round head over a panel, with a pair at each side, on a sill of
     // boards. In the north gable three stand under one arch.
     kit.fine(() => {
@@ -53,25 +59,26 @@ register("rainier-hotel", (kit) => {
       for (const x of [-23.2, -22.05, -20.95]) pane(f, x, 0.95, 10.85, 12.35);
       kit.arch([l, f], [r, f], { at: -22.05 - l, foot: 12.4, wide: 2.1, high: 1.2, thick: 0.2, out: 0.1, skin: "plain/" + trim, sides: 12 });
     }
-    // Dormers in the lower slope, on both sides.
-    for (const side of ["left", "right"]) {
-      const u = side === "left" ? l + 0.75 : r - 0.75, list = [];
-      for (let v = f + 5.5; v < b - 1; v += 5.2) list.push([u, v]);
-      dormers(kit, list, side, { wide: 2.4, high: 2, rise: 1.6, deep: 2.8, z: eave + 0.7, facade: small, skin: roof });
-    }
+    // Dormers in the lower slope of the north side, and in the court.
+    const list = [];
+    for (let v = f + 5.5; v < (s < 0 ? b : -1.2) - 1; v += 5.2) list.push([l + 0.75, v]);
+    dormers(kit, list, "left", { wide: 2.4, high: 2, rise: 1.6, deep: 2.8, z: eave + 0.7, facade: small, skin: roof });
     kit.chimney([mid - s * 2, -20], eave + 5, eave + 8.6, { wide: 1.4, deep: 0.8 });
-    // The piece toward Sixth: two floors and rooms in the roof.
-    const low = first + each, rear = [l + (s < 0 ? 0.6 : 0), b, r - 0.3, end], w = rear[2] - rear[0];
-    volume(kit, rear, 0, low, { all: { ...body, storeys: 2 }, front: null }, { roof: "hip", rise: 5, over: 0.5, deck: 0.35, trim });
-    for (const side of ["left", "right"]) dormers(kit, [2.6, 7.6].map((x) => [side === "left" ? rear[0] + 0.8 : rear[2] - 0.8, b + x]), side, { wide: 2.2, high: 1.7, rise: 1.4, deep: 2.6, z: low + 0.75, facade: small, skin: roof });
-    dormers(kit, [[rear[0] + w / 2, end - 0.8]], "back", { wide: 2.4, high: 1.7, rise: 1.4, deep: 2.6, z: low + 0.75, facade: small, skin: roof });
     if (s < 0) {
+      dormers(kit, [-13, -7.5, -2].map((v) => [r - 0.75, v]), "right", { wide: 2.4, high: 2, rise: 1.6, deep: 2.8, z: eave + 0.7, facade: small, skin: roof });
+      kit.dormer([r + 0.05, 6.4], "right", { ...peaks, wide: 6.2, facade: { ...gabled, bays: 2 } });
       // The archway for wagons under the north wing.
       kit.fine(() => {
-        const [g, e] = [[rear[0], 2.6], [rear[0], b]], p = kit.onWall(g, e);
-        kit.bar(p, 0.3, 3.5, kit.ground(rear[0], 0), 2.6, 0.03, "plain/black");
+        const [g, e] = [[l, 2.6], [l, -1.2]], p = kit.onWall(g, e);
+        kit.bar(p, 0.3, 3.5, kit.ground(l, 0), 2.6, 0.03, "plain/black");
         kit.arch(g, e, { at: 1.9, foot: 0, wide: 3.2, high: 3.4, thick: 0.3, out: 0.06, skin: "plain/" + trim });
       });
+    } else {
+      // The south side as DA has it: three gables of dark shingles flush with the wall, a wider one
+      // in the middle over a whole storey that stands out, and two small dormers between them.
+      for (const [v, wide] of [[-29.5, 6.4], [-18.9, 6.6], [5.9, 5.8]]) kit.dormer([r + 0.05, v], "right", { ...peaks, wide, facade: { ...gabled, bays: 2 } });
+      kit.dormer([r + 0.6, -9.2], "right", { wide: 12.4, high: each, rise: 5.7, deep: 2, over: 0.4, out: 0.5, z: first + each, skin: roof, facade: { ...gabled, bays: 4 } });
+      for (const v of [-25.1, 0.3]) kit.dormer([r - 0.5, v], "right", { wide: 2.8, high: 1.6, rise: 1.4, deep: 2.6, z: eave + 0.2, facade: { ...gabled, bays: 1 }, skin: roof });
     }
   }
   // The round tower on the inner corner of the north wing.
