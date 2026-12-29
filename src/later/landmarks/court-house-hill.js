@@ -261,3 +261,194 @@ register("court-hill-fifth-722", house((t) => {
   posts([[99.5, S + 0.08], [100.9, S + 0.08]], 5.7, eave - 0.1, 0.13);
   kit.fine(() => kit.bar(kit.onWall(P(102.3, S), P(109.4, S)), 0, 7.1, Z(8.95), Z(9.15), 0.05, "plain/grey"));
 }));
+
+// The cabins below the plank walk of Seventh, close before the camera of CZ. Their roofs are
+// of new shingles, bleached by the weather, and most of their walls are of upright boards.
+const PALE = "roof/weathered";
+const boards = ({ kit, trim }, paint = "weathered") => kit.facade({ on: "boards", paint, trim, bays: 0, foot: "boards" });
+
+// A steep roof of four sides over the south end and a long low gable behind it.
+register("court-hill-shingled-cabin", house((t) => {
+  const { kit, X, Y, Z, P, part, trim } = t, skin = PALE, wall = boards(t);
+  const south = part(208.4, -722.6, 215.8, -715.2, 14.5, 18.0, { roof: "hip", skin, over: 0.35 });
+  const north = part(211.4, -719, 215.8, -709.8, 14.75, 16.75, { roof: "gable", ridge: "in", skin, over: 0.35 });
+  kit.body([south, north], { dress: () => wall });
+  // To the east a door in the long wall, and two small windows by the south corner.
+  east(t, 215.8, -714.0, 12.3, 14.25, 1.0, { bars: [1, 1], lit: 0 });
+  for (const y of [-721.9, -720.6]) east(t, 215.8, y, 12.9, 13.7, 0.6, { bars: [1, 2] });
+  // A lean-to on the west side by the map.
+  t.lean(208.4, -715.2, 211.4, -711.5, 13.6, 14.5, "right", { skin });
+  kit.walls([P(208.4, -715.2), P(208.4, -711.5), P(211.4, -711.5)].reverse(), Z(13.6), wall, { open: true });
+  kit.stack(P(210.4, -720.9), Z(15.4), Z(17.3), { wide: 0.4, skin: "iron" });
+  // The ridges of the hip are covered with boards.
+  kit.fine(() => { for (const x of [208.4, 215.8]) kit.beam([X(x), Y(-722.6), Z(14.56)], [X(212.1), Y(-718.9), Z(18.06)], 0.28, 0.05, "plain/" + trim); });
+}));
+
+// 623 Jefferson. A low gable along the alley, a flat roof of battened boards before its south
+// end and a closet to the east.
+register("court-hill-alley-cabin", house((t) => {
+  const { kit, X, Y, Z, P, part } = t, wall = boards(t), skin = PALE;
+  kit.body([part(223.8, -718.9, 226.9, -710.5, 17.35, 18.5, { roof: "gable", ridge: "in", skin, over: 0.3 })], { dress: () => wall });
+  t.lean(226.9, -719.4, 229.1, -717.1, 16.4, 16.8, "left", { skin: "deck/weathered" });
+  kit.walls([P(226.9, -719.4), P(229.1, -719.4), P(229.1, -717.1), P(226.9, -717.1)], Z(16.35), wall, { open: true });
+  const A = [224.3, -722.1, 227, -718.9];
+  kit.walls(ring(t, A), Z(17.2), wall);
+  kit.flat(ring(t, [A[0] - 0.1, A[1] - 0.1, A[2] + 0.1, A[3]]), Z(17.3), "deck/weathered");
+  kit.fine(() => { for (let i = 0; i <= 8; i++) kit.beam([X(A[0] + (i * 2.7) / 8), Y(A[1] - 0.1), Z(17.34)], [X(A[0] + (i * 2.7) / 8), Y(A[3]), Z(17.34)], 0.07, 0.06, "plain/white"); });
+  kit.stack(P(224.7, -717.8), Z(17.4), Z(19.6), { wide: 0.35, skin: "iron" });
+  // A shed by itself on the slope.
+  const B = [229.8, -716.9, 231.2, -715.5];
+  kit.walls(ring(t, B), Z(16.1), wall);
+  kit.flat(ring(t, [B[0] - 0.15, B[1] - 0.15, B[2] + 0.15, B[3] + 0.15]), Z(16.16), "deck/weathered");
+}));
+
+// A shed on the alley under a hipped roof.
+register("court-hill-alley-shed", house((t) => {
+  t.kit.body([t.part(209.0, -727.2, 213.7, -723.9, 14.1, 15.35, { roof: "hip", skin: PALE, over: 0.35 })], { dress: () => boards(t) });
+}));
+
+// The cabin in the middle of the picture. White upright boards to the south, a gable to the east
+// with a small window in a white frame.
+register("court-hill-white-cabin", house((t) => {
+  const { kit, P, Z, trim, part, south } = t;
+  const white = boards(t, "white"), grey = boards(t);
+  kit.body([part(201.2, -733.8, 207.2, -730.0, 13.9, 14.85, { roof: "gable", ridge: "across", skin: PALE, over: 0.3 })], { dress: (s) => (s.side === "front" ? white : grey) });
+  east(t, 207.2, -731.7, 12.1, 13.0, 0.75, { bars: [2, 1], ring: 0.16 });
+  south(-733.8, 206.4, 12.4, 13.3, 0.6, { bars: [1, 2] });
+  door(kit, P(201.2, -733.8), P(207.2, -733.8), { x: 3.4, y: Z(11), w: 0.8, h: 1.95, light: 0, trim, paint: "white" });
+  for (const z of [12.2, 13.0]) south(-733.8, 201.9, z, z + 0.4, 0.4, { bars: [1, 1] });
+  kit.stack(P(203.1, -731.1), Z(14.3), Z(16), { wide: 0.3, skin: "iron" });
+}));
+
+// The last cabin to the south. Only its low bright roof stands out above the edge of the walk.
+register("court-hill-low-cabin", house((t) => {
+  t.kit.body([t.part(202.9, -745.4, 206.3, -742.4, 12.6, 13.6, { roof: "gable", ridge: "in", skin: "roof/weathered", over: 0.3 })], { dress: () => boards(t) });
+}));
+
+// 414 and 418 Jefferson. Two tenements side by side. Each has a flat white front that stands up
+// before its gable, three tall windows in it and a balcony below them over a dark ground floor.
+register("court-hill-jefferson-front", house((t, record) => {
+  const { kit, X, Y, Z, P, trim, part, posts, deck } = t, [w, d] = record.size, x0 = record.at[0] - w / 2, y0 = record.at[1] - d / 2, x1 = x0 + w, y1 = y0 + d;
+  const floor = record.floor, balcony = floor + 2.75, top = floor + 7.0, front = kit.facade({ on: "boards", paint: "white", trim: "white", bays: 0, corners: true, foot: "boards" });
+  kit.body([part(x0, y0 + 0.1, x1, y1, floor + 5.0, top - 0.25, { roof: "gable", ridge: "in", storeys: 2, over: 0.3 })], { dress: (s) => (s.side === "front" ? front : t.guess(2, s.long)) });
+  kit.wall(P(x0 - 0.1, y0 - 0.35), P(x1 + 0.1, y0 - 0.35), Z(top), front);
+  kit.walls([P(x1 + 0.1, y0 - 0.35), P(x1 + 0.1, y0 + 0.1), P(x0 - 0.1, y0 + 0.1), P(x0 - 0.1, y0 - 0.35)], Z(top), front, { open: true });
+  kit.box([X(x0 - 0.25), Y(y0 - 0.6), Z(top) - 0.05], [X(x1 + 0.25), Y(y0 + 0.15), Z(top) + 0.14], "plain/" + trim);
+  for (const at of [0.24, 0.5, 0.76]) t.south(y0 - 0.35, x0 + w * at, floor + 3.65, floor + 5.2, 0.85, { bars: [1, 2] });
+  kit.box([X(x0 - 0.2), Y(y0 - 1.7), Z(balcony)], [X(x1 + 0.2), Y(y0 - 0.35), Z(balcony) + 0.22], "plain/" + trim);
+  rails(t, [[x0 - 0.1, y0 - 1.6], [x1 + 0.1, y0 - 1.6]], balcony + 0.2);
+  deck(x0, y0 - 1.7, x1, y0 - 0.35, floor + 0.15);
+  posts([0, 0.33, 0.67, 1].map((k) => [x0 + w * k, y0 - 1.6]), floor + 0.15, balcony);
+  door(kit, P(x0, y0 - 0.35), P(x1, y0 - 0.35), { x: w / 2, y: Z(floor + 0.15), w: 0.95, h: 2.1, light: 0.3, trim, paint: "brown" });
+  for (const at of [0.22, 0.78]) t.south(y0 - 0.35, x0 + w * at, floor + 0.9, floor + 2.4, 0.9, { bars: [1, 2] });
+  for (const k of [0.35, 0.75]) t.stack(record.at[0] + 0.9, y0 + d * k, top - 1.2, top + 0.7, { wide: 0.45, deep: 0.45 });
+}));
+
+// The double houses on Fifth. A flat roof of tin, pale in the sun, a blank wall to the south, and
+// low rooms along the back.
+register("court-hill-double-house", house((t, record) => {
+  const { kit, X, Y, Z, P, trim, plain, part, guess } = t, [w, d] = record.size, x0 = record.at[0] - w / 2, y0 = record.at[1] - d / 2, x1 = x0 + w, y1 = y0 + d, floor = record.floor, top = floor + 6.35;
+  kit.body([part(x0, y0, x1, y1, top, top, { roof: "none", storeys: 2 })], { dress: (s) => (s.side === "front" || s.side === "right" ? plain : guess(2, s.long)) });
+  kit.flat(ring(t, [x0 - 0.3, y0 - 0.15, x1 + 0.3, y1 + 0.15]), Z(top) + 0.12, "tinroof/white");
+  for (const [a, b] of sides(X(x0) - 0.05, Y(y0) - 0.05, X(x1) + 0.05, Y(y1) + 0.05)) kit.bar(kit.onWall(a, b), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), Z(top) - 0.22, Z(top) + 0.11, 0.2, "plain/" + trim);
+  // Stove pipes and four windows to the back, high in the wall.
+  for (const k of [0.22, 0.77]) kit.chimney(P(x0 + 4.3, y0 + d * k), Z(top), Z(top) + 1.35, { wide: 0.38, deep: 0.38, skin: "plain/iron" });
+  for (const k of [0.09, 0.35, 0.51, 0.65, 0.88]) east(t, x1, y0 + d * k, floor + 3.5, floor + 5.5, 0.85, { bars: [1, 2] });
+  // The bays to the street, two to a house.
+  for (const k of [0.3, 0.8]) {
+    kit.walls([P(x0, y0 + d * k + 1.2), P(x0 - 0.8, y0 + d * k + 0.8), P(x0 - 0.8, y0 + d * k - 0.8), P(x0, y0 + d * k - 1.2)], Z(floor + 5.9), plain, { open: true });
+    kit.flat([P(x0, y0 + d * k - 1.2), P(x0, y0 + d * k + 1.2), P(x0 - 0.8, y0 + d * k + 0.8), P(x0 - 0.8, y0 + d * k - 0.8)].reverse(), Z(floor + 5.92), "tinroof/tin");
+    for (const z of [0.9, 3.9]) t.west(x0 - 0.8, y0 + d * k, floor + z, floor + z + 1.7, 1.0);
+    door(kit, P(x0, y1), P(x0, y0), { x: d * (1 - k) + 2.4, y: Z(floor + 0.1), w: 0.95, h: 2.15, light: 0.35, trim, paint: "brown" });
+    kit.box([X(x0) - 1.3, Y(y0 + d * k - 3.1), Z(floor) - 1.2], [X(x0), Y(y0 + d * k - 1.7), Z(floor) + 0.08], "plain/weathered");
+  }
+  // The kitchens behind, of one storey.
+  for (const [a, b, wide] of [[0, 4.6, 3.7], [d - 4.7, d, record.id === "YT0110" ? 6.5 : 3.6]]) {
+    kit.walls([P(x1, y0 + a), P(x1 + wide, y0 + a), P(x1 + wide, y0 + b), P(x1, y0 + b)], Z(floor + 3.2), guess(1, wide), { open: true });
+    kit.flat(ring(t, [x1, y0 + a - 0.15, x1 + wide + 0.15, y0 + b + 0.15]), Z(floor + 3.3), "tinroof/white");
+  }
+}));
+
+// The livery stable at 419 James, cheaply built on stilts. Its long roof of new shingles is
+// the brightest thing west of Fifth; two lower dark roofs lie to the west of it.
+register("court-hill-livery", house((t) => {
+  const { kit, P, Z, X, Y, part } = t, wall = boards(t), W = [51.0, -641.3, 58.2, -619.6];
+  kit.body([part(...W, -9.1, -6.1, { roof: "gable", ridge: "in", skin: PALE, over: 0.35 })], { dress: () => wall });
+  kit.body([
+    part(42.9, -637.8, 50.9, -620.3, -12.2, -10.7, { roof: "gable", ridge: "in", over: 0.3 }),
+    part(42.6, -620.3, 50.6, -609.5, -12.2, -10.7, { roof: "gable", ridge: "in", over: 0.3 }),
+  ], { dress: () => wall });
+  // A board nailed over a seam in the shingles, and small windows in the south gable.
+  kit.fine(() => kit.beam([X(54.6), Y(-638.4), Z(-6.05)], [X(58.4), Y(-638.4), Z(-9.2)], 0.3, 0.05, "plain/weathered"));
+  for (const x of [53, 56.2]) t.south(W[1], x, -11.6, -10.4, 0.8, { bars: [1, 2] });
+  t.south(W[1], 54.6, -8.9, -7.9, 0.8, { bars: [1, 2] });
+}));
+
+// 513 to 517 James. Three narrow houses on posts, each a step higher than the last. To the south
+// every one shows a plain pale gable under broad dark eaves with two windows over two.
+register("court-hill-james-cottage", house((t, record) => {
+  const { kit, X, Y, Z, P, trim, plain, part, guess, posts, lean, deck } = t, [w, d] = record.size, x0 = record.at[0] - w / 2, y0 = record.at[1] - d / 2, x1 = x0 + w, y1 = y0 + d, floor = record.floor;
+  kit.body([part(x0, y0, x1, y1, floor + 4.9, floor + 6.7, { roof: "gable", ridge: "in", over: 0.55, storeys: 2 })], { dress: (s) => (s.side === "front" ? plain : guess(2, s.long)) });
+  const middle = record.id === "YT0092";
+  for (const k of [0.27, 0.68]) {
+    t.south(y0, x0 + w * k, floor + 3.45, floor + 5.0, 0.9, { bars: [1, 2] });
+    if (!middle || k < 0.5) t.south(y0, x0 + w * k, floor + 0.8, floor + 2.25, 0.9, { bars: [1, 2] });
+  }
+  door(kit, P(x0, y0), P(x1, y0), { x: w * (middle ? 0.68 : 0.5), y: Z(floor + 0.05), w: middle ? 1.0 : 0.8, h: 2.1, light: 0, trim, paint: middle ? "black" : "grey" });
+  // The platform behind, and the porch to James with its door.
+  deck(x0, y0 - 1.3, x1, y0, floor);
+  deck(x0, y1, x1, y1 + 1.4, floor + 0.1);
+  lean(x0 - 0.1, y1, x1 + 0.1, y1 + 1.5, floor + 2.5, floor + 3.0, "front");
+  posts([[x0 + 0.1, y1 + 1.35], [record.at[0], y1 + 1.35], [x1 - 0.1, y1 + 1.35]], floor + 0.1, floor + 2.5);
+  door(kit, P(x1, y1), P(x0, y1), { x: w * 0.7, y: Z(floor + 0.1), w: 0.9, h: 2.1, light: 0.35, trim, paint: "brown" });
+  t.stack(record.at[0] + 0.5, y0 + d * 0.55, floor + 6.2, floor + 7.4, { wide: 0.45, deep: 0.45 });
+}));
+
+// Seven houses near Fifth and James with hipped roofs that the summer sun makes pale. Each has
+// its box, eave and ridge, the windows that the south wall shows (middle, sill, head, width), and
+// a porch: along which side, how deep and how high.
+const PLAIN_HOUSES = {
+  // 607 and 609 Fifth, twins with a blank white wall to the south and a porch along the street.
+  YT0017: { box: [46.7, -573.4, 58.4, -565.7], eave: -0.55, ridge: 1.2, south: [[51.85, -3.3, -1.4, 0.95]], porch: ["right", 1.5, -4.05] },
+  YT0004: { box: [46.6, -564.0, 58.4, -556.3], eave: -0.05, ridge: 1.7, south: [[51.7, -2.8, -0.9, 0.95]], porch: ["right", 1.5, -3.5] },
+  // 414 and 412 James.
+  YT0023: { box: [27.9, -588.6, 35.8, -573.6], eave: -4.9, ridge: -2.3, south: [[32.5, -7.8, -6.2, 1.15], [34.8, -7.6, -6.1, 0.85]], porch: ["front", 1.5, -8.8] },
+  YT0027: { box: [13.2, -591.3, 21.8, -578.0], eave: -4.9, ridge: -1.6, south: [[15.4, -7.6, -6.1, 0.9], [19.6, -7.6, -6.1, 0.9]], porch: ["front", 1.5, -8.6] },
+  // 618 Fifth, the long lodging house. Only its upper windows stand out above the houses before it.
+  FH0495: { box: [89.6, -547.0, 120.0, -538.5], eave: 1.8, ridge: 3.3, south: [93.9, 98.1, 100.3, 103.4, 106.1, 110.8, 113.7, 117.4].map((x) => [x, -0.95, 0.85, 0.95]), porch: ["left", 1.4, -1.3], pipes: [[103.6, -545.0], [111.6, -545.0]] },
+};
+register("court-hill-plain-house", house((t, record) => {
+  const { kit, X, Y, Z, P, trim, plain, part, guess, lean, posts, deck, south, stack } = t, h = PLAIN_HOUSES[record.id], [x0, y0, x1, y1] = h.box, floor = record.floor;
+  kit.body([part(x0, y0, x1, y1, h.eave, h.ridge, { roof: "hip", skin: PALE, over: 0.6, storeys: 2 })], { dress: (s) => (s.side === "front" ? plain : guess(2, s.long)) });
+  for (const [x, sill, head, w] of h.south) south(y0, x, sill, head, w, { bars: [1, 2], ring: 0.1 });
+  const [side, deep, z] = h.porch;
+  const r = side === "front" ? [x0, y0 - deep, x1, y0] : side === "right" ? [x1, y0 + 0.3, x1 + deep, y1 - 0.3] : [x0 - deep, y0 + 0.3, x0, y1 - 0.3];
+  lean(r[0], r[1], r[2], r[3], z, z + 0.45, side === "front" ? "back" : side === "right" ? "left" : "right", { over: 0.2 });
+  deck(...r, floor);
+  const along = [0.02, 0.34, 0.66, 0.98], row = along.map((k) => (side === "front" ? [r[0] + (r[2] - r[0]) * k, r[1] + 0.1] : [side === "right" ? r[2] - 0.1 : r[0] + 0.1, r[1] + (r[3] - r[1]) * k]));
+  posts(row, floor, z, 0.16);
+  const [a, b] = side === "front" ? [P(x0, y0), P(x1, y0)] : side === "right" ? [P(x1, y0), P(x1, y1)] : [P(x0, y1), P(x0, y0)];
+  door(kit, a, b, { x: Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.28, y: Z(floor), w: 1.0, h: 2.2, light: 0.35, trim, paint: "brown" });
+  if (h.pipes) for (const [x, y] of h.pipes) kit.chimney(P(x, y), Z(h.eave + 0.2), Z(h.ridge + 0.4), { wide: 0.4, deep: 0.4, skin: "plain/iron" });
+  else stack((x0 + x1) / 2, (y0 + y1) / 2 + 1, h.ridge - 0.5, h.ridge + 0.8, { wide: 0.5, deep: 0.5 });
+}));
+
+// 405 and 407 James, from behind. The upper floor is white and stands out over a dark open
+// space with a post at its corner, and a gable breaks the bright roof on the east side.
+register("court-hill-double-james", house((t) => {
+  const { kit, X, Y, Z, P, trim, plain, part, guess, south } = t, W = [7.4, -627.0, 20.6, -614.0], eave = -9.6, under = -12.9;
+  kit.body([
+    part(...W, eave, -5.2, { roof: "hip", skin: PALE, over: 0.5, storeys: 2 }),
+    part(14.0, -624.4, 20.75, -617.2, eave, -6.2, { roof: "gable", ridge: "across", skin: PALE, over: 0.35, storeys: 2 }),
+  ], { dress: (s) => (s.side === "front" ? plain : guess(2, s.long)) });
+  const p = kit.onWall(P(W[0], W[1]), P(W[2], W[1])), l = W[2] - W[0];
+  kit.plane([p(0.1, Z(-15.2), 0.04), p(l - 0.45, Z(-15.2), 0.04), p(l - 0.45, Z(under), 0.04), p(0.1, Z(under), 0.04)], "plain/black");
+  kit.fine(() => { kit.bar(p, 0, l, Z(under) - 0.05, Z(under) + 0.2, 0.08, "plain/" + trim); kit.bar(p, 4.4, 4.6, Z(-15.2), Z(under), 0.08, "plain/" + trim); kit.bar(p, 8.7, 8.9, Z(-15.2), Z(under), 0.08, "plain/" + trim); });
+  for (const x of [9.4, 13, 16.9]) south(W[1], x, -12.2, -10.6, 0.95, { bars: [1, 2] });
+  // The bays to James are on the map.
+  for (const x of [10.7, 17.3]) {
+    kit.walls([P(x + 1.3, W[3]), P(x + 0.8, W[3] + 0.8), P(x - 0.8, W[3] + 0.8), P(x - 1.3, W[3])], Z(eave - 0.4), plain, { open: true });
+    kit.flat([P(x + 1.3, W[3]), P(x + 0.8, W[3] + 0.8), P(x - 0.8, W[3] + 0.8), P(x - 1.3, W[3])], Z(eave - 0.38), "tinroof/tin");
+  }
+  for (const x of [11.6, 16.4]) t.stack(x, -619.4, -6.4, -4.3, { wide: 0.55, deep: 0.55 });
+}));
