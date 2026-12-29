@@ -40,7 +40,7 @@ A control point is a feature that somebody marked in two photographs or more. `s
 
 A mark in one photograph, or in several from the same spot, gives a direction and no place. It is not a control point, and the map shows it as a ring. Its place comes from the model, so it cannot tell whether the model is right. One more photograph that shows it would make it one.
 
-Of 925 features 480 are solved, half of them to 85 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
+Of 927 features 480 are solved, half of them to 85 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
 
 The corners that tie the views of Glover and Koch to the ground are part of the network. The error of each is how far it misses when the other corners place it. The build writes the network to `survey/control-points.geojson`.
 
