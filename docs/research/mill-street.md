@@ -10,16 +10,16 @@ The pictures do not carry dates that can be trusted, but things in them do.
 |---|---|---|
 | EB | the first horse car, and an open lot west of the corner building | autumn of 1884 |
 | ED | deep snow, the bank corner across from the hotel | January 1885 |
-| DU | a board of the Daily Times, which began on May 3, 1886. No rail on the walk. The lot still open | late 1886 |
-| DV | bills for I. W. Baird's Minstrels. No rail. The lot still open. A bare tree | winter of 1886 to 1887 |
-| DW | bills for Nellie Boyd in Passion's Slave. The rail | March 1887 |
+| DU | a board of the Daily Times, which began on May 3, 1886. The sign of F. C. Young on the rail. The lot still open | late 1886 |
+| DV | bills for I. W. Baird's Minstrels. The board of the Daily Times and the sign of Young, as in DU. No new front beside Yesler Hall. A bare tree | winter of 1886 to 1887 |
+| DW | bills for Nellie Boyd in Passion's Slave. The board and the sign are gone. The new front beside Yesler Hall | March 1887 |
 | DX | barrels and a heap of earth in the street before the open lot | summer of 1887 |
 | DY | the Miles store on that lot | end of 1887 |
 | EA | the store, its steps and signs. The hotel being made longer | early 1888 |
 | DZ | the Korn Building at South Second | June 1889 |
 
 * **DW is the only one with a day.** [The Post-Intelligencer of March 20, 1887](https://www.loc.gov/resource/sn83045611/1887-03-20/ed-1/?sp=8) has Nellie Boyd at Frye's Opera House from March 23 to 25, with Passion's Slave on the first evening.
-* **DV is open.** Baird's company is in the paper on May 21, 1885, on June 9, 1887, and on March 1, 1888. The first is early for the three stores in the picture. The other two are after DW, and DV has no rail yet. So there may have been a visit that was not found.
+* **DV is open.** Baird's company is in the paper on May 21, 1885, on June 9, 1887, and on March 1, 1888. The first is before the Daily Times, whose board hangs in the picture. The other two are after DW, which has a front beside Yesler Hall that DV does not have yet. So there may have been a visit that was not found.
 * **DX is open.** A bill on the pole begins with MONDAY. The rest was not read.
 
 ## The cameras
@@ -61,6 +61,8 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **604 and 606, XA0002 and XA0003.** A plain front with the board of a dress maker, and a front with a cornice in two steps.
 * **608 and 610, XA0004.** Low shops of 1878 with new fronts under one roof over the walk.
 * **The Masonic Hall, XA0005.** The hall of 1878 with a false front, two cornices and a pediment.
+* **The walk of the bank corner, XA0017.** A pole with six arms, a clock on an arm, the sign of a piano store, that of Booth & Briscoe, searchers of records, a white lamp and a booth. DU and DV have a board of the Daily Times too. The clock and the board meet within 3 pixels in DU, DV and DW. The first letter of Booth is hidden and is a guess.
+* **The poles of Front Street, V-ms-front.** The second and the third stand within a pixel of their places in DU, DV and DW.
 * **Front Street 612 to 616, XA0015.** One stepped front of boards on the shops of 1878, S506 to S508. DV and DW both have it. Its ends and its step are within 3 pixels of the edges of those shops.
 * **The new front of Yesler Hall, XA0016.** DW has it and DV does not, so it was built in the winter of 1886 to 1887. Its width and the side to Cherry Street are guesses.
 * **Front Street 56 to 60, LK0010 to LK0012.** Drawn anew: a cove with ribs under a slope of tin, narrow windows in groups, and a small gable on no. 59. DW, DY and EC put the fronts 1 to 3.5 m farther west than the maps and the side walls 1 to 2.6 m farther north. CC has the back of the row 3 m farther north too. CO and CP have the back walls on the line of the map.
