@@ -1,7 +1,7 @@
-"""The camera of EP, City Hall and Yesler Way from the Seattle National Bank, and what it measures.
+"""The cameras of EP, City Hall and Yesler Way from the Seattle National Bank, and of ER, from the roof of 313 Yesler.
 
-    python3 -m seattle.fits.fit_yesler_city_hall            prints the camera and how far each corner is off
-    python3 -m seattle.fits.fit_yesler_city_hall --write    puts it into the photographs too
+    python3 -m seattle.fits.fit_yesler_city_hall            prints the cameras and how far each corner is off
+    python3 -m seattle.fits.fit_yesler_city_hall --write    puts them into the photographs too
 
 fit_city_hall.py solved EP from the hall alone, 150 m away. That left its place open by 16 m along the
 line of sight, and the stores in the foreground stood 30 to 45 pixels beside their place. Here 27
@@ -52,6 +52,36 @@ TOWN = [
     ('The Clifton, south west', 2, -47.3, -843.1, -20., 1318, None, 2.5, .7), ('The Clifton, kitchen, north west', 2, -39, -831.4, -20., 1213, None, 2.5, .7),
     ('523 Terrace, north west', 2, 139.2, -804, 10., 694, None, 4, 1.), ('611 Terrace, south west', 2, 204.8, -814.1, 20., 676, None, 2.5, .8), ('611 Terrace, north west', 2, 204.8, -803.7, 20., 633, None, 2.5, .8),
     ('house on Sixth, north west', 2, 147.6, -771.6, 3., 549, None, 2.5, .8), ('house on Sixth, south west', 2, 147.6, -781, 3., 590, None, 2.5, .8)]
+# ER from the roof of 313 Yesler: the hall and the mansion as measured by their own fits, and the shop across the corner of Third, whose front begins
+# where EP and EQ see the one on Yesler end and closes on the line of the street. Its heights are those of the front on Yesler in EQ.
+ROOF = [
+    ('mansion, north west gable', (-82.45, -633.15, -10.95), 194.0, 227.0, 4),
+    ('mansion, dormer on the west', (-79.85, -638.3, -10.15), 268.0, 207.0, 4),
+    ('mansion, eave of the tower, south', (-80.124, -648.891, -10.5), 351.0, 200.0, 4),
+    ('mansion, dormer on the south', (-72.8, -645.35, -10.15), 411.0, 219.0, 4),
+    ('mansion, south gable', (-67.85, -647.412, -10.7), 478.0, 224.0, 4),
+    ('mansion, eave at the south', (-70.75, -648.1, -14.072), 449.0, 277.0, 4),
+    ('mansion, roof of the veranda', (-69.617, -650.108, -19.57), 476.0, 347.0, 4),
+    ('mansion, south chimney', (-58.75, -645.2, -11.3), 546.0, 257.0, 4),
+    ('eave, north west', (-113.436, -703.141, -22.165), 616.0, 214.0, 2.5),
+    ('eave, south west', (-113.937, -716.996, -22.165), 1032.0, 146.0, 2.5),
+    ('eave of the tower, north west', (-115.044, -707.819, -19.459), 702.5, 84.0, 2.5),
+    ('eave of the tower, south west', (-115.205, -712.284, -19.459), 836.0, 54.0, 2.5),
+    ('eave of the tower, south east', (-110.944, -712.438, -19.459), 932.0, 91.0, 2.5),
+    ('roof of the porch, north', (-116.031, -707.457, -27.458), 666.0, 374.0, 2.5),
+    ('roof of the porch, south', (-116.218, -712.622, -27.458), 824.8, 365.0, 2.5),
+    ('rail of the porch, north', (-115.711, -707.802, -30.825), 685.0, 511.0, 2.5),
+    ('rail of the porch, south', (-115.873, -712.301, -30.825), 822.0, 510.0, 2.5),
+    ('main floor, south', (-114.302, -716.254, -31.586), 1013.0, 543.0, 2.5),
+    ('peak of the tower of the mansion', (-81.4, -646.8, -6.9), 316.5, 148.0, 2.5),
+    ('Crawford & Hannon, end of the front', (-134.796, -713.399, -34.0), 178.0, None, 4),
+    ('Crawford & Hannon, window, top right', (-135.406, -713.626, -33.65), 156.0, 714.0, 4),
+    ('Crawford & Hannon, window, top left', (-136.3, -713.958, -33.65), 120.0, 723.0, 4),
+    ('Crawford & Hannon, sash, left', (-136.3, -713.958, -34.6), 122.0, 788.0, 4),
+    ('Crawford & Hannon, sash, right', (-135.406, -713.626, -34.6), 156.0, 780.0, 4),
+    ('Crawford & Hannon, door, left', (-137.956, -714.575, -33.92), 42.0, 757.0, 4),
+    ('Crawford & Hannon, door, right', (-136.758, -714.129, -33.92), 103.0, 746.0, 4),
+    ('Crawford & Hannon, west window', (-138.414, -714.745, -33.65), 14.0, 739.0, 4)]
 LEVELS = ['front', 'back']
 # The east wall of the Seattle National Bank Building: a corner, and the way out of it.
 WALL = np.array([-244.8, -672.8]), np.array([.842, -.54])
@@ -86,6 +116,26 @@ def solve():
     return least_squares(misses, q, x_scale='jac', loss='soft_l1', max_nfev=500)
 
 
+def solve_roof():
+    """ER: its camera and the middle of its plate from above."""
+    size = np.array([1200, 837])
+
+    def off(q):
+        for name, at, u, v, sure in ROOF:
+            a = project(q[:7], at, size, (.5, q[7]))[0]
+            yield name, at, (u, v or a[1]), a-(u, v or a[1]), sure
+    found = least_squares(lambda q: np.r_[np.concatenate([e/sure for *_, e, sure in off(q)]), (q[7]-.5)/.04],
+                          [-150, -737, -31, .75, .07, .01, 1716, .48], x_scale='jac', loss='soft_l1', max_nfev=800)
+    return found, list(off(found.x)), size
+
+
+def keep(letter, cam, picks, size, first, middle):
+    old = next(q for q in later_photographs.stored() if q['letter'] == letter)
+    row = entry(letter, cam, picks, size, old['source'], first, centre=(.5, float(middle)), **{k: old[k] for k in ('title', 'dated', 'library', 'notes')})
+    print(letter, len(row['marks']), 'marks', row['rms'], 'px at 900 wide')
+    later_photographs.write([row | dict(size=size.tolist()) if q['letter'] == letter else q for q in later_photographs.stored()])
+
+
 def main(write):
     found = solve()
     cam, middle, levels, sheets, moved = parts(found.x)
@@ -97,17 +147,19 @@ def main(write):
         picks[name] = at, pixel
         off.append(np.hypot(*err))
     print(f'middle {np.median(off):.1f} px of 1400, rms {np.sqrt(np.mean(np.square(off))):.1f}')
+    roof, rest, size = solve_roof()
+    print('ER camera', roof.x[:3].round(2), '+-', spread(roof)[:3].round(2), 'yaw, tilt, roll', np.degrees(roof.x[3:6]).round(2), 'lens', np.degrees(2*np.arctan(size[0]/2/roof.x[6])).round(2), 'middle', round(roof.x[7], 3))
+    for name, _, _, err, _ in rest:
+        print(f'  {name:40}{err[0]:7.1f}{err[1]:7.1f}')
     if not write:
         return
-    old = next(q for q in later_photographs.stored() if q['letter'] == 'EP')
-    row = entry('EP', cam, picks, SIZE, old['source'], -3001, centre=(.5, float(middle)), **{k: old[k] for k in ('title', 'dated', 'library', 'notes')})
-    print('EP', len(row['marks']), 'marks', row['rms'], 'px at 900 wide')
+    keep('EP', cam, picks, SIZE, -3001, middle)
+    keep('ER', roof.x[:7], {name: (at, pixel) for name, at, pixel, *_ in rest}, size, -3201, roof.x[7])
     from PIL import Image
     with Image.open(PUBLIC/'survey/later/EP.jpg') as im:
         assert im.size == tuple(SIZE), im.size
         im.thumbnail((248, 170))
         im.convert('RGB').save(PUBLIC/'survey/thumb/EP.jpg', quality=78)
-    later_photographs.write([row | dict(size=SIZE.tolist()) if q['letter'] == 'EP' else q for q in later_photographs.stored()])
 
 
 if __name__ == '__main__':

@@ -240,8 +240,8 @@ def main(folder=None, keep=False):
         title, dated, library, source, notes = ABOUT[k]
         row = entry(k, c[:7], picks, SIZES[k], source, -2901-100*i, centre=(.5, float(c[7])), title=title, dated=dated, library=library, notes=notes)
         print(k, len(row['marks']), 'marks', row['rms'], 'px at 900 wide')
-        # The camera of EP in the walk has the town behind the hall in it as well, see fit_yesler_city_hall.py.
-        if keep and k != 'EP':
+        # The cameras of EP and ER in the walk have the town round the hall in them as well, see fit_yesler_city_hall.py.
+        if keep and k not in ('EP', 'ER'):
             write(row, folder and Path(folder)/f'{k}.jpg', k, SIZES[k])
     if keep:
         later_photographs.recaption()
