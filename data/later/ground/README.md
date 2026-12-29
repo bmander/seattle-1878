@@ -65,6 +65,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   photographs DR and DS. The walks are in `streets.json`, the board fences in `fences.json`.
 - `yards-central-school.json`: the lots and the walk south of Pike at Second, the grove below Third and the trees by the
   University, read from photograph BZ. The fences are in `fences.json`.
+- `yards-denny-hotel-east.json`: Terry above Pike and the lots under its plank wall, read from photograph CT.
 - `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
 - `yards-waterfront-cabins.json`: brush, trees and poles on the hillside between Pike and Stewart in photograph DD.
   `python3 -m seattle.fits.fit_waterfront_cabins_ground <scan> --write` makes the whole file and three fences in `fences.json`.

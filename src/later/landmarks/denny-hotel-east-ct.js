@@ -15,6 +15,8 @@ const MORE = {
   DE0677: { over: 0, draw(kit, { wall, m, t }) { for (const s of ["front", "left", "back", "right"]) course(kit, wall(s), m.high - 0.25, 0.25, 0.12, t); } },
   DE0685: { over: 0, draw(kit, { wall, m, t }) { for (const s of ["front", "left", "back", "right"]) course(kit, wall(s), m.high - 0.3, 0.3, 0.15, t); } },
   DE0823: { door: "black" },
+  // The laundry shows only its long roof and a dark wall under it.
+  DE0859: { on: "boards", over: 0.3 },
   DE0714: { porch: "stick" },
   DE0826: { porch: "stick" },
   DE0730: { porch: "stick" },
@@ -45,3 +47,4 @@ register("hotel-east-de0804", measured(data.DE0804, MORE.DE0804));
 register("hotel-east-de0823", measured(data.DE0823, MORE.DE0823));
 register("hotel-east-de0826", measured(data.DE0826, MORE.DE0826));
 register("hotel-east-de0836", measured(data.DE0836, MORE.DE0836));
+register("hotel-east-de0859", measured(data.DE0859, MORE.DE0859));
