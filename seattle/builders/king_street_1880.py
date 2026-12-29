@@ -268,7 +268,7 @@ def yard(t, frame, box, pole, lod, terrain):
     lod()
     t.mask = 64
     with t.owners.of('tree', each=True):
-        crown(t, x, y, 74.6, -328.3, terrain(74.6, -328.3), -37.4, 3.9, 11)
+        crown(t, x, y, 91.7, -322.2, terrain(91.7, -322.2), -37.3, 4.4, 11)
         crown(t, x, y, 45, -340, terrain(45, -340), -44.4, 3.9, 12)
     t.mask = 0
     lod()
