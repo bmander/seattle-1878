@@ -22,7 +22,7 @@
  "S660": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888. No earlier map reaches it.", "sources": ["Sanborn 1888"]},
  "S661": {"gone": [1882.85, 1888.27], "why": "In Watkins 5226 of 1882. Not on the map of 1888. No map between them reaches it.", "sources": ["https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1160", "Sanborn 1888"]},
  "S662": {"gone": [1893.5, null], "why": "On the maps of 1888 and 1893, there somewhat wider.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
- "S663": {"gone": [1882.85, 1888.27], "why": "Watkins 5226 of 1882, photograph IA, shows it. The map of 1888 has a larger house here, a few metres to the north, which is taken for a new or rebuilt one.", "sources": ["photograph IA", "Sanborn 1888"]},
+ "S663": {"gone": [1882.85, 1888.27], "end": 1885.5, "guessed": ["end"], "why": "Watkins 5226 of 1882, photograph IA, shows it. The map of 1888 has a larger house here, a few metres to the north, which is taken for a new or rebuilt one.", "sources": ["photograph IA", "Sanborn 1888"]},
  "S664": {"gone": [1893.5, null], "why": "On the maps of 1888 and 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
  "S665": {"gone": [1893.5, null], "why": "Dwelling, 2119 Front. On the maps of 1888 and 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
  "S666": {"gone": [1893.5, null], "why": "Dwelling, 1909 Front in 1893. On the maps of 1888 and 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},

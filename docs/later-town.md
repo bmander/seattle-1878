@@ -44,6 +44,8 @@
 
 **Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
 
+**Front Street at Virginia about 1884** is measured in BU: the new fill and the walk on it, the three gabled houses from 1719 to 1725 Front, the barns and closets behind them and the plank house below Stewart. `src/later/landmarks/belltown-1884.js` has the models and `data/later/ground/yards-belltown-1884.json` the ground. [Its page](research/belltown-1884.md) has the camera, the shadows that give the season and the hour, and the guesses.
+
 **Pike to Howell, east of Terry**, is measured in BF of about 1892. 59 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
 
 **The smaller houses east of the Denny Hotel** have their shapes from CT, BF and BG of about 1892. 61 of them stand with the eaves, roofs, windows and doors that the photographs show on the sides in sight, by `src/later/landmarks/denny-hotel-east-*.js`. [Its page](research/denny-hotel-east.md) has the tables, and names the houses that cannot be told apart.
