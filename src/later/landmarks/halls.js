@@ -44,18 +44,23 @@ register("armory-hall", (raw) => raised(raw, 0.5, [0, -28.5], [[-12, -27.5], [12
   const top = eave + 3.7;
   for (const u of [-12.2, 12.2 - tw]) {
     const r = [u, f - 0.35, u + tw, f + tw - 0.35], path = corners(r), q = onto(kit, path[0], path[1]);
-    volume(kit, r, 0, top, { all: none, front: { ...side, every: 0, bays: 1, window: "sash", top: "tall", ground: u > 0 ? "door" : "same", door: 0 } });
-    kit.flat(path, top, "tinroof/tin");
-    kit.cornice(path, top - 1, { high: 1, out: 0.6, skin: trim, style: "bracket", every: 0.6 });
-    kit.fine(() => {
-      kit.band(path, top - 1.7, top - 1.5, 0.12, line);
-      kit.band(path, 3.7, 3.95, 0.12, line);
-      const c = tw / 2;
-      kit.arch(path[0], path[1], { at: c, foot: 4.4, wide: 1.7, high: 3.1, thick: 0.4, out: 0.2, skin: line, sides: 14 });
-      kit.plane([q(c - 1.1, top, 0.4), q(c + 1.1, top, 0.4), q(c, top + 1.1, 0.4)], line);
-      for (const [x, y] of path) kit.box([x - 0.25, y - 0.25, top], [x + 0.25, y + 0.25, top + 0.75], line);
+    const tower = (high) => volume(kit, r, 0, high, { all: none, front: { ...side, every: 0, bays: 1, window: "sash", top: "tall", ground: u > 0 ? "door" : "same", door: 0 } });
+    // In photograph CY of 1903 the towers no longer rise over the eave.
+    kit.during(1901, 3000, () => { tower(eave + 0.3); kit.flat(path, eave + 0.3, "tinroof/tin"); });
+    kit.during(0, 1901, () => {
+      tower(top);
+      kit.flat(path, top, "tinroof/tin");
+      kit.cornice(path, top - 1, { high: 1, out: 0.6, skin: trim, style: "bracket", every: 0.6 });
+      kit.fine(() => {
+        kit.band(path, top - 1.7, top - 1.5, 0.12, line);
+        kit.band(path, 3.7, 3.95, 0.12, line);
+        const c = tw / 2;
+        kit.arch(path[0], path[1], { at: c, foot: 4.4, wide: 1.7, high: 3.1, thick: 0.4, out: 0.2, skin: line, sides: 14 });
+        kit.plane([q(c - 1.1, top, 0.4), q(c + 1.1, top, 0.4), q(c, top + 1.1, 0.4)], line);
+        for (const [x, y] of path) kit.box([x - 0.25, y - 0.25, top], [x + 0.25, y + 0.25, top + 0.75], line);
+      });
+      kit.cylinder([u + c0(tw), f + 1.4], top, top + 3.6, 0.05, 0.03, { sides: 6, skin: "white" });
     });
-    kit.cylinder([u + c0(tw), f + 1.4], top, top + 3.6, 0.05, 0.03, { sides: 6, skin: "white" });
   }
   // The middle: a carriage way below, a balcony, a niche two floors high under an arch and
   // a stepped top with a gable and a flagstaff.
