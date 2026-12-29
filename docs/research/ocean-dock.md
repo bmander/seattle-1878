@@ -39,6 +39,8 @@ BS, by the same photographer from the same wharf, was solved from other points a
 
 The names on the roofs, the doors to the west, the outer piles one by one, the freight cars, the rails, the fences round the pool in the yard and the vessels are read in the two pictures. The ship in the slip is 70 m long.
 
+BW also looks into the pool between the City Dock and the wharf at King Street. The logs, the bents without planks, the heaps of gravel and the braced trestle of that wharf are VR0015. Each is placed by its foot on the water, so 30 cm of tide would move the far ones by some metres.
+
 ## Behind the docks in CQ
 
 | What | Size |
@@ -52,6 +54,8 @@ The names on the roofs, the doors to the west, the outer piles one by one, the f
 
 A pixel of CQ is 23 to 48 cm at these distances.
 
+North of University Street a pixel is 60 cm or more. The bluff there has brush, a clump of dark trees and a few small roofs, and a long trestle follows the shore. The large works that the map of April 1888 has at its foot, PK0665, PK0666 and PK0668, and the house PK0898 on the bluff, cannot be found. The scene has them from the end of 1887.
+
 ## What was measured in CA
 
 | What | Size |
@@ -61,7 +65,7 @@ A pixel of CQ is 23 to 48 cm at these distances.
 | Shed beside it, VR0010 | 14.4 m long, eaves 4.2 m, ridge 6 m |
 | Shed behind them, VR0011 | its west side only |
 | City Dock being built, VR0013 | planks 18 m wide and 66 m long, open joists for 4 m along the west side, beams on piles to the east, pile drivers 11 to 15 m high |
-
+| Marshall Block, VR0014 | a whitewashed back with three arched windows over a balcony, a flue and a dark annex |
 | Yesler & Co.'s mill, LW0059 | eaves 8.0 m, ridge 11.8 m, one slender stack before its south wall |
 | Seattle Boiler Works, CO0602 | a square front of two floors, 6.0 m, beside a wall of boards 6.9 m high |
 | Hide store, CO0606 | the same wall of boards goes on, with a white corner of 5.6 m |
@@ -72,6 +76,8 @@ The deck of the old wharves comes out at −52.8, and that of Yesler's wharf in 
 ## Dates
 
 - CQ is of 1887. The Clayton Block shows both its sides, where the store of Toklas and Singerman, with 1887 on its front, would hide it. The two iron warehouses at the foot of Columbia Street, CO0393 and CO0398, would hide the long shed at Marion Street, and it is in full view. The Excelsior Works, CO0065, and the house at 1109 Front, PK0878, would stand before the Y.M.C.A. and the cracker factory. All five are on the map of April 1888. The scene has them from the end of 1887, which is a guess within these bounds.
+- The Clayton Block, CO0478, and the art store, CO0306, are not yet in CA. The map of 1884 has both. They start in 1883 by guess.
+- No steamer lies at the City Dock, at the end of Yesler's wharf or before the bunkers in CA. The Queen of the Pacific, the Zephyr and the Willamette had these berths by guess, and now take them after that summer.
 - The old wharf south of Yesler's still stood in the late summer of 1882, with other sheds than in 1880. The scene keeps it to the spring of 1883. That month is a guess.
 - The warehouse of 1878, S1545, is gone in CA. The one that the map of 1884 has at its place is a new record, VR0012.
 - The shed at the foot of Main Street, S1557, is gone in CA.
@@ -86,5 +92,7 @@ The deck of the old wharves comes out at −52.8, and that of Yesler's wharf in 
 ## Open
 
 - **The height of the wharves.** Yesler's and Harrington's decks look 0.8 to 1.5 m lower than the scene has them, in BW, CQ and CA. They carry many buildings and are left.
+- **Three stores on Front Street** south of Columbia, CO0502, CO0510 and CO0517, may be the white, grey and white backs in CA. Their tops lie on the horizon of the camera, so the picture does not tell how far off they are, and they are left.
+- **A wall with two rows of letters** at the right edge of BW, behind the receiving house, cannot be read or matched with a building.
 - **Tracks and slips in the yard of the City Dock** lie 5 to 13 m off the map of 1888 in BW. The cars and rails follow the picture, the decks the map.
 - **The dock's own ridge points** of Viewfinder were taken in seven other pictures. BW no longer uses them, and the others do.
