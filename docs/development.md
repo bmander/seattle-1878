@@ -1,6 +1,6 @@
 # Build and check
 
-Run `npm ci`, `python3 -m seattle.town`, `npm run build` and `npm test` with Node 22.12+ or Node 24. The second makes `public/coast/`, which is not in the repository, and needs what is in `requirements.txt`. Third-party license notices are in dist/licenses.txt. The built site needs no Node installation. Source images, geometry and the overview run without a live Viewfinder API connection.
+Run `npm ci`, `python3 -m seattle.town`, `npm run build` and `npm test` with Node 22.12+ or Node 24. The second makes `public/coast/`, which is not in the repository, and needs what is in `requirements.txt`. The license of the code and those of the libraries in it are in dist/licenses.txt. The built site needs no Node installation. Source images, geometry and the overview run without a live Viewfinder API connection.
 
 To regenerate, install `requirements.txt` in your Python environment. Run the commands from the root of the repository. `seattle/paths.py` finds the folders. Run `python3 -m seattle.books` for the scanned books in `public/books/`, which needs `curl` and `pdftoppm`, `python3 -m seattle.maps.trace` for the street coordinates, `python3 -m seattle.fits.verify` to check the cameras and reproduce the single-view baselines, `python3 -m seattle.fits.fitfacades` to recompute the paired roof fits, and `python3 -m seattle.town` to regenerate the town from the stored fits and campus. To regenerate the included regional files after changing terrain, ensure curl is available. Run `python3 -m seattle.tools.farfield` after `town.py`, or `python3 -m seattle.tools.farfield shore` for the near relief alone, and then `town.py` once more so that the houses outside stand on it, and `node src/flats/bake.mjs` for the ground below high tide, which follows the shores of both. `python3 -m seattle.tools.tideflats` traces the flats anew from the map of 1894. The first run fetches the public elevation tiles and HDR panorama into `far-cache/`. Then test and build as above. The campus mesh is supplied as a baked asset. The anchor table includes selected source measurements with uncertainty fields. Viewfinder edits require a new snapshot and review.
 
@@ -122,6 +122,10 @@ Use **Run workflow** on `main` to republish without a new commit. Check [revisio
 ## Photographs page
 
 `src/photographs/` makes `photographs.html`. `bundle.mjs` runs in the build and writes `dist/survey/photographs.gz` with the dates from `data/chronology/cameras.json`, the sightings, and the text of every named building that a photograph shows. `sheet.js`, `timeline.js` and `building.js` are the three views, and `where.js` has the parts of town for the groups. After adding a photograph run `python3 -m seattle.tools.contact_sheet`, which makes its picture in `public/survey/sheet/`. `node test/check-photographs-page.mjs` checks these.
+
+## Copyright page
+
+`src/pages/copyright.mjs` makes `copyright.html` from [copyright.md](copyright.md). Every heading there becomes an address, such as `copyright.html#sounds`, so a new name for one breaks links to it. The list of photographs comes from their records, and `library` in `data/later/photographs.json` is the credit that it shows. Whatever comes from somebody else needs a line in that file. `node test/check-copyright.mjs` checks the page.
 
 ## Building register
 

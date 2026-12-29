@@ -55,3 +55,7 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 - [Build, check, publish and extend](docs/development.md)
 - [Evidence and uncertainties](docs/evidence.md), with cartography and dating
 - [Research by place](docs/research/README.md): what is known of each building and block, and from what
+
+## License
+
+The software is under the [MIT License](LICENSE). The data and the writing are given to the public domain with [CC0 1.0](LICENSE-CC0). Neither covers what others made: the old photographs and maps, some of the sounds, the terrain and the lines taken from OpenStreetMap. [Copyright and licenses](docs/copyright.md) says what is whose and on what terms. The site has it as [a page](https://seattletimemachine.com/copyright.html).
