@@ -39,13 +39,17 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - S1556 is a white house of one storey in T, with a flat top and a door between two windows. T is stretched near its right edge, so the map keeps the place. S1557, the shed at the foot of Main Street, is not in T.
 - A bark lies in the slip south of Yesler's wharf in AC (V-ac-bark). Her masts and rail give 44 m of length and 37 m of height.
 - A small steamboat (VS0012) lies between the two southern wharves in AC. Her deck houses are measured. The hull, the wheel and the stack are guesses.
+- Beside the boarded shed T shows a low building with a white gable, open in front, and an open wing (VS0013). It is 20 m long, and it is gone in AC.
+- The two-storey warehouse of the map of 1884 behind Commercial Street (PS0923) is a white gabled house in T, 9.1 m wide in both. It has the door and the windows of its upper floor from T, and it is there from 1880.
+- S408 in the Felker yard has the heights of AQ, where its whole side shows. In AL its roof comes out .8 m lower, and its foot is outside that picture.
 - S1681 and S1682, two houses on the bank that Glover draws, are gone in AC.
 
 ## Guesses and open questions
 
 - The days of all the things that only T or AC shows. The two pictures are not dated to the year.
 - What the pile driver of T (VS0006) stood on, and its distance. Its height of 14 to 16 m follows the distance.
-- The white gabled house with a dark gallery that T shows behind the boarded shed. It is about 8 m wide if it stands on the level of Mill Street. It is not in the model.
+- How far S391 on Commercial Street reaches back. Its depth was inferred before, and the white house behind it (PS0923) leaves less room.
+- S132 in Washington Street lacks two things that T shows, three windows in the upper west gable and a dark gallery along the south side upstairs. It belongs to another part.
 - Whether S1523, the easternmost of the stores, also burned.
 - How far the ballast (VS0005) reached down into the water.
 - The east end of the livery's lower sheds, which run out of AC.
