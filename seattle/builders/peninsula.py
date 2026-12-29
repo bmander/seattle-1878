@@ -323,8 +323,9 @@ def build(t,frame,register,barrier,cp,g):
  # A railing beside the pool, and one along the plank street.
  for (u,v),(A,D) in [((-5,-359.2),(-5,-370.2)),((86.4,-332),(81.6,-357))]:
   n=max(1,round(hypot(A-u,D-v)/2.1))
-  for j in range(n+1):box(22,u+(A-u)*j/n,v+(D-v)*j/n,z,.11,.11,1.05)
-  for dh in (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
+  with t.owners.of('wharf:king'):
+   for j in range(n+1):box(22,u+(A-u)*j/n,v+(D-v)*j/n,z,.11,.11,1.05)
+   for dh in (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
   stop((u+A)/2,(v+D)/2,abs(A-u)+.1,abs(D-v)+.1)
  # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
  from seattle.builders.railways import CROSSOVER,LEAD,SIDING,THROUGH,beside,smooth,wharf_track
@@ -353,12 +354,14 @@ def build(t,frame,register,barrier,cp,g):
   if u>-25.9:continue
   wide=4.2 if u>-227.1 else 7.65
   deck(*next(coal))
-  for l in [-wide/2+.3,wide/2-.3]:
-   pole(23,on(0,l,.089),on(length,l,.089),.116,None,4)
-   if H-z>1.6:
-    # Timber braces between the bents stop above the lower deck.
-    pole(22,on(0,l,-.56),on(length,l,max(-4.57,z+.3-H)),.115,None,4)
-    pole(22,on(0,l,max(-4.57,z+.3-H)),on(length,l,-.56),.115,None,4)
+  # Curbs and braces go when the wharf goes.
+  with t.owners.of('wharf:king'):
+   for l in [-wide/2+.3,wide/2-.3]:
+    pole(23,on(0,l,.089),on(length,l,.089),.116,None,4)
+    if H-z>1.6:
+     # Timber braces between the bents stop above the lower deck.
+     pole(22,on(0,l,-.56),on(length,l,max(-4.57,z+.3-H)),.115,None,4)
+     pole(22,on(0,l,max(-4.57,z+.3-H)),on(length,l,-.56),.115,None,4)
  track([p for p in way if p[0]>-227.1])
  # A switch, then two tracks to the end.
  for side in (-1,1):track(wharf_track(way,side))
@@ -374,9 +377,10 @@ def build(t,frame,register,barrier,cp,g):
  a,b,h=cp(37)
  ramp=ramp_of(cp)
  for q in planned['ramp']:deck(*q)
- box(22,89.7,-367.9,-49.1,.3,2.6,.35)
- # The surveyed foot of the ramp, a short timber between the rails.
- box(22,a,b,h-.1,.36,.36,.14)
+ with t.owners.of('wharf:king'):
+  box(22,89.7,-367.9,-49.1,.3,2.6,.35)
+  # The surveyed foot of the ramp, a short timber between the rails.
+  box(22,a,b,h-.1,.36,.36,.14)
  track([(-24,-370.4,z),*ramp],True)
  # The cupola of the barn S1920, from AS.
  t.mask=64

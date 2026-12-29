@@ -266,10 +266,12 @@ register("yesler-mill-1884", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, f = mill(kit, { foot: "boards", first: 3.9 }), v = d / 2 - 5.6;
   const m = hall(kit, { at: [0, v], size: [w, 11.2], high: 8.3, rise: 3.6, along: "u", facade: { ...f, bays: 12 }, end: { ...f, bays: 3, attic: 2 }, over: 0.6 });
-  const wing = hall(kit, { at: [-w / 2 + 7, -d / 2 + 4], size: [14, 8.2], high: 6.6, rise: 3.6, facade: { ...f, bays: 4, attic: 1 }, side: { ...f, bays: 2 }, skip: ["back"] });
+  const low = { ...f, storeys: 1, first: 3.9 }, wing = hall(kit, { at: [-w / 2 + 7, -d / 2 + 4], size: [14, 8.2], high: 3.9, rise: 2.1, facade: { ...low, bays: 4 }, side: { ...low, bays: 2 }, skip: ["back"] });
   leanTo(kit, [-w / 2 + 15.5, v - 5.6], [-w / 2 + 31, v - 5.6], { out: 7, high: 5.4, low: 3.2, facade: { ...f, bays: 4 } });
-  pipe(kit, [-1, -3], 4, 19, { wide: 1.2, guys: 6, low: 3.8 });
-  slider(kit, wing.path[0], wing.path[1], 7, { wide: 4, high: 3.5 });
+  // CA of 1882 has the stack before the south wall, slender and little higher than the ridge, and no roof
+  // before the west half of that wall above 6 m.
+  pipe(kit, [7.7, -2], 3.6, 13.6, { wide: 0.75, guys: 4, low: 3.8 });
+  slider(kit, wing.path[0], wing.path[1], 7, { wide: 4, high: 3.2 });
   gap(kit, m.path[0], m.path[1], w - 8, { wide: 4, high: 3.4 });
   gap(kit, m.path[1], m.path[2], 5.6, { from: 3.9, wide: 4, high: 2.8 });
   logway(kit, [w / 2, v], [1, 0], { long: 22, top: 3.9, end: -3.2 });

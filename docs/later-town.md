@@ -62,6 +62,8 @@
 
 **The Russell** at Third and Cherry is fitted to a photograph of its front of 1901, and its cornice to a view of July 1889. [Its page](research/russell.md) has the measurements. `seattle/fits/fit_russell.py` solves the camera and the front, and `src/later/landmarks/russell.js` has the model.
 
+**The Ocean Dock and the City Dock** are fitted to BW and CQ, of the spring of 1888, and the wharves of 1882 to CA. [Their page](research/ocean-dock.md) has the measurements, the guesses and what is open. `seattle/fits/fit_ocean_dock.py` solves the camera of BW with the bodies of the two docks, and `seattle/fits/fit_ocean_dock_1882.py` that of CA with three sheds of the map of 1884 and the Marshall Block. The models are in `ocean-dock.js`, `ocean-dock-yesler.js` and `ocean-dock-1882.js` of `src/later/landmarks/`.
+
 **The new docks and the blocks behind them** are fitted to CW, taken from the coal wharves in 1890. [Its page](research/new-docks-1890.md) has the measurements. `seattle/fits/fit_new_docks_1890.py` solves the camera, `src/later/landmarks/new-docks-1890.js` has the sheds and stores, and the vessels are in `fleet.json`.
 
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.

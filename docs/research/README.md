@@ -141,6 +141,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Hill tract, 1889 to 1893](hill-tract.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The Ocean Dock, the City Dock and the wharves, 1882 and 1888](ocean-dock.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
 - [The Yesler mansion, its garden and the hill behind it, about 1893](yesler-mansion.md)
