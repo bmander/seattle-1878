@@ -6,9 +6,10 @@ import { vessels } from "./ships.js";
 import { slip } from "./slip.js";
 import { streetcars } from "./streetcars.js";
 import { wagons } from "./wagons.js";
+import { wharfBoatsDD } from "./waterfront-cabins-boats.js";
 
 const parts = {
-  ...rolling, ...wharfCars(under), ...streetcars, ...wagons, ...beached, ...slip,
+  ...rolling, ...wharfCars(under), ...streetcars, ...wagons, ...beached, ...slip, ...wharfBoatsDD,
   ...Object.fromEntries(Object.entries({ ...vessels, ...afloat }).map(([k, v]) => [k, { floats: true, ...v }])),
 };
 // The spec of a model, with what one record wants otherwise. Records that want

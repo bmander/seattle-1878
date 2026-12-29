@@ -68,6 +68,7 @@ export const titles = {
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "glover-print": "The rest of the town · Glover’s print of 1878",
+  "waterfront-cabins": "The hillside from the bay, and the Hotel York",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
