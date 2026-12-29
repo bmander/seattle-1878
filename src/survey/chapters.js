@@ -7,6 +7,7 @@ export const titles = {
   "alki": "Alki Point, 1851 to 1903",
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
+  "denny-winter": "Pike and Pine from Denny Hill, winter of 1886",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
   "stewart-124": "Who lived at 124 Stewart?",

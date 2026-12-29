@@ -19,6 +19,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Pike and Terry to Lake Union, about 1892](pike-terry-1892.md)
 - [The Seattle Cemetery, 1864 to 1884](seattle-cemetery.md)
 - [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
+- [Pike and Pine from Denny Hill, winter of 1886](denny-winter.md)
 
 ## The university and Union Street
 
