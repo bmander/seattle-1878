@@ -1,0 +1,66 @@
+# The B. F. Day School in Fremont, 1892 to 1903
+
+[FH, 1902](http://127.0.0.1:3000/?photo=FH) · [FI, 1902](http://127.0.0.1:3000/?photo=FI) · [FJ, about 1902](http://127.0.0.1:3000/?photo=FJ)
+
+The school stands on Linden Avenue between North 39th and North 40th Street, on land that was the farm of B. F. Day. It opened in 1892 with eight rooms and was doubled in 1901. It is still a school. Two plates that Asahel Curtis took from Queen Anne Hill in 1902 show it on the sky line above Fremont, and a third shows its front from near. All three are fitted now. The school has a model of its own in both states.
+
+## The photographs
+
+| | Title there | Date | Used for |
+|---|---|---|---|
+| FH | [Fremont district from Queen Anne Hill](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1400), A. Curtis 00673 | 1902 | the wide view, the forest, the houses |
+| FI | [Fremont district and north end of Lake Union](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1401), A. Curtis 00676 | 1902 | the plate to the right of it |
+| FJ | [B. F. Day school](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1524), A. Curtis 04314 | about 1902 | the front on Linden Avenue, the yard |
+
+More pictures were used without a camera:
+
+- [The school in 1900](https://commons.wikimedia.org/wiki/File:Seattle_-_B.F._Day_School_-_1900.jpg), from the brochure "Seattle and the Orient". It is the only picture found of the school before the addition.
+- [Fremont from Queen Anne Hill, about 1907](https://pauldorpat.com/2014/06/07/seattle-now-then-the-lake-union-dam-washout/), by Oakes. It shows the south side and the engine house beside it.
+- [A panorama of Fremont, about 1908](https://digitalcollections.lib.washington.edu/digital/collection/panoram/id/59). It shows the west side.
+
+Two views at the same library carry early dates that the pictures do not bear out. [Looking north on Fremont Avenue](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/7361) is catalogued as about 1892, and [a panorama to the north](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/10117) as about 1894. The first has the Baptist church with its tower, which is given as 1901. The second has the same broken line of firs on the ridge as FH, and Fremont Avenue is graded. Both are probably of 1901 or later, and neither is used as evidence for the 1890s. No wide view of the 1890s that shows the school was found. DH and DI were taken before it was built, and DJ of 1893 ends to the west of it.
+
+## Which half is the older one
+
+PCAD says that the addition was a south wing. The history of the school district says north. The pictures settle it for the north. The front with the porch in the picture of 1900 has a group of three windows at each end on both floors and three windows in the middle. Oakes shows the same front in about 1907, and it looks south. In the picture of 1900 the ground falls to the left of that front, as the hill falls from Linden Avenue to Fremont Avenue.
+
+So the building of 1892 is the south half. Its architect was John Parkinson. James Stephen repeated it on the north side in 1901 and joined the two by a lower part with an arched door on Linden Avenue.
+
+The school district gives May 1892 for the opening, PCAD September. The scene opens it in May. In which month of 1901 the second half was ready is a guess.
+
+## The fit
+
+`python3 -m seattle.fits.fit_b_f_day` solves the cameras. The plan is that of Baist's atlas of 1908. FJ is solved on it, to about one pixel at 30 marks, and gives the heights:
+
+| Above the course of stone over the basement | |
+|---|---|
+| Windows of the lower floor | 1.1 to 4.3 m |
+| Windows of the upper floor | 6.1 to 9.1 m |
+| Eave of the two halves | 11.5 m |
+| Eave over the entry | 10.6 m |
+| Ridge | 16.2 m |
+| Chimneys | 19.8 m |
+
+Curtis stood across the street some seven metres above the ground, perhaps at a window.
+
+FH and FI are solved together, with one eye and one lens. The marks are the eaves of the school, the engine house, two churches with their spires, the Shorey House, the railway trestle in the lake and the shore. The school fits to about a pixel. The spires at Edgewater fit sideways and come out some seven pixels high, for the ground there is known on a coarse grid only. The eye is on the north slope of Queen Anne Hill, good to about 50 m.
+
+## The yard
+
+The picture of 1900 and FJ show a bare lot without a tree of the old forest. A fence of two white rails on square posts runs along Linden Avenue and the south side.
+
+- In 1900 clipped green hides the foot of the south and the east wall, short grass covers the lot, and one thin bare tree stands before the south front.
+- In about 1902 the hedge is gone and the yard is gravel and thin grass. Four young street trees stand just inside the fence on Linden Avenue, without leaves. The tallest, by the entry, is some nine metres high.
+- A flagpole of about 28 m stands by the fence, and a white pole with four cross arms in front of the entry.
+
+<!-- slopes -->
+
+<!-- neighbours -->
+
+## Open
+
+- The north side is in none of the pictures. It has the windows of the south side.
+- The doors on the west side are taken to be as those on the east. The panorama of 1908 shows only a deep shadow there.
+- What the school looked like inside is not known. The halls behind the arches are made up.
+- How far the south fence stood from the school, and where the fence ran on the other two sides.
+- The ground of the yard on the west side. Fremont Avenue was cut down later, and [a picture of 1909](https://digitalcollections.lib.washington.edu/digital/collection/lee/id/60) shows the new bank.

@@ -163,3 +163,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The boats to West Seattle, 1876 to 1903](west-seattle-ferries.md)
 - [Ballard and Salmon Bay](ballard.md)
 - [Fremont, 1888 to 1893](fremont.md)
+- [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)

@@ -2,6 +2,8 @@
 
 [DH, about 1891](http://127.0.0.1:3000/?photo=DH) · [DI, about 1890](http://127.0.0.1:3000/?photo=DI) · [DJ, 1893](http://127.0.0.1:3000/?photo=DJ) · [DK, 1892](http://127.0.0.1:3000/?photo=DK)
 
+[The B. F. Day School](b-f-day-school.md) has a page of its own, with the views of 1902.
+
 Fremont was platted in 1888 at the outlet of Lake Union. The scene had it from two sources. The Sanborn map of 1893 gives the buildings by the lake. Koch's view of 1891 gives the rest, and it is 100 metres off or worse here. No photograph had been used. Four are now fitted, and the shore, the streets, the trestle, the mills and the houses on the hill follow them.
 
 ## The photographs
