@@ -1,6 +1,7 @@
 """Poles, trees and the slope on Third above Pine, read from photograph CY.
 
-    python3 -m seattle.fits.fit_third_avenue_yards --write    writes yards-third-avenue-1903.json
+    python3 -m seattle.fits.fit_third_avenue_yards --write    writes yards-third-avenue-1903.json,
+    and its three lines in streets.json and railways.json
 
 A foot is where its ray meets the height given here for the ground, a top is read on the upright over it.
 The height of Third follows from the width of the plank walk and of the rails, which must be the same
@@ -35,7 +36,7 @@ def main():
                 "high": [high[i] for i in order], "arms": arms, **LIFE, "why": why,
                 "guessed": "start, and the height of the ground at the feet, to about 1 m"}
 
-    out = [
+    streets = [
         {"id": "VY0101", "kind": "street", "name": "Third Avenue", "now": "3rd Avenue",
          "line": [[-109.3, 451.5], [-109.3, 470], [-109.2, 495], [-109.1, 519], [-109, 552]], "width": 13, "surface": "dirt",
          "walks": [0, 0], "level": [-10.9, -7.0, -1.5, 3.2, 8.1], "bank": 1.2, "step": 3, **LIFE,
@@ -47,6 +48,8 @@ def main():
         {"id": "VY0103", "kind": "street", "name": "Plank walk on Third", "line": [[-114.6, 455], [-114.3, 495], [-113.9, 519]], "width": 2.1,
          "surface": "plank", "walks": [0, 0], "level": [-10.0, -1.35, 3.35], **LIFE, "start": 1903,
          "why": "A new walk of cross planks between two timbers in CY.", "guessed": "how far it goes up the hill"},
+    ]
+    out = [
         poles("VY0104", "Poles at the northwest corner of Third and Pine", 2, "Three dark poles stand together at the corner in CY.",
               (1100, 1245, -10.4, 1096, 1000), (1126, 1240, -10.4, 1122, 1035)),
         poles("VY0105", "New poles on the bank of Third", 0, "Pale new poles without arms in CY.",
@@ -67,6 +70,14 @@ def main():
     ):
         out.append({"id": id, "kind": "plants", "name": name, "sort": sort, "at": at, **LIFE, "why": why,
                     "guessed": "start, the kind, and how far each stands from the camera"})
+    if "--write" in sys.argv:
+        for name in ("streets", "railways"):
+            path = f"data/later/ground/{name}.json"
+            with open(path) as file:
+                rows = [r.rstrip(",") for r in file.read().split("\n")[1:-2] if '"id": "VY01' not in r]
+            rows += [json.dumps(q) for q in streets if (q["kind"] == "street") == (name == "streets")]
+            with open(path, "w") as file:
+                file.write("[\n" + ",\n".join(rows) + "\n]\n")
     lines = ",\n".join(json.dumps(q) for q in out)
     if "--write" in sys.argv:
         with open("data/later/ground/yards-third-avenue-1903.json", "w") as file:
