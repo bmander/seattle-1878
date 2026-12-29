@@ -18,16 +18,16 @@ export const LEVEL = -51.6; // the deck of the wharf that comes to stand here, D
 export const CAP = LEVEL - 0.36; // the top of a pile that is cut off for its cap
 
 // --- The job. ---
-// Six bents of eight piles, one row after the other from the north, and in a row from the
-// old deck outward, so that the scow never has to cross what it has driven.
-const BENTS = 6;
-export const each = 8, APART = 3.2; // piles in a row, and metres between them
+// Eight bents of six piles. A bent stands across the wharf and is driven from the north, and the next
+// one stands farther out, so that all that has been driven is ahead of the scow and clear of its lines.
+const BENTS = 8;
+export const each = 6, SPAN = 4.04, APART = 3.2; // piles in a bent, and metres between them and between bents
 export const stakes = Array.from({ length: BENTS * each }, (_, i) => {
   const bent = Math.floor(i / each);
-  return { i, bent, x: -410.4 - APART * (i % each), y: -8.4 - 4.04 * bent };
+  return { i, bent, x: -410.4 - APART * bent, y: -8.4 - SPAN * (i % each) };
 });
 // Where the piles lie in their boom, and where the scow has to lie to take one on.
-export const boom = { x: [-441, -423.5], y: [-49.5, -40.4], berth: [-431, -36.9] };
+export const boom = { x: [-441, -423.5], y: [-49.5, -40.4], berth: [-431, -36.4] };
 // Where the scow lies when the work begins: out in the bay, clear of the stakes and of the boom.
 export const mooring = [-445.5, -23];
 // What stands already: the deck of 1878, which the new wharf goes on from.

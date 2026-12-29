@@ -2,8 +2,10 @@ import { Vector3 } from "three";
 import { SpotVoice, loader } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { outputs, quiet } from "./driverVoice.js";
+import { LINES } from "./mooring.js";
 // Places the voice of the pile driver around the listener: one worklet with four outputs, as
 // house/houseSound.js has for the wagon and the carpenters.
+const { max } = Math;
 const FAR = 420; // metres from which one hears the hammer
 const PATIENCE = 4; // seconds out of hearing before the voice is let go
 const AIR = 330; // metres that a sound goes in a second
@@ -21,7 +23,7 @@ export const heard = {
   oil: () => [["lever", 0.35, 0], ["splash", 0.08, 0.15]], up: () => [["lever", 0.5, 0]], dry: () => [["lever", 0.6, 0]],
   hook: () => [["splash", 0.5, 0.2], ["wood", 0.4, 0.3]], slung: () => [["bump", 0.6, 0], ["splash", 0.6, 0.1]],
   pitch: () => [["splash", 0.7, 0], ["lever", 0.6, 0]], stands: () => [["splash", 0.8, 0], ["ring", 0.4, 0.1]],
-  split: () => [["part", 1, 0]], bump: (v) => [["bump", clamp(0.4 + v), 0]], fast: () => [["lever", 1, 0]], loose: () => [["lever", 1, 0], ["splash", 0.3, 0.4]],
+  slips: () => [["bump", 0.4, 0], ["lever", 0.8, 0.1]], split: () => [["part", 1, 0]], bump: (v) => [["bump", clamp(0.4 + v), 0]], fast: () => [["ring", 1, 0], ["ring", 0.8, 0.35], ["lever", 0.7, 1]], loose: () => [["ring", 1, 0], ["splash", 0.3, 0.9]],
   wreck: (what) => (what === "line" ? [["part", 1.2, 0], ["sill", 1, 1.5]] : what === "head" ? [["part", 1.3, 0], ["clang", 1, 0.05], ["burst", 0.5, 0.05]] : [["burst", 1.3, 0]]),
 };
 
@@ -52,7 +54,7 @@ export function driverSounds(getField = () => null) {
       const { engine, boiler, ctl } = d ?? {};
       Object.assign(state, d && dt > 0 ? {
         turns: engine.turns, beat: engine.beat, steam: clamp(boiler.pressure / 550), pop: +boiler.popped, whistle: boiler.whistle, pump: boiler.pumping, spit: engine.spit,
-        haul: +!!(!ctl.fast && d.hauling || ctl.pitch), run: d.hammer.v,
+        haul: ctl.pitch ? 1 : ctl.fast ? 0 : max(0.5 * d.hauling, clamp(max(...LINES.map((id) => d.moor.lines[id].pull)) / 9000)), run: d.hammer.v,
       } : quiet());
       voice.place(places, camera);
       voice.tell(state, gone);
