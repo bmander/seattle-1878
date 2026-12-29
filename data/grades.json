@@ -301,7 +301,7 @@
   [-470, [-7, -7, -7, -7, -7, -7, -7, -7, -6, -5, 1, 21]]],
  "roof_benches": {
   "note": "Gentle benches under the photographed roofs, including point 50. Rows are [u, v, half width, half depth, height].",
-  "pads": [[563.5, -215, 9, 6, 24.75], [540, -142.5, 6, 5, 30.2], [518, -178.5, 6, 6, 21.9], [440, -251.5, 6, 4, 4.9]]},
+  "pads": [[563.5, -215, 9, 6, 24.75], [531.5, -142.4, 6, 5, 27.4], [502.5, -175, 6, 6, 18.85], [440, -251.5, 6, 4, 4.9]]},
  "bridge_approach": -52.17,
  "sand_tongue": {"note": "Head of the large pile platform.", "level": -52.69, "slopes": [{"along": "y", "per_metre": 0.032, "from": -235}]},
  "fence_shelf": {"note": "Shallow shelf beneath the fence and sheds visible in King Street.", "level": -54.22, "slopes": [{"along": "y", "per_metre": 0.085, "from": -269}]},
