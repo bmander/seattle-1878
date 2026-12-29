@@ -163,7 +163,7 @@ def raised(piece, floor):
     for k in ('a', 'b'):
         if isinstance(p.get(k), list) and len(p[k]) == 3:
             p[k][2] += floor
-    for k in ('at', 'slope') if p['kind'] in ('sheet', 'courses') else ('line',) if p['kind'] == 'boards' else ():
+    for k in ('at', 'slope') if p['kind'] in ('sheet', 'courses') else ('line',) if p['kind'] == 'uprights' else ():
         if k in p:
             p[k] = [[*q[:-1], q[-1]+floor] for q in p[k]]
     return p
