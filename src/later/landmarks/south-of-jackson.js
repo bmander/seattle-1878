@@ -3,7 +3,8 @@
 // measurements. A comment names what is a guess.
 import { register } from "./index.js";
 import { corners, grow, round } from "../build.js";
-import { cresting, opening, pinnacle } from "./church-parts.js";
+import { mass } from "../mass.js";
+import { cresting, door, opening, pinnacle, porch, sides } from "./church-parts.js";
 
 // Academy of the Holy Names on Jackson between Seventh and Eighth, opened in 1884. The front
 // looks west, so u runs south and v east. z = 0 is the foot of the wall at the north west corner.
@@ -194,4 +195,59 @@ register("jackson-academy", (kit) => {
     for (const [p, q] of [[a, b], [b, d], [d, e]]) kit.rail(p, q, low + 4.75, { skin: trim, high: 0.95 });
     for (const [p, q] of [[[N, v + 1.4], [N - 1.45, v + 1.4]], [[N - 1.45, v - 1.4], [N, v - 1.4]]]) kit.rail(p, q, low, { skin: trim });
   });
+});
+
+// Dwelling at 409 South Ninth, below the academy. JU shows the front to the east: a steep gable
+// with a carved peak, a bay of two storeys with a small roof at each, and a pilaster at each
+// corner. The plan is the map of 1893. Guesses: the sides, the back, the stair and the colours.
+register("south-ninth-gothic", (kit, record) => {
+  const [w, d] = record.size, l = w / 2, f = -d / 2, high = record.wall, rise = record.rise, paint = "grey", trim = "white", t = "plain/" + trim, skin = "roof/shingle";
+  const look = kit.facade({ on: "clapboard", paint, trim, bays: 0, storeys: 1, foot: "boards" }), part = (m) => mass({ over: 0.3, trim, ...m });
+  kit.body([
+    part({ size: [w, d], high, rise, ridge: "in", over: 0.45 }),
+    part({ at: [2.5, 6.2], size: [4.5, 3], high: 4.4, rise: 2.2, ridge: "across" }),
+    part({ at: [-3.8, 2.2], size: [2, 3], high: 3.6, rise: 1.2, ridge: "across" }),
+    part({ at: [-3.4, 6.2], size: [3.7, 3.6], high: 2.5, rise: 1.6, roof: "lean", up: "right" }),
+    part({ at: [0.9, 7.1], size: [4.7, 4.7], high: 2.6, rise: 1.2, roof: "lean", up: "front" }),
+  ], { dress: () => look });
+  const [front, right, back, left] = sides(-l, f, l, -f), c = l + 0.3, win = { w: 0.72, h: 1.75, trim, ring: 0.12, bars: [2, 2] };
+  // The bay, lower storey and upper storey, each three sided.
+  const bay = (half, out, z0, z1, roof) => {
+    const m = c - l, path = [[m - half, f], [m - half + out * 0.7, f - out], [m + half - out * 0.7, f - out], [m + half, f]];
+    for (let i = 0; i < 3; i++) kit.wall(path[i], path[i + 1], z1 - z0, look, z0 ? { from: z0, foot: 0 } : {});
+    const o = path.map(([u, v], i) => [u + (i < 2 ? -0.2 : 0.2), v - (i % 3 ? 0.22 : 0)]), e = [[m - half * 0.5, f], [m + half * 0.5, f]];
+    kit.plane([[...o[0], z1], [...o[1], z1], [...e[0], z1 + roof]], skin);
+    kit.plane([[...o[1], z1], [...o[2], z1], [...e[1], z1 + roof], [...e[0], z1 + roof]], skin);
+    kit.plane([[...o[2], z1], [...o[3], z1], [...e[1], z1 + roof]], skin);
+    kit.fine(() => { for (let i = 0; i < 3; i++) kit.beam([...o[i], z1 - 0.1], [...o[i + 1], z1 - 0.1], 0.1, 0.22, t); });
+    return path;
+  };
+  const low = bay(1.15, 0.8, 0, 3.3, 0.5), up = bay(0.95, 0.6, 3.75, 6.2, 0.75);
+  for (const [path, y] of [[low, 0.9], [up, 0.5]]) {
+    const long = Math.hypot(path[2][0] - path[1][0], path[2][1] - path[1][1]);
+    const from = path === up ? 3.75 : 0;
+    for (const x of [0.27, 0.73]) opening(kit, path[1], path[2], { ...win, x: long * x, y: from + y, w: 0.44, ring: 0.07, bars: [1, 2] });
+  }
+  kit.fine(() => {
+    for (const [a, b, x] of [[...front, 0.17], [...front, w - 0.17]]) {
+      const p = kit.onWall(a, b);
+      kit.bar(p, x - 0.17, x + 0.17, 0, high - 0.35, 0.07, t);
+      kit.bar(p, x - 0.3, x + 0.3, high - 0.45, high - 0.1, 0.24, t);
+    }
+    // The peak: a small arched board under a point.
+    const v = f - 0.47, z = high + rise;
+    kit.beam([-0.55, v, z - 0.42], [0.55, v, z - 0.42], 0.08, 0.13, t);
+    for (const s of [-1, 1]) kit.beam([s * 0.36, v, z - 0.4], [0, v, z + 0.62], 0.09, 0.2, t);
+    kit.post([0, v], z + 0.3, z + 1.3, 0.09, t);
+  });
+  kit.chimney([0.2, 0.4], high + rise - 0.5, high + rise + 1.3, { wide: 0.55, deep: 0.55 });
+  // The porch along the north side, with the door behind it.
+  const R = 4, b = 3.8, s = f + 0.4;
+  porch(kit, [[l, s], [R + 0.05, s], [R + 0.05, b], [l, b]], [[l, s], [l, s], [l, b], [l, b]], { eave: 2.75, rise: 0.8, trim, every: 2.2, foot: "boards", ways: [[1, 0.5, 1.3]] });
+  door(kit, ...right, { x: 1.6, y: 0, w: 1, h: 2.2, trim, light: 0.4 });
+  for (const x of [3.8, 6.4]) opening(kit, ...right, { ...win, x, y: 0.7 });
+  for (const x of [2.2, 7.6]) opening(kit, ...left, { ...win, x, y: 0.7 });
+  opening(kit, ...back, { ...win, x: l, y: high - 0.4, h: 1.5 });
+  opening(kit, [4.75, 7.7], [0.25, 7.7], { ...win, x: 1, y: 0.7 });
+  opening(kit, [-5.25, 8], [-5.25, 4.4], { ...win, x: 1.8, y: 0.6, h: 1.4 });
 });

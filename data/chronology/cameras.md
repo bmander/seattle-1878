@@ -171,6 +171,8 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | ET · City Hall and the police station, from above | 1901.2 | 1903.5 | 1902.5 | The rooms on the stable are not there in a picture that the library dates 1901, and the lot of the Yesler mansion is empty. The museum says about 1900. The map of 1905 has the rooms. The year is a guess. |
 | IA · Belltown from the brow of Denny Hill | 1882.5 | 1882.85 | 1882.73 | Watkins 5226, the plate before BE, with the same ship at the same wharf. |
 | IB · Belltown and Denny Hill from the water | 1879.6 | 1882.5 | 1881 | The library writes probably 1880. A house stands at Front and Pine that Peterson’s view of 1878 does not have, and the coal wharf at Pike has lost its deck. |
+| IM · Union Street and the University over Louch’s grocery | 1888.28 | 1889.3 | 1888.6 | Hams of 1888 on the mount. The first Central School has burned and the brick one is not up. The trees are in leaf. |
+| IN · From the cupola of the University to the hospital and the school | 1887.1 | 1888.27 | 1887.85 | 1887 on the back. The hospital has its tower and the wooden school still stands. The trees have no leaves. |
 
 **Weak dates.** BD, BF and BG, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 

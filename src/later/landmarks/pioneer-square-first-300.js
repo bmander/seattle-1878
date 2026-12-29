@@ -5,7 +5,7 @@
 // and the bays of wood are measured to about 0.1 m. The third bay of the Hambach house lies half outside the picture and
 // repeats the first. Colors are a guess, only light and dark is certain, and so are the walls toward the yards.
 import { register } from "./index.js";
-import { BRICK, SAND, angle, pier, shell, side } from "./pioneer-square-parts.js";
+import { BRICK, ROCK, SAND, angle, pier, shell, side, strip } from "./pioneer-square-parts.js";
 import { Front, blank, entry, rear, ringOf, roofOver, shop, wins } from "./street-front.js";
 
 const TERRA = "plain/terracotta", WOOD = "plain/cream";
@@ -154,4 +154,34 @@ register("ps-hambach", (kit, record, plan) => {
   });
   shell(kit, ring, TOP - 0.3, "brick");
   roofOver(kit, ring, 15.6, { parapet: 1.2, lights: [[-3, 0, 2.4, 6], [3, 6, 2.4, 6]], huts: [[4, -8, 3, 3]] });
+});
+
+// 309 First Avenue South, the Maud Building. No view before 1903 shows its front plainly. Asahel Curtis 2033 of about
+// 1906 has it at a slant, with the great cornice, and Victor Steinbrueck's elevation of 1969, after which the widths and
+// heights are read, has the same openings and the year 1889 on the wall.
+register("ps-maud-building", (kit, record, plan) => {
+  const ring = ringOf(plan.q), [a, b] = ring, STONE = "ashlar/sandstone", EAVE = 14, TOP = 15.5;
+  const f = new Front(kit, a, b, { levels: [0, 4.6, 8.6, 12.4, EAVE], skin: STONE, stone: SAND, foot: ROCK, wood: "brown", high: TOP, deep: 0.3 });
+  const k = f.l / 9.1, at = [1.57, 3.42, 5.9, 7.6].map((x) => x * k);
+  strip(f, 0, 4.6, [[1.28 * k, entry({ w: 1.35, h: 3.8, back: 0.8, ring: 0.45, ringSkin: SAND })], [5.56 * k, shop({ w: 6.05 * k, h: 3.75 })]]);
+  strip(f, 4.6, 8.6, at.map((x) => [x, wins(1, { w: 1.14, h: 2.55, sill: 0.6, up: 3 })]));
+  strip(f, 8.6, 12.4, at.map((x) => [x, wins(1, { w: 1.14, h: 2.7, sill: 0.65, head: 2, up: 3, ring: 0.32, ringSkin: SAND })]));
+  strip(f, 12.4, EAVE, at.map((x) => [x, wins(1, { w: 0.92, h: 0.78, sill: 0.5, up: 1, ledge: false })]));
+  f.rect(0, f.l, EAVE, TOP, STONE);
+  kit.cornice([a, b], EAVE, { high: 1.15, out: 1.15, skin: "brown", style: "bracket", every: 0.8, closed: false });
+  kit.fine(() => {
+    // Two iron posts carry the beam over the shop.
+    for (const x of [4.63, 6.7]) f.column(x * k, 0, 3.75, 0.14, 0.02, "plain/brown");
+    f.bar(2.5 * k, f.l, 3.75, 4.3, 0.1, "plain/brown");
+    f.bar(2.3 * k, f.l, 4.3, 4.5, 0.28, "plain/brown");
+    for (const x of at) {
+      f.bar(x - 0.78, x + 0.78, 7.76, 8.15, 0.06, SAND);
+      f.bar(x - 0.57, x + 0.57, 6.8, 6.98, -0.15, "plain/brown");
+      for (let i = 0; i < 4; i++) for (const y of [8.32, 8.62]) f.bar(x - 0.56 + i * 0.28, x - 0.32 + i * 0.28, y, y + 0.24, 0.05, TERRA);
+    }
+    kit.letters("MAUD", f.at(4.15 * k), f.at(5.1 * k), 13.25, 0.26, { ink: "brown", out: 0.03, font: 1 });
+    kit.letters("1889", f.at(4.25 * k), f.at(5 * k), 12.9, 0.24, { ink: "brown", out: 0.03, font: 1 });
+  });
+  shell(kit, ring, TOP - 0.6);
+  roofOver(kit, ring, 14.2, { parapet: 0.7, lights: [[0, 2, 2, 3]], chimneys: [[-4, 6], [4, -4]] });
 });

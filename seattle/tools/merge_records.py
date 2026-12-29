@@ -101,8 +101,19 @@ def together(old, ours, theirs):
         elif all(isinstance(v, str) and v for v in (va, vb, vo)) and (va.startswith(vo+' ') or vb.startswith(vo+' ')):
             # One added a sentence to a text that the other wrote anew.
             out[f] = va+vb[len(vo):] if vb.startswith(vo+' ') else vb+va[len(vo):]
+        elif f == 'why' and all(isinstance(v, str) and v for v in (va, vb)):
+            # Both wrote it anew. The sentences of both stay, but not one that either took out.
+            mine, yours, before = (re.split(r'(?<=[.])\s+(?=[^a-z])', v or '') for v in (va, vb, vo))
+            out[f] = ' '.join([s for s in mine if s in yours or s not in before]+[s for s in yours if s not in mine and s not in before])
         else:
             both.append(f)
+    if 'line' in both:
+        # Heights and gauges go point by point with the line.
+        for f in ('level', 'apart'):
+            if f in a:
+                out[f] = a[f]
+            else:
+                out.pop(f, None)
     marks = (', ', ': ') if '": ' in ours else (',', ':')
     text = json.dumps(out, ensure_ascii=False, separators=marks)
     lead = ours[:len(ours)-len(ours.lstrip())]

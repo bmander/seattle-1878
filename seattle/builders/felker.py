@@ -23,7 +23,7 @@ def build(t,frame,register,barrier,cp):
  u,v,ridge=peak
  z=ridge-H;g=ridge-G;top=ridge-E
  prof=parts(peak,stack)
- from seattle.builders import peninsula
+ from seattle.builders import peninsula,king_street_1880 as king
  site=peninsula.landform(t,frame)
  x,y=frame(0,0)
  t.fittings.begin("S406")
@@ -208,12 +208,16 @@ def build(t,frame,register,barrier,cp):
   for y0 in (s-.14,e+.14):wall(22,(L0,y0,top0-.1),(L1,y0,top1-.1),(L1,y0,top1),(L0,y0,top0))
   wall(22,(L0,s-.14,top0-.1),(L0,e+.14,top0-.1),(L0,e+.14,top0),(L0,s-.14,top0))
   lod(1)
-  for j in range(1,ceil((r-l)/.24)):
-   q=l+.24*j
-   for y0 in (s-.012,e+.012):b(16,q,y0,foot,.022,.03,lo+k*(q-l)-foot)
-  for j in range(1,ceil((e-s)/.24)):
-   for x0 in (l-.012,r+.012):b(16,x0,s+.24*j,foot,.03,.022,(lo if x0<X else hi)-foot)
+  # Rough upright boards of uneven tone, and rows of shingles above, from AL.
+  for n,(p0,p1,h0,h1) in enumerate((((l,s-.02),(r,s-.02),lo,hi),((r,e+.02),(l,e+.02),hi,lo),((l-.02,e),(l-.02,s),lo,lo),((r+.02,s),(r+.02,e),hi,hi))):
+   P0,P1=point(*p0,h0),point(*p1,h1)
+   king.boards(t,P0[:2],P1[:2],foot,h0,h1,[7,12],n)
+  if cover==15:king.shingles(t,point(L0,e+.14,top0+.02),point(L0,s-.14,top0+.02),point(L1,s-.14,top1+.02),point(L1,e+.14,top1+.02),[12,24],.22)
   if cover==22:
+   # Its long boards run down the slope.
+   for j,ink in enumerate((21,17,24,19,15,22,18,25,20)):
+    q0,q1=[s-.14+(e-s+.28)*q/9 for q in (j,j+1)]
+    F(48,*((*point(X0,Y0,Z0+.02),u0,v0,ink) for X0,Y0,Z0,u0,v0 in ((L0,q0,top0,0,0),(L1,q0,top1,0,200),(L1,q1,top1,255,200),(L0,q1,top0,255,0))))
    for j in range(1,ceil((e-s)/.3)):wall(16,(L0,s+.3*j,top0+.012),(L1,s+.3*j,top1+.012),(L1,s+.3*j+.03,top1+.012),(L0,s+.3*j+.03,top0+.012))
   lod(0)
  lean(west,east,south,north,low,high,15,.05)

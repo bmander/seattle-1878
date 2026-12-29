@@ -16,6 +16,8 @@ from seattle.tools.photo_desk import Desk
 FILE = DATA/'later/ground/yards-lake-union.json'
 TIME = {"built": [1884.75, 1893.5], "start": 1890, "gone": [1893.5, None]}
 WHEN = {'JH': {"built": [1893.5, 1902.0], "start": 1899, "gone": [1905.0, None]}, 'JG': {"built": [1890.8, 1893.5], "start": 1890.9}}
+# The poles of JG stand on the bed of the lake, so far below the planks.
+BELOW = {'JG': 6.5}
 
 # id, name, style, feet, why
 FENCES = {
@@ -78,8 +80,17 @@ def top(desk, foot, y):
     return float(np.interp(-y, -rows, zs)-foot[2])
 
 
+def thomas():
+    """The lots along Thomas Street, which climbs west of Westlake Avenue: the feet of the grocery and the cottage in JH."""
+    corner, west, south = np.array((497, 1379)), np.array((-.8375, .5455)), np.array((-.5455, -.8375))
+    spots = [[*(corner+w*west+s*south).round(1).tolist(), z] for w, z in ((18.5, -37.3), (22, -36.9), (27, -36.5), (33, -36.4), (40, -36.5)) for s in (4, 8, 12)]
+    outline = [c for w, s in ((16, .5), (46, .5), (46, 18), (16, 18)) for c in (corner+w*west+s*south).round(1).tolist()]
+    return {'id': 'Y-lake-union-thomas', 'name': 'Lots on the south side of Thomas Street west of Westlake Avenue', 'kind': 'yard', 'outline': outline, 'fade': 2.5, 'step': 2, 'spots': spots, 'built': [1884.6, 1890.95], 'start': 1890.5, 'gone': [1903.5, None],
+            'why': 'JH shows the walk of Thomas Street climb 1.7 m along the side of the grocery and on to the cottage. The ground of the scene is level there.', 'guessed': 'The year, the depth of the lots, and the ground beyond 24 m from the corner.', 'sources': ['photograph JH', 'docs/research/lake-union.md']}
+
+
 def rows():
-    out = []
+    out = [thomas()]
     for table, kind in ((FENCES, 'fence'), (POLES, 'pole line'), (PLANTS, 'plants')):
         for letter, items in table.items():
             desk = Desk(letter)
@@ -90,7 +101,7 @@ def rows():
                     row |= {'style': sort, 'line': [[round(float(c), 1) for c in p[:2]] for p in feet]}
                 else:
                     feet = [desk.foot(*p) for p, _ in points]
-                    high = [round(top(desk, p, y), 1) for p, (_, y) in zip(feet, points)]
+                    high = [round(top(desk, p, y)+BELOW.get(letter, 0), 1) for p, (_, y) in zip(feet, points)]
                     at = [[round(float(c), 1) for c in p[:2]] for p in feet]
                     row |= {'line': at, 'high': high, 'arms': sort} if kind == 'pole line' else {'sort': sort, 'at': [p+[h] for p, h in zip(at, high)]}
                 guessed = ['The years']+[g for g in guess if g]
@@ -104,4 +115,4 @@ if __name__ == '__main__':
     if '--write' in sys.argv:
         FILE.write_text(text)
     for r in found:
-        print(r['id'], r.get('line') or r.get('at'), r.get('high', ''))
+        print(r['id'], r.get('line') or r.get('at') or r.get('spots'), r.get('high', ''))
