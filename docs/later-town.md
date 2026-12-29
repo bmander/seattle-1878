@@ -74,6 +74,8 @@
 
 **Beacon Hill, the cove and the academy** are fitted to the panorama CG and CH of about 1885 and to BX. [Their page](research/beacon-panorama.md) has the cameras, 30 measured houses and the guesses. `seattle/fits/fit_beacon_panorama.py` solves them, and `src/later/landmarks/beacon-panorama.js` has the models.
 
+**The ground south of Jackson Street** is fitted to JS, JT, JU and JW, which share the Academy of the Holy Names, and to JX, the yard at King Street about 1886. [Its page](research/south-of-jackson.md) has the cameras, the measured houses and what is still open. `seattle/fits/fit_south_of_jackson.py` solves them, and `src/later/landmarks/south-of-jackson.js` and `king-street-yard.js` have the models.
+
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EU of about 1890, EV of about 1898 and EW of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.
 
 **The cove, the trestles and two houses on Twelfth** are fitted to BC and BS of 1882, BX, CG and CH. [Their page](research/beacon-railway.md) has the camera of BC, solved from the houses on the map of 1893, and tells what is measured and what is a guess.
