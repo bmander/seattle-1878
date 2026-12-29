@@ -1,6 +1,6 @@
 import { drawing, plate } from "../machinery/workshop.js";
 import { chance } from "../power/powerWalls.js";
-import { abs, cos, hypot, lining, max, min, PI, piece, raised, round, sin, toned } from "../hotel/hotelWood.js";
+import { abs, cos, hypot, lining, max, min, PI, piece, raised, round, sin, toned, without } from "../hotel/hotelWood.js";
 import { photograph } from "./surfaces.js";
 // The furniture of the house with the tower, as shops sold it about 1880. Every piece has a
 // frame of its own: x to the right of who stands before it, y toward them, z up from its foot.
@@ -69,8 +69,11 @@ export function bracketed(b, g, [x, y, z], by) {
 // A picture on a wall at x, its middle at the height z, on a cord from a nail above it.
 export function framed(kit, b, g, put, x, z, w, h, name, { mat = 0.05, frame = "walnut", nail = 0.28, lean = 0.02 } = {}) {
   const on = (u, o, v) => put(x + u, o + 0.012 + lean * (0.5 + v / h), z + v), W = w / 2 + mat, H = h / 2 + mat, f = 0.045;
-  if (mat) piece(b, "linen", on, [-W, W], [0, 0.004], [-H, H], 2);
-  const picture = plate(kit.paper(photograph(name, kit.wake)), on(0, 0.0055, 0), [0, 1, 2].map((i) => on(1, 0, 0)[i] - on(0, 0, 0)[i]), [0, 1, 2].map((i) => (on(0, 0, h)[i] - on(0, 0, 0)[i]) / hypot(1, lean) / h), w, h);
+  // Cut a window in the mat. At an oblique view a solid backing can
+  // otherwise win the depth test against the picture just above it.
+  if (mat) for (const [a, c, lo, hi] of without([-W, W, -H, H], [[-w / 2, w / 2, -h / 2, h / 2]]))
+    piece(b, "linen", on, [a, c], [0, 0.004], [lo, hi], 2);
+  const picture = plate(kit.paper(photograph(name, kit.wake)), on(0, 0.008, 0), [0, 1, 2].map((i) => on(1, 0, 0)[i] - on(0, 0, 0)[i]), [0, 1, 2].map((i) => (on(0, 0, h)[i] - on(0, 0, 0)[i]) / h), w, h);
   picture.name = name;
   kit.hang(picture);
   // Two steps of moulding, the inner gilded.
@@ -97,7 +100,7 @@ const dim = () => drawing(256, 512, (c, w, h) => {
 });
 // A mirror, which the old silver has dimmed.
 export function mirror(kit, b, g, put, [x0, x1], [z0, z1], y = 0) {
-  piece(b, "slate", put, [x0, x1], [y, y + 0.004], [z0, z1], 2);
+  piece(b, "slate", put, [x0, x1], [y - 0.005, y - 0.004], [z0, z1], 2);
   const o = put(0, 0, 0), r = put(1, 0, 0).map((v, i) => v - o[i]);
   kit.hang(plate((kit.drawn.mirror ??= kit.paper(dim())), put((x0 + x1) / 2, y + 0.005, (z0 + z1) / 2), r, [0, 0, 1], x1 - x0, z1 - z0));
   g.face("white", put(x0, y + 0.006, z0), put(x1, y + 0.006, z0), put(x1, y + 0.006, z1), put(x0, y + 0.006, z1));
