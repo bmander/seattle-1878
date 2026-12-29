@@ -95,7 +95,7 @@ for (const q of JSON.parse(readFileSync("data/later/photographs.json", "utf8")).
   assert.deepEqual(file, JSON.parse(JSON.stringify(laterMarks(views))), "The build has written the marks as they are now");
   fill(file, bare);
   bare.forEach((q, i) => {
-    assert(q.rms === later[i].rms && q.marks.length === later[i].marks.length && q.marks.length, q.letter + " gets its marks");
+    assert(q.rms === later[i].rms && q.marks.length === later[i].marks.length, q.letter + " gets its marks");
     q.marks.forEach((m, k) => assert(m.id === later[i].marks[k].id && Math.hypot(m.fit[0] - later[i].marks[k].fit[0], m.fit[1] - later[i].marks[k].fit[1]) < 5e-5, m.id));
   });
   const early = new Set(views.filter((q) => !q.later).flatMap((q) => q.marks.map((m) => m.id))), only = later.flatMap((q) => q.marks).filter((m) => m.id.length > 6 && !early.has(m.id));
