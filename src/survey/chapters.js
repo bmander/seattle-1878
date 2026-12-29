@@ -24,6 +24,7 @@ export const titles = {
   "horton-home": "The home of Dexter Horton, about 1888",
   "third-avenue-school": "Third Avenue schoolhouse",
   "seneca-wharves": "The wharves at Seneca Street",
+  "ocean-dock": "The Ocean Dock and the old wharves, 1882 and 1888",
   "plymouth-church": "First Plymouth Congregational Church",
   "brown-church": "Brown Church at Second Avenue",
   "madison-above-second": "Madison above Second",
@@ -145,6 +146,7 @@ export function chapters(site) {
   if (district === "Beacon Hill") add("beacon-panorama"), add("beacon-railway");
   if (district === "Beacon Hill") add("beacon-panorama","gas-cove");
   if (district === "Seneca wharves") add("seneca-wharves");
+  if (["S1533","S1545","S1546","S1547","S1548","S1549","S1554","S1557"].includes(id)) add("ocean-dock");
   if (district === "Below Front Street" || id === "S260") add("beach-below-front");
   if (id === "S260") add("denny-residence");
   if (id === "S072") add("denny-front-street");

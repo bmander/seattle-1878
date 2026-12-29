@@ -11,7 +11,7 @@
 // u runs south along the wharf, v towards the town. Both stand on the planks.
 import { register } from "./index.js";
 import { corners } from "../build.js";
-import { cargo, onDeck, onRoof, slider } from "./works-parts.js";
+import { cargo, gap, onDeck, onRoof, slider } from "./works-parts.js";
 
 const PAINT = "barn";
 const wallOf = (kit) => kit.facade({ on: "boards", paint: PAINT, trim: PAINT, bays: 0, foot: "boards", corners: false, lit: 0 });
@@ -48,11 +48,17 @@ register("cps-ocean-dock", (kit, record, plan) => {
     kit.cylinder([p[0], p[1]], p[2] + 2.85, p[2] + 3.1, 0.2, 0.2, { sides: 8, skin: "plain/iron" });
     kit.beam([p[0], p[1], p[2] + 0.12], [p[0] - 3.6, p[1], p[2] + 0.12], 0.22, 0.22, "plain/iron");
   });
-  // West side, towards the ships: a row of doors. CQ shows them, some of them open.
-  for (const x of [0.11, 0.3, 0.5, 0.7, 0.89]) door(kit, a, b, w * x, 3.4, 3.2, 0.5);
+  // West side, towards the ships. The doors hang where CQ has them, two of them half open.
+  const x = (u) => u + w / 2;
+  door(kit, a, b, x(-22.2), 4.0, 3.0, 0.4);
+  door(kit, a, b, x(-12.6), 5.8, 3.2, 2.3);
+  gap(kit, a, b, x(-3.6), { wide: 1.65, high: 3.0, trim: PAINT });
+  door(kit, a, b, x(-1.4), 2.7, 3.1, 0.4);
+  door(kit, a, b, x(9.6), 5.0, 3.2, 0.3);
+  door(kit, a, b, x(19.3), 4.6, 3.5, 2.6);
+  gap(kit, a, b, x(22.9), { wide: 2.1, high: 3.4, trim: PAINT });
   for (const x of [0.2, 0.5, 0.8]) door(kit, c, e, w * x, 3.4, 3.2, 0.5);
   door(kit, e, a, d / 2, 3.6, 3.4, 0.5);
-  cargo(kit, [-w / 2 + 3, -d / 2 - 4.2, w / 2 - 4, -d / 2 - 1.5], 16);
 });
 
 register("cps-city-dock", (kit, record, plan) => {
@@ -210,5 +216,37 @@ register("cps-city-dock-rail", (kit, record) => {
     kit.box([c[0] - 0.22, c[1] - 0.22, 0.5], [c[0] + 0.22, c[1] + 0.22, 1.75], "plain/iron");
     kit.cylinder(c, 1.7, 3.1, 0.035, 0.035, { sides: 6, skin: "plain/iron" });
     kit.lathe(c, [[0, 3.0], [0.2, 3.1], [0.24, 3.28], [0.18, 3.46], [0, 3.5]], { sides: 12, skin: "plain/white" });
+  });
+});
+
+// Fender piles of the west edge of the Ocean Dock, metres along the dock, from CQ.
+const EDGE = [[-36.4, -21.74], [-18.4, -21.88], [-9.1, -20.9], [3.65, -20.41], [14.6, -20.46], [22.7, -19.65], [31.4, -19.74], [35.9, -18.7]];
+const PILES = [-36.4, -34.5, -32.7, -30.6, -29.2, -27.8, -26.5, -25.2, -23.5, -22.2, -20.9, -18.8, -17.7, -14.4, -13.2, -12.3, -11.4, -10.2, -9.1, -8.4, -7.2, -5.7, -4.5, -3.3, -2.4, -1.2, 0.8, 2.1, 4.1, 4.8, 6.2, 8, 9.3, 11.7, 12.7, 15.5, 16.1, 17, 19.6, 22.1, 22.7, 23.5, 25.8, 26.7, 30, 30.7, 32.3, 32.8, 33.4, 35.5];
+const edge = (u) => { const i = Math.max(1, EDGE.findIndex((p) => p[0] >= u)), [p, q] = [EDGE[i - 1], EDGE[i]]; return p[1] + ((q[1] - p[1]) * (u - p[0])) / (q[0] - p[0]); };
+
+register("cps-ocean-dock-edge", (kit) => {
+  // VR0007. The outer edge of the dock: piles close together at the north end and in pairs to
+  // the south, their heads bleached, with a double cap between the pairs. On the planks lie a
+  // heap under white canvas, two crates and sawn timber.
+  onDeck(kit, 0);
+  kit.fine(() => {
+    for (const u of PILES) {
+      const tall = 0.12 + (kit.chance(0.22) ? 0.75 : 0.25 * kit.rand()), lean = 0.18 * (kit.rand() - 0.5), v = edge(u) - 0.28, r = 0.17 + 0.04 * kit.rand();
+      kit.beam([u + lean, v - 0.05, -4.65], [u, v, tall], 2 * r, 2 * r, "timber/canvas");
+    }
+    for (let i = 1; i < EDGE.length; i++) {
+      const [p, q] = [EDGE[i - 1], EDGE[i]];
+      kit.beam([...p, 0.14], [...q, 0.14], 0.32, 0.28, "timber/weathered");
+      for (const z of [-0.45, -0.95]) kit.beam([p[0], p[1] + 0.05, z], [q[0], q[1] + 0.05, z], 0.2, 0.26, "timber/weathered");
+    }
+    // The heap under canvas, a low ridge.
+    kit.walls([[3.7, -20], [6, -19.9], [6.1, -18.3], [3.6, -18.4]], 1.1, "plain/white");
+    kit.hip([3.55, -20.1, 6.15, -18.2], 1.1, 0.55, { over: 0.05, skin: "plain/white", trim: "white" });
+    for (const [u, l] of [[-0.6, 1.5], [2.6, 1.9]]) kit.box([u, -17.2, 0], [u + l, -16.1, 1.05], "boards/canvas");
+    kit.box([3.6, -16.2, 0], [4.5, -15.5, 0.8], "boards/canvas");
+    // Sawn timber at the north end and beside the edge.
+    for (let i = 0; i < 9; i++) kit.beam([-21 + 0.4 * kit.rand(), -19.6 + (i % 5) * 0.42, 0.18 + (i > 4 ? 0.34 : 0)], [-12.5 + kit.rand(), -18.4 + (i % 5) * 0.42, 0.18 + (i > 4 ? 0.34 : 0)], 0.36, 0.32, "timber/canvas");
+    for (let i = 0; i < 8; i++) kit.beam([-34 + 0.5 * kit.rand(), -19 + (i % 4) * 0.5, 0.2 + (i > 3 ? 0.4 : 0)], [-27 + kit.rand(), -19 + (i % 4) * 0.5, 0.2 + (i > 3 ? 0.4 : 0)], 0.42, 0.38, "timber/canvas");
+    for (let i = 0; i < 6; i++) kit.beam([20 + 0.4 * kit.rand(), -17.8 + i * 0.36, 0.16], [28 + kit.rand(), -17.7 + i * 0.36, 0.16], 0.3, 0.28, "timber/canvas");
   });
 });

@@ -66,6 +66,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The slope from Mill to Spring in Watkins 5211](mill-to-spring.md)
 - [The foot of Marion](foot-of-marion.md)
 - [The docks between Marion and Columbia in 1886](marion-docks.md)
+- [The backs of Front Street in CD and CF](ocean-dock-front.md)
 
 ## Marion to Cherry
 
@@ -146,6 +147,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Hill tract, 1889 to 1893](hill-tract.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The Ocean Dock, the City Dock and the wharves, 1882 and 1888](ocean-dock.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
 - [Seventh Street down to Fifth, 1891](court-house-hill.md)

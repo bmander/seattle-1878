@@ -94,7 +94,7 @@
   "S1541": {"built": [1869, 1878.42], "gone": [1878.42, 1884.6], "why": "Not on the map of 1884. Not in BH of 1869, where open water is at its place.", "sources": ["photograph BH"]},
   "S1542": {"built": [1869, 1878.42], "gone": [1889.43, 1889.43], "why": "Still there on the map of 1888, inside the burnt district of June 1889. Not in BH of 1869, where open water is at its place.", "sources": ["photograph BH"]},
   "S1543": {"built": [1869, 1878.42], "gone": [1889.43, 1889.43], "why": "Produce house on the maps of 1884 and 1888, a little shifted. Burnt in June 1889. Not in BH of 1869, where open water is at its place.", "sources": ["photograph BH"]},
-  "S1545": {"built": [1869, 1878.42], "gone": [1889.43, 1889.43], "why": "Still there on the map of 1888, inside the burnt district of June 1889. Not in BH of 1869, where open water is at its place.", "sources": ["photograph BH"]},
+  "S1545": {"built": [1869, 1878.42], "gone": [1878.42, 1882.7], "end": 1882.0, "guessed": ["end"], "why": "CA of 1882 has open deck at this place and another shed beside it, VR0008. The warehouse that the map of 1884 draws here is VR0012. Not in BH of 1869, where open water is at its place.", "sources": ["photograph BH", "photograph CA", "Sanborn 1884"]},
   "S1546": {"built": [1869, 1878.42], "gone": [1884.6, 1888.27], "why": "On the map of 1884. Another building or an empty lot in 1888. Not in BH of 1869, where open water is at its place.", "sources": ["photograph BH"]},
   "S1709": {"gone": [1889.43, 1889.43], "why": "Still there on the map of 1888, inside the burnt district of June 1889."},
   "S1717": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884."},
