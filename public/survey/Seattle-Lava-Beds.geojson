@@ -42622,7 +42622,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AC",
-    "notes": "A big shed of upright boards under a hipped roof stands on the wharf south of Yesler’s, before the end of the long shed. Two photographs of 1880 and 1881 show its south end, one from the bay and one from the south. They put it 19 m nearer the shore than the map of 1884, whose size fits. Glover draws a shed with a wide flat-arched door here in 1878. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Doors and windows. North side.",
+    "notes": "A big shed of upright boards under a hipped roof stands at the end of the wharf south of Yesler’s. It was the Talbot coal yard. A photograph of about 1876 shows its south end and its east side, where the northern part is open between posts. Two photographs of 1880 and 1881 show the south end. They put it 19 m nearer the shore than the map of 1884, whose size fits. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: North and west sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -43022,24 +43022,24 @@
      [
       [
        [
-        -122.33480083,
-        47.60013836
+        -122.33479287,
+        47.60013838
        ],
        [
-        -122.33463991,
-        47.60013836
+        -122.33467849,
+        47.60013838
        ],
        [
-        -122.33463991,
-        47.60030026
+        -122.33467849,
+        47.60030027
        ],
        [
-        -122.33480083,
-        47.60030026
+        -122.33479287,
+        47.60030027
        ],
        [
-        -122.33480083,
-        47.60013836
+        -122.33479287,
+        47.60013838
        ]
       ]
      ]
@@ -43051,8 +43051,8 @@
     "district": "Main and South Second",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "The rear part of the New England House stands over the beach at the foot of Main Street. The map of 1884 gives its outline. Carleton Watkins shows its long pale south wall in 1882, with rows of windows over a basement. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Division of the rooms. Rear openings.",
+    "views": "AL",
+    "notes": "The rear house of the New England House stands over the beach at the foot of Main Street. A photograph from King Street of 1881 shows its dark south gable with a window in the attic and one chimney. The west corner lies where the map of 1884 has it. Glover draws a wide dark roof with a cross gable here in 1878. By September 1882 the hotel had been built back over this ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. East windows of the gable. West side and rear.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

@@ -1,6 +1,6 @@
 # The waterfront of 1878 to 1881 in six photographs
 
-The shore below Front Street, the wharves south of Yesler's and the ground at King Street are checked here against six photographs with solved cameras: S of 1878, T and AC of about 1880 and 1881, and the pictures from King Street AS, AT and AL.
+HS of about 1876 was added later, with a camera of its own. The shore below Front Street, the wharves south of Yesler's and the ground at King Street are checked here against six photographs with solved cameras: S of 1878, T and AC of about 1880 and 1881, and the pictures from King Street AS, AT and AL.
 
 ## The cameras
 
@@ -32,7 +32,8 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - The model already had S1546 and S1547, S1549, S1550, S1531 and S1533 within about 10 pixels of T. They have new boards, roofs and openings, and S1554 is 60 cm wider.
 - S1545, the big shed on the middle wharf, stood 19 m too far out to the west, where the map of 1884 has it. T and AC together put its south-east corner at x −571.5, y −552.9, with the eave at −47.75 and the ridge of a hipped roof at −44.45. The size on the map fits.
 - S1553 had two storeys, from Glover. T shows nothing above the roof before it, so it has one.
-- The livery stable on piles (VS0001) fills the foreground of AC. Its foot and its eave come out level with the floor at −52.9 m. It is 23 m long, 7 m high to the eave and 11 m to the ridge, and it is not on Glover's view nor on the map of 1884. The board on the ridge reads LIVERY STABLE.
+- The livery stable on piles (PS0334) fills the foreground of AC. The piles meet the water where the front lies near v −221.5 of the wharf frame. There the shed is 25.3 m long, 7.6 m high to the eave and 12 m to the ridge, with its floor at −54.35 m. The map of 1884 has a livery stable of 25.7 by 10.8 m on this ground, 5 m further west, and it is taken to be the same. The board on the ridge reads LIVERY STABLE.
+- AL shows a higher part against the east end of the stable (PS0340) and a small gable on the low shed in front (VS0034). AC has neither, so AC is the older of the two.
 - The end of the south wharf had a shed on Glover's view and in AC. T, between the two in time, shows bare planks there. The model has a first shed (S1548) that goes before T and a second one (VS0009) that comes before AC.
 - The stores of 1878 on the south side of Mill Street and Yesler's wharf, S1522, S1524 to S1526, S1534, S1536, S1537 and S1539, are not in AC, and T has lumber and another house there. They are taken to have gone with the mill in the fire of July 1879. The stores with the same outlines on the map of 1884 are new ones (VS0021 to VS0028).
 - S1538 stands in AC, 4.3 m wide, with a door and a window in its south gable, and a small shed (VS0011) beside it.
@@ -44,7 +45,30 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - S408 in the Felker yard has the heights of AQ, where its whole side shows. In AL its roof comes out .8 m lower, and its foot is outside that picture.
 - S1681 and S1682, two houses on the bank that Glover draws, are gone in AC.
 
+## The Talbot coal yard about 1876, HS
+
+[The photograph](https://pauldorpat.com/6-harington-crawford-dock-lk-nw-ca-1881-web/) looks along the wharf south of Yesler's from a high place behind Commercial Street. The Seattle Public Library has it as spl_shp_5142, about 1880, and Paul Dorpat writes 1881.
+
+**The camera.** `python3 -m seattle.fits.fit_wharf_1876` solves it from the shed S1545 and the edges of the two decks. The marks are 1.0 to 2.1 px off at 900 wide. The place is good to 0.8 m across the wharf and to about 6 m along it, and the lens to 6 %.
+
+**The date.** The wharf is empty where W of 1878 shows the roofs of three sheds in a row, S1546, S2100 and S2170. The sheds on Yesler's wharf are not in AC. So the picture is older than W. The other reading is that it shows the wharf in the months after the fire of July 1879. Then T, of about 1880, would have to be later by some months, with S1533 already 18 m long.
+
+**What it shows.**
+
+- S1545 was the Talbot coal yard. The letters stand on the ridge. Its east side is open in the north between posts with braces, and closed in the south. The corners of its eaves come out where T and AC put them, within 2 px.
+- The wagon shed (VS0029) has the width, the eave and the ridge of S1533 within 40 cm, but it is 10.4 m long, and its east end is where S1533 begins.
+- Two sheds on Yesler's wharf (VS0030, VS0031), the awning of the coal yard (VS0032) and two side-wheelers. The library's print is sharper than the scan used here and shows more of the letters and the hull.
+
+## The rear of the New England House, AL
+
+AL of 1881 looks at a dark gable at the shore end of Main Street, S1555. It is 8.6 m wide, with the eave 8.2 m and the ridge 11.4 m above the floor, a window in the attic and one chimney. Its west corner comes out within 60 cm of the map of 1884. [A plate by Watkins](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/148) of September 1882 already has the long hotel with a flat roof there. So the hotel was built back to the alley between the two, and VK0001 now begins in 1882.
+
 ## Guesses and open questions
+
+- A second gable beside that of S1555 in AL, 8.7 m further east. A tree hides most of it, and it may belong to S398.
+
+- The name of the small steamer in HS. The letters may read LIBBY.
+- What stands behind the wagon shed in HS, a large pale roof with casks beside it.
 
 - The days of all the things that only T or AC shows. The two pictures are not dated to the year.
 - What the pile driver of T (VS0006) stood on, and its distance. Its height of 14 to 16 m follows the distance.
@@ -52,4 +76,4 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - S132 in Washington Street lacks two things that T shows, three windows in the upper west gable and a dark gallery along the south side upstairs. It belongs to another part.
 - Whether S1523, the easternmost of the stores, also burned.
 - How far the ballast (VS0005) reached down into the water.
-- The east end of the livery's lower sheds, which run out of AC.
+- The gap of 5 m between the photograph and the map of 1884 at the livery stable. The marks of AC stand further off, so it may be out by a metre or two there.
