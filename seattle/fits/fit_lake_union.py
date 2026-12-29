@@ -35,6 +35,12 @@ HELD = True
 # Record and corner, point in the walk, pixel of the scan.
 SEEN = {
     'JC': [
+        ('LU0021 NW', (417.5, 2482.8, 4.6), (42, None)),
+        ('LU0021 SW', (413.2, 2476.0, 3.3), (217, None), HELD),
+        ('LU0021 S wing SW', (411.8, 2471.0, 2.3), (299, None)),
+        ('LU0022 NW', (408.6, 2463.3, .8), (441, None)),
+        ('LU0022 NE', (414.5, 2459.6, .4), (401, None), HELD),
+        ('LU0022 SW', (405.1, 2457.8, -.3), (534, None)),
         ('LU0075 NW', (430.1, 2294.8, -20.3), (1090, 527)),
         ('LU0075 SW', (424.6, 2284.8, -21.4), (1147, 521), HELD),
         ('LU0076 NE', (442.7, 2284.8, -20.8), (1041, 518)),
@@ -68,6 +74,9 @@ SEEN = {
         ('LU0164 SW', (446, 2049.3, -32.5), (1352, 440)),
     ],
     'JD': [
+        ('QA0188 N block NW', (-7.5, 2527.0, 3.9), (550, None)),
+        ('QA0188 N block NE', (-2.9, 2524.2, 3.9), (459, None), HELD),
+        ('QA0188 W block SW', (-14.6, 2519.3, 3.9), (690, None)),
         ('QA0366 NW', (-91.7, 2302.6, -22.4), (1099, 704)),
         ('QA0366 SW', (-96.2, 2291.4, -22.8), (1120, 692)),
         ('QA0363 NW', (-41.6, 2311, -22.3), (755, 723)),
@@ -83,6 +92,8 @@ SEEN = {
         ('QA0358 NW', (-86.4, 2392.2, -16.1), (1254, 788)),
         ('QA0358 SW', (-90.6, 2384.3, -17.4), (1276, 780), HELD),
     ],
+    # The corners of the mansion in the foreground (QA0189) are left out: they agree with each other and with
+    # the marks below only when the house stands 9 m northeast of its place on the sheet of 1893.
     'JE': [
         ('LH0014 N wing NW', (163, 2404.6, -13.9), (902, 565)),
         ('LH0014 N wing SW', (159, 2398.6, -14.3), (954, None)),
@@ -136,7 +147,9 @@ def solve(letter):
     scale = size[0]/1400
 
     def misses(p):
-        e = (project(p, at[~held], size)-seen[~held])/scale
+        # A corner of the map is good to half a metre or so, which is many pixels near the camera.
+        near = np.hypot(1.5, .5*p[6]/scale/np.hypot(*(at[~held, :2]-p[:2]).T))/2.5
+        e = (project(p, at[~held], size)-seen[~held])/scale/near[:, None]
         return np.r_[e[:, 0], np.nan_to_num(e[:, 1])*.6, p[5]/.02]
 
     return least_squares(misses, START[letter], x_scale=[10, 10, 3, .01, .01, .01, 100], loss='soft_l1', f_scale=3)
