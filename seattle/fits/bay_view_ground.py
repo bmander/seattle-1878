@@ -7,8 +7,8 @@ y north. MEASURED are feet of walls read through the cameras of that fit: the ma
 in EL, the west side in the view of about 1915. The slope of the yard to the north is the one on which EN shows all of
 the sand from the road to the boiler house. The rest is drawn between them and is a guess.
 
-The hill to the south is gone. EL was taken 45 m above the road and FC 42 m, where the ground is 10 and 17 m high now. HILL
-holds it up at these two places and below the lines of sight to the feet of the walls, and lets it fall to the present
+The hill to the south is gone. EL was taken 47 m above the road, FC 44 m and FF 31 m, where the ground is 10, 17 and 14 m high
+now. HILL holds it up at these places and below the lines of sight to the feet of the walls, and lets it fall to the present
 ground in the east. WASHED is the same after the water of the South Canal ran over it, for FC looks through where it stood
 in EL. Between the two cameras both are a guess.
 """
@@ -56,7 +56,11 @@ HILL = {
     -200: [(28, -0.3), (38, 7), (50, 15), (62, 21), (80, 27), (95, 30), (110, 32), (130, 37), (155, 38), (200, 28)],
     -250: [(22, -0.3), (34, 6), (50, 16), (70, 26), (91, 34), (110, 36), (130, 40), (160, 39), (208, 29)],
     -311: [(-14, -0.3), (10, 4), (40, 16), (70, 30), (91, 37), (109.5, 42.4), (130, 44), (160, 39), (205, 30)],
-    -360: [(-20, 0), (0, 4), (40, 15), (80, 30), (110, 37), (140, 37), (185, 29)],
+    -360: [(-20, 0), (0, 6), (20, 15), (40, 24), (60, 29), (80, 31), (110, 37), (140, 37), (185, 29)],
+    # FF was taken from (44, -383), 31.5 m up.
+    -383: [(-16, 2), (0, 8), (20, 18), (34, 25.5), (44, 29.8), (60, 32), (80, 33), (110, 37), (140, 37), (180, 36)],
+    -408: [(-16, 2), (0, 7), (20, 14), (40, 20), (60, 25), (80, 28), (110, 33), (140, 35), (180, 38)],
+    -430: [(-16, 2), (0, 5), (20, 9), (40, 13), (60, 14.5), (80, 15), (110, 17), (140, 24), (175, 34)],
 }
 WASHED = {
     -58: [(26, -0.3), (31, 0.8), (37, 6), (44, 11.5), (52, 15.5), (60, 16.5), (67, 13), (76, 10.5), (90, 12), (130, 19), (175, 35)],
@@ -66,7 +70,7 @@ WASHED = {
     -200: [(28, -0.3), (38, 7), (50, 15), (62, 21), (80, 27), (95, 30), (110, 32), (130, 37), (155, 38), (200, 28)],
     -250: [(22, -0.3), (34, 6), (50, 16), (70, 26), (91, 34), (110, 36), (130, 40), (160, 39), (208, 29)],
     -311: HILL[-311],
-    -360: HILL[-360],
+    **{y: HILL[y] for y in (-360, -383, -408, -430)},
 }
 
 
@@ -74,7 +78,7 @@ def slope(rows, step=9):
     """The hill of `rows` as heights a few metres apart."""
     p = np.array([(x, y, z) for y, row in rows.items() for x, z in row], float)
     high = LinearNDInterpolator(p[:, :2] * (1, 0.5), p[:, 2])
-    grid = np.array([(x, y) for y in np.arange(-360, -57, step) for x in np.arange(-18, 209, step)])
+    grid = np.array([(x, y) for y in np.arange(-430, -57, step) for x in np.arange(-18, 209, step)])
     z = np.nanmean([high((grid + d) * (1, 0.5)) for d in ((0, 0), (3, 0), (-3, 0), (0, 6), (0, -6))], axis=0)
     keep = np.isfinite(high(grid * (1, 0.5)))
     return np.vstack([p, np.c_[grid, z][keep & np.array([np.hypot(*(p[:, :2] - g).T).min() > 5 for g in grid])]])
