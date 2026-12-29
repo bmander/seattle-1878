@@ -412,9 +412,9 @@ register("yesler-leary", (kit, record, plan) => {
       kit.bar(p, m - 1.45, m + 1.45, 0, 0.9, 0.08, trim);
     }
 
-    // The rail of the walk: one board on posts, in DU, DV and DW, some 0.55 m high.
+    // The rail of the walk: one board on posts, in DU, DV, DW and DX, some 0.55 m high. EC is without it.
     const line = grow([a, b, c, side.at(6)], reach - 0.12, false);
-    kit.during(1885, 1890, () => { for (let i = 0; i < 3; i++) {
+    kit.during(1885, 1888.3, () => { for (let i = 0; i < 3; i++) {
       const l = span(line[i], line[i + 1]), m = Math.max(1, Math.round(l / 2.6));
       kit.beam([...line[i], 0.45], [...line[i + 1], 0.45], 0.09, 0.2, "plain/weathered");
       for (let k = 0; k <= m; k++) kit.post(along(line[i], line[i + 1], (k * l) / m), -1, 0.5, 0.16, "plain/weathered");
@@ -434,11 +434,18 @@ register("yesler-leary", (kit, record, plan) => {
     say("FINEST GOODS.", 0.73, 1, -0.62, 0.46, "white", "black");
     say("NOVELTIES IN NECKWEAR. SHIRTS & UNDERWEAR. ARRIVING DAILY.", 0, 1, -1, 0.38, "white", "black");
   }));
+  // DZ has the awnings on the day before the fire. In EC they are rolled up.
+  for (const [from, to] of [[1885, 1889.28], [1889.35, 1890]]) kit.during(from, to, () => {
+    const p = kit.onWall(a, b);
+    for (const [x0, x1] of [[4.6, 9.85], [10.75, 14.8]]) {
+      awning(kit, a, b, x0, x1, 5.1, { out: 2.65, drop: 3, skin: "plain/canvas" });
+      kit.fine(() => { for (const x of [x0, x1]) for (const way of [0, 1]) { const k = [p(x, 5.1, 0.1), p(x, 2.1, 0.1), p(x, 2.1, 2.65)]; kit.plane(way ? k.reverse() : k, "plain/canvas"); } });
+    }
+  });
   kit.during(1885, 1888.3, () => {
-    for (const [x0, x1] of [[20.6, 15.6], [15.5, 10]]) awning(kit, a, b, mill.t(x0), mill.t(x1), 5, { out: 2.9, drop: 2.2, skin: "plain/canvas" });
     kit.fine(() => {
-      const [g, h] = [mill.at(20.4, 2.93), mill.at(15.9, 2.93)];
-      kit.letters("CHAS. NAHER, JEWELER", g, h, 2.52, 0.27, { ink: "black", out: 0.02 });
+      const [g, h] = [along(a, b, 5, 2.68), along(a, b, 9.5, 2.68)];
+      kit.letters("CHAS. NAHER, JEWELER", g, h, 1.83, 0.24, { ink: "black", out: 0.02 });
     });
   });
 });

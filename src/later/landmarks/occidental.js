@@ -118,8 +118,22 @@ register("occidental", (kit, record, plan) => {
     for (const x of [m - r - 0.2, m + r + 0.2]) kit.bar(p, x - 0.18, x + 0.18, 0, foot, 0.2, "plain/cream");
     kit.letters("BANK", along(j, a, m - 0.7, 0.1), along(j, a, m + 0.7, 0.1), foot + 0.15, 0.36, { ink: "gold", board: "black" });
     kit.box([...along(j, a, m - 1.4, 1), 0].map((v, k) => v - (k < 2 ? 0.0 : 0)), [...along(j, a, m + 1.4, 1.02), 0.3], "plain/sandstone");
-    // Brokers had the basement in DZ. The places of the other two boards are guesses.
-    if (long) kit.letters("BROKERS", along(a, b, 7.8, 0.06), along(a, b, 9.9, 0.06), -0.7, 0.26, { ink: "maroon", board: "buff" });
+    // Brokers had the basement in DZ: a board cut to the arch, with an oval at each end. The line above the word cannot be read.
+    // The places of the other two boards are guesses.
+    if (long) {
+      const q = kit.onWall(a, b), g = 0.13, cut = Array.from({ length: 9 }, (_, k) => [8.82 - 1.6 * Math.cos((k * Math.PI) / 8), -1.16 + 0.5 * Math.sin((k * Math.PI) / 8)]);
+      // In strips, since the board is hollow below.
+      const line = [[6.64, -1.1], ...cut.map(([x, y]) => [x, Math.max(-1.1, y)]), [10.84, -1.1]];
+      for (let k = 0; k + 1 < line.length; k++) { const [u, v] = [line[k], line[k + 1]]; kit.plane([q(u[0], u[1], g), q(v[0], v[1], g), q(v[0], -0.1, g), q(u[0], -0.1, g)], "plain/tan"); }
+      const oval = (m) => kit.plane(Array.from({ length: 14 }, (_, k) => q(m + 0.36 * Math.cos((k * Math.PI) / 7), -0.6 + 0.42 * Math.sin((k * Math.PI) / 7), g + 0.015)), "plain/white");
+      oval(7.06); oval(10.42);
+      kit.letters("BROKERS", along(a, b, 7.6, g), along(a, b, 9.92, g), -0.62, 0.34, { ink: "maroon", board: "buff" });
+      [["REAL", -0.52], ["ESTATE", -0.76]].forEach(([w, z]) => kit.letters(w, along(a, b, 6.84, g + 0.03), along(a, b, 7.28, g + 0.03), z, 0.14, { ink: "black", board: "white" }));
+      [["LOANS", -0.5], ["NEGOTIATED", -0.78]].forEach(([w, z]) => kit.letters(w, along(a, b, 10.16, g + 0.03), along(a, b, 10.68, g + 0.03), z, 0.13, { ink: "black", board: "white" }));
+      // The rail along the opening before it, on posts.
+      kit.beam(q(-1.2, -1.14, 1), q(12.3, -0.82, 1), 0.07, 0.07, "plain/weathered");
+      for (const x of [-1, 1.5, 4, 6.65, 8.95, 11.35]) kit.beam(q(x, -1.95 + x * 0.012, 1), q(x, -1.13 + x * 0.025, 1), 0.06, 0.06, "plain/iron");
+    }
     if (long) kit.letters("PUGET SOUND NATIONAL BANK", along(a, b, 0.9, 0.12), along(a, b, 5.6, 0.12), low - 0.6, 0.34, { ink: "black", board: "cream" });
     kit.letters("OCCIDENTAL HOTEL", along(a, b, 38.6, 0.12), along(a, b, 43.4, 0.12), low - 0.62, 0.4, { ink: "black", board: "cream" });
   });
@@ -187,7 +201,9 @@ function mill(kit, a, b, { long, low, each, top, face, hung }) {
     const m = (x0 + x1) / 2, h = (x1 - x0) / 2, foot = Math.max(-2.2, kit.ground(...at(m, 0.1)) - 0.05), rise = i === 1 ? 0.55 : h * 0.8, head = -0.66;
     return { m, h, foot, rise, head };
   });
-  for (const { m, h, foot, rise, head } of cellar) kit.plane([p(m - h, foot, 0.03), p(m + h, foot, 0.03), ...Array.from({ length: 9 }, (_, k) => p(m + h * Math.cos((k * Math.PI) / 8), head - rise + rise * Math.sin((k * Math.PI) / 8), 0.03))], dark);
+  // The wall about them is plastered and lined as stone.
+  kit.quad(p(0, -2.6, 0.015), p(shops, -2.6, 0.015), p(shops, 0.32, 0.015), p(0, 0.32, 0.015), cream);
+  for (const { m, h, foot, rise, head } of cellar) kit.plane([p(m - h, foot, 0.06), p(m + h, foot, 0.06), ...Array.from({ length: 9 }, (_, k) => p(m + h * Math.cos((k * Math.PI) / 8), head - rise + rise * Math.sin((k * Math.PI) / 8), 0.06))], "plain/black");
 
   kit.fine(() => {
     // The courses: a cornice over the ground floor, a sill course and the belt.
