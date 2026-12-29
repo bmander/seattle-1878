@@ -70,6 +70,8 @@
 
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
 
+**Lake Union and the foot of Queen Anne Hill** are fitted to six pictures of about 1890 to 1902, JC to JH, with 47 houses and stores, the mansion of the Bagleys, the Western Mill and the stores of Westlake at Thomas. [Their page](research/lake-union.md) has the cameras, the measurements and what is open. `seattle/fits/fit_lake_union.py` solves them, and `src/later/landmarks/lake-union.js`, `lake-union-westlake.js` and `works-mills.js` have the models.
+
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 
 `data/chronology/seen.json` lists which dated buildings stand in a photograph, are not there yet or are gone. `python3 -m seattle.photo_dates` gives the bounds that follow, `python3 -m seattle.photo_dates check` finds contradictions, and `python3 -m seattle.photo_dates open AV` lists the buildings in the frame of AV that are still undecided.

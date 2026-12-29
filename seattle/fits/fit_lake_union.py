@@ -1,9 +1,10 @@
-"""The cameras of four photographs from Queen Anne Hill: JC, JD and JE by A. J. McDonald, JF by C. L. Andrews.
+"""The cameras of photographs about Lake Union. From Queen Anne Hill: JC, JD and JE by A. J. McDonald, JF by C. L. Andrews.
+From Westlake Avenue: JG, the Western Mill by Frank La Roche, and JH, the avenue at Thomas Street in 1902.
 
     python3 -m seattle.fits.fit_lake_union            the solutions and their checks
-    python3 -m seattle.fits.fit_lake_union FOLDER     the same, and the entries JC to JF of the walk
+    python3 -m seattle.fits.fit_lake_union FOLDER     the same, and the entries of the walk
 
-FOLDER holds the four scans of pauldorpat.com under the names in SCAN.
+FOLDER holds the scans of pauldorpat.com under the names in SCAN.
 
 A mark is the corner of a house on the Sanborn sheets of 1893, at the ground of the walk. Its name is the record
 and the corner, by the compass of the sheets. Where a bush or a fence hides the foot of a wall, only its place across
@@ -25,12 +26,14 @@ from seattle.paths import DATA, PUBLIC
 
 UPLOADS = 'https://pauldorpat.com/wp-content/uploads/'
 SCAN = dict(JC='2015/07/mcdonald-capitol-hill-fm-q-a-hill-web.jpg', JD='2016/07/dennys-swale-then-mr.jpg',
-            JE='2010/10/x-bagley-roof-over-it-web1.jpg', JF='2011/06/seat-fm-q-a-1896-then1.jpg')
-SIZE = dict(JC=(1400, 816), JD=(1972, 1200), JE=(1600, 922), JF=(1400, 875))
+            JE='2010/10/x-bagley-roof-over-it-web1.jpg', JF='2011/06/seat-fm-q-a-1896-then1.jpg',
+            JG='2011/06/western-mill-laroch-profweb1.jpg', JH='2012/06/westlake-at-thomas-1902-then1.jpg')
+SIZE = dict(JC=(1400, 816), JD=(1972, 1200), JE=(1600, 922), JF=(1400, 875), JG=(1500, 1054), JH=(2000, 1031))
 # x, y, z, yaw, tilt, roll and focal length to start from.
 START = dict(JC=(341, 2536, 24, -.986, -.11, 0, 1690), JD=(2, 2661, 39, -1.78, -.125, 0, 2600),
-             JE=(-26, 2724, 48, -.99, -.12, 0, 2245), JF=(44, 2583, 17.5, -1.65, -.084, 0, 2226))
-FIRST = dict(JC=-6001, JD=-6101, JE=-6201, JF=-6301)
+             JE=(-26, 2724, 48, -.99, -.12, 0, 2245), JF=(44, 2583, 17.5, -1.65, -.084, 0, 2226),
+             JG=(771.8, 1835.2, -45, 5.393, .089, .004, 1335), JH=(535, 1420, -38.6, -2.31, 0, 0, 2648))
+FIRST = dict(JC=-6001, JD=-6101, JE=-6201, JF=-6301, JG=-6401, JH=-6501)
 HELD = True
 # Record and corner, point in the walk, pixel of the scan.
 SEEN = {
@@ -132,6 +135,33 @@ SEEN = {
         ('QA0365 NW', (-15.4, 2302.4, -22.8), (985, None)),
         ('QA0272 NE', (21.9, 2476.5, -6.4), (980, 740)),
     ],
+    # Corners and stacks off the drawing of the mill on the sheet of 1893, over the planks of its yard at -50.2.
+    'JG': [
+        ('Power house NW', (806.5, 1805.3, -50.2), (502, 802)),
+        ('Power house SW', (796.5, 1790.1, -50.2), (994, 789)),
+        ('Power house NE', (819.1, 1796.9, -50.2), (461, None)),
+        ('First stack', (830.8, 1782.4, -45), (539, None)),
+        ('Second stack', (824.8, 1774.1, -45), (686, None), HELD),
+        ('Third stack', (818.2, 1765.5, -45), (878.5, None)),
+        ('Tank', (792.5, 1765.3, -35), (1296, None)),
+        ('Tank house NW', (792.0, 1771.1, -50.2), (1278, 757)),
+        ('Tank house SW', (786.9, 1763.9, -50.2), (1441, 760)),
+        ('Tank house NE', (798.8, 1766.5, -50.2), (1167, None)),
+        ('Top of the first stack, 100 feet by the sheet', (830.8, 1782.4, -19.7), (None, 226), HELD),
+        ('Smithy NW', (811.9, 1751.3, -50.2), (1060, None), HELD),
+    ],
+    # The west side is from the sheet of 1905, tied by the corners of its blocks to that of 1893.
+    'JH': [
+        ('235 Westlake NE', (497, 1379, -39.7), (1033, 572)),
+        ('235 Westlake NW', (484.1, 1387.4, -39.4), (1716, None)),
+        ('LU0804 NW', (504.1, 1353.2, -39.7), (168, None)),
+        ('LU0804 SW', (499.9, 1346.6, -39.7), (213, None)),
+        ('222 Westlake NW', (493.5, 1336.8, -39.7), (258, None)),
+        ('222 Westlake SW', (489.5, 1330.6, -39.6), (296, None), HELD),
+        ('LU0810 NE', (467.3, 1333.2, -38.9), (806, 527)),
+        ('921 Thomas NE', (481.8, 1386.5, -39.3), (1735, None), HELD),
+        ('Hotel Denny, tower', (-120.6, 617.6, 60), (853, None), HELD),
+    ],
 }
 
 
@@ -167,7 +197,13 @@ WORDS = dict(
                   'Behind the house is Mercer School, and Lake Union shows at the left.'),
     JF=dict(title='From the Bagley mansion, 1896', dated='1896', library='C. L. Andrews, scan of Paul Dorpat',
             notes='Andrews wrote “Seattle. When the Klondike was struck – 1896” on the plate. The camera comes out within ten metres of the Bagley mansion, some four metres above the ground, '
-                  'so Andrews may have stood at a window of it. The dark roof at the right was close to the camera.'))
+                  'so Andrews may have stood at a window of it. The dark roof at the right was close to the camera.'),
+    JG=dict(title='Westlake Avenue · the Western Mill', dated='about 1891', library='Frank La Roche, scan of Paul Dorpat',
+            notes='An electric car of the line to Fremont passes the Western Mill. The house of corrugated iron made the current for the cars, and the stacks of the boilers behind it are a hundred feet high. '
+                  'La Roche stood five metres above the planks, probably on a pile of lumber across the street.'),
+    JH=dict(title='Westlake Avenue at Thomas Street, 1902', dated='1902', library='Ron Edge, by Paul Dorpat',
+            notes='The camera stood in the avenue at the height of the eyes, over planks covered with mud. At the right is the grocery of W. D. Graves, whose family lived above it, and at the left a drug store. '
+                  'The Hotel Denny stands on its hill behind the poles.'))
 
 
 def main():
@@ -183,7 +219,7 @@ def main():
             print('  ', 'held back' if h else '         ', n, np.round(e, 1))
         for word, k in (('fitted', ~held), ('held back', held)):
             e = off[k]
-            print('  ', word, 'at 900 wide: across', round(float(np.sqrt(np.mean(e[:, 0]**2))), 1), 'up and down', round(float(np.sqrt(np.nanmean(e[:, 1]**2))), 1))
+            print('  ', word, 'at 900 wide: across', round(float(np.sqrt(np.nanmean(e[:, 0]**2))), 1), 'up and down', round(float(np.sqrt(np.nanmean(e[:, 1]**2))), 1))
         whole = ~np.isnan(seen[:, 1])
         row = entry(letter, p, {n: (a, s) for n, a, s, w in zip(names, at, seen, whole) if w}, size=size, source=UPLOADS+SCAN[letter], first=FIRST[letter], **WORDS[letter])
         row['size'] = size

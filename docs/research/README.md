@@ -167,3 +167,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Ballard and Salmon Bay](ballard.md)
 - [Fremont, 1888 to 1893](fremont.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
+- [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)

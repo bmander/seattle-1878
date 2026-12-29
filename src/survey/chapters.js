@@ -65,6 +65,7 @@ export const titles = {
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
   "sammis-studio": "Inside the gallery of Sammis, 1864",
+  "lake-union": "Lake Union, its mill and the foot of Queen Anne Hill",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "glover-print": "The rest of the town · Glover’s print of 1878",

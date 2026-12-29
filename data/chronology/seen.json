@@ -145,5 +145,11 @@
 "FG": {"there": ["LH0004", "LW0027", "JA0373"]},
 "FH": {"there": ["LH0509", "LH0507"], "note": "The school is on the sky line, the Shorey House is the long white front by the tracks at the foot of the hill."},
 "FJ": {"there": ["LH0509"]},
-"IA": {"there": ["S668", "S663", "S673", "S670", "S661", "S664"], "note": "Second Street winds down from the right foreground. The square houses are on it, the house with eight sides at the left edge. See docs/research/belltown-1882.md."}
+"IA": {"there": ["S668", "S663", "S673", "S670", "S661", "S664"], "note": "Second Street winds down from the right foreground. The square houses are on it, the house with eight sides at the left edge. See docs/research/belltown-1882.md."},
+"JC": {"there": ["LU0021", "LU0022", "LU0027", "LU0065", "LU0067", "LU0071", "LU0072", "LU0075", "LU0076", "LU0080", "LU0084", "LU0117", "LU0118", "LU0122", "LU0129", "LU0136", "LU0158", "LU0160", "LU0162", "LU0164", "LU0176", "LW0032"], "note": "The foot of Queen Anne Hill from Temperance Street, with the trestle of Westlake Avenue and the Western Mill. See docs/research/lake-union.md."},
+"JD": {"there": ["QA0188", "QA0268", "QA0272", "QA0357", "QA0358", "QA0361", "QA0362", "QA0363", "QA0364", "QA0365", "QA0366", "QA0367", "QA0368", "QA0372"], "gone": ["QA0258"], "note": "A garden lies where the sheet of 1893 has QA0258."},
+"JE": {"there": ["LU0004", "LU0050", "LU0102", "QA0189"]},
+"JF": {"there": ["QA0274", "QA0275"]},
+"JG": {"there": ["LW0032"], "note": "A shed on piles at the left is not on the sheet of 1893."},
+"JH": {"there": ["LU0804", "LU0810", "LU0833", "XD0001", "XD0002", "XD0003", "XD0004"], "note": "The corner of Westlake and Thomas with the grocery, which is not on the sheet of 1893."}
 }
