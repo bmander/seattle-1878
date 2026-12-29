@@ -37,6 +37,7 @@ import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
 import { SHARE, social } from "./src/brand/social.mjs";
+import { copyright } from "./src/pages/copyright.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
@@ -77,7 +78,7 @@ for (const [font, weight, file] of [
 const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsource/source-serif-4"]
   .map((k) => k + "\n" + read("node_modules/" + k + "/LICENSE", "utf8"))
   .join("\n\n");
-write(dir + "licenses.txt", license);
+write(dir + "licenses.txt", "seattle-time-machine\n" + read("LICENSE", "utf8") + "\n\n" + license);
 const result = await build({
   // The viewer and its crew, see src/crew.js. They share the pieces that both need.
   entryPoints: { viewer: "src/main.js", crew: "src/crew/worker.js" },
@@ -248,6 +249,8 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
   .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
   .replace("/*APP*/", () => versioned("photographs.js")));
+// Who owns what, see docs/copyright.md.
+write(dir + "copyright.html", copyright(read("docs/copyright.md", "utf8"), read("src/pages/copyright.html", "utf8"), town.cameras));
 
 // The entry: a script within the page, which shows a photo and starts the downloads. Its bar goes by
 // the sizes of the files, so those have to be there by now. Each comes with the year from which it
