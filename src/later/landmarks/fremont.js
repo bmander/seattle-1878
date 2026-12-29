@@ -130,45 +130,64 @@ register("shorey-house", (kit, record, plan) => {
 
 register("kellogg-tannery", (kit, record, plan) => {
   onDeck(kit);
-  const { w, d } = plan.q, high = 8.5, f = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", storeys: 3, first: 3, window: "barn", foot: "boards", bays: 0, lit: 0.3 });
-  // The lake side is all but closed. The east gable has rows of small windows.
-  const m = hall(kit, { size: [w, d], high, rise: 6.9, along: "u", facade: f, end: { ...f, bays: 6, attic: 3 }, over: 0.35, skip: ["back"] });
+  // The three storeys end 3.6 m short of the west end, where the map has the boiler in a strip
+  // of one storey. Every opening of the lake side is measured in photograph DH.
+  const { w, d } = plan.q, high = 8.6, STRIP = 3.6, W = w / 2, D = d / 2, at = STRIP / 2, long = w - STRIP, x0 = -W + STRIP;
+  const f = kit.facade({ on: "boards", paint: "pile", trim: "weathered", storeys: 3, first: 3, window: "barn", foot: "boards", bays: 0, lit: 0.3 });
+  const m = hall(kit, { at: [at, 0], size: [long, d], high, rise: 6.9, along: "u", facade: f, end: { ...f, bays: 6, attic: 3 }, over: 0.35, skip: ["back"] });
   const [a, b, c, e] = m.path;
   kit.wall(c, e, high, { ...f, bays: 9 });
+  // The strip of the boiler under a roof that leans on the west wall.
+  const low = 2.6, top = 4.7, g = { ...f, storeys: 1, first: low };
+  kit.wall([x0, D], [-W, D], low, g, { top: [[STRIP, low], [0, top]] });
+  kit.wall([-W, D], [-W, -D], low, { ...g, bays: 3 });
+  kit.wall([-W, -D], [x0, -D], low, g, { top: [[STRIP, top], [0, low]] });
+  kit.lean([-W, -D, x0, D], low, top, { up: "right", over: 0.25, trim: "weathered" });
+  const p = kit.onWall(a, b);
+  // These count from the other bank, so they belong to the shell.
+  {
+    for (const [x, z, wide, tall] of [[2.35, 7.45, 0.75, 0.75], [13.05, 7.3, 0.75, 0.7], [31.1, 4.7, 0.65, 0.8], [26.8, 5, 0.6, 0.75], [35.6, 4.6, 0.55, 0.75]]) kit.bar(p, x, x + wide, z, z + tall, 0.03, "plain/black");
+    // Shutters and new boards, paler than the wall.
+    for (const [x, z, wide, tall] of [[13.05, 8, 0.75, 0.45], [27, 7.1, 0.7, 1], [35.7, 7.1, 0.7, 1], [31, 4.35, 0.85, 0.3], [6.8, 1, 0.6, 1.1], [11.1, 1, 0.6, 1.2], [24.2, 0.9, 0.6, 1.1], [27.3, 0.8, 0.75, 1.2]]) kit.bar(p, x, x + wide, z, z + tall, 0.025, "plain/tan");
+  }
   kit.fine(() => {
-    const p = kit.onWall(a, b);
-    for (const [x, z, wide, tall] of [[3.4, 7, 0.5, 0.6], [14.6, 6.9, 0.45, 0.6], [24.6, 6.3, 0.35, 0.5], [32.2, 4.3, 0.4, 0.9], [37.9, 6.9, 0.7, 0.6], [38.2, 4.7, 0.5, 0.6], [30, 1.2, 0.8, 1]]) kit.bar(p, x, x + wide, z, z + tall, 0.03, "plain/black");
     // A round opening high in the east gable.
-    kit.cylinder([w / 2 - 0.05, 0], 0, 0, 0.01, 0.01, { sides: 4, skin: "plain/black", cap: false });
+    kit.cylinder([W - 0.05, 0], 0, 0, 0.01, 0.01, { sides: 4, skin: "plain/black", cap: false });
     const q = kit.onWall(b, c), ring = Array.from({ length: 12 }, (_, i) => [0.42 * Math.cos((i * Math.PI) / 6), 0.42 * Math.sin((i * Math.PI) / 6)]);
     kit.plane(ring.map(([x, z]) => q(d / 2 + x, high + 4.7 + z, 0.05)), "plain/canvas");
   });
-  // The privy of two floors over the water, a door beside it, and the roof of the ledge.
-  const v = -d / 2, out = 2.2;
-  kit.box([-5.6, v - 1.7, 1.9], [-1.9, v, 5.1], "boards/weathered", { under: true });
-  kit.lean([-5.7, v - 1.8, -1.8, v], 5.05, 5.6, { up: "back", over: 0.15, trim: "weathered" });
-  gap(kit, a, b, w / 2 - 1.1, { from: 2.9, wide: 1.2, high: 2.1 });
-  kit.plane([[-5.8, v - out, 2.35], [7, v - out, 2.35], [7, v, 2.95], [-5.8, v, 2.95]], "roof/shingle");
-  kit.quad([-5.8, v - out, 2.15], [7, v - out, 2.15], [7, v - out, 2.35], [-5.8, v - out, 2.35], "plain/weathered");
+  // On the lake side a gallery at the second floor with a boarded rail, and on it the privy, which
+  // the map draws with two floors.
+  const v = -D, out = 2.2, l = x0 + 12, r = x0 + 26.3, floor = 2.9;
+  kit.box([l, v - out, floor - 0.18], [r, v, floor], "deck/weathered", { under: true });
+  kit.box([l + 2.1, v - 1.8, floor], [l + 6.3, v, 5.4], "boards/weathered");
+  kit.lean([l + 2, v - 1.9, l + 6.4, v], 5.4, 6.2, { up: "back", over: 0.12, trim: "weathered" });
+  kit.solid(l, v - out, r, v);
+  gap(kit, a, b, 19.4, { from: floor, wide: 1.1, high: 2 });
+  kit.quad([l + 6.4, v - out, floor], [r, v - out, floor], [r, v - out, floor + 0.95], [l + 6.4, v - out, floor + 0.95], "boards/canvas");
+  kit.quad([r, v - out + 0.04, floor], [l + 6.4, v - out + 0.04, floor], [l + 6.4, v - out + 0.04, floor + 0.95], [r, v - out + 0.04, floor + 0.95], "boards/canvas");
   kit.fine(() => {
-    kit.plane([[-5.8, v, 2.75], [7, v, 2.75], [7, v - out, 2.15], [-5.8, v - out, 2.15]], "deck/weathered");
-    for (const u of [-5.6, -2.6, 0.6, 3.8, 6.8]) {
-      kit.post([u, v - out + 0.15], -3, 2.2, 0.2, "timber/pile");
-      kit.beam([u, v - 0.1, 0.9], [u, v - out + 0.15, 2.1], 0.12, 0.14, "timber/pile", { ends: false });
+    for (let i = 0; i <= 5; i++) {
+      const u = l + 0.15 + ((r - l - 0.3) * i) / 5;
+      kit.beam([u, v, 0.9], [u, v - out + 0.15, floor - 0.2], 0.12, 0.14, "timber/pile", { ends: false });
     }
   });
   // A hut on the corner of the platform, with the stairs to the second floor behind it.
-  kit.box([w / 2 + 0.05, v + 0.2, 0], [w / 2 + 2, v + 2.4, 2.9], "boards/weathered");
-  kit.lean([w / 2, v + 0.1, w / 2 + 2.1, v + 2.5], 2.9, 3.5, { up: "back", over: 0.2, trim: "weathered" });
+  kit.box([W + 0.05, v + 0.2, 0], [W + 2, v + 2.4, 2.9], "boards/weathered");
+  kit.lean([W, v + 0.1, W + 2.1, v + 2.5], 2.9, 3.5, { up: "back", over: 0.2, trim: "weathered" });
   kit.fine(() => {
-    for (const u of [w / 2 + 0.25, w / 2 + 1.25]) kit.beam([u, v + 6.9, 0.1], [u, v + 2.7, 3.1], 0.08, 0.26, "timber/weathered");
-    for (let i = 0; i < 15; i++) kit.box([w / 2 + 0.25, v + 6.8 - i * 0.285, 0.12 + i * 0.205], [w / 2 + 1.25, v + 7.08 - i * 0.285, 0.17 + i * 0.205], "deck/plank", { under: true });
+    for (const u of [W + 0.25, W + 1.25]) kit.beam([u, v + 6.9, 0.1], [u, v + 2.7, 3.1], 0.08, 0.26, "timber/weathered");
+    for (let i = 0; i < 15; i++) kit.box([W + 0.25, v + 6.8 - i * 0.285, 0.12 + i * 0.205], [W + 1.25, v + 7.08 - i * 0.285, 0.17 + i * 0.205], "deck/plank", { under: true });
   });
-  // A square shaft of boards on the ridge, and the stack of the boiler near the west end.
-  kit.box([-0.85, -0.85, m.top - 0.9], [0.85, 0.85, m.top + 3], "boards/weathered");
-  kit.fine(() => { for (const z of [m.top + 0.3, m.top + 2.7]) kit.band(corners([-0.85, -0.85, 0.85, 0.85]), z, z + 0.18, 0.06, "plain/weathered"); });
-  kit.post([-w / 2 + 0.3, 0], m.top - 0.2, m.top + 1.7, 0.22, "timber/weathered");
-  pipe(kit, [-w / 2 + 1.6, v + 3.8], high + 1.5, 22, { wide: 0.75, guys: 0 });
+  // The roof was laid in two lengths: a pale strip runs along the joint. Two hatches near the ridge.
+  const on = (u, down, up = 0.06) => [u, -D * down, m.top - 6.9 * down + up];
+  kit.plane([on(x0 - 0.3, 0.42), on(W + 0.3, 0.42), on(W + 0.3, 0.4, 0.1), on(x0 - 0.3, 0.4, 0.1)], "plain/tan");
+  for (const x of [13.9, 24.2]) kit.plane([on(x0 + x - 0.55, 0.2, 0.2), on(x0 + x + 0.55, 0.2, 0.2), on(x0 + x + 0.55, 0.1, 0.12), on(x0 + x - 0.55, 0.1, 0.12)], "plain/iron");
+  // A square shaft of boards on the ridge, and the stack of the boiler, 65 feet on the map.
+  const s = x0 + 19.1;
+  kit.box([s - 0.75, -0.75, m.top - 0.9], [s + 0.75, 0.75, m.top + 3.5], "boards/weathered");
+  kit.fine(() => { for (const z of [m.top + 0.3, m.top + 3.2]) kit.band(corners([s - 0.75, -0.75, s + 0.75, 0.75]), z, z + 0.18, 0.06, "plain/weathered"); });
+  pipe(kit, [x0 - 0.9, v + 3.8], 3.4, 22, { wide: 0.75, guys: 0 });
 });
 
 register("fremont-mill", (kit, record, plan) => {
@@ -197,7 +216,7 @@ register("fremont-mill", (kit, record, plan) => {
   for (const [p, q, top] of [[[r, v - out], [r, v], [[out, high - 0.4], [0, low]]], [[l, v], [l, v - out], [[out, low], [0, high - 0.4]]]]) kit.wall(p, q, low, { ...g, bays: 2 }, { top });
   kit.plane([[l - 0.4, v - out - 0.5, low - 0.15], [r + 0.4, v - out - 0.5, low - 0.15], [r + 0.4, v, high - 0.3], [l - 0.4, v, high - 0.3]], "roof/shingle");
   gap(kit, [r, v - out], [r, v], out * 0.55, { wide: 2.4, high: 2.3 });
-  for (const y of [v - 1.9, v - 6.5]) pipe(kit, [6.6, y], 3, 19.2, { wide: 0.95, guys: 5, low: 4 });
+  for (const y of [v - 0.8, v - 2.8]) pipe(kit, [6.6, y], 3, 19.6, { wide: 0.95, guys: 5, low: 4 });
   kit.solid(l, v - out, r, v);
   // The stair on the west wall.
   kit.fine(() => {
@@ -217,14 +236,11 @@ register("fremont-planing-mill", (kit, record, plan) => {
     kit.quad(on(0, 0, -1), on(d, 0, -1), on(d, high - 1.1, -1), on(0, high - 1.1, -1), "plain/black");
     kit.fine(() => { for (const x of [0.13, d / 3, (2 * d) / 3, d - 0.13]) kit.bar(on, x - 0.13, x + 0.13, kit.ground(p[0], p[1]) - 0.2, high - 1.1, 0.02, "timber/pile"); });
   }
-  // Seven small vents along the ridge, seen from the lake.
-  kit.fine(() => {
-    for (let i = 0; i < 7; i++) {
-      const u = -w / 2 + 1.5 + ((w - 3) * i) / 6;
-      kit.box([u - 0.28, -0.28, m.top - 0.3], [u + 0.28, 0.28, m.top + 0.62], "boards/weathered");
-      kit.box([u - 0.36, -0.36, m.top + 0.62], [u + 0.36, 0.36, m.top + 0.7], "plain/weathered", { under: true });
-    }
-  });
+  // Seven small vents along the ridge, seen from the lake, where the photograph of 1892 has them.
+  for (const k of [0.09, 0.23, 0.35, 0.46, 0.6, 0.775, 0.925]) {
+    const u = w / 2 - w * k;
+    kit.box([u - 0.28, -0.28, m.top - 0.3], [u + 0.28, 0.28, m.top + 0.7], "boards/weathered", { under: true });
+  }
   // The boiler house and its stack, and the bin for shavings at the north.
   const v = -d / 2, out = 6.3, g = { ...f, bays: 3, first: 2.9 };
   for (const [l, r, deep, low, bays] of [[-4.6, 6.1, out, 2.9, 3], [-10.8, -5.2, 5.2, 3.6, 0]]) {
@@ -278,24 +294,29 @@ register("fremont-booms", (kit, record, plan) => {
     const a = ring([...p, z], 1), b = ring([...q, z], 0.86);
     // What is under water is not drawn.
     for (let i = 0; i < sides; i++) { const j = (i + 1) % sides; if (max(a[i][2], a[j][2]) > water - 0.05) kit.quad(a[i], b[i], b[j], a[j], skin); }
-    kit.plane(a, "plain/tan");
-    kit.plane(b, "plain/tan");
+    kit.fine(() => {
+      kit.plane(a, "plain/tan");
+      kit.plane(b, "plain/tan");
+    });
   };
   let seed = 7;
   const chance = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const within = (ring, x, y) => ring.reduce((on, [a, b], i) => { const [c, d] = ring[(i + ring.length - 1) % ring.length]; return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !on : on; }, false);
-  const raft = (ring, way) => {
+  // `loose` is how much water is between the logs.
+  const raft = (ring, way, loose = 1) => {
     const across = [-way[1], way[0]], s = ring.map(([x, y]) => x * across[0] + y * across[1]), t = ring.map(([x, y]) => x * way[0] + y * way[1]);
-    for (let o = min(...s) + 0.7; o < max(...s); o += 1.05 + 0.75 * chance())
+    for (let o = min(...s) + 0.7; o < max(...s); o += 0.72 + (0.33 + 0.75 * chance()) * loose)
       for (let a = min(...t) + 6 * chance(); a < max(...t); ) {
-        const long = 9 + 9 * chance(), r = 0.3 + 0.32 * chance() ** 2, turn = (chance() - 0.5) * 0.9, at = (v, k) => [v * way[0] + (o + turn * k) * across[0], v * way[1] + (o + turn * k) * across[1]];
+        const long = 9 + 9 * chance(), r = 0.3 + 0.32 * chance() ** 2, turn = (chance() - 0.5) * 0.9 * loose, at = (v, k) => [v * way[0] + (o + turn * k) * across[0], v * way[1] + (o + turn * k) * across[1]];
         const [p, q] = [at(a, 0), at(a + long, 1)];
         if (within(ring, ...p) && within(ring, ...q)) log(p, q, r, water + r * 0.25, chance() < 0.7 ? "log/weathered" : "log/brown");
-        a += long + 0.5 + 2.5 * chance();
+        a += long + 0.4 + (0.1 + 2.5 * chance()) * loose;
       }
   };
   raft([[1459, 4281], [1486, 4253], [1501, 4239], [1546, 4298], [1530, 4318], [1512, 4330], [1498, 4311], [1476, 4300]], [0.69, -0.724]);
-  raft([[1598, 4266], [1630, 4256], [1666, 4252], [1668, 4281], [1663, 4318], [1632, 4322], [1604, 4304]], [0.96, -0.28]);
+  // In 1892 the logs in the east lie side by side, square to the line of sight, and the raft ends some 35 m out.
+  raft([[1622, 4283], [1636, 4263], [1656, 4252], [1672, 4256], [1686, 4274], [1684, 4312], [1672, 4318], [1656, 4307], [1645, 4300], [1628, 4295]], [0.726, 0.687], 0.12);
+  raft([[1640, 4309], [1641, 4321], [1662, 4326], [1668, 4319], [1654, 4311]], [0.8, 0.6], 0.3);
   const boom = (line) => line.slice(1).forEach((q, i) => {
     const p = line[i], l = hypot(q[0] - p[0], q[1] - p[1]), n = max(1, round(l / 14)), at = (k) => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n];
     for (let k = 0; k < n; k++) log(at(k + 0.03), at(k + 0.97), 0.3, water + 0.04, "log/weathered");

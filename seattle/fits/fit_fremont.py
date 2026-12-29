@@ -12,6 +12,9 @@ The places are corners on the Sanborn sheet of 1893. The streets have the height
 the lake its level in the walk. The four cameras and the heights of the roofs come out together. A
 place that one picture shows badly is held by the others.
 
+fit_fremont_latona.py solved the cameras and set the houses again, with a sharper scan. This is the first round,
+and FOLDER and `houses` would undo the second.
+
 DH also has the houses on the hill north of the sheet of 1893. The foot of each is set on the
 ground of the walk along its line of sight. Before that they stood where Koch draws them."""
 import json
@@ -246,7 +249,7 @@ WORDS = dict(
     DH=dict(title='Fremont from Queen Anne Hill · the tannery and the mill', dated='about 1891', library='UW Libraries, UW23887z',
             notes='Fremont some three years after it was platted. The dark building in the lake is the tannery of D. L. Kellogg, and the saw mill of the Fremont Milling Company lies behind it. '
                   'The pale building left of it is a store at the bridge over the outlet of the lake, and the long white front beyond the mill is the Shorey House. '
-                  'The library writes about 1890, the back of the print about 1891. The houses on the hill were placed from this picture, good to about 20 m.'),
+                  'The library writes about 1890, the back of the print about 1891. The houses on the hill were placed from this picture, good to about 15 m.'),
     DI=dict(title='Fremont from Queen Anne Hill · before the trestle', dated='about 1890', library='UW Libraries, Seattle Photographs 696',
             notes='The same view from a few steps away and a little earlier. The bay before the tannery has no poles of the car line yet, and few logs lie at the mill. '
                   'The library gives 1890 to 1910. The year is a guess.'),
