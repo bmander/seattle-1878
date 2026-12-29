@@ -28,6 +28,9 @@ def ends(v):
     return v if isinstance(v, (tuple, list)) else (v, v)
 
 
+DECK = -53.12  # Railroad Avenue in waterfront.json
+
+
 class House:
     """A house whose front to the bay goes through x, y. turn is that of the front: 270 looks due west."""
 
@@ -96,6 +99,9 @@ class House:
             where = self.v+(deep if roof == 'lean' and up == 'back' else 0 if along == 'v' or roof == 'lean' else deep/2)
             rise = self.front(*ridge, where)[1]-high
         r = [a, self.v, b, self.v+deep]
+        # What stands on the planks of the wharf ends there, and does not go on to the ground under the water.
+        if 'foot' not in more and low > -53.7 and float(self.world((a+b)/2, self.v)[0]) < -485:
+            more['foot'] = min(DECK-0.2, low-0.05) if low < -52.6 else low
         part = dict(r=r, z=[low, high], on=on or self.on, paint=paint or self.paint, trim=trim or self.trim, **more)
         if roof != 'none':
             part.update(roof=roof)
@@ -257,7 +263,7 @@ def tidy(o):
 
 
 def write():
-    lines = [f'  {json.dumps(i)}: {{at:{tidy(h.at)},turn:{h.turn},parts:[\n    '+',\n    '.join(tidy(p) for p in h.parts)+',\n  ]},' for i, h in sorted(HOUSES.items())]
+    lines = [f'  {json.dumps(i)}: {{at:{tidy(h.at)},turn:{h.turn},{"floats:true," if getattr(h, "floats", False) else ""}parts:[\n    '+',\n    '.join(tidy(p) for p in h.parts)+',\n  ]},' for i, h in sorted(HOUSES.items())]
     SIZES.write_text('// Written by seattle/fits/fit_waterfront_cabins_houses.py from the pixels of photograph DD. Do not edit it here.\n'
                      'export const SIZES = {\n'+'\n'.join(lines)+'\n};\n')
     left = dict(HOUSES)
