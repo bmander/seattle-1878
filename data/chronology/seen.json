@@ -175,6 +175,7 @@
 "JM": {"there": ["XE0001", "XE0002", "XE0003", "XE0004"]},
 "JO": {"there": ["XE0007", "XE0010", "XE0011"], "not yet": ["XE0012"], "note": "Open water lies where the boat works and their wharf were built."},
 "JP": {"there": ["XE0008"], "not yet": ["XE0011"], "note": "The water beyond the bandstand is open as far as the wharf."},
+"JQ": {"there": ["XE0013", "XE0014"], "gone": ["CA0755"], "note": "The low roof at the lower left edge is probably CA0154."},
 "JS": {"there": ["JA0202", "JA0203", "JA0377", "JA0378", "LH0030", "LH0010", "JA0389", "JA0391", "JA0392", "JA0418"], "note": "South from the court house over the snow."},
 "JT": {"there": ["JA0202", "JA0203", "JA0377", "JA0378", "JA0176", "JA0177", "JA0183", "JA0576"], "note": "The academy has its spire."},
 "JU": {"there": ["JA0576", "JA0894", "XF0008"], "not yet": ["JA0408", "JA0409", "JA0411", "JA0357"], "note": "Open ground lies where 314 South Eleventh stands on the map of 1888."},

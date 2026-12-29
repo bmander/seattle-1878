@@ -43,7 +43,8 @@ def shape(x, y, h):
         near = (x > l-160) & (x < r+160) & (y > b-160) & (y < t+160)
         d, level, was = distance(water['shore'], x[near], y[near]), water['level'], h[near]
         # The town end of Lake Union is filled today. It was low and marshy, with a gentle bank.
-        steep = np.clip(.05+(y[near]-1900)/2000, .05, .3) if water['name'] == 'Lake Union' else .3
+        # Capitol Hill comes down to its east side, where the sheet of 1893 prints 56 to 115 feet near the shore.
+        steep = np.clip(.05+np.maximum((y[near]-1900)/2000, (x[near]-1300)/800), .05, .3) if water['name'] == 'Lake Union' else .3
         bank = np.clip(was, level+.15+.012*np.minimum(d, 60), level+.3+steep*d)
         h[near] = np.where(d < 0, level-.3-.07*np.minimum(-d, 70), np.where(d < 150, bank, was))
     return tidal(x, y, h)
