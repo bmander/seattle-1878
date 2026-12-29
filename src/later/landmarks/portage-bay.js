@@ -13,14 +13,13 @@ import { opening } from "./church-parts.js";
 
 const TAU = 2 * Math.PI;
 const ring = ([u, v], r, n, turn = 0.5) => Array.from({ length: n }, (_, i) => [u + r * Math.cos(((i + turn) * TAU) / n), v + r * Math.sin(((i + turn) * TAU) / n)]);
-const middle = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 
 // The frame lies on the east truss, v runs north along the deck. The west truss stands across
-// the deck. Long inclined ends, a top chord over the four middle panels, braces of timber that
+// the deck. Long inclined ends, a top chord over the three middle panels, braces of timber that
 // rise to it and rods of iron between them. The ends and the height are measured, the rest is
 // read off the picture.
 register("latona-bridge-trusses", (kit, record, plan) => {
-  const half = plan.q.d / 2, high = 6.1, across = 10.9, n = 6, bay = (2 * half) / n, wood = "timber/tan", iron = "plain/iron";
+  const half = plan.q.d / 2, high = 6.8, across = 15.2, n = 5, bay = (2 * half) / n, wood = "timber/tan", iron = "plain/iron";
   const v = (i) => -half + i * bay;
   for (const u of [0, -across]) {
     const low = (i) => [u, v(i), 0.2], top = (i) => [u, v(i), high];
@@ -29,10 +28,10 @@ register("latona-bridge-trusses", (kit, record, plan) => {
     kit.beam(low(n), top(n - 1), 0.36, 0.36, wood, { ends: false });
     kit.beam([u, v(1) - 0.2, high], [u, v(n - 1) + 0.2, high], 0.36, 0.38, wood);
     // Struts lean from the middle outward, and rods hang from the chord.
-    for (const [a, b] of [[2, 1], [3, 2], [3, 4], [4, 5]]) kit.beam(low(a), top(b), 0.26, 0.28, wood, { ends: false });
+    for (const [a, b] of [[2, 1], [3, 4]]) kit.beam(low(a), top(b), 0.26, 0.28, wood, { ends: false });
     kit.fine(() => {
       for (let i = 1; i < n; i++) for (const o of [-0.13, 0.13]) kit.cylinder([u + o, v(i)], 0, high + 0.2, 0.03, 0.03, { sides: 6, skin: iron });
-      for (const [a, b] of [[2, 3], [4, 3]]) kit.beam(low(a), top(b), 0.12, 0.16, wood, { ends: false });
+      for (const [a, b] of [[2, 3], [3, 2]]) kit.beam(low(a), top(b), 0.12, 0.16, wood, { ends: false });
       for (let i = 1; i < n; i++) kit.box([u - 0.24, v(i) - 0.24, high + 0.19], [u + 0.24, v(i) + 0.24, high + 0.25], iron);
     });
     // The rail of the deck runs on through the span.
@@ -47,10 +46,15 @@ register("latona-bridge-trusses", (kit, record, plan) => {
     for (const i of [1, n - 1]) for (const [a, b] of [[0, -1.4], [-across, 1.4 - across]]) kit.beam([a, v(i), high - 1.4], [b, v(i), high + 0.2], 0.14, 0.16, wood, { ends: false });
   });
   kit.solid(-across - 0.6, -half, -across + 0.6, half);
-  // Two towers of piles carry the ends of the span.
-  for (const i of [0, n]) for (const u of [0.1, -across / 2, -across - 0.1]) {
-    const foot = kit.ground(u, v(i)) - 0.6;
-    kit.fine(() => kit.beam([u, v(i), -0.4], [u, v(i), foot], 0.42, 0.42, "timber/pile", { ends: false }));
+  // Two towers of piles carry the ends of the span. They stand out dark under it in the view
+  // from Denny Hall, about 7 m long each. The photograph of 1891 does not show them clearly.
+  for (const way of [-1, 1]) for (const u of [0.1, -across / 2, -across - 0.1]) {
+    const at = (k) => [u, way * (half - 0.3 - 1.7 * k)], foot = Math.min(...[0, 2, 4].map((k) => kit.ground(...at(k)))) - 0.6;
+    for (let k = 0; k < 5; k++) kit.beam([...at(k), -0.4], [...at(k), foot], 0.42, 0.42, "timber/pile", { ends: false });
+    for (const z of [-1, -4.5, -8]) kit.beam([...at(0), z], [...at(4), z], 0.3, 0.35, "timber/pile");
+    kit.fine(() => {
+      for (const [p, q] of [[0, 4], [4, 0]]) for (const z of [-1, -4.5]) kit.beam([...at(p), z], [...at(q), z - 3.5], 0.1, 0.28, "timber/pile", { ends: false });
+    });
   }
 });
 
@@ -200,33 +204,43 @@ register("brooklyn-italianate", (raw, record, plan) => {
   });
 });
 
+// The record has the main block, whose east gable, north side and heights are read off the
+// picture. The low wing before the gable, its door and window, the lean-to south of it and the
+// shed of boards in the yard are there as well. The west side and most of the south are guesses.
 register("brooklyn-farmhouse", (raw, record, plan) => {
   const w = plan.q.w / 2, d = plan.q.d / 2;
-  return raised(raw, 0.3, [0, -d - 2], corners([-w, -d, w, d]), (kit) => {
-    const f = -d + 4.4, trim = "white", wall = kit.facade({ on: "clapboard", paint: "white", trim, storeys: 1, first: 0, bays: 0, corners: true, foot: "boards" }), dark = { trim: "brown", ring: 0.08, bars: [2, 2], lit: 0.3 };
-    const main = [-w, f, w, d], front = [-w + 1.3, -d, w - 0.35, f];
-    volume(kit, main, 0, 5, wall, { roof: "gable", rise: 3.3, over: 0.35, trim });
-    volume(kit, front, 0, 2.9, { all: wall, back: null }, { roof: "gable", rise: 1.9, over: 0.3, ends: [0.3, 0], trim });
-    const a = [front[0], -d], b = [front[2], -d], l = b[0] - a[0];
-    opening(kit, a, b, { x: l * 0.3, y: 0.7, w: 0.75, h: 1.6, ...dark });
-    kit.fine(() => kit.bar(onto(kit, a, b), l * 0.55, l * 0.55 + 0.9, 0, 2.1, 0.05, "plain/tan"));
-    kit.steps([a[0] + l * 0.55 + 0.45, -d], [0, -1], { wide: 1.3, skin: "plank" });
-    opening(kit, b, [b[0], f], { x: 2, y: 0.7, w: 0.75, h: 1.6, ...dark });
-    opening(kit, [-w, f], [w, f], { x: w, y: 5.1, w: 0.75, h: 1.6, ...dark });
-    for (const x of [3.2, 7.4]) opening(kit, [w, f], [w, d], { x, y: 0.75, w: 0.75, h: 1.75, ...dark }), opening(kit, [-w, d], [-w, f], { x, y: 0.75, w: 0.75, h: 1.75, ...dark });
-    opening(kit, [w, d], [-w, d], { x: w, y: 5.1, w: 0.75, h: 1.6, ...dark });
-    // The lean-to on the south side and a long low shed before it.
-    const s = [-w - 2.3, -d + 0.8, -w + 1.3, f + 0.6];
-    volume(kit, s, 0, 2, { front: wall, left: wall, back: wall, right: null });
-    kit.lean(s, 2, 2.9, { up: "right", over: 0.25, trim });
+  return raised(raw, 0.3, [0, -d - 4], corners([-w, -d, w, d]), (kit) => {
+    const eave = record.wall ?? 4.2, rise = record.rise ?? 2.5, trim = "white", wall = kit.facade({ on: "clapboard", paint: "white", trim, storeys: 1, first: 0, bays: 0, corners: true, foot: "boards" }), dark = { trim: "brown", ring: 0.08, bars: [2, 2], lit: 0.3 };
+    const main = [-w, -d, w, d], wing = [w - 6.3, -d - 3, w, -d], low = 2.4;
+    volume(kit, main, 0, eave, wall, { roof: "gable", rise, over: 0.3, trim });
+    volume(kit, wing, 0, low, { all: wall, back: null }, { roof: "gable", rise: 2.1, over: 0.3, ends: [0.3, 0], trim });
+    kit.solid(...wing);
+    const a = [wing[0], wing[1]], b = [wing[2], wing[1]], l = b[0] - a[0];
+    opening(kit, a, b, { x: l * 0.5, y: 0.6, w: 0.75, h: 1.55, ...dark });
+    kit.fine(() => kit.bar(onto(kit, a, b), l * 0.72, l * 0.72 + 0.9, 0, 2.1, 0.05, "plain/tan"));
+    kit.steps([a[0] + l * 0.72 + 0.45, a[1]], [0, -1], { wide: 1.3, skin: "plank" });
+    // The side door of the wing, the tall window in the gable, two windows on the north side.
+    kit.fine(() => kit.bar(onto(kit, b, [b[0], -d]), 1.2, 2, 0, 2, 0.05, "plain/tan"));
+    opening(kit, [-w, -d], [w, -d], { x: w, y: eave + 0.1, w: 0.7, h: 1.6, ...dark });
+    for (const x of [0.38, 0.75]) {
+      opening(kit, [w, -d], [w, d], { x: x * 2 * d, y: 0.7, w: 0.7, h: 1.75, ...dark });
+      opening(kit, [-w, d], [-w, -d], { x: x * 2 * d, y: 0.7, w: 0.7, h: 1.75, ...dark });
+    }
+    opening(kit, [w, d], [-w, d], { x: w, y: eave + 0.1, w: 0.7, h: 1.6, ...dark });
+    kit.fine(() => kit.bar(onto(kit, [w, d], [-w, d]), w - 0.45, w + 0.45, 0, 2.1, 0.05, "plain/tan"));
+    kit.steps([0, d], [0, 1], { wide: 1.4, skin: "plank" });
+    const s = [wing[0] - 2.6, -d - 2.2, wing[0], -d + 0.8];
+    volume(kit, s, 0, 1.8, { front: wall, left: wall, back: wall, right: null });
+    kit.lean(s, 1.8, 2.5, { up: "right", over: 0.25, trim });
     kit.solid(...s);
-    const c = [-w - 5.6, -d - 4.6, -w + 2.2, -d - 2], g = kit.ground(...middle(c)), rough = { ...wall, on: "boards", paint: "weathered", corners: false };
-    kit.at({ z: g + 0.1 }, () => {
+    // The long shed of bare boards under one pale slope.
+    const c = [-w - 7.5, -d - 7.4, w - 2, -d - 4.2], g = Math.max(kit.ground(c[0], c[1]), kit.ground(c[2], c[1])), rough = { ...wall, on: "boards", paint: "weathered", corners: false };
+    kit.at({ z: g + 0.05 }, () => {
       volume(kit, c, 0, 1.8, rough);
-      kit.lean(c, 1.8, 2.3, { up: "front", over: 0.2, trim: "weathered", skin: "roof/weathered" });
+      kit.lean(c, 1.8, 2.3, { up: "back", over: 0.2, trim: "weathered", skin: "tinroof/tin" });
     });
     kit.solid(...c);
-    kit.chimney([0.3, 2], 7.2, 9.4, { skin: "brick/brick" });
+    kit.chimney([0.3, 1.5], eave + rise - 0.4, eave + rise + 1, { skin: "brick/brick" });
   });
 });
 

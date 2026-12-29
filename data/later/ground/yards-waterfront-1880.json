@@ -1,0 +1,3 @@
+[
+{"id": "O-livery-beach", "name": "Beach and bank south of the livery stable", "kind": "bare", "outline": [-625, -892, -612, -892, -522, -762, -536, -752, -560, -770, -600, -830], "built": [1878.42, 1881.0], "start": 1880.2, "gone": [1884.6, null], "why": "AC looks across this ground to the livery stable, and no tree stands before it.", "guessed": "the start", "sources": ["photograph AC"]}
+]

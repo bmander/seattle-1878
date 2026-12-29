@@ -12,6 +12,7 @@ The other houses of the street keep their own files.
 from math import ceil, cos, pi, sin
 from random import Random
 from seattle.builders.block28 import canopy, display
+from seattle.builders import hillside_1878
 from seattle.kit import kinds
 from seattle.builders.middle_distance import tree
 from seattle.builders.residences import Front, shell, E, W
@@ -148,46 +149,6 @@ def stepped(t):
     d.window(0, z+.8, .8, 1.5, False, 2, 16, 2, 4, False)
     b.window(-1, z+.8, .8, 1.5, False, 2, 16, 2, 4, False)
     c.window(0, z+.8, .8, 1.3, False, 2, 16, 2, 4, False)
-
-
-def veranda(t):
-    # S069. The gable reaches over a deep porch that turns along the south
-    # wall, in G and S. The ends of the porch in the lot are estimates.
-    x, y, peak = t.CP[327]
-    z, low, wide = -47.4, -43.75, 7.7
-    wall = -298.98
-    f = Front(t, x, y, W)
-    deep = wall-x
-    f.start()
-    drop = .72
-    half = wide/2
-    f.face(1, (-half, .05, peak-drop*half), (half, .05, peak-drop*half), (0, .05, peak-.08))
-    f.b(1, 0, .06, low-.1, wide, .16, peak-drop*half-low+.12)
-    for s in (-1, 1):
-        f.face(15, (0, -.25, peak), (0, deep+.2, peak), (s*(half+.35), deep+.2, peak-drop*(half+.35)), (s*(half+.35), -.25, peak-drop*(half+.35)))
-        f.line(1, (0, -.26, peak-.08), (s*(half+.35), -.26, peak-drop*(half+.35)-.08), .09, None, 4)
-    f.b(22, 0, deep/2, z-.2, wide, deep, .2)
-    f.b(5, 0, .14, z-1.6, wide-.2, .08, 1.4)
-    for u in (-half+.1, -1.3, 1.3, half-.1):
-        f.b(1, u, .1, z, .15, .15, low-z)
-        f.b(16, u, .1, z-1.9, .16, .16, 1.7)
-    f.window(0, peak-2.05, .7, 1.2, False, 4, 16, 2, 4, False)
-    side = f.offset(half, 0)
-    side.start()
-    side.face(15, (0, 0, low+.35), (0, 9, low+.35), (1.9, 9, low), (1.9, 0, low))
-    side.b(22, .95, 4.5, z-.2, 1.9, 9, .2)
-    side.b(1, 1.85, 4.5, low-.18, .1, 9, .18)
-    for v in (.1, 3, 6, 8.9):
-        side.b(1, 1.82, v, z, .13, .13, low-z)
-        side.b(16, 1.82, v, z-1.9, .15, .15, 1.7)
-    # Planks cross from the walk.
-    f.b(22, 0, -1.55, z-.16, 1.6, 3.1, .16)
-    f.start(1)
-    for s in (-.8, .8):
-        for v in (-.1, -1.5, -3):
-            f.b(1, s, v, z-.2, .1, .1, 1.15)
-        f.line(1, (s, 0, z+.9), (s, -3, z+.9), .05, None, 4)
-    return dict(origin=[x, y], axis=[1, 0], treads=[[-3.1, 0, 0, z, .8], [0, deep, 0, z, half]])
 
 
 def shop(t, q):
@@ -396,7 +357,7 @@ def build(t):
     t.rotate()
     t.chunk()
     covered(t)
-    porch = veranda(t)
+    porch = hillside_1878.corner_shop_house(t, *map(float, t.CP[327]))
     stepped(t)
     for key, q in WEST.items():
         shop(t, q)
