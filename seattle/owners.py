@@ -75,6 +75,14 @@ class Owners:
         yield
         self.stop()
 
+    @contextmanager
+    def within(self, name):
+        """A part of a building that comes or goes before the rest, as a spire does."""
+        before = self.now
+        self._mark((name, False))
+        yield
+        self._mark(before)
+
     def runs(self, tile):
         """Where each label starts among the vertices of a tile, or the obstacles without one."""
         out = [(0, None)]

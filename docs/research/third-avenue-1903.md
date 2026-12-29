@@ -38,26 +38,38 @@ Four points were held back from the fit. The Manhattan and the Plaza House miss 
 * **Fourth and Pike.** The saloon on the corner and the lodgings south of it form one white front with a flat top 6 m above the street. A low open front follows and a second white house of two floors.
 * **The livery barns.** The Pony Barns on Third and the barn behind them on Fourth have light flat roofs at -6.4 and about -8.6 m. The long dark wall at the left edge is that of the tenements at 1513 Fourth.
 
+## The fronts that CY does not show
+
+Other photographs of these years look at the streets. They were read for their fronts and have no camera here.
+
+* **The hotel at Third and Pine**, about 1903 and 1904 ([MOHAI 1972.5346.28](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9006), [UW SEA1176](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1260)). The corner is cut off, and a square turret stands across it. Each street has three bays of two floors under small gables, with pairs of tall windows between. The gabled oriel of CY is the first of the three on Pine. Third falls away, so that shops stand in the basement at its lower end. The board with the name Hotel Federal is left out, for the view of 1903 does not show whether it hung there yet.
+* **The Sterling**, about 1906 ([MOHAI 1972.5346.15](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/8983)). Five single windows to each floor under stone lintels. The library gives 1903 as its year.
+* **The Denny Building with the Times**, about 1903 ([MOHAI 1972.5346.17](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/8991)). Both halves are of the same light brick. The library gives 1901 as its year.
+* **The Plaza House**, about 1903 ([MOHAI 1972.5346.4](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9014)). Threes of windows between piers, round heads on the top floor, a round oriel at the corner under a cone.
+* **Second and Pike**, 1903 to 1905 ([UW SEA0762](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1063)). The upper floor of the corner store is nearly all glass, in wide windows between dark posts.
+* **Germania Hall**, about 1903 ([UW SEA0770](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1143)). In CY only its long eave on Seneca, the small pediment over the middle and the roof show, and they end where the map of 1905 has the corners. The photograph has both fronts: flat piers between the windows, a pediment with the name toward Second and painted boards over the shops. Beside it runs one storey of shops, and behind them stands the old Plymouth Church, by then Olympic Hall, without its spire. CY has no spire there either. When it came down is a guess, 1895. [Dorpat](https://pauldorpat.com/2019/01/26/seattle-now-then-second-and-spring-1902/) writes that it was soon after the congregation left.
+* **The trees of the University**, about 1906 ([UW SEA1404](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1414)). The same dark belt stands above the houses of Fourth.
+
 ## The town of 1903
 
 The photograph opens the scene in May 1903, and one can walk on from there. The slider runs to July 1903 for its sake. The map of 1893 is the last source for the whole town, so the ten years after it have only the changes that this picture shows and a few that were known before, such as the fire that took the Yesler mansion on 1 January 1901.
 
 The Sanborn maps of 1904 and 1905 have this ground ten years after that of 1893. `python3 -m seattle.tools.plans_1905` ties them to the scene block by block. A building that is on them, and whose roof or wall is where CY has one, was standing in 1903.
 
-* **New.** The New Post Station of 1902, the Lumber Exchange of 1903 and the hotel at Third and Pine are in `data/later/records/landmarks-1903.json`. `landmarks-third-avenue-1903.json` has 26 more: the brick blocks on Second, Third and Fourth between University and Pike, the Lincoln Hotel, the barns and tenements between Pike and Pine, houses on Fourth, Union and Seneca, the longer engine house and the white cottage behind it.
-* **Gone.** The houses on whose ground these stand. The schoolhouse on Third and Pine, whose roof would hide the wall of the church. The Swedish church on Third north of Pike: its spire is missing in front of the plain wall of the Heussy Block, and the map of 1905 has a glazing shop on its lot.
+* **New.** The New Post Station of 1902, the Lumber Exchange of 1903 and the hotel at Third and Pine are in `data/later/records/landmarks-1903.json`. `landmarks-third-avenue-1903.json` has 28 more: the brick blocks on Second, Third and Fourth between University and Pike, Germania Hall on Second and Seneca with the shops beside it, the Lincoln Hotel, the barns and tenements between Pike and Pine, houses on Fourth, Union and Seneca, the longer engine house and the white cottage behind it.
+* **Gone.** The houses on whose ground these stand, those of the model of 1878 among them. The schoolhouse on Third and Pine, whose roof would hide the wall of the church. The Swedish church on Third north of Pike: its spire is missing in front of the plain wall of the Heussy Block, and the map of 1905 has a glazing shop on its lot.
 * **The site of the Federal Building.** The Plummer Block and the Silver State Block are gone, and so are the houses behind them. The ground lies open from Union Street to Plymouth Church. The map says that the Federal Building was being built in June 1904.
-* **The streets.** Third north of Pine is a new cut in bare earth, with rails that men are laying and a plank walk along its west side. Third below Pine and Pine itself show ruts in earth and no planks, except for a crossing. New poles without arms line the cut.
+* **The streets.** Pine and Third were cut below the old hill before 1893, and the plank walks of the 1870s that hung over the cut are gone with it. Third north of Pine is a new cut in bare earth, with rails that men are laying and a plank walk along its west side. Third below Pine and Pine itself show ruts in earth and no planks, except for a crossing. New poles without arms line the cut.
 * **The university.** Round leafy trees hide the slope below the old building. The young firs of the 1880s are gone, and so is the observatory. A belt of large trees stands above the houses on Fourth, with a bare bank behind them.
 * **Not there.** What was built between 1893 and 1903 beyond these blocks. The far town is still that of 1893. The name of the hotel in 1903 is not known. The weather of these years is lent by 1882 to 1891.
 
 ## What is guessed
 
-The years. CY and the maps say that a building stood in 1903 and was not there in 1893, and seldom more, so most starts and ends between are guesses. The colours, beyond light and dark. All fronts that turn away from the camera, among them those on Second and the south sides. The height of the ground on the open lots, and how far the trees stand from the camera.
+The years. CY and the maps say that a building stood in 1903 and was not there in 1893, and seldom more, so most starts and ends between are guesses. The Denny Building and the Sterling have theirs from the library. The colours, beyond light and dark. The fronts that turn away from the camera and are not named above, and the south sides. The height of the ground on the open lots, and how far the trees stand from the camera.
 
 ## What is open
 
 * The stack of the New Post Station in the fit of the camera.
-* The distance south of Seneca, where only the rooming house of 1113 Third was added.
+* The distance south of Seneca, where only the rooming house of 1113 Third and Germania Hall were added.
 * The Hotel Snoqualmie is pale in the model and dark with light trim in the picture.
 * The men, the carriage and the heap of rubble in the cut are not modelled.

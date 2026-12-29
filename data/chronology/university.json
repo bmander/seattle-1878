@@ -22,7 +22,7 @@
 "S892": {"built": [1872.5, 1878.42], "gone": [1893.5, null], "start": 1876, "guessed": ["start"], "why": "Its outline is on the map of 1893. BP and X have the open slope on its place. So has Y, and AB has a small cottage there. The start is a guess.", "sources": ["photograph BP", "photograph X", "photograph Y", "photograph AB", "Sanborn 1888", "Sanborn 1893"]},
 "S1216": {"gone": [1878.42, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0039. It may be this one, altered.", "sources": ["Sanborn 1888"]},
 "S1217": {"gone": [1878.42, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0062. It may be this one, altered.", "sources": ["Sanborn 1888"]},
-"S1218": {"gone": [1893.5, null], "why": "A house of nearly the same place and size is on the maps of 1888 and 1893.", "sources": ["Sanborn 1888", "Sanborn 1893"]},
+"S1218": {"gone": [1893.5, 1903.4], "end": 1900, "guessed": ["end"], "why": "A house of nearly the same place and size is on the maps of 1888 and 1893. The dwelling VY0017 took its place.", "sources": ["Sanborn 1888", "Sanborn 1893", "photograph CY"]},
 "S1219": {"gone": [1878.42, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0208. It may be this one, altered.", "sources": ["Sanborn 1888"]},
 "S1220": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888.", "sources": ["Sanborn 1888"]},
 "S1221": {"gone": [1878.42, 1888.27], "why": "The map of 1888 has a building of another outline on its place, UN0213. It may be this one, altered.", "sources": ["Sanborn 1888"]},
