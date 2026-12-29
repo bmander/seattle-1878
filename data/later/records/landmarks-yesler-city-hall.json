@@ -1,0 +1,3 @@
+[
+{"id": "VJ0001", "name": "Low brick building on Third South", "kind": "block", "model": "ych-gravel-roof", "at": [-191.1, -738.45], "size": [17.9, 28.3], "turn": 237.5, "storeys": 1, "walls": "brick", "roof": "flat", "floor": -41.8, "wall": 4.4, "built": [1893.5, 1895.3], "gone": [1895.3, null], "evidence": {"place": "photograph", "size": "photograph", "shape": "photograph"}, "about": "A gravel roof between the Tyee and the St. James Hotel, on a lot that is empty on the map of 1893.", "why": "EP looks down on its roof, which meets the south wall of the Tyee and ends in a light coping 28 m from the street.", "sources": ["photograph EP"], "guessed": ["the front on Third South", "the south end, which lies in the dark", "the height of its floor"]}
+]
