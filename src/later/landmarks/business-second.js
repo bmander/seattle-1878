@@ -7,6 +7,7 @@
 // the single storeys are read off those photographs and are right to about a foot. The
 // colours are guesses where the photograph is all there is.
 import { register } from "./index.js";
+import { opening } from "./church-parts.js";
 import { arch, awning, ball, bend, capital, corners, course, front, glass, grow, open, panels, piece, piers, plainWalls, ring, roofs, sash, shop, slab, slab4 } from "./business-kit.js";
 
 const BRICK = "brick/brick", STONE = "rustic/sandstone", TILE = "plain/terracotta", SMOOTH = "plain/sandstone";
@@ -83,7 +84,8 @@ register("burke-building", (kit, record, plan) => {
 // Tenino sandstone on both streets, square openings only, a frieze under a plain cornice.
 register("bailey-block", (kit, record, plan) => {
   const u = plan.q.w / 2, v = plan.q.d / 2, path = corners([-u, -v, u, v]), [a, b, c, d] = path;
-  const z = [0, 5.4, 9.5, 13.4, 17.2, 20.9, 24.2], top = 26.6;
+  // The floors as photograph CZ has them on Second Avenue, 4 m apart, the last close below the crown.
+  const z = [0, 5.5, 9.7, 13.8, 17.8, 21.9, 25.1], top = 26.6;
   const pane = { panes: [1, 2], sill: SMOOTH, deep: 0.45, trim: "brown" };
   const rows = (n) => [open({ n, wide: 0.74, low: 0.9, top: 0.7, ...pane }), open({ n, wide: 0.78, low: 0.75, top: 0.6, ...pane, panes: [1, 3] }), open({ n, wide: 0.78, low: 0.75, top: 0.6, ...pane, panes: [1, 3] }), open({ n, wide: 0.78, low: 0.75, top: 0.65, ...pane })];
   const attic = (n) => open({ n, wide: 0.72, low: 0.55, top: 0.7, ...pane, sill: undefined });
@@ -97,7 +99,9 @@ register("bailey-block", (kit, record, plan) => {
   const g = front(kit, b, c, { z, skin: STONE, trim: "sandstone", cols: [
     [0.6, null], [5.6, ...wide(sheet)], [6.4, ...wide(solid)], [5, ...wide(solid, 2)], [5, ...wide(open({ wide: 0.4, low: 0.05, top: 1.6, panes: [2, 2], deep: 0.7, trim: "brown" }), 2)], [5, ...wide(solid, 2)], [0.5, null],
   ] });
-  plainWalls(kit, path, [[2, 8], [3, 0]], z[6], { storeys: 6, first: 5.4 });
+  plainWalls(kit, path, [[2, 8]], z[6], { storeys: 6, first: 5.5 });
+  // In CZ the wall over the Butler Block is almost white, with a few faint windows.
+  plainWalls(kit, path, [[3, 5]], z[6], { storeys: 6, first: 5.5, skin: "brick/white" });
   roofs(kit, path, z[6], top - z[6], { skin: SMOOTH, chimneys: [[-u + 0.6, 4], [-4, v - 0.6], [8, v - 0.6]], lights: [[-3, 3, 5, 9], [8, 2, 2.4, 4]], hut: [2, 11] });
   const line = [a, b, c];
   course(kit, line, 5.05, 0.5, 0.16, SMOOTH);
@@ -204,58 +208,78 @@ register("new-york-block", (kit, record, plan) => {
 // The roof and the height of the walls are measured on photograph CX, taken from across the
 // street late in 1890: tin that falls from the edge on Columbia, a row of six chimneys, a
 // skylight, no parapet on the streets but a low railing of wrought iron.
+// Until the rebuilding after the fire it was half as deep. In the summer of 1889 (CV, and UW
+// seattle/3194 of June) its bare south wall ends 15 metres from Second, and a wall of brick one
+// storey high goes on from there. Late in 1890 (CX) the roof runs back to the full depth of the
+// map of 1893. The month between is a guess.
 register("boston-block", (kit, record, plan) => {
-  const u = plan.q.w / 2, v = plan.q.d / 2, path = corners([-u, -v, u, v]), [a, b, c, d] = path;
-  const z = [0, 5.1, 9.4, 13.6, 18.1], top = 19;
+  kit.during(0, 1890.3, () => boston(kit, plan, 14.9));
+  kit.during(1890.3, 3000, () => boston(kit, plan, plan.q.d));
+});
+function boston(kit, plan, deep) {
+  const early = deep < plan.q.d, u = plan.q.w / 2, v0 = plan.q.d / 2, v = deep - v0, path = corners([-u, -v0, u, v]), [a, b, c, d] = path;
+  const z = [0, 5.1, 9.4, 13.6, 18.1], top = 19.6;
   const three = (n) => [open({ n, wide: 0.84, low: 0.6, top: 0.55, deep: 0.35, sill: SMOOTH, lintel: SMOOTH }), open({ n, wide: 0.84, low: 0.7, top: 0.6, deep: 0.35, sill: SMOOTH, lintel: SMOOTH }), open({ n, wide: 0.84, low: 0.7, top: 0.9, deep: 0.35, sill: SMOOTH })];
   const store = shop({ trim: "white" }), bay = (n = 3, low = store) => [n * 1.42, low, ...three(n)];
   const f = front(kit, a, b, { z, skin: BRICK, cols: [[0.6], bay(), [0.7], bay(), [0.7], bay(), [0.7], [3.6, arch({ wide: 0.72, low: 0, top: 0.7, deep: 1.4, panes: [2, 2], lit: 1, ring: STONE, thick: 0.7, proud: 0.2 }), ...three(2)], [0.7], bay(), [0.7], bay(), [0.7], bay(), [0.6]] });
-  const g = front(kit, d, a, { z, skin: BRICK, cols: [[0.6], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(2, open({ wide: 0.45, low: 0, top: 1.4, panes: [2, 2] })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(), [0.6]] });
+  const g = front(kit, d, a, { z, skin: BRICK, cols: early ? [[0.6], bay(2, open({ wide: 0.45, low: 0, top: 1.4, panes: [2, 2] })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(), [0.6]] : [[0.6], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(2, open({ wide: 0.45, low: 0, top: 1.4, panes: [2, 2] })), [0.7], bay(3, open({ n: 3, wide: 0.7, low: 1.4, top: 0.9, head: "low" })), [0.7], bay(), [0.6]] });
   plainWalls(kit, path, [[1, 0], [2, 9]], z[4], { storeys: 4, first: 5.1 });
+  // The one row of windows of the south wall, 8 metres from the front.
+  for (const y of [5.95, 10.2, 14.4]) opening(kit, b, [u, -v0 + 16], { x: 8, y, w: 1.05, h: 2.25, trim: "brick", bars: [1, 2], lit: 0.25 });
+  if (early) kit.block({ at: [0, (v + v0) / 2], size: [2 * u, v0 - v], high: 5.1, facade: kit.facade({ on: "brick", paint: "brick", trim: "brick", bays: 0 }), roof: "flat" });
   // The walls to the top, then the roof behind them.
-  for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) kit.wall(p, q, top - z[4], kit.facade({ on: "brick", paint: "brick", trim: "brick", bays: 0 }), { from: z[4], foot: 0, relief: false });
-  const fold = -11, low = 18.1;
-  kit.plane([[-u, -v, top], [fold, -v, low], [fold, v, low], [-u, v, top]], "tinroof/tin");
-  kit.flat([[fold, -v], [u, -v], [u, v], [fold, v]], low, "tinroof/tin");
-  for (const [p, q] of [[b, a], [c, b], [d, c]]) kit.wall(p, q, top - low, kit.facade({ on: "brick", paint: "darkbrick", trim: "brick", bays: 0 }), { from: low, foot: 0, relief: false });
-  kit.band([b, c, d], top - 0.02, top + 0.08, 0.06, "plain/tin", { closed: false });
-  for (const y of [-10.6, -6, -1.5, 3.1, 8, 13.2]) kit.chimney([-u + 0.45, y], top - 0.15, top + 1.45, { wide: 0.75, deep: 1.35, skin: "brick/brick" });
-  kit.chimney([fold - 0.1, -8], low, low + 2.1, { wide: 0.85, deep: 0.85, skin: "brick/brick" });
-  for (const x of [-13.7, -4.9, 5, 13]) kit.chimney([x, v - 0.45], low, top + 0.9, { wide: 0.9, deep: 0.7, skin: "brick/brick" });
+  for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) kit.wall(p, q, (p === c ? 19.35 : top) - z[4], kit.facade({ on: "brick", paint: "brick", trim: "brick", bays: 0 }), { from: z[4], foot: 0, relief: false });
+  // Measured on CX, the roof falls from the front and the north side to a drain at the back,
+  // under a low wall. South of the drain it cannot be seen: it is drawn level across (guess).
+  const drain = -7.5, low = 18.1, rear = 19.35, tin = "tinroof/tin";
+  kit.plane([[-u, -v0, top], [drain, -v0, top - 0.2], [drain, v, low], [-u, v, 19.15]], tin);
+  kit.plane([[drain, -v0, top - 0.2], [u, -v0, top - 0.2], [u, v, low], [drain, v, low]], tin);
+  const inner = kit.facade({ on: "brick", paint: "darkbrick", trim: "brick", bays: 0 });
+  kit.wall(d, c, rear - low, inner, { from: low, foot: 0, relief: false });
+  kit.wall(c, b, top - low, inner, { from: low, foot: 0, relief: false });
+  kit.band([b, c, d], rear - 0.02, rear + 0.08, 0.06, "plain/tin", { closed: false });
+  for (const y of [-10, -5.7, -1.3, 3.3, 8.1, 12.65]) if (y < v) kit.chimney([-u + 0.45, y], 18.9, 20.92, { wide: 0.75, deep: 1.25, skin: "brick/brick" });
+  kit.chimney([-10.5, -10.6], 18.7, 20.95, { wide: 0.62, deep: 0.75, skin: "brick/brick" });
+  for (const x of [-13.7, -5.15, 5, 13]) kit.chimney([x, v - 0.45], low, 20.14, { wide: 0.86, deep: 0.7, skin: "brick/brick" });
   // The skylight over the stairs, with a round ventilator at its north end.
-  const [s0, s1, s2, s3] = [-7.6, 8, -5.6, -2.6], mid = (s2 + s3) / 2;
-  kit.box([s0, s2, low], [s1, s3, low + 0.12], "plain/tin", { top: false });
-  kit.gable([s0, s2, s1, s3], low + 0.12, 0.85, { along: "u", over: 0.05, skin: "glass/slate", trim: "white", deep: 0.06 });
-  for (const [x, y0, y1] of [[s0, s3, s2], [s1, s2, s3]]) kit.wall([x, y0], [x, y1], 0.02, kit.facade({ on: "plain", paint: "white", bays: 0 }), { from: low + 0.1, foot: 0, gable: 0.85, relief: false });
-  kit.lathe([s0 + 0.45, mid], [[0.24, low + 0.85], [0.24, low + 1.45], [0.32, low + 1.45], [0.02, low + 1.75]], { sides: 12, skin: "white" });
+  const [s0, s1, s2, s3] = [-8, 8, -7.6, -4.8], mid = (s2 + s3) / 2, sill = 18.87;
+  kit.box([s0, s2, low], [s1, s3, sill + 0.12], "plain/tin", { top: false });
+  kit.gable([s0, s2, s1, s3], sill + 0.12, 0.75, { along: "u", over: 0.05, skin: "glass/slate", trim: "white", deep: 0.06 });
+  for (const [x, y0, y1] of [[s0, s3, s2], [s1, s2, s3]]) kit.wall([x, y0], [x, y1], 0.02, kit.facade({ on: "plain", paint: "white", bays: 0 }), { from: sill + 0.1, foot: 0, gable: 0.75, relief: false });
+  kit.lathe([s0 + 0.45, mid], [[0.24, sill + 0.75], [0.24, sill + 1.35], [0.32, sill + 1.35], [0.02, sill + 1.65]], { sides: 12, skin: "white" });
   kit.fine(() => {
-    for (let x = s0; x <= s1 + 0.01; x += 1.04) for (const [y0, y1] of [[s2, mid], [s3, mid]]) kit.beam([x, y0, low + 0.14], [x, y1, low + 0.99], 0.07, 0.05, "plain/white");
+    for (let x = s0; x <= s1 + 0.01; x += 1.04) for (const [y0, y1] of [[s2, mid], [s3, mid]]) kit.beam([x, y0, sill + 0.14], [x, y1, sill + 0.89], 0.07, 0.05, "plain/white");
   });
   const line = [d, a, b];
   course(kit, line, 4.85, 0.35, 0.22, "plain/white");
   course(kit, line, z[3] + 0.32, 0.22, 0.12, SMOOTH);
-  kit.cornice(line, z[4] - 0.35, { high: 0.95, out: 0.5, skin: BRICK, style: "corbel", closed: false });
+  kit.cornice(line, z[4] - 0.35, { high: 1.45, out: 0.35, skin: BRICK, style: "corbel", closed: false });
+  // The crown is of dark metal, in three mouldings.
+  for (const [y0, y1, out] of [[19.2, 19.32, 0.38], [19.32, 19.5, 0.45], [19.5, top + 0.02, 0.55]]) kit.band(line, y0, y1, out, "plain/tar", { closed: false });
   kit.fine(() => {
     // The piers of brick run through to the cornice. Windows in the bare south wall.
     for (const e of [f, g]) for (let i = 0; i < e.x.length - 1; i += 2) kit.bar(e.p, e.x[i] + 0.05, e.x[i + 1] - 0.05, 5.2, z[4] - 0.4, 0.14, BRICK);
-    // The railing: four thin bars, and every 1.6 metres two posts with a scroll between.
+    // The railing: four thin bars, and every 1.6 metres two posts with a heart of two
+    // scrolls between them and half an octagon at each side.
     for (const [p, q] of [[d, a], [a, b]]) {
-      const at = kit.onWall(p, q, top + 0.12), l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / 1.6), w = l / n, o = 0.12;
+      const at = kit.onWall(p, q, top + 0.03), l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round((l - 1.3) / 1.6), w = (l - 2.9) / (n - 1), o = 0.05;
       const iron = (x0, y0, x1, y1, t = 0.03) => kit.beam(at(x0, y0, o), at(x1, y1, o), t, t, "plain/iron", { ends: false });
-      for (const y of [0.05, 0.2, 0.52, 0.66]) iron(0, y, l, y);
+      for (const y of [0.05, 0.7]) iron(0, y, l, y);
+      for (const x of [0.03, l - 0.03]) iron(x, -0.05, x, 0.9, 0.05);
       for (let i = 0; i < n; i++) {
-        const c = (i + 0.5) * w;
+        const c = 1.45 + i * w;
+          if (i) for (const y of [0.26, 0.53]) iron(c - w + 0.38, y, c - 0.38, y);
         for (const s of [-1, 1]) {
-          iron(c + s * 0.22, -0.12, c + s * 0.22, 0.82, 0.045);
-          kit.pyramid(at(c + s * 0.22, 0, o).slice(0, 2), 0.09, top + 0.94, 0.14, { skin: "iron", trim: "iron", over: 0, finial: 0 });
-          const heart = [[0, 0.1], [0.12, 0.26], [0.17, 0.42], [0.12, 0.55], [0.04, 0.52], [0.05, 0.42]];
+          iron(c + s * 0.21, -0.04, c + s * 0.21, 0.84, 0.045);
+          kit.pyramid(at(c + s * 0.21, 0, o).slice(0, 2), 0.09, top + 0.86, 0.14, { skin: "iron", trim: "iron", over: 0, finial: 0 });
+          const heart = [[0.06, 0.55], [0.04, 0.61], [0.09, 0.66], [0.15, 0.63], [0.17, 0.55], [0.13, 0.44], [0, 0.27], [0.04, 0.22], [0.1, 0.24], [0.15, 0.19], [0.14, 0.11], [0.08, 0.08], [0.05, 0.13]];
           for (let k = 1; k < heart.length; k++) iron(c + s * heart[k - 1][0], heart[k - 1][1], c + s * heart[k][0], heart[k][1]);
-          iron(c + s * 0.22, 0.62, c + s * 0.38, 0.5);
-          iron(c + s * 0.38, 0.5, c + s * 0.38, 0.22);
-          iron(c + s * 0.38, 0.22, c + s * 0.22, 0.1);
+          iron(c + s * 0.21, 0.7, c + s * 0.38, 0.53);
+          iron(c + s * 0.38, 0.53, c + s * 0.38, 0.26);
+          iron(c + s * 0.38, 0.26, c + s * 0.21, 0.05);
         }
       }
     }
     kit.sign("BOSTON BLOCK", f.p(f.x[7] - 0.4, 0, 0).slice(0, 2), f.p(f.x[8] + 0.4, 0, 0).slice(0, 2), 4.55, 0.4, { out: 0.3 });
   });
-});
+}

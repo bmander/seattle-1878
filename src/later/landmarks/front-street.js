@@ -41,6 +41,25 @@ function peak(kit, a, b, x, wide, z, rise, skin, trim, { blind = false, finial =
 }
 const urn = (kit, at, z, skin) => kit.lathe(at, [[0.28, z], [0.12, z + 0.25], [0.3, z + 0.6], [0.2, z + 0.85], [0.03, z + 1.3]], { sides: 8, skin });
 
+// A narrow window as high as its floor, with a flat arch, its frame, bar and sill.
+function tall(kit, p, m, wide, z0, z1, trim) {
+  const h = wide / 2;
+  kit.plane([p(m - h, z0, 0.02), p(m + h, z0, 0.02), p(m + h, z1 - 0.18, 0.02), p(m, z1, 0.02), p(m - h, z1 - 0.18, 0.02)], "glass/black");
+  for (const s of [-1, 1]) kit.bar(p, m + s * (h + 0.05) - 0.05, m + s * (h + 0.05) + 0.05, z0, z1 - 0.1, 0.07, trim);
+  kit.bar(p, m - h, m + h, (z0 + z1) / 2 - 0.03, (z0 + z1) / 2 + 0.03, 0.05, trim);
+  kit.bar(p, m - h - 0.15, m + h + 0.15, z0 - 0.12, z0, 0.14, trim);
+  kit.bar(p, m - h - 0.1, m + h + 0.1, z1, z1 + 0.14, 0.12, trim);
+}
+
+// A cove that leans out under the edge of the roof, with a rib at each of the places given.
+function cove(kit, p, x0, x1, z0, z1, out, skin, trim, ribs) {
+  kit.quad(p(x0, z0, 0.1), p(x1, z0, 0.1), p(x1, z1, out), p(x0, z1, out), skin);
+  kit.plane([p(x0, z0, 0), p(x0, z0, 0.1), p(x0, z1, out), p(x0, z1, 0)], trim, { twoSided: true });
+  kit.plane([p(x1, z0, 0), p(x1, z0, 0.1), p(x1, z1, out), p(x1, z1, 0)], trim, { twoSided: true });
+  kit.bar(p, x0, x1, z1, z1 + 0.2, out + 0.1, trim);
+  kit.fine(() => { for (const x of ribs) kit.beam(p(x, z0 + 0.05, 0.16), p(x, z1, out + 0.04), 0.12, 0.16, trim); });
+}
+
 // Rear and party walls and the roof, the same for all.
 function shell(kit, ring, top, { high = 0.6, bays = 3, storeys = 3, low, skip = [], paint = "brick", signs }) {
   const rear = kit.facade({ on: "brick", paint, trim: "brick", window: "brick", storeys, first: low, lit: 0.2 });
@@ -58,18 +77,32 @@ function shell(kit, ring, top, { high = 0.6, bays = 3, storeys = 3, low, skip = 
 }
 
 const HOUSES = {
-  // Nos 56 to 58: many narrow windows, a tin slope and chimney-like piers.
+  // Nos 56 to 58, measured in DW, DY, EC and DU: single windows at both ends and groups of three between them,
+  // flat strips up to a cove with ribs, a tin slope with chimney-like piers. Heights from the walk at -48.95.
   LK0010(kit, ring) {
-    const [a, b] = ring, l = span(a, b), low = 5.4, up = 6.7, top = low + up;
-    const face = kit.facade({ on: "plain", paint: "buff", trim: "cream", window: "lintel", lit: 0.35 });
-    const { edges } = front(kit, a, b, { floors: [low, up], face, piers: 0.5, parts: [1, 1, 1].map(() => ({ wide: 1, up: "brickpair", n: 2, low: "shop" })), shop: { paint: "cream", trim: "maroon" } });
-    shell(kit, ring, top, { storeys: 2, low, bays: 0, high: 1, signs: { text: ["DRUGS", "A. B. STEWART & CO."] } });
-    kit.cornice([a, b], top - 0.55, { high: 1.1, out: 0.7, skin: "cream", every: 0.7, closed: false });
-    slope(kit, a, b, top + 0.55, 1.5, 1.7);
-    const at = edges.flatMap((x, i) => (i ? [(x + edges[i - 1]) / 2, x] : [x])).map((x) => Math.min(l - 0.5, Math.max(0.5, x)));
-    piers(kit, a, b, at, top + 0.4, top + 2.7, { wide: 0.85, deep: 0.8, skin: "brick/brick", cap: "plain/cream" });
+    const [a, b] = ring, l = span(a, b), low = 5.95, top = 11.05, p = kit.onWall(a, b);
+    const n = [1, 3, 3, 3, 1], wide = n.map((k) => (k > 1 ? (l - 4.8) / 3 : 2.4)), edges = [0];
+    for (const w of wide) edges.push(edges[edges.length - 1] + w);
+    const shop = kit.facade({ on: "plain", paint: "cream", trim: "maroon", storeys: 1, first: low, bays: 7, ground: "shop", door: 3, window: "none", lit: 0.6 });
+    kit.wall(a, b, low, shop);
+    kit.wall(a, b, top - low, kit.facade({ on: "plain", paint: "buff", trim: "cream", storeys: 1, bays: 0, window: "none" }), { from: low, relief: false });
+    shell(kit, ring, top, { storeys: 2, low, bays: 0, high: 1, paint: "tan", signs: { text: ["DRUGS", "A. B. STEWART & CO."] } });
+    cove(kit, p, 0, l, top - 1.35, top - 0.15, 0.7, "plain/tan", "plain/cream", edges.map((x) => Math.min(l - 0.2, Math.max(0.2, x))));
+    slope(kit, a, b, top + 0.05, 1.25, 1.7);
+    piers(kit, a, b, [1.3, edges[1] + 2.75, edges[2], edges[3], l - 1.3], top + 0.3, top + 2.4, { wide: 0.7, deep: 0.65, skin: "plain/buff", cap: "plain/cream" });
+    kit.fine(() => {
+      kit.bar(p, 0, l, low - 0.12, low + 0.1, 0.35, "plain/cream");
+      for (const x of edges) {
+        const m = Math.min(l - 0.2, Math.max(0.2, x));
+        kit.bar(p, m - 0.2, m + 0.2, low, top - 0.95, 0.12, "plain/cream");
+      }
+      n.forEach((k, i) => {
+        for (let q = 0; q < k; q++) tall(kit, p, (edges[i] + edges[i + 1]) / 2 + (q - (k - 1) / 2) * 1.45, 0.72, low + 0.42, top - 1.62, "plain/cream");
+      });
+    });
   },
-  // Nos 59 and 60, a pair under one cornice with a small gable where they meet.
+  // Nos 59 and 60, a pair of one height, measured in DW and DY: no. 59 has a small gable in the middle of its
+  // cove, no. 60 a cove without a break over three groups of windows. Heights from the walk at -48.7.
   LK0011: (kit, ring) => twin(kit, ring, true),
   LK0012: (kit, ring) => twin(kit, ring, false),
   // No 61: windows one, two, one, a pediment with finials.
@@ -199,15 +232,25 @@ const HOUSES = {
 };
 
 function twin(kit, ring, south) {
-  const [a, b] = ring, l = span(a, b), low = 5.4, up = 6.7, top = low + up;
-  const face = kit.facade({ on: "plain", paint: "olive", trim: "cream", window: "round", lit: 0.35 });
-  const parts = south ? [{ wide: 3.6, up: "roundpair" }, { wide: 3.6, up: "roundpair" }, { wide: 3.6, up: "roundpair" }] : [{ wide: 2.2, up: "round" }, { wide: 4, up: "roundpair" }, { wide: 2.2, up: "round" }];
-  front(kit, a, b, { floors: [low, up], face, parts, piers: 0.5, shop: { paint: "cream", trim: "maroon" } });
-  shell(kit, ring, top, { storeys: 2, low, bays: 3, high: 1, paint: "tan", signs: south ? { text: ["THE ARCADE", "W. P. BOYD & CO."] } : { text: ["HARDWARE CO."], ink: "black" } });
-  kit.cornice([a, b], top - 0.55, { high: 1.15, out: 0.75, skin: "cream", every: 0.65, closed: false });
-  slope(kit, a, b, top + 0.6, 1.1, 1.4);
-  peak(kit, a, b, south ? l - 1.6 : 1.6, 3.2, top + 0.5, 2.9, "plain/olive", "plain/cream", { finial: false });
-  piers(kit, a, b, south ? [0.5, l * 0.36, l * 0.66] : [l * 0.5, l - 0.5], top + 0.5, top + 2.5, { wide: 0.8, skin: "brick/brick", cap: "plain/cream" });
+  const [a, b] = ring, l = span(a, b), low = 6.1, top = 11.85, p = kit.onWall(a, b), trim = "plain/cream", paint = south ? "tan" : "buff";
+  kit.wall(a, b, low, kit.facade({ on: "plain", paint: "cream", trim: "maroon", storeys: 1, first: low, bays: 3, ground: "shop", door: 1, window: "none", lit: 0.6 }));
+  kit.wall(a, b, top - low, kit.facade({ on: "plain", paint, trim: "cream", storeys: 1, bays: 0, window: "none" }), { from: low, relief: false });
+  shell(kit, ring, top, { storeys: 2, low, bays: 3, high: 0.6, paint: "tan", signs: south ? { text: ["THE ARCADE", "W. P. BOYD & CO."] } : { text: ["HARDWARE CO."], ink: "black" } });
+  const part = l / 3, groups = [0.5, 1.5, 2.5].map((k) => k * part), strips = [0.2, part, 2 * part, l - 0.2];
+  if (south) {
+    const m = l * 0.5, h = 1.55;
+    cove(kit, p, 0, m - h, top - 1.05, top - 0.1, 0.72, "plain/tan", trim, [0.2, part * 0.7]);
+    cove(kit, p, m + h, l, top - 1.05, top - 0.1, 0.72, "plain/tan", trim, [2.3 * part, l - 0.2]);
+    kit.box([...along(a, b, m - h, 0.3), top - 1.1], [...along(a, b, m + h, -0.5), top + 0.4], "plain/buff");
+    peak(kit, a, b, m, 2 * h, top + 0.35, 1.9, "plain/buff", trim, { blind: true, finial: false });
+  } else cove(kit, p, 0, l, top - 1.05, top - 0.1, 0.72, "plain/tan", trim, strips);
+  slope(kit, a, b, top + 0.1, 0.9, 1.4);
+  piers(kit, a, b, south ? [0.5, l - 0.5] : [l * 0.36, l - 0.5], top + 0.3, top + 1.9, { wide: 0.65, skin: "plain/buff", cap: trim });
+  kit.fine(() => {
+    kit.bar(p, 0, l, low - 0.12, low + 0.12, 0.35, trim);
+    for (const x of strips) kit.bar(p, x - 0.2, x + 0.2, low, top - 1, 0.12, trim);
+    for (const g of groups) for (const q of south ? [-0.6, 0.6] : [-0.95, 0, 0.95]) tall(kit, p, g + q, south ? 0.8 : 0.62, low + 0.4, top - 2.1, trim);
+  });
   if (!south) awning(kit, a, b, 0.4, l - 0.4, 3.9, { skin: "tinroof/tin", drop: 0.4, out: 2.8 });
 }
 

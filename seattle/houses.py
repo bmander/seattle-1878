@@ -66,6 +66,7 @@ A record. Only the first group is required. Metres, in the frame of town.py.
                                   left front corner, from that of the main block, looking at the front
      "picks": {"N": {"roof ridge front": [512, 300], "body left bottom to body left top": [[..], [..]]}},
      "fit": ["N"], "free": ["x", "y"],  sizes the picks may move, all by default
+     "looks": {"boards": true},   upright boards, a pale roof and pieces of its own, see builders/waterfront_1878.py
      "controls": [{"i": 1, "id": "…", "feature": "west peak"}]   survey points on it, as in register.json
     }
 Picks work as in data/buildings/. A building with a file there needs no record here.
@@ -76,7 +77,8 @@ from pathlib import Path
 from random import Random
 
 from seattle.paths import BUILD, DATA, PUBLIC
-from seattle import underpinning
+from seattle import pike_valley, underpinning
+from seattle.builders.waterfront_1878 import dressed
 from seattle.eras import GONE, LATER, YARD, mark
 from seattle.kit import ring
 import gzip
@@ -94,7 +96,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'steps', 'until', 'since', 'controls', 'blank', 'openings', 'sides'}
+           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'steps', 'until', 'since', 'controls', 'blank', 'openings', 'sides', 'looks', 'dress'}
 
 
 @lru_cache(None)
@@ -104,7 +106,7 @@ def records():
     for path in sorted(folder.glob('*.json')):
         for key, row in json.loads(path.read_text()).items():
             assert key not in rows, f'{key} is in two files'
-            rows[key] = row | {'file': path.stem}
+            rows[key] = row | {'file': path.stem} | ({'dress': key} if key in pike_valley.SITES else {})
     return dict(sorted(rows.items(), key=lambda r: int(r[0][1:])))
 
 
@@ -488,13 +490,15 @@ def pieces(row, floor):
     if 'stack' in row:
         x, y, wide, top = row['stack']
         made['stack'] = dict(kind='walls', x=[x-wide/2, x+wide/2], y=[y-wide/2, y+wide/2], z=[eave-.3, floor+top], paint=5, trim=5, footing=False)
+    if 'dress' in row:
+        pike_valley.dress(row['dress'], made, row, floor)
     # Lamps in a few windows, always the same ones. The walk is at dusk.
     if front in ('house', 'shop'):
         rng = Random(str(row['at']))
         for part in made.values():
             if part['kind'] == 'windows':
                 part['lit'] = [i for i in range(len(part['at'])) if rng.random() < .14]
-    return made
+    return dressed(row, made, floor) if 'looks' in row else made
 
 
 def house(key, row=None):

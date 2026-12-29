@@ -1,10 +1,10 @@
 """The cameras of three photographs of Kikisoblu's home, and what they say about the cabins.
 
     python3 -m seattle.fits.fit_kikisoblu            the solution
-    python3 -m seattle.fits.fit_kikisoblu FOLDER     the same, and the entries DB, DC and DD of the walk
+    python3 -m seattle.fits.fit_kikisoblu FOLDER     the same, and the entries DB and DC of the walk
 
 DB is La Roche's portrait at her cabin of 1891 and DC the one by Haynes at the cabin before it.
-DD is the panorama whose camera fit_pike_hill.py solves. FOLDER holds the scans of Paul Dorpat's
+DD is the panorama whose camera fit_waterfront_cabins.py solves and writes. FOLDER holds the scans of Paul Dorpat's
 article under the names they have there:
 https://pauldorpat.com/2017/10/22/seattle-now-and-then-princess-angeline-at-home/
 
@@ -21,17 +21,18 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from seattle import later
-from seattle.fits import fit_pike_hill
+from seattle.fits import fit_waterfront_cabins
 from seattle.free_camera import entry, project, ray, spread, tied
 from seattle.paths import DATA, PUBLIC
 
 ARTICLE = 'https://pauldorpat.com/2017/10/22/seattle-now-and-then-princess-angeline-at-home/'
-SCANS = dict(DB='1-princess-angeline-featured-home-laroche-then.jpeg', DC='4-angelines-earlier-home-then.jpeg', DD='02-mohai-princess-angeline-numbered.jpg')
-SIZE = dict(DB=(1280, 785), DC=(1280, 867), DD=fit_pike_hill.SIZE)
+SCANS = dict(DB='1-princess-angeline-featured-home-laroche-then.jpeg', DC='4-angelines-earlier-home-then.jpeg')
+SIZE = dict(DB=(1280, 785), DC=(1280, 867))
 
-# Cabin 24: half its width, its south and north walls, and the middle of its floor.
+# Cabin 24: half its width, its south and north walls, and the middle of its floor. The planks of West Street
+# behind it in DB put the floor at -42.4 to -42.9, and its ridge in DD puts it at -44. This is between them.
 HALF, SOUTH, NORTH = 1.7, -2.05, 2.1
-HOME = np.array([-432.4, 365.95, -41.75])
+HOME = np.array([-432.4, 365.95, -43.3])
 # Guess and freedom of what the portrait measures, from the floor.
 NEW = dict(eave=(2.12, .4), pitch=(1.42, .4), deep=(1.05, .35), low=(1.86, .3), high=(2.2, .3), over=(.22, .1), front=(.14, .12), post=(1.86, .3), floor=(-.05, .08))
 
@@ -136,13 +137,13 @@ def old(new_camera):
         stump = [new_camera[:3]+d*far/np.hypot(*d[:2]) for d in (top, foot)]
         sea = project(p, [(p[0]+1e5*cos(p[3]+.26), p[1]+1e5*sin(p[3]+.26), p[2])], size)[0, 1]
         return np.r_[weighed(off(p, made, size, set_out(q)), made), ((project(p, stump, size)-STUMP['DC'])/[8, 20]).ravel(),
-                     (project(p, [(*c, -37.1) for c in tall], size)[:, 0].min()-938)/8, (sea-457)/6, held, p[5]/.03, np.log(max(p[6], 99)/1500)/.6,
-                     (far-6.2)/1, (mid[2]+42.8)/.5, (p[2]-mid[2]-1.5)/.3, max(0, p[0]+420.6)/.1]  # west of cabin 26, which may have stood
+                     (project(p, [(*c, -38.5) for c in tall], size)[:, 0].min()-938)/8, (sea-457)/6, held, p[5]/.03, np.log(max(p[6], 99)/1500)/.6,
+                     (far-6.2)/1, (mid[2]+44.35)/.5, (p[2]-mid[2]-1.5)/.3, max(0, p[0]+420.6)/.1]  # west of cabin 26, which may have stood
 
     tries = []
     for turn in (-.6, -.2, .2):
         c, s = cos(turn), sin(turn)
-        q = np.r_[-431+11*c-7*s, 357+11*s+(-7)*c, -41.4, 2.54+turn, 0, 0, 2000, -431, 357, -42.9, turn, 6.2, [a for a, _ in OLD.values()]]
+        q = np.r_[-431+11*c-7*s, 357+11*s+(-7)*c, -42.95, 2.54+turn, 0, 0, 2000, -431, 357, -44.45, turn, 6.2, [a for a, _ in OLD.values()]]
         tries.append(least_squares(misses, q, loss='soft_l1', max_nfev=200, x_scale=np.r_[2, 2, .3, .1, .02, .02, 300, 1, 1, .3, .1, 1, [b for _, b in OLD.values()]]))
     best = min(tries, key=lambda t: t.cost)
     q = best.x
@@ -158,10 +159,6 @@ WORDS = dict(
     DC=dict(title='Kikisoblu at home · the older cabin', dated='1890', library='Murray Morgan · from Paul Dorpat',
             notes='F. Jay Haynes, photographer of the Northern Pacific Railroad, took Kikisoblu before her older cabin in 1890. The stump at the right is the one before the porch in DB, '
                   'and it places this cabin about nine metres south of the later one, good to about two metres. A man stands at the right edge, beside a house on posts that no map shows here.'),
-    DD=dict(title='From the bay · the hillside of cabins', dated='after 1893', library='MOHAI · numbered by Ron Edge, from Paul Dorpat',
-            notes='The cabins from Pike Street, at the right, to beyond Pine. The small yellow numbers are Ron Edge’s, who used this print to find the home of Kikisoblu. '
-                  'His 1 is on her cabin, over the roof with the sign of 1888, and his 2 on the tree beside it. The heights of the hillside in the scene were read from this picture. '
-                  'It is from the later 1890s, and the timeline ends in 1893 and shows that year here.'),
 )
 
 
@@ -174,14 +171,13 @@ def main():
     q, t, mid, turn, far, place, sd = old(here)
     print('DC camera', np.round(q[:3], 2), '±', np.round(sd[:3], 2), 'field', round(degrees(2*atan(640/q[6])), 1), {k: round(float(v), 2) for k, v in t.items()})
     print('   cabin', np.round(mid, 2), '±', np.round(sd[7:10], 2), 'turned', round(degrees(turn), 1), '±', round(degrees(sd[10]), 1), 'stump', round(float(far), 1), 'm from La Roche')
-    view = fit_pike_hill.solve()
+    view = fit_waterfront_cabins.solve()
     # The tree stands where its bearing in DB meets the middle of its crown in DD.
-    a, b = ray(here, (1005, 300), SIZE['DB'])[:2], np.array([cos(view[3]), sin(view[3])])+np.array([sin(view[3]), -cos(view[3])])*(4500-5000)/view[6]
+    a, b = ray(here, (1005, 300), SIZE['DB'])[:2], np.array([cos(view[3]), sin(view[3])])+np.array([sin(view[3]), -cos(view[3])])*(4500-5000-view[7]*10000)/view[6]
     k = np.linalg.solve(np.c_[a, -b], view[:2]-here[:2])[0]
     print('tree', np.round(here[:2]+k*a, 1))
-    picks = dict(DB={n: (np.add(at, HOME), e) for n, (at, e, _) in cabin24(s).items()}, DC={n: (place(at), e) for n, (at, e, _) in older(t).items()},
-                 DD={f'upright edge at {x:.0f}, {y:.0f}': ((x, y, -40), (u, float(project(view, (x, y, -40), SIZE['DD'])[0, 1]))) for x, y, u, _ in fit_pike_hill.UPRIGHTS})
-    rows = [entry(k, c, picks[k], size=SIZE[k], source=ARTICLE, first=-201-100*i, **WORDS[k]) for i, (k, c) in enumerate((('DB', here), ('DC', q), ('DD', view)))]
+    picks = dict(DB={n: (np.add(at, HOME), e) for n, (at, e, _) in cabin24(s).items()}, DC={n: (place(at), e) for n, (at, e, _) in older(t).items()})
+    rows = [entry(k, c, picks[k], size=SIZE[k], source=ARTICLE, first=-201-100*i, **WORDS[k]) for i, (k, c) in enumerate((('DB', here), ('DC', q)))]
     print('errors at 900 wide', {r['letter']: r['rms'] for r in rows})
     if len(sys.argv) < 2:
         return
@@ -190,8 +186,7 @@ def main():
         with Image.open(Path(sys.argv[1])/SCANS[letter]) as im:
             assert im.size == SIZE[letter], im.size
             im = im.convert('RGB')
-            # The cabins of the panorama would be specks at the usual width.
-            im.thumbnail((3600, 3600) if letter == 'DD' else (1800, 1800))
+            im.thumbnail((1800, 1800))
             im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=84, optimize=True)
             r['size'] = im.size
             im.thumbnail((248, 170))
