@@ -8,6 +8,7 @@ from random import Random
 from seattle.builders.fences import book
 from seattle.owners import drawn
 from seattle import trees
+from seattle.pike_valley import NO_FENCE
 
 HALF=33*.3048
 WALK=HALF-1.47
@@ -252,7 +253,8 @@ class Streets:
       ('Second',1,495,-173),('Second',1,520,-173),('Second',-1,386,-239)]:
    self.panel(*self.edge(name,side,y),x,y,22,'rail')
   for x,y,u,v in [(-237,350,-226,350),(-172,303,-172,285),(-240,395,-240,365),(-251,405,-245,405),(-241,405,-232,405),(-256,326,-256,361),(-269,325,-269,354),(-270,354,-300,354),(-274,168,-296,168)]:
-   self.panel(x,y,u,v)
+   if (x,y,u,v) in NO_FENCE:t.retired(self.panel.__wrapped__,self,x,y,u,v)
+   else:self.panel(x,y,u,v)
   for name,side,q,x,y in [('Second',1,299.16,-195.69,299.16),('Second',1,273.48,-198.04,273.48),('Third',1,161.42,-98.55,161.42),('Pike',1,-228.39,-228.39,324.9),('Second',-1,390,-231,390),('Second',1,512,-198,512)]:
    self.boards(*self.edge(name,side,q,WALK+.69),x,y,1.26)
  def verges(self):
