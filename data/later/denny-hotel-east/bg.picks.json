@@ -1,0 +1,4 @@
+{
+"DE0365": {"photo": "BG", "shape": {"R1": [1141, 692], "R2": [1119, 666], "FLo": [1097, 725], "FRo": [1187, 727], "BLo": [1080, 701]}, "sides": {"front": [[1132, 708.5, 1144.5, 736.5, "s"]]}, "record": {"porches": [], "paint": "brown", "why": "BG shows a brown gable to Fifth without a porch, with one light opening in the middle. Bushes hide the foot.", "guessed": ["The sides away from the camera of BG", "The foot and the door behind the bushes"]}},
+"DE0369": {"photo": "BG", "shape": {"R1": [1278, 724], "R2": [1240, 686], "FLo": [1224, 757], "BLo": [1194, 718]}, "sides": {"front": [], "left": []}, "record": {"porches": [], "paint": "brown", "why": "BG shows a long low roof with a brown gable to Fifth and no porch. Bushes hide the lower half.", "guessed": ["The sides away from the camera of BG", "The windows and doors, which bushes hide"]}}
+}

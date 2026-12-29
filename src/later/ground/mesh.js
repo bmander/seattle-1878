@@ -499,11 +499,11 @@ export function* steps(square, plan, note) {
           }
         }
       }
-      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, start, end, track, hand, 2 * room, zm);
+      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, start, end, track, hand, 2 * room, zm, record.arms);
     }
   }
   // Two poles, the wire between them, and the wire that the car runs under.
-  function trolley([x, y, u, v], zone, start, end, track, hand, apart, level) {
+  function trolley([x, y, u, v], zone, start, end, track, hand, apart, level, arms) {
     let reach = 3.2;
     if (zone?.way) {
       const w = zone.way, i = zone.i, [p, q] = w.points[i], [e, f] = w.dirs[i], o = (y - q) * e - (x - p) * f;
@@ -513,6 +513,15 @@ export function* steps(square, plan, note) {
     const z = (level ?? zone.z(x, y)) + 5.7, ends = [1, -1].map((e, i) => [x - v * e * reach[i], y + u * e * reach[i]]);
     // Two tracks hang from one pair of poles.
     if (hand < 0) return line(track, start, end, x, y, z);
+    // With `arms`, two tracks have one pole between them, with a bracket to either side.
+    if (hand && arms) {
+      const at = (o, high) => [x + v * (apart / 2 + o), y - u * (apart / 2 + o), z + high], [a, b] = at(0, 0);
+      post(a, b, z - 7.2, z + 2.4, 0.13, P.pole, start, end);
+      beam(at(-2.1, 0.9), at(2.1, 0.9), 0.09, 0.11, P.pole, start, end, "mid");
+      for (const e of [-1, 1]) for (const [o, low] of [[0.85, 0], [0.5, 0.3]]) beam(at(e * o, 0.86), at(0, low), 0.07, 0.09, P.pole, start, end, "mid");
+      wires.add([x, y, z + 0.86], [start, end]), wires.add([x, y, z + 0.1], [start, end]);
+      return line(track, start, end, x, y, z);
+    }
     for (const [a, b] of ends) post(a, b, z - 7.2, z + 1, 0.12, P.pole, start, end);
     wires.add([ends[0][0], ends[0][1], z + 0.7], [start, end]), wires.add([x, y, z + 0.1], [start, end]);
     wires.add([x, y, z + 0.1], [start, end]), wires.add([ends[1][0], ends[1][1], z + 0.7], [start, end]);

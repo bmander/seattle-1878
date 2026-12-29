@@ -25,6 +25,8 @@ The camera is good to about 1.5 m along James, 1.1 m across it, 0.6 m in height 
 
 The veranda with its turned posts in groups, the carriage porch, the crestings and the windows of the north and west sides stand where CR has them. The south side follows two photographs without a camera, [Prosch 265](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/265) and [seattle 2842](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/2842), scaled by the plan.
 
+Two chimneys on the south slope were added later from ER, CR and a photograph of 1889, see [Yesler Way and the City Hall](yesler-city-hall.md).
+
 The trim is dark in CR, not far from the tone of the walls. In Prosch 265, an earlier picture, it is paler. The house was probably painted again between the two.
 
 ## The garden and James Street
