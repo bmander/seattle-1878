@@ -89,11 +89,27 @@ VIEWS = dict(
             ('Owens Building, sills of the third floor', 'PS0263', 0, 1, [(245, 838), (800, 829), (1250, 817), (1700, 802), (2120, 793)]),
             ('Owens Building, course over the shops', 'PS0263', 0, 1, [(695, 1046), (1010, 1040), (1550, 1033), (2135, 1025)]),
             ('foot', 'PS0263', 0, 1, [(1925, 1373)])]),
+    KE=dict(
+        size=(4439, 3510), start=(-330, -628, -46.5, -.5, 0, 0, 4400), first=-11401, read=-35, about=-35, tilt=.03, roll=.02, foot=-48.25, centre=(.5, .6), source='https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3120',
+        words=dict(title='Seattle National Bank Building, Occidental Avenue and Yesler Way', dated='1897 to 1900', library='University of Washington Libraries, Anders Wilse',
+                   notes='Both fronts of the bank with the door at the round corner. To the right the Queen City Hotel on Occidental Avenue, to the left the sign of G. O. Guy on the Owens Building.'),
+        corners=[
+            ('Seattle National Bank, corner at the alley', 'LP0009', 0, 1590), ('Seattle National Bank, corner on Occidental Avenue', 'LP0009', 2, 3819),
+            ('Seattle National Bank, the round corner on Yesler Way', (-271.72, -656.96), 0, 2100), ('Seattle National Bank, the round corner on Occidental Avenue', (-276.03, -658.04), 0, 2408),
+            ('Queen City Hotel, south corner', 'PS0283', 1, 4231)],
+        levels=[
+            ('Seattle National Bank, course over the great arches', 'LP0009', 1, 2, [(2412, 1680), (2898, 1764), (3197, 1811), (3487, 1862), (3802, 1907)]),
+            ('Seattle National Bank, course over the small arches', 'LP0009', 1, 2, [(2412, 1370), (2898, 1483), (3197, 1549), (3487, 1614), (3817, 1694)]),
+            ('Seattle National Bank, course under the attic', 'LP0009', 1, 2, [(2412, 781), (2898, 940), (3197, 1041), (3487, 1145), (3833, 1276)]),
+            ('Seattle National Bank, course over the great arches on Yesler Way', 'LP0009', 0, 1, [(1592, 1998), (1846, 1861)]),
+            ('Seattle National Bank, course over the small arches on Yesler Way', 'LP0009', 0, 1, [(1631, 1792), (1846, 1611), (1992, 1492)]),
+            ('foot', 'LP0009', 1, 2, [(2500, 2540)])]),
 )
 CHECK = {('KA', 'Skagit Building, northeast corner'), ('KA', '204 First Avenue South, southwest corner'), ('KA', 'The Weaver, southeast corner'),
          ('KA', 'Terry Block, heads of the second floor'), ('KA', '209 First Avenue South, heads of the second floor'),
          ('KB', 'Winehill Block, cut corner, west edge'), ('KC', 'Seattle Theatre, west wall of the hall'),
-         ('KD', 'Seattle National Bank, corner at the alley'), ('KD', 'Seattle National Bank, back corner')}
+         ('KD', 'Seattle National Bank, corner at the alley'), ('KD', 'Seattle National Bank, back corner'),
+         ('KE', 'Queen City Hotel, south corner'), ('KE', 'Seattle National Bank, course over the small arches on Yesler Way')}
 # name: photograph, record, first and last corner, lowest and highest height
 FRONTS = {
     'terry-west': ('KA', 'PS0146', 0, 1, -51, -26), 'terry-south': ('KA', 'PS0146', 1, 2, -51, -26), 'kenyon': ('KA', 'PS0174', 0, 1, -51, -32),

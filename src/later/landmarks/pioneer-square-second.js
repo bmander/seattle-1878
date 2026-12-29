@@ -3,9 +3,10 @@
 // A photograph of about 1900 (letter KD) is solved against the map of 1893, and both fronts were drawn flat from it.
 // Lengths along the fronts hold to about 0.1 m. The heights hang on the walk at the wall, taken at 45 m below zero.
 // The same picture shows the north half of 109 Second Avenue South beside it. The south half is taken to be like it.
+// The Queen City Hotel on Occidental Avenue is drawn flat from Wilse's photograph of the bank beside it (letter KE).
 // Victor Steinbrueck's elevation of 1969 has the same two bays on Yesler Way. The wall to the alley is a guess, and so are all colors.
 import { register } from "./index.js";
-import { DARK, side, strip } from "./pioneer-square-parts.js";
+import { BRICK, DARK, shell, side, strip } from "./pioneer-square-parts.js";
 import { Front, entry, ringOf, roofOver, shop, wins } from "./street-front.js";
 
 const STONE = "rubble/sandstone", SMOOTH = "plain/sandstone";
@@ -52,6 +53,15 @@ register("ps-owens-building", (kit, record, plan) => {
     yesler.bar(-0.1, yesler.l, 5.05, 5.9, 0.14, "plain/brown");
     kit.letters("G. O. GUY Ph. G. LEADING DRUGGIST", second.at(21.2), second.at(33.8), 5.26, 0.45, { ink: "white", board: "brown", out: 0.18 });
   });
+  // The tall sign that hung over the walk of Yesler Way at the alley, in photograph KE.
+  kit.fine(() => {
+    const p = yesler.at(yesler.l - 0.1, 0.25), q = yesler.at(yesler.l - 0.1, 1.45);
+    for (const [u, v] of [[p, q], [q, p]]) {
+      kit.quad([...u, 3], [...v, 3], [...v, 12.4], [...u, 12.4], "plain/black");
+      [..."GOGUY"].forEach((c, i) => kit.letters(c, u, v, 11.2 - i * 1.3, 1, { ink: "white", board: "black", out: 0.03 }));
+    }
+    for (const z of [4, 11.6]) kit.beam([...yesler.at(yesler.l - 0.1, 0), z], [...p, z], 0.04, 0.04, "plain/iron");
+  });
   second.awning(1, 6.85, 4.75, 1.6, "plain/canvas");
   side(kit, c, d, TOP - 0.2);
   side(kit, d, a, TOP - 0.2);
@@ -90,4 +100,34 @@ register("ps-109-second-south", (kit, record, plan) => {
   }
   kit.quad([...b, 17.2], [...a, 17.2], [...a, TOP], [...b, TOP], "brick/brick");
   roofOver(kit, [a, b, c, d], 17.1, { parapet: 0.3, lights: [], chimneys: [] });
+});
+
+register("ps-queen-city-hotel", (kit, record, plan) => {
+  const [a, b, c, d] = ringOf(plan.q), F2 = 5.3, F3 = 8.8, EAVE = 12.4, TOP = 13.8;
+  const f = new Front(kit, a, b, { levels: [0, F2, F3, EAVE], skin: DARK, stone: SMOOTH, foot: DARK, wood: "brown", high: TOP, deep: 0.3 }), at = [1.6, 4, 7.35, 10.7, 13.1];
+  strip(f, 0, F2, [[3, shop({ w: 4.9, h: 4.4 })], [7.5, entry({ w: 1.9, h: 4.2, head: 0, back: 0.8, inside: "plain/brown" })], [12.1, shop({ w: 4.4, h: 4.4 })]]);
+  strip(f, F2, F3, at.map((x) => [x, wins(1, { w: 1.6, h: 2.5, sill: 0.45, head: 2, across: 2, up: 2, ring: 0.32, ringSkin: "plain/cream", ledge: false })]));
+  strip(f, F3, EAVE, at.map((x) => [x, wins(1, { w: 1.5, h: 2, sill: 0.6, across: 2, up: 2, ledge: false })]));
+  f.rect(0, f.l, EAVE, TOP, DARK);
+  kit.cornice([a, b], EAVE, { high: 0.75, out: 0.8, skin: "brown", style: "bracket", every: 0.7, closed: false });
+  kit.fine(() => {
+    for (const x of [5.7, 9.1]) f.bar(x - 0.22, x + 0.22, F2, EAVE, 0.12, DARK);
+    for (const x of at) {
+      f.bar(x - 0.95, x + 0.95, 11.45, 11.62, 0.14, SMOOTH);
+      f.bar(x - 0.95, x + 0.95, 9.22, 9.4, 0.14, SMOOTH);
+      f.bar(x - 0.8, x + 0.8, 11.85, 12.15, 0.05, DARK);
+    }
+    for (const [x0, x1] of [[0.3, 5.7], [9.6, 14.6]]) {
+      f.bar(x0, x1, 4.5, 4.75, 0.3, "plain/brown");
+      f.bar(x0, x1, 4.95, 5.5, 0.4, "plain/brown");
+    }
+    for (const x of [6.25, 8.75]) f.bar(x - 0.2, x + 0.2, 0, 4.45, 0.18, "plain/cream");
+    f.bar(6, 9, 4.45, 4.75, 0.24, "plain/cream");
+    kit.letters("QUEEN CITY HOTEL", f.at(3.2), f.at(11.7), 8.72, 0.5, { ink: "white", board: "brown", out: 0.18 });
+    f.bar(f.l - 0.7, f.l, TOP, TOP + 0.22, 0.06, SMOOTH);
+    f.bar(0, 0.7, TOP, TOP + 0.22, 0.06, SMOOTH);
+  });
+  shell(kit, [a, b, c, d], 12.9);
+  kit.quad([...b, 12.4], [...a, 12.4], [...a, TOP], [...b, TOP], BRICK);
+  roofOver(kit, [a, b, c, d], 12.3, { parapet: 0.4, lights: [], chimneys: [] });
 });
