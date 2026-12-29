@@ -10,7 +10,7 @@
 // strips of wall between trimmings half as bright), the stores on Front Street, the back.
 import { register } from "./index.js";
 import { grow } from "../build.js";
-import { along, angle, awning, front, outline, piers, span } from "./burnt-parts.js";
+import { along, angle, awning, outline, span } from "./burnt-parts.js";
 
 const FLOORS = [5.67, 10.13, 15.12], TRIM = "tan", trim = "plain/tan", TIN = "tinroof/tin", TOP = 16.25;
 // Middles of the bays and of the groups of windows, metres from the point where the lines of
@@ -414,7 +414,7 @@ register("yesler-leary", (kit, record, plan) => {
 
     // The rail of the walk. The oldest pictures are without it.
     const line = grow([a, b, c, side.at(6)], reach - 0.12, false);
-    kit.during(1886.3, 1890, () => { for (let i = 0; i < 3; i++) {
+    kit.during(1887.1, 1890, () => { for (let i = 0; i < 3; i++) {
       const l = span(line[i], line[i + 1]), m = Math.max(1, Math.round(l / 2.6));
       for (const z of [0.45, 0.95]) kit.beam([...line[i], z], [...line[i + 1], z], z > 0.5 ? 0.16 : 0.05, z > 0.5 ? 0.07 : 0.14, "plain/cream");
       for (let k = 0; k <= m; k++) kit.post(along(line[i], line[i + 1], (k * l) / m), -0.1, 0.95, 0.13, "plain/cream");
@@ -423,7 +423,7 @@ register("yesler-leary", (kit, record, plan) => {
 
   // The boards of F. C. Young hung on the wall of the walk in DU and DV, the awnings of the
   // jeweler are those of DV and DX. When they came and went is a guess.
-  kit.during(1884, 1886.2, () => kit.fine(() => {
+  kit.during(1885, 1887.1, () => kit.fine(() => {
     const [g, h] = [rim[1], rim[2]], l = span(g, h) - 1.35, at = (s) => along(g, h, 0.1 + s * (l - 0.1), 0);
     const say = (text, s0, s1, z, high, ink, board, font = 0) => kit.letters(text, at(s0), at(s1), z, high, { ink, board, font, out: 0.07 });
     say("MEN'S FURNISHING GOODS,", 0, 0.26, -0.47, 0.34, "white", "black");
@@ -440,67 +440,5 @@ register("yesler-leary", (kit, record, plan) => {
       const [g, h] = [mill.at(20.4, 2.93), mill.at(15.9, 2.93)];
       kit.letters("CHAS. NAHER, JEWELER", g, h, 2.52, 0.27, { ink: "black", out: 0.02 });
     });
-  });
-});
-
-// The store of Miles, measured in EA: a belt at 10.35 m, a cornice from 14 to 15.4 m.
-register("yesler-miles", (kit, record, plan) => {
-  const ring = outline(plan), [a, b] = ring, l = span(a, b), low = 5.67, each = 4.68, top = low + 2 * each;
-  const face = kit.facade({ on: "brick", paint: "brick", trim: "tan", window: "storepair", lit: 0.35 });
-  // Six divisions between brick piers. The first and the last are narrow.
-  const parts = [1, 1.18, 1.18, 1.18, 1.18, 1].map((wide) => ({ wide, up: wide > 1.1 ? ["storepair", "storearches"] : ["storeone", "storearch"], low: "shop" }));
-  const { edges, p } = front(kit, a, b, { floors: [low, each, each], face, parts, piers: 0.62, pier: "brick/brick", string: false, sills: false, shop: { paint: "tan", trim: "maroon" } });
-  const rear = kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "brick", storeys: 3, first: low, lit: 0.2 });
-  for (let i = 1; i < ring.length; i++) kit.wall(ring[i], ring[(i + 1) % ring.length], i === ring.length - 1 ? 15.7 : top + 0.4, { ...rear, bays: i === 2 ? 7 : 0 });
-  kit.flat(ring, top + 0.1, "tarroof/tar");
-  kit.cornice([a, b], 14, { high: 1.4, out: 0.75, skin: "tan", closed: false, every: 0.6 });
-  // The slope of tin behind the cornice, with a chimney over every division.
-  const [c, d] = [along(a, b, 0, -1.8), along(a, b, l, -1.8)];
-  kit.quad([...a, 15.4], [...b, 15.4], [...d, 15.8], [...c, 15.8], "tinroof/tin");
-  kit.quad([...d, top + 0.1], [...c, top + 0.1], [...c, 15.8], [...d, 15.8], "boards/weathered");
-  piers(kit, along(a, b, 0, -0.9), along(a, b, l, -0.9), [0.085, 0.22, 0.4, 0.58, 0.77, 0.95].map((s) => s * l), 15.3, 17.1, { wide: 0.62, deep: 0.8, skin: "brick/brick", cap: "brick/darkbrick" });
-  // The painted wall over the roof of the neighbour.
-  const e = ring[ring.length - 1], m = span(e, a);
-  kit.fine(() => {
-    // Curved brackets hold the cornice at both ends and beside the narrow divisions.
-    for (const x of [0.2, edges[1], edges[5], l - 0.2]) {
-      const line = [[0.12, 13.5], [0.24, 14.05], [0.5, 14.3], [0.68, 14.75], [0.8, 15.3]];
-      for (let i = 1; i < line.length; i++) kit.beam(p(x, line[i - 1][1], line[i - 1][0]), p(x, line[i][1], line[i][0]), 0.24, 0.24, "plain/tan");
-    }
-    // Panels over the arches.
-    for (let i = 0; i < 6; i++) kit.bar(p, edges[i] + 0.6, edges[i + 1] - 0.6, 13.72, 13.92, 0.06, "brick/darkbrick");
-    const at = (x) => along(e, a, x);
-    ["Z.C.MILES,", "STOVES, RANGES", "& TIN-WARE."].forEach((t, i) => kit.letters(t, at(m - 12), at(m - 0.6), 14.4 - i * 1.1, 1.1, { ink: "cream", board: "black" }));
-  });
-});
-
-register("post-building", (kit, record, plan) => {
-  const ring = outline(plan), [a, b] = ring, l = span(a, b), low = 5.5, up = 4.7, top = low + up;
-  const face = kit.facade({ on: "plain", paint: "cream", trim: "tan", window: "round", lit: 0.35 });
-  // Below, iron columns with a stair between two offices, above three groups of tall arches.
-  front(kit, a, b, { floors: [low, up], face, piers: 0.5, string: false, sills: false, parts: [{ wide: 3, up: "postpair", low: { window: "roundpair" } }, { wide: 2.8, up: "postpair", low: { ground: "door", door: 0, window: "none", top: "none" } }, { wide: 3, up: "postpair", low: { window: "roundpair" } }] });
-  const rear = kit.facade({ on: "brick", paint: "brick", trim: "brick", window: "brick", storeys: 2, first: low, lit: 0.25 });
-  kit.wall(b, ring[2], top + 0.6, { ...rear, bays: 0 });
-  kit.wall(ring[2], ring[3], top + 0.4, { ...rear, bays: 3 });
-  // The long side toward the water is white above, as CO shows it.
-  kit.wall(ring[3], a, top + 1.9, { ...kit.facade({ on: "plain", paint: "white", trim: "white", window: "slit", storeys: 2, first: low, lit: 0.25 }), bays: 8, ground: "blank", door: 1 });
-  kit.flat(ring, top + 0.3, "tarroof/tar");
-  kit.cornice([a, b], top - 0.45, { high: 1.25, out: 0.8, skin: "tan", closed: false, every: 0.75 });
-  // The round hood in the middle, with a shell of its own.
-  const r = 1.5, p = kit.onWall(a, b), m = l / 2, z = top + 0.75, arc = Array.from({ length: 11 }, (_, i) => [m - r * Math.cos((i * Math.PI) / 10), z + r * Math.sin((i * Math.PI) / 10)]);
-  kit.plane(arc.slice().reverse().map(([x, y]) => p(x, y, 0.05)), "plain/cream");
-  for (let i = 1; i < arc.length; i++) {
-    const [g, h] = [arc[i - 1], arc[i]], o = (q, k) => [m + (q[0] - m) * k, z + (q[1] - z) * k];
-    kit.quad(p(...g, 1), p(...h, 1), p(...o(h, 1.18), 1), p(...o(g, 1.18), 1), "plain/tan");
-    kit.quad(p(...o(g, 1.18), 1), p(...o(h, 1.18), 1), p(...o(h, 1.18), -0.8), p(...o(g, 1.18), -0.8), "tinroof/tin");
-    kit.quad(p(...g, 0), p(...h, 0), p(...h, 1), p(...g, 1), "plain/tan");
-  }
-  kit.fine(() => {
-    for (const q of [m - 2.9, m + 2.9]) kit.cylinder(p(q, 0, -0.3).slice(0, 2), top + 0.8, top + 1.7, 0.3, 0.16, { sides: 8, skin: "plain/tan" });
-    // The name on the shell under the hood, and turned balusters below the windows.
-    ["POST", "BUILDING"].forEach((word, i) => kit.letters(word, along(a, b, m - 1.05 + i * -0.15, 0.06), along(a, b, m + 1.05 + i * 0.15, 0.06), z + 0.55 - i * 0.45, 0.36, { ink: "black" }));
-    for (const s of [0.02, 0.35, 0.67]) kit.rail(along(a, b, l * s + 0.3, 0.2), along(a, b, l * (s + 0.31) - 0.2, 0.2), low + 0.16, { high: 0.5, pattern: "spindles", skin: "cream" });
-    // A flight up to the first office floor on either side of the door.
-    for (const s of [0.24, 0.76]) kit.box([...along(a, b, l * s - 1, 0.05), 0], [...along(a, b, l * s + 1, 0.12), 0.7], "plain/tan");
   });
 });
