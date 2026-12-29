@@ -9,6 +9,8 @@ export const titles = {
   "denny-hill-south": "Looking south from Denny Hill",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
+  "belltown-1882": "Belltown from the hill at Lenora, autumn 1882",
+  "belltown-1884": "Front Street at Virginia, about 1884",
   "stewart-124": "Who lived at 124 Stewart?",
   "pike-coal-wharf": "The coal wharf at Pike Street",
   "denny-residence": "The Denny residence near Union",

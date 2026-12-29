@@ -42,6 +42,8 @@
 
 **Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
 
+**Front Street at Virginia about 1884** is measured in BU: the new fill and the walk on it, the three gabled houses from 1719 to 1725 Front, the barns and closets behind them and the plank house below Stewart. `src/later/landmarks/belltown-1884.js` has the models and `data/later/ground/yards-belltown-1884.json` the ground. [Its page](research/belltown-1884.md) has the camera, the shadows that give the season and the hour, and the guesses.
+
 **Pike to Howell, east of Terry**, is measured in BF of about 1892. 59 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
 
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.

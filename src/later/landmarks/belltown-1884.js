@@ -9,6 +9,7 @@
 // Every house is drawn in the frame of the streets: e metres east of the middle of Front Street,
 // s metres north of Stewart, both along the streets, and heights as elevations of the scene.
 import { register } from "./index.js";
+import { mass } from "../mass.js";
 import { battens, courses, house, shingle } from "./belltown-parts.js";
 import { door } from "./church-parts.js";
 
@@ -18,7 +19,8 @@ register("front-1725", house(({ kit, P, Q, Z, low, part, white, planks, north, s
   const [E, W, B, S, M, L] = [-15.2, -22.6, -25.9, 83.7, 88.2, 90.6], floor = -11.5;
   const main = part(W, S, E, M, -8.4, -5.4, { ridge: "across", over: 0.3 });
   const rear = part(B, S, W, L, -9.42, -8.3, { roof: "lean", up: "right", over: 0.25 });
-  kit.body([main, rear], { facade: white });
+  // Two blocks and not one, for the roof of the first would else run on over the second.
+  for (const block of [main, rear]) kit.body([block], { facade: white });
   courses(kit, [Q(-14.9, 88.5, -8.55), Q(-22.7, 88.5, -8.55), Q(-22.7, 85.95, -5.4), Q(-14.9, 85.95, -5.4)], 22, shingle);
   // The rough grey boards of the basement.
   const grey = kit.facade({ on: "clapboard", paint: "grey", trim: "white", bays: 0, corners: true, foot: "boards" });
@@ -88,7 +90,8 @@ register("front-1723", house(({ kit, P, Q, Z, part, white, north, side, stick })
   const [E, W, B, S, M] = [-14.75, -21.9, -26.1, 75.75, 81.85], floor = -9.75;
   const main = part(W, S, E, M, -6.1, -3.48, { ridge: "across", storeys: 1.5, over: 0.3 });
   const rear = part(B, S + 0.4, W, M - 1.4, -7, -4.75, { ridge: "across", over: 0.25 });
-  kit.body([main, rear], { facade: white });
+  // Two blocks and not one, for the roof of the first would else run on over the second.
+  for (const block of [main, rear]) kit.body([block], { facade: white });
   courses(kit, [Q(-14.45, 82.15, -6.2), Q(-22.2, 82.15, -6.2), Q(-22.2, 78.8, -3.45), Q(-14.45, 78.8, -3.45)], 20, shingle);
   for (const e of [-15.95, -18.15]) {
     const top = e > -17 ? -2.75 : -2.53;
@@ -200,3 +203,21 @@ register("shed-front-1617", house(({ kit, P, Z, part, planks, north }) => {
   battens(kit, P(-47.6, -4.9), P(-52.6, -4.9), Z(-15.5), Z(-11.7), 0.36);
   north(-4.9, -50.6, -51.4, -13, -11.85, { trim: "weathered", bars: [1, 1], sill: false, ring: 0.08 });
 }));
+
+// The cannery on the shore at Pike, 390 metres from the camera of BU: walls of pale upright boards without
+// windows, four small shutters below the eave and a tall stovepipe at the east end. Its plan is that of
+// the map of 1888. In the frame of its record v runs to the east.
+register("cannery-pike", (kit, record) => {
+  const [w, d] = record.size, high = record.wall, rise = record.rise;
+  const planks = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" });
+  kit.body([mass({ at: [0, 0], size: [w, d], high, rise, ridge: "in", over: 0.4, skin: "roof/shingle", trim: "weathered" })], { facade: planks });
+  const q = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+  q.forEach((a, i) => battens(kit, a, q[(i + 1) % 4], 0, high, 0.45));
+  const north = kit.onWall(q[3], q[0]), sheet = (p, x, y, wide, tall, skin) => kit.plane([p(x, y, 0.06), p(x + wide, y, 0.06), p(x + wide, y + tall, 0.06), p(x, y + tall, 0.06)], skin);
+  for (const x of [1.6, 4.4, 7.4, 10.4]) sheet(north, x, high - 1.1, 0.7, 0.7, "plain/plank");
+  const back = kit.onWall(q[2], q[3]);
+  sheet(back, w / 2 - 1.5, 0.1, 3, 2.9, "boards/pile");
+  sheet(back, w / 2 - 0.8, high - 0.6, 1.6, 1.9, "boards/pile");
+  kit.cylinder([0.4, d / 2 - 0.5], high + rise - 1, high + rise + 3.2, 0.17, 0.17, { sides: 8, skin: "plain/iron" });
+  kit.cylinder([0.4, d / 2 - 0.5], high + rise + 3.15, high + rise + 3.5, 0.32, 0.2, { sides: 8, skin: "plain/iron" });
+});
