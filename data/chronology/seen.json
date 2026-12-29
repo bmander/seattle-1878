@@ -30,7 +30,7 @@
 "AI": {"there": ["S138", "S105", "S080", "S132"], "not yet": ["S104", "S012", "S079"], "note": "The rough stone wall at the left edge. The brick corner of Mill Street is missing. The rough stone wall at the left edge. Low shops and the hillside are where the brick store was built, and a trestle is to the left of the dark gable."},
 "AJ": {"there": ["S139", "S405", "LE0004", "LE0005", "LE0007"], "not yet": ["S104", "S105", "S080", "S132", "S398", "S397"], "note": "The hill shows where the brick store of Schwabacher stands later."},
 "AK": {"not yet": ["S104"], "note": "Low roofs are on the corner of Mill Street."},
-"AL": {"there": ["PS0340", "VS0034", "S1555", "S1674", "S1661", "S417", "S1840", "S466", "S1024"], "not yet": ["PS0354", "PS0421", "PS0436"], "note": "A yard, a shed and a lawn are on the ground of the lodgings."},
+"AL": {"there": ["PS0340", "VS0034", "VS0035", "S1555", "S1674", "S1661", "S417", "S1840", "S466", "S1024"], "not yet": ["PS0354", "PS0421", "PS0436"], "note": "A yard, a shed and a lawn are on the ground of the lodgings."},
 "AM": {"there": ["S105", "S080", "S1070"], "not yet": ["S138", "S104"], "note": "Wooden shops are on the ground of the bank. The curved parapet of the brick store is there. Wooden shops are on the ground of the bank, and low shops on that of the brick store."},
 "AO": {"there": ["S138", "S393", "S130"], "note": "The bank and the two stores beside it."},
 "AP": {"not yet": ["part:king-coal-wharf", "part:king-yard-tracks", "PS0354"], "note": "Water to the south of the house."},

@@ -72,6 +72,15 @@ register("livery-sheds", (kit, record, plan) => {
   legs(kit, rectOf(-0.9, d / 2 + 3, w - 2.9, 6), shedFoot, 3.4);
 });
 
+// The lowest of them, further east. AL shows its board roof and dark front.
+register("livery-shed-low", (kit, record, plan) => void lowerShed(kit, record, plan));
+
+// The higher part at the east end of the stable, of which AL shows the roof and the east verge.
+register("livery-east", (kit, record, plan) => {
+  onDeck(kit);
+  hall(kit, { size: [plan.q.w, plan.q.d], high: record.wall ?? 5.4, rise: record.rise ?? 5.4, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 });
+});
+
 // The same shed in AL. The roof behind it is gone, and a small gable looks out over its own.
 register("livery-shed-gable", (kit, record, plan) => {
   const { d } = lowerShed(kit, record, plan), high = record.wall ?? 2.9;

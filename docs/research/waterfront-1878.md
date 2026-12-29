@@ -33,7 +33,7 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 - S1545, the big shed on the middle wharf, stood 19 m too far out to the west, where the map of 1884 has it. T and AC together put its south-east corner at x −571.5, y −552.9, with the eave at −47.75 and the ridge of a hipped roof at −44.45. The size on the map fits.
 - S1553 had two storeys, from Glover. T shows nothing above the roof before it, so it has one.
 - The livery stable on piles (PS0334) fills the foreground of AC. The piles meet the water where the front lies near v −221.5 of the wharf frame. There the shed is 25.3 m long, 7.6 m high to the eave and 12 m to the ridge, with its floor at −54.35 m. The map of 1884 has a livery stable of 25.7 by 10.8 m on this ground, 5 m further west, and it is taken to be the same. The board on the ridge reads LIVERY STABLE.
-- AL shows a higher part against the east end of the stable (PS0340) and a small gable on the low shed in front (VS0034). AC has neither, so AC is the older of the two.
+- AL shows a higher part against the east end of the stable (PS0340) a small gable on the low shed in front (VS0034) and another low shed east of it (VS0035). AC has neither, so AC is the older of the two.
 - The end of the south wharf had a shed on Glover's view and in AC. T, between the two in time, shows bare planks there. The model has a first shed (S1548) that goes before T and a second one (VS0009) that comes before AC.
 - The stores of 1878 on the south side of Mill Street and Yesler's wharf, S1522, S1524 to S1526, S1534, S1536, S1537 and S1539, are not in AC, and T has lumber and another house there. They are taken to have gone with the mill in the fire of July 1879. The stores with the same outlines on the map of 1884 are new ones (VS0021 to VS0028).
 - S1538 stands in AC, 4.3 m wide, with a door and a window in its south gable, and a small shed (VS0011) beside it.
@@ -63,7 +63,13 @@ F has S478 with the water at its sill and S has it on dry sand, so it lay on a f
 
 AL of 1881 looks at a dark gable at the shore end of Main Street, S1555. It is 8.6 m wide, with the eave 8.2 m and the ridge 11.4 m above the floor, a window in the attic and one chimney. Its west corner comes out within 60 cm of the map of 1884. [A plate by Watkins](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/148) of September 1882 already has the long hotel with a flat roof there. So the hotel was built back to the alley between the two, and VK0001 now begins in 1882.
 
+## The decks of the wharves
+
+A deck went with the shed that stood on it, so the wharf had a hole of 145 m before 1878 and after the shed was gone. The decks now belong to the wharf and stay.
+
 ## Guesses and open questions
+
+- S1678, a small house on the bank. AL sees nothing of it where the map of 1884 has its west wall. It was moved 2.8 m east, behind the tree of AL.
 
 - A second gable beside that of S1555 in AL, 8.7 m further east. A tree hides most of it, and it may belong to S398.
 
