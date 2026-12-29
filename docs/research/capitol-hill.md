@@ -96,5 +96,7 @@ The boat house is not yet in JP. The boat works south of the club are not yet in
 - The boat shop, the bath house and the pavilion at Madison Park, and the casino at Leschi, are in no picture that was solved.
 - The lake of the scene lies 2 to 3 m below the walks. In the pictures it is one metre or less.
 - Beds, rails and lamps in Leschi Park are not drawn.
+- The plank walk of Lake View Avenue with its railing, the poles and the fence posts of JQ are not drawn.
+- The Green Lake cars run 1.3 m below the street for 15 m near x 384, y 1157. The simplified ground there came out 0.7 m higher with this bake, so the rails take the level in `carlines.json`, which is too low.
 - The works with a tall chimney on the shore of Lake Union, in the view that is not solved, are not in the model. The map of 1893 ends there.
 - The rest of Capitol Hill, the Central district and Madison Street has no picture here, and its houses are as the maps give them.
