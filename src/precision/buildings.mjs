@@ -41,7 +41,9 @@ export function measure(records, sources) {
     }
     if (!photograph(evidence.place)) continue;
     const q = frame(r), c = abs(q.c), s = abs(q.s), w = q.w * c + q.d * s, d = q.w * s + q.d * c;
-    const same = maps.flatMap((year) => traced[year] ?? []).filter((t) => abs(t.w - w) < 0.35 * w && abs(t.d - d) < 0.35 * d && hypot(t.x - q.x, t.y - q.y) < 15);
+    // Most records know their own outline. The nearest one of about the same size stands in for the others.
+    const like = (t) => abs(t.w - w) < 0.35 * w && abs(t.d - d) < 0.35 * d, own = source.trace && traced[source.trace[0]]?.[source.trace[1]];
+    const same = own ? [own].filter(like) : maps.flatMap((year) => traced[year] ?? []).filter((t) => like(t) && hypot(t.x - q.x, t.y - q.y) < 15);
     const best = same.sort((a, b) => hypot(a.x - q.x, a.y - q.y) - hypot(b.x - q.x, b.y - q.y))[0];
     if (best) off.push(hypot(best.x - q.x, best.y - q.y)), wide.push(hypot(best.w - w, best.d - d) / Math.SQRT2);
   }
