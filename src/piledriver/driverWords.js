@@ -1,6 +1,8 @@
 import { psi } from "../mill/millEngine.js";
 import { foot, inch } from "../mill/millPlan.js";
+import { tug } from "./driverControls.js";
 import { hammer } from "./driverPlan.js";
+import { LINES, lines, SLIPS } from "./mooring.js";
 import { ROOM, rule } from "./driverWorks.js";
 // What is said on the pile driver: why something cannot be done, what broke, what
 // a thing shows, and what the foreman calls out. What comes next is in driverGuide.js.
@@ -26,7 +28,7 @@ export const refusals = {
   oiled: "That cup is full.",
   pileIn: "There is a pile in the leads. Drive it home first.",
   hammerLow: "The hammer is down. Hoist it into the dogs first.",
-  noBoom: "The piles lie in the boom, off the starboard side. Haul over to it first.",
+  noBoom: "The piles lie in the boom, off the starboard side. Bring her over to it first.",
   underWay: "Let her come to a stop first.",
   coming: "One is on the hook already.",
   slungFull: "Four hang alongside. That is all there is room for.",
@@ -41,9 +43,9 @@ export const refusals = {
   stands: "This one stands on the ground already. Now the hammer.",
   over: "Every pile of this job is driven.",
   noneSlung: "There is no pile alongside. They lie in the boom, off the starboard side.",
-  madeFast: "She lies fast. Cast off at the bitts first.",
+  madeFast: "All four lines are fast. Strike the bell first, and the hands stand by.",
   notFast: "Make the scow fast first, or the pile stands where it likes.",
-  offStake: "The leads do not stand over the stake. Haul to the red flag.",
+  offStake: "The leads do not stand over the stake. Bring her to the red flag.",
   noCan: "Oil goes in here. The can is on the shelf in the shelter.",
   noRing: "An iron ring goes on here. They lie at the starboard bow.",
   notYou: "The rungs are for the hands. They take a ring aloft for you, if you bring one.",
@@ -64,6 +66,11 @@ export function state(d, id) {
   if (id === "throttle") return ctl.throttle < 0.02 ? "shut" : `${round(ctl.throttle * 100)}%`;
   if (id === "cocks" && ctl.cocks && ctl.main) return engine.wet > 0.05 ? "open, blowing water" : "open, blowing dry";
   if (id.startsWith("cup")) { const x = engine.cups[+id[3]]; return x < 0.15 ? "dry" : x < 0.6 ? "half full" : "full"; }
+  const line = LINES.find((q) => q === id || tug(q) === id);
+  if (line) {
+    const { out, pull } = d.moor.lines[line], pounds = round(pull / 4.448 / 10) * 10, way = d.men(line) || ctl[line];
+    return `${ctl.fast ? "fast" : way > 0 ? "hauled in" : way < 0 ? "let run" : "held"}, ${feet(out)} feet out, ${pounds < 10 ? "slack" : `${pounds.toLocaleString("en-US")} pounds on it`}`;
+  }
   if (id === "take" || id === "butt") return `${d.slung} of ${ROOM} alongside`;
   return null;
 }
@@ -74,6 +81,8 @@ export function warning(d) {
   if (boiler.fire.lit && boiler.water < 0.1) return "The water is nearly out of the glass! Pump, or the plug melts!";
   if (engine.knock > 0.2) return "She is knocking! There is water in the cylinders. Shut the throttle, or open the cocks!";
   if (engine.oil < 0.08 && engine.turns > 0.4) return "She squeals. The oil cups are dry.";
+  const tight = LINES.find((id) => d.moor.lines[id].pull > 0.75 * SLIPS);
+  if (tight) return `The ${lines[tight].name} sings! Slack it off!`;
   if (q && !q.passed && !q.split && q.hurt > 0.75) return "The head is broomed badly. Shorter falls, or it splits.";
   return "";
 }

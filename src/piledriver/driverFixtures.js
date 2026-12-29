@@ -4,7 +4,7 @@ import { drawing, engineMaterial, plate, shop } from "../machinery/workshop.js";
 import { pile, stations } from "./driverPlan.js";
 import { rates } from "./account.js";
 import { money } from "../inventory.js";
-import { BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR, PINS, RAIL, RINGS, TALLY, WOOD } from "./driverDeck.js";
+import { BELL, BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR,  RINGS, TALLY, WOOD } from "./driverDeck.js";
 // The things on the deck that a hand takes hold of, beside the levers of the engine and the fittings
 // of the boiler, and what one carries from one place to another. Each is a drawing by itself, so that
 // it can light up, move or go. Points are in the frame of the scow, and what is carried has its own,
@@ -49,35 +49,16 @@ export const toggle = () => at(CORD, (b) => {
   b.ball("red", [s, l, z + 0.05], 0.022, 8);
 });
 
-// The rail for the hauling lines: four pins, a board that tells which is which, and the lines aft to the winch.
-export function pinRail(b) {
-  const { s, l: [l0, l1], z } = RAIL;
-  b.shade = 0.9;
-  b.block("oak", [s - 0.05, s + 0.05], [l0, l1], [z - 0.04, z + 0.04], 0.012);
-  for (const l of [l0 + 0.06, l1 - 0.06]) b.block("oak", [s - 0.045, s + 0.045], [l - 0.045, l + 0.045], [0, z - 0.04], 0.01).block("oak", [s - 0.14, s + 0.14], [l - 0.06, l + 0.06], [0, 0.05], 0.01);
-  Object.values(PINS).forEach((l, i) => {
-    b.shade = 0.75 + 0.1 * i;
-    b.pipe("rope", [[s - 0.03, l, z - 0.15], [s - 0.03, l, 0.07], [2.6, 1.05 + 0.13 * i, 0.05], [DR.s + 0.35, 0.92 - 0.05 * i, 0.12], [DR.s + 0.12, 0.88 - 0.055 * i, DR.z - 0.02]], 0.012, { bend: 0.09, n: 5 });
-  });
-}
-const tones = { port: "red", ahead: "brass", astern: "white", starboard: "green" };
-export const belayingPin = (id) => at([RAIL.s, PINS[id], RAIL.z], (b) => {
-  const { s, z } = RAIL, l = PINS[id];
-  b.turned("ash", [s, l, z - 0.22], [s, l, z + 0.22], [[0, 0.012], [0.3, 0.016], [0.58, 0.018], [0.6, 0.027], [0.75, 0.022], [0.92, 0.028], [1, 0.012]], 12, 1);
-  b.turned(tones[id], [s, l, z + 0.12], [s, l, z + 0.165], [[0, 0.0275], [1, 0.0285]], 12);
-  for (let i = 0; i < 3; i++) b.ring("rope", [s, l, z - 0.07 - 0.026 * i], [0.12, 0, 1], 0.03, 0.012, 12, 5);
+// The bell for the hands, on a post at the bow, with a cord to strike it by.
+export const bellPost = (b) => { const [s, l, z] = BELL; b.shade = 0.9; b.block("oak", [s - 0.05, s + 0.05], [l - 0.05, l + 0.05], [0, z + 0.12], 0.012).block("oak", [s - 0.15, s + 0.15], [l - 0.15, l + 0.15], [0, 0.05], 0.01).pipe("cast", [[s - 0.04, l, z + 0.06], [s - 0.2, l, z + 0.08], [s - 0.2, l, z]], 0.013, { bend: 0.05, n: 6 }); };
+export const bell = () => at([BELL[0] - 0.2, BELL[1], BELL[2]], (b) => {
+  const [s0, l, z] = BELL, s = s0 - 0.2;
+  b.turned("brass", [s, l, z - 0.2], [s, l, z], [[0, 0.092], [0.05, 0.095], [0.1, 0.085], [0.35, 0.064], [0.75, 0.054], [0.93, 0.042], [1, 0.015]], 24, 1);
+  b.rod("cast", [s, l, z - 0.06], [s, l, z - 0.21], 0.007, 0.007, 6).ball("cast", [s, l, z - 0.21], 0.022, 10);
+  b.rod("rope", [s, l, z - 0.23], [s, l, z - 0.46], 0.008, 0.008, 6).ball("rope", [s, l, z - 0.47], 0.02, 8);
 });
 const lettered = (metal, wide, high, draw) => engineMaterial({ ...metal.uniforms, lift: { value: 0 } }, drawing(wide, high, draw));
 const written = (c, text, x, y, size, color = "#1c1712") => { c.font = `600 ${size}px Georgia, serif`; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x, y); };
-// In front of the pins, a little tilted toward whoever hauls.
-export function railBoard(metal) {
-  const { s, l: [l0, l1], z } = RAIL, W = 1050, H = 110;
-  const map = lettered(metal, W, H, (c) => {
-    c.fillStyle = "#d9cba6"; c.fillRect(0, 0, W, H);
-    for (const [id, text] of [["port", "◀ PORT"], ["ahead", "▲ AHEAD"], ["astern", "▼ ASTERN"], ["starboard", "STARB’D ▶"]]) written(c, text, ((l1 - PINS[id]) / (l1 - l0)) * W, H / 2 + 3, 42);
-  });
-  return plate(map, [s - 0.1, (l0 + l1) / 2, z + 0.0], [0, -1, 0], [0.62, 0, 0.785], l1 - l0, 0.11);
-}
 // The end of the pile line, as it comes off the winch head to starboard, with an eye to hold it by.
 export const lineEnd = () => at([DR.s, -0.79, DR.z], (b) => {
   b.pipe("rope", [[DR.s, -0.8, DR.z + 0.13], [DR.s - 0.16, -0.95, DR.z + 0.12], [DR.s - 0.3, -1.12, 0.5], [DR.s - 0.28, -1.2, 0.1], [DR.s - 0.05, -1.28, 0.02], [DR.s + 0.28, -1.22, 0.02], [DR.s + 0.3, -1.42, 0.02], [DR.s - 0.1, -1.46, 0.02]], 0.016, { bend: 0.1, n: 6 });

@@ -1,7 +1,9 @@
 import { psi } from "../mill/millEngine.js";
 import { foot } from "../mill/millPlan.js";
 import { hammer, stakes } from "./driverPlan.js";
+import { tug } from "./driverControls.js";
 import { inches } from "./driverWords.js";
+import { LINES, lines } from "./mooring.js";
 // What somebody at one's elbow would say on the pile driver, from a cold boiler to a driven pile and
 // on to the next. It looks at the works as they are and names one thing to do. So it does not matter
 // what has been done already, in which order, or by whom. No drawing: machinery/guide.js shows it.
@@ -12,29 +14,23 @@ export const STAKE = 3;
 const LIFT = 3.2; // metres from the head of the pile to where one lets go
 const MOST = 2; // piles that are taken on at a time: one for this stake and one for the next
 const WORKING = 0.6; // of the throttle, for the hammer and the winch
-const COAST = 6; // seconds: she goes on by so many times her pace when nobody hauls, and a hand takes a moment to let go
+const COAST = 2; // seconds that go by until a hand has done what it is told, while she goes on
 
 const feet = (m) => { const n = round(abs(m) / foot); return n < 1 ? "less than a foot" : n === 1 ? "one foot" : `${n} feet`; };
-const lines = {
-  port: ["Haul to port", "to the left"], starboard: ["Haul to starboard", "to the right"],
-  ahead: ["Haul ahead", "ahead"], astern: ["Haul astern", "astern"],
-};
-
 export class Guide {
   constructor() { this.reset(); }
   reset() {
     this.fill = this.stoke = this.oiling = this.down = false;
-    this.line = null; // the one that is hauled on
   }
   // A step is { part, thing, title, text, why, act }, and perhaps live, a reading that changes all the
-  // time, to, the value for a slide, which only the tests read, high, metres over the deck where the hammer is let go, and frame,
-  // the middle of where the scow has to lie. act is what the hand does: "press", "hold", "slide", or "wait" while there is nothing to do.
+  // time, to, the value for a slide or a call, which only the tests read, high, metres over the deck where the hammer is let go, and frame,
+  // the middle of where the scow has to lie. act is what the hand does: "press", "hold", "slide", "call", or "wait" while there is nothing to do.
   next(d, hand = null) {
     if (d.wrecked) return null;
     if (!d.driving) this.down = false;
     const { crew, boiler } = d, main = this.work(d, hand) ?? this.idle(d), goes = d.steam && d.runs;
     // The hammer comes first while it is on its way, unless the boiler is in danger.
-    const busy = !crew.engine && (d.ctl.friction || this.down || !d.hung && d.hammer.z > d.seat + 0.2) || !crew.lines && (d.ctl.pitch || d.load > 0 || !d.ctl.fast && d.steam);
+    const busy = !crew.engine && (d.ctl.friction || this.down || !d.hung && d.hammer.z > d.seat + 0.2) || !crew.lines && (d.ctl.pitch || d.load > 0 || !d.ctl.fast);
     const danger = boiler.water < 0.16 && boiler.fire.lit;
     const raising = !crew.fire && (!busy || danger) && this.fire(d, hand);
     if (raising) return { ...raising, part: goes ? main.part : STEAM };
@@ -123,11 +119,12 @@ export class Guide {
         : { part, thing: "friction", act: "wait", high: hammer.dogs + 0.15, title: "Let go", text: "It is past the dogs. They catch it as it comes back." });
     }
     if (crew.lines) return null;
-    const way = d.course(MOST, 0.5), part = q ? NEXT : way?.at === "stake" ? STAKE : PILES;
+    const way = d.course(MOST, 1), part = q ? NEXT : way?.at === "stake" ? STAKE : PILES;
     if (!way) return { part: NEXT, thing: null, act: "wait", title: "The job is done", text: `All ${stakes.length} piles stand. The account book has the rest.` };
     if (d.load > 0) return { part: PILES, thing: "take", act: "wait", title: "A pile is on the hook", text: "The winch hauls it out of the boom and hangs it alongside. Lie still meanwhile." };
-    const pace = hypot(d.vx, d.vy), frame = way.berth;
+    const { pace } = d.moor, frame = way.berth;
     if (ctl.fast) {
+      if (d.moor.pace > 0.12 && !d.pile && !(way.at === "boom" && d.atBoom)) return { part, thing: null, act: "wait", title: "Let her come to rest", text: "The lines take up her way.", frame };
       if (way.at === "boom" && d.atBoom && way.wants) {
         if (pace > 0.12) return { part: PILES, thing: "take", act: "wait", title: "Let her come to rest", text: "The lines take up her way." };
         return this.power(d, PILES, "The winch hoists the pile.") ?? { part: PILES, thing: "take", act: "press", title: d.slung ? "Take a second one" : "Take a pile", text: "They float to starboard. Hook the nearest, and the winch does the rest.", why: d.slung ? "It is for the next stake, and saves you the way." : "Fifty feet of fir. Four can hang alongside.", live: `${d.slung} alongside` };
@@ -136,33 +133,31 @@ export class Guide {
         : { part: PILES, thing: "ring", act: "press", title: "Fetch a ring", text: "Iron rings lie at the starboard bow.", why: "Without one the hammer splits the head. It goes on easily now, and not at all once the pile stands." };
       if (d.onStake && d.slung && !q) return this.power(d, PITCH, "The winch hoists the pile.") ?? { part: PITCH, thing: "pitch", act: "hold", title: "Hoist the pile", text: "Hold the end of the pile line at the winch head, until the pile stands upright in the leads.", why: "Three turns round the spool, and the engine does the pulling." };
       // Made fast near by, she is still on her way there.
-      if (way.at === "stake" && hypot(way.berth[0] - d.anchor[0], way.berth[1] - d.anchor[1]) < 0.44 && !q) return { part, thing: null, act: "wait", title: "Let her come to rest", text: "The hands take in the slack, and she comes over the stake.", frame };
-      return this.power(d, part, "The winch hauls on the lines.") ?? { part, thing: "fast", act: "press", title: q ? "Cast off from the pile" : "Cast off", text: "Take the lines off the bitts at the bow, and she is free to move.", why: way.at === "boom" ? "The piles lie in a boom on the starboard side, inshore." : "The next stake has the red flag.", frame };
+      if (way.at === "stake" && d.bound && !q) return { part, thing: null, act: "wait", title: "Let her come to rest", text: "The hands take in the slack, and she comes over the stake.", frame };
+      return { part, thing: "fast", act: "press", title: q ? "Cast off from the pile" : "Cast off", text: "Strike the bell at the bow. The two hands stand by at the bitts, for what you call out.", why: way.at === "boom" ? "The piles lie in a boom on the starboard side, inshore." : "The next stake has the red flag.", frame };
     }
-    return this.haul(d, way, part, pace, frame);
+    return this.haul(d, way, part, frame);
   }
-  haul(d, way, part, pace, frame) {
-    const boomed = way.at === "boom", [x, y] = way.to, left = [x - d.x, y + (boomed ? 0.4 : 0) - d.y]; // a little clear of the boom
-    const rest = [left[0] - COAST * d.vx, left[1] - COAST * d.vy];
-    const last = way.to[0] === way.berth[0] && way.to[1] === way.berth[1], [most, slow] = boomed ? [0.8, 0.35] : [0.85, 0.25];
-    if (last && way.off < most && pace < slow) {
-      this.line = null;
-      return { part, thing: "fast", act: "press", frame, title: "Make fast", text: boomed ? "She lies at the boom. Put the lines round the bitts." : "The leads stand over the stake. Put the lines round the bitts.", why: boomed ? "" : "The two hands on the lines haul her in over it by the last yard." };
+  // Four lines and two hands, one word at a time.
+  haul(d, way, part, frame) {
+    const boomed = way.at === "boom", { ctl, moor } = d, live = `${feet(way.off)} to ${boomed ? "the boom" : "the stake"}`, { should, more, over, last, wrong, fast } = d.orders(way, COAST);
+    if (fast) return { part, thing: "fast", act: "press", frame, title: "Make fast", text: `${boomed ? "She lies at the boom." : "The leads are close to the stake."} Strike the bell, and the hands make all four lines fast.`, why: boomed ? "" : "They bring her in over it by the last two yards." };
+    // What pulls the wrong way is stopped first, then the lines are let run, and then they are hauled in.
+    const amiss = LINES.filter((id) => ctl[id] !== should[id]), worth = (id) => (ctl[id] > 0 ? 200 : should[id] < 0 ? 100 : 0) + abs(more[id]);
+    const [id] = amiss.sort((p, q) => worth(q) - worth(p));
+    // She goes the wrong way, and it would take several words to turn her. So one begins afresh.
+    if (hypot(d.vx, d.vy) > 0.12 && amiss.length > 1 && LINES.some((q) => ctl[q]) && wrong) return { part, thing: "fast", act: "press", frame, title: "Stop her", text: "Strike the bell. The hands make all four lines fast, and then you begin afresh for the next bit of the way.", why: "She still runs the other way, and she is heavy.", live };
+    if (!id) {
+      if (over) return { part, thing: null, act: "wait", frame, title: "Let her come up", text: "She is heavy, and carries her way. Now the lines only follow.", live };
+      // One lends a hand oneself, at the same line for as long as it is hauled.
+      const hauled = LINES.filter((q) => ctl[q] > 0), mine = hauled.find((q) => ctl[tug(q)]) ?? hauled.sort((p, q) => more[p] - more[q])[0];
+      return mine ? { part, thing: tug(mine), act: "hold", frame, title: "Haul with them", text: `All four lines are right. Take hold of the ${lines[mine].name} and haul as well.`, why: "Three pull more than two. You can also stand by and watch: a taut line pulls, and a slack one hangs in the water.", live }
+        : { part, thing: null, act: "wait", frame, title: "She is on her way", text: "She carries her way. Watch the lines.", live };
     }
-    const power = this.power(d, part, "The winch hauls on the lines. Without it one hauls by hand.");
-    if (power) return power;
-    // One line at a time. She is heavy, and one lets go long before she is there.
-    const want = { ahead: rest[0], astern: -rest[0], port: rest[1], starboard: -rest[1] }, fine = 0.2;
-    if (this.line && want[this.line] < fine) this.line = null;
-    if (!this.line) {
-      const [best, far] = Object.entries(want).sort((a, b) => b[1] - a[1])[0];
-      if (far > 0.45) this.line = best;
-    }
-    const goal = boomed ? "the boom" : "the stake", live = `${feet(way.off)} to ${goal}`;
-    if (!this.line) return { part, thing: null, act: "wait", frame, title: "Let go", text: "She is heavy, and carries her way. Let her come to rest.", live };
-    const [title, where] = lines[this.line], back = this.line === "astern" && (part === NEXT || !last && !boomed);
-    const text = `Hold the pin of that line, and the winch pulls her ${where}.`;
-    return { part, thing: this.line, act: "hold", frame, title, text, live, why: back ? "The leads have to come clear of the last pile first." : boomed ? "She has to lie in the gold frame, beside the boom." : "She has to lie in the gold frame. Then the leads stand over the red flag." };
+    const { name } = lines[id], does = should[id], back = !last && !boomed && part === NEXT;
+    const [title, text] = does > 0 ? [`Haul in the ${name}`, "Click its bitts, wherever you stand. A hand goes there and hauls, and that corner goes toward its buoy."]
+      : does < 0 ? [`Slack off the ${name}`, "Click its bitts with Shift, or tap them twice. The line runs out as she goes."] : [`Hold the ${name}`, "Click its bitts. The hand takes a turn, and the line holds."];
+    return { part, thing: id, act: "call", to: does, frame, title, text, live, why: does < 0 ? "A line that holds will not let her go." : back ? "The leads have to come clear of the last pile first, astern." : boomed ? "She has to lie in the gold frame, beside the boom." : "She has to lie in the gold frame. Then the leads stand over the red flag." };
   }
   drive(d, hand) {
     const { ctl, crew, pile: q, hammer: h } = d;

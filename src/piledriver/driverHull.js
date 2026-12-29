@@ -2,7 +2,7 @@ import { chance } from "../maths.js";
 import { coil, stick } from "../machinery/things.js";
 import { shop } from "../machinery/workshop.js";
 import { nuts } from "../mill/millParts.js";
-import { A, B, bitts, both, HATCH, PUMP, UP } from "./driverDeck.js";
+import { A, B, HATCH, HORN, PUMP, UP, bitts, both } from "./driverDeck.js";
 import { scow } from "./driverPlan.js";
 // The scow itself: its planks, the rail, the bitts with their lines, and the skiff astern.
 // Everything is drawn into b, and what only shows from nearby into f.
@@ -99,15 +99,38 @@ function eight(b, x, y, i) {
   const z = 0.12 + i * 0.045, r = 0.108, n = 24;
   b.pipe("rope", Array.from({ length: n }, (_, j) => { const w = (j * 2 * PI) / n; return [x + (0.22 + r) * cos(w), y + 0.125 * sin(2 * w), z + 0.012 * cos(w)]; }), 0.02, { bend: 0, n: 6, closed: true });
 }
-export function turns(round = bitts) {
+export function turns({ at: [x, y] }) {
   const b = shop();
   b.open = 7;
-  for (const { at: [x, y] } of round) for (let i = 1; i < 5; i++) eight(b, x, y, i);
+  for (let i = 1; i < 5; i++) eight(b, x, y, i);
+  return b;
+}
+// The end of a line on deck: from its bitts to where it lies coiled down. That is where one takes hold of it.
+export function tail({ at: [x, y] }, [s, l]) {
+  const b = shop(), d = Math.sign(s - x) || 1;
+  b.open = 7;
+  b.shade = 0.95;
+  b.pipe("rope", [[x + d * 0.22, y - Math.sign(y) * 0.1, 0.3], [x + d * 0.24, y - Math.sign(y) * 0.2, 0.05], [(x + s) / 2 + d * 0.1, (y + l) / 2, 0.02], [s + 0.24, l, 0.03]], 0.017, { bend: 0.09, n: 6 });
+  coil(b, "rope", (u, v, z) => [s + u, l + z, 0.02 + v], 0, 0, 0.26, 7, 0.017, 0.009, 18, 6);
+  return b;
+}
+// The cask that rides over an anchor and holds the end of the line up. Its middle is at the water.
+export function buoy(paint, band) {
+  const b = shop();
+  b.open = 8;
+  b.turned("oak", [0, 0, -0.62], [0, 0, 0.42], [[0, 0.3], [0.15, 0.37], [0.5, 0.41], [0.85, 0.37], [1, 0.3]], 18, 1);
+  b.turned(paint, [0, 0, 0.06], [0, 0, 0.3], [[0, 0.417], [0.4, 0.408], [1, 0.383]], 18);
+  if (band) b.turned("white", [0, 0, 0.14], [0, 0, 0.21], [[0, 0.417], [1, 0.405]], 18);
+  for (const z of [-0.42, 0.02, 0.33]) b.turned("rust", [0, 0, z], [0, 0, z + 0.04], [[0, z > 0.3 ? 0.386 : 0.415], [1, z > 0.3 ? 0.378 : 0.417]], 18);
+  b.ring("rust", [0, 0, 0.5], [0, 1, 0], 0.085, 0.018, 14, 6);
+  // A staff with a ball in its colour, to know it by from the deck.
+  b.rod("ash", [0.12, 0, 0.4], [0.16, 0, 2.1], 0.024, 0.018, 8).ball(paint, [0.16, 0, 2.2], 0.17, 14);
+  if (band) b.turned("white", [0.16, 0, 1.72], [0.16, 0, 1.94], [[0, 0.09], [1, 0.09]], 14, 3);
   return b;
 }
 // The outline of one pair of posts with the turns on it.
 export function bittShape(one) {
-  const b = turns([one]), [x, y] = one.at;
+  const b = turns(one), [x, y] = one.at;
   for (const d of both) b.rod("oak", [x + d * 0.22, y, 0], [x + d * 0.22, y, 0.64], 0.093, 0.093, 14);
   return b;
 }
@@ -119,20 +142,19 @@ export function lines(b, f) {
     for (const d of both) {
       b.turned("oak", [x + d * 0.22, y, -0.1], [x + d * 0.22, y, 0.62], [[0, 0.09], [0.3, 0.09], [0.45, 0.078], [0.62, 0.078], [0.72, 0.092], [0.96, 0.092], [1, 0.08]], 14);
       b.turned("rust", [x + d * 0.22, y, 0.57], [x + d * 0.22, y, 0.63], [[0, 0.095], [0.7, 0.095], [1, 0.07]], 14, 3);
+      // Red to port and green to starboard, like the casks over the anchors. Those of the quarters have a white band.
+      b.turned(l > 0 ? "red" : "green", [x + d * 0.22, y, 0.48], [x + d * 0.22, y, 0.57], [[0, 0.0935], [1, 0.0935]], 14);
+      if (s < 0) b.turned("white", [x + d * 0.22, y, 0.505], [x + d * 0.22, y, 0.54], [[0, 0.0945], [1, 0.0945]], 14);
       b.box("board", [x + d * 0.22 - 0.14, x + d * 0.22 + 0.14], [y - 0.14, y + 0.14], [0, 0.03]);
       f.studs("rust", [[-0.11, -0.11], [0.11, -0.11], [0.11, 0.11], [-0.11, 0.11]].map(([u, v]) => [x + d * 0.22 + u, y + v, 0.03]), [0, 0, 1], 0.013, 0.5);
     }
-    b.turned("oak", [x - 0.42, y, 0.42], [x + 0.42, y, 0.42], [[0, 0.04], [0.08, 0.05], [0.92, 0.05], [1, 0.04]], 10, 1);
     // One turn stays on them, whether she lies fast or not. The others are turns().
     eight(b, x, y, 0);
     b.shade = 0.9;
-    // It goes out between two horns of iron on the rail, and down to its anchor.
-    const from = [x + s * 0.3, y + l * 0.1, 0.24], out = [x + s * 3.4, y + l * 8.2, WATER - 0.6], k = (l * B - from[1]) / (out[1] - from[1]), c = from[0] + k * (out[0] - from[0]);
-    b.rod("rope", from, out, 0.02, 0.02, 6, 0);
-    b.block("cast", [c - 0.16, c + 0.16], [l * B - 0.06, l * B + 0.06], [0.13, 0.155], 0.008);
-    for (const d of both) b.pipe("cast", [[c + d * 0.13, l * B, 0.15], [c + d * 0.12, l * B, 0.26], [c + d * 0.045, l * B, 0.29]], 0.024, { bend: 0.06, n: 8 });
-    // What is left of it lies coiled beside the bitts.
-    coil(b, "rope", (u, v, z) => [x - s * 0.75 + u, y - l * 0.25 + z, 0.02 + v], 0, 0, 0.26, 5, 0.02, 0.01, 16, 5);
+    // From there it goes out between two horns of iron on the side. What is beyond them moves, see driverModel.js.
+    b.rod("rope", [x, y + l * 0.1, 0.2], [x, l * B, HORN], 0.017, 0.017, 6, 0);
+    b.block("cast", [x - 0.16, x + 0.16], [l * B - 0.06, l * B + 0.06], [0.13, 0.155], 0.008);
+    for (const d of both) b.pipe("cast", [[x + d * 0.13, l * B, 0.15], [x + d * 0.12, l * B, 0.26], [x + d * 0.045, l * B, 0.29]], 0.024, { bend: 0.06, n: 8 });
   }
   // The pump for the bilge: a bored log with an iron band, a spout and a brake to swing.
   const [ps, pl] = PUMP;

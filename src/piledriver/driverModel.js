@@ -2,20 +2,23 @@ import * as T from "three";
 import { carMaterial } from "../engines/carModel.js";
 import { dial, needle } from "../machinery/drawings.js";
 import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/workshop.js";
-import { chance } from "../maths.js";
+import { chance, clamp } from "../maths.js";
 import { three } from "../mill/millParts.js";
 import { COCK, DAMPER, DOOR, FEED, fireDoor, fittings, GAUGE, GLASS, laid, MATCHES, matches, piping, PULL as CORD_END, pumpWheel, shell, stack, valveWheel, VALVE as LIFTS, WHISTLE, whistlePull } from "./driverBoiler.js";
-import { A, B, BENCH, BIN, bitts, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, HEAD, HUT, LIFT, MAIN, PINS, PULL, RAIL, RINGS, S, UP, VALVE_AT, WOOD } from "./driverDeck.js";
+import { A, B, BELL, BENCH, BIN, bitts, bittsOf, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, HEAD, HEAPS, HORN, HUT, LIFT, MAIN, PULL, RINGS, S, standBy, UP, VALVE_AT, WOOD } from "./driverDeck.js";
 import { VALVE } from "./driverEngine.js";
-import { belayingPin, bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, lineEnd, pinRail, railBoard, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
-import { coal, hut, tools, water as casks } from "./driverGear.js";
+import { bell, bellPost, bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, lineEnd, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
+import { coal, hut, tools, water as barrels } from "./driverGear.js";
 import { crankShaft, crosshead, cylinders, drum as loose, frame, lever, levers, mainShaft, ROD, rod, SLIDE, valveRod, valveStem } from "./driverHoist.js";
-import { bittShape, deck, hull, lines, skiff, turns } from "./driverHull.js";
+import { bittShape, buoy, deck, hull, lines, skiff, tail, turns } from "./driverHull.js";
 import { falls, leads, monkey, SLING, sling, trunk } from "./driverLeads.js";
-import { APART, boom, CAP, each, hammer, pile, scow, stakes } from "./driverPlan.js";
+import { tug } from "./driverControls.js";
+import { leading, LINES } from "./mooring.js";
+import { boom, CAP, each, hammer, pile, scow, SPAN, stakes } from "./driverPlan.js";
 import { bending } from "./pitching.js";
 // The scow with all that stands on it, the piles that lie in the boom, hang alongside, stand in
-// the leads and are driven, and the caps on the rows that are full. The parts are drawn in
+// the leads and are driven, and the caps on the bents that are full.
+// The four lines go from the corners to their casks. The parts are drawn in
 // driverHull.js, driverLeads.js, driverBoiler.js, driverHoist.js and driverGear.js. Here they are
 // put together, one with each call of grow(), and moved. The scow has its own frame, see
 // driverPlan.js. The piles stand in the axes of the town.
@@ -28,6 +31,9 @@ const spots = { stack: [UP.s, 0, 5.3], valve: LIFTS, whistle: WHISTLE, drum: [DR
 // A rope of one metre, down from its upper end, that is made as long as it has to be.
 const strand = (r = 0.019) => { const b = shop(); b.open = 8; b.rod("rope", [0, 0, 0], [0, 0, -1], r, r, 6, 0); return b; };
 const drawn = (draw, open = 8, at) => { const b = shop(at); b.open = open; draw(b); return b; };
+
+const BITS = 14, HEAVY = 4; // pieces of a line that hangs, and newtons that a metre of it weighs
+const SEEN = 0.05; // how much thicker a line is drawn for every metre, so that one sees it from afar
 
 export function driverModel(scene) {
   const metal = carMaterial(), hot = engineMaterial({ ...metal.uniforms, lift: { value: 1 } });
@@ -71,12 +77,12 @@ export function driverModel(scene) {
 
   let crank, shaft, drum, rods, slides, ram, line, lift, dogs, friction, throttle, swing, hand, water, fire;
   let standing, float, first, inLeads, slung, hook, band, banded, butt, slings, frameLogs, flag, caps;
-  let clock = [], door, wood, hearth, wheel, cock, main, cocks, cord, pins, loops, board, flame;
+  let clock = [], door, wood, hearth, wheel, cock, main, cocks, cord, lit = null, ringer, own, warps, casks, loops, board, flame;
   const homes = {}, hands = {}; // what is gone from its place while one has it, and how things look in a hand
   const ease = (node, axis, to) => { node.rotation[axis] += (to - node.rotation[axis]) * 0.3; };
   const jobs = [
     () => part(hull), () => part(deck), () => part(lines), () => part(leads, 8), () => part(falls, 8), () => part(shell), () => { part(stack, 8); const boat = put(drawn((b) => skiff(b, b), 8)); grab("skiff", boat, SKIFF, [2, 1.3, 0.8]); },
-    () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); pinRail(b); }), () => { part(coal); part(casks); }, () => part(hut, 6), () => part(tools),
+    () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); bellPost(b); }), () => { part(coal); part(barrels); }, () => part(hut, 6), () => part(tools),
     // Shafts. The drum turns with the hammer line, the rest with the engine.
     () => { crank = axle(CR, null, crankShaft()); shaft = axle(DR, null, mainShaft()); },
     () => {
@@ -145,10 +151,18 @@ export function driverModel(scene) {
     },
     // For the lines, the piles, and in the shelter.
     () => {
-      pins = Object.fromEntries(Object.keys(PINS).map((id) => { const mesh = put(belayingPin(id), fine); grab(id, mesh, [RAIL.s, PINS[id], RAIL.z + 0.03], [0.16, 0.2, 0.46]); return [id, mesh]; }));
-      fine.add(railBoard(metal));
-      loops = put(turns());
-      for (const one of bitts) { const [s, l] = one.at; grab("fast", scowGroup, [s, l, 0.35], [0.95, 0.4, 0.75], loops, ghost(bittShape(one).mesh(metal).geometry, [0, 0, 0])); }
+      loops = {};
+      for (const id of LINES) {
+        const one = bittsOf(id), [x, l] = one.at, [u, v] = HEAPS[id];
+        loops[id] = put(turns(one));
+        // With what one points at the line lights up, and one sees which it is.
+        const grabbed = (name, ...where) => { grab(name, scowGroup, ...where); const { userData } = grabs.at(-1), { light } = userData; userData.light = (on) => { light(on); lit = on ? id : null; }; };
+        grabbed(id, [x, l, 0.4], [1.05, 0.5, 0.85], loops[id], ghost(bittShape(one).mesh(metal).geometry, [0, 0, 0]));
+        const heap = put(tail(one, HEAPS[id]));
+        grabbed(tug(id), [u, v, 0.14], [0.62, 0.62, 0.34], heap);
+      }
+      grab("fast", ringer = put(bell(), fine), [BELL[0] - 0.2, BELL[1], BELL[2] - 0.2], [0.36, 0.36, 0.62]);
+      own = put(strand(0.017));
       grab("ring", put(ringPile(), fine), [...RINGS, 0.2], [0.5, 0.45, 0.45]);
       grab("ladder", scowGroup, [S - 0.62, 0, 1.6], [0.2, 0.9, 1.9]);
       grab("book", put(bookOn("green", 1.35), fine), [BENCH[0], 1.35, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
@@ -161,6 +175,12 @@ export function driverModel(scene) {
       fine.add(board.head);
       for (const [id, { on, off, at }] of Object.entries(board.tags)) { fine.add(on, off); grab("tag-" + id, scowGroup, at, [board.wide, 0.08, 0.36], on); }
       for (const l of HUT.l) block([(HUT.s[0] + HUT.s[1]) / 2, l, 1], [HUT.s[1] - HUT.s[0], 0.04, 2]);
+    },
+    // The lines from the corners on, and the casks where they end.
+    () => {
+      const one = strand(0.016).mesh(metal, "piledriver").geometry;
+      warps = Object.fromEntries(LINES.map((id) => [id, many(one, BITS + 6)]));
+      casks = Object.fromEntries(LINES.map((id) => [id, put(buoy(id[0] === "p" ? "red" : "green", id[1] === "q"), ware)]));
     },
     // In a hand.
     () => {
@@ -207,12 +227,12 @@ export function driverModel(scene) {
       }), ware);
       // The stake with its flag, for the next pile.
       flag = put((() => { const b = shop(); b.open = 8; b.rod("fir", [0, 0, -8], [0, 0, 1.9], 0.035, 0.025, 7); b.shade = 1.5; b.face("red", [0, 0.02, 1.86], [-0.52, 0.06, 1.8], [-0.5, 0.02, 1.5], [0, 0.02, 1.46]); return b; })(), ware);
-      // A twelve inch cap on every row that is full, notched to the piles and bolted.
+      // A twelve inch cap on every bent that is full, notched to the piles and bolted.
       caps = many((() => {
-        const b = shop(), wide = APART * (each - 1) + 1.2;
+        const b = shop(), wide = SPAN * (each - 1) + 1.2;
         b.open = 8;
-        b.block("fir", [-wide + 0.6, 0.6], [-0.155, 0.155], [0, 0.31], 0.01);
-        for (let i = 0; i < each; i++) b.rod("rust", [-APART * i, 0, 0.3], [-APART * i, 0, 0.33], 0.035, 0.03, 8);
+        b.block("fir", [-0.155, 0.155], [-wide + 0.6, 0.6], [0, 0.31], 0.01);
+        for (let i = 0; i < each; i++) b.rod("rust", [0, -SPAN * i, 0.3], [0, -SPAN * i, 0.33], 0.035, 0.03, 8);
         return b.mesh(metal).geometry;
       })(), stakes.length / each);
     },
@@ -227,8 +247,42 @@ export function driverModel(scene) {
     mesh.quaternion.setFromUnitVectors(down, way.divideScalar(long || 1));
     mesh.scale.set(1, long, 1);
   }
+  // A line in the town: from its horns round the hull, if it has to, and on to its cask. What hangs in it
+  // comes from how hard it is pulled, or from how much of it is out for nothing.
+  const looks = new T.Vector3(), from = new T.Vector3(), next = new T.Vector3(), sags = {};
+  function warp(id, d, clock) {
+    const mesh = warps[id], cask = casks[id], q = d.moor.lines[id], { path } = leading(id, d, q.to), [e, n] = q.to, last = path.length - 2;
+    const far = Math.hypot(path[last + 1][0] - path[last][0], path[last + 1][1] - path[last][1]), sag = min(5, max((HEAVY * far * far) / (8 * max(300, q.pull)), Math.sqrt(0.375 * far * max(0, q.out - q.long))));
+    sags[id] = sags[id] === undefined ? sag : sags[id] + (sag - sags[id]) * 0.12;
+    cask.position.set(e, d.water + 0.03 * sin(clock * 1.1 + e), -n);
+    // It leans to where it is pulled.
+    const lean = min(0.5, q.pull / 24000), w = Math.hypot(d.x - e, d.y - n) || 1;
+    cask.quaternion.setFromUnitVectors(down, way.set((-lean * (d.x - e)) / w, -1, (lean * (d.y - n)) / w).normalize());
+    cask.updateMatrixWorld(true);
+    const end = to.set(0, 0.5, 0).applyMatrix4(cask.matrixWorld).clone();
+    let count = 0;
+    const bit = (a, c) => {
+      way.copy(c).sub(a);
+      const long = way.length(), thick = clamp(c.distanceTo(looks) * SEEN, 1, 5);
+      mesh.setMatrixAt(count++, matrix.compose(a, turn.setFromUnitVectors(down, way.divideScalar(long || 1)), one.set(thick, long, thick)));
+    };
+    from.set(path[0][0], HORN, -path[0][1]).applyMatrix4(scowGroup.matrixWorld);
+    for (let i = 1; i <= last; i++) { bit(from, next.set(path[i][0], 0.1, -path[i][1]).applyMatrix4(scowGroup.matrixWorld)); from.copy(next); }
+    const start = from.clone();
+    for (let i = 1; i <= BITS; i++) {
+      const u = i / BITS;
+      next.copy(start).lerp(end, u);
+      next.y = max(d.water - 1.5, next.y - 4 * sags[id] * u * (1 - u));
+      bit(from, next);
+      from.copy(next);
+    }
+    one.set(1, 1, 1);
+    mesh.count = count;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.material = lit === id ? hot : metal;
+  }
   const headOf = three(HEAD), liftFrom = three(LIFT), caught = three(SLING), hung = three([S - 0.1, -0.86, 2.2]), eye = new T.Vector3(), foot = new T.Vector3();
-  let told = "";
+  let told = "", belled = null, struck = -9; // whether she was fast when one last saw her, and when the bell was struck
   return {
     group, scow: scowGroup, grabs, blocks,
     parts,
@@ -265,13 +319,13 @@ export function driverModel(scene) {
     grow: () => { jobs.shift()?.(); return jobs.length > 0; },
     get ready() { return !jobs.length; },
     spot: (name, out) => out.copy(three(spots[name])).applyMatrix4(scowGroup.matrixWorld),
-    // The heads of the driven piles, so many of them, where the sea stands, and the stake with the flag.
-    stand(count, heads, sea, next) {
+    // The heads of the driven piles, so many of them, and where they stand, the sea, and the stake with the flag.
+    stand(count, heads, sea, next, stood) {
       const key = `${count} ${heads.slice(0, count).map((z) => z.toFixed(2)).join()}`;
       if (key !== told) {
         told = key;
         for (let i = 0; i < count; i++) {
-          const { x, y, bent } = stakes[i], full = count >= (bent + 1) * each;
+          const { bent } = stakes[i], [x, y] = stood[i], full = count >= (bent + 1) * each;
           standing.setMatrixAt(i, matrix.compose(to.set(x + 0.07 * (chance(i, 4) - 0.5), full ? CAP : heads[i], -y + 0.07 * (chance(i, 6) - 0.5)), turn.setFromAxisAngle(way.set(0, 1, 0), 6.28 * chance(i, 8)), one));
         }
         standing.count = count;
@@ -302,12 +356,13 @@ export function driverModel(scene) {
     },
     // The hands of the clock, at an hour of the day.
     hour(h) { clock.forEach((hand, i) => { hand.rotation.z = -2 * PI * (i ? h % 1 : (h % 12) / 12); }); },
-    // Everything on the scow as the works have it.
-    show(d, clock, far = 0) {
+    // Everything on the scow as the works have it. eyes is from where somebody looks.
+    show(d, clock, far = 0, eyes = null) {
+      if (eyes) looks.copy(eyes);
       fine.visible = far < FINE;
       const { hammer: h, engine: e, boiler, ctl, pile: q } = d, calm = 0.004;
       scowGroup.position.set(d.x, d.deck + 0.012 * sin(clock * 0.8), -d.y);
-      scowGroup.rotation.set(calm * sin(clock * 0.61 + 1), calm * 0.5 * sin(clock * 0.23), calm * 0.6 * sin(clock * 0.47));
+      scowGroup.rotation.set(calm * sin(clock * 0.61 + 1), d.a, calm * 0.6 * sin(clock * 0.47));
       scowGroup.updateMatrixWorld(true);
       ram.position.y = h.z;
       rope(line, headOf, foot.set(S, h.z + hammer.long + 0.15, 0));
@@ -331,8 +386,16 @@ export function driverModel(scene) {
       ease(main, "z", ctl.main ? 7 : 0);
       ease(cocks, "z", ctl.cocks ? -0.45 : 0.3);
       cord.position.y += (CORD[2] - (ctl.dogs ? 0 : 0.16) - cord.position.y) * 0.3;
-      for (const id in pins) ease(pins[id], "x", ctl[id] ? 0.3 : 0);
-      loops.visible = !!ctl.fast;
+      // The turns are on the bitts of every line that holds. One's own hands lift a line off the deck.
+      own.visible = false;
+      for (const id of LINES) {
+        loops[id].visible = !!ctl.fast || !ctl[id] && !ctl[tug(id)];
+        if (ctl[tug(id)]) { const [s, l] = bittsOf(id).at, [u, v] = standBy(id); own.visible = true; rope(own, foot.copy(three([s, l, 0.4])), to.copy(three([u, v, 1.02]))); }
+        warp(id, d, clock);
+      }
+      if (belled !== ctl.fast) { if (belled !== null) struck = clock; belled = ctl.fast; }
+      const since = clock - struck;
+      ringer.rotation.z = since < 3 ? 0.4 * sin(since * 11) * Math.exp(-1.6 * since) : 0;
       for (const [id, { on, off }] of Object.entries(board.tags)) { on.visible = d.crew[id]; off.visible = !d.crew[id]; }
       friction.rotation.z = ctl.friction ? 0.42 : -0.12;
       throttle.rotation.z = 0.5 - ctl.throttle;
