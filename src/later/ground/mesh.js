@@ -98,9 +98,10 @@ function* poles(plan) {
     yield;
     const { trade } = way.record;
     if (!trade || way.length < 30) continue;
+    const wired = min(way.end, way.record.unwired ?? Infinity);
     const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
-    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, way.end, 5, "wire", trade);
-    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, way.end, 3, "light", trade);
+    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, wired, 5, "wire", trade);
+    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, wired, 3, "light", trade);
   }
   for (const way of plan.others) if (way.record.high) {
     // Poles that a photograph shows, one at each point of the line, each with its height.
