@@ -29,7 +29,7 @@ CURTIS = 'https://digitalcollections.lib.washington.edu/digital/collection/curti
 # wall: the record and the two of its corners between which the wall runs, as `corners` counts them.
 VIEWS = dict(
     KA=dict(
-        size=(5000, 4052), start=(-460, -748, -47, 1., 0, 0, 5000), first=-11001, source=CURTIS+'2042', foot=-51.45,
+        size=(5000, 4052), start=(-460, -748, -46, 1., 0, 0, 5000), first=-11001, source=CURTIS+'2042', foot=-49.75,
         words=dict(title='First Avenue South from Main Street', dated='1902', library='University of Washington Libraries, Asahel Curtis',
                    notes='The street of 1889 and 1890, with the Squire-Latimer Building at the right, the Terry Block beyond Washington Street and the Pioneer Building at the end. The street has its new paving of brick.'),
         corners=[
@@ -50,24 +50,25 @@ VIEWS = dict(
             ('209 First Avenue South, heads of the third floor', 'PS0163', 0, 1, [(963, 1573), (1027, 1651)]),
             ('209 First Avenue South, heads of the second floor', 'PS0163', 0, 1, [(962, 2050), (1027, 2094)])]),
     KB=dict(
-        size=(3959, 3504), start=(-456, -736, -48, 3.6, 0, 0, 4000), first=-11101, source=CURTIS+'2094', foot=-51.4,
-        words=dict(title='The Winehill Block at First Avenue South and Main Street', dated='about 1901', library='University of Washington Libraries, Asahel Curtis',
+        size=(3959, 3504), start=(-450, -734, -48.2, 3.28, 0, 0, 5200), first=-11101, read=-39.3, eye=(-48.2, .3), centre=(.5, .831), rise=.01, source=CURTIS+'2094',
+        words=dict(title='The Winehill Block at First Avenue South and Main Street', dated='1901', library='University of Washington Libraries, Asahel Curtis',
                    notes='The hotel of 1889 on the southwest corner, with the name of Vaughan on the bay of its cut corner. A front of white brick stands beside it on First Avenue South.'),
         corners=[
             ('Winehill Block, southeast corner', 'PS0389', 3, 730), ('Winehill Block, cut corner, south edge', 'PS0389', 4, 1640),
             ('Winehill Block, cut corner, west edge', 'PS0389', 0, 1986), ('Winehill Block, northwest corner', 'PS0389', 1, 3865)],
         levels=[
             ('Winehill Block, sills of the third floor on First Avenue South', 'PS0389', 3, 4, [(805, 1890), (895, 1868), (1090, 1828), (1200, 1807), (1445, 1760), (1565, 1733)]),
-            ('Winehill Block, sills of the third floor on Main Street', 'PS0389', 0, 1, [(2055, 1757), (2215, 1788), (2975, 2003), (3120, 2037), (3605, 2165), (3830, 2222)]),
-            ('foot', 'PS0389', 0, 1, [(2026, 3132)])]),
+            ('Winehill Block, sills of the third floor on Main Street', 'PS0389', 0, 1, [(2055, 1757), (2215, 1788), (2975, 2003), (3120, 2037), (3605, 2165), (3830, 2222)])]),
 )
 CHECK = {('KA', 'Skagit Building, northeast corner'), ('KA', '204 First Avenue South, southwest corner'), ('KA', 'The Weaver, southeast corner'),
-         ('KA', 'Terry Block, heads of the second floor'), ('KA', '209 First Avenue South, heads of the second floor')}
+         ('KA', 'Terry Block, heads of the second floor'), ('KA', '209 First Avenue South, heads of the second floor'),
+         ('KB', 'Winehill Block, cut corner, west edge')}
 # name: photograph, record, first and last corner, lowest and highest height
 FRONTS = {
-    'terry-west': ('KA', 'PS0146', 0, 1, -53, -28), 'terry-south': ('KA', 'PS0146', 1, 2, -53, -28), 'kenyon': ('KA', 'PS0174', 0, 1, -53, -34),
-    'waco': ('KA', 'PS0176', 0, 1, -53, -33), 'weaver': ('KA', 'PS0165', 0, 1, -53, -33), '209': ('KA', 'PS0163', 0, 1, -53, -33),
-    'skagit': ('KA', 'PS0154', 0, 1, -53, -33), 'marshall': ('KA', 'PS0149', 0, 1, -53, -38),
+    'terry-west': ('KA', 'PS0146', 0, 1, -51, -26), 'terry-south': ('KA', 'PS0146', 1, 2, -51, -26), 'kenyon': ('KA', 'PS0174', 0, 1, -51, -32),
+    'waco': ('KA', 'PS0176', 0, 1, -51, -31), 'weaver': ('KA', 'PS0165', 0, 1, -51, -31), '209': ('KA', 'PS0163', 0, 1, -51, -31),
+    'skagit': ('KA', 'PS0154', 0, 1, -51, -31), 'marshall': ('KA', 'PS0149', 0, 1, -51, -36),
+    'winehill-first': ('KB', 'PS0389', 3, 4, -51, -31), 'winehill-main': ('KB', 'PS0389', 0, 1, -51, -31), 'winehill-cut': ('KB', 'PS0389', 4, 0, -51, -27),
 }
 # How far the lens may be turned from the level (radians) and moved off the middle of the plate (shares), pixels of a mark, metres of a foot.
 TILT, ROLL, SIDEWAYS, SURE, FOOT = .003, .01, 1e-6, 4, .05
@@ -112,22 +113,25 @@ class Camera:
         p, centre, z = x[:7], x[7:9], x[9+i] if z is None else z
         turn, d, out = axes(p), b-a, []
         for u, v in seen:
-            way = np.array([(u-self.size[0]*centre[0])/p[6], 0, 1])@turn
-            t = np.linalg.solve([[d[0], -way[0]], [d[1], -way[1]]], p[:2]-a)[0]
+            # What lies in one column of the plate is a plane through the lens.
+            side = turn[0]-(u-self.size[0]*centre[0])/p[6]*turn[2]
+            t = -side@[*(a-p[:2]), z-p[2]]/(side[:2]@d)
             at = np.array([*(a+t*d), z])
             out.append((at, (project(p, at, self.size, centre)[0]-[u, v])[1]))
         return [o[0] for o in out] if z is None else [(0, o[1], o[0]) for o in out]
 
     def column(self, x, at, u):
-        return float(project(x[:7], [*at, x[2]], self.size, x[7:9])[0, 0]-u)
+        return float(project(x[:7], [*at, self.q.get('read', x[2])], self.size, x[7:9])[0, 0]-u)
 
     def misses(self, x):
         use = lambda n: not self.held or (self.letter, n) not in CHECK
         out = [self.column(x, at, u) for n, at, u in self.corners if use(n)]
         out += [m[1] for i, (n, *_) in enumerate(self.levels) if use(n) for m in self.level(x, i, x[9+i])]
-        rest = [(x[7]-.5)/SIDEWAYS, (x[8]-.6)/.2, x[4]/TILT, x[5]/ROLL]
+        rest = [(x[7]-.5)/SIDEWAYS, (x[8]-self.q.get('centre', (0, .6))[1])/self.q.get('rise', .2), x[4]/TILT, x[5]/ROLL]
         rest += [(x[9+i]-self.q['foot'])/FOOT for i, (n, *_) in enumerate(self.levels) if n == 'foot']
         rest += [(x[9+i]+42)/50 for i in range(len(self.levels))]
+        if 'eye' in self.q:
+            rest.append((x[2]-self.q['eye'][0])/self.q['eye'][1])
         return np.r_[np.array(out)/SURE, rest]
 
     def report(self):
@@ -143,10 +147,10 @@ class Camera:
                     print('      ', n, np.round(m, 1).tolist())
 
     def picks(self):
-        """Marks for the photograph. A corner is marked at the height of the lens, as only its column was read."""
+        """Marks for the photograph. Only the column of a corner was read, so its mark has a height of our choice."""
         out = {}
         for n, at, u in self.corners:
-            spot = np.array([*at, self.p[2]])
+            spot = np.array([*at, self.q.get('read', self.p[2])])
             out[n] = (spot, (u, project(self.p, spot, self.size, self.centre)[0, 1]))
         for i, (n, _, _, seen) in enumerate(self.levels):
             for k, (m, at) in enumerate(zip(self.level(self.found.x, i, self.z[i]), seen)):
