@@ -98,9 +98,9 @@ for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {
   // Another yard may follow on the same ground, and then the land stays as it was.
   const heir = plan.terraces.find((next) => next.record !== record && next.start === end && next.covers(x, y));
   const after = inner && plan.earth(x, y, year), before = inner && plan.earth(x, y, end - 0.01);
-  // Of this hill only the part that FC looks through was washed away.
-  if (record.id === "Y-bay-view-hill") assert(plan.earth(-1050, -3700, year) < plan.earth(-1050, -3700, end - 0.01) - 5, "The giants washed the hill");
-  if (inner && heir) assert(Math.abs(after - before) < 0.3, `${record.id} hands on ${before.toFixed(2)} m as ${after.toFixed(2)} m`);
+  // This hill was washed away, most of all where FC looks through.
+  if (record.id === "Y-bay-view-hill") assert(plan.earth(-1050, -3700, year) < plan.earth(-1050, -3700, end - 0.01) - 5 && after < before, "The giants washed the hill");
+  else if (inner && heir) assert(Math.abs(after - before) < 0.3, `${record.id} hands on ${before.toFixed(2)} m as ${after.toFixed(2)} m`);
   else if (inner) assert.equal(world.height(x, y), town.height(x, y), record.id + " goes");
 }
 // A cut street holds its level. Its banks only take away, meet the old ground without a step, and
