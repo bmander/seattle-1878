@@ -16,12 +16,17 @@ const window = (side, share, y = 0.85, w = 0.8, h = 1.3, wing = 0) => ({ side, s
 const entry = (side, share, y = 0.05, h = 2, wing = 0) => ({ side, share, y, w: 0.85, h, wing, door: true });
 
 // paint, trim, skin of the roof, openings, pipes [u, v, height over the roof], chimneys the same,
-// porches { side, from, to, out, eave, skin }, open: the lower part stands open between posts.
+// porches { side, from, to, out, eave, skin }, whole: the paint of each block, open: the lower part stands open between posts.
 const LOOK = {
   BE0359: { open: [window("front", 0.32, 1.95, 0.75, 1.15), window("front", 0.45, 4.3, 0.55, 1.05), window("left", 0.5, 1, 0.75, 1.1), entry("left", 0.62, 0.4, 1.9)] },
   BE0360: { open: [window("front", 0.45, 2.6, 0.6, 0.75), window("left", 0.3, 0.7, 0.7, 0.8, 1)], pipes: [[0, 2, 1]] },
   VE0010: { over: 0.35, bare: true },
   TF0601: { open: [window("right", 0.62, 1.2, 0.9, 1.2)], bare: true },
+  TF0462: { paint: "white", over: 0.4, open: [window("back", 0.45, 1.2, 0.8, 1.2), ...[0.2, 0.45, 0.7].map((s) => window("front", s, 1, 1.1, 2.2))], lanterns: [{ from: 4, to: 9, v: 0, along: "u", wide: 3.2, z: 9, high: 2.8, rise: 0.8 }], later: [-13, 1.6, 1.5, 34] },
+  TF0469: { paint: "white", over: 0.3, open: [window("back", 0.4, 2.9, 0.8, 1.7), window("back", 0.62, 2.9, 0.8, 1.7), { ...entry("back", 0.86, 0.3, 2.7), w: 1 }, window("front", 0.3, 1.2, 1, 2), entry("front", 0.7, 0.05, 2.4)] },
+  TF0476: { paint: "brown", skin: "tinroof/white", over: 0.35, open: [window("back", 0.35, 1, 0.7, 1.5, 2)], whole: ["", "", "white"] },
+  VE0034: { over: 0.35, bare: true },
+  VE0033: { over: 0.35, bare: true, lanterns: [{ from: 6.6, to: 9.6, v: 0, along: "u", wide: 2.2, z: 9.6, high: 1.6, rise: 0.4 }], mouth: [0.42, 0.8, 4.2] },
   TF0521: { over: 0.3, bare: true, posts: 3.1 },
   TF0530: { paint: "white", front: "weathered", open: [window("left", 0.3, 0.8, 0.7, 1.3), window("left", 0.68, 0.1, 0.8, 1.9), window("front", 0.32), window("front", 0.7)], pipes: [[-1, -0.8, 0.9]] },
   TF0540: { over: 0.3, open: [window("front", 0.18, 1, 0.55, 1.1), window("front", 0.42, 1, 0.55, 1), entry("front", 0.75)] },
@@ -56,6 +61,7 @@ const LOOK = {
   BE0312: { bare: true },
   BE0317: { open: [window("left", 0.72, 1, 0.7, 0.9), window("left", 0.5, 0.7, 0.7, 1, 1)] },
   VE0030: { bare: true },
+  VE0032: { bare: true },
   VE0031: { skin: "tinroof/white", left: "white", bare: true },
   VE0029: { left: "white", bare: true },
   BE0454: { left: "grey", bare: true, over: 0.15 },
@@ -82,7 +88,7 @@ register("cove-house", (kit, record, plan) => {
   const masses = [plan.main, ...plan.wings].map((m, i) => mass({ ...m, skin, trim, over: i ? 0.14 : over }));
   const look = (p) => kit.facade({ on: p === "weathered" ? "boards" : "clapboard", paint: p, trim, bays: 0, storeys: 1, corners: p !== "weathered", foot: "boards" });
   if (record.piles) onDeck(kit);
-  kit.body(masses, { dress: (s) => look((s.mass === masses[0] && see[s.side]) || (see.paint ? paint : "weathered")) });
+  kit.body(masses, { dress: (s) => look((s.mass === masses[0] && see[s.side]) || see.whole?.[masses.indexOf(s.mass)] || (see.paint ? paint : "weathered")) });
   const m = masses[0], seen = see.open ?? [], wall = (g, side) => sides(g.l, g.f, g.r, g.b)[SIDE.indexOf(side)];
   const free = (side) => !plan.wings.some((g) => g.up === { front: "back", back: "front", left: "right", right: "left" }[side]) && !seen.some((o) => o.side === side) && !(see.porches ?? []).some((o) => o.side === side);
   const rest = plan.kind === "dwelling" ? ["back", "right"].filter(free).flatMap((side, i) => (i ? [window(side, 0.5)] : [entry(side, 0.3), window(side, 0.7)])) : see.bare && free("back") ? [entry("back", 0.5, 0.05, Math.min(2, m.high - 0.25))] : [];
@@ -101,6 +107,12 @@ register("cove-house", (kit, record, plan) => {
     kit.quad(p(0.1, 0, 0.03), p(l - 0.1, 0, 0.03), p(l - 0.1, see.posts, 0.03), p(0.1, see.posts, 0.03), "plain/black");
     for (let i = 0; i <= n; i++) kit.bar(p, 0.02 + ((l - 0.3) * i) / n, 0.26 + ((l - 0.3) * i) / n, -0.2, see.posts, 0.16, "timber/weathered");
   }
+  for (const [u, v, wide, high, on] of record.stack ?? []) kit.stack([u, v], Math.min(0, kit.ground(u, v)) - 0.3, high, { wide, skin: on });
+  // The nearer stack is not in EU of about 1890.
+  if (see.later) { const [u, v, wide, high] = see.later; kit.during(1892, 3000, () => kit.stack([u, v], Math.min(0, kit.ground(u, v)) - 0.3, high, { wide, skin: "iron" })); }
+  for (const l of see.lanterns ?? []) lantern(kit, l);
+  // The end where the track runs in, from one share of the wall to another.
+  if (see.mouth) { const [a, b] = wall(m, "left"), p = kit.onWall(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]), [from, to, high] = see.mouth; kit.quad(p(from * l, 0, 0.04), p(to * l, 0, 0.04), p(to * l, high, 0.04), p(from * l, high, 0.04), "plain/black"); }
   // Two boards up the slope to the southwest.
   if (see.strips) kit.fine(() => { for (const v of [-1, 0.2]) kit.beam([m.l, v, m.high + 0.08], [(m.l + m.r) / 2, v, m.high + m.rise + 0.08], 0.22, 0.06, "plain/slate"); });
 });

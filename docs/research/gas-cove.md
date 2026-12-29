@@ -41,7 +41,9 @@ The fit moves the houses of the map by less than a metre in the middle of the sh
 
 **The tannery**, TF0601, has a gable to the hill and walls of boards.
 
-**Plant B of the Union Electric Company**, TF0462, had a hipped roof with a low lantern and white walls. The boiler house beside it, TF0469, had one dark roof. The near corner of the plant stands 3 m north-west of the map.
+**Plant B of the Union Electric Company**, TF0462, had a long roof with a lantern over white walls in GI. The tall white front beside it is the boiler house, TF0469, and a wide dark coal house, VE0033, stands next to it with a track into its open end. EU of about 1890 has a lower dark boiler house, VE0034, and only the farther of the two stacks. The cabins along the railroad are not in EU, so they came after 1890.
+
+**The warehouse of the Standard Oil**, TF0476, had low walls under two long light roofs, with a white front at the west corner. Its outline is that of the map.
 
 **The cabins beside the railroad**, TF0488 to TF0511 and TF0902 to TF0907, were low and dark, of bare boards. GI shows the crowd of them. Only VE0016 and VE0017 are measured one by one.
 
@@ -73,14 +75,16 @@ FB and GI have open ground, a walk or another house in the place of BE0359, TF05
 * **The slope below the cameras of Wilse.** The hill of the model stood up to 11 m too high between the camera and South Twelfth, and hid the plank walk and BE0360. FB, EY and EZ put the walk on one level line at -14.2 m. A narrower walk runs 30 m above it, and FB and EZ together give its height, -11.4 to -12.7 m, within a pixel or two. So the slope is hollow. It passes through both walks and meets the old ground 42 m before the cameras. What lies between is a guess. The heights are in `beacon_hill.house_feet` of `data/grades.json`, so the hill of 1878 has them too.
 * **The walk on South Eleventh.** GI has a broad plank walk before the white houses. FB, EY and EZ look at it from nearly the same side, so they do not give its height. The map prints 70 and 69 feet at the crossings of South Eleventh, -33.7 and -34.0 m here. At that height the lines of sight fall on one line, 11 m west of the middle of the street, as far as the walk on South Twelfth lies from its own. So it is the west walk of South Eleventh, and VE0012, VE0013, VE0014 and VE0024 stand beside it.
 * **The feet of the houses in EU** hold the ground below that walk. It was 1 to 3 m off under some of them.
+* **EY and EZ together.** The two cameras stood 85 m apart. The ends of the cross walks between the two walks on South Twelfth meet within half a metre. The second walk runs 20 m from the first, the width of the street. The dark shed VE0030 stands where the two pictures put it.
+* **The flat round the electric plant** lies at -53.4, which was 2 to 3 m higher between the grades of the streets. At that height the feet of the hall and of the boiler house in GI fall on their lines in the map. The map prints 6 feet, -53.2, near by.
 * **Two streets.** South Twelfth ends south of Norman Street as a road, and Judkins Street ends at South Eleventh. EU, FB and EZ have only grass and the walks beyond.
 * **Trees, poles, fences and walks.** `python3 -m seattle.fits.fit_gas_cove_yards` puts them on the ground from the marks in `seattle/fits/gas_cove_yard_marks.py`. The alders and firs round the cove stand in EU. The poles, the firs on the slope and the rails before the white house stand in GI.
 
 ## Still open
 
-* `test/check-precision.mjs` fails on one line: Front Street in 1878 comes out at 5.1 m and must be under 5. Nothing there has changed. The error of the insurance maps is the middle distance between houses placed by photographs and their outlines, and the 30 houses of this part raise it from 1.90 to 2.24 m for the whole town. Part of that is true: the sheet of 1893 is stretched here. Part is not: `measure()` in `src/precision/buildings.mjs` takes the nearest outline of about the same size, which for TF0578, TF0586, TF0593 and TF0594 is a neighbour's. With their own outlines it is 2.09 m.
 * The camera of EW.
 * The roofs of TF0576 and TF0603, which are 3 to 4 px off in EU, and that of BE0314, whose far end is 7 px off.
-* The long shed in the front of EY, which is on no map. Its roof sags, and no plain box comes nearer than 7 px.
+* The long shed in the front of EY, VE0032. EZ does not have it, so it stands within 78 m of the camera. The ground under it is 3 m too low: the hill fades there into the far terrain, and a point holds only two fifths.
+* A white band high on the roof of the coal house, and the trestles of EU between the spit and the plant.
 * BE0364, a shed of the map of 1893, stands in the front of EU in the model. The picture has open ground there.
 * TF0552, TF0556, TF0557, TF0559 and TF0583. Trees or other roofs stand before them in every picture.
