@@ -30,7 +30,7 @@ WIDE, THICK = .24, .05
 
 class Yard:
     def __init__(self):
-        self.desk, self.rand, self.parts, self.solids, self.covers = Desk('EK'), np.random.default_rng(1902), {}, {}, {}
+        self.desk, self.rand, self.parts, self.solids, self.covers, self.mounds = Desk('EK'), np.random.default_rng(1902), {}, {}, {}, {}
         o, x, y = (np.array(in_walk(np.array(p, float)))[:2] for p in ((0, 0, 0), (1, 0, 0), (0, 1, 0)))
         self.foot, self.turn = o, np.array([x-o, y-o])
 
@@ -66,6 +66,7 @@ class Yard:
     def begin(self, part):
         self.boards = self.parts.setdefault(part, [])
         self.solid, self.cover = self.solids.setdefault(part, []), self.covers.setdefault(part, [])
+        self.mound = self.mounds.setdefault(part, [])
 
     def add(self, p, q, wide=WIDE, thick=THICK, tone=C, normal=(0, 0, 1)):
         p, q = np.array(p, float), np.array(q, float)
@@ -110,7 +111,7 @@ class Yard:
         up = np.cross(b-a, c-a)+np.cross(d-b, d-c)
         up *= np.sign(up[2])/np.linalg.norm(up)
         pitch = (np.linalg.norm(c-a)+np.linalg.norm(d-b))/2/max(1, n-1)
-        if n > 4 and not sag:
+        if n > 4:
             self.cover.append([*np.array([k-up*(layers*thick*1.1+lift) for k in (a, b, d, c)]).ravel()])
         for j in range(layers):
             for i in range(n):
@@ -137,10 +138,11 @@ class Yard:
         e = (b-a)/np.linalg.norm(b-a)
         s = np.array([-e[1], e[0], 0])
         lie = 0. if way is None else np.arctan2(*(self.on(*way[1])-self.on(*way[0]))[1::-1])
+        self.mound.append([*mid[:2], *e[:2], deep, side, high])
         for _ in range(n):
             r, t = np.sqrt(self.rand.uniform()), self.rand.uniform(0, 2*np.pi)
             p = mid+e*r*np.cos(t)*deep+s*r*np.sin(t)*side
-            z = high*(1-r**2)**power*self.rand.uniform(.75, 1.05)+.04
+            z = high*(1-r**2)**power*self.rand.uniform(.92, 1.08)+.05
             h = lie+np.radians(self.rand.normal(0, spread)) if way else self.rand.uniform(0, np.pi)
             length = self.rand.uniform(*long)
             d = np.array([np.cos(h), np.sin(h), 0])*length/2
@@ -167,7 +169,7 @@ class Yard:
             self.add([*(p-d), z[0]], [*(p+d), z[1]], self.rand.uniform(*wide), self.rand.uniform(.015, .04), self.tone(tones))
 
 
-NEW, MIXED, OLD, DARK = (C, C, W, B), (C, B, B, T), (T, G, G, P), (G, P, K, K)
+NEW, OLD, DARK = (C, C, C, C, W, B), (T, G, G, P), (G, P, K, K)
 # The lie of most of the lumber, from the lower left to the upper right.
 LIE = ((100, 440), (200, 400))
 
@@ -176,24 +178,24 @@ def middle(y):
     """The piles between the mill and the lower edge, right of the slabs."""
     y.begin('piles')
     # The neat pile in the middle, some twelve courses of eight.
-    y.stack((469, 392), (528, 367), (429, 382), 355, tones=(C, C, B, W), rag=.07, grow=.12)
+    y.stack((469, 392), (528, 367), (429, 382), 355, tones=NEW, rag=.07, grow=.12)
     y.stack((366, 388), (440, 362), 1.5, 373, tones=(T, G, B, C), rag=.2)
     y.fan((360, 383, .75), (497, 334, 1.5), (366, 378, .75), (505, 336, 1.45), 2, thick=.06, tones=(C, W))
     y.stack((372, 402), (430, 384), 1., 394, tones=(C, B, B), rag=.15)
     y.stack((410, 353), (478, 354), 1.1, 339, tones=NEW, rag=.2)
     # The double pile left of it, with a pile of three thick planks before it.
-    y.stack((291, 443), (375, 413), .36, 427, wide=.36, thick=.17, tones=(C, B), rag=.02)
-    y.stack((282, 439), (367, 405), (268, 433), 406, wide=.3, thick=.09, tones=(B, C, T), rag=.1)
-    y.stack((267, 433), (357, 399), .55, 394, wide=.28, thick=.08, tones=(C, W, B), rag=.12)
+    y.stack((291, 443), (375, 413), .36, 427, wide=.36, thick=.17, tones=C, rag=.02)
+    y.stack((282, 439), (367, 405), (268, 433), 406, wide=.3, thick=.09, tones=(C, C, B), rag=.1)
+    y.stack((267, 433), (357, 399), .55, 394, wide=.28, thick=.08, tones=(C, C, B), rag=.12)
     y.stack((246, 420), (345, 384), 1., 401, tones=OLD, rag=.25)
     y.one((206, 441, .2), (262, 423, .2), .24, .15, C), y.one((221, 447, .15), (267, 432, .15), .22, .13, C)
     y.fan((206, 424, .15), (250, 411, .15), (207, 437, .1), (236, 426, .1), 4, tones=(B, T, C))
     # The long low pile of light boards, and the lights behind it.
-    y.stack((190, 392), (320, 362), (180, 386), 375, thick=.045, tones=(C, C, W, B), rag=.1, grow=.9)
+    y.stack((190, 392), (320, 362), (180, 386), 375, thick=.045, tones=NEW, rag=.1, grow=.9)
     y.stack((318, 362), (393, 364), 1.2, 348, tones=NEW, rag=.3)
     y.fan((200, 385, .1), (350, 361, .15), (232, 389, .1), (330, 375, .1), 4, tones=OLD, rag=.3)
     # The bent boards at the left, on a heap of dark ones.
-    y.fan((62, 361, .45), (194, 324, 1.05), (93, 383, .25), (249, 337, .85), 13, wide=.24, layers=2, tones=(C, W, C, B), rag=.35, sag=-.1)
+    y.fan((62, 361, .45), (194, 324, 1.05), (93, 383, .25), (249, 337, .85), 13, wide=.24, layers=2, tones=NEW, rag=.35, sag=-.1)
     y.fan((110, 381, .2), (285, 341, .3), (120, 384, .15), (262, 355, .3), 6, layers=3, tones=OLD, rag=.4)
     y.fan((218, 319, .75), (290, 321, .75), (240, 327, .75), (316, 332, .75), 7, layers=2, tones=(C, W, C), rag=.4)
     for u, v in ((252, 339), (272, 339), (311, 322+16)):
@@ -203,7 +205,7 @@ def middle(y):
     for u, v in ((140, 322), (158, 324)):
         p = y.on(u, v)
         y.add(p, p+[0, 0, .65], .7, .3, G)
-    y.fan((5, 318, .95), (126, 299, .95), (20, 335, .5), (128, 315, .5), 10, layers=4, tones=DARK+(T,), rag=.5, wide=.25)
+    y.fan((5, 318, .95), (126, 299, .95), (20, 335, .5), (128, 315, .5), 16, layers=4, tones=DARK+(T,), rag=.5, wide=.25)
     y.fan((8, 288, .3), (45, 285, .3), (8, 308, .3), (50, 296, .3), 8, layers=2, tones=DARK, rag=.4)
     y.fan((122, 334, .4), (165, 325, .4), (124, 343, .2), (160, 336, .2), 4, layers=2, tones=OLD)
 
@@ -211,8 +213,8 @@ def middle(y):
 def slabs(y):
     """The heaps of slabs, the sticks on the ground and the dark ends about the platform."""
     y.begin('slabs')
-    y.heap((155, 306), (150, 286), 2.4, .95, 170, long=(.5, 1.7), way=((150, 306), (210, 290)), spread=35, tones=(C, B, B, T))
-    y.heap((212, 311), (222, 286), 3.1, 1.75, 330, long=(.6, 2.6), way=((190, 308), (240, 304)), spread=26, tones=(C, B, B, T), power=.8)
+    y.heap((155, 306), (150, 286), 2.6, 1.1, 300, long=(.5, 1.7), way=((150, 306), (210, 290)), spread=35, tones=(C, B, B, T))
+    y.heap((212, 311), (222, 284), 3.6, 1.9, 520, long=(.6, 2.6), way=((190, 308), (240, 304)), spread=26, tones=(C, B, B, T), power=.8)
     y.fan((250, 311, .1), (309, 279, 1.2), (283, 312, .1), (316, 284, 1.2), 9, layers=3, tones=(G, P, K, T), rag=.5)
     # Slabs over the whole left side, with the lie of the piles.
     y.litter([(5, 338), (55, 345), (95, 384), (200, 392), (232, 402), (200, 440), (110, 440), (5, 478)], 620, (.7, 3.4), LIE, 17, tones=(B, T, G, G, P), up=(.03, .42))
@@ -246,8 +248,8 @@ def tilted(y):
     foot = y.on(287, 314, .12)
     plane = (*edge, foot)
     top = lambda u, v: (u, v)
-    y.fan(top(352, 261), top(403, 277), top(331, 277), top(393, 298), 13, plane=plane, layers=2, wide=.22, tones=(C, W, C, B), rag=.3)
-    y.fan(top(320, 288), top(371, 291), top(304, 303), top(378, 307), 7, plane=plane, layers=3, wide=.22, tones=(C, W, C, B), rag=.35)
+    y.fan(top(352, 260), top(403, 278), top(332, 276), top(396, 299), 16, plane=plane, layers=2, wide=.22, tones=NEW, rag=.3)
+    y.fan(top(320, 288), top(371, 291), top(304, 303), top(378, 307), 9, plane=plane, layers=3, wide=.26, tones=NEW, rag=.35)
     y.fan((288, 309, .35), (345, 306, .35), (294, 312, .2), (330, 310, .2), 3, tones=(B, T), layers=2)
     for u, v in ((287, 314), (293, 316), (387, 309)):
         p = y.on(u, v, .05)
@@ -256,7 +258,7 @@ def tilted(y):
     # The second load: its foot on a trestle of short posts, its head by the platform to the street.
     low = [y.on(412, 318, .84), y.on(488, 318, .84)]
     plane = (*low, np.array([52., .7, 1.9]))
-    y.fan(top(446, 283), top(512, 283), top(413, 312), top(488, 316), 13, plane=plane, layers=2, wide=.24, tones=(C, W, C), rag=.45)
+    y.fan(top(446, 283), top(512, 283), top(413, 312), top(488, 316), 18, plane=plane, layers=2, wide=.27, tones=NEW, rag=.45)
     p = y.cast(500, 291, plane)
     y.add(p, y.cast(548, 294, plane), .25, .06, C)
     for a, b in (((472, 283), 486), ((495, 284), 512), ((512, 291), 531)):
@@ -268,6 +270,18 @@ def tilted(y):
     y.add(y.on(408, 332, .75), y.on(456, 334, .75), .2, .16, P), y.add(y.on(408, 332, .1), y.on(456, 334, .1), .12, .12, G)
     y.heap((436, 332), (440, 322), 1.6, .5, 40, long=(.4, 1.1), tones=(B, T, G))
     y.litter([(455, 330), (490, 318), (530, 315), (520, 322)], 40, (.4, 2), ((460, 328), (520, 316)), 20)
+    # Slabs that lie along the platform under the long lean-to, and a heap of ends on the platform to the street.
+    for _ in range(110):
+        x, at, long = y.rand.uniform(25.8, 41), y.rand.uniform(-1.8, -.3), y.rand.uniform(.5, 2.6)
+        z = 1.84+y.rand.uniform(0, .38)*(1 if x < 34 else .4)
+        y.add([x, at, z], [x+long, at+y.rand.normal(0, .15), z+y.rand.normal(0, .08)], y.rand.uniform(.06, .16), .04, y.tone((B, T, G, G, P)))
+    for _ in range(150):
+        x, at, h = y.rand.uniform(49, 54.3), y.rand.uniform(1.4, 4.6), y.rand.uniform(0, 2*np.pi)
+        z = 1.86+.75*y.rand.uniform(.6, 1)*max(0, 1-((x-52)/3)**2-((at-3)/2)**2)
+        d = np.array([np.cos(h), np.sin(h), y.rand.normal(0, .3)])*y.rand.uniform(.2, .7)
+        p, q = np.array([x, at, z])-d, np.array([x, at, z])+d
+        p[2], q[2] = max(p[2], 1.86), max(q[2], 1.86)
+        y.add(p, q, y.rand.uniform(.08, .25), .04, y.tone((T, G, P, P, B)))
     # Slabs on the platform to the street and boards on it.
     for a, b, w, t in (((533, 253), (563, 254), .3, C), ((535, 250), (557, 250), .15, B), ((485, 258), (508, 255), .5, G), ((553, 255), (565, 266), .15, B), ((511, 258), (524, 264), .3, G)):
         z = 2.0 if a[1] > 254 else 2.7
@@ -339,13 +353,13 @@ def timbers(y):
     y.add([61.2, front, 3.17], [72, front, 3.17], .2, .16, C), y.add([61.2, back, 3.17], [72, back, 3.17], .2, .16, G)
     for a, b in (((700, 259), (686, 308)), ((733, 258), (721, 308))):
         y.add(y.cast(*a, face(front-.15)), y.cast(*b, face(front-.6)), .14, .1, C)
-    for j in range(17):
-        z = YARD+.12+.218*j
+    for j in range(15):
+        z = YARD+.12+.25*j
         # The lower boards are off at the west end.
-        x0 = 65.1 if 2 <= j <= 5 else 62.2
+        x0 = 65.1 if 2 <= j <= 4 else 62.2
         for q0, q1 in ((x0, 66.6), (66.62, 71.2)):
-            y.add([q0, back-.14, z], [q1, back-.14, z], .03, .205, y.tone((T, T, G, B)))
-    for z, at, n, u0, v0, u1, v1, tones in ((0, 5.6, 9, 657, 247, 762, 255, OLD), (0, 5.3, 10, 646, 238, 762, 249, OLD+(B,))):
+            y.add([q0, back-.14, z], [q1, back-.14, z], .03, .245, y.tone((T, G, G)))
+    for z, at, n, u0, v0, u1, v1, tones in ((0, 5.6, 11, 657, 247, 762, 255, OLD), (0, 5.3, 12, 646, 238, 762, 251, (T, G, G))):
         p, q = y.cast(u0, v0, face(at)), y.cast(u1, v1, face(at))
         for i in range(n):
             for j in range(3):
@@ -354,6 +368,11 @@ def timbers(y):
     for x in (62.1, 64.9, 67.9):
         for at in (front, back):
             y.add([x, at-.6, 3.9], [x, at+.6, 3.9], .15, .15, P), y.add([x, at, 3.2], [x, at, 3.9], .3, .3, P)
+    # Two long planks reach over from the platform of the mill, one as a rail on short posts.
+    y.add([55.2, 10.4, 2.05], [62.1, 7.4, 2.6], .3, .07, T), y.add([55.2, 10.4, 2.8], [62.1, 7.4, 3.2], .06, .2, B)
+    for t in (.05, .3):
+        p = np.array([55.2, 10.4, 2.05])*(1-t)+np.array([62.1, 7.4, 2.6])*t
+        y.add(p, p+[0, 0, .75], .12, .12, T)
     # A low bed of timbers before it.
     for at in (.2, 2.9):
         y.add([64.1, at, YARD+.55], [71.5, at, YARD+.55], .2, .24, B), y.add([63.6, at, YARD+.08], [71.5, at, YARD+.08], .2, .16, B)
@@ -383,9 +402,9 @@ def roads(y):
         line = (2*f**3-3*f**2+1)*p[i]+(f**3-2*f**2+f)*g[i]+(3*f**2-2*f**3)*p[i+1]+(f**3-f**2)*g[i+1]
         way = np.gradient(line, axis=0)
         left = np.c_[-way[:, 1], way[:, 0]]/np.hypot(*way.T)[:, None]
-        for rut, a, b in ((0, wide/2, -wide/2), (1, 1.75, 1.45), (1, .3, 0), (1, -.95, -1.25), (1, -1.75, -1.9)):
-            stray = .1*np.sin(t*2.1+a)[:, None] if rut else y.rand.normal(0, .15, (len(t), 1))
-            out.append([rut, *np.round(np.r_[line+left*(a+stray), line+left*(b+stray)], 2).tolist()])
+        for rut, a, b in ((0, 1.95, 1.75), (0, 1.5, 1.42), (0, 1.1, .95), (0, .5, .42), (0, .1, -.12), (0, -.55, -.7), (0, -1.05, -1.1), (0, -1.5, -1.72), (0, -2.1, -2.16)):
+            stray = (.1*np.sin(t*(1.1+.3*np.sin(7*a))+5*a))[:, None]
+            out.append([rut, *np.round(np.r_[line+left*(a*wide/5+stray), line+left*(b*wide/5+stray+y.rand.normal(0, .03, (len(t), 1)))], 2).tolist()])
     return out
 
 
@@ -428,7 +447,7 @@ def main(out=None):
     y = solve()
     rows = {}
     for part, boards in y.parts.items():
-        rows[part] = dict(solid=[np.round(s, 2).tolist() for s in y.solids[part]], cover=[np.round(s, 2).tolist() for s in y.covers[part]],
+        rows[part] = dict(solid=[np.round(s, 2).tolist() for s in y.solids[part]], cover=[np.round(s, 2).tolist() for s in y.covers[part]], mound=[np.round(s, 2).tolist() for s in y.mounds[part]],
                           boards=[[*(round(100*float(k)) for k in b[:8]), round(float(b[8])), b[9]] for b in boards])
         print(f'{part:8}{len(boards):6} boards, {10*len(boards)} triangles')
     hub = y.on(138, 486, .34)

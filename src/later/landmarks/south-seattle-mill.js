@@ -30,7 +30,7 @@ function board(kit, [x0, y0, z0, x1, y1, z1, wide, thick, roll, tone], cx, cy) {
 
 function lay(kit, cx, cy, parts) {
   for (const part of parts) {
-    const { solid, cover, boards } = lumber[part];
+    const { solid, cover, mound, boards } = lumber[part];
     // From afar a pile is one block, a little smaller than its boards.
     for (const q of solid) {
       const m = [0, 2, 4, 6].map((i) => [q[i] - cx, q[i + 1] - cy]), mid = [0, 1].map((i) => m.reduce((k, p) => k + p[i] / 4, 0));
@@ -40,7 +40,13 @@ function lay(kit, cx, cy, parts) {
       const u = ring.map(([k]) => k), v = ring.map(([, k]) => k);
       kit.solid(Math.min(...u), Math.min(...v), Math.max(...u), Math.max(...v));
     }
-    for (const q of cover) kit.quad(...[0, 3, 6, 9].map((i) => [q[i] - cx, q[i + 1] - cy, Math.max(q[i + 2], YARD + 0.02)]), "timber/weathered");
+    for (const q of cover) kit.quad(...[0, 3, 6, 9].map((i) => [q[i] - cx, q[i + 1] - cy, Math.max(q[i + 2], YARD + 0.04)]), "timber/pile");
+    // The body of a heap under its slabs.
+    for (const [x, y, c, s, deep, side, high] of mound) {
+      const at = (i, k) => { const t = (Math.PI * i) / 6, a = Math.cos(t) * k * deep, b = Math.sin(t) * k * side; return [x - cx + a * c - b * s, y - cy + a * s + b * c, YARD - 0.05 + high * (1 - k * k) * 0.93]; };
+      for (let i = 0; i < 12; i++) for (const [k, l] of [[1, 0.75], [0.75, 0.45], [0.45, 0]]) kit.quad(at(i, k), at(i + 1, k), at(i + 1, l), at(i, l), "timber/plank");
+      kit.solid(x - cx - side, y - cy - side, x - cx + side, y - cy + side);
+    }
     kit.fine(() => { for (const b of boards) board(kit, b, cx, cy); });
   }
 }
@@ -63,8 +69,8 @@ register("newell-front", (kit) => {
 register("newell-rack", (kit) => {
   lay(kit, 67, 5, ["street"]);
   // The road worn into the yard, with the ruts of the wheels.
-  for (const [rut, ...strip] of lumber.road) {
-    const p = strip.map(([x, y]) => [x - 67, y - 5, YARD + (rut ? 0.05 : 0.04)]), n = p.length / 2;
-    for (let i = 1; i < n; i++) kit.quad(p[i - 1], p[n + i - 1], p[n + i], p[i], rut ? "tarroof/pile" : "tarroof/plank");
+  for (const [, ...strip] of lumber.road) {
+    const p = strip.map(([x, y]) => [x - 67, y - 5, YARD + 0.05]), n = p.length / 2;
+    for (let i = 1; i < n; i++) kit.quad(p[i - 1], p[n + i - 1], p[n + i], p[i], "tarroof/plank");
   }
 });
