@@ -23,7 +23,7 @@ createServer(async (ask, answer) => {
   }
 }).listen(port, "127.0.0.1");
 
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ handleSIGTERM: false, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let page, letter;
 async function open(next) {
   await page?.close();
