@@ -58,7 +58,7 @@ Metres. Heights are above the board round the hall at its main floor, which lies
 | porch from 1890 | 4.5 wide, stands out 2.8, roof 4.1 |
 | passage and stable | the front ends 27.8 from the north corner, cornices 4.5 and 1.4, later 4.5 for both |
 | rooms on top | 9.1, as deep as the stable, 15.3 |
-| police station | front 15.3 behind that of the hall, floor -2.5, eave 1.2, ridge 5.5 |
+| police station | front 14.5 behind that of the hall, south wall 37.8 from its north corner, floor -2.5, eave 1.35, ridge 5.5 from 22.8 to 33 |
 | ground before the front | -4.3 at the north, -4.4 to -4.9 at the stable |
 | ground along Jefferson | -3.3 at Third, -1.5 at 19 m, -0.2 at the back |
 
@@ -66,6 +66,11 @@ The middle mark is 1.1 to 1.6 pixels off in each picture at 900 pixels across. T
 roof of the porch in ES, 9.5. The porch in ER has a frieze where ES has the board with the name, so they may not be the same edge.
 CC, taken from the bay and fitted by itself, has the eave 0.5 m lower than these six say. EP looks from far off, and its
 place is good to about 15 m along the line of sight.
+
+**The police station** was measured again on its own. The south end of its front is in EP and ET at once, and the two lines of sight pass 0.3 m from each other at the floor. The wall
+stands 0.6 m farther north and the front 0.8 m nearer to the street than before. ET has what was new about 1902: the arch of the porch moved 0.9 m north, before a second gable that belongs to the roof
+and carries the flag. The edge of the porch, the boards under it and a wing of two parts follow Yesler Way. The dormer has a hipped roof of tin and a ladder below it. The room on
+the ridge is 8.9 wide and 4 deep. The chimney of EP is gone. In ET the street at the wing lies about 1 m higher than in the scene.
 
 The cameras of EP and ER have since been solved again with corners of the town, in `seattle/fits/fit_yesler_city_hall.py`. This fit still uses both pictures for
 the sizes of the hall, but no longer writes their cameras.

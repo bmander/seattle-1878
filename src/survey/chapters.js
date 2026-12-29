@@ -73,6 +73,7 @@ export const titles = {
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "water-tower": "The houses seen from the water tower",
+  "yesler-city-hall": "Yesler Way and the City Hall, 1895 to 1902",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
 };
