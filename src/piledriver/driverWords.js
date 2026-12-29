@@ -65,7 +65,6 @@ export function state(d, id) {
   if (id === "cocks" && ctl.cocks && ctl.main) return engine.wet > 0.05 ? "open, blowing water" : "open, blowing dry";
   if (id.startsWith("cup")) { const x = engine.cups[+id[3]]; return x < 0.15 ? "dry" : x < 0.6 ? "half full" : "full"; }
   if (id === "take" || id === "butt") return `${d.slung} of ${ROOM} alongside`;
-  if (id === "book" || id === "skiff") return "";
   return null;
 }
 // What anybody aboard would shout, whether one wants a guide or not.

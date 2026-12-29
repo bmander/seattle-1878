@@ -1,13 +1,14 @@
 import { psi } from "../mill/millEngine.js";
 import { foot } from "../mill/millPlan.js";
-import { hammer, scow, stakes } from "./driverPlan.js";
+import { hammer, stakes } from "./driverPlan.js";
 import { inches } from "./driverWords.js";
 // What somebody at one's elbow would say on the pile driver, from a cold boiler to a driven pile and
 // on to the next. It looks at the works as they are and names one thing to do. So it does not matter
 // what has been done already, in which order, or by whom. No drawing: machinery/guide.js shows it.
 const { abs, hypot, min, round } = Math;
 export const parts = ["Raise steam", "Start the engine", "Take on piles", "Find the stake", "Pitch the pile", "Drive it", "On to the next"];
-const STEAM = 0, START = 1, PILES = 2, STAKE = 3, PITCH = 4, DRIVE = 5, NEXT = 6;
+const STEAM = 0, START = 1, PILES = 2, PITCH = 4, DRIVE = 5, NEXT = 6;
+export const STAKE = 3;
 const LIFT = 3.2; // metres from the head of the pile to where one lets go
 const MOST = 2; // piles that are taken on at a time: one for this stake and one for the next
 const WORKING = 0.6; // of the throttle, for the hammer and the winch
@@ -26,8 +27,8 @@ export class Guide {
     this.line = null; // the one that is hauled on
   }
   // A step is { part, thing, title, text, why, act }, and perhaps live, a reading that changes all the
-  // time, to, the value for a slide, high, metres over the deck where the hammer is let go, and frame,
-  // where the scow has to lie. act is what the hand does: "press", "hold", "slide", or "wait" while there is nothing to do.
+  // time, to, the value for a slide, which only the tests read, high, metres over the deck where the hammer is let go, and frame,
+  // the middle of where the scow has to lie. act is what the hand does: "press", "hold", "slide", or "wait" while there is nothing to do.
   next(d, hand = null) {
     if (d.wrecked) return null;
     if (!d.driving) this.down = false;
@@ -35,7 +36,7 @@ export class Guide {
     // The hammer comes first while it is on its way, unless the boiler is in danger.
     const busy = !crew.engine && (d.ctl.friction || this.down || !d.hung && d.hammer.z > d.seat + 0.2) || !crew.lines && (d.ctl.pitch || d.load > 0 || !d.ctl.fast && d.steam);
     const danger = boiler.water < 0.16 && boiler.fire.lit;
-    const raising = !crew.fire && this.fire(d, hand, busy && !danger);
+    const raising = !crew.fire && (!busy || danger) && this.fire(d, hand);
     if (raising) return { ...raising, part: goes ? main.part : STEAM };
     const engine = !crew.engine && !busy && this.engine(d, hand);
     if (engine) return { ...engine, part: goes ? main.part : START };
@@ -58,9 +59,8 @@ export class Guide {
   }
 
   // --- The boiler. ---
-  fire(d, hand, busy) {
+  fire(d, hand) {
     const { boiler, ctl } = d, { fire, water, pressure: p, lifts } = boiler, press = "press";
-    if (busy) return null;
     if (p < 60) {
       this.fill = water < (this.fill ? 0.5 : 0.3);
       if (this.fill) return { thing: "wheel", act: "hold", title: "Fill the boiler", text: "Hold the wheel of the feed pump, and it turns. Go on until the glass is half full.", why: "The tubes have to stand under water before there is any fire.", live: `Glass ${round(water * 100)}%` };
@@ -126,7 +126,7 @@ export class Guide {
     const way = d.course(MOST, 0.5), part = q ? NEXT : way?.at === "stake" ? STAKE : PILES;
     if (!way) return { part: NEXT, thing: null, act: "wait", title: "The job is done", text: `All ${stakes.length} piles stand. The account book has the rest.` };
     if (d.load > 0) return { part: PILES, thing: "take", act: "wait", title: "A pile is on the hook", text: "The winch hauls it out of the boom and hangs it alongside. Lie still meanwhile." };
-    const pace = hypot(d.vx, d.vy), frame = [way.berth[0], way.berth[1]];
+    const pace = hypot(d.vx, d.vy), frame = way.berth;
     if (ctl.fast) {
       if (way.at === "boom" && d.atBoom && way.wants) {
         if (pace > 0.12) return { part: PILES, thing: "take", act: "wait", title: "Let her come to rest", text: "The lines take up her way." };
@@ -160,9 +160,9 @@ export class Guide {
     }
     const goal = boomed ? "the boom" : "the stake", live = `${feet(way.off)} to ${goal}`;
     if (!this.line) return { part, thing: null, act: "wait", frame, title: "Let go", text: "She is heavy, and carries her way. Let her come to rest.", live };
-    const [title, where] = lines[this.line], astern = part === NEXT || !last && !boomed && this.line === "astern";
+    const [title, where] = lines[this.line], back = this.line === "astern" && (part === NEXT || !last && !boomed);
     const text = `Hold the pin of that line, and the winch pulls her ${where}.`;
-    return { part, thing: this.line, act: "hold", frame, title, text, live, why: astern && this.line === "astern" ? "The leads have to come clear of the last pile first." : boomed ? "She has to lie in the gold frame, beside the boom." : "She has to lie in the gold frame. Then the leads stand over the red flag." };
+    return { part, thing: this.line, act: "hold", frame, title, text, live, why: back ? "The leads have to come clear of the last pile first." : boomed ? "She has to lie in the gold frame, beside the boom." : "She has to lie in the gold frame. Then the leads stand over the red flag." };
   }
   drive(d, hand) {
     const { ctl, crew, pile: q, hammer: h } = d;
@@ -188,5 +188,3 @@ export class Guide {
     return { part, thing, act: "wait", high, title: "Let go", text: "And down it comes.", why: over, live };
   }
 }
-// The frame on the water in which the scow has to lie: the middle of it, and its size.
-export const berthFrame = ([x, y]) => ({ x, y, long: scow.long + 0.5, wide: scow.wide + 0.5 });

@@ -272,6 +272,28 @@ footer {
 #timeline.held > * {
   cursor: grabbing;
 }
+/* Aboard of what has a use for the hours, the glass with them stays, without the rule of the years.
+   What lies beside it belongs to the scene. */
+.timed footer {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.timed #years,
+.timed #days,
+.timed #note {
+  display: none;
+}
+.timed #timeline {
+  height: 48px;
+  margin: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+.timed #strip {
+  top: 0;
+  width: min(396px, 100%);
+  pointer-events: auto;
+}
 #strip:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;

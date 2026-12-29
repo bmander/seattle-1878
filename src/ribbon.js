@@ -69,39 +69,47 @@ export function ribbon(rule) {
   // Whether shift is down with the pointer over the glass, how close the glass is from 0 to 1, and the pixels of a day by that.
   let over = false, shift = false, near = 0, span = unit;
 
-  // One strip from noon to noon, so that no night is cut in two. While the years run past, their
-  // weather would flash. Then the days are fair, and those of half a month share one.
-  function tile(day, fair = false) {
-    const key = fair ? "fair" + floor(day / 15) : day;
+  // A strip of sky so many pixels wide. draw(c, w, h, step) fills it, and it is kept for a while.
+  function strips(key, width, grain, draw) {
     let t = tiles.get(key);
     if (t) return t;
     if (tiles.size > 60) tiles.delete(tiles.keys().next().value);
     t = document.createElement("canvas");
-    t.width = round(unit * dots);
+    t.width = round(width * dots);
     t.height = round(high * dots);
-    const c = t.getContext("2d"), w = t.width, h = t.height, step = max(1, round(dots));
-    for (let x = 0; x < w; x += step) {
-      const q = skyOf(clamp(day + 0.5 + (x + step / 2) / w, 0, last), false, fair ? 9 : 0), sky = c.createLinearGradient(0, 0, 0, h);
-      const cloudy = mix(q.high, q.white, q.puff * 0.35);
-      sky.addColorStop(0, css(q.top));
-      sky.addColorStop(0.5, css(cloudy));
-      sky.addColorStop(1, css(mix(q.low, q.glow, 0.75)));
-      c.fillStyle = sky;
-      c.fillRect(x, 0, step, h);
-      const chance = abs(sin(day * 127.1 + x * 311.7) * 43758.5453) % 1;
-      if (q.stars > 0.35 && chance < 0.3) {
-        c.fillStyle = `rgba(255,250,235,${q.stars * (0.35 + 2 * chance)})`;
-        c.fillRect(x, ((chance * 97) % 1) * h * 0.72, dots, dots);
-      }
-    }
-    // Rain falls in fine lines, and snow in dots.
-    if (!fair) for (let x = 0; x < w; x += 3 * step) {
-      const { rain, snow } = weatherAt(clamp(day + 0.5 + x / w, 0, last)), chance = abs(sin(day * 53.7 + x * 97.3) * 43758.5453) % 1;
-      if (rain < 0.05 || chance > 0.35 + rain) continue;
-      const y = ((chance * 61) % 1) * h * 0.6;
-      c.fillStyle = `rgba(240,246,255,${snow > 0.5 ? 0.85 : 0.5})`;
-      if (snow > 0.5) c.fillRect(x, y, 1.6 * dots, 1.6 * dots);
-      else c.fillRect(x, y, max(1, 0.7 * dots), h * (0.14 + 0.2 * rain));
+    draw(t.getContext("2d"), t.width, t.height, max(1, round(grain * dots)));
+    tiles.set(key, t);
+    return t;
+  }
+  const speck = (seed, x) => abs(sin(seed + x) * 43758.5453) % 1;
+  // The sky of one hour from top to bottom, with a star now and then.
+  function column(c, x, step, h, q, chance, most, deep) {
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, css(q.top));
+    sky.addColorStop(0.5, css(mix(q.high, q.white, q.puff * 0.35)));
+    sky.addColorStop(1, css(mix(q.low, q.glow, 0.75)));
+    c.fillStyle = sky;
+    c.fillRect(x, 0, step, h);
+    if (q.stars <= 0.35 || chance >= most) return;
+    c.fillStyle = `rgba(255,250,235,${q.stars * (0.35 + 2 * chance)})`;
+    c.fillRect(x, ((chance * 97) % 1) * h * deep, dots, dots);
+  }
+  // Rain falls in fine lines, and snow in dots.
+  function falls(c, x, h, { rain, snow }, chance, strong) {
+    const y = ((chance * 61) % 1) * h * 0.6;
+    c.fillStyle = `rgba(240,246,255,${snow > 0.5 ? 0.85 : strong})`;
+    if (snow > 0.5) c.fillRect(x, y, 1.6 * dots, 1.6 * dots);
+    else c.fillRect(x, y, max(1, 0.7 * dots), h * (0.14 + 0.2 * rain));
+  }
+  // From noon to noon, so that no night is cut in two. While the years run past, their weather
+  // would flash. Then the days are fair, and those of half a month share one.
+  const tile = (day, fair = false) => strips(fair ? "fair" + floor(day / 15) : day, unit, 1, (c, w, h, step) => {
+    for (let x = 0; x < w; x += step)
+      column(c, x, step, h, skyOf(clamp(day + 0.5 + (x + step / 2) / w, 0, last), false, fair ? 9 : 0), speck(day * 127.1, x * 311.7), 0.3, 0.72);
+    if (fair) return;
+    for (let x = 0; x < w; x += 3 * step) {
+      const air = weatherAt(clamp(day + 0.5 + x / w, 0, last)), chance = speck(day * 53.7, x * 97.3);
+      if (air.rain >= 0.05 && chance <= 0.35 + air.rain) falls(c, x, h, air, chance, 0.5);
     }
     // The moon where it stands highest in the dark, with its phase.
     let best = null;
@@ -109,41 +117,17 @@ export function ribbon(rule) {
       const at = day + 0.5 + u, m = moonAt(at, (at - floor(at)) * 24);
       if (heightAt(at) < -5 && m.alt > (best?.alt ?? 6)) best = { ...m, u };
     }
-    if (!fair && best && best.lit > 0.03) moon(c, best.u * w, h * 0.33, 4.4 * dots, best);
-    tiles.set(key, t);
-    return t;
-  }
+    if (best && best.lit > 0.03) moon(c, best.u * w, h * 0.33, 4.4 * dots, best);
+  });
   // The same sky from close by, a strip for every two hours.
   const PART = 1 / 12;
-  function close(k) {
-    const key = "near" + k;
-    let t = tiles.get(key);
-    if (t) return t;
-    if (tiles.size > 60) tiles.delete(tiles.keys().next().value);
-    t = document.createElement("canvas");
-    t.width = round(PART * CLOSE * dots);
-    t.height = round(high * dots);
-    const c = t.getContext("2d"), w = t.width, h = t.height, step = max(1, round(2 * dots)), time = (x) => clamp((k + x / w) * PART, 0, last);
+  const close = (k) => strips("near" + k, PART * CLOSE, 2, (c, w, h, step) => {
     for (let x = 0; x < w; x += step) {
-      const at = time(x + step / 2), q = skyOf(at), sky = c.createLinearGradient(0, 0, 0, h), chance = abs(sin(k * 127.1 + x * 311.7) * 43758.5453) % 1;
-      sky.addColorStop(0, css(q.top));
-      sky.addColorStop(0.5, css(mix(q.high, q.white, q.puff * 0.35)));
-      sky.addColorStop(1, css(mix(q.low, q.glow, 0.75)));
-      c.fillStyle = sky;
-      c.fillRect(x, 0, step, h);
-      if (q.stars > 0.35 && chance < 0.2) {
-        c.fillStyle = `rgba(255,250,235,${q.stars * (0.35 + 2 * chance)})`;
-        c.fillRect(x, ((chance * 97) % 1) * h * 0.6, dots, dots);
-      }
-      const { rain, snow } = weatherAt(at), y = ((chance * 61) % 1) * h * 0.6;
-      if (rain < 0.05 || chance > 0.3 + 0.7 * rain) continue;
-      c.fillStyle = `rgba(240,246,255,${snow > 0.5 ? 0.85 : 0.4})`;
-      if (snow > 0.5) c.fillRect(x, y, 1.6 * dots, 1.6 * dots);
-      else c.fillRect(x, y, max(1, 0.7 * dots), h * (0.14 + 0.2 * rain));
+      const at = clamp((k + (x + step / 2) / w) * PART, 0, last), air = weatherAt(at), chance = speck(k * 127.1, x * 311.7);
+      column(c, x, step, h, skyOf(at), chance, 0.2, 0.6);
+      if (air.rain >= 0.05 && chance <= 0.3 + 0.7 * air.rain) falls(c, x, h, air, chance, 0.4);
     }
-    tiles.set(key, t);
-    return t;
-  }
+  });
   function moon(c, x, y, r, { lit, waxing }) {
     const side = waxing ? 1 : -1, bulge = r * (1 - 2 * lit);
     c.fillStyle = "rgba(190,200,225,.22)";
@@ -195,7 +179,9 @@ export function ribbon(rule) {
     }
     if (near && !rush) {
       pen.globalAlpha = near;
-      for (let k = floor(day0 / PART); k <= floor(day1 / PART); k++) if (k * PART < last && (k + 1) * PART > first) pen.drawImage(close(k), x(k * PART), 0, PART * unit + 0.7, high);
+      // No more of them than there will be when the glass has come close.
+      const reach = flat / CLOSE;
+      for (let k = floor((seen - reach) / PART); k <= floor((seen + reach) / PART); k++) if (k * PART < last && (k + 1) * PART > first) pen.drawImage(close(k), x(k * PART), 0, PART * unit + 0.7, high);
     }
     pen.globalAlpha = 1;
     // Before and after the rule there is nothing. Its ends stand still while the days rush by.
@@ -240,7 +226,7 @@ export function ribbon(rule) {
     // The rim, where the glass bends days, months and years together until they meet the rule.
     // By the dots of the screen, or seams would show between them.
     const dot = 1 / dots, right = round((mid + flat) * dots) / dots, left = round((mid - flat) * dots) / dots;
-    for (let k = 0; k < rim + dot; k += dot) {
+    for (let k = 0; rim && k < rim + dot; k += dot) {
       const t = k / rim, away = lens.day(flat + k + dot / 2);
       fill(tint.map((c, i) => mix(c, RULE.wood[i], t * t)), clamp(t * 4));
       if (at + away < last) pen.fillRect(right + k, 0, dot, high);
@@ -269,8 +255,11 @@ export function ribbon(rule) {
   }
   function measure() {
     const [w, h] = [strip.clientWidth, strip.clientHeight], d = min(3, window.devicePixelRatio || 1);
-    if (!w || (w === wide && h === high && d === dots)) return;
+    // Aboard there is no rule of the years, and then the glass has no rim that leads to it.
+    const ruled = $("years").clientWidth > 0;
+    if (!w || (w === wide && h === high && d === dots && ruled === rim > 0)) return;
     [wide, high, dots, unit, rim] = [w, h, d, ...(w < 300 ? [82, 22] : [104, 34])];
+    if (!ruled) rim = 0;
     strip.width = round(wide * dots);
     strip.height = round(high * dots);
     tiles.clear();
@@ -319,7 +308,8 @@ export function ribbon(rule) {
     // Geared down, the glass shows the very day that is chosen.
     at = clamp(when.at + (grip.fine ? 0 : spare), first, last);
   }
-  const away = () => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard:not(.timed), #cab:not([hidden])"));
+  const barred = "main.aboard:not(.timed)"; // aboard of what goes by its own time
+  const away = () => !!(box.closest("[hidden]") || document.querySelector(`main.photo, ${barred}, #cab:not([hidden])`));
   function begin(hours, fine) {
     stop();
     grip = { hours, fine };
@@ -424,7 +414,7 @@ export function ribbon(rule) {
     // , and . go back and on by an hour, with shift by a day.
     key(e) {
       const way = { Comma: -1, Period: 1 }[e.code] ?? { ",": -1, "<": -1, ".": 1, ">": 1 }[e.key];
-      if (!way) return false;
+      if (!way || document.querySelector(barred)) return false;
       by(way * (e.shiftKey ? 1 : HOUR));
       return true;
     },

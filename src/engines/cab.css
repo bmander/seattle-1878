@@ -33,10 +33,12 @@ kbd {
   color: #17202a;
   background: var(--gold);
 }
-#aboard kbd {
+#aboard kbd,
+#guide .take kbd {
   border-color: #17202a66;
 }
 #aboard kbd,
+#guide kbd,
 #cab kbd,
 #cabTip kbd {
   padding: 1px 5px;

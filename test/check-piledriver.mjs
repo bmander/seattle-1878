@@ -12,7 +12,7 @@ import { thing, things } from "../src/piledriver/driverControls.js";
 import { SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
 import { afloat, DAILY, driven, END, START } from "../src/piledriver/driverDates.js";
-import { boom, CAP, deck, each, EYE, hammer, LEVEL, mooring, pan, pile, resistance, scow, stakes, stations } from "../src/piledriver/driverPlan.js";
+import { boom, CAP, deck, each, EYE, hammer, LEVEL, mooring, pan, pile, resistance, scow, stakes } from "../src/piledriver/driverPlan.js";
 import { DriverVoice, blows, outputs, quiet } from "../src/piledriver/driverVoice.js";
 import { heard } from "../src/piledriver/driverSound.js";
 import { called, inches, refusals, state, warning, wrecks } from "../src/piledriver/driverWords.js";
@@ -320,7 +320,9 @@ await check("the crew goes on from whatever a visitor leaves behind", () => {
     for (const id in d.crew) d.crew[id] = false;
     Object.assign(d.ctl, { friction: 1, dogs: 0, damper: 0, throttle: 1, astern: 1 });
     for (let t = 0; t < 3; t += 0.05) d.step(0.05);
-    d.secure();
+    for (const id in d.crew) d.crew[id] = true;
+    d.ctl.damper = 1;
+    d.stow();
     const { done } = d;
     until(d, () => d.done >= done + 2, 900);
   }
@@ -520,6 +522,25 @@ await check("the guide also serves whoever is slow, or has some of the crew", ()
     assert.equal(d.done, done, `${lag} s, ${crewed}: ${last}`);
   }
 });
+await check("what one has driven stands aboard whatever the day, and no lever stays lit", () => {
+  clean();
+  store["sea1878.piles.v1"] = JSON.stringify({ heads: [-3, -3, -3], slung: 0 });
+  const { place, go } = visitor(), d = place.works, drawn = () => place.model.parts.standing.count;
+  place.show("piledriver");
+  go(0.3);
+  assert.equal(drawn(), 3);
+  when.to(when.at - 2); go(0.3);
+  assert.equal(drawn(), 3, "two days earlier");
+  // What lights up under the hand is as it was afterwards, also while nobody can work there.
+  for (const { name, userData: { shape, light } } of place.model.grabs) {
+    if (!light) continue;
+    const was = shape.material, lift = was.uniforms.lift?.value;
+    light(true); d.wrecked = "line"; light(false); d.wrecked = null;
+    assert(shape.material === was && was.uniforms.lift?.value === lift, name);
+  }
+  place.leave(true);
+  clean();
+});
 await check("a visitor who turns the guide off has everything in their own hands", () => {
   clean();
   const { place, go, tap, key } = visitor(), d = place.works, { guide } = place, hand = (id) => guide.use(thing(id));
@@ -554,7 +575,7 @@ await check("a visitor who turns the guide off has everything in their own hands
   d.boiler.mass = 520;
   for (let i = 0; i < 4; i++) { hand("coal"); assert(hand("door")); }
   const { t: cold } = d.boiler;
-  assert(main.classList.contains("timed") && main.classList.contains("steaming"));
+  assert(main.classList.contains("timed") && main.classList.contains("hastening"));
   when.pass(1800); go(0.1);
   assert(d.boiler.t > cold + 15 && d.boiler.pressure === 0, `${d.boiler.t}`);
   const { t: warm } = d.boiler, at = when.at;
@@ -562,8 +583,8 @@ await check("a visitor who turns the guide off has everything in their own hands
   near(d.boiler.t, warm, 0.5, "backward it stays warm");
   when.to(at + 3 / 24); go(0.3);
   assert(d.boiler.pressure >= 60 * psi && nodes.cabWord.textContent.includes("Sixty"), nodes.cabWord.textContent);
-  assert(main.classList.contains("steaming"), "the glass does not go from under a finger");
-  go(3); assert(!main.classList.contains("steaming") && main.classList.contains("timed"));
+  assert(main.classList.contains("hastening"), "the glass does not go from under a finger");
+  go(3); assert(!main.classList.contains("hastening") && main.classList.contains("timed"));
   assert(d.boiler.pressure < 63 * psi, "and the hands keep it at that");
   hand("clock"); assert(nodes.cabWord.textContent.startsWith("Clock: "));
   place.works.boiler.cool();
@@ -651,8 +672,8 @@ await check("a visitor walks about, and points at where to go", () => {
   // A thing out of reach that one points at is a way as well, and one looks at it then.
   place.guide.lead(thing("throttle")); go(12);
   assert(place.guide.close(thing("throttle")));
-  const lever = place.model.where("throttle", place.guide.seat), eye = [...place.guide.seat, EYE];
-  near(Math.atan2(lever[1] - eye[1], lever[0] - eye[0]), pose.yaw - place.model.scow.rotation.y, 0.1, "the eyes are on it");
+  const eye = place.model.eye(place.guide.seat, EYE).clone(), lever = place.model.nearest("throttle", eye, 0);
+  near(Math.atan2(eye.z - lever.z, lever.x - eye.x), pose.yaw, 0.1, "the eyes are on it");
   nodes.aboard.onclick();
   assert(!place.aboard);
 });

@@ -17,10 +17,10 @@ import { SHOVEL, UP } from "./driverEngine.js";
 import { accountBook, driverBook } from "./driverBook.js";
 import { thing, things } from "./driverControls.js";
 import { A, B, S, stroll, way } from "./driverDeck.js";
-import { berthFrame, Guide, parts } from "./driverGuide.js";
+import { Guide, parts, STAKE } from "./driverGuide.js";
 import { driverModel } from "./driverModel.js";
 import { afloat, DAY, driven, SEEN, START } from "./driverDates.js";
-import { BED, deck, each, EYE, inHull, pile, stakes, stations } from "./driverPlan.js";
+import { BED, deck, each, EYE, inHull, pile, scow, stakes, stations } from "./driverPlan.js";
 import { driverSounds } from "./driverSound.js";
 import { driverSteam } from "./driverSteam.js";
 import { called, inches, refusals, state, warning, wrecks } from "./driverWords.js";
@@ -41,7 +41,6 @@ const MORNING = 7, DAYLIGHT = [6, 18]; // o'clock: when one comes to a cold boil
 const HALF = DAY / 2;
 const ABOARD = [-6.35, -0.55]; // where one steps up from the skiff
 const ARRIVED = 0.05; // metres
-const LEVEL = { fire: "the boiler", engine: "the engine", lines: "the lines and the piles" };
 
 export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, sound, api }) {
   let kept = {};
@@ -62,7 +61,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const marks = guideMarks(viewer.scene), outline = guideOutline(viewer.scene), edge = guideEdge();
   let model = null, aboard = false, seat = ABOARD, trail = [], gaze = null, faced = [0, 0];
   let hand = null, step = null, spaced = null; // what one carries, what the guide says, and what the space bar holds
-  let seen = when.at, late = 0, moved = -Infinity; // the time of the town at the last step, the seconds that went by without any use, and when somebody last moved it
+  let seen = when.at, late = 0, sped = -Infinity; // the time of the town at the last step, the seconds that went by without any use, and when somebody last moved it
   let clock = 0, tick = 0, drawn = 0, shown = 0, look = 0, idle = 0, pages = "";
   const held = new Set(), calls = offers(() => clock);
 
@@ -72,8 +71,8 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     try { localStorage.setItem(STORE, now); } catch { /* It holds until the page closes. */ }
   }
   const available = () => afloat(when.now) && !pose.photo;
-  // The piles that stand on the date of the walk.
-  const standing = () => { const n = heads.findIndex((_, i) => driven(i) > when.now + HALF); return n < 0 ? heads.length : n; };
+  // The piles that stand on the date of the walk. Aboard they are all that one has driven, whatever the day.
+  const standing = () => { if (aboard) return heads.length; const n = heads.findIndex((_, i) => driven(i) > when.now + HALF); return n < 0 ? heads.length : n; };
   // The day on which the next pile is driven. Before the work and after it that is a journey, for
   // which somebody can bar the way. Then the answer is false.
   function toDay() {
@@ -86,12 +85,11 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const waters = () => { works.water = sea.level; };
 
   // The glass with the hours stays for whoever is aboard. While steam comes up there is a use for it.
-  function timed(on) {
-    const { classList } = document.querySelector("main"), glass = document.getElementById("timeline").classList, steam = on && works.boiler.pressure < UP;
+  function timed() {
+    const glass = document.getElementById("timeline").classList, steam = aboard && works.boiler.pressure < UP;
     // It does not go from under a finger.
-    if (glass.contains("held")) moved = clock;
-    classList.toggle("timed", on);
-    classList.toggle("steaming", steam || on && clock - moved < 2);
+    if (glass.contains("held")) sped = clock;
+    document.querySelector("main").classList.toggle("hastening", steam || aboard && clock - sped < 2);
     glass.toggle("wanted", steam && !!step?.glass && !hidden());
   }
   // The hours that somebody sends by with it. The boiler has them as well, and the hands mind the
@@ -99,7 +97,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   function catchUp(dt) {
     const more = (when.at - seen) * 86400 - dt;
     seen = when.at;
-    if (abs(more) > 1) moved = clock;
+    if (abs(more) > 1) sped = clock;
     if (more < 1) return false;
     const { stays } = works;
     if (!stays) { works.pass(min(more, 86400)); late = 0; }
@@ -118,10 +116,10 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     waters();
     api.still();
     aboard = true;
-    timed(true);
+    timed();
     idle = 0;
     api.fly();
-    calls.ride(true);
+    calls.ride(true, { timed: true });
     model.group.visible = true;
     seat = ABOARD;
     trail = [];
@@ -141,7 +139,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     letGo();
     carry(null);
     aboard = false;
-    timed(false);
+    timed();
     works.stow();
     card.close();
     unmark();
@@ -241,13 +239,17 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     hand = what;
     if (model) model.carry(hand, model.eye(seat, EYE), pose.yaw, pose.pitch);
   }
+  // Lets go of what somebody holds, or only of what belongs to one trade.
+  const drop = (trade) => { for (const q of things) if (q.kind === "hold" && (!trade || q.trade === trade)) works.ctl[q.id] = 0; };
+  const station = (trade) => stations.find((s) => s.id === trade);
   // Whoever touches a thing has the trade that it belongs to, and its man is not paid any more.
   function touch({ trade, kind }) {
     idle = 0;
     if (!trade || kind === "read" || !works.crew[trade]) return;
     works.crew[trade] = false;
-    for (const q of things) if (q.kind === "hold" && q.trade === trade) works.ctl[q.id] = 0;
-    say(`You have ${LEVEL[trade]} now, and save the wages of the ${stations.find((s) => s.id === trade).crew}. His tag at the shelter calls him back.`, 6);
+    drop(trade);
+    const { name, crew } = station(trade);
+    say(`You have ${name} now, and save the wages of the ${crew}. His tag at the shelter calls him back.`, 6);
   }
   const reading = ({ id }) => (id === "clock" ? oclock(when.hour) : state(works, id));
   // What a hand does to a thing. Answers whether anything came of it.
@@ -295,11 +297,11 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     return true;
   }
   function hire(trade) {
-    const s = stations.find((q) => q.id === trade), on = (works.crew[trade] = !works.crew[trade]);
-    for (const q of things) if (q.kind === "hold" && q.trade === trade) works.ctl[q.id] = 0;
+    const { name, crew } = station(trade), on = (works.crew[trade] = !works.crew[trade]);
+    drop(trade);
     idle = 0;
     click(0.6);
-    say(on ? `The ${s.crew} comes aboard and takes ${LEVEL[trade]}, for ${money(rates.day[trade])} a day.` : `The ${s.crew} goes ashore. ${LEVEL[trade][0].toUpperCase() + LEVEL[trade].slice(1)}: that is you now.`, 6);
+    say(on ? `The ${crew} comes aboard and takes ${name}, for ${money(rates.day[trade])} a day.` : `The ${crew} goes ashore. ${name[0].toUpperCase() + name.slice(1)}: that is you now.`, 6);
   }
   // A slide goes by a share of its way, or without one by a notch, and from the last notch it is shut.
   function pull(q, more) {
@@ -313,7 +315,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     held.clear();
     spaced = null;
     grips.let();
-    for (const q of things) if (q.kind === "hold") works.ctl[q.id] = 0;
+    drop();
   }
   // What there is to take hold of just now.
   const find = (id) => (id === "butt" && !works.slung || id === "take" && works.over ? null : thing(id));
@@ -339,8 +341,8 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     }
     if (elsewhere(e, pose) || e.target.closest?.("button, input")) return false;
     e.preventDefault();
-    const goal = guiding.on && step?.thing && find(step.thing), q = grips.at ?? (goal && close(goal) ? goal : null);
-    if (e.repeat || spaced || grips.busy || !q) return true;
+    const shown = wanted(), q = grips.at ?? (shown && close(shown) ? shown : null);
+    if (e.repeat || spaced || grips.holding || !q) return true;
     use(q, true);
     if (q.kind === "slide") pull(q, null);
     if (aboard && q.kind === "hold") spaced = q;
@@ -348,20 +350,14 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   }
   const keys = keyboard({
     pose, held, work() {}, stir: api.invalidate, free: [",", ".", "<", ">", "escape", "f", "0", "e", "i", "h", "m"], find: () => null,
-    press(k) {
-      if (k === "g") guiding.set(!guiding.on);
-      else if (k === "u") book();
-      else if (k === "p") paper();
-      else if (k === "t") lead(goal());
-      else return;
-      return true;
-    },
+    press: (k) => card.key(k),
   });
   const key = (e, down) => aboard && (e.key === " " ? space(e, down) : keys(e, down));
 
   // --- The guide. ---
   // The thing that is wanted, if there is one to take hold of or to look at.
-  const goal = () => { const q = guiding.on && step?.thing ? find(step.thing) : null; return q && (step.act !== "wait" || q.kind === "read") ? q : null; };
+  const wanted = () => (guiding.on && step?.thing ? find(step.thing) : null);
+  const goal = () => { const q = wanted(); return q && (step.act !== "wait" || q.kind === "read") ? q : null; };
   const away = (q) => hypot(q.at[0] - seat[0], q.at[1] - seat[1]) > 0.9 || !close(q);
   const card = guideCard({ parts, tools: [["Book", "U", () => book()], ["Account", "P", () => paper()]], go: () => lead(goal()) });
   function advise() {
@@ -373,14 +369,14 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const hidden = () => !!pose.photo || !!document.querySelector(".hud")?.hidden;
   function mark() {
     if (!guiding.on || !step || hidden() || works.wrecked) return unmark();
-    const q = goal(), at = q && spotOf(q.id), has = grips.holding === q && q || spaced && spaced === q, eye = model.eye(seat, EYE).clone(), beat = reducedMotion.matches ? 0 : clock;
-    const spot = step.frame && berthFrame(step.frame), high = step.high ? model.eye([S - 0.45, 0], step.high).clone() : null;
-    const middle = spot && new T.Vector3(spot.x, sea.level + 0.4, -spot.y), stake = step.part === 3 && works.stake;
+    const q = goal(), at = q && spotOf(q.id), has = grips.holding === q || spaced === q, eye = model.eye(seat, EYE).clone(), beat = reducedMotion.matches ? 0 : clock;
+    const spot = step.frame, high = step.high ? model.eye([S - 0.45, 0], step.high).clone() : null;
+    const middle = spot && new T.Vector3(spot[0], sea.level + 0.4, -spot[1]), stake = step.part === STAKE && works.stake;
     marks.show({
       thing: at && !close(q) ? at.clone().setY(at.y + 0.22) : null,
       floor: q && away(q) ? model.eye(q.at, 0).clone() : null,
       high, turn: model.scow.rotation.y,
-      frame: spot && [spot.x, -spot.y, spot.long, spot.wide, sea.level + 0.1],
+      frame: spot && [spot[0], -spot[1], scow.long + 0.5, scow.wide + 0.5, sea.level + 0.1],
       beyond: stake && !works.onStake ? new T.Vector3(stake.x, sea.level + 2.4, -stake.y) : null,
     }, beat, eye);
     const shape = q && model.shape(q.id, seat);
@@ -391,7 +387,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   }
 
   // --- What there is to say. ---
-  const { say, word, hush } = crew({ clock: () => clock, mute: () => works.wrecked && aboard, advice: () => "" });
+  const { say, word, hush } = crew({ clock: () => clock, mute: () => works.wrecked && aboard });
   function hear(fast) {
     for (const [what, detail] of works.take()) {
       if (!fast || what !== "coal") voices.hear(what, detail);
@@ -463,7 +459,6 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
 
   return {
     leave, key, walk,
-    timed: true, // whoever is aboard can move the hours, see ribbon.js
     stands: afloat,
     get aboard() { return aboard; },
     get model() { return model; },
@@ -531,7 +526,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
         const loud = aboard && !works.wrecked && warning(works);
         if (loud) say(loud, 1.2);
         word();
-        if (aboard) { advise(); timed(true); calls.make("Go ashore", () => leave(), true); if (clock % 10 < 0.2) keep(); } else calls.make(atEdge() ? `Row out to the pile driver` : "", () => board(), true);
+        if (aboard) { advise(); timed(); calls.make("Go ashore", () => leave(), true); if (clock % 10 < 0.2) keep(); } else calls.make(atEdge() ? `Row out to the pile driver` : "", () => board(), true);
       }
       voices.update(aboard ? works : null, dt);
       return moved;

@@ -1,6 +1,7 @@
 import { clamp } from "../maths.js";
 import { psi } from "../mill/millEngine.js";
 import { foot } from "../mill/millPlan.js";
+import { things } from "./driverControls.js";
 import { DRUM, HoistingEngine, UP, UprightBoiler } from "./driverEngine.js";
 import { BED, boom, deck, each, hammer, inHull, mooring, pile, resistance, scow, stakes, stations } from "./driverPlan.js";
 // The pile driver at work: the scow at the end of its lines, the piles alongside, the hammer in
@@ -21,7 +22,7 @@ const REACH = 1.15; // metres from the stake at which the hands still bring her 
 const JAM = 1.8; // seconds that the line bears it when the hammer hangs against the block and the engine pulls on
 const FALL = 3.2; // metres that the engineer gives the hammer
 
-const HOLDS = ["whistle", "wheel", "friction", "pitch", ...HAULS]; // what works for as long as a hand is on it
+const HOLDS = things.filter((q) => q.kind === "hold").map((q) => q.id); // what works for as long as a hand is on it
 const DAMP = 0.05; // the water in the cylinders that does no harm
 
 export class Driver {
@@ -475,11 +476,6 @@ export class Driver {
     Object.assign(ctl, { ahead: max(0, e), astern: max(0, -e), port: max(0, n), starboard: max(0, -n) });
   }
   // All that a visitor held or took goes back to the crew.
-  secure() {
-    for (const { id } of stations) this.crew[id] = true;
-    this.ctl.damper = 1;
-    this.stow();
-  }
   // Nothing is left in anybody's hands, and nothing hangs loose.
   stow() {
     for (const id of HOLDS) this.ctl[id] = 0;

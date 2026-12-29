@@ -22,7 +22,7 @@ import { bending } from "./pitching.js";
 const { atan2, cos, max, min, PI, sin } = Math;
 const FINE = 70; // metres from which nails, bolts and small tools show
 const SKIFF = [-9.1, 1.3, -0.25]; // where one gets into it
-const spots = { stack: [UP.s, 0, 5.3], valve: LIFTS, whistle: WHISTLE, drum: [DR.s, 0, DR.z], head: HEAD, plug: [UP.s, -0.6, 0.5], door: [UP.s, -UP.r - 0.2, 0.8],
+const spots = { stack: [UP.s, 0, 5.3], valve: LIFTS, whistle: WHISTLE, drum: [DR.s, 0, DR.z], head: HEAD, plug: [UP.s, -0.6, 0.5],
   cock0: [CY.s[0] + 0.03, CY.l, 0.36], cock1: [CY.s[1] - 0.03, CY.l, 0.36], cock2: [CY.s[0] + 0.03, -CY.l, 0.36], cock3: [CY.s[1] - 0.03, -CY.l, 0.36] };
 
 // A rope of one metre, down from its upper end, that is made as long as it has to be.
@@ -51,25 +51,20 @@ export function driverModel(scene) {
   // under the hand, and nothing where the thing is only read. shape is what the guide draws its line
   // round, if that is something else.
   function grab(name, node, at, size, skin = node.isMesh ? node : null, shape = skin) {
+    const own = skin?.material;
     const box = new T.Mesh(new T.BoxGeometry(size[0], size[2], size[1]), metal);
     box.position.copy(three(at)).sub(node.position);
     box.visible = false;
     box.name = name;
-    box.userData = { skin, own: skin?.material, shape: shape ?? box };
+    // Metal lights up by another material, and a drawing by itself.
+    box.userData = { shape: shape ?? box, light: skin && (own === metal ? (on) => { skin.material = on ? hot : own; } : (on) => { own.uniforms.lift.value = on ? 1.5 : 0; }) };
     node.add(box);
     grabs.push(box);
-    return box;
   }
   // A shape that is never drawn itself.
   const ghost = (geometry, at, to = scowGroup) => { const mesh = new T.Mesh(geometry, metal); mesh.visible = false; mesh.position.copy(three(at)); to.add(mesh); return mesh; };
   // What hides the things behind it from the hand.
-  function block(at, size) {
-    const box = new T.Mesh(new T.BoxGeometry(size[0], size[2], size[1]), metal);
-    box.position.copy(three(at));
-    box.visible = false;
-    scowGroup.add(box);
-    blocks.push(box);
-  }
+  const block = (at, size) => blocks.push(ghost(new T.BoxGeometry(size[0], size[2], size[1]), at));
   // A group that turns about an axle, and what turns with it.
   const axle = ({ s, z }, to, ...shops) => { const node = new T.Group(); node.position.copy(three([s, 0, z])); if (to) node.position.sub(to.position); for (const b of shops) put(b, node).position.set(0, 0, 0); (to ?? scowGroup).add(node); return node; };
   const many = (geometry, count) => { const mesh = new T.InstancedMesh(geometry, metal, count); mesh.name = "piledriver"; mesh.frustumCulled = false; ware.add(mesh); return mesh; };
@@ -77,7 +72,7 @@ export function driverModel(scene) {
   let crank, shaft, drum, rods, slides, ram, line, lift, dogs, friction, throttle, swing, hand, water, fire;
   let standing, float, first, inLeads, slung, hook, band, banded, butt, slings, frameLogs, flag, caps;
   let clock = [], door, wood, hearth, wheel, cock, main, cocks, cord, pins, loops, board, flame;
-  const homes = {}, hands = {}; // where what is carried lies, and how it looks in a hand
+  const homes = {}, hands = {}; // what is gone from its place while one has it, and how things look in a hand
   const ease = (node, axis, to) => { node.rotation[axis] += (to - node.rotation[axis]) * 0.3; };
   const jobs = [
     () => part(hull), () => part(deck), () => part(lines), () => part(leads, 8), () => part(falls, 8), () => part(shell), () => { part(stack, 8); const boat = put(drawn((b) => skiff(b, b), 8)); grab("skiff", boat, SKIFF, [2, 1.3, 0.8]); },
@@ -122,24 +117,22 @@ export function driverModel(scene) {
       wheel = put(pumpWheel());
       cock = put(valveWheel(COCK, [0, 0, 1], 0.06));
       main = put(valveWheel(MAIN, [0, -1, 0], 0.115));
-      homes.wood = put(woodPile());
-      homes.match = put(matches());
-      const pull = put(whistlePull());
+      const pull = put(whistlePull(), fine);
       const { s: [w0, w1], l: [k0, k1] } = WOOD;
       grab("door", scowGroup, [UP.s, DOOR[1] - 0.02, 0.8], [0.52, 0.16, 0.44], door);
       grab("wheel", wheel, [FEED[0], FEED[1] - 0.2, 0.56], [0.42, 0.24, 0.42]);
       grab("feed", cock, COCK, [0.2, 0.2, 0.16]);
       grab("main", main, MAIN, [0.28, 0.14, 0.28]);
       grab("whistle", pull, [CORD_END[0], CORD_END[1], 1.46], [0.12, 0.12, 0.24]);
-      grab("wood", homes.wood, [(w0 + w1) / 2, (k0 + k1) / 2, 0.22], [w1 - w0, k1 - k0, 0.5]);
-      grab("match", homes.match, [MATCHES[0], MATCHES[1], MATCHES[2] + 0.04], [0.17, 0.13, 0.15]);
+      grab("wood", put(woodPile()), [(w0 + w1) / 2, (k0 + k1) / 2, 0.22], [w1 - w0, k1 - k0, 0.5]);
+      grab("match", put(matches(), fine), [MATCHES[0], MATCHES[1], MATCHES[2] + 0.04], [0.17, 0.13, 0.15]);
       block([UP.s, 0, 1.5], [0.72, 0.8, 2.6]);
     },
     // At the engine.
     () => {
       cocks = put(lever(COCKS, 0.42));
       cord = put(toggle());
-      homes.oil = put(canOnShelf());
+      homes.oil = put(canOnShelf(), fine);
       const l = put(lineEnd());
       grab("cocks", cocks, [COCKS[0], COCKS[1], COCKS[2] + 0.42], [0.16, 0.14, 0.5]);
       grab("dogs", cord, [CORD[0], CORD[1], CORD[2] + 0.05], [0.18, 0.2, 0.36]);
@@ -147,27 +140,26 @@ export function driverModel(scene) {
       grab("pitch", l, [DR.s - 0.08, -0.92, 0.62], [0.5, 0.5, 0.5]);
       // Where oil goes: into the cylinder, on the slide of the crosshead, and into the bearing of the shaft.
       const cups = [[(CY.s[0] + CY.s[1]) / 2, CY.l, CR.z + 0.2], [CR.s - 0.6, CY.l, CR.z + 0.12], [DR.s, 0.42, DR.z + 0.14]];
-      cups.forEach((at, i) => grab(`cup${i}`, put(drawn((b) => b.turned("brass", at, [at[0], at[1], at[2] + 0.06], [[0, 0.02], [0.3, 0.036], [0.9, 0.038], [1, 0.026]], 14, 1), 7, at)), [at[0], at[1], at[2] + 0.03], [0.14, 0.14, 0.18]));
+      cups.forEach((at, i) => grab(`cup${i}`, put(drawn((b) => b.turned("brass", at, [at[0], at[1], at[2] + 0.06], [[0, 0.02], [0.3, 0.036], [0.9, 0.038], [1, 0.026]], 14, 1), 7, at), fine), [at[0], at[1], at[2] + 0.03], [0.14, 0.14, 0.18]));
       block([-0.6, 0, 0.35], [3.3, 0.7, 0.7]);
     },
     // For the lines, the piles, and in the shelter.
     () => {
-      pins = Object.fromEntries(Object.keys(PINS).map((id) => { const mesh = put(belayingPin(id)); grab(id, mesh, [RAIL.s, PINS[id], RAIL.z + 0.03], [0.16, 0.2, 0.46]); return [id, mesh]; }));
-      scowGroup.add(railBoard(metal));
+      pins = Object.fromEntries(Object.keys(PINS).map((id) => { const mesh = put(belayingPin(id), fine); grab(id, mesh, [RAIL.s, PINS[id], RAIL.z + 0.03], [0.16, 0.2, 0.46]); return [id, mesh]; }));
+      fine.add(railBoard(metal));
       loops = put(turns());
       for (const one of bitts) { const [s, l] = one.at; grab("fast", scowGroup, [s, l, 0.35], [0.95, 0.4, 0.75], loops, ghost(bittShape(one).mesh(metal).geometry, [0, 0, 0])); }
-      homes.ring = put(ringPile());
-      grab("ring", homes.ring, [...RINGS, 0.2], [0.5, 0.45, 0.45]);
+      grab("ring", put(ringPile(), fine), [...RINGS, 0.2], [0.5, 0.45, 0.45]);
       grab("ladder", scowGroup, [S - 0.62, 0, 1.6], [0.2, 0.9, 1.9]);
-      grab("book", put(bookOn("green", 1.35)), [BENCH[0], 1.35, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
-      grab("account", put(bookOn("claret", 0.86)), [BENCH[0], 0.86, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
-      put(tallyBoard());
-      grab("clock", put(clockCase()), CLOCK, [0.36, 0.18, 0.36]);
-      scowGroup.add(clockDial(metal));
-      clock = [[0.075, 0.006, 0.066], [0.115, 0.004, 0.069]].map((one) => put(clockHand(...one)));
+      grab("book", put(bookOn("green", 1.35), fine), [BENCH[0], 1.35, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
+      grab("account", put(bookOn("claret", 0.86), fine), [BENCH[0], 0.86, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
+      put(tallyBoard(), fine);
+      grab("clock", put(clockCase(), fine), CLOCK, [0.36, 0.18, 0.36]);
+      fine.add(clockDial(metal));
+      clock = [[0.075, 0.006, 0.066], [0.115, 0.004, 0.069]].map((one) => put(clockHand(...one), fine));
       board = tally(metal);
-      scowGroup.add(board.head);
-      for (const [id, { on, off, at }] of Object.entries(board.tags)) { scowGroup.add(on, off); grab("tag-" + id, scowGroup, at, [board.wide, 0.08, 0.36], on); }
+      fine.add(board.head);
+      for (const [id, { on, off, at }] of Object.entries(board.tags)) { fine.add(on, off); grab("tag-" + id, scowGroup, at, [board.wide, 0.08, 0.36], on); }
       for (const l of HUT.l) block([(HUT.s[0] + HUT.s[1]) / 2, l, 1], [HUT.s[1] - HUT.s[0], 0.04, 2]);
     },
     // In a hand.
@@ -238,17 +230,8 @@ export function driverModel(scene) {
   const headOf = three(HEAD), liftFrom = three(LIFT), caught = three(SLING), hung = three([S - 0.1, -0.86, 2.2]), eye = new T.Vector3(), foot = new T.Vector3();
   let told = "";
   return {
-    group, scow: scowGroup, grabs, blocks, metal, hot,
+    group, scow: scowGroup, grabs, blocks,
     parts,
-    // Where a thing is on the scow, or null. The nearest, if there are several of a kind.
-    where(name, from = [0, 0]) {
-      let best = null, least = Infinity;
-      for (const g of grabs) if (g.name === name) {
-        const p = scowGroup.worldToLocal(g.getWorldPosition(new T.Vector3())), d = Math.hypot(p.x - from[0], -p.z - from[1]);
-        if (d < least) { least = d; best = [p.x, -p.z, p.y]; }
-      }
-      return best;
-    },
     // The nearest point of a thing from an eye in the town, in there by a share, or null. Some are long.
     nearest(name, eye, share = 1) {
       let best = null, least = Infinity;
@@ -271,7 +254,7 @@ export function driverModel(scene) {
     },
     // What somebody has in the hands, before an eye that looks this way.
     carry(what, eye, yaw, pitch) {
-      for (const id in homes) if (homes[id]) homes[id].visible = id !== what || id === "wood" || id === "ring" || id === "match";
+      for (const id in homes) homes[id].visible = id !== what;
       for (const id in hands) hands[id].visible = id === what;
       if (!what) return;
       hold.position.copy(eye);
@@ -338,7 +321,7 @@ export function driverModel(scene) {
         mesh.rotation.z = atan2(cz, cs - s);
         head.position.copy(three([CR.s + s, l, z]));
       }
-      door.rotation.y = door.rotation.y + ((ctl.door ? 1.9 : 0) - door.rotation.y) * 0.3;
+      ease(door, "y", ctl.door ? 1.9 : 0);
       wood.visible = !boiler.fire.lit && boiler.fire.wood > 0;
       const glow = boiler.fire.lit ? 0.25 + 1.9 * boiler.fire.glow : 0;
       hearth.material.uniforms.power.value = glow;

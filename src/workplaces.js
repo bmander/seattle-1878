@@ -6,7 +6,7 @@
 // key(event, down) and pick(hit), which tell whether they have dealt with it, release() when the
 // page loses the keyboard, leave(quiet), stands(year), redate(year), extend(terrain), within,
 // lively, and has(id) with show(id) for the links. What carries one can have walk(f, r, dt), for
-// steps forward and to the right in it, and timed, if the glass with the hours is there for whoever is aboard.
+// steps forward and to the right in it.
 const order = [
   { name: "railway", ride: true },
   { name: "tramway", ride: true },

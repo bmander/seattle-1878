@@ -1,5 +1,6 @@
 import * as T from "three";
 import { make } from "./hands.js";
+import { tool } from "./post.js";
 import { clamp } from "../maths.js";
 // Somebody at one's elbow who shows how a machine is worked: a card with what comes next, a gold line
 // round the thing to take hold of, a ring on the floor to stand in, and an arrow at the edge of the
@@ -26,13 +27,17 @@ export const guiding = {
 export function guideCard({ parts, tools, go }) {
   const box = $("guide");
   let told = "", shown = false;
-  const key = (k) => make("kbd", { textContent: k });
-  const button = (name, k, act, more = {}) => { const b = make("button", { type: "button", ...more, onclick: () => { act(); b.blur(); } }, make("span", { textContent: name }), key(k)); return b; };
-  const turn = button("", "G", () => guiding.set(!on), { className: "plain" }), take = button("Take me there", "T", go, { className: "take" });
+  const acts = new Map(); // by the key that each button names
+  const button = (name, k, act, className) => {
+    const b = tool(name, k, () => { act(); b.blur(); }, { type: "button", className });
+    acts.set(k.toLowerCase(), act);
+    return b;
+  };
+  const turn = button("", "G", () => guiding.set(!on), "plain"), take = button("Take me there", "T", go, "take");
   const dots = make("ol", { className: "parts" }, ...parts.map((name) => make("li", { title: name }))), head = make("small"), title = make("strong"), text = make("p"), why = make("p", { className: "why" }), live = make("p", { className: "live" }), said = make("div", {}, head, title, text, why);
   const body = make("div", { className: "step" }, dots, said, live, take);
   said.setAttribute("aria-live", "polite");
-  const row = make("div", { className: "row" }, turn, ...tools.map(([name, k, act]) => button(name, k, act, { className: "plain" })));
+  const row = make("div", { className: "row" }, turn, ...tools.map(([name, k, act]) => button(name, k, act, "plain")));
   const label = () => {
     turn.firstChild.textContent = on ? "Guide off" : "Guide me";
     turn.setAttribute("aria-pressed", String(on));
@@ -42,6 +47,8 @@ export function guideCard({ parts, tools, go }) {
   return {
     open() { box.replaceChildren(body, row); box.hidden = false; shown = true; told = ""; label(); },
     close() { if (shown) box.hidden = true; shown = false; },
+    // The keys of its buttons. Tells whether it was one of them.
+    key(k) { const act = acts.get(k); act?.(); return !!act; },
     // step is { part, title, text, why, live }, or null. live is a reading that changes all the time, and nobody reads it aloud. far tells whether there is a way to go.
     show(step, far) {
       take.hidden = !far;
@@ -63,12 +70,13 @@ export function guideCard({ parts, tools, go }) {
 }
 
 // --- The marks. ---
+const place = "gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);";
 // They shine through what stands before them, but fainter. The alpha of the picture is not theirs.
 const gold = (strong, through) => new T.ShaderMaterial({
   side: T.DoubleSide, transparent: true, depthWrite: false, depthTest: !through,
   blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
   uniforms: { strong: { value: strong } },
-  vertexShader: "void main(){vec4 p=modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*p;}",
+  vertexShader: `void main(){${place}}`,
   fragmentShader: "uniform float strong;void main(){gl_FragColor=vec4(1.,.8,.36,strong);}",
 });
 export function guideMarks(scene) {
@@ -79,10 +87,10 @@ export function guideMarks(scene) {
   const cone = new T.ConeGeometry(0.06, 0.16, 20).rotateX(PI).translate(0, 0.08, 0), arrow = both(cone), stem = both(new T.CylinderGeometry(0.02, 0.02, 0.14, 12).translate(0, 0.23, 0));
   const ring = both(new T.RingGeometry(0.24, 0.31, 40).rotateX(-PI / 2)), bar = both(new T.BoxGeometry(0.06, 0.05, 1.5)), post = both(new T.ConeGeometry(0.5, 1.3, 24).rotateX(PI).translate(0, 0.65, 0));
   const sides = Array.from({ length: 4 }, () => both(new T.BoxGeometry(1, 0.06, 1)));
+  group.visible = false;
   scene.add(group);
   const away = new T.Vector3();
   return {
-    group,
     hide() { group.visible = false; },
     // Points in the world: thing to take hold of, floor to stand on, high for the bar with its turn
     // about the upright, frame [x, z, long, wide, y], and beyond a place far off.
@@ -121,7 +129,6 @@ export function guideMarks(scene) {
 // copies lie a hair behind that, and at last its true depth comes back. So the line shows also where
 // something stands before the thing.
 const TURNS = 12, WIDTH = 0.0034; // copies, and the width of the line as a share of the height of the picture
-const place = "gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);";
 const only = (depth, func) => new T.ShaderMaterial({
   side: T.DoubleSide, transparent: true, colorWrite: false, depthFunc: func,
   vertexShader: `void main(){${place}${depth}}`, fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
@@ -190,7 +197,7 @@ export function guideEdge() {
   arrow.setAttribute("aria-hidden", "true");
   let shown = null;
   return {
-    // Where the arrow has to stand, from -1 to 1 across and up, and its turn, or null. For the tests.
+    // Where the arrow has to stand, from -1 to 1 across and up, or null.
     way(point, camera) {
       at.copy(point).applyMatrix4(camera.matrixWorldInverse);
       const behind = at.z > -0.05, { x, y } = at, p = behind ? null : at.clone().applyMatrix4(camera.projectionMatrix);

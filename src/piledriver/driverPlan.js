@@ -43,12 +43,12 @@ export function resistance(d, i) {
   return 3 + skin + 24 * min(1, d) + 470 * smooth(pan(i) - 0.9, pan(i) + 0.2, d) + 260 * max(0, d - pan(i) - 0.2);
 }
 
-// The three trades aboard. Somebody of the crew has each, or the visitor. Where one stands for it
+// The three trades aboard, by what they have. Somebody of the crew has each, or the visitor. Where one stands for it
 // is a matter of the things that belong to it, see driverControls.js.
 export const stations = [
-  { id: "fire", name: "Boiler", crew: "fireman" },
-  { id: "engine", name: "Hoisting engine", crew: "engineer" },
-  { id: "lines", name: "Lines and piles", crew: "foreman" },
+  { id: "fire", name: "the boiler", crew: "fireman" },
+  { id: "engine", name: "the engine", crew: "engineer" },
+  { id: "lines", name: "the lines and the piles", crew: "foreman" },
 ];
 export const EYE = 1.62;
 

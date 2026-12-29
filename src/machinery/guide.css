@@ -55,11 +55,6 @@
   color: #fff0d6;
   font-variant-numeric: tabular-nums;
 }
-#guide p[hidden],
-#guide .step[hidden],
-#guide button[hidden] {
-  display: none;
-}
 #guide button {
   min-width: 0;
   min-height: 30px;
@@ -85,15 +80,6 @@
   padding-top: 9px;
   border-top: 1px solid var(--border);
 }
-#guide kbd {
-  padding: 1px 5px;
-  border: 1px solid #ffffff38;
-  border-radius: 4px;
-  opacity: 0.8;
-}
-#guide .take kbd {
-  border-color: #17202a66;
-}
 #guideEdge {
   position: absolute;
   z-index: 4;
@@ -108,9 +94,6 @@
   font-size: 13px;
   white-space: nowrap;
   pointer-events: none;
-}
-#guideEdge[hidden] {
-  display: none;
 }
 #guideEdge.left {
   transform: translate(-24px, -50%);
@@ -128,30 +111,9 @@
   clip-path: polygon(50% 4%, 94% 90%, 50% 68%, 6% 90%);
 }
 main:has(#guide:not([hidden])) #aboard {
-  bottom: max(16px, env(safe-area-inset-bottom));
-}
-/* Where time matters aboard, the glass with the hours stays, without the rule of the years. */
-.timed footer {
-  bottom: max(16px, env(safe-area-inset-bottom));
-}
-.timed #years,
-.timed #days,
-.timed #note {
-  display: none;
-}
-.timed #timeline {
-  height: 48px;
-  margin: 0;
-  background: none;
-  border: 0;
-}
-.timed #strip {
-  top: 0;
-  width: min(396px, 100%);
-}
-main.timed:has(#guide:not([hidden])) #aboard {
   left: auto;
   right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
   transform: none;
 }
 #timeline.wanted #strip {
@@ -202,14 +164,10 @@ main.timed:has(#guide:not([hidden])) #aboard {
   /* The way ashore stands above the card. */
   main:has(#guide:not([hidden])) #aboard {
     bottom: calc(var(--foot, 169px) + 10px);
-    left: auto;
     right: 8px;
-    transform: none;
   }
-}
-@media (max-width: 860px) {
-  /* Below the card, and only while steam comes up. */
-  .timed:not(.steaming) footer,
+  /* The glass is below the card, and only while the hours are of use. */
+  .timed:not(.hastening) footer,
   .timed #trip {
     display: none;
   }
@@ -217,11 +175,8 @@ main.timed:has(#guide:not([hidden])) #aboard {
     bottom: max(8px, env(safe-area-inset-bottom));
     width: calc(100vw - 16px);
   }
-  .timed.steaming #guide {
+  .timed.hastening #guide {
     bottom: calc(max(8px, env(safe-area-inset-bottom)) + 58px);
-  }
-  main.timed:has(#guide:not([hidden])) #aboard {
-    right: 8px;
   }
 }
 @media (max-height: 520px) {

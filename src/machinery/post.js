@@ -121,9 +121,12 @@ export function offers(clock, eager = false) {
     wait(seconds) { called = clock() + seconds; },
     end: () => beckon(me, ""),
     // Up on something that carries one, and down again. The button is for the way down then.
-    ride(on) {
+    // timed: the glass with the hours stays for whoever is aboard, see ribbon.js.
+    ride(on, { timed = false } = {}) {
+      const { classList } = document.querySelector("main");
       carries(on ? me : null);
-      document.querySelector("main").classList.toggle("aboard", on);
+      classList.toggle("aboard", on);
+      classList.toggle("timed", on && timed);
       called = -Infinity;
       if (!on) beckon(me, "");
     },
