@@ -37,7 +37,10 @@ The hill was 3 to 8 m too high east of the avenue and hid the houses from FA and
 * **BE0175** has a roof that rises to a point, with the flue in it.
 * **BE0083** and **TF0456** stand in GA. TF0452 and TF0460, which the map of April 1888 has, are not there yet, so GA is a little older than that map.
 
-* **BE0254** at the right edge of EX is a long low house of 22.6 m, as on the map of 1893. Its west part is pale, its east part dark, and a small gable stands between them.
+* **BE0254** at the right edge of EX is a long low house of 22.6 m, as on the map of 1893. Its west part is pale, its east part dark, and a small gable stands between them. BC of 1882 has a smaller house at its north west end, which is now VC0013 and goes when the row comes.
+* **BE0320, 1124 Norman.** EX and FA meet within 0.5 m on the place of the map of 1893. CG and CH of about 1885 have a house of the same plan 7 m north west of it. That is VC0011 now, and it goes when BE0320 comes, about 1888. Whether it was moved or built anew is open.
+* **BE0332**, below the camera of CG, has in EX a gable of upright boards and a low front under a lean roof, with a small window, a tall one, a door and another tall window. The lines of sight of CG and EX to the peak of the gable meet within 0.3 m, about 3 m south of the map. In CG the part before the gable has a gabled roof, so VC0012 is the house until about 1888. The right end is outside the picture and is a guess.
+* **BE0079 and TF0461** have a roof across and white walls in GA, and their places and heights come from it. **BE0130** is not yet there in EX.
 * **BE0103, BE0180, BE0199, BE0200, BE0203 and BE0213** have white walls in EX. BE0180, BE0200, BE0203, BE0250 and BE0254 stand 2 to 5 m south east of the map there, and the houses west of them do not. The map may be off here, so they stand where EX has them.
 * **Eight sheds east of the avenue**, VC0001, VC0003 and VC0005 to VC0010, and VC0002 on the open ground of Norman Street stand in EX. No map has them.
 * **BE0187** stands 14 m south of its place on the map of 1893. GA, EX and FA show its long white wall, and the three lines of sight meet within 1.2 m, inside Charles Street. So it was there in 1887 and still in 1898.
@@ -50,6 +53,7 @@ The hill was 3 to 8 m too high east of the avenue and hid the houses from FA and
 
 ## Guesses and open questions
 
+* FA has only a few points that another picture shows too. The houses of FB, EZ, EY and EU on the same slope could tie it down better, and nobody has done that yet.
 * That the double house in FA is BE0366 is a guess. Its gable is 6.8 m wide and that of the map 9.4 m.
 * The colours, the sides away from the cameras and the days between two pictures are guesses. The models list the openings that a photograph shows as `seen` and the others as `guessed`.
 * The distance of VC0001 rests on one picture and is good to about 6 m.
