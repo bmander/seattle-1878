@@ -21,7 +21,8 @@ import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey
 import { refit } from "./src/survey/fitSolver.js";
 import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/survey/photoGeometry.js";
-import { leanPhotographs } from "./src/survey/lean.mjs";
+import { views as allViews } from "./src/survey/controls.js";
+import { laterMarks, leanPhotographs } from "./src/survey/lean.mjs";
 import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
@@ -143,6 +144,8 @@ write(dir + "later/city.gz", lines(later.records));
 copy("data/later/samples/gallery.json", dir + "later/gallery.json");
 await build({ entryPoints: ["src/later/gallery.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "gallery.js", plugins: [landmarks] });
 write(dir + "later.html", read("src/later.html", "utf8").replace("/*APP*/", () => versioned("gallery.js")));
+// A tile that the last bake left empty would stay behind.
+rmSync(dir + "coast", { recursive: true, force: true });
 for (const folder of ["books", "sound", "coast", "survey", "distance", "tower"])
   cpSync("public/" + folder, dir + folder, { recursive: true });
 // The meshes of 1878 packed closer, see pack.mjs. Kept in build/ like the streets below.
@@ -248,6 +251,7 @@ write(dir + LAND_FILE, first);
   }
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
+  write(dir + "survey/marks.gz", gzipSync(JSON.stringify(laterMarks(allViews)), { level: 9 }));
 }
 // Where the old maps show a building, for its panel.
 write(dir + OLD_MAPS, gzipSync(read(placed), { level: 9 }));

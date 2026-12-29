@@ -8,6 +8,9 @@
 "wharf:king": {"name": "Wharf at King Street", "part": "king-coal-wharf"},
 "wharf:king-early": {"name": "First decks at King Street", "part": "king-coal-wharf", "end": 1880, "why": "Glover draws them in 1878. A photograph of October 1880 no longer has them."},
 "wharf:king-later": {"name": "Later decks at King Street", "part": "king-coal-wharf", "start": 1880, "why": "A photograph of October 1880 is the first to show them. The fire of 1889 took them."},
+"yard:1880": {"name": "Street along King under construction", "part": "king-coal-wharf", "start": 1880, "end": 1881, "why": "AS of 15 October 1880 shows the bare caps and stringers, the timber beside them and a row of coal cars. How long the work took is a guess."},
+"wharf:king-street": {"name": "Street along King", "part": "king-coal-wharf", "start": 1881.0, "why": "AS of October 1880 shows it half planked. The day it was done is a guess."},
+"mill:king": {"name": "Open shed and chimneys behind the sash works", "part": "king-coal-wharf", "start": 1880, "end": 1884, "why": "AT of October 1880 shows them. No other picture settles how long they stood. The end is a guess."},
 "rails:king": {"name": "Seattle and Walla Walla Railroad", "part": "king-yard-tracks"},
 "rails:": {"name": "Railway to Lake Union", "part": "coal-railway-pike"},
 "cars:": {"name": "Coal cars at Pike Street", "part": "coal-railway-pike"},
@@ -65,6 +68,17 @@
 "yard@-197,493": {"name": "Yard plant", "start": 1876, "end": 1883.35, "why": "It grew where the later walk of Second Street and the board fence beside it came. The day is a guess."},
 "fence@-253,-515": {"name": "Fence on Cherry Street", "end": 1879.83, "why": "It stood where the shops west of Second and Cherry came, which the map of 1884 shows. The day is that of the first of them, a guess."},
 "fence@-232,-521": {"name": "Fence on Second Street", "end": 1879.83, "why": "It stood on the ground of the house at Second and Cherry, which the map of 1884 shows. The day is a guess."},
+"tree@-559,-829": {"name": "Tree by the shore", "end": 1880.3, "why": "AC of about 1881 looks across this ground to the livery stable, and no tree stands there. The day is a guess."},
+"tree@-569,-820": {"name": "Tree by the shore", "end": 1880.3, "why": "AC of about 1881 looks across this ground to the livery stable, and no tree stands there. The day is a guess."},
+"tree@-564,-819": {"name": "Tree by the shore", "end": 1880.3, "why": "AC of about 1881 looks across this ground to the livery stable, and no tree stands there. The day is a guess."},
+"tree@-569,-813": {"name": "Tree by the shore", "end": 1880.3, "why": "AC of about 1881 looks across this ground to the livery stable, and no tree stands there. The day is a guess."},
 "tree@-206,-298": {"name": "Street tree", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no tree there. The day is that of the first building work, a guess."},
-"yard@-206,-298": {"name": "Yard plant", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no plant like it there. The day is that of the first building work, a guess."}
+"yard@-206,-298": {"name": "Yard plant", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no plant like it there. The day is that of the first building work, a guess."},
+"fence@-274,324": {"name": "Boards north of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-269,340": {"name": "Fence of the yard north of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-221,268": {"name": "Boards on the west side of Second", "start": 1872.2, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-255,260": {"name": "Boards on the lane south of Pike", "start": 1875.97, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-261,257": {"name": "Boards on the lane south of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"walk@-258,322": {"name": "Plank walk on the north side of Pike", "start": 1874.78, "end": 1883.3, "why": "BZ, of about 1883, has churned earth here and no planks. The day they went is a guess."},
+"walk@-258,305": {"name": "Plank walk on the south side of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, has a wider walk here at another height, R-pike-1. The day it came is a guess."}
 }

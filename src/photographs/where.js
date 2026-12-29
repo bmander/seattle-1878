@@ -5,6 +5,7 @@ const areas = [
   ["Lake Union, Brooklyn and Ballard", [-Infinity, 3000, Infinity, Infinity]],
   ["Beacon Hill", [-300, -Infinity, Infinity, -1700]],
   ["The bay and the wharves", [-Infinity, -Infinity, -530, Infinity]],
+  ["Queen Anne Hill, Lake Union and Capitol Hill", [-Infinity, 1000, Infinity, 3000]],
   ["Pike Street and Denny Hill", [-530, 250, 100, 1000]],
   ["First Hill", [150, -1700, Infinity, 1000]],
   ["Commercial Street and the south end", [-530, -1700, -370, -650]],
