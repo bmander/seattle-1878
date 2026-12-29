@@ -164,6 +164,8 @@ register("fire-headquarters", (raw) => raised(raw, 0.3, [0, -10], [[-12.8, -8.8]
   for (let i = 0; i <= 7; i++) kit.post([box[0] + 0.15 + (i * 9.5) / 7, box[1] + 0.15], deck + 0.9, deck + 2.7, 0.18, "tan");
   for (const s of [-1, 1]) for (const v of [-7.7, -5.4, -3.4]) kit.post([s * 4.75, v], deck + 0.9, deck + 2.7, 0.18, "tan");
   kit.hip(box, deck + 2.7, 1.9, { over: 0.9, trim: "tan" });
+  // The same at the back, lower. In DA its broad roof breaks the south slope over a dark open side.
+  volume(kit, [-4.35, 0.6, 4.35, 9.1], eave - 1.1, eave + 0.8, { ...none, on: "clapboard", paint: "brown", trim: "tan", storeys: 1, first: 0 }, { roof: "hip", rise: 2.4, over: 0.6, trim: "tan" });
   // The tower for hoses and bell at the back. The map of 1893 gives 65 feet, and so does CX.
   const t = [9, 2, 13, 6.3], th = 13.4;
   volume(kit, t, 0, th, { ...none, storeys: 3, first, bays: 1, window: "brick" });
