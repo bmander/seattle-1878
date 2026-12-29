@@ -123,6 +123,12 @@ export const WINDOWS = {
   hotelbank: w(1.35, 3.4, 0.5, 2, 1, 0, 0, 0.32, 1, 1, 3),
   // The Lumber Exchange, as CY shows its north side.
   office: w(1.4, 2.05, 0.72, 0, 2, 0.45, 0, 0.2, 1, 1, 0),
+  // The B. F. Day School in Fremont: the pairs of its ends, the threes of its fronts and
+  // the low ones of its basement.
+  daypair: w(1.25, 3.12, 1.12, 0, 2, 0.38, 0, 0.2, 3, 2, 2),
+  daythree: w(1.42, 3.12, 1.12, 0, 3, 0.42, 0, 0.2, 3, 2, 2),
+  daylow: w(1.25, 1.3, 0.15, 0, 2, 0.38, 0, 0.2, 3, 1, 0),
+  daylowthree: w(1.42, 1.3, 0.15, 0, 3, 0.42, 0, 0.2, 3, 1, 0),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));
