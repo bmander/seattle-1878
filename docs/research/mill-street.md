@@ -44,7 +44,7 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **The low house with the bills, XA0009, and the drug store, XA0008.** Both are in EA only.
 * **The bank corner, XA0007.** Two floors of wood with a cut corner, a deep cornice on brackets, two urns and a tall sign on the roof. In DX the words UNION TICKET OFFICE are over the corner door, and the lawyers Peterson and Faden have the window above.
 * **The frame block, XA0011.** ED has a light front of two floors beside it, with one cornice over some 20 m. It stands on the ground of 17 Mill Street.
-* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it.
+* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it. The camera of DW stands 2.4 m over the floor of its balcony, and the picture was probably taken from there. So its front is set behind that camera.
 * **The furniture store, XA0013.** The map has it clad in iron, and EA has FURN on a sign over the walk.
 * **The Korn Building, XA0010.** Three floors of brick at the corner of South Second, with a cut corner and a porch. DZ was taken on the day before the fire, from the corner across.
 
@@ -61,6 +61,9 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **604 and 606, XA0002 and XA0003.** A plain front with the board of a dress maker, and a front with a cornice in two steps.
 * **608 and 610, XA0004.** Low shops of 1878 with new fronts under one roof over the walk.
 * **The Masonic Hall, XA0005.** The hall of 1878 with a false front, two cornices and a pediment.
+* **Front Street 612 to 616, XA0015.** One stepped front of boards on the shops of 1878, S506 to S508. DV and DW both have it. Its ends and its step are within 3 pixels of the edges of those shops.
+* **The new front of Yesler Hall, XA0016.** DW has it and DV does not, so it was built in the winter of 1886 to 1887. Its width and the side to Cherry Street are guesses.
+* **Front Street 56 to 60, LK0010 to LK0012.** Drawn anew: a cove with ribs under a slope of tin, narrow windows in groups, and a small gable on no. 59. DW, DY and EC put the fronts 1 to 3.5 m farther west than the maps and the side walls 1 to 2.6 m farther north. CC has the back of the row 3 m farther north too. CO and CP have the back walls on the line of the map.
 * **The curb, XA0006.** A dark pole, a pale one with five arms, a third with arms both ways, a lamp on a base of brick, a ramp, and a tree cut back to two stems.
 
 ## What is guessed
@@ -74,4 +77,6 @@ The error is the root of the mean square. To test the fit, each house was left o
 
 * The two corners of the hotel that lie farther up Mill Street are 4 to 7 pixels off in DX and EA. Both cameras want the hotel shorter there.
 * DU, EB and EC were not solved again.
-* Front Street north of the Masonic Hall follows the maps.
+* **Front Street 61 to 66, LK0013 to LK0016**, should move with 56 to 60. DW and DY have the gable of the Safe Deposit Building at (-332.2, -486.0), and the south side of the bay window of no. 63 at (-332.1, -479.5). The scene has them 3 to 4 m farther east and south. Number 61 has its new south wall and front line. Its north wall and the others stand by the map, for they belong to another part of the work.
+* Front Street beyond Cherry follows the maps.
+* **Mill and Commercial.** S105, the corner of 1878, ended in 1889 in the scene. EA has a low drug store there and the map of 1888 has other houses, so it ends in 1886.4 now. The day is a guess.
