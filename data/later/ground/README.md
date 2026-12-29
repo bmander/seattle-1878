@@ -84,5 +84,12 @@ estimated from the corners beside them.
 out along it. `wires` is the first year of the
 poles that the program sets along a street with shops, where a photograph shows none before.
 
+`gravel` true gives an earth street pale gravel with the wheel tracks in it, as Linden Avenue has in FJ.
+A yard may have `worn` lines, `[{line, wide, share}]`: there the grass is trodden down to gravel, all of it at a `share` of 1.
+A fence of the style `hedge` is a clipped hedge, 1.6 m high.
+The kind `wild` strews plants over an outline by a rule. `per` gives for each sort how many stand on a hundred square metres
+and the least and the most height in metres. They keep clear of houses and streets, and no single one is real. The sorts for
+open ground are `grass`, `fern`, `bramble`, `weeds` and `stone`, besides the trees, shrubs and stumps.
+
 `start` is the best single year inside `built`. What lies beyond the Sanborn sheets rests on
 Koch and on the present street, and is good to about 100 m.

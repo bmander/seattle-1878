@@ -41,7 +41,7 @@ The school district gives May 1892 for the opening, PCAD September. The scene op
 | Ridge | 16.2 m |
 | Chimneys | 19.8 m |
 
-Curtis stood across the street some seven metres above the ground, perhaps at a window.
+Curtis stood across the street on rising ground. The picket fence at the right edge of FJ shows it. Its near end is at the east edge of Linden Avenue and stands about 4.2 m above the foot of the school, and it climbs one metre in six from there. On the flat ground that the scene had, the pickets would be 2.7 m high. On the slope they are 1.9 m high, as the clods of earth and a stake before the camera also need it, and the camera is some two metres above the grass. The ground east of the avenue was raised to that. How it goes on behind the camera is a guess. It was not checked against a survey of today.
 
 FH and FI are solved together, with one eye and one lens. The marks are the eaves of the school, the engine house, two churches with their spires, the Shorey House, the railway trestle in the lake and the shore. The school fits to about a pixel. The spires at Edgewater fit sideways and come out some seven pixels high, for the ground there is known on a coarse grid only. The eye is on the north slope of Queen Anne Hill, good to about 50 m. The marks do not say how high it was above the ground. The stumps before it come out as thick as in life when it stands some seven metres above the ground of the scene, which is too coarse there to show a brow.
 
@@ -51,7 +51,24 @@ The picture of 1900 and FJ show a bare lot without a tree of the old forest. A f
 
 - In 1900 clipped green hides the foot of the south and the east wall, short grass covers the lot, and one thin bare tree stands before the south front.
 - In about 1902 the hedge is gone and the yard is gravel and thin grass. Four young street trees stand just inside the fence on Linden Avenue, without leaves. The tallest, by the entry, is some nine metres high.
+- The rails lie on the outer faces of the posts, one at the top and one at half height. In 1900 the post at the south-east corner is thicker and has a pointed cap.
+- In 1900 the brick cheeks of the steps come down in a curve under a pale coping, and brush stands on the sky line to the west.
+- In FJ gravel covers the whole street, with darker wheel tracks. Earth and stones lie on the slope before the camera. Downpipes run down the walls of the front, and five dark posts of uneven height stand in the gap of the fence.
+- In FH a dark slope of grass and brush falls away to the west and south of the school, with pale footpaths. One comes up to the south-west corner. Another runs down the slope farther south.
+- In the panorama of about 1908 low scrub and what looks like bracken cover the bank on the west side.
 - A flagpole of about 28 m stands by the fence, and a white pole with four cross arms in front of the entry.
+
+The scene has the yard in two states, before and after the addition. `python3 -m seattle.fits.fit_b_f_day_yard` writes both to `data/later/ground/yards-day-school.json`.
+
+| | 1892 to 1901 | from 1901 |
+|---|---|---|
+| Lot | short grass, worn bare at the steps and along the paths | gravel, with grass left at the walls and at the back |
+| At the walls | shrubs from 1893, a clipped hedge from 1896 | grass and weeds |
+| Trees | one thin tree before the front | four street trees |
+| West bank | ferns, brambles, fireweed and stumps, from 1896 brush | brush, bracken and long grass, with the footpath |
+| Across the street | grass | grass, earth, stones, the picket fence |
+
+The stones of FJ and the street trees stand where the picture has them. Single tufts, ferns and weeds are strewn by a rule, so many to a hundred square metres, and none of them is real. What grows there is a guess too, for the plates show only its height and tone: sword fern, bracken, blackberry, salal, dock, fireweed and daisies are common on such ground here. The years of the shrubs and of the hedge before 1900 are guesses.
 
 ## The slopes round it in 1902
 
@@ -79,5 +96,7 @@ FH shows the hill below the school full of houses. 40 houses and stores were add
 - The north side is in none of the pictures. It has the windows of the south side.
 - The doors on the west side are taken to be as those on the east. The panorama of 1908 shows only a deep shadow there.
 - What the school looked like inside is not known. The halls behind the arches are made up.
+- How far the picket fence of FJ ran on to the east.
+- The panorama of about 1908 has a long low shed at the south-west corner. FH does not show it, so it is not in the scene.
 - How far the south fence stood from the school, and where the fence ran on the other two sides.
 - The ground of the yard on the west side. Fremont Avenue was cut down later, and [a picture of 1909](https://digitalcollections.lib.washington.edu/digital/collection/lee/id/60) shows the new bank.

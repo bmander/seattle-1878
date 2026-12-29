@@ -15,9 +15,9 @@ from seattle.paths import DATA
 
 HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
-KINDS = {'street', 'rail', 'deck', 'fill', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth', 'plants', 'bare', 'pole line', 'wall'}
-STYLES = {'low pickets', 'pickets', 'boards', 'low boards', 'rails'}
-SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump', 'street'}
+KINDS = {'street', 'rail', 'deck', 'fill', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth', 'plants', 'bare', 'wild', 'pole line', 'wall'}
+STYLES = {'low pickets', 'pickets', 'boards', 'low boards', 'rails', 'hedge'}
+SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump', 'street', 'stone', 'grass', 'fern', 'bramble', 'weeds'}
 
 
 def bounds(r, bad):
@@ -107,6 +107,9 @@ def main():
         elif r['kind'] == 'wall':
             if r.get('surface') not in (None, 'stone') or not isinstance(r.get('level'), (int, float, list)) and not r.get('height'):
                 bad.append(f"{r['id']}: surface, or neither level nor height")
+        elif r['kind'] == 'wild':
+            if not r.get('per') or any(k not in SORTS or len(v) != 3 or not 0 < v[0] <= 150 or not 0 < v[1] <= v[2] < 30 for k, v in r['per'].items()):
+                bad.append(f"{r['id']}: per, which is how many on 100 square metres and from what height to what")
         elif r['kind'] == 'bare':
             if not isinstance(r.get('start'), (int, float)) or 'outline' not in r:
                 bad.append(f"{r['id']}: start or outline")

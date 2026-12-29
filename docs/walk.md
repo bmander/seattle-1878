@@ -64,6 +64,7 @@ Trees, brush and grass follow the date on the slider. The town was painted for t
 
 * `src/season.js` has the calendar of each kind of plant: when it comes into leaf, turns, falls and blooms. The shaders of the town, of the hills and of the later yards all ask there. No two trees keep the same date.
 * `trees.look()` and `trees.leaf()` in `seattle/trees.py` mark the plants of the bake with their kind. The hardwoods of `foliage.py` have one already. For those planted by hand the pictures do not tell, so their height decides: brush, a fruit tree, or else an alder or a maple.
+* Long grass, ferns, brambles and weeds are drawn in `src/herbs.js`. They stand only where a record strews them, so far round the B. F. Day School. Farther than some ninety metres from the eye the colour of the ground stands for them.
 * The bare boughs are a second atlas in `src/horizon.js`, drawn from the same seed as the crowns in leaf.
 * `node test/check-season.mjs` tests this.
 
