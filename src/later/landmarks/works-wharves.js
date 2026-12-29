@@ -5,7 +5,7 @@
 // improvement-b: a warehouse of the Oregon Improvement Company built on the same ground after the
 // fire, with a roof on bowed trusses, from pictures of 1891 and 1895. Its neighbour A and the sheds
 // on Yesler's and Hatfield's Wharf are in new-docks-1890.js.
-// yesler-freight and yesler-store: before the fire, plans from the map of 1888; their looks are guesses.
+// The two freight houses at the end of Yesler's wharf before the fire are in ocean-dock-yesler.js.
 // hay-warehouse: Harrington & Smith, 1888.
 // colman-dock, west-seattle-ferry: map of 1893 and Koch. schwabacher-warehouse: a picture
 // taken after the fire, from the railway.
@@ -39,31 +39,6 @@ register("improvement-b", (kit, record, plan) => {
   cargo(kit, [-w / 2, d / 2 + 2, w / 2, d / 2 + 6], 8);
 });
 
-register("yesler-freight", (kit, record, plan) => {
-  // An L of two hipped sheds at the corner of the wharf.
-  onDeck(kit);
-  const { w } = plan.q, f = shed(kit, "weathered"), n = [-w / 2, -plan.q.d / 2, w / 2, -plan.q.d / 2 + 11], s = [w / 2 - 12.4, n[1], w / 2, n[1] + 25.5], high = 4.4;
-  const path = [[n[0], n[1]], [n[2], n[1]], [s[2], s[3]], [s[0], s[3]], [s[0], n[3]], [n[0], n[3]]];
-  path.forEach((a, i) => kit.wall(a, path[(i + 1) % 6], high, f));
-  kit.hip(n, high, 3.1, { over: 0.45, skin: "roof/shingle", trim: "weathered" });
-  kit.hip(s, high, 3.3, { over: 0.45, skin: "roof/shingle", trim: "weathered" });
-  for (const x of [w * 0.16, w * 0.42, w * 0.84]) slider(kit, path[0], path[1], x, { wide: 3.2, high: 3.4, skin: "weathered", trim: "weathered" });
-  for (const x of [6, 18]) slider(kit, path[1], path[2], x, { wide: 3.2, high: 3.4, skin: "weathered", trim: "weathered" });
-  for (const x of [8, 20]) slider(kit, path[4], path[5], x, { wide: 3.2, high: 3.4, skin: "weathered", trim: "weathered" });
-  cargo(kit, [n[0] + 3, n[3] + 1.5, s[0] - 2, n[3] + 9], 12);
-});
-
-register("yesler-store", (kit, record, plan) => {
-  // The freight warehouse of two floors at the end of the north arm, with a sign painter's shop.
-  onDeck(kit);
-  const { w, d } = plan.q, f = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", storeys: 2, first: 3.8, window: "sash", foot: "boards", lit: 0.25 });
-  const h = hall(kit, { size: [w, d], high: 6.8, rise: 2.7, facade: { ...f, bays: 2 }, side: { ...f, bays: 6 }, trim: "weathered" }), [a, b, c, e] = h.path;
-  kit.sign("YESLER'S FREIGHT WAREHOUSE", b, c, 3.7, 0.75, { board: "white", ink: "black" });
-  slider(kit, a, b, w / 2, { wide: 3, high: 3.2, skin: "weathered", trim: "weathered" });
-  for (const x of [5.5, 16, 26]) for (const [p, q] of [[b, c], [e, a]]) slider(kit, p, q, x, { wide: 3, high: 3.2, skin: "weathered", trim: "weathered" });
-  cargo(kit, [w / 2 + 1, -d / 2, w / 2 + 3, d / 2], 8);
-});
-
 register("hay-warehouse", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, f = shed(kit, "weathered"), h = hall(kit, { size: [w, d], high: 4.4, rise: 2.5, along: "u", facade: { ...f, attic: 1, window: "loft" }, side: f, trim: "weathered" }), [a, b, c, e] = h.path;
@@ -77,17 +52,18 @@ register("hay-warehouse", (kit, record, plan) => {
 register("colman-dock", (kit, record, plan) => {
   // From the avenue to the water: hay and feed with an office, the dock warehouse, the waiting room.
   // Photograph CW shows the south sides and the ends to the bay of the first two: a gable 7 m high
-  // over the hay, and a roof of one slope, high on the south side, over the warehouse.
+  // over the hay, and a roof of one slope, high on the south side, over the warehouse. The long
+  // sides are dark in it and the ends to the bay pale.
   onDeck(kit);
   const { w, d } = plan.q, y = -d / 2, f = kit.facade({ on: "boards", paint: "grey", trim: "white", window: "sash", first: 4.2, foot: "boards", bays: 3, ground: "shop" });
-  const wide = w, deep = 22, s = shed(kit, "grey"), high = 4.4, rise = 2.5;
-  hall(kit, { at: [0, y + deep / 2], size: [wide, deep], high, rise, facade: f, side: s, skip: ["back"], trim: "weathered", skin: "roof/weathered" });
+  const wide = w, deep = 22, s = shed(kit, "grey"), dark = shed(kit, "slate"), high = 4.4, rise = 2.5;
+  hall(kit, { at: [0, y + deep / 2], size: [wide, deep], high, rise, facade: f, side: dark, skip: ["back"], trim: "weathered", skin: "roof/weathered" });
   kit.wall([wide / 2, y + deep], [-wide / 2, y + deep], high, s, { gable: rise });
   kit.sign("HAY, GRAIN & FEED", [-wide / 2, y], [wide / 2, y], 3.6, 0.65, { board: "white", ink: "black" });
   kit.fine(() => kit.bar(kit.onWall([-wide / 2, y + deep], [-wide / 2, y]), 10.6, 12.3, 2.6, 3.4, 0.06, "plain/white"));
   const [r, l, v0, v1] = [wide / 2, wide / 2 - 8.7, y + deep, y + deep + 21.4], tall = 5.7, low = 3.1;
   kit.wall([l, v1], [l, v0], tall, s);
-  kit.wall([r, v0], [r, v1], low, s);
+  kit.wall([r, v0], [r, v1], low, dark);
   kit.wall([r, v1], [l, v1], low, s, { peak: 1, gable: tall - low });
   kit.lean([l, v0, r, v1], low, tall - low, { up: "left", over: 0.3, skin: "roof/weathered", trim: "weathered" });
   // Two dark doors with round heads on the south side.

@@ -5,7 +5,7 @@ depth hypothesis in the street grid. Never write these picks to the solve.
 """
 import json
 from seattle.paths import DATA
-from seattle.builders import stacy, south_columbia
+from seattle.builders import stacy, south_columbia, hillside_1878
 from math import ceil, cos, pi, sin
 from seattle.grades import bench
 from seattle.builders.middle_distance import tree
@@ -19,29 +19,26 @@ def ray(u,v,x):
 # Pick, west rake X (centre for cross ridges), length, width, drop,
 # wall finish, short name, evidence. Local positive Y goes towards Marion.
 rows = {
- 70:(584,571,None,10,5.58,3.05,1,'Porch cottage on Front',
-     'The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.'),
+ 70:(584,571,None,5.66,5.58,3.05,1,'Porch cottage on Front',
+     'The narrow attic sash sits above a shallow full-width porch. S and F show two windows and a door at the right behind it. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326. S shows the ridge end about 6 m behind the front.'),
  71:(700,580,None,9.7,5.25,2.82,1,'Two windows and a side entry',
      'Both wharf views show two tall windows facing Front, with the entrance set back to the right. G separates the chimneys and the receding roofs. Point 325 locates the gable. S and F show the second part as its own gable, with the ridge running south, a porch in the corner and a chimney. G gives the distance of its ridge from the street, and the valley of the two roofs agrees. The rear is not seen.'),
  11:(789,440,None,5.02,5.5,2.85,1,'White house below Second',
-     'Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain.'),
+     'Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. S and F show a lower part across the front under a dark lean-to roof, white, with one window. Its south end, the door and the foot of the wall are hidden by trees. The junction at the rear is uncertain.'),
  477:(870,583,-302.72,9.4,8.72,2.32,20,'Low gable at Front and Columbia',
-      'The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side.'),
+      'The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. S gives the front: a window and a door in one white frame, a window, and the open end of a side porch under the longer slope of the roof. The south wall behind the porch is a guess, and so are the steps to the west door, whose foot the fence hides.'),
  484:(1108,501,-261.4,4.64,3.6,1.85,1,'White cottage by the uphill walk',
       'Look for the two windows at different distances from the peak and the long low roof on the left. A small dwelling with a south porch occupies this part of block 37 in 1884. The similar plan helps place the cottage, though it cannot date it. S sets the narrow gable and the lean-to to its north. The depth of 4.6 m follows the plan.'),
  485:(1175,431,stacy.TIP,stacy.DEPTH,stacy.SPAN,stacy.DROP,2,'Veranda house at Second and Columbia',
-      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. Peterson shows the plank walk climbing across Second beside the pickets. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.'),
+      'The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts and retaining boards from the two 1886 prints. S has a plain white board at the edge of the porch roof in place of their railing, and tight boards in place of their pickets. Peterson shows the plank walk climbing across Second beside the fence. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.'),
 }
 rows.update(south_columbia.rows())
 # Preserve the independent F pick for the roof first traced there.
 front = {477:(1539,455)}
 controls = {11:248,70:326,71:325}
 over = .32
-# Floors at the level of the plank walk on Front. G shows its height and S the
-# bases of the walls. The lots behind stay lower.
-floors = {70:-47.55,71:-47.75,477:-47.85}
-# The gable of 70 covers its porch, so the wall stands back from the point.
-porch = {70:1.69}
+# G shows the wall of 70 close behind the verge, and its porch before it.
+porch = {70:.06}
 
 def anchor(n):
     if n in controls:
@@ -60,6 +57,7 @@ def parts(n):
     if n==485:lots.append(stacy.kitchen(lots[0]))
     if n==497:lots.append(south_columbia.north(lots[0]))
     if n==71:lots.append([x+7.64,y-w/2-1.645,5.6,3.29,0])
+    if n==11:lots.append([x+over-1,y+.325,2,6.15,0])
     if n==484:lots.append([X+.21,y+w/2+1.65,d-.54,3.3,0])
     return [[round(k,5) for k in p] for p in lots]
 
@@ -97,6 +95,7 @@ def grade(x,y,h):
 
 def house(t,n):
     if n==485:return stacy.build(t,parts(n),anchor(n))
+    if n in hillside_1878.houses:return hillside_1878.houses[n](t,*map(float,anchor(n)))
     X,Y,d,w,_ = parts(n)[0]
     x,y,z=anchor(n)
     drop,paint=rows[n][5:7]
@@ -108,9 +107,6 @@ def house(t,n):
     floor=min(e-(4.95 if two else 2.12),max(t.land(west,Y)+.36,e-(6.35 if two else 3.82)))
     if n in south_columbia.houses:
         floor={497:-35.76,498:-39.02}[n]
-    # The lowest house fronts stand on the fill, with the sills just
-    # above the timber edge. The rake picks fix the ridge independently.
-    if n in floors:floor=floors[n]
     treads=[]
     def deck(x0,x1,y0,y1,h):
         B(22,(x0+x1)/2,(y0+y1)/2,h-.18,x1-x0,y1-y0,.18)
@@ -205,8 +201,7 @@ def house(t,n):
             level()
     level()
     wall(X,Y,d,w,e+.04)
-    reach=porch.get(n,0)
-    gable(X-reach/2,Y,d+reach,w,z,e)
+    gable(X,Y,d,w,z,e)
 
     # Opening patterns belong to the particular elevation in the scans.
     if n in south_columbia.houses:
@@ -272,35 +267,6 @@ def house(t,n):
             # Tall stack immediately behind the dark verge in Peterson.
             B(17,west+1.84,Y+.03,z-1.03,.55,.57,2.15)
             B(17,west+1.84,Y+.03,z+1.02,.69,.71,.15)
-        if n==498:
-            B(17,east-.74,Y+.57,z-1.64,.48,.55,2.43)
-    elif n==70:
-        front=west-reach
-        opening(front,Y,e+.13,.71,1.39)
-        deck(front,west,south,north,floor)
-        B(paint,front+.06,Y,e-.42,.14,w,.46)
-        for k in range(4):
-            v=south+.09+(w-.18)*k/3
-            B(16,front+.07,v,t.land(front,v)-.2,.17,.17,floor-t.land(front,v)+.05)
-            B(1,front+.07,v,floor,.14,.14,e-.42-floor)
-        for k in (.45,.95):
-            for a,b in ((south,Y-.9),(Y+.9,north)):t.pole(1,(front+.07,a,floor+k),(front+.07,b,floor+k),.045,N=4)
-        # A level gangway crosses the low ground from the walk.
-        deck(-304.4,front,Y-.7,Y+.7,floor)
-        for k in [-1,0,1]:opening(west,Y+k*1.59,floor+(.7 if k else .04),.91,1.74 if k else 2.39,door=not k)
-    elif n==71:
-        # The south part has its own gable, which runs into the main roof.
-        # Its porch fills the corner.
-        a,b,L,D,_=parts(n)[1]
-        wall(a,b,L,D,-43.96)
-        gable(a,(Y+b-D/2)/2,Y-b+D/2,L,-41.25,-43.92,True)
-        v=south-1
-        B(17,a,v,-42.4,.51,.61,2.2)
-        B(17,a,v,-40.35,.65,.77,.15)
-        for k in [-1,1]:opening(west,Y+1.13*k,e-2.2,.72,1.5)
-        gallery(a-L/2-1.7,a-L/2,b-D/2,south,-44.35,-44.75,False,3)
-        opening(a-L/2,south-2.2,floor+.05,.8,2.8,door=True)
-        opening(a-L/2,south-.62,-46.45,.6,1.25,lit=True)
     elif n==484:
         a,b,L,D,_=parts(n)[1]
         outer=b+D/2
@@ -315,26 +281,12 @@ def house(t,n):
         gallery(west,west+d*.82,south-1.18,south,e+.15,e-.27,True)
         stairs(west,south-.59,1.18)
         opening(west+1.18,south,floor+.025,.92,2.13,True,True)
-    elif n==477:
-        for j in [-2.45,-.52,2.05]:opening(west,Y+j,floor+.84,.98,1.81,lit=j< -2)
-        opening(west,Y+.83,floor+.04,.936,2.41,door=True)
-        # The fence of S hides the foot of this wall. The door is a metre above
-        # the strip behind the plank walk, so a flight of steps is assumed.
-        stairs(west,Y+.83,1.2)
-        gallery(west,east,south-1.92,south,e+.09,e-.69,True,5)
-        stairs(west,south-.96,1.46)
-        opening(west+1.61,south,floor+.03,.96,2.27,True,True)
     else:
         opening(west,Y,e+.05,.62,1.0)
-        for k in range(2):
-            for j in [-1,1]:
-                opening(west,Y+j*w*.239,floor+.66+k*(e-floor)/2,.9,1.59)
-        opening(west,Y,floor+.03,.925,2.14,door=True)
-        # Trees hide the foot of this wall in F and S. The steps are a guess.
-        if n==11:stairs(west,Y,1.2)
+        hillside_1878.low_front(t,west,Y,floor)
     for k in range(2 if two else 1):
         for j in (.39,.74):
-            opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n in (11,71)))
+            opening(west+d*j,south,floor+.69+k*(e-floor)/2,.84,1.5,True,lit=(j==.39 and n==11))
     if n not in south_columbia.houses and n not in (484,11):
         a,b=X+d*.17,Y+.66
         B(17,a,b,e-.21,.51,.61,drop+1.26)

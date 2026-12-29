@@ -12,25 +12,32 @@ import { register } from "./index.js";
 import { corners } from "../build.js";
 import { block, warehouse } from "../blocks.js";
 import { readWall } from "./business-kit.js";
+import { wading } from "./ocean-dock-1882.js";
 import { cargo, curved, gap, hall, lumber, onDeck, painted, slider } from "./works-parts.js";
 
 const shed = (kit, paint, more = {}) => kit.facade({ on: "boards", paint, trim: paint, bays: 0, foot: "boards", corners: false, lit: 0.1, ...more });
 // A sash window with a white frame, from x0 to x1 along a wall and from y0 to y1 up it.
 function sash(kit, a, b, x0, x1, y0, y1, trim = "white") {
   const p = kit.onWall(a, b);
-  kit.quad(p(x0, y0, 0.03), p(x1, y0, 0.03), p(x1, y1, 0.03), p(x0, y1, 0.03), "glass/black");
+  kit.quad(p(x0, y0, 0.03), p(x1, y0, 0.03), p(x1, y1, 0.03), p(x0, y1, 0.03), "plain/black");
   kit.fine(() => {
     for (const [l, r, s, t] of [[x0 - 0.09, x0, y0, y1], [x1, x1 + 0.09, y0, y1], [x0 - 0.09, x1 + 0.09, y1, y1 + 0.1], [x0 - 0.12, x1 + 0.12, y0 - 0.1, y0]]) kit.bar(p, l, r, s, t, 0.07, "plain/" + trim);
     const m = (x0 + x1) / 2, h = (y0 + y1) / 2;
     kit.bar(p, m - 0.02, m + 0.02, y0, y1, 0.045, "plain/" + trim);
-    kit.bar(p, x0, x1, h - 0.03, h + 0.03, 0.05, "plain/" + trim);
+    for (const [y, t] of [[h, 0.03], [(y0 + h) / 2, 0.015], [(y1 + h) / 2, 0.015]]) kit.bar(p, x0, x1, y - t, y + t, 0.05, "plain/" + trim);
   });
 }
 
+// A low heap with sloping sides.
+function heap(kit, [l, f, r, b], high, skin) {
+  const k = Math.min(r - l, b - f) * 0.3, q = corners([l, f, r, b]), t = corners([l + k, f + k, r - k, b - k]);
+  q.forEach((c, i) => kit.quad([...c, 0], [...q[(i + 1) % 4], 0], [...t[(i + 1) % 4], high], [...t[i], high], skin));
+  kit.quad(...t.map((c) => [...c, high]), skin);
+}
+
 // Piles that stand before the edge of a wharf and rise over its deck.
-const WATER = -4.8;
 function fenders(kit, points, top, thick = 0.4) {
-  for (const [u, v, z = top] of points) kit.post([u, v], WATER, z + (kit.chance(0.3) ? 0.25 : 0), thick, "timber/weathered");
+  wading(kit, () => { for (const [u, v, z = top] of points) kit.post([u, v], -54.65 - kit.oz, z + (kit.chance(0.3) ? 0.25 : 0), thick, "timber/weathered"); });
 }
 
 register("improvement-a", (kit, record, plan) => {
@@ -100,9 +107,19 @@ register("improvement-a", (kit, record, plan) => {
   kit.cylinder(v, 6.3, 6.75, 0.5, 0.3, { sides: 10, skin: "tinroof/white" });
   // A ladder on the slope of the great roof, at its landward end.
   kit.fine(() => kit.beam([15, 19.95, arc(15) + 0.12], [17.7, 20.05, arc(17.7) + 0.12], 0.12, 0.08, "plain/white"));
-  // Sacks and barrels before the walls.
-  cargo(kit, [w / 2 + 1, y + 1.5, w / 2 + 3, y + 9], 6);
-  cargo(kit, [s + 5.5, v0 + 3, s + 8, v1 - 14], 14);
+  // What lay on the planks, each where CW has it: a long low heap of pale sacks behind the fender piles
+  // with a barrel at either end, a darker heap behind it, a tall dark stack and a white board.
+  heap(kit, [35.6, -12.2, 37.2, -1.8], 0.55, "coal/canvas");
+  heap(kit, [30.4, -5.6, 32.6, 2.2], 0.6, "coal/weathered");
+  for (const v of [-12.8, -1.3]) kit.cylinder([36.6, v], 0, 0.85, 0.32, 0.3, { sides: 9, skin: "plain/white" });
+  kit.box([35.8, -0.4, 0], [37.2, 1.3, 1.5], "boards/weathered", { under: true });
+  kit.box([30.2, 8, 0.1], [30.3, 9, 1.15], "plain/white", { under: true });
+  kit.box([18.95, -13.2, 0], [20.4, -11.9, 0.8], "boards/weathered", { under: true });
+  heap(kit, [28.4, -24.4, 35, -21.6], 0.45, "coal/weathered");
+  kit.fine(() => {
+    for (const v of [-14.55, -14.15]) kit.beam([19.7, v, 0], [18.95, v, 2.4], 0.08, 0.08, "timber/canvas");
+    for (let h = 0.3; h < 2.3; h += 0.35) kit.beam([19.68 - h * 0.31, -14.55, h], [19.68 - h * 0.31, -14.15, h], 0.05, 0.05, "timber/canvas");
+  });
   // The piles along the two edges of the deck, each where the photograph has it, a cluster at the corner.
   fenders(kit, [-21.5, -20.7, -19.8, -18.8, -16.65, -15.4, -14.5, -13.7, -12.7, -12.1, -11.3, -10.5, -9.85, -9.25, -8.65, -7.8, -6.6, -5.7, -4.9, -4, -3.2, -2.3, -1.3, -0.2, 0.8, 1.75, 3.2, 4, 5.1, 5.9].map((v) => [37.8, v]), 0.35);
   fenders(kit, [[26.6, -25.3], [27.6, -25.3], [31.9, -25.3], [33.7, -25.3], [35.2, -25.3], [35.9, -25.3], [37.9, -25.2], [38.4, -24.6], [38.7, -25.5], [39.3, -24.9], [38, -23.6]], 0.6);
@@ -145,13 +162,14 @@ register("hatfield-wharf", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, open = record.frame ?? 0, high = 3.95, rise = 3.5, y = -d / 2, v = y + open, g = shed(kit, "brown"), n = Math.round(d / 9.5);
   const [a, b, c, e] = corners([-w / 2, v, w / 2, d / 2]), z = high + rise;
-  kit.wall(a, b, high, g, { gable: rise });
+  // The end wall under the open bay lies in black shade in CW.
+  kit.wall(a, b, high, open ? shed(kit, "black") : g, { gable: rise });
   kit.wall(b, c, high, g);
   kit.wall(c, e, high, g, { gable: rise });
   kit.wall(e, a, high, g);
   kit.gable([-w / 2, y, w / 2, d / 2], high, rise, { along: "v", over: 0.45, skin: "roof/weathered", trim: "brown" });
   if (open) {
-    const l = -w / 2 + 0.15, r = w / 2 - 0.15, t = y + 0.1, k = "timber/weathered";
+    const l = -w / 2 + 0.15, r = w / 2 - 0.15, t = y + 0.1, k = "timber/canvas";
     for (const u of [l, r]) kit.post([u, t], 0, high, 0.24, k);
     kit.beam([l - 0.15, t, high - 0.12], [r + 0.15, t, high - 0.12], 0.2, 0.26, k);
     kit.fine(() => {
@@ -163,7 +181,18 @@ register("hatfield-wharf", (kit, record, plan) => {
       }
     });
   }
-  slider(kit, a, b, w / 2, { wide: 3.4, high: 3.3, skin: "brown", trim: "brown" });
+  if (open) {
+    // A tall board beside the porch, its upper half white with writing that cannot be read, on a dark post.
+    kit.box([-10, y + 0.3, 0], [-6.6, y + 0.45, 7.2], "boards/weathered", { under: true });
+    kit.box([-9.85, y + 0.24, 3.6], [-6.6, y + 0.3, 7.1], "plain/white", { under: true });
+    kit.post([-10.15, y + 0.35], 0, 7.7, 0.32, "timber/black");
+    // Goods at the end of the wharf: a long pale row, a stack of dark boxes, a boat on its side, a lower row.
+    heap(kit, [1, -53.4, 3.2, -45.6], 1.35, "coal/canvas");
+    kit.box([4.4, -46.4, 0], [6.2, -41.2, 1.65], "boards/weathered", { under: true });
+    heap(kit, [7.2, -42.3, 8.8, -38.5], 0.6, "plain/canvas");
+    heap(kit, [1.6, -36.6, 5.4, -34.6], 0.9, "coal/canvas");
+  }
+  slider(kit, a, b, w / 2, { wide: 3.4, high: 3.3, skin: open ? "black" : "brown", trim: "brown" });
   for (let i = 0; i < n; i++) for (const [p, q] of [[b, c], [e, a]]) (kit.chance(0.2) ? gap : slider)(kit, p, q, ((i + 0.5) * (d - open)) / n, { wide: 3.1, high: 3.2, skin: "brown", trim: "brown" });
   gap(kit, c, e, w / 2, { wide: 3, high: 3.2, trim: "brown" });
   cargo(kit, [w / 2 + 1, y, w / 2 + 3, d / 2], 10);

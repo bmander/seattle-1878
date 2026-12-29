@@ -232,8 +232,10 @@ function coach(b, o, fine, sign) {
   if (fine) for (const l of [-0.7, 0.7]) b.pipe("iron", [[-body, l, z - 0.28], [-1.5, l, z - 0.62], [1.5, l, z - 0.62], [body, l, z - 0.28]], 0.022, { n: 4 });
   // Windows between posts, and a baggage door where the coach is a combine.
   const door = o.baggage ? [body - o.baggage, body] : null;
-  house(b, { s0: -body, s1: body, half: w, z: z - 0.1, high: wall + 0.1, paint, roof: null, random, win: { step: o.step ?? 0.86, wide: 0.56, high: 0.82, sill: 1.12, lit: o.lit ?? 0.8, frame: o.sash ?? "walnut", only: (s, l) => Math.abs(l) > w * 0.9 && !(door && s > door[0]) } }, fine);
+  house(b, { s0: -body, s1: body, half: w, z: z - 0.1, high: wall + 0.1, paint, roof: null, random, win: { step: o.step ?? 0.86, wide: 0.56, high: 0.82, sill: 1.12, lit: o.lit ?? 0.8, frame: o.sash ?? "walnut", only: (s, l) => Math.abs(l) > w * 0.9 && !o.doors && !(door && s > door[0]) } }, fine);
   if (door) for (const side of both) { const s = (door[0] + door[1]) / 2; toned(b, 0.7, () => b.box(paint, [s - 0.75, s + 0.75], [side * w, side * (w + 0.04)].sort((p, q) => p - q), [z, z + 1.95])); }
+  // Sliding doors that stand open, on a car without windows.
+  for (const s of o.doors ?? []) for (const side of both) toned(b, 0.3, () => b.box(paint, [s - 0.7, s + 0.7], [side * w, side * (w + 0.03)].sort((p, q) => p - q), [z, z + 1.95]));
   for (const side of both) for (const [y, t] of [[z + 0.86, 0.05], [top - 0.12, 0.08], [z - 0.08, 0.05]]) b.box(o.trim ?? "gold", [-body, body], [side * w, side * (w + 0.015)].sort((p, q) => p - q), [y, y + t * 0.5]);
   for (const way of both) {
     // End doors, platforms, steps and rails.
@@ -281,6 +283,10 @@ export const rolling = {
   "coach-slse": { draw: coach, look: "MOHAI imlsmohai 8503", gauge: "standard", long: 16.4, base: 11.4, wide: 2.85, paint: "wine", lettering: "SEATTLE, LAKE SHORE & EASTERN" },
   "combine-slse": { draw: coach, look: "MOHAI imlsmohai 8503", gauge: "standard", long: 16.4, base: 11.4, wide: 2.85, paint: "wine", baggage: 4.2, lettering: "SEATTLE, LAKE SHORE & EASTERN", seed: 9 },
   baggage: { draw: coach, look: "build typical", gauge: "standard", long: 15.4, base: 10.6, wide: 2.85, paint: "wine", baggage: 13.6, lettering: "NORTHERN PACIFIC EXPRESS" },
+  // Three cars on Railroad Avenue in photograph DD. Their lengths are measured there, and no lettering can be read.
+  "coach-dd": { draw: coach, look: "photograph DD", gauge: "standard", long: 16.4, base: 11.4, wide: 2.85, wall: 2.4, paint: "wine", lettering: "" },
+  "mail-dd": { draw: coach, look: "photograph DD", gauge: "standard", long: 20.6, base: 15, wide: 2.85, wall: 2.4, paint: "wine", doors: [-2.5, 2.3], lettering: "" },
+  "baggage-dd": { draw: coach, look: "photograph DD", gauge: "standard", long: 16.3, base: 11.2, wide: 2.85, wall: 2.4, paint: "wine", doors: [-4.8, 4.1], lettering: "" },
   "coach-narrow": { draw: coach, look: "MOHAI imlsmohai 5917", gauge: "narrow", long: 11.4, base: 7.6, wide: 2.3, floor: 0.95, wall: 2.05, paint: "wine", lettering: "COLUMBIA & PUGET SOUND" },
   // The first car of that train carries a raised look-out on its roof.
   "caboose-narrow": { draw: coach, look: "MOHAI imlsmohai 5917", gauge: "narrow", long: 9.2, base: 5.8, wide: 2.25, floor: 0.95, wall: 2.05, paint: "claret", clerestory: false, cupola: -0.35, step: 1, lit: 0.4, lettering: "C. & P. S." },

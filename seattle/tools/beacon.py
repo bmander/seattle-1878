@@ -351,7 +351,8 @@ house('Lower bend, east gable',850.84,-619.62,6.84,4.49,-32.56,-30.27,1,'ew',[],
 house('Lower bend, west gable',843.95,-621.55,6.71,4.12,-32.95,-30.75,1,'ew',[],[(1.5,'w'),(3.9,'w')],[(2.2,'d'),(4.6,'w')],[(2,'w')],[(3.3,1.8)],base=-36.75)
 house('Lower bend, north shed',850.6,-615.1,4.2,4.8,-33.6,-32.9,11,'lean',[(3.4,'d')],base=-35.9)
 house('Board shed by the switchback',1005.6,-703.2,5.15,7.3,-13.75,-13.1,2,'leanw',[(1.8,'b'),(4.9,'b')],base=-16.7)
-# The jogged path through the logged ground, boards and paling fences.
+# The jogged path through the logged ground and boards. The fences of the two
+# houses on Twelfth stand with their models, see beacon-railway.js.
 def line(path,width,mat,level=.11,depth=.12,post=False):
  for (a,b),(x,y) in zip(path,path[1:]):
   steps=ceil(hypot(x-a,y-b)/2)
@@ -363,34 +364,12 @@ def line(path,width,mat,level=.11,depth=.12,post=False):
    pt=(u,v,z+level)
    if prev:beam(mat,prev,pt,width,depth)
    prev=pt
-line([(1151,-751),(1093,-751),(1093,-725),(1146,-725)],.13,10,1.01,1.27,True)
-line([(1093,-751),(1093,-764),(1111,-764)],.14,2,.98,.18,True)
-line([(1093,-751),(1093,-764),(1111,-764)],.14,2,.46,.14)
-line([(1117,-736.5),(1125,-736.5),(1125,-739.5)],1.31,10,.23,.4)
 line([(1050,-743),(1068,-743),(1088,-737)],1.76,10,.24,.3)
 line([(1109,-715),(1082,-709),(1057,-697),(1026,-700),(1011,-694),(995,-695),(976,-682),(947,-674),(922,-662),(899,-646),(883,-625),(869,-592),(852,-559),(829,-513)],3.86,9,.29,.52)
 line([(943,-673),(921,-672),(898,-671),(854,-659),(823,-645),(773,-637),(721,-634)],1.66,10,.22,.55)
 line([(714,-719),(721,-654),(739,-613),(740,-547),(734,-497)],3.56,9,.16,.3)
-# Trestle bends off the existing yard track. Picks on AU intersected with
-# z=-51.16. The final stretch follows the visible shoreline.
-# West of u=410 the run is straight, as far as the yard.
-knots=np.array([(158,-375.1),(240,-375.1),(320,-375.2),(365,-376.7),(410,-382.975),(452,-397),(488,-417),(545,-449),(574,-475),(596,-511),(625,-587),(649,-633),(678,-694),(700,-744),(729,-796)])
-arc=np.r_[0,np.cumsum(np.linalg.norm(np.diff(knots,axis=0),axis=1))]
-track=CubicSpline(arc,knots)
-shore=len(faces)
-for i,t in enumerate(np.linspace(0,arc[-1],round(arc[-1]/4)+1)):
- u,v=track(t);du,dv=track(t,1)
- z=-51.16
- for f in buildings:
-  assert not (f['east']-f['width']-2<u<f['east']+2 and f['north']-2<v<f['north']+f['depth']+2), f['name']
- if i:
-  beam(2,prev,(u,v,z),3.62,.51)
-  for side in (-1,1):
-   beam(5,(prev[0]-side*dv*.53,prev[1]+side*du*.53,z+.11),(u-side*dv*.53,v+side*du*.53,z+.11),.11,.16)
- for k in (-1,1):box(11,u-k*dv*1.43,v+k*du*1.43,-55.13,.37,.37,3.84)
- prev=u,v,z
-faces[marks['early']:]=faces[shore:]+faces[marks['early']:shore]
-marks['shore']=marks['early']+len(faces)-shore
+# The line on the shore, late in 1879, is a record of its own with a measured course: XC1007 of the later ground.
+marks['shore']=marks['early']
 # The piles of the first line in AU, without a deck.
 for t in np.arange(0,1,.009):
  u,v=course(t*760)

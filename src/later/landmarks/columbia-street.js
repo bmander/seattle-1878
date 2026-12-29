@@ -203,9 +203,13 @@ register("atkins-block", (kit, record, plan) => {
   kit.wall(d, a, eave, { ...face, bays: 4 });
   const w = side(kit, b, c, eave);
   for (const x of [3.85, 8.25, 12.55]) for (const top of [9.2, 6.1, 2.7]) sash(w, x, x + 0.9, top - 1.95, top, { hood: "" });
-  kit.hip([-u, -v, u, v], eave + 0.12, 2.85, { over: 0.6, trim: "white" });
+  kit.hip([-u, -v, u, v], eave + 0.12, 3.05, { over: 0.6, trim: "white" });
+  // Over the entrance a lower gable runs out to the street, with a cresting of its own.
+  kit.gable([-3.4, -v, 3.4, -v + 4.6], eave + 0.12, 1.55, { along: "v", over: 0.6, trim: "white" });
+  kit.wall([-3.4, -v], [3.4, -v], 0.12, kit.facade({ on: "clapboard", paint: "white", trim: "white", bays: 0 }), { from: eave, foot: 0, gable: 1.55, relief: false });
+  kit.fine(() => kit.screen([0, -v - 0.5, eave + 1.62], [0, -v + 2.6, eave + 1.62], 0.38, "cresting", "white"));
   // A white cresting along the ridge, as CX shows it, and along the hip over the entrance.
-  kit.fine(() => kit.screen([0, -v + u, eave + 2.95], [0, v - u, eave + 2.95], 0.42, "cresting", "white"));
+  kit.fine(() => kit.screen([0, -v + u, eave + 3.12], [0, v - u, eave + 3.12], 0.42, "cresting", "white"));
   const [x0, x1, y1, deck] = [1.2, u, v + 1.75, 4.6];
   kit.wall([x0, y1], [x0, v], eave - deck - 0.25, kit.facade({ on: "clapboard", bays: 0 }), { from: deck, foot: 0 });
   kit.wall([x1, y1], [x0, y1], eave - deck - 0.25, kit.facade({ on: "clapboard", storeys: 2, bays: 1, window: "slit" }), { from: deck, foot: 0 });
@@ -242,13 +246,14 @@ register("cruse-shop", (kit, record, plan) => {
   kit.wall(c, d, eave, face);
   kit.wall(d, a, eave, { ...face, bays: 1 });
   kit.lean([-u, -v, u, v], eave, eave + 0.9, { up: "front", over: 0.15 });
-  // The board: a heading and four lines of trades. The last line cannot be read.
+  // The board: a heading and three lines of trades. The last line cannot be read.
   const top = 8.1;
   kit.box([-u, -v - 0.12, eave], [u, -v, top], "boards/white", { under: true });
   const line = (words, x0, x1, z, high) => text(f, words, x0, x1, z, high, { ink: "black", board: "white", out: 0.14 });
   line("O. CRUSE & SON.", 0.9, l - 0.8, top - 0.85, 0.66);
-  line("BUILDERS & CONTRACTORS", 0.7, l - 0.6, top - 2.05, 0.85);
+  line("BUILDERS Contractors", 0.7, l - 0.6, top - 2.05, 0.85);
   line("Store Office and Saloon Fittings", 0.45, l - 0.5, top - 2.95, 0.62);
+  line("General Jobbing", 1.2, l - 1.2, top - 3.7, 0.5);
   kit.fine(() => {
     f.bar(-0.05, l + 0.05, top - 1.05, top - 0.95, 0.17, "plain/brown");
     f.bar(-0.05, l + 0.05, top - 0.02, top + 0.08, 0.2, "plain/white");
