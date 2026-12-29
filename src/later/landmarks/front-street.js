@@ -158,11 +158,11 @@ const HOUSES = {
   LK0015(kit, ring) {
     const [a, b] = ring, l = span(a, b), low = 5, each = 4.6, top = low + 2 * each;
     const face = kit.facade({ on: "plain", paint: "cream", trim: "tan", window: "round", lit: 0.35 });
-    front(kit, a, b, { floors: [low, each, each], face, piers: 0.35, parts: [{ wide: 5.6, up: "none" }, { wide: 4.4, up: "roundtriple" }, { wide: 5.6, up: "none" }], shop: { paint: "tan", trim: "black" } });
+    front(kit, a, b, { floors: [low, each, each], face, piers: 0.35, parts: [{ wide: 6, up: "none" }, { wide: 1.8, up: "round" }, { wide: 5, up: "none" }], shop: { paint: "tan", trim: "black" } });
     shell(kit, ring, top, { low, bays: 4 });
     kit.cornice([a, b], top - 0.3, { high: 1.2, out: 0.7, skin: "tan", every: 0.6, closed: false });
-    for (const x of [l * 0.18, l * 0.82]) oriel(kit, a, b, { at: x, wide: 5.4, out: 1.25, slant: 1.3, window: "roundpair", from: low + 0.15, floors: [each - 0.15, each], face, mid: 1, side: 1, high: 1.3, brow: 0.75 });
-    peak(kit, a, b, l / 2, 4, top + 0.85, 2, "plain/cream", "plain/tan");
+    for (const x of [3.75, 10]) oriel(kit, a, b, { at: x, wide: 4.6, out: 1.1, slant: 1.1, window: "roundpair", from: low + 0.15, floors: [each - 0.15, each], face, mid: 1, side: 1, high: 1.3, brow: 0.75 });
+    peak(kit, a, b, 6.9, 2.2, top + 0.85, 2, "plain/cream", "plain/tan");
     kit.fine(() => {
       kit.rail(along(a, b, 0, -0.4), along(a, b, l, -0.4), top + 0.9, { high: 0.7, pattern: "cresting", skin: "iron" });
       kit.letters("INSURANCE", along(a, b, l / 2 - 1.9, 0.22), along(a, b, l / 2 + 1.9, 0.22), low - 0.1, 0.5, { ink: "cream", board: "black", out: 0.05 });
