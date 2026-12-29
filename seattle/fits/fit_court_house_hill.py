@@ -8,7 +8,7 @@ houses on the Sanborn map of 1893 are added, from the tenements on Seventh Stree
 camera to the row at Columbia. The map puts a house to about a metre, so every house may move
 as a whole by a little less than that. It has no heights, so each house has an eave of its own, which its
 corners share. The heights hang on the walk of Seventh Street, which passes the 262 feet printed at
-Jefferson, and on the far points of Viewfinder.
+Jefferson, on three houses that CE and CM measured, and on the far points of Viewfinder.
 
 La Roche took CZ from the same place, and the two pictures meet at their edges. fit_courthouse.py has
 its camera from other houses, so its place and the expected error of that place count here too. One tripod for
@@ -40,7 +40,8 @@ def feet(f):
 HOUSES = {
     'tenements, 507 Seventh': [(246.3, -671.2, 343, 291.5), (255.3, -671.2, 447.5, 294.5)],
     'the low part behind them': [(241.9, -670.5, 300, 295.5)],
-    'dwelling, 622 Jefferson': [(231, -686.5, 106, 407), (239.8, -686.5, 199.5, 415)],
+    'dwelling, 622 Jefferson': [(230.98, -684.97, 106, 408), (239.5, -684.97, 199.5, 415)],
+    'alley cottage, ridge': [(211.25, -662.8, 56, 425)],
     'dwelling, 511 1/2 Seventh': [(233.8, -659.8, 270, None)],
     'Western House, kitchen': [(183.5, -633, 7, 372.5), (192.6, -633, 66, 375.5)],
     'row on Cherry, 525': [(161.4, -534.5, 206, 332)],
@@ -61,6 +62,8 @@ HELD = {
     'dwelling, 519 Columbia, south west': (137, -437.7, 268),
     'tenements, 517 Cherry, north east': (121, -519.5, 71),
 }
+# Heights that CE and CM give (yesler-terrace-1888.md), and how far they may be off.
+EAVES = {'dwelling, 622 Jefferson': (18.44, .4), 'alley cottage, ridge': (11.51, .4), 'dwelling, 712 Fifth': (13.4, .5)}
 # Points on the walk of Seventh: place, how far each may be off, pixels.
 WALK = {'end of the rail on Seventh, at the lots of Jefferson': ((257.6, -708.5, feet(262)+.3), (.5, 1.5, .5), (303, 414))}
 MARKS = next(q for q in later_photographs.stored() if q['letter'] == 'DA')['marks']
@@ -98,7 +101,7 @@ class Fit:
     def misses(self, q):
         off, walk, far, h, w = self.errors(q)
         return np.concatenate([off.ravel()/PIXEL, walk.ravel()/PIXEL, far.ravel()/SURVEY, (h[:, :2]/MAP).ravel(),
-                               (h[~self.tall, 2]-10)/10, (w/self.loose).ravel(), (q[:3]-CZ[0])/CZ[1]])
+                               (h[~self.tall, 2]-10)/10, [(h[self.houses.index(n), 2]-z)/e for n, (z, e) in EAVES.items() if n in self.houses], (w/self.loose).ravel(), (q[:3]-CZ[0])/CZ[1]])
 
 
 def main(write):
