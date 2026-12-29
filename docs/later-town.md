@@ -40,7 +40,7 @@
 
 **The hollow below the Denny Hotel**, from Sixth to Ninth between Pike and Olive, is measured in CT of about 1892. 45 houses have their heights from it, and `src/later/landmarks/denny-swale-1892.js` has models of sixteen, the Seattle Steam Candy Company and the First Unitarian Church among them. [Its page](research/denny-swale-1892.md) has the camera, the table and the guesses.
 
-**Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
+**Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. The other plate of the same visit, IA, gives Second Street as a cart track through the hollow at Virginia, with seven houses up to Third. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
 
 **Front Street at Virginia about 1884** is measured in BU: the new fill and the walk on it, the three gabled houses from 1719 to 1725 Front, the barns and closets behind them and the plank house below Stewart. `src/later/landmarks/belltown-1884.js` has the models and `data/later/ground/yards-belltown-1884.json` the ground. [Its page](research/belltown-1884.md) has the camera, the shadows that give the season and the hour, and the guesses.
 

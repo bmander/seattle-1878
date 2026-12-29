@@ -21,8 +21,9 @@ alone the place is known to about 6 m each way and the height to 4 m. The other 
 printed at Front and Blanchard in 1888 narrow that to two or three metres.
 
 The brief of December 2026 found seven marks of BE 26 px off. Those marks had places of the old camera. The camera was right:
-57 marks now sit in it with a middle error of 1.4 px at 900 wide, the worst 3.3. The two other pictures of the fit are in the walk as well:
-IA, Watkins 5226, looks from the same hill over Lenora, with 28 marks at 1.3 px, and IB, Belltown from the water about 1881, with 73 at 0.4 px.
+57 corners now sit in it with a middle error of 1.4 px at 900 wide, the worst 3.3. The two other pictures of the fit are in the walk as well:
+IA, Watkins 5226, looks from the brow of the hill over Second and Lenora, with 28 marks at 1.3 px, and IB, Belltown from the water about 1881, with 73 at 0.4 px.
+The walk shows 30 of the marks of BE and 29 of IB, a point of the roof or two and a foot for each house.
 
 An earlier fit took the large white building for a hall on the ground of Bell's hotel. Its errors were
 a third larger. The Odd Fellows' hall of the map of 1884, 18 m farther south, fits to 1.4 px.
@@ -100,6 +101,36 @@ In metres of the scene, where the printed 100 feet is -24.5.
 - **The north and west sides** of all of them are out of sight, and so is most of what faces Front. Those are guesses.
 - **The brush** covers the ground that it covers in the picture. `seattle/fits/fit_belltown_slope.py` strews it, and the single plant is a guess.
 
+## Second Street and Lenora in IA
+
+The [other plate of the same visit](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1160), Watkins 5226, looks north from the brow of the hill. Its camera stands in the
+line of Stewart Street, 27.7 m high. A street cut through the brow would lie 20 m lower there, so Stewart was not cut yet, and the model now
+cuts it, and grades Second north of it, at the end of 1883. That date is a guess.
+
+**The road.** Only a cart track runs along Second. No mark of the camera lies on it, so it tests the camera and the ground at once: between
+Virginia and the bend its middle comes out 97.2 to 97.8 m east of the middle of Front, and the street on the maps lies at 98.
+
+**The hollow.** The model of 1878 had the ground about Virginia up to eight metres too high. The lower edge of the picture sets a limit, for the ground
+cannot stand above those sight lines, and the feet of fences and houses give heights beyond. The crossing of Second and Virginia lay near -2, and the
+maps of 1888 and 1893 print 1 to 3 m there. `python3 -m seattle.fits.fit_belltown_second` has the spots and strews stumps and brush.
+
+| record | house | foot | eave | ridge | on the map of 1888 |
+|---|---|---|---|---|---|
+| VV0010 | cottage with white pickets at Virginia | -1.0 | 2.4 | 4.9 | no |
+| VV0013 | second house above Virginia | 0.1 | 3.4 | 5.2 | no |
+| BS0519 | square house south of Lenora | 8.5 | 14.9 | 17.0 | yes, 2 m farther east |
+| BS0506 | 2110 Second | 15.0 | 19.1 | 21.4 | yes, 4 m farther east |
+| BS0501 | hut beside it | 15.1 | 19.0 | 19.3 | yes, 6 m farther east |
+| BS0338 | 2123 Third | 15.5 | 19.8 | 22.4 | yes |
+| BS0342 | 2117 Third | 14.1 | 20.9 | 23.2 | yes, later a double house |
+
+- **The cottage at Virginia** can stand anywhere from 138 to 147 m north of Stewart by the camera alone: all fit within a tenth of a pixel. The corner of its fence
+  settles it. With the corner on the east line of Second, 108.9 m from Front, its height agrees with that of the road beside it. The house then stands in the
+  line of Virginia Street, which was not open yet.
+- **The French roof at 2026 Second**, BS0533, is not there. Its lot is open ground, and the model now builds it at the end of 1884, a guess.
+- **Two fences of dark pickets and a rail** run up the hill between the lots, and burnt trunks stand among them, the tallest of about 14 m.
+- `src/later/landmarks/belltown-second.js` has the models. Their north sides are guesses.
+
 ## The ground
 
 The ground of 1878 lay 1.5 to 5 m too low about Front and Bell, and up to 2.5 m too high on the slope
@@ -114,6 +145,8 @@ there. The tall firs begin beyond the hall. The camera does not show how far nor
 
 ## Open
 
+- 2030 Front and a low cottage below Second Street, at the left of IA. The ground of 1878 is two to five metres off there, so both keep the shape of the map.
+- The brow right below the camera of IA, which the model has one or two metres too high.
 - The name of whoever lived at 124 Blanchard.
 - The white house with a porch below Front, VV0008. Its foot meets the ground of the model at (-504, 1083). Its distance rests on that
   ground alone. An earlier note here had it 26 m farther along the line of sight.

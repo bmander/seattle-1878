@@ -608,7 +608,8 @@ export function* planning(records, ground, known = null) {
   // The heights and the years of the streets and the yards, for the shader that takes the old
   // ground away from above them. There are three layers, for at one place a street may burn, another
   // follow a year later and a yard be laid out around it: the first street, the last one and
-  // the yards. Rests now and then for the page.
+  // the yards. A second yard at a place, years apart from the first, goes where the last street
+  // would lie, if there is none or it is the first one too. Rests now and then for the page.
   function* trenches({ x: west, y: south, wide, high, cell, first, layers }) {
     const layer = 2 * wide * high, heights = new Float32Array(layers * layer), days = new Float32Array(layers * layer).fill(99);
     for (let k = 1; k < heights.length; k += 2) heights[k] = -9;
@@ -660,6 +661,7 @@ export function* planning(records, ground, known = null) {
         }
       }
     }
+    const spareAt = (k) => heights[k + 1] === -9 || [heights, days].every((list) => list[k] === list[k - layer] && list[k + 1] === list[k + 1 - layer]);
     for (const { outer: [l, b, r, t], z, start, end, inside } of terraces)
       for (let j = max(0, floor((b - south) / cell) - 1); j <= min(high - 1, floor((t - south) / cell) + 1); j++) {
         yield;
@@ -667,7 +669,8 @@ export function* planning(records, ground, known = null) {
           const x = west + (i + 0.5) * cell, y = south + (j + 0.5) * cell, k = 2 * (layer + j * wide + i);
           const within = inside ? inside(x, y) : min(x - l, r - x, y - b, t - y);
           if (inside ? within <= 0 : terraces.some((o) => o.inside && o.start <= start && end <= o.end && o.covers(x, y))) continue;
-          cover(k, z(x, y), within, start, end);
+          const apart = heights[k + 1] > 0 && (start - first > days[k + 1] + 0.01 || min(end - first, 99) < days[k] - 0.01);
+          cover(apart && spareAt(k - layer) ? k - layer : k, z(x, y), within, start, end);
         }
       }
     // Only the last metres inside an edge matter, and no more than a few parts of a metre. So the file is small.
