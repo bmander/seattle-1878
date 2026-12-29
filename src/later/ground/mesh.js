@@ -98,9 +98,10 @@ function* poles(plan) {
     yield;
     const { trade } = way.record;
     if (!trade || way.length < 30) continue;
+    const wired = min(way.end, way.record.unwired ?? Infinity);
     const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
-    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, way.end, 5, "wire", trade);
-    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, way.end, 3, "light", trade);
+    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, wired, 5, "wire", trade);
+    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, wired, 3, "light", trade);
   }
   for (const way of plan.others) if (way.record.high) {
     // Poles that a photograph shows, one at each point of the line, each with its height.
@@ -287,7 +288,7 @@ export function* steps(square, plan, note) {
       const trestle = stilted(zone, x, y);
       // The rail of a trestle is seen from afar, one beside a walk only from near. So are the
       // timbers where a street is open for a part of its length, in the middle of the town.
-      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end, trestle && !partly(zone) ? "mid" : "near");
+      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5 && !opens(zone, a, b)) handrail(a, b, start, end, trestle && !partly(zone) ? "mid" : "near");
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
       else if (wet || zone.piles || (zone.way?.record.piles ?? trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
@@ -306,6 +307,12 @@ export function* steps(square, plan, note) {
       }
     }
     side(zone, a, b, deep, paint, start, end);
+  }
+  // Whether an edge lies on the side that the record leaves open, as a plank road is towards the tracks beside it.
+  function opens({ way, i }, a, b) {
+    if (!way?.record.open) return false;
+    const [e, f] = way.dirs[i ?? 0], left = (b[1] - a[1]) * -f - (b[0] - a[0]) * e > 0;
+    return way.record.open === (left ? "left" : "right");
   }
   // Whether a street has its rail here: `rail` is from where to where, in metres along the line.
   function railed(record, x, y) {
@@ -387,7 +394,7 @@ export function* steps(square, plan, note) {
           if (mine(x, y) && within(ring, x, y)) bent(zone, x, y, start, end, "near");
         }
     } else if (zone.kind === "road" && zone.way.record.piles !== false) {
-      const { way, i, start, end } = zone, long = way.arc[i + 1] - way.arc[i], n = max(1, round(long / 4.8)), across = max(2, ceil((2 * way.half) / 3.8));
+      const { way, i, start, end } = zone, long = way.arc[i + 1] - way.arc[i], n = max(1, round(long / (way.record.bents ?? 4.8))), across = max(2, ceil((2 * way.half) / 3.8));
       const [a, b] = way.points[i], [u, v] = way.dirs[i];
       for (let k = 0; k < n; k++) {
         const s = ((k + 0.5) * long) / n, x = a + u * s, y = b + v * s;
@@ -403,6 +410,11 @@ export function* steps(square, plan, note) {
         if (mine(x, y) && wet(0)) {
           const w = way.half - 0.05, h = z - 0.5;
           beam([x + v * w, y - u * w, h], [x - v * w, y + u * w, h], 0.32, 0.32, P.wood, start, end, partly(zone) ? "near" : "mid");
+          // Two boards crossed on the piles, from under the cap down to the ground or some 5 m.
+          if (way.record.braced && between(way.record, way.record.braced, x, y)) {
+            const t = h - 0.3, deep = min(5, t - max(plan.foot(x, y, start + 0.01), SEA) - 0.3), at = (e, z) => [x - v * w * 0.94 * e, y + u * w * 0.94 * e, z];
+            if (deep > 0.8) for (const e of [-1, 1]) beam([at(e, t)[0] + u * 0.22 * e, at(e, t)[1] + v * 0.22 * e, t], [at(-e, t)[0] + u * 0.22 * e, at(-e, t)[1] + v * 0.22 * e, t - deep], 0.09, 0.28, P.wood, start, end, "mid");
+          }
         }
       }
     }
@@ -413,7 +425,7 @@ export function* steps(square, plan, note) {
     rails(track, from, to, k);
   }
   function rails(track, from, to, k) {
-    const { record } = track, wide = { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
+    const { record } = track, wide = record.wide ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
       if (track.level === null) return null;

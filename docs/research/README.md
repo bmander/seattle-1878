@@ -186,3 +186,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
 - [Capitol Hill and the lake: Columbia School, Leschi and Madison Park](capitol-hill.md)
 - [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)
+- [Fremont and Edgewater in 1903](fremont-1903.md)
