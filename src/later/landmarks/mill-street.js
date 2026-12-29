@@ -1,0 +1,694 @@
+// The shops round the crossing of Mill, Front and James in the last years before the fire of 6 June 1889,
+// where the photographs DU to EC look at them.
+//
+// Measured with seattle/fits/fit_mill_street.py, from DV, DW and DY: the three wooden stores on the east side of
+// Front Street, 602 to 606, with their corners, cornices, eaves, windows and boards, and the poles before them.
+// docs/research/mill-street.md has the errors. Guesses: every colour, the backs, the ground floors in the shade
+// of the awnings, and the words that the pictures leave unclear.
+import { register } from "./index.js";
+import { awning, outline, span } from "./burnt-parts.js";
+
+// Places of the scene in the frame of a record.
+export function scene(record) {
+  const t = ((record.turn ?? 0) * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), [x0, y0] = record.at ?? [0, 0];
+  return { at: (x, y) => [(x - x0) * c + (y - y0) * s, (y - y0) * c - (x - x0) * s], up: (z) => z - record.floor };
+}
+
+// The deep cornice of a false front, with its ends closed by white boards. at: where the brackets stand, in metres from a.
+function crown(kit, a, b, top, { out = 0.68, high = 1.05, at = [], skin = "plain/brown", ends = "plain/white", tip = true, wide = 0.16 } = {}) {
+  const p = kit.onWall(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  kit.bar(p, 0, l, top - 0.17, top, out, skin);
+  kit.fine(() => {
+    kit.bar(p, 0.03, l - 0.03, top - 0.34, top - 0.17, out * 0.86, skin);
+    kit.bar(p, 0.03, l - 0.03, top - 0.5, top - 0.34, out * 0.42, skin);
+    kit.bar(p, 0, l, top - high, top - high + 0.09, 0.09, skin);
+    for (const x of at) {
+      const bar = (z0, z1, o, w = wide) => kit.bar(p, x - w / 2, x + w / 2, z0, z1, o, skin);
+      bar(top - 0.62, top - 0.3, out * 0.8);
+      bar(top - 0.8, top - 0.6, out * 0.52);
+      bar(top - high, top - 0.78, out * 0.3);
+      bar(top - high - 0.3, top - high, 0.13, wide * 0.7);
+    }
+    // The end of the moulding is a sawn board.
+    for (const [x, w] of [[-0.02, 1], [l + 0.02, -1]]) {
+      const cut = [[0, 0], [out, 0], [out, -0.17], [out * 0.84, -0.3], [out * 0.8, -0.44], [out * 0.55, -0.5], [out * 0.5, -0.68], [out * 0.28, -0.74], [out * 0.2, -0.95], [0, -high]];
+      const q = cut.map(([o, z]) => p(x, top + z, o));
+      kit.plane(w > 0 ? q : q.reverse(), ends);
+    }
+    if (tip) kit.bar((u, z, o) => p(u, z, o + out - 0.1), 0.02, 0.1, top, top + 0.3, 0.08, skin);
+  });
+}
+
+// The return of a false front where it stands above the roof behind it.
+function wing(kit, a, b, z0, z1, deep, skin, side) {
+  const p = kit.onWall(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const c = [p(0, 0, -deep), p(l, 0, -deep)].map((q) => q.slice(0, 2));
+  kit.wall(c[1], c[0], z1 - z0, skin, { from: z0, relief: false });
+  for (const [q, r] of [[c[0], a], [b, c[1]]]) kit.quad([...q, z0], [...r, z0], [...r, z1], [...q, z1], side);
+  kit.quad([...a, z1], [...b, z1], [...c[1], z1], [...c[0], z1], "tinroof/tin");
+}
+
+// A sash window with its cap on two brackets. x is its middle, z the sill.
+function sash(kit, p, x, z, wide, high, { trim = "plain/brown", cap = 0.24, lights = 1, out = 0.05 } = {}) {
+  const h = wide / 2, m = z + high / 2;
+  kit.bar(p, x - h - 0.12, x + h + 0.12, z - 0.08, z + high + 0.1, out, trim);
+  for (const [z0, z1] of [[z, m - 0.02], [m + 0.03, z + high]]) kit.plane([p(x - h, z0, out + 0.01), p(x + h, z0, out + 0.01), p(x + h, z1, out + 0.01), p(x - h, z1, out + 0.01)], "glass/black");
+  for (let i = 1; i < lights; i++) kit.bar(p, x - h + (wide * i) / lights - 0.02, x - h + (wide * i) / lights + 0.02, z, z + high, out + 0.03, trim);
+  kit.bar(p, x - h - 0.16, x + h + 0.16, z - 0.14, z - 0.05, out + 0.07, trim);
+  if (cap) {
+    kit.bar(p, x - h - 0.22, x + h + 0.22, z + high + 0.16, z + high + 0.16 + cap * 0.45, cap + 0.12, trim);
+    kit.bar(p, x - h - 0.14, x + h + 0.14, z + high + 0.06, z + high + 0.16, cap * 0.5 + 0.06, trim);
+    for (const s of [-1, 1]) kit.bar(p, x + s * (h + 0.09) - 0.05, x + s * (h + 0.09) + 0.05, z + high - 0.22, z + high + 0.16, cap * 0.62 + 0.05, trim);
+  }
+}
+
+// A square chimney of brick with a collar.
+function stackOf(kit, [u, v], z0, z1, wide, skin = "brick/darkbrick") {
+  const h = wide / 2;
+  kit.box([u - h, v - h, z0], [u + h, v + h, z1], skin);
+  kit.fine(() => {
+    kit.box([u - h - 0.05, v - h - 0.05, z1 - 0.34], [u + h + 0.05, v + h + 0.05, z1 - 0.05], skin, { under: true });
+    kit.box([u - h * 0.75, v - h * 0.75, z1], [u + h * 0.75, v + h * 0.75, z1 + 0.05], "plain/black");
+  });
+}
+
+// A telegraph pole, its arms at metres from the top, each half as long as `half` says.
+export function pole(kit, at, foot, top, { thick = 0.3, arms = [], way = [1, 0], half = 0.95, skin = "timber/pile", slant = [0, 0], pins = 3 } = {}) {
+  const high = top - foot, on = (z) => [at[0] - slant[0] * (top - z), at[1] - slant[1] * (top - z), z];
+  kit.beam(on(foot), on(foot + high * 0.5), thick, thick, skin, { ends: false });
+  kit.beam(on(foot + high * 0.5), on(top), thick * 0.78, thick * 0.78, skin);
+  kit.fine(() => {
+    for (const a of arms) {
+      const d = typeof a === "number" ? { down: a } : a, w = d.way ?? way, h = d.half ?? half, c = on(top - d.down);
+      kit.beam([c[0] - w[0] * h, c[1] - w[1] * h, c[2]], [c[0] + w[0] * h, c[1] + w[1] * h, c[2]], 0.1, 0.12, skin);
+      for (let i = 0; i < 2 * pins; i++) {
+        const s = (i + 0.5) / pins - 1;
+        kit.beam([c[0] + w[0] * h * s, c[1] + w[1] * h * s, c[2] + 0.05], [c[0] + w[0] * h * s, c[1] + w[1] * h * s, c[2] + 0.2], 0.05, 0.05, "plain/bottle");
+      }
+    }
+  });
+}
+
+// A flat roof over the walk, on thin posts at the curb.
+function shelter(kit, a, b, z, { out = 3, drop = 0.35, skin = "plain/tan", posts = [], thick = 0.13, post = "plain/white" } = {}) {
+  const p = kit.onWall(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  kit.quad(p(0, z, out), p(l, z, out), p(l, z + drop, 0), p(0, z + drop, 0), "tinroof/tin");
+  kit.quad(p(l, z - 0.06, out), p(0, z - 0.06, out), p(0, z + drop - 0.06, 0), p(l, z + drop - 0.06, 0), "boards/weathered");
+  kit.fine(() => {
+    kit.bar((x, y, o) => p(x, y, o + out - 0.06), 0, l, z - 0.24, z + 0.03, 0.06, skin);
+    for (const x of posts) {
+      const q = p(x, 0, out - 0.12), g = kit.ground(q[0], q[1]);
+      kit.post(q.slice(0, 2), Math.max(g, -0.6), z - 0.05, thick, post);
+    }
+  });
+  return p;
+}
+
+const storefront = (kit, a, b, high, paint, trim, bays, door) => kit.wall(a, b, high, kit.facade({ on: "plain", paint, trim, storeys: 1, first: high, bays, ground: "shop", door, window: "none", top: "none", lit: 0.35, foot: "boards" }));
+
+// 602 Front, at the corner of James.
+register("mill-street-corner-store", (kit, record) => {
+  const { at, up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
+  const eave = up(-43.05), ridge = up(-41.05), brow = up(-41.02), floor = up(-46.3), wood = { on: "clapboard", paint: "tan", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none", corners: false });
+  kit.wall([h, f], [h, b], eave, plain);
+  kit.wall([h, b], [-h, b], eave, kit.facade({ ...wood, storeys: 2, bays: 2, window: "sash", ground: "door" }), { gable: ridge - eave });
+  kit.wall([-h, b], [-h, f], eave, plain);
+  kit.gable([-h, f + 0.3, h, b], eave, ridge - eave, { along: "v", over: 0.18, ends: [0, 0.25], skin: "roof/shingle", trim: "weathered" });
+  kit.wall([-h, f], [h, f], brow - floor, plain, { from: floor });
+  storefront(kit, [-h, f], [h, f], floor, "tan", "brown", 3, 1);
+  wing(kit, [-h, f], [h, f], eave - 0.3, brow, 0.25, plain, "clapboard/white");
+  const north = (y) => at(0, y)[0] + h;
+  crown(kit, [-h, f], [h, f], brow, { at: [0.12, north(-582.7), north(-585.2), w - 0.12] });
+  stackOf(kit, at(-301.35, -584.3), ridge - 0.5, up(-40.4), 0.48);
+  kit.fine(() => {
+    const p = kit.onWall([-h, f], [h, f]), s = kit.onWall([h, f], [h, b]), e = (x) => at(x, 0)[1] + d / 2;
+    for (const y of [-581.45, -583.95, -586.35]) sash(kit, p, north(y), up(-45.3), 0.8, 1.95, { cap: 0.36, trim: "plain/brown" });
+    kit.bar(p, 0, w, up(-45.5), up(-45.42), 0.06, "plain/brown");
+    // The board over the shop leans out, with a cap that ends white.
+    const [z0, z1] = [up(-46.42), up(-45.5)], l = 0.15, r = w - 0.1;
+    kit.quad(p(l, z0, 0.3), p(r, z0, 0.3), p(r, z1, 0.75), p(l, z1, 0.75), "plain/black");
+    kit.bar(p, l - 0.05, r + 0.05, z1, z1 + 0.08, 0.8, "plain/brown");
+    kit.quad(p(r, z0, 0), p(r, z0, 0.3), p(r, z1, 0.75), p(r, z1, 0), "plain/brown");
+    kit.bar(p, r - 0.02, r + 0.1, up(-46.2), up(-45.95), 0.66, "plain/white");
+    kit.bar(p, l, r, z0 - 0.14, z0, 0.5, "plain/brown");
+    // A rolled awning with a fringe that hangs down at the corner.
+    kit.bar(p, 0.4, r - 0.1, z0 - 0.36, z0 - 0.14, 0.62, "canvas/canvas");
+    for (const [o, l1] of [[0.62, 1.5], [0.5, 1.9], [0.4, 1.3]]) kit.quad(p(r - 0.24, z0 - l1, o - 0.05), p(r - 0.1, z0 - l1 + 0.1, o + 0.08), p(r - 0.1, z0 - 0.2, o + 0.1), p(r - 0.3, z0 - 0.2, o - 0.05), "canvas/canvas");
+    // The south wall: corner board, frieze, gutter, windows.
+    kit.bar(s, 0, 0.15, -0.2, eave, 0.03, "plain/white");
+    kit.bar(s, 0, d, eave - 0.24, eave - 0.02, 0.05, "plain/weathered");
+    kit.bar(s, 0.1, d, eave - 0.03, eave + 0.09, 0.26, "plain/weathered");
+    for (const x of [4.31, 7.6, 10.9]) sash(kit, s, x - 0.6, up(-45.36), 0.72, 1.56, { cap: 0, trim: "plain/cream", lights: 2 });
+    // A sill board where a third window was closed, as DW has it.
+    kit.bar(s, 6.5, 7.6, up(-46), up(-45.8), 0.05, "plain/cream");
+    const sign = (text, x0, x1, z, high, more) => kit.letters(text, [h, f + x0], [h, f + x1], up(z), high, more);
+    sign("JAMES ST", 0.32, 0.74, -47.02, 0.09, { ink: "black", board: "white", out: 0.04 });
+    sign("G.C.PHINNEY & CO.", 0.2, 0.95, -47.27, 0.12, { ink: "white", board: "black", out: 0.04 });
+    sign("REAL ESTATE", 0.2, 0.95, -47.4, 0.12, { ink: "white", board: "black", out: 0.04 });
+    // The bill board along James: a frame of boards, a strip of letters and the pictures under it.
+    const end = 11.8, z = (v) => up(v);
+    kit.bar(s, 0.16, end, z(-50), z(-47.58), 0.04, "plain/weathered");
+    const sheet = (x0, x1, a0, a1, skin, out = 0.05) => kit.plane([s(x0, z(a0), out), s(x1, z(a0), out), s(x1, z(a1), out), s(x0, z(a1), out)], skin);
+    const line = (text, x0, x1, v, high, ink, board, font = 0) => kit.letters(text, [h, f + x0], [h, f + x1], z(v), high, { ink, board, out: 0.07, font });
+    const show = record.bills ?? {};
+    // Baird's minstrels, in DV.
+    kit.during(1800, show.nellie ?? 1887.2, () => {
+      sheet(0.18, 3.9, -48.3, -47.72, "plain/cream");
+      line("I.W.BAIRD'S", 0.25, 3.85, -48.27, 0.52, "maroon", undefined, 1);
+      sheet(0.18, 2.72, -49.95, -48.36, "plain/tan");
+      sheet(2.85, 5.3, -50, -48.36, "plain/olive");
+      sheet(5.4, 8, -50, -48.36, "plain/tan");
+      // Two pictures of players on a stage. DV shows figures, no more can be read.
+      for (const [x, tall, skin] of [[0.7, 1.05, "white"], [1.05, 0.9, "maroon"], [1.55, 1.1, "white"], [1.95, 1, "black"], [2.3, 0.95, "white"], [3.3, 1.1, "maroon"], [3.75, 1.2, "tan"], [4.3, 1.15, "white"], [4.75, 1, "black"], [5.9, 1.1, "white"], [6.5, 1, "maroon"], [7.2, 1.1, "black"]]) {
+        kit.plane([s(x - 0.13, z(-49.9), 0.055), s(x + 0.13, z(-49.9), 0.055), s(x + 0.15, z(-49.9) + tall * 0.72, 0.055), s(x - 0.15, z(-49.9) + tall * 0.72, 0.055)], "plain/" + skin);
+        kit.plane(Array.from({ length: 8 }, (_, i) => s(x + 0.085 * Math.cos((i * Math.PI) / 4), z(-49.9) + tall * 0.84 + 0.1 * Math.sin((i * Math.PI) / 4), 0.055)), "plain/buff");
+      }
+      sheet(0.2, 2.7, -48.75, -48.4, "plain/sage", 0.053);
+    });
+    // Nellie Boyd, in DW.
+    kit.during(show.nellie ?? 1887.2, 1900, () => {
+      sheet(0.02, 0.98, -47.92, -47.6, "plain/cream");
+      sheet(1.5, 8.6, -48.2, -47.62, "plain/buff");
+      line("NELLIE BOYD IN PASSION'S", 3.1, 8.5, -48.17, 0.52, "black", undefined, 1);
+      sheet(0.02, 0.98, -49.92, -48.22, "plain/cream");
+      for (const [text, v, high] of [["CROWDED HOUSES", -48.5, 0.13], ["AND THE FOUR", -48.68, 0.11], ["NELLIE", -48.93, 0.23], ["BOYD", -49.27, 0.32], ["STRONG COMPANY", -49.43, 0.12]]) line(text, 0.06, 0.95, v, high, "black");
+      // The rest of the bill is too small to read.
+      for (const v of [-49.58, -49.7, -49.82]) kit.bar(s, 0.2, 0.8, up(v), up(v) + 0.05, 0.055, "plain/black");
+      sheet(1.02, 1.5, -49.9, -48.25, "plain/brown");
+      sheet(1.62, 5.3, -50, -48.25, "plain/grey");
+      sheet(5.4, 7.4, -50, -48.25, "plain/brown");
+      sheet(7.5, 9.4, -50, -48.25, "plain/weathered");
+      for (const [x, v, skin] of [[1.25, -48.8, "white"], [3.1, -49.1, "buff"], [3.7, -49, "white"], [4.85, -48.7, "cream"], [6.8, -48.95, "cream"], [7.8, -48.9, "white"], [8.5, -49, "buff"]]) {
+        kit.plane([s(x - 0.2, z(-49.95), 0.055), s(x + 0.2, z(-49.95), 0.055), s(x + 0.12, z(v - 0.12), 0.055), s(x - 0.12, z(v - 0.12), 0.055)], "plain/" + (skin === "white" ? "tan" : "maroon"));
+        kit.plane(Array.from({ length: 8 }, (_, i) => s(x + 0.1 * Math.cos((i * Math.PI) / 4), z(v) + 0.13 * Math.sin((i * Math.PI) / 4), 0.056)), "plain/" + skin);
+      }
+    });
+  });
+});
+
+// 604 Front, a plain front with two narrow windows over the dress maker.
+register("mill-street-604", (kit, record) => {
+  const { at, up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
+  const top = up(-41.6), floor = up(-46.1), wood = { on: "clapboard", paint: "grey", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none", corners: false });
+  storefront(kit, [-h, f], [h, f], floor, "grey", "brown", 3, 1);
+  kit.wall([-h, f], [h, f], top - floor, plain, { from: floor });
+  kit.wall([h, f], [h, b], top - 0.5, plain, { top: [[d, top - 0.9], [0, top]] });
+  kit.wall([h, b], [-h, b], top - 0.9, kit.facade({ ...wood, storeys: 2, bays: 2, window: "sash", ground: "door" }));
+  kit.wall([-h, b], [-h, f], top - 0.5, plain, { top: [[d, top], [0, top - 0.9]] });
+  kit.quad([-h, f, top - 0.02], [h, f, top - 0.02], [h, b, top - 0.9], [-h, b, top - 0.9], "tarroof/tar");
+  const p = kit.onWall([-h, f], [h, f]), n = (y) => at(0, y)[0] + h;
+  kit.bar(p, 0, w, top - 0.02, top + 0.12, 0.42, "plain/weathered");
+  kit.fine(() => {
+    kit.bar(p, 0, w, top - 0.2, top - 0.02, 0.16, "plain/weathered");
+    kit.bar(p, w - 0.2, w, floor, top - 0.2, 0.04, "plain/white");
+    kit.bar(kit.onWall([h, f], [h, b]), 0, 0.2, 0, top - 0.2, 0.04, "plain/white");
+    for (const y of [-572.6, -576.65]) sash(kit, p, n(y), up(-45.55), 0.66, 1.75, { cap: 0.14, trim: "plain/weathered" });
+    kit.bar(p, 0.5, w - 0.4, up(-47.35), up(-47.05), 0.1, "plain/brown");
+  });
+  // The roof over the walk starts north of the corner store and runs on to 606.
+  const q = shelter(kit, [-h, f], [h - 0.35, f], up(-46.28), { posts: [0.3, w - 1.2], out: 3.1, post: "plain/weathered" });
+  kit.fine(() => {
+    const l = w - 0.35, x0 = l - 3.6, x1 = l - 0.25, z = up(-46.95);
+    kit.bar((x, y, o) => q(x, y, o + 2.95), x0, x1, z, z + 0.36, 0.08, "plain/black");
+    kit.letters("DRESS MAKING", q(x0 + 0.05, 0, 3.05).slice(0, 2), q(x1 - 0.05, 0, 3.05).slice(0, 2), z + 0.06, 0.25, { ink: "white", board: "black", out: 0.02 });
+  });
+});
+
+// 606 Front, with a raised middle over its cornice.
+register("mill-street-606", (kit, record) => {
+  const { at, up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
+  const eave = up(-42.6), ridge = up(-40.25), brow = up(-40.42), floor = up(-46.1), wood = { on: "clapboard", paint: "buff", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none", corners: false });
+  storefront(kit, [-h, f], [h, f], floor, "buff", "brown", 3, 1);
+  kit.wall([-h, f], [h, f], brow - floor, plain, { from: floor });
+  kit.wall([h, f], [h, b], eave, plain);
+  kit.wall([h, b], [-h, b], eave, kit.facade({ ...wood, storeys: 2, bays: 2, window: "sash", ground: "door" }), { gable: ridge - eave });
+  kit.wall([-h, b], [-h, f], eave, plain);
+  kit.gable([-h, f + 0.3, h, b], eave, ridge - eave, { along: "v", over: 0.2, ends: [0, 0.25], skin: "roof/shingle", trim: "weathered" });
+  wing(kit, [-h, f], [h, f], eave - 0.3, brow, 0.25, plain, "clapboard/white");
+  crown(kit, [-h, f], [h, f], brow, { at: [0.14, w * 0.27, w * 0.5, w * 0.73, w - 0.14], out: 0.75 });
+  // The raised part stands on the cornice, from the south end nearly to the north one.
+  const [x0, x1] = [1.1, w - 0.02], p = kit.onWall([-h, f], [h, f]), hat = up(-39.62);
+  kit.box([-h + x0, f - 0.4, brow], [-h + x1, f + 0.12, hat], "clapboard/buff");
+  kit.fine(() => {
+    kit.bar(p, x0 - 0.06, x1 + 0.06, hat, hat + 0.09, 0.5, "plain/weathered");
+    kit.bar(kit.onWall([-h + x1, f - 0.4], [-h + x1, f + 0.12]), 0, 0.52, brow, hat, 0.03, "plain/white");
+    for (const x of [w * 0.3, w * 0.7]) for (const s of [-0.43, 0.43]) sash(kit, p, x + s, up(-45.3), 0.6, 1.9, { cap: 0.3, trim: "plain/brown" });
+    kit.bar(p, w - 3.9, w - 0.5, up(-46.05), up(-45.35), 0.12, "plain/white");
+    kit.letters("MERCHANT", p(w - 3.8, 0, 0).slice(0, 2), p(w - 0.6, 0, 0).slice(0, 2), up(-45.68), 0.26, { ink: "black", board: "white", out: 0.14 });
+    kit.letters("TAILOR", p(w - 3.8, 0, 0).slice(0, 2), p(w - 0.6, 0, 0).slice(0, 2), up(-46.02), 0.3, { ink: "black", board: "white", out: 0.14 });
+  });
+  shelter(kit, [-h, f], [h, f], up(-46.28), { posts: [0.25], out: 3.1, post: "plain/weathered" });
+});
+
+// 608 and 610 Front, two low shops with stepped fronts.
+register("mill-street-low-shops", (kit, record) => {
+  const { at, up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, floor = up(-46);
+  const m = at(0, -555.95)[0], wood = { on: "clapboard", trim: "white", foot: "boards", storeys: 1, bays: 0, window: "none" };
+  for (const [l, r, paint, top, step] of [[-h, m, "tan", up(-44.05), 0.55], [m, h, "weathered", up(-44.95), 0.45]]) {
+    const plain = kit.facade({ ...wood, paint }), back = top - 0.9, wide = r - l;
+    storefront(kit, [l, f], [r, f], floor, paint, "brown", 2, 1);
+    kit.wall([l, f], [r, f], top - floor, plain, { from: floor, relief: false });
+    kit.wall([r, f], [r, b], back, plain, { top: [[d, back - 0.6], [0.3, back], [0.3, top], [0, top]] });
+    kit.wall([r, b], [l, b], back - 0.6, kit.facade({ ...wood, paint, bays: 1, window: "sash", ground: "door" }));
+    kit.wall([l, b], [l, f], back, plain, { top: [[d, top], [d - 0.3, top], [d - 0.3, back], [0, back - 0.6]] });
+    kit.quad([l, f + 0.2, back], [r, f + 0.2, back], [r, b, back - 0.6], [l, b, back - 0.6], "roof/shingle");
+    kit.quad([r, f + 0.3, back], [l, f + 0.3, back], [l, f + 0.3, top], [r, f + 0.3, top], "boards/weathered");
+    kit.box([l + wide * 0.28, f - 0.02, top - 0.05], [r - wide * 0.28, f + 0.2, top + step], "clapboard/" + paint);
+    kit.fine(() => {
+      const p = kit.onWall([l, f], [r, f]);
+      for (const [x0, x1, z] of [[0, wide * 0.28, top], [wide * 0.28 - 0.05, wide * 0.72 + 0.05, top + step], [wide * 0.72, wide, top]]) kit.bar(p, x0, x1, z - 0.04, z + 0.08, 0.2, "plain/weathered");
+    });
+  }
+  shelter(kit, [-h, f], [h, f], up(-46.2), { posts: [0.4, w * 0.45, w - 0.5], out: 2.9, skin: "plain/weathered" });
+  kit.fine(() => {
+    // A board hangs under the roof with BATHS on it, in DV and DW.
+    const p = kit.onWall([-h, f], [h, f]), x = w * 0.45;
+    kit.box([-h + x - 0.03, f - 2.7, up(-46.9)], [-h + x + 0.03, f - 1.2, up(-46.45)], "plain/white", { under: true });
+    kit.letters("BATHS", [-h + x + 0.03, f - 2.65], [-h + x + 0.03, f - 1.25], up(-46.82), 0.3, { ink: "black", board: "white", out: 0.02 });
+  });
+});
+
+// The hall of the Masons with the front that it had by then: a false one with two cornices and a pediment.
+register("mill-street-masonic-hall", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
+  const eave = up(-42.05), ridge = up(-39.62), brow = up(-39.8), floor = up(-45.4), wood = { on: "clapboard", paint: "buff", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 2, bays: 4, window: "old", ground: "blank", door: 1 });
+  storefront(kit, [-h, f], [h, f], floor, "buff", "brown", 3, 1);
+  kit.wall([-h, f], [h, f], brow - floor, plain, { from: floor });
+  kit.wall([h, f], [h, b], eave, side);
+  kit.wall([h, b], [-h, b], eave, kit.facade({ ...wood, paint: "weathered", storeys: 2, bays: 3, window: "old", ground: "door" }), { gable: ridge - eave });
+  kit.wall([-h, b], [-h, f], eave, side);
+  kit.gable([-h, f + 0.4, h, b], eave, ridge - eave, { along: "v", over: 0.35, ends: [0, 0.3], skin: "roof/shingle", trim: "white" });
+  wing(kit, [-h, f], [h, f], floor, brow, 0.55, plain, "plain/white");
+  const at = [0.15, w * 0.24, w * 0.5, w * 0.76, w - 0.15], p = kit.onWall([-h, f], [h, f]);
+  crown(kit, [-h, f], [h, f], brow, { at, out: 0.85, high: 1.1 });
+  crown(kit, [-h, f], [h, f], brow - 1.45, { at, out: 0.6, high: 0.8, tip: false, wide: 0.12 });
+  kit.pediment(p(w * 0.18, 0, 0.55).slice(0, 2), p(w * 0.82, 0, 0.55).slice(0, 2), brow, 0.95, { out: 0.3, skin: "buff", trim: "white" });
+  kit.fine(() => {
+    // The knob on the pediment, and three narrow windows.
+    kit.box([-0.2, f - 0.75, brow + 0.85], [0.2, f - 0.4, brow + 1.25], "plain/tan");
+    kit.box([-0.12, f - 0.72, brow + 1.25], [0.12, f - 0.43, brow + 1.4], "plain/tan");
+    for (const x of [0.22, 0.5, 0.78]) sash(kit, p, w * x, up(-44.95), 0.8, 2.1, { cap: 0.2, trim: "plain/brown" });
+  });
+  stackOf(kit, [0.2, f + 11.8], ridge - 0.4, ridge + 0.8, 0.5);
+  shelter(kit, [-h, f], [h, f], up(-45.4), { posts: [0.3, w * 0.35, w * 0.68, w - 0.3], out: 2.9, skin: "plain/white" });
+  kit.fine(() => {
+    // The sign of a gun maker: a rifle some 4 m long on a wire, and the pole of a barber at the curb.
+    const a = [h - 1.6, f - 3.5, up(-46.1)], c = [h + 3.2, f - 3.6, up(-49.1)], on = (s) => a.map((x, i) => x + (c[i] - x) * s);
+    kit.beam(on(0), on(0.68), 0.07, 0.07, "plain/iron");
+    kit.beam(on(0.6), on(0.8), 0.13, 0.17, "plain/brown");
+    kit.beam(on(0.8), on(1), 0.12, 0.34, "plain/tan");
+    kit.beam(on(0.5), [on(0.5)[0], on(0.5)[1], up(-45.4)], 0.02, 0.02, "plain/iron");
+    const q = [h - 5.2, f - 2.7], foot = kit.ground(...q);
+    for (let i = 0; i < 9; i++) kit.box([q[0] - 0.09, q[1] - 0.09, foot + 0.6 + i * 0.22], [q[0] + 0.09, q[1] + 0.09, foot + 0.82 + i * 0.22], i % 2 ? "plain/white" : "plain/maroon");
+    kit.box([q[0] - 0.28, q[1] - 0.28, foot], [q[0] + 0.28, q[1] + 0.28, foot + 0.6], "plain/white");
+    kit.lathe(q, [[0.05, foot + 2.58], [0.13, foot + 2.68], [0.02, foot + 2.82]], { sides: 8, skin: "plain/gold" });
+  });
+});
+
+// What stands at the curb before the corner store: three poles, a lamp, the ramp down to the crossing, a bare tree.
+register("mill-street-corner-curb", (kit, record) => {
+  const { at, up } = scene(record);
+  const ew = at(record.at[0] + 1, record.at[1]); const ns = at(record.at[0], record.at[1] + 1);
+  // The tall dark pole, white near its foot for bills, and the pale one with six arms.
+  pole(kit, at(-310.62, -580.85), up(-51.3), up(-34.35), { thick: 0.34, skin: "timber/pile", arms: [{ down: 0.35, half: 0.95, way: ew }] });
+  pole(kit, at(-311.1, -572.6), up(-51.3), up(-35.95), { thick: 0.27, skin: "plain/tan", arms: [0.12, 0.51, 0.9, 1.29, 1.68].map((down) => ({ down, half: 1.22, way: ew })), pins: 4 });
+  // The pole at the crossing has arms both ways. In DV its foot is white with black stripes, for the Mill Street cars or for a barber.
+  pole(kit, at(-307.2, -591.15), up(-51.4), up(-41.2), { thick: 0.3, skin: "timber/pile", arms: [{ down: 0.25, half: 0.75, way: ns }, { down: 0.75, half: 0.95, way: ew }, { down: 1.15, half: 0.75, way: ns }, { down: 1.6, half: 1.1, way: ew }], pins: 2 });
+  kit.fine(() => {
+    const paper = at(-310.62, -580.85);
+    kit.during(1800, record.bills?.nellie ?? 1887.2, () => {
+      const [u, v] = at(-307.2, -591.15), t = 0.185, z0 = up(-50.35), z1 = up(-47.75);
+      kit.box([u - t, v - t, z0], [u + t, v + t, z1], "plain/white");
+      for (let i = 0; i < 5; i++) for (const [a, b] of [[[u - t, v - t], [u + t, v - t]], [[u + t, v - t], [u + t, v + t]], [[u + t, v + t], [u - t, v + t]], [[u - t, v + t], [u - t, v - t]]]) {
+        const p = kit.onWall(a, b), z = z1 - 0.35 - i * 0.46;
+        kit.plane([p(0, z - 0.03, 0.01), p(2 * t, z - 0.33, 0.01), p(2 * t, z - 0.1, 0.01), p(0, z + 0.2, 0.01)], "plain/black");
+      }
+      kit.box([paper[0] - 0.23, paper[1] - 0.23, up(-50.2)], [paper[0] + 0.23, paper[1] + 0.23, up(-47.7)], "plain/cream");
+    });
+    kit.during(record.bills?.nellie ?? 1887.2, 1900, () => kit.box([paper[0] - 0.24, paper[1] - 0.24, up(-48.9)], [paper[0] + 0.24, paper[1] + 0.24, up(-48.15)], "plain/cream"));
+    // The lamp on its base of brick, with a white post.
+    const [u, v] = at(-310.2, -589.9), low = up(-51.25), top = up(-50.55);
+    kit.box([u - 0.55, v - 0.55, low], [u + 0.55, v + 0.55, top], "brick/brick");
+    kit.cylinder([u, v], top, top + 1.95, 0.075, 0.06, { sides: 8, skin: "plain/white" });
+    kit.cylinder([u, v], top + 1.95, top + 2.95, 0.035, 0.035, { sides: 6, skin: "plain/iron" });
+    kit.lathe([u, v], [[0.05, top + 2.9], [0.11, top + 2.95], [0.16, top + 3.25], [0.25, top + 3.28], [0.08, top + 3.42], [0.02, top + 3.52]], { sides: 8, skin: "plain/canvas" });
+    // Two rails and the ramp of planks to the crossing.
+    const r0 = at(-309.4, -589.9), r1 = at(-308.6, -593.1), wide = 1.9, dx = r1[0] - r0[0], dv = r1[1] - r0[1], l = Math.hypot(dx, dv), n = [-dv / l, dx / l];
+    const s = n[0] * ew[0] + n[1] * ew[1] > 0 ? 1 : -1, q = (p, k, z) => [p[0] + n[0] * s * k, p[1] + n[1] * s * k, z];
+    kit.quad(q(r0, 0, top), q(r1, 0, up(-51.2)), q(r1, wide, up(-51.2)), q(r0, wide, top), "deck/plank");
+    for (const k of [0, wide]) kit.beam(q(r0, k, top - 0.12), q(r1, k, up(-51.3)), 0.08, 0.2, "plain/weathered");
+    const half = [(r0[0] + r1[0]) / 2, (r0[1] + r1[1]) / 2], mid = (top + up(-51.2)) / 2;
+    kit.beam(q(r0, 0, top + 0.95), q(half, 0, mid + 0.95), 0.08, 0.1, "plain/weathered");
+    kit.post(q(r0, 0, 0).slice(0, 2), low, top + 0.98, 0.1, "plain/weathered");
+    kit.post(q(half, 0, 0).slice(0, 2), low, mid + 0.95, 0.1, "plain/weathered");
+    for (const px of [-310.75, -309.7]) kit.post(at(px, -590.45), low, top + 0.95, 0.1, "plain/weathered");
+    kit.beam([...at(-311.2, -590.2), top + 0.95], [...at(-309.7, -590.4), top + 0.95], 0.09, 0.09, "plain/weathered");
+    kit.beam([...at(-311.1, -590), top + 0.9], [...at(-313.1, -588), up(-51.2)], 0.12, 0.14, "plain/cream");
+    // The tree is cut back to two stems.
+    const limb = (a, b, t0) => kit.beam([...at(a[0], a[1]), up(a[2])], [...at(b[0], b[1]), up(b[2])], t0, t0, "plain/weathered");
+    limb([-305.65, -591, -51.2], [-305.6, -591, -47.4], 0.24);
+    limb([-305.6, -591, -47.5], [-305.75, -590.9, -44.8], 0.15);
+    limb([-305.6, -591, -47.6], [-305.25, -591.05, -45.4], 0.16);
+    limb([-305.25, -591.05, -45.4], [-305.45, -591, -42.7], 0.14);
+    for (const [a, b] of [[[-305.7, -590.9, -45.9], [-306.9, -590.8, -44.9]], [[-305.6, -591, -47], [-306.7, -591.1, -45.6]], [[-305.25, -591, -45.6], [-304.6, -591.1, -44.3]], [[-305.4, -591, -44.3], [-306.2, -591, -43.6]], [[-305.4, -591, -43.9], [-304.9, -590.8, -43]], [[-305.3, -591, -46.6], [-304.3, -591, -46]], [[-306.3, -590.9, -45.4], [-306.7, -590.7, -44.1]]]) limb(a, b, 0.05);
+    // The boulder and the keg beside it, in DW.
+    kit.lathe(at(-306.1, -591.9), [[0.1, up(-51.3)], [0.55, up(-51.15)], [0.62, up(-50.85)], [0.42, up(-50.55)], [0.05, up(-50.47)]], { sides: 9, skin: "rubble/granite" });
+    kit.lathe(at(-305.6, -590.4), [[0.24, up(-51.2)], [0.29, up(-50.8)], [0.24, up(-50.4)], [0.02, up(-50.4)]], { sides: 10, skin: "boards/weathered" });
+  });
+});
+
+// An arched window with an eared hood, as on the bank at Commercial and Mill. x is its middle, z the sill.
+function eared(kit, p, x, z, wide, high, { trim = "plain/tan", glass = "glass/black", hood = 0.3 } = {}) {
+  const h = wide / 2, spring = z + high - h * 0.8, ring = (r, o, k) => Array.from({ length: k + 1 }, (_, i) => [x - Math.cos((Math.PI * i) / k) * r, spring + Math.sin((Math.PI * i) / k) * r * 0.8, o]);
+  // A casing, the glass in it with one bar, a sill, and the moulding that rises to a point.
+  for (const s of [-1, 1]) {
+    kit.bar(p, x + s * (h + 0.13) - 0.13, x + s * (h + 0.13) + 0.13, z - 0.1, spring, 0.12, trim);
+    kit.bar(p, x + s * (h + 0.36) - 0.07, x + s * (h + 0.36) + 0.07, z - 0.1, spring + 0.1, 0.07, trim);
+  }
+  const inner = ring(h, 0.12, 8), outer = ring(h + 0.26, 0.12, 8);
+  for (let i = 0; i < 8; i++) kit.plane([p(...inner[i]), p(...inner[i + 1]), p(...outer[i + 1]), p(...outer[i])].reverse(), trim);
+  kit.plane([p(x - h, z, 0.03), p(x + h, z, 0.03), ...ring(h, 0.03, 8).reverse().map((q) => p(...q))], glass);
+  kit.bar(p, x - h, x + h, z + high * 0.47, z + high * 0.47 + 0.07, 0.08, trim);
+  kit.bar(p, x - h - 0.5, x + h + 0.5, z - 0.24, z - 0.1, 0.24, trim);
+  const top = z + high, path = [[-h - 0.75, top - 0.32], [-h - 0.35, top - 0.12], [-0.2, top + 0.42], [0.2, top + 0.42], [h + 0.35, top - 0.12], [h + 0.75, top - 0.32]].map(([a, b]) => [x + a, b]);
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = [path[i], path[i + 1]], q = (c, dz, o) => p(c[0], c[1] + dz, o);
+    kit.plane([q(a, 0, hood), q(b, 0, hood), q(b, 0.2, hood), q(a, 0.2, hood)], trim);
+    kit.plane([q(a, 0.2, hood), q(b, 0.2, hood), q(b, 0.2, 0), q(a, 0.2, 0)], trim);
+    kit.plane([q(b, 0, hood), q(a, 0, hood), q(a, 0, 0), q(b, 0, 0)], trim);
+  }
+}
+
+// An urn, or vase, z0 its foot.
+function urn(kit, [u, v], z0, high, skin = "plain/tan") {
+  const s = high / 0.95, r = (a, b) => [a * s, z0 + b * s];
+  kit.lathe([u, v], [r(0.16, 0), r(0.07, 0.12), r(0.1, 0.2), r(0.27, 0.4), r(0.3, 0.55), r(0.25, 0.63), r(0.13, 0.68), r(0.15, 0.74), r(0.05, 0.85), r(0.02, 0.95)], { sides: 10, skin });
+}
+
+// The bank and shops at Commercial and Mill with a cut corner, where the Union Ticket Office was in DX.
+register("mill-street-ticket-office", (kit, record) => {
+  const { at, up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
+  const wall = "plain/tan", trim = "plain/weathered", A = [-h, f], B = [h - 2.25, f], C = [h, f + 1.55], D = [h, b], E = [-h, b];
+  const roof = up(-40.75), eave = up(-40.3), top = up(-39.5), belt = up(-46.1), low = up(-46.7);
+  const faces = [[A, B, 5, 4], [B, C, 1, 1], [C, D, 5, 4]];
+  const plain = kit.facade({ on: "plain", paint: "tan", trim: "weathered", foot: "stone", storeys: 2, bays: 0, window: "none" });
+  const back = kit.facade({ on: "brick", paint: "brick", foot: "stone", storeys: 2, bays: 4, window: "sash", ground: "same" });
+  const shop = kit.facade({ on: "plain", paint: "brown", trim: "weathered", foot: "stone", storeys: 1, first: low, bays: 4, ground: "shop", door: 1, window: "none" });
+  for (const [a, c, bays] of faces) {
+    kit.wall(a, c, eave - (bays === 1 ? 0 : low), plain, { from: bays === 1 ? 0 : low, relief: false });
+    if (bays > 1) kit.wall(a, c, low, shop);
+  }
+  kit.wall(D, E, eave, back);
+  kit.wall(E, A, eave, back);
+  kit.flat([A, B, C, D, E], roof, "tarroof/tar");
+  const path = [A, B, C, D];
+  kit.band(path, eave, top, 0, wall, { closed: false });
+  // The parapet, seen from the roof, and its cap.
+  for (const [a, c] of faces) {
+    const p = kit.onWall(a, c), l = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    kit.plane([p(l, eave - 0.5, -0.3), p(0, eave - 0.5, -0.3), p(0, top, -0.3), p(l, top, -0.3)], wall);
+    kit.plane([p(0, top, 0), p(l, top, 0), p(l, top, -0.3), p(0, top, -0.3)], trim);
+  }
+  kit.band(path, eave - 0.18, eave, 0.95, trim, { closed: false });
+  kit.fine(() => {
+    kit.band(path, top - 0.12, top, 0.1, trim, { closed: false });
+    kit.band(path, eave - 0.36, eave - 0.18, 0.72, trim, { closed: false });
+    kit.band(path, eave - 1.02, eave - 0.9, 0.2, trim, { closed: false });
+    kit.band(path, belt - 0.18, belt, 0.42, trim, { closed: false });
+    kit.band(path, low, belt - 0.18, 0.16, trim, { closed: false });
+    for (const [a, c, bays] of faces) {
+      const p = kit.onWall(a, c), l = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      // Pairs of brackets under the cornice, and a row of small arches below the frieze.
+      const n = bays === 1 ? 2 : bays * 2;
+      for (let i = 0; i <= n; i++) for (const o of [-0.13, 0.13]) {
+        const x = 0.3 + ((l - 0.6) * i) / n + o;
+        kit.bar(p, x - 0.07, x + 0.07, eave - 0.62, eave - 0.36, 0.66, trim);
+        kit.bar(p, x - 0.07, x + 0.07, eave - 0.9, eave - 0.62, 0.36, trim);
+      }
+      const m = Math.round(l / 0.27);
+      for (let i = 0; i < m; i++) kit.bar(p, ((i + 0.2) * l) / m, ((i + 0.65) * l) / m, eave - 1.34, eave - 1.02, 0.12, trim);
+      for (let i = 0; i < bays; i++) eared(kit, p, (l * (i + 0.5)) / bays, up(-45.4), bays === 1 ? 0.92 : 1, 2.75, { trim });
+      if (bays > 1) for (let i = 0; i <= bays; i++) kit.bar(p, Math.max(0, (l * i) / bays - 0.22), Math.min(l, (l * i) / bays + 0.22), 0, eave - 1.4, 0.1, i % bays ? wall : trim);
+    }
+    // The door at the corner with the sign over it.
+    const p = kit.onWall(B, C), l = Math.hypot(C[0] - B[0], C[1] - B[1]), pane = (x0, x1, z0, z1, o, skin) => kit.plane([p(x0, z0, o), p(x1, z0, o), p(x1, z1, o), p(x0, z1, o)], skin);
+    for (const x of [0.17, l - 0.17]) {
+      kit.bar(p, x - 0.15, x + 0.15, 0, low, 0.2, trim);
+      kit.bar(p, x - 0.22, x + 0.22, low - 0.45, low - 0.25, 0.3, trim);
+    }
+    kit.bar(p, 0.4, l - 0.4, 0, low - 0.25, 0.05, "plain/buff");
+    pane(0.58, l - 0.58, up(-47.9), up(-46.98), 0.07, "plain/black");
+    kit.letters("UNION", p(0.62, 0, 0.07).slice(0, 2), p(l - 0.62, 0, 0.07).slice(0, 2), up(-47.42), 0.3, { ink: "gold", board: "black", out: 0.03 });
+    kit.letters("TICKET OFFICE", p(0.62, 0, 0.07).slice(0, 2), p(l - 0.62, 0, 0.07).slice(0, 2), up(-47.78), 0.22, { ink: "gold", board: "black", out: 0.03 });
+    kit.bar(p, 0.42, l - 0.42, up(-48.1), up(-47.96), 0.14, trim);
+    for (const [x0, x1] of [[0.62, l / 2 - 0.08], [l / 2 + 0.08, l - 0.62]]) pane(x0, x1, 0.55, up(-48.2), 0.07, "glass/black");
+    const m = l / 2;
+    ["PETERSON", "& FADEN", "LAW OFFICE", "NOTARY"].forEach((word, i) => kit.letters(word, p(m - 0.4, 0, 0.04).slice(0, 2), p(m + 0.4, 0, 0.04).slice(0, 2), up(-44.35 - i * 0.24), 0.14, { ink: "gold", board: "black", out: 0.02 }));
+  });
+  for (const q of [B, C]) urn(kit, [q[0] - 0.12, q[1] + 0.15], top, 0.68);
+  // A tall board on two struts stands out from the parapet over Mill. What it said, its back does not tell.
+  const post = at(-352.4, -599.45);
+  kit.box([post[0] - 0.75, post[1] - 0.09, up(-41.2)], [post[0] + 0.75, post[1] + 0.09, up(-37.2)], "boards/tan", { under: true });
+  kit.fine(() => { for (const z of [-39.9, -39.4, -38.9, -38.4]) kit.beam([post[0] - 0.6, post[1], up(z)], [post[0] - 0.6, f + 0.4, up(z)], 0.06, 0.06, "plain/iron"); });
+  // The iron flue, the staff for a flag, and the back of a board that stands on the roof toward Mill.
+  const flue = at(-349.78, -602.47);
+  kit.cylinder(flue, roof, up(-35.6), 0.17, 0.17, { sides: 8, skin: "plain/iron" });
+  kit.fine(() => {
+    kit.cylinder(flue, up(-36.3), up(-35.65), 0.27, 0.27, { sides: 8, skin: "plain/iron" });
+    kit.cylinder([h - 2.2, f + 2.4], roof, up(-34.6), 0.045, 0.03, { sides: 6, skin: "plain/tan" });
+  });
+});
+
+// The wing of the Schwabacher store on Mill Street, as EA has it from beside: a dark front of thin pilasters
+// between a shop front of light stone and a deep cornice, and a blank wall of dark brick to the west.
+register("mill-street-schwabacher", (kit, record, plan) => {
+  const { up } = scene(record), ring = outline(plan), [a, b, c, d] = ring, l = span(a, b), p = kit.onWall(a, b);
+  const low = up(-46.75), belt = up(-46), brow = up(-37.75), eave = up(-36.75), top = up(-34.3), wall = "brick/darkbrick", stone = "plain/weathered", iron = "plain/buff";
+  const plain = kit.facade({ on: "brick", paint: "darkbrick", trim: "weathered", foot: "stone", storeys: 2, bays: 0, window: "none" });
+  kit.wall(a, b, low, kit.facade({ on: "plain", paint: "brown", trim: "buff", foot: "stone", storeys: 1, first: low, bays: 3, ground: "shop", door: 2, window: "none" }));
+  kit.wall(a, b, eave - low, plain, { from: low, relief: false });
+  kit.wall(b, c, top - 0.5, plain, { relief: false });
+  kit.wall(c, d, eave, kit.facade({ on: "brick", paint: "brick", foot: "stone", storeys: 3, bays: 5, window: "brick", ground: "same" }));
+  kit.wall(d, a, top - 0.5, plain, { relief: false });
+  kit.flat(ring, eave - 0.3, "tarroof/tar");
+  kit.wall(a, b, top - eave, plain, { from: eave, relief: false });
+  const q = [p(l, 0, -0.35), p(0, 0, -0.35)].map((v) => v.slice(0, 2));
+  kit.wall(q[0], q[1], top - eave + 0.3, plain, { from: eave - 0.3, relief: false });
+  kit.quad([...a, top], [...b, top], [...q[0], top], [...q[1], top], stone);
+  kit.bar(p, 0, l, eave - 0.2, eave, 0.8, stone);
+  kit.bar(p, 0, l, belt - 0.15, belt, 0.5, iron);
+  kit.fine(() => {
+    kit.bar(p, 0, l, top - 0.2, top, 0.4, stone);
+    kit.bar(p, 0, l, eave - 0.42, eave - 0.2, 0.62, stone);
+    kit.bar(p, 0, l, brow - 0.12, brow, 0.14, stone);
+    for (let i = 0; i <= 14; i++) {
+      const x = 0.2 + ((l - 0.4) * i) / 14;
+      kit.bar(p, x - 0.11, x + 0.11, eave - 0.85, eave - 0.42, 0.55, stone);
+      kit.bar(p, x - 0.11, x + 0.11, brow, eave - 0.85, 0.24, stone);
+    }
+    // The shop front: a frieze, and stone posts with a scroll at each end.
+    kit.bar(p, 0, l, belt - 0.32, belt - 0.15, 0.34, iron);
+    kit.bar(p, 0, l, low, belt - 0.32, 0.1, iron);
+    for (const x of [0.3, l / 3, (2 * l) / 3, l - 0.3]) {
+      kit.bar(p, x - 0.28, x + 0.28, 0, low, 0.16, iron);
+      kit.bar(p, x - 0.2, x + 0.2, belt - 0.95, belt - 0.15, 0.42, iron);
+      kit.bar(p, x - 0.2, x + 0.2, belt - 1.35, belt - 0.95, 0.26, iron);
+    }
+    // Two floors of tall windows, two, one and two, between thin pilasters. The outer pairs have a pediment.
+    const at = [0.12, 0.29, 0.5, 0.71, 0.88].map((s) => s * l), floors = [[up(-45.5), up(-42.95)], [up(-41.4), up(-38.6)]];
+    for (const x of [0.16, ...at.flatMap((x) => [x - 0.82, x + 0.82]), l - 0.16]) kit.bar(p, x - 0.13, x + 0.13, belt, brow, 0.17, stone);
+    floors.forEach(([z0, z1], i) => {
+      for (const x of at) {
+        kit.bar(p, x - 0.64, x + 0.64, z0 - 0.12, z1 + 0.12, 0.05, stone);
+        for (const s of [-1, 1]) for (const [g0, g1] of [[z0, (z0 + z1) / 2 - 0.04], [(z0 + z1) / 2 + 0.04, z1]]) kit.plane([p(x + s * 0.29 - 0.25, g0, 0.06), p(x + s * 0.29 + 0.25, g0, 0.06), p(x + s * 0.29 + 0.25, g1, 0.06), p(x + s * 0.29 - 0.25, g1, 0.06)], "glass/black");
+        kit.bar(p, x - 0.72, x + 0.72, z0 - 0.26, z0 - 0.12, 0.22, stone);
+        if (i) kit.bar(p, x - 0.72, x + 0.72, z1 + 0.12, z1 + 0.3, 0.2, stone);
+      }
+      if (!i) for (const [m, n] of [[at[0], at[1]], [at[3], at[4]]]) kit.pediment(p(m - 0.95, 0, 0).slice(0, 2), p(n + 0.95, 0, 0).slice(0, 2), z1 + 0.15, 0.75, { out: 0.32, skin: "weathered", trim: "weathered" });
+    });
+    kit.letters("SCHWABACHER BROS. & CO.", p(l * 0.18, 0, 0.1).slice(0, 2), p(l * 0.82, 0, 0.1).slice(0, 2), low + 0.06, 0.32, { ink: "black", out: 0.02, board: "buff" });
+  });
+});
+
+// The low drug store between that wing and Commercial Street. EA has the end of its two cornices.
+register("mill-street-drug-store", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, m = h - 6.2;
+  const wood = { on: "clapboard", paint: "buff", trim: "white", foot: "boards", storeys: 1, bays: 0, window: "none" }, plain = kit.facade(wood), floor = up(-47);
+  // To the right of the front as one looks at it is the wing, to the left Commercial Street.
+  for (const [l, r, top, out, n] of [[-h, m, up(-45.5), 0.6, 4], [m, h, up(-45.1), 0.3, 2]]) {
+    storefront(kit, [l, f], [r, f], floor, "buff", "brown", n, 1);
+    kit.wall([l, f], [r, f], top - floor, plain, { from: floor, relief: false });
+    kit.wall([r, f], [r, b], top - 0.3, plain, { relief: false });
+    kit.wall([r, b], [l, b], top - 0.3, kit.facade({ ...wood, bays: 3, window: "sash", ground: "door" }));
+    if (l === m) kit.wall([l, b], [l, f], top - 0.3, plain, { relief: false });
+    else kit.wall([l, b], [l, f], top, kit.facade({ ...wood, first: top, bays: 2, ground: "shop", door: 1 }));
+    kit.flat([[l, f], [r, f], [r, b], [l, b]], top - 0.4, "tarroof/tar");
+    const p = kit.onWall([l, f], [r, f]);
+    kit.bar(p, 0, r - l, top - 0.14, top, out, "plain/white");
+    kit.fine(() => {
+      kit.bar(p, 0, r - l, top - 0.32, top - 0.14, out * 0.7, "plain/buff");
+      const k = Math.round((r - l) / 0.9);
+      for (let i = 0; i <= k; i++) kit.bar(p, ((r - l - 0.14) * i) / k, ((r - l - 0.14) * i) / k + 0.14, top - 0.62, top - 0.32, out * 0.5, "plain/buff");
+    });
+  }
+  kit.fine(() => awning(kit, [-h, f], [h, f], 1, w - 7, up(-47.2), { out: 2.2, drop: 0.7 }));
+});
+
+// The low wooden house west of the wing in EA, with bills pasted on its boards.
+register("mill-street-bill-house", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, eave = up(-46.05);
+  const wood = { on: "clapboard", paint: "weathered", trim: "weathered", foot: "boards", storeys: 1, bays: 0, window: "none" };
+  kit.walls([[-h, f], [h, f], [h, b], [-h, b]], eave, kit.facade(wood));
+  kit.lean([-h, f, h, b], eave - 0.5, eave + 0.1, { up: "front", over: 0.2, skin: "roof/shingle", trim: "weathered" });
+  const p = kit.onWall([-h, f], [h, f]);
+  kit.bar(p, 0, w, eave + 0.02, eave + 0.28, 0.5, "plain/brown");
+  kit.fine(() => {
+    kit.bar(p, 0, w, eave - 0.08, eave + 0.02, 0.4, "plain/tan");
+    kit.bar(p, 9, 9.2, 0, eave, 0.06, "plain/brown");
+    const sheet = (x0, x1, z0, z1, skin, o = 0.09) => kit.plane([p(x0, z0, o), p(x1, z0, o), p(x1, z1, o), p(x0, z1, o)], skin);
+    sheet(4, 8.9, up(-49.3), eave - 0.12, "plain/cream", 0.05);
+    // The pictures and the lines on the bills. Their words are too faint to read.
+    sheet(4.3, 6, up(-47.2), up(-46.4), "plain/tan");
+    sheet(6.3, 8.6, up(-47.3), up(-46.8), "plain/grey");
+    sheet(6.6, 8.2, up(-46.7), up(-46.45), "plain/tan");
+    for (const [x0, x1, z] of [[4.3, 6.1, -47.5], [6.4, 8.6, -47.55], [4.4, 8.5, -47.9], [4.4, 8.5, -48.2], [4.8, 8, -48.5], [4.4, 8.5, -48.85]]) sheet(x0, x1, up(z), up(z + 0.12), "plain/grey");
+  });
+});
+
+// Two sashes under one flat arch of stone, with a stone on each side, as on the Korn Building.
+function arched(kit, p, x, z0, z1, { wide = 1.4, trim = "plain/cream", stone = "plain/canvas", keys = true } = {}) {
+  const h = wide / 2, bar = z1 - 1, r = h + 0.02, n = 6;
+  const curve = (w, base, rise, o) => Array.from({ length: n + 1 }, (_, i) => { const t = (2 * i) / n - 1; return [x + t * w, base + rise * (1 - t * t), o]; });
+  kit.plane([p(x - h, z0, 0.02), p(x + h, z0, 0.02), ...curve(h, z1 - 0.4, 0.4, 0.02).reverse().map((q) => p(...q))], "glass/black");
+  for (const [a, b] of [[x - h, x - h + 0.08], [x - 0.07, x + 0.07], [x + h - 0.08, x + h]]) kit.bar(p, a, b, z0, a === x - 0.07 ? bar : z1 - 0.38, 0.07, trim);
+  kit.bar(p, x - h, x + h, bar - 0.06, bar + 0.06, 0.08, trim);
+  kit.bar(p, x - h, x + h, z1 - 0.46, z1 - 0.38, 0.07, trim);
+  const low = curve(r, z1 - 0.4, 0.4, 0.22), top = curve(h + 0.36, z1 - 0.12, 0.46, 0.22), flat = (q) => p(q[0], q[1], 0);
+  for (let i = 0; i < n; i++) {
+    kit.plane([p(...low[i]), p(...low[i + 1]), p(...top[i + 1]), p(...top[i])], stone);
+    kit.plane([p(...top[i]), p(...top[i + 1]), flat(top[i + 1]), flat(top[i])], stone);
+    kit.plane([p(...low[i + 1]), p(...low[i]), flat(low[i]), flat(low[i + 1])], stone);
+  }
+  for (const s of [-1, 1]) {
+    const mid = x + s * (h + 0.19);
+    kit.bar(p, mid - 0.18, mid + 0.18, z1 - 0.52, z1 - 0.1, 0.22, stone);
+    if (keys) kit.bar(p, mid - 0.18, mid + 0.18, z1 - 1.14, z1 - 0.78, 0.2, stone);
+  }
+}
+
+// The first Korn Building at Mill and South Second, three months old when it burnt. DZ looks at its cut corner.
+register("mill-street-korn", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, cut = 2.81;
+  const A = [-h, f + cut], B = [-h + cut, f], C = [h, f], D = [h, b], E = [-h, b];
+  const low = up(-43.95), belt0 = up(-39.4), belt1 = up(-38.98), brow = up(-34.9), top = up(-33.6), brick = "brick/darkbrick", stone = "plain/canvas", white = "plain/cream";
+  const plain = kit.facade({ on: "brick", paint: "darkbrick", trim: "canvas", foot: "stone", storeys: 3, bays: 0, window: "none" });
+  const shop = (bays, door) => kit.facade({ on: "plain", paint: "cream", trim: "cream", foot: "stone", storeys: 1, first: low, bays, ground: "shop", door, window: "none" });
+  for (const [a, c, n] of [[E, A, 3], [A, B, 0], [B, C, 5]]) {
+    if (n) {
+      kit.wall(a, c, low, shop(n, 1));
+      kit.wall(a, c, top - low, plain, { from: low, relief: false });
+    } else kit.wall(a, c, top, plain, { relief: false });
+  }
+  const back = kit.facade({ on: "brick", paint: "brick", foot: "stone", storeys: 3, bays: 4, window: "brick", ground: "same" });
+  kit.wall(C, D, top - 0.4, plain, { relief: false });
+  kit.wall(D, E, top - 0.4, back);
+  kit.flat([A, B, C, D, E], top - 0.7, "tarroof/tar");
+  const path = [E, A, B, C];
+  kit.band(path, brow, brow + 0.3, 0.6, stone, { closed: false });
+  kit.fine(() => {
+    kit.band(path, brow - 0.4, brow, 0.25, stone, { closed: false });
+    kit.band(path, top - 0.15, top, 0.12, stone, { closed: false });
+    kit.band(path, belt0 + 0.06, belt1, 0.12, stone, { closed: false });
+    const block = (p, x0, x1) => {
+      // Brick piers with a block of cut stone at the belt.
+      kit.bar(p, x0, x1, low, brow - 0.4, 0.13, brick);
+      kit.bar(p, x0 - 0.03, x1 + 0.03, belt0 - 0.16, belt1 + 0.1, 0.3, stone);
+      kit.bar(p, x0 + 0.14, x1 - 0.14, belt1 - 0.24, belt1 - 0.06, 0.33, white);
+      kit.bar(p, x0, x1, belt0 - 0.28, belt0 - 0.16, 0.22, stone);
+    };
+    for (const [a, c, n] of [[E, A, 3], [B, C, 5]]) {
+      const l = span(a, c), p = kit.onWall(a, c), cell = (l - 0.9) / n;
+      for (let i = 0; i <= n; i++) block(p, 0.04 + i * cell, 0.86 + i * cell);
+      for (let i = 0; i < n; i++) {
+        const x = 0.9 + (i + 0.5) * cell - 0.02;
+        arched(kit, p, x, up(-43.2), up(-40.17), { wide: Math.min(1.6, cell - 1.7) });
+        arched(kit, p, x, belt1, up(-35.75), { wide: Math.min(1.6, cell - 1.7) });
+      }
+      // The white shop fronts: a cornice with a pedestal over each post, and fluted posts.
+      kit.bar(p, 0, l, low - 0.2, low, 0.42, white);
+      kit.bar(p, 0, l, low - 0.75, low - 0.2, 0.16, white);
+      for (let i = 0; i <= n; i++) {
+        const x = 0.45 + i * cell;
+        kit.bar(p, x - 0.42, x + 0.42, low, low + 0.62, 0.36, white);
+        kit.bar(p, x - 0.36, x + 0.36, low + 0.62, low + 0.85, 0.24, white);
+        kit.bar(p, x - 0.36, x + 0.36, 0, low - 0.75, 0.24, white);
+        kit.bar(p, x - 0.44, x + 0.44, low - 1.7, low - 1.5, 0.32, white);
+        for (const o of [-0.18, 0, 0.18]) kit.bar(p, x + o - 0.035, x + o + 0.035, low - 1.45, low - 0.8, 0.27, "plain/tan");
+      }
+    }
+    // The cut corner.
+    const p = kit.onWall(A, B), l = span(A, B);
+    block(p, 0.13, 0.93);
+    block(p, l - 0.93, l - 0.1);
+    arched(kit, p, 1.86, up(-43.9), up(-40.17), { wide: 1.34 });
+    arched(kit, p, 1.86, belt1, up(-35.75), { wide: 1.44 });
+    for (const [x, words] of [[1.53, ["LEWIS", "& GILMAN", "LAW", "OFFICES"]], [2.19, ["LEWIS", "& GILMAN", "LAW", "OFFICE"]]]) words.forEach((word, i) => kit.letters(word, p(x - 0.25, 0, 0.03).slice(0, 2), p(x + 0.25, 0, 0.03).slice(0, 2), up(-41.8 - i * 0.24), 0.13, { ink: "gold", board: "black", out: 0.02 }));
+    // The porch: two posts, a flat arch on scrolls, a frieze, a cornice, and a balcony of rings between two pedestals.
+    const o = 0.8, x0 = 0.2, x1 = 3.7, mid = 1.95, bar = (a, c, z0, z1, out, skin = white) => kit.bar(p, a, c, up(z0), up(z1), out, skin);
+    bar(x0, x1, -44.9, -44.24, o);
+    bar(x0 - 0.05, x1 + 0.05, -45, -44.9, o + 0.06);
+    bar(x0 - 0.38, x1 + 0.38, -44.13, -44.03, o + 0.42);
+    bar(x0 - 0.22, x1 + 0.22, -44.24, -44.13, o + 0.24);
+    bar(1.05, 2.9, -44.72, -44.42, o + 0.02, "plain/canvas");
+    const spring = up(-45.45), crown = up(-45.18), n = 8;
+    for (let i = 0; i < n; i++) {
+      const at = (j) => { const t = (2 * j) / n - 1; return [mid + t * 0.95, spring + (crown - spring) * (1 - t * t)]; }, [a, za] = at(i), [c, zc] = at(i + 1);
+      kit.plane([p(a, za, o), p(c, zc, o), p(c, up(-45), o), p(a, up(-45), o)], white);
+      kit.plane([p(c, zc, o), p(a, za, o), p(a, za, 0), p(c, zc, 0)], white);
+    }
+    for (const s of [-1, 1]) {
+      const q = (a, c, z0, z1, out, skin) => (s < 0 ? bar(mid + a, mid + c, z0, z1, out, skin) : bar(mid - c, mid - a, z0, z1, out, skin));
+      q(-1.75, -0.95, -45.9, -45, o);
+      q(-1.75, -0.92, -45.98, -45.86, o + 0.05);
+      q(-1.7, -1.05, -46.4, -45.98, o - 0.1);
+      q(-1.7, -1.2, -46.75, -46.4, o - 0.15);
+      q(-1.75, -1.02, -46.95, -46.75, o - 0.06);
+      q(-1.7, -1.1, -50.1, -46.95, o - 0.15);
+      // A flower on the spandrel, and the pedestal with its roll that ends in a shell.
+      const c = mid - s * 1.33, ring = (r, z, out, skin) => kit.plane(Array.from({ length: 10 }, (_, i) => p(c + Math.cos((i * Math.PI) / 5) * r, z + Math.sin((i * Math.PI) / 5) * r, out)), skin);
+      ring(0.15, up(-45.42), o + 0.02, "plain/tan");
+      ring(0.05, up(-45.42), o + 0.03, white);
+      const m = mid + s * 1.4;
+      bar(m - 0.35, m + 0.35, -44.03, -43.3, o);
+      bar(m - 0.27, m + 0.27, -43.75, -43.48, o + 0.02, "plain/canvas");
+      bar(m - 0.42, m + 0.42, -43.3, -43.16, o + 0.08);
+      bar(m - 0.32, m + 0.32, -43.16, -42.98, o - 0.04);
+      const roll = Array.from({ length: 9 }, (_, i) => [m - Math.cos((i * Math.PI) / 8) * 0.27, up(-42.98) + Math.sin((i * Math.PI) / 8) * 0.34]);
+      for (let i = 0; i < 8; i++) kit.plane([p(...roll[i], o - 0.08), p(...roll[i + 1], o - 0.08), p(...roll[i + 1], 0.1), p(...roll[i], 0.1)], white);
+      kit.plane(roll.slice().reverse().map((v) => p(...v, o - 0.08)), white);
+      for (let i = 1; i < 8; i += 1) kit.plane([p(m - 0.02, up(-42.97), o - 0.06), p(m + 0.02, up(-42.97), o - 0.06), p(m - (roll[i][0] - m) * 0.85 + 0.012, up(-42.98) + (roll[i][1] - up(-42.98)) * 0.85, o - 0.06), p(m - (roll[i][0] - m) * 0.85 - 0.012, up(-42.98) + (roll[i][1] - up(-42.98)) * 0.85, o - 0.06)], "plain/tan");
+    }
+    bar(0.9, 3, -43.98, -43.76, o - 0.08);
+    bar(0.9, 3, -43.44, -43.2, o - 0.02);
+    for (let i = 0; i < 7; i++) {
+      const c = 1.07 + i * 0.3, z = up(-43.6), ring = (r, k = 10) => Array.from({ length: k }, (_, j) => [c + Math.cos((j * 2 * Math.PI) / k) * r, z + Math.sin((j * 2 * Math.PI) / k) * r]);
+      const outer = ring(0.16), inner = ring(0.1);
+      for (let j = 0; j < 10; j++) { const k = (j + 1) % 10; kit.plane([p(...outer[j], o - 0.08), p(...outer[k], o - 0.08), p(...inner[k], o - 0.08), p(...inner[j], o - 0.08)], white); }
+    }
+    // The door behind it, and its step.
+    kit.plane([p(0.3, 0, 0.14), p(3.6, 0, 0.14), p(3.6, up(-45.1), 0.14), p(0.3, up(-45.1), 0.14)], "plain/black");
+    kit.bar(p, 2.75, 3.05, 0, up(-45.2), 0.3, white);
+    kit.plane([p(1, 0.1, 0.16), p(2.9, 0.1, 0.16), p(2.9, up(-46.2), 0.16), p(1, up(-46.2), 0.16)], "glass/black");
+    kit.bar(p, 0.95, 1.03, 0, up(-46.2), 0.19, "plain/brown");
+    kit.bar(p, 1.9, 2, 0, up(-46.2), 0.19, "plain/brown");
+    kit.bar(p, 2.87, 2.95, 0, up(-46.2), 0.19, "plain/brown");
+    // On Mill, a corbel of stone near the corner at the third floor, and a hanging sign. DZ has only their outer edge.
+    const m = kit.onWall(B, C);
+    for (const [z0, z1, out] of [[-38.6, -38.2, 0.3], [-38.2, -37.6, 0.55], [-37.6, -36.4, 0.8]]) kit.bar(m, 0.1, 0.8, up(z0), up(z1), out, stone);
+    kit.box([m(0.6, 0, 0)[0] - 0.05, f - 0.4, up(-43.1)], [m(0.6, 0, 0)[0] + 0.05, f - 0.12, up(-41.5)], "plain/black", { under: true });
+  });
+});
