@@ -284,7 +284,7 @@ between Pike and Union, and they had only the plan of the map. 25 of them are me
 
 **What the maps do not have.** A gabled building with a light roof stands on the corner of Fourth and Pike (VF0002).
 In April 1888 the ground was open, and in 1893 a row of six stores had it.
-The white house with a gallery beyond it, behind the north side of Pike, is S1207 of the model of 1878.
+The white house with a gallery beyond it, behind the north side of Pike, is VG0001 of the records of denny-winter.
 
 **UN0037** is one house of 29 m on the map of 1893. In GM a blank white side wall stands in the middle of that front,
 and the two low stores of 1888 are still west of it. So its west part, 415 and 417, is a later house (VF0003).
