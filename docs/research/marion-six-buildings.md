@@ -8,4 +8,4 @@ House 6 stands farther up Marion. The narrow gable south of the street belongs t
 
 For the small uphill gable the three sightlines span only about 15°. Keeping the rear wall out of Second Street puts the near peak 1.7 metres from its free intersection. One partly hidden roof directly behind the barn lacks a reliable match and is omitted.
 
-Run `python3 -m seattle.fits.fit_marion` to reproduce the fits, individual sightline intersections and local register entries. Then run `python3 -m seattle.town`, `python3 -m seattle.tools.research_previews` and `npm run build`. The walk keeps the 1878 street and yard when comparing earlier photographs.
+Run `python3 -m seattle.fits.fit_marion` to reproduce the fits, individual sightline intersections and local register entries. Then run `python3 -m seattle.town`, `python3 -m seattle.tools.research_previews` and `npm run build`. The scene keeps the 1878 street and yard when comparing earlier photographs.

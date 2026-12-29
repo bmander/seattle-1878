@@ -160,8 +160,9 @@ export function block(kit, p) {
   // The back of the parapet and its coping.
   if (p.roof === "flat") kit.fine(() => kit.band(ring, z + parapet - 0.02, z + parapet + 0.1, 0.06, wood ? "plain/" + trim : "ashlar/" + (paint === trim ? "sandstone" : trim)));
   const front = seenFront.find((e) => e.i === 0) ?? edges[0], text = named(r);
-  // A raised middle to the parapet, with the name when there is one.
-  if (p.roof === "flat" && front.long > 7 && (text || rand() < 0.4)) {
+  // A raised middle to the parapet, with the name when there is one. `raised` 0 in the record
+  // is for a front that a photograph shows with a level top.
+  if (p.roof === "flat" && front.long > 7 && (text || rand() < 0.4) && r.raised !== 0) {
     const s = Math.min(0.5, 5.5 / front.long), a = [front.a[0] + (front.b[0] - front.a[0]) * (0.5 - s / 2), front.a[1] + (front.b[1] - front.a[1]) * (0.5 - s / 2)], b = [front.a[0] + (front.b[0] - front.a[0]) * (0.5 + s / 2), front.a[1] + (front.b[1] - front.a[1]) * (0.5 + s / 2)];
     const w = Math.hypot(b[0] - a[0], b[1] - a[1]), at = kit.onWall(a, b, z + parapet), mat = on + "/" + paint, tall = 0.95;
     kit.quad(at(0, 0, 0.05), at(w, 0, 0.05), at(w, tall, 0.05), at(0, tall, 0.05), mat);

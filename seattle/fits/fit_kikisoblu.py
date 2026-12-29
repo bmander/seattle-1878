@@ -160,8 +160,8 @@ WORDS = dict(
                   'and it places this cabin about nine metres south of the later one, good to about two metres. A man stands at the right edge, beside a house on posts that no map shows here.'),
     DD=dict(title='From the bay · the hillside of cabins', dated='after 1893', library='MOHAI · numbered by Ron Edge, from Paul Dorpat',
             notes='The cabins from Pike Street, at the right, to beyond Pine. The small yellow numbers are Ron Edge’s, who used this print to find the home of Kikisoblu. '
-                  'His 1 is on her cabin, over the roof with the sign of 1888, and his 2 on the tree beside it. The heights of the hillside in the walk were read from this picture. '
-                  'It is from the later 1890s, and the walk ends in 1893 and shows that year here.'),
+                  'His 1 is on her cabin, over the roof with the sign of 1888, and his 2 on the tree beside it. The heights of the hillside in the scene were read from this picture. '
+                  'It is from the later 1890s, and the timeline ends in 1893 and shows that year here.'),
 )
 
 

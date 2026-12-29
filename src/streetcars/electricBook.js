@@ -159,7 +159,7 @@ export function pages(spec, route) {
       ["Smoke from under the floor", "You ran too long on the points of resistance.", "All the resistance out, or the handle off."],
     ], "trouble")],
     ["sources", "What we know, and what we supposed", `
-      <p class="modern">This page is written today. The book itself was made for this walk. We found no rule book of a Seattle electric line.</p>
+      <p class="modern">This page is written today. The book itself was made for this site. We found no rule book of a Seattle electric line.</p>
       <h4>From sources</h4>
       ${known[look]}
       <p>The first electric cars ran on 31 March 1889, says HistoryLink. We read that account only in extracts. Elihu Thomson wrote in 1888 that the Thomson-Houston company had the contract for Seattle, that a rheostat in the armature circuit starts and stops the motor, and that all the resistance is in at the start. We read this too in extracts.</p>
@@ -169,6 +169,6 @@ export function pages(spec, route) {
       <h4>Supposed</h4>
       <p>We found neither the maker nor the number and power of the motors of the Seattle cars in a source that we could open. The ${m.motors} motors of ${m.horsepower} horse power, the ${POINTS} points of the handle, their gears, the ${m.volts} volts, the size of the fuse, the weight of the car, the resistance of the wire and the cable that feeds it on long lines, the sand, the form of the handles, the inside of the car and the note of the gong are common practice of the time, or our estimate.</p>
       <h4>Worked out</h4>
-      <p>Speeds, currents and distances in this book hold for the car of this walk. They come from running it on this road, not from history.</p>`],
+      <p>Speeds, currents and distances in this book hold for the car of this site. They come from running it on this road, not from history.</p>`],
   ]);
 }

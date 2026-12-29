@@ -36,7 +36,9 @@ import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
+import { geojson, listed, packed as packPrecision, precision } from "./src/precision/bake.mjs";
 import { SHARE, social } from "./src/brand/social.mjs";
+import { copyright } from "./src/pages/copyright.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
@@ -48,7 +50,7 @@ if (!existsSync(baked) || !existsSync(placed)) {
 const age = (file) => statSync(file).mtimeMs;
 const [newest] = ["seattle", "data"]
   .flatMap((folder) => readdirSync(folder, { recursive: true }).map((f) => folder + "/" + f))
-  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/(studio|alki)\.json$/.test(f))
+  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/(studio|alki|precision)\.json$/.test(f))
   .sort((a, b) => age(b) - age(a));
 if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked town. If it changes the town of 1878, run python3 -m seattle.town.`);
 
@@ -77,7 +79,7 @@ for (const [font, weight, file] of [
 const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsource/source-serif-4"]
   .map((k) => k + "\n" + read("node_modules/" + k + "/LICENSE", "utf8"))
   .join("\n\n");
-write(dir + "licenses.txt", license);
+write(dir + "licenses.txt", "seattle-time-machine\n" + read("LICENSE", "utf8") + "\n\n" + license);
 const result = await build({
   // The viewer and its crew, see src/crew.js. They share the pieces that both need.
   entryPoints: { viewer: "src/main.js", crew: "src/crew/worker.js" },
@@ -117,7 +119,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css"].map((f) => read(f, "utf8")).join("\n"),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css", "src/precision/panel.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
@@ -241,13 +243,34 @@ write(dir + LAND_FILE, first);
 // Where the old maps show a building, for its panel.
 write(dir + OLD_MAPS, gzipSync(read(placed), { level: 9 }));
 // All photographs, on a page of their own with a contact sheet and timelines.
-const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz"))));
-write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
+const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz")))), sightings = readJSONgz(dir + "survey/sightings.gz");
+// How precisely the scene is known, for the page about it, the photographs and `npm run precision`.
+// Taking the models apart needs all of them, and some seconds, so what it finds is kept as well.
+let made;
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/precision/parts.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
+  const key = createHash("sha256").update(text).update(JSON.stringify(later.records));
+  for (const file of [...TOWN_FILES, ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f), "../data/glover/ground_yards.json", "../data/fences.json", "../data/fences_south.json"]) key.update(read("public/" + file));
+  const name = "build/parts/" + key.digest("hex").slice(0, 16);
+  if (!existsSync(name + ".json")) {
+    mkdir("build/parts", { recursive: true });
+    write(name + ".mjs", text);
+    write(name + ".json", JSON.stringify((await import(pathToFileURL(name + ".mjs"))).parts(later.records)));
+  }
+  made = readJSON(name + ".json");
+}
+const precise = precision({ records: later.records, sightings, ground: dir + "survey/seen/ground.gz", parts: made });
+await Promise.all([["precision", packPrecision(precise)], ["quality", JSON.stringify(listed(precise))]].map(async ([name, data]) => write(`${dir}survey/${name}.gz`, await promisify(gzip)(data, { level: 9 }))));
+write(dir + "survey/control-points.geojson", JSON.stringify(geojson(precise)));
+write("build/precision.json", JSON.stringify({ summary: precise.summary, photos: precise.photos, work: precise.work }));
+write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings, ratings: precise.photos })));
 await build({ entryPoints: ["src/photographs/index.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "photographs.js" });
 write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
   .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
   .replace("/*APP*/", () => versioned("photographs.js")));
+// Who owns what, see docs/copyright.md.
+write(dir + "copyright.html", copyright(read("docs/copyright.md", "utf8"), read("src/pages/copyright.html", "utf8"), town.cameras));
 
 // The entry: a script within the page, which shows a photo and starts the downloads. Its bar goes by
 // the sizes of the files, so those have to be there by now. Each comes with the year from which it

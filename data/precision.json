@@ -1,0 +1,17 @@
+{
+"about": "How far off a thing may be by what is known of it, in metres. src/precision/ works out the fit of the model, the ratings of the photographs and the list of work with it. What can be measured is measured there at each build: see measure() in buildings.mjs. The rest is here, with the reason for each number. See docs/precision.md.",
+"photograph": {
+  "place": [0.6, "Fitted buildings lie within 0.3 to 1 m by the studies: 0.6 m for the Horton home and the tank at King Street, 1 m for the Marion docks. A solved control point within the walls takes its place."],
+  "size": [0.3, "Widths from fitted corners. The stores at the Occidental come out within 15 to 40 cm of their lots."],
+  "height": [0.25, "Eaves and ridges are good to 0.2 or 0.3 m in the studies of 1888 to 1892."]
+},
+"unsurveyed": [10, "A plan from outside the insurance maps, such as the Coast Survey of 1854. docs/research/first-ground.md gives 10 m for a single house."],
+"guess": {
+  "place": [30, "Records placed by a guess or by a text say \"within some 30 metres\"."],
+  "size": [2, "The middle spread of the depth of dwellings on the insurance maps, for a size that is only typical."],
+  "height": [2.85, "One storey, where neither a map nor a photograph counts them."]
+},
+"cover": [9, "Trees, brush and fences on open ground follow a rule. Half a lot of 60 feet is how far one can be from a true one."],
+"yard": [1, "Open ground with fences, plants or heights read from a photograph."],
+"street": [100, "Streets beyond the insurance maps rest on Koch and on the streets of today, data/later/ground/README.md. Where the ties of Koch near by are better, they count."]
+}

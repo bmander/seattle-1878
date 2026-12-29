@@ -1,6 +1,6 @@
 # The grove from the cupola and the Plummer home
 
-[Look south from the cupola](http://127.0.0.1:3000/?place=plummer&photo=AB&grove=1), [walk to the corner](http://127.0.0.1:3000/?place=plummer), or [come down Occidental](http://127.0.0.1:3000/?place=plummerwalk). Open Details to move between AB and the two new street photographs. Select the same porch or gable in both street views to compare the fit. The street trees remain in the walk. AX has a switch to hide them because they obscure the west porch and are absent from that print.
+[Look south from the cupola](http://127.0.0.1:3000/?place=plummer&photo=AB&grove=1), [walk to the corner](http://127.0.0.1:3000/?place=plummer), or [come down Occidental](http://127.0.0.1:3000/?place=plummerwalk). Open Details to move between AB and the two new street photographs. Select the same porch or gable in both street views to compare the fit. The street trees remain in the scene. AX has a switch to hide them because they obscure the west porch and are absent from that print.
 
 The Plummer house was on the **northeast corner of South Jackson Street and Occidental Avenue South**, east of Commercial Street. The handwritten caption on [page 58 of the Prosch album](https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/271) and both street records agree on the corner. The 1884 and 1888 Sanborn layers show a distinctive T-shaped dwelling there. The short gallery faced Occidental and the cross wing ran north from Jackson. The house burned on June 6, 1889.
 

@@ -1,6 +1,6 @@
 # The Yesler-Leary Building · DU to EE
 
-[Compare the photograph](http://127.0.0.1:3000/?photo=DV). Henry Yesler and John Leary built it in 1883 at the corner of Front and Mill Streets, with a bank behind the corner door. William Boone and George Meeker were the architects. Its fronts were cast iron. It burnt on June 6, 1889. It stood at the busiest crossing of the town and was often photographed. Eleven of the pictures are now in the walk. The model is measured in them.
+[Compare the photograph](http://127.0.0.1:3000/?photo=DV). Henry Yesler and John Leary built it in 1883 at the corner of Front and Mill Streets, with a bank behind the corner door. William Boone and George Meeker were the architects. Its fronts were cast iron. It burnt on June 6, 1889. It stood at the busiest crossing of the town and was often photographed. Eleven of the pictures are now in the scene. The model is measured in them.
 
 ## The photographs
 
@@ -31,7 +31,7 @@
 
 Most of these photographers did not tilt the camera to get the tower in. They raised its lens, so that walls stay upright on the plate. The middle of the lens then lies far below the middle of the picture, by up to a third of its width. With the lens held to the middle the two streets would meet at 46 degrees. With its place left free they meet at 58, and the map has 60. An entry in `data/later/photographs.json` can now have a `centre` for this, in parts of the width and the height.
 
-This building alone does not hold DZ and EB, which stand far from it. Their poses in the walk come from [the fit with the Occidental Hotel](first-street-car.md).
+This building alone does not hold DZ and EB, which stand far from it. Their poses in the scene come from [the fit with the Occidental Hotel](first-street-car.md).
 
 | | Median error at 900 pixels wide | Lens below the middle, parts of the height |
 |---|---|---|

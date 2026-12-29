@@ -1,6 +1,6 @@
 # Seattle through time · 1851 to 1903
 
-The walk began as one evening in May 1878. This file is the plan for the rest: everything
+The scene began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
 through the years, and the town that Augustus Koch drew in 1891 is there in full.
 
@@ -20,14 +20,14 @@ A life is four bounds and, if one knows better, two best dates:
     "gone":  [1889.43, 1889.43], still there at the first date, gone at the second
     "start": 1887, "end": 1889.43   best estimate, only when better than the middle of the bounds
 
-`null` is an unknown bound. A building without a second date in `gone` stays to the end of the walk. These are the same four dates that a point has in Viewfinder
+`null` is an unknown bound. A building without a second date in `gone` stays to the end of the timeline. These are the same four dates that a point has in Viewfinder
 (`dates` in source-index.json). A life needs a reason in words, `why`, and a source.
 
 Dates that decide many lives:
 
 | | |
 |---|---|
-| 1851.5 | the walk begins, two months before the scouts of the Denny party |
+| 1851.5 | the timeline begins, two months before the scouts of the Denny party |
 | 1852.8 | the first cabins, and Yesler's choice of ground for the mill |
 | 1854 | the Coast Survey of Duwamish Bay, a block for each building, month unknown |
 | 1856.07 | the Battle of Seattle, 26 January 1856, and the plan of Lieutenant Phelps |
@@ -56,6 +56,7 @@ them and the ground.
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
 | `data/later/records/landmarks-1852.json` | the first houses of the settlers, 1852 to 1855 |
 | `data/later/records/landmarks-1856.json` | the houses of the Coast Survey of 1854 and of Phelps’s plan of 1856 that nothing else holds, Yesler’s first mill and the two block houses. [first-ground.md](research/first-ground.md) says how they were placed |
+| `data/later/records/landmarks-bay-1854.json` | the six lone houses that the Coast Survey of 1854 draws at Duwamish Head, Pigeon Point and the mouth of the Duwamish. [first-ground.md](research/first-ground.md#around-the-bay) says how they were placed |
 | `data/later/records/landmarks-alki.json` | Alki Point: the winter of 1851, the town, the farm and the first summer houses, and the draw of 1902 on Spokane Avenue. [alki.md](research/alki.md) says what each rests on |
 | `data/alki.json` | the high-water line, the marsh and the creek of Alki Point, and the open ground along its beach |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
@@ -80,7 +81,7 @@ Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sourc
 
 ## After the map of 1893
 
-The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the walk shows the town of 1893 with the few changes that somebody has looked up. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
+The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the scene shows the town of 1893 with the few changes that somebody has looked up. The streets, the ground and the car lines stay as they were, but for the brick laid from December 1893 on (`paved`, see [the page on it](research/street-paving.md)). Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
 
 ## Reading a photograph
 
@@ -175,7 +176,7 @@ left of the line. It can have a `ledge`, a `base`, `posts` and a grey `paint` (s
 level, and returns to the old ground over the last `fade` metres inside its outline. With `walled` it keeps its heights up to the outline, where a `wall` holds it, which has a record of its own. It is drawn in steps of 2.5 m, or of its own `step`. With `felled` a level yard also takes the trees
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
-underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
+underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. `paved` is a list of what was laid on a street later, each with its `surface` (brick), dates, `why` and sources. `along`, from where to where in metres along the line, and `across`, in metres to the left of it, say which part. Without them it is the whole roadway. It lies at the height of the street, on top of the streets that cross it. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says.
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 

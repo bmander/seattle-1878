@@ -2,7 +2,7 @@
 
 [Brooklyn from Denny Hall, DL](http://127.0.0.1:3000/?photo=DL) · [The Latona Bridge, DM](http://127.0.0.1:3000/?photo=DM)
 
-James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay that he had cleared that year. Latona, to the west of it, was platted in October 1889, and Ravenna lay up the railway to the north-east. The Latona Bridge tied them to the town in 1891, and the electric cars came over it in 1892. The university moved here in 1895 and gave the district its later name. The walk ends in 1893, before that.
+James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay that he had cleared that year. Latona, to the west of it, was platted in October 1889, and Ravenna lay up the railway to the north-east. The Latona Bridge tied them to the town in 1891, and the electric cars came over it in 1892. The university moved here in 1895 and gave the district its later name. The timeline ends in 1893, before that.
 
 ## The photographs
 
@@ -29,7 +29,7 @@ Later pictures were looked at for comparison and not used: the panoramas of [190
 | Camera, x, y, z | 4653.2, 3698.2, 28.2 | 3495.6, 4059.4, −32.2 |
 | Good to | 7 m, height 2 m | 7 m across, 21 m along the view |
 | Field of view | 29.4° | 42.2° |
-| Held by | the shores of Portage Bay and Lake Union, the skyline of Queen Anne Hill, Duwamish Head, the fence on Fifteenth Avenue, the place of the belfry | the bridge, the ground of the walk below the camera |
+| Held by | the shores of Portage Bay and Lake Union, the skyline of Queen Anne Hill, Duwamish Head, the fence on Fifteenth Avenue, the place of the belfry | the bridge, the ground of the scene below the camera |
 | Error at 900 px wide | 3.1 px | 1.5 px |
 
 The first camera of DL had a field of 39.5°. It rested on the near shore, the bridge and the fence, and fitted them to 1.4 px, but Queen Anne Hill came out some 26 px too low, the far shore of Lake Union 14 px too low and the point of the later gas works 37 px off to the side. Its mistake was at the south end of the bridge: the trestle runs on over the land there, and the place where it begins was taken for the shore. The water ends 40 px farther right.
@@ -42,11 +42,11 @@ The height of the camera rests on the fence. Without it the far view allows 26 t
 
 ## The bridge
 
-Koch draws it in December 1890, and [it was dedicated on 1 July 1891](https://www.historylink.org/File/20389). It ran 256 m from shore to shore, on the line of the present Sixth Avenue Northeast. DM gives a deck 11 to 12 m wide with trusses 5.8 m high above it. The span is 35 m long in DL and 37 m in DM, and the walk has 44. The deck climbs from 6 m above the lake in the north to 11.8 m at the south end of the span, and falls again to the shore.
+Koch draws it in December 1890, and [it was dedicated on 1 July 1891](https://www.historylink.org/File/20389). It ran 256 m from shore to shore, on the line of the present Sixth Avenue Northeast. DM gives a deck 11 to 12 m wide with trusses 5.8 m high above it. The span is 35 m long in DL and 37 m in DM, and the scene has 44. The deck climbs from 6 m above the lake in the north to 11.8 m at the south end of the span, and falls again to the shore.
 
-The bridge of the walk is still the one of the first camera of DL, and so is the camera of DM. In DL the span now stands some 80 px too far right. It should begin about 48 m from the south shore and not 107, with its deck about 8 m above the lake. DM can be solved that way too, and fits better, but then the north shore at the bridge lies some 60 m south of that of the walk, and the house beside the bridge with it. The two pictures alone do not settle that shore.
+The bridge of the scene is still the one of the first camera of DL, and so is the camera of DM. In DL the span now stands some 80 px too far right. It should begin about 48 m from the south shore and not 107, with its deck about 8 m above the lake. DM can be solved that way too, and fits better, but then the north shore at the bridge lies some 60 m south of that of the scene, and the house beside the bridge with it. The two pictures alone do not settle that shore.
 
-Beside its north end stood a house of two storeys, about 22 by 8 m, its north side bare boards and its west side white. Koch has a large building there too. That it was a hotel is a guess. Its line is that of Clough Street, now Fifth Avenue Northeast, and DM shows rough ground there, so the street stops at the railway in the walk.
+Beside its north end stood a house of two storeys, about 22 by 8 m, its north side bare boards and its west side white. Koch has a large building there too. That it was a hotel is a guess. Its line is that of Clough Street, now Fifth Avenue Northeast, and DM shows rough ground there, so the street stops at the railway in the scene.
 
 ## The streets
 
@@ -60,7 +60,7 @@ Beside its north end stood a house of two storeys, about 22 by 8 m, its north si
 | Columbus Avenue | University Way |
 | Tremont Avenue | Fifteenth Avenue Northeast |
 
-The names of Brooklyn are from [HistoryLink](https://www.historylink.org/File/3380), those of Latona from the plat. The cross streets of Brooklyn keep their present names in the walk, since Moore's are not known here. The road from Latona to Brooklyn beside the railway is that of the map of 1894. The railway follows the Burke-Gilman Trail, which was laid on its bed.
+The names of Brooklyn are from [HistoryLink](https://www.historylink.org/File/3380), those of Latona from the plat. The cross streets of Brooklyn keep their present names in the scene, since Moore's are not known here. The road from Latona to Brooklyn beside the railway is that of the map of 1894. The railway follows the Burke-Gilman Trail, which was laid on its bed.
 
 ## The buildings
 
@@ -79,9 +79,9 @@ The names of Brooklyn are from [HistoryLink](https://www.historylink.org/File/33
 
 The six models are in `src/later/landmarks/portage-bay.js`, the records in `data/later/records/north-shore.json`. The houses of Latona that only Koch shows were moved between the streets of the plat, up to 24 m from where a plain reading of his print puts them. The houses of Ravenna stand where that reading puts them, which can be 100 to 250 m off out here.
 
-Koch is the last to show most of Latona and Ravenna. Nothing shows that these houses went, and DL has many there, so they stay to the end of the walk.
+Koch is the last to show most of Latona and Ravenna. Nothing shows that these houses went, and DL has many there, so they stay to the end of the timeline.
 
-DL is three years later than the walk. Few houses were built after the panic of 1893, so nearly all that it shows are in the walk, each with a start drawn by chance between 1891 and 1893. How many of them were there by then is not known.
+DL is three years later than the timeline. Few houses were built after the panic of 1893, so nearly all that it shows are in the scene, each with a start drawn by chance between 1891 and 1893. How many of them were there by then is not known.
 
 ## Left out and open
 

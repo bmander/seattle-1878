@@ -10,16 +10,16 @@ The panels of CO0286, the row, and CO0295, the row with its shops, link to them 
 
 | | Picture | What it gives |
 |---|---|---|
-| 1 | [The front from the north, by David Judkins, soon after 1883 (EF)](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/stetson-post-business-block-mr-then/) | The front, the north end, the tower. EF in the walk |
+| 1 | [The front from the north, by David Judkins, soon after 1883 (EF)](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/stetson-post-business-block-mr-then/) | The front, the north end, the tower. EF in the scene |
 | 2 | [The corner now, with the tower of 1983, by Jean Sherrard](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/stetsonpost-now/) |  |
 | 3 | [The Post-Intelligencer on the building work, September 29, 1880](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-pi-sept-29-1880-stetsonpost-citation-web/) | The building work of 1880 |
 | 4 | [The waterfront with the row, by Carleton Watkins, 1882](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/watkins-central-waterfront-fm-king-st-coal-wharf-1882-web/) | The row when it was new, small |
 | 5 | [The row on the Sanborn map of 1884](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/1884-sanborn-detl-stetson-post-block-gab/) | The plan, with “Stetson & Post Block” and “French Row Dwellings” written across it |
 | 6 | [The Post-Intelligencer on the partners, February 8, 1878](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-stetson-post-dintel-2_8_78-web/) | The partners before the block |
 | 7 | [Their mill in the snow, about 1880](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/stetson-post-fm-king-wharf-ca-1880-snow/) | The mill of the two partners |
-| 8 | [North from Marion Street, about 1884 (EG)](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-stetson-post-lk-n-fm-marion-web/) | The south end, a kitchen, the wall on Marion Street. EG in the walk |
+| 8 | [North from Marion Street, about 1884 (EG)](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-stetson-post-lk-n-fm-marion-web/) | The south end, a kitchen, the wall on Marion Street. EG in the scene |
 | 9 | [The house of Weed and later Leary at Second and Madison](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/leary-weed-home-2nd-madison-nec-web/) | The neighbour at the north end of the block |
-| 10 | [The second house, perhaps with Caroline Burke on the stair (EH)](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-stetson-post-apts-2nd-and-marion-web/) | Every detail of a bay, a porch and a stair. EH in the walk |
+| 10 | [The second house, perhaps with Caroline Burke on the stair (EH)](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-stetson-post-apts-2nd-and-marion-web/) | Every detail of a bay, a porch and a stair. EH in the scene |
 | 11 | [The row beside the Frye Opera House from the bay, about 1887](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/x-opera-ymca-budlong-web/) | The roof and the tower from the bay |
 | 12 | [A parade on Second with the south end of the row, by Theodore Peiser, late 1880s](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/peiser-parade-2-marion-web/) | The south end from across the street, and the twin gables at Second and Marion |
 | 13 | [The place of Peiser’s parade now, by Jean Sherrard](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/peiser-2nd-and-marion-now-web/) |  |
@@ -44,7 +44,7 @@ The page ends with six older ones on row houses: [Rowe's Row at First and Bell](
 
 Three prints in libraries belong with them:
 
-* [MOHAI 1980.6923.74](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9687), about 1895. It is EI, the only near view of the shops from the time of the walk. It is not on Dorpat's page.
+* [MOHAI 1980.6923.74](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9687), about 1895. It is EI, the only near view of the shops from the time of the scene. It is not on Dorpat's page.
 * [University of Washington, SEA5532](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/5049), by Judkins, 1883 to 1888. It is the whole plate of picture 10.
 * [University of Washington, SEA3033](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3158), the corner about 1913.
 
@@ -52,7 +52,7 @@ Three prints in libraries belong with them:
 
 * Dorpat first wrote 1883. Dennis Andersen sent him the Post-Intelligencer of July 30, 1881: "The resident block of Stetson and Post, on Second Street, is now ready for occupancy." The Posts had moved into the house at the south end, and Governor Ferry's family was about to move into another.
 * The building work is in the paper of September 29, 1880.
-* The map of 1888 has no shops, and Koch draws them at the end of 1890. Dorpat puts them after the fire. The month in the walk is a guess.
+* The map of 1888 has no shops, and Koch draws them at the end of 1890. Dorpat puts them after the fire. The month in the scene is a guess.
 * `data/chronology/cameras.json` has the years of the photographs and the reasons for them.
 
 ## The cameras
@@ -96,12 +96,12 @@ Heights are above the ground floor, which lies at -28.0 m of the scene. That is 
 * The back, the kitchens above their plan, and the lower window at the north end.
 * The windows and doors of the shops, which stand in the shade of their awnings in EI.
 * The bank behind the wall where it is hidden by trees. The vines on the porches are not in the model.
-* The young conifer before the first bay in EF. EH shows that bay without a tree, so one of the two is older. The walk has the tree until 1885.
+* The young conifer before the first bay in EF. EH shows that bay without a tree, so one of the two is older. The scene has the tree until 1885.
 
 ## What does not fit
 
-Second Street lies about a metre lower in the walk of the 1880s than in the photographs. The wall and the last steps of the stairs go down to the street of the walk, so they are higher and steeper than they were. With the shops the street fits to 0.3 m. The five shops share one level, up to 0.4 m off the walk at its ends.
+Second Street lies about a metre lower in the scene of the 1880s than in the photographs. The wall and the last steps of the stairs go down to the street of the scene, so they are higher and steeper than they were. With the shops the street fits to 0.3 m. The five shops share one level, up to 0.4 m off the walk at its ends.
 
 ## The way up
 
-One can walk in at the open door of the house with the tower and climb to a little room under its bell. **Nothing is known of the inside.** The rooms, the stairs, the papers, the furniture and the lamps are ours, fitted into the measured shell. The room holds a phonograph such as one could buy in the year of the walk, which is a guess too: see [Play the phonograph](../phonograph.md). From outside the model differs from the photographs in three things. The door stands open, the round lights in the roof show a lamp, and curtains of ours hang in the windows of the parlour, the landing and the tower room, which are real openings.
+One can walk in at the open door of the house with the tower and climb to a little room under its bell. **Nothing is known of the inside.** The rooms, the stairs, the papers, the furniture and the lamps are ours, fitted into the measured shell. The room holds a phonograph such as one could buy in the year of the scene, which is a guess too: see [Play the phonograph](../phonograph.md). From outside the model differs from the photographs in three things. The door stands open, the round lights in the roof show a lamp, and curtains of ours hang in the windows of the parlour, the landing and the tower room, which are real openings.

@@ -5,7 +5,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `streets.json`: streets that the Sanborn maps of 1884, 1888 and 1893 or Koch's view show open.
   `width` is the distance between the property lines. It is up to a quarter less where a house
   reaches in. `was` names what the record replaces: a street of the 1878 model, or the record
-  of the same street from before the fire.
+  of the same street from before the fire. `paved` is the brick laid on it later, with its own date
+  and sources. `docs/research/street-paving.md` has the evidence.
 - `carlines.json`: horse, cable and electric lines, and the bridge at Fremont. The Latona Bridge is
   three pieces of street in `streets.json`, since wagons used it before the cars.
   `power` names the power house.
@@ -21,7 +22,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
   since the date before. Neighbours overlap a little. Inside the town of 1878 the trees stand in
   yards and stay, unless the record has `felled`. `used` is the part of Denny Park that was open
-  before the walk, when graves lay there, the last clearing of `data/glover/ground_town.json`. No
+  before the first scene, when graves lay there, the last clearing of `data/glover/ground_town.json`. No
   later clearing touches it inside the outline.
 - `corners.json`: `[x, y, z, year, "feet as printed"]` for the circled heights at the crossings.
   z = -55 + feet * 0.3048. Outside the town grid the curve of the earth is taken off as well.
@@ -58,6 +59,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
+- `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.

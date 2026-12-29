@@ -11,7 +11,7 @@ Read first: `docs/engines.md`, `docs/later-town.md`, `docs/ERAS.md`, and the cod
 | **history** | `data/later/streetcars.json`, `data/later/ground/carlines.json`, `docs/research/street-railways.md` | the lines, cars, dates and tracks as the sources have them |
 | **cable** | `src/streetcars/cable*.js`, `test/check-cable.mjs`, and `openCar`, `combination` and the cable and grip specs in `src/later/fleet/streetcars.js` | the grip car as a machine, its model, controls, book and sound |
 | **electric** | `src/streetcars/electric*.js`, `test/check-electric.mjs`, and `closed` and the electric specs in `src/later/fleet/streetcars.js` | the electric car as a machine, its model, controls, book and sound |
-| **running** | everything else in `src/streetcars/`, `src/main.js`, `build.mjs`, `src/later/fleet/index.js`, `src/later/ground/mesh.js`, `data/later/fleet.json`, `test/streetcar-routes.mjs`, `test/check-streetcars.mjs`, `test/check-fleet.mjs`, `docs/streetcars.md` | the cars on their lines in the walk, boarding, driving, the panel, the book's window |
+| **running** | everything else in `src/streetcars/`, `src/main.js`, `build.mjs`, `src/later/fleet/index.js`, `src/later/ground/mesh.js`, `data/later/fleet.json`, `test/streetcar-routes.mjs`, `test/check-streetcars.mjs`, `test/check-fleet.mjs`, `docs/streetcars.md` | the cars on their lines in the scene, boarding, driving, the panel, the book's window |
 
 Change a file of another part only when nothing else will do, keep it small, and tell its session. Nobody edits `package.json`, `README.md` or this brief: the lead does at the end.
 

@@ -14,6 +14,23 @@ Off the end of the lumber wharf at Seneca Street lies a scow with a steam pile d
 
 The crew works at every place that the visitor leaves alone. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, or the hammer line parts at the head block. All of it goes on the account.
 
+## About the deck
+
+W, A, S and D lead about on the deck, and so does a double-click or a double tap on a spot of it. The panel is that of the place at hand, as in the sawmill. Farther off it only says how the work stands. Whoever walks away from a place lets go of its levers. The keys 1 to 3 still lead straight to a place. Nobody falls overboard, and the rungs of the leads are not for the visitor.
+
+`driverDeck.js` says where everything stands. The drawings and the way for the feet both read it, so that nobody walks through a cask. `solids` lists what is in the way. What reaches no higher than a knee, like the lines over the deck, one steps over.
+
+| On the scow | |
+|---|---|
+| Scow with a boiler, a double engine and leads at the bow | **Known** as a kind of machine: Atkins had a “double engine steam pile driver” [10]. |
+| Its size, 46 by 20 feet, and leads of 58 feet | **Our estimate**, for piles of 50 feet |
+| Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
+| Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
+| Braces, stays, scarfs, rungs and the board at the head | **Supposed** |
+| Shelter, coal bin, casks, grindstone, tool chest, bilge pump, spare anchor, skiff | **Invented**, from what such work needs |
+
+The model has about 166,000 triangles. Nails, bolts and small tools, a third of them, show only within 70 metres. `driverModel.js` makes it in twenty parts while the eye rests, each in a few hundredths of a second, and it shows when it is whole. Whoever goes aboard sooner waits for the rest.
+
 ## Money
 
 The visitor has the job from the owner of the wharf at a price for each pile, and hires the machine and the crew.
@@ -57,7 +74,7 @@ Each blow gives its energy to the ground, less what stays in the pile and in its
 
 ## Place and time
 
-The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The walk lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: six rows of eight. No work is done on a Sunday. When a row is full it gets its cap.
+The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The scene lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: six rows of eight. No work is done on a Sunday. When a row is full it gets its cap.
 
 The scow lies there from the spring of 1878 until the wharf of the record takes its place. It is not in the photographs, and it does not appear while one of them is shown. Going aboard moves the date to the day of the next pile.
 
@@ -71,7 +88,9 @@ The scow lies there from the spring of 1878 until the wharf of the record takes 
 | `driverEngine.js`, `driverWorks.js` | The boiler, the engine, the lines, the hammer and the crew. No drawing |
 | `account.js` | Prices and the account |
 | `driverControls.js`, `driverWords.js`, `driverBook.js`, `driverSources.js` | Levers, advice, the two books |
-| `driverModel.js`, `pitching.js`, `driverSteam.js` | What one sees |
+| `driverDeck.js` | Where everything stands on the deck, and how one walks between it |
+| `driverHull.js`, `driverLeads.js`, `driverBoiler.js`, `driverHoist.js`, `driverGear.js` | The drawings: the scow and the skiff, the leads with hammer and piles, the boiler, the engine, and what lies about |
+| `driverModel.js`, `pitching.js`, `driverSteam.js` | Puts the drawings together and moves them |
 | `driverVoice.js`, `driverSound.js` | What one hears. All of it is computed |
 | `driving.js` | The visitor aboard |
 

@@ -99,7 +99,7 @@ for key,label in [('all','All roofs'),('off','Photo only')]+[(s,s) for s in roof
 doc+='''</nav><div id="note" aria-live="polite"></div>'''
 doc+=photo('AY',(35,215,225,314),'The pale roof behind the low gable is S443. Smoke rises over the darker building to its right.')
 doc+=photo('AC',(737,426,973,533),'The bright tip of the low gable is visible again. The outlines farther right are tentative, especially where the roofs overlap.')
-doc+='''<article><figure>'''+plan()+'''<figcaption>The dashed line follows the modeled walk. The shaded bands show the estimated slope.</figcaption></figure>
+doc+='''<article><figure>'''+plan()+'''<figcaption>The dashed line follows the modeled route. The shaded bands show the estimated slope.</figcaption></figure>
 <div><h2>Reading the bank</h2><p>The 1875 Harris map labels the Denny block. The 1884 Sanborn sheet ends near Front opposite the house. The 1888 plan shows a bend in the shore below Union, after years of waterfront construction.</p>
 <p>The outlines use the Viewfinder camera poses. They show how five estimated buildings project into each scan. With both views looking north, several positions along the shore can give a similar match. No new survey points are implied.</p>
 <p>The footpath, rails, landing, planting and individual openings are conjectural.</p>

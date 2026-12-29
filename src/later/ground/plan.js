@@ -12,7 +12,7 @@ export const FROM = 1878.45;
 export const M = { plank: 0, walk: 1, dirt: 2, brick: 3, path: 4, deck: 5, cross: 6, fill: 7, ballast: 8, ties: 9, street: 10, side: 11, wall: 12, cable: 13, gravel: 14 };
 const LIFT = { plank: 0.055, dirt: 0.04, brick: 0.055, path: 0.03, gravel: 0.045 };
 const KERBED = 0.16, LIP = 0.15;
-const RANK = { yard: 0, fill: 0, deck: 1e4, walk: 2e4, road: 3e4, cross: 4e4 };
+const RANK = { yard: 0, fill: 0, deck: 1e4, walk: 2e4, road: 3e4, paved: 3.5e4, cross: 4e4 };
 const WHARF = -51.6; // the decks of the waterfront
 const DIG = 2.4;
 const BANK = 30; // metres that the bank of a street may run at most, with the lots cut along it
@@ -49,6 +49,13 @@ export class Way {
   side(i, offset) {
     const [x, y] = this.points[i], [u, v] = this.mitres[i];
     return [x + u * offset, y + v * offset];
+  }
+  // The same s metres along in the segment i, with the mitres at its ends.
+  spot(i, s, offset) {
+    if (s <= this.arc[i]) return this.side(i, offset);
+    if (s >= this.arc[i + 1]) return this.side(i + 1, offset);
+    const [x, y] = this.points[i], [u, v] = this.dirs[i], d = s - this.arc[i];
+    return [x + u * d - v * offset, y + v * d + u * offset];
   }
   // The point s metres along, its direction and the segment it is in.
   at(s) {
@@ -449,6 +456,21 @@ export function* planning(records, ground, known = null) {
       if (left) lay(l, half, [KERB, EDGE], walk);
       if (right) lay(-half, r, [EDGE, KERB], walk);
     }
+    // Paving that came later lies on the street from its date on, at the height of the old
+    // surface, and goes on through the corners.
+    for (const paved of way.record.paved ?? []) {
+      const [from, to] = paved.along ?? [0, way.length], [a, b] = paved.across ?? [r, l], start = max(way.start, life(paved)[0]);
+      if (!(start < way.end)) continue;
+      for (let i = 0; i < way.dirs.length; i++) {
+        const [s, t] = [max(from, way.arc[i]), min(to, way.arc[i + 1])];
+        if (t - s < 0.05) continue;
+        const poly = [...way.spot(i, s, a), SEAM, ...way.spot(i, t, a), SEAM, ...way.spot(i, t, b), SEAM, ...way.spot(i, s, b), SEAM];
+        zones.push({
+          ...common, start, i, dir: way.dirs[i], origin: way.points[i], arc: way.arc[i], poly, box: box(poly), half: b - a, laid: true,
+          kind: "road", mat: M[paved.surface], rank: RANK.paved + way.order, z: (x, y) => height(way, x, y, i) + LIFT[surface],
+        });
+      }
+    }
   }
   // The banks of a street that was cut. On each side a strip of earth goes from its edge to
   // where the old ground begins, and is as wide as it has to be there.
@@ -671,7 +693,7 @@ export function* planning(records, ground, known = null) {
   function pieces(zone) {
     if (zone.pieces) return zone.pieces;
     let list = [{ poly: zone.poly, start: zone.start, end: zone.end }];
-    const above = index.over(zone.box).filter((k) => k.rank > zone.rank && k !== zone && !(k.way && k.way === zone.way && k.kind !== "cross") && !(k.body && k.body === zone.body) &&
+    const above = index.over(zone.box).filter((k) => k.rank > zone.rank && k !== zone && !(k.way && k.way === zone.way && k.kind !== "cross" && (!k.laid || zone.laid)) && !(k.body && k.body === zone.body) &&
       k.start < zone.end && k.end > zone.start).sort((a, b) => b.rank - a.rank);
     for (const k of above) {
       const next = [];

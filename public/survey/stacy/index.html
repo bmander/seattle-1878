@@ -62,7 +62,7 @@ section{grid-template-columns:1fr;gap:15px}figure{max-width:360px}
 <small id="meta"></small><h2 id="title"></h2>
 <p id="note">Loading photographs…</p>
 <a target="_blank" rel="noopener" id="source"></a>
-<a target="_blank" rel="noopener" id="walk" hidden>Compare in the walk →</a>
+<a target="_blank" rel="noopener" id="walk" hidden>Compare in the scene →</a>
 </aside>
 </div>
 <section>
@@ -150,7 +150,7 @@ function setup(views,{photos},sizes){
     $("source").textContent=(v.credit||"Viewfinder · "+k)+" →";
     $("source").href=v.url||"https://viewfinder.bmander.com/world?sta="+q.station+"&focus="+q.photo;
     $("walk").hidden=location.protocol==="file:"||location.protocol==="about:";
-    $("walk").textContent=q?"Compare in the walk →":"Walk to Second and Columbia →";
+    $("walk").textContent=q?"Compare in the scene →":"Walk to Second and Columbia →";
     $("walk").href=q?"../../?photo="+k+"&mark=S485":"../../?place=stacy";
     img.alt=v.title;
     for(const id of ["outline","west","south"])$(id).hidden=true;

@@ -97,7 +97,7 @@
 "DI": {"there": ["LW0038", "LW0068", "LH0507", "NS0410"], "note": "Few logs at the mill, and no poles in the bay."},
 "DJ": {"there": ["LW0038", "LW0068", "LH0507", "NS1131", "NS1132"]},
 "DK": {"there": ["LW0038", "LW0069", "LW0070", "NS0440", "NS0470", "NS0492", "NS0498", "NS0499"], "not yet": ["NS0555"], "note": "The camera stands at the corner where the foundry came."},
-"DL": {"there": ["NS1211", "NS1012", "NS1215", "NS1216", "NS1217", "NS1218", "NS1219", "NS1220", "NS1221", "NS1222", "NS1223", "NS1224", "NS1225", "NS1226", "NS1227", "NS1228", "NS1229", "NS1230", "NS1231", "NS1232", "NS1233", "NS1234", "NS1235", "NS1236", "NS1237", "NS1238", "NS1239", "NS1240", "NS1241", "NS1242", "NS1243", "NS1244", "NS1245", "NS1246", "NS1247", "NS1248", "NS1249", "NS1250", "NS1251", "NS1252", "NS1253", "NS1254", "NS1255"], "note": "The houses were placed from this picture. It is later than the walk, so it does not say that they stood by 1893."},
+"DL": {"there": ["NS1211", "NS1012", "NS1215", "NS1216", "NS1217", "NS1218", "NS1219", "NS1220", "NS1221", "NS1222", "NS1223", "NS1224", "NS1225", "NS1226", "NS1227", "NS1228", "NS1229", "NS1230", "NS1231", "NS1232", "NS1233", "NS1234", "NS1235", "NS1236", "NS1237", "NS1238", "NS1239", "NS1240", "NS1241", "NS1242", "NS1243", "NS1244", "NS1245", "NS1246", "NS1247", "NS1248", "NS1249", "NS1250", "NS1251", "NS1252", "NS1253", "NS1254", "NS1255"], "note": "The houses were placed from this picture. It is later than the timeline, so it does not say that they stood by 1893."},
 "DM": {"there": ["NS1002", "NS1211"], "not yet": ["NS1225"], "note": "The ground east of the hotel, where a house stands in DL, is open."},
 "DN": {"there": ["LC0006", "FH0381", "FH0383"], "note": "The works, the dwelling behind them with its red gable, and 716 Ninth behind the washing."},
 "DP": {"there": ["LC0006", "FH0389", "FH0534", "FH0536"], "note": "The works over the houses of Ninth, with 704 Ninth in front."},
@@ -124,5 +124,11 @@
 "EK": {"there": ["TF0691", "TF0692", "SS0001"], "not yet": ["SS0002"], "note": "The planing mill ends before the place of the dry kiln. See docs/research/newell-mill.md."},
 "EL": {"there": ["BV0001", "BV0002", "BV0004", "BV0005", "BV0012"], "not yet": ["BV0009"], "note": "The shed BV0008 is gone and the bottling works are not there yet. See docs/research/bay-view-brewery.md."},
 "EM": {"there": ["BV0005", "BV0006", "BV0007", "BV0012"], "note": "Backs of the houses on Grant Street, over the flats."},
-"EN": {"there": ["BV0001", "BV0002", "BV0003", "BV0004", "BV0008", "BV0011"], "not yet": ["BV0009", "BV0010", "BV0012"], "note": "The north wall of the brew house stands free, where BV0010 was built."}
+"EN": {"there": ["BV0001", "BV0002", "BV0003", "BV0004", "BV0008", "BV0011"], "not yet": ["BV0009", "BV0010", "BV0012"], "note": "The north wall of the brew house stands free, where BV0010 was built."},
+"EO": {"there": ["LH0005"], "note": "Two storeys on five windows of depth, with open stairs. See docs/research/city-hall.md."},
+"EP": {"there": ["LH0006"], "note": "The front of the hall, the passage, the stable with one floor and the police station under its hipped roof. See docs/research/city-hall.md."},
+"EQ": {"there": ["LH0006"], "note": "The stable has one floor. The court house and the houses of the hill are behind it."},
+"ER": {"there": ["LH0006"], "note": "The front and the porch, and the Yesler mansion behind its wall on Third."},
+"ES": {"there": ["LH0006"], "note": "The front, the side on Jefferson with its porch, and the second floor over the stable."},
+"ET": {"there": ["LH0006"], "note": "The rooms on the stable and on the police station, whose porch has a gable and an arch."}
 }

@@ -1,7 +1,7 @@
 SEATTLE AT DUSK     /     1 MAY 1878
 An imagined Wednesday evening a few minutes after sunset
 
-In the walk, wear headphones and turn to locate sounds. The speaker switches
+In the scene, wear headphones and turn to locate sounds. The speaker switches
 the scene on or off. There is a volume control in Field notes. The bay and
 air have no background sound. These are modern recordings and constructed
 sounds, not recordings or observations of Seattle in 1878.
@@ -50,7 +50,7 @@ https://birdweb.org/birdweb/bird/pacific_wren
 https://birdweb.org/birdweb/bird/killdeer
 Present-day occurrence cannot establish a historic population. We estimate
 spacing and evening activity separately. The same modeled trees hold the same
-potential singers across visits. A bird may be silent for much of the walk.
+potential singers across visits. A bird may be silent for much of a visit.
 
 HOUSEHOLDS AND WORK
 Piano uses Alexander Holm's Salamander Grand Piano V2, CC BY 3.0.
@@ -111,7 +111,7 @@ re-saws without engineering controls. That is a modern operator exposure
 range, not a source measurement or a statement about Yesler's equipment.
 https://www.hse.gov.uk/noise/goodpractice/sawmilling.htm
 A Seattle reporter described the distant hum of another mill, Stetson & Post,
-in 1883. We use that impression for the machinery in the walk.
+in 1883. We use that impression for the machinery in the scene.
 https://www.loc.gov/resource/sn83045611/1883-08-04/ed-1/?sp=2
 Keeping the mill running after sunset is artistic license. The local paper
 reported an agreement to suspend night shifts on April 15, 1878.
@@ -132,7 +132,7 @@ response. Loud sounds are compressed to protect headroom. Device volume
 sets actual listening levels. Never try to reproduce industrial SPL by ear.
 
 LOCOMOTIVES
-The three engines that can be driven are not recordings. The walk computes
+The three engines that can be driven are not recordings. The scene computes
 their exhaust, whistle, bell, wheels, valves and fire while you drive, in
 src/engineVoice.js. Pitch, loudness and tone are estimates.
 

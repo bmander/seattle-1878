@@ -208,7 +208,7 @@ WORDS = dict(
                   'stairs to the carriage.'),
     EI=dict(title='The Stetson and Post Block with its shops', dated='about 1895', library='MOHAI, 1980.6923.74', source=MOHAI,
             notes='Second Street was made wider after the fire, and five shops took the place of the stairs and the bank. The roof of the shops is the terrace of the houses, and a stair on Marion '
-                  'Street leads up to it. Robeson Brothers at the corner sold and mended umbrellas. This is later than the last year of the walk.'))
+                  'Street leads up to it. Robeson Brothers at the corner sold and mended umbrellas. This is later than the last year of the timeline.'))
 SAID = dict(deck='edge of the roof', crest='post of the cresting', eave='eave', corner='corner', top='roof of the bay', mid='ledge of the bay', sill1='lower sill of the bay', sill2='upper sill of the bay', arch='dormer', teave='eave of the tower',
             tdeck='top of the tower', twall='corner of the tower', porch='roof of the porch', floor='step at the door', cap='wall on Second, cap', foot='wall on Second, foot', gable='gable of the shop', pier='pier of the shops',
             post='pedestal of the terrace', stair='stair on Marion')
