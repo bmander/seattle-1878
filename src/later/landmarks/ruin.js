@@ -12,7 +12,7 @@ import { register } from "./index.js";
 import { along, outline, span } from "./burnt-parts.js";
 import { doorway, lowPilaster } from "./yesler-leary.js";
 
-const BRICK = "brick/darkbrick";
+const BRICK = "brick/brown";
 
 // A flat piece with the places of its corners on the texture, so that the courses of a wall
 // run on from one piece to the next.
@@ -33,7 +33,10 @@ export function broken(kit, a, b, top, holes = [], { thick = 0.5, skin = BRICK, 
   const l = span(a, b), cuts = new Set([0, l]);
   for (let x = step; x < l; x += step) cuts.add(x);
   for (const [x] of top) if (x > 0 && x < l) cuts.add(x);
-  for (const h of holes) for (let i = 0; i <= (h.arch ? 6 : 1); i++) cuts.add(h.x - h.w / 2 + (h.w * i) / (h.arch ? 6 : 1));
+  for (const h of holes) {
+    const n = h.arch === "low" ? 3 : h.arch ? 6 : 1;
+    for (let i = 0; i <= n; i++) cuts.add(h.x - h.w / 2 + (h.w * i) / n);
+  }
   const xs = [...cuts].filter((x) => x >= 0 && x <= l).sort((p, q) => p - q).filter((x, i, all) => !i || x - all[i - 1] > 1e-4);
   const line = (x) => {
     for (let i = 1; i < top.length; i++) if (x <= top[i][0]) {
@@ -86,8 +89,8 @@ export function heap(kit, [x, y], r, high) {
   }
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
-    kit.quad(rim[i], rim[j], mid[j], mid[i], "rubble/darkbrick");
-    kit.plane([mid[i], mid[j], [x, y, high]], "rubble/brick");
+    kit.quad(rim[i], rim[j], mid[j], mid[i], "tarroof/sandstone");
+    kit.plane([mid[i], mid[j], [x, y, high]], "tarroof/sandstone");
   }
   kit.fine(() => {
     for (let i = 0; i < 26; i++) {
@@ -144,8 +147,10 @@ const SHAPES = {
   // corner, with some of its frames on Mill Street further west.
   LK0038(kit, ring) {
     const [a, b, c, d, e] = ring, l = span(a, b), deep = span(e, a), iron = "plain/tan";
-    broken(kit, e, a, [[0, 14.4], [4, 14.3], [8, 14.4], [17, 15.2], [22, 15.5], [deep - 1.8, 15.6], [deep, 16.2]], [], { thick: 0.5, rough: 0.12 });
+    broken(kit, e, a, [[0, 14.4], [4, 14.3], [8, 14.4], [17, 15.2], [22, 15.5], [deep - 1.8, 15.6], [deep, 16.2]], [], { thick: 0.5, rough: 0.12, inside: "brick/pinkbrick" });
     stack(kit, along(e, a, deep - 0.4, -0.25), 16, 17.9);
+    // Plaster of the upper rooms, and the white shaft of a chimney (EE).
+    for (const [x0, x1, z0, z1, out] of [[19.6, 26.2, 8.9, 11.8, 0.53], [17.6, 18.5, 8.4, 12.1, 0.64]]) kit.bar(kit.onWall(a, e), x0, x1, z0, z1, out, "plain/canvas");
     for (const x of [3.7, 7.4, 12.2, 16.7, 21.4, 25.3]) stack(kit, along(e, a, deep - x, -0.25), 14, 14.9 + (25.3 - x) * 0.07, 0.85);
     kit.fine(() => {
       const p = kit.onWall(e, a);
@@ -156,8 +161,8 @@ const SHAPES = {
     doorway(kit, b, c);
     // The wall of the basement under them.
     for (const [g, h, x0, x1] of [[a, b, 0, 6], [a, b, l - 5.7, l], [b, c, 0, span(b, c)], [c, d, 0, 14.6]]) {
-      kit.bar(kit.onWall(g, h), x0, x1, -1.6, 0, 0.06, "ashlar/granite");
-      kit.bar(kit.onWall(h, g), span(g, h) - x1, span(g, h) - x0, -1.6, 0, 0.3, "ashlar/granite");
+      kit.bar(kit.onWall(g, h), x0, x1, -1.6, 0, 0.06, "ashlar/weathered");
+      kit.bar(kit.onWall(h, g), span(g, h) - x1, span(g, h) - x0, -1.6, 0, 0.3, "ashlar/weathered");
     }
     // Frames of iron: posts and a beam, from x0 to x1 on a front.
     const frame = (g, h, x0, x1, posts) => {
@@ -179,7 +184,7 @@ const SHAPES = {
       lowPilaster(kit, c, d, 0.02, 0.32);
       kit.beam([...along(c, d, 13.4, -0.6), 0], [...along(c, d, 13.6, -0.7), 8.2], 0.22, 0.22, "plain/black");
     });
-    for (const [g, x, y, r, q] of [[0, 4, 3, 3, 0.7], [0, 11, 5, 3.6, 0.9], [0, 13, 14, 4, 1.2], [1, 8, 5, 3, 0.9], [1, 17, 4, 3.2, 1.3], [1, 24, 3.6, 3.4, 1.7]]) heap(kit, g ? along(c, d, x, -y) : along(a, b, x, -y), r, q);
+    for (const [g, x, y, r, q] of [[0, 4, 3, 3, 0.5], [0, 11, 5, 3.6, 0.6], [0, 13, 14, 4, 0.9], [1, 8, 5, 3, 0.7], [1, 17, 4, 3, 0.8]]) heap(kit, g ? along(c, d, x, -y) : along(a, b, x, -y), r, q);
   },
   // Front Street 60 to 62: three fronts that still stood in a line, without floors or roofs.
   LK0031(kit, ring) {

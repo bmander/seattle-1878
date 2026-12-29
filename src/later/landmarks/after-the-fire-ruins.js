@@ -165,7 +165,7 @@ register("atf-ruin-bank", (kit, record) => {
       const n = Math.max(1, Math.round((x1 - x0) / wide)), odd = k % 2 && n > 1;
       const cuts = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
       if (odd) for (let i = 1; i < n; i++) cuts[i] += (x1 - x0) / n / 3;
-      for (let i = 0; i < n; i++) kit.bar(p, cuts[i] + 0.015, cuts[i + 1] - 0.015, y0 + 0.02, y1 - 0.02, out, kit.chance(0.12) ? "plain/granite" : dark);
+      for (let i = 0; i < n; i++) kit.bar(p, cuts[i] + 0.015, cuts[i + 1] - 0.015, y0 + 0.02, y1 - 0.02, out, dark);
     };
     const ring = 1.18, half = (h, z) => (z > h.z1 ? Math.sqrt(Math.max(0, ring * ring - (z - h.z1) ** 2)) : z <= h.z0 + 0.05 ? 0 : h.w / 2 + 0.01);
     COURSES.slice(1).forEach((y1, k) => {
@@ -198,7 +198,7 @@ register("atf-ruin-bank", (kit, record) => {
       const r0 = h.w / 2, n = 7;
       for (let i = 0; i < n; i++) {
         const t = [Math.PI * (1 - i / n) - 0.025, Math.PI * (1 - (i + 1) / n) + 0.025], key = i === 3, r1 = key ? 1.24 : 1.16, o = key ? 0.13 : 0.08, m = (t[0] + t[1]) / 2;
-        const arc = (r, o2) => [t[0], m, t[1]].map((g) => p(h.x + r * Math.cos(g), h.z1 + r * Math.sin(g), o2)), [i0, i1, i2] = arc(r0, o), [o0, o1, o2] = arc(r1, o), skin = kit.chance(0.2) ? "plain/granite" : dark;
+        const arc = (r, o2) => [t[0], m, t[1]].map((g) => p(h.x + r * Math.cos(g), h.z1 + r * Math.sin(g), o2)), [i0, i1, i2] = arc(r0, o), [o0, o1, o2] = arc(r1, o), skin = dark;
         kit.quad(i0, i1, o1, o0, skin);
         kit.quad(i1, i2, o2, o1, skin);
         const [f0, f1, f2] = arc(r0, 0);
@@ -220,7 +220,7 @@ register("atf-ruin-bank", (kit, record) => {
       const y0 = k ? COURSES[k - 1] : 0.62;
       if (y0 < 4) kit.bar(p, edges[i] + 0.01, edges[i + 1] - 0.01, y0 + 0.02, Math.min(4.05, y) - 0.02, 0.06, dark);
     });
-    kit.letters("GROCERIES, PROVISIONS", w(9.42, -0.07), w(15.6, -0.07), 4.95, 0.38, { ink: "iron", board: "tan", out: 0.02 });
+    kit.letters("GROCERIES, PROVISIONS", w(9.42, -0.07), w(15.6, -0.07), 4.95, 0.38, { ink: "iron", board: "weathered", out: 0.02 });
     ["FLOUR", "FEED", "HAY", "GRAIN", "&C"].forEach((word, i) => kit.letters(word, w(11.36, -0.075), w(11.94, -0.075), 3.76 - i * 0.405, 0.17, { ink: "tan", board: "weathered", out: 0.02 }));
     // Iron shutters, four leaves of five panels. Those of the third opening are half folded back.
     const shutter = (x0, x1, leaves) => {
@@ -478,22 +478,22 @@ register("atf-ruin-washington-street", (kit, record) => {
 register("atf-ruin-pile-driver", (kit, record) => {
   const H = record.wall ?? 10.8, wood = "timber/pile";
   for (const s of [-1, 1]) {
-    kit.beam([s * 0.36, 0, 0.2], [s * 0.36, 0, H], 0.28, 0.3, wood);
-    kit.beam([s * 2.3, 0.4, 0], [s * 0.46, 0, H - 0.5], 0.2, 0.2, wood);
-    kit.beam([s * 0.78, 3.2, 0.2], [s * 0.42, 0.25, H - 0.7], 0.16, 0.2, wood);
+    kit.beam([s * 0.3, 0, 0.2], [s * 0.3, 0, H], 0.2, 0.28, wood);
+    kit.beam([s * 1.5, 0.4, 0], [s * 0.38, 0, H - 0.5], 0.2, 0.2, wood);
+    kit.beam([s * 0.6, 3.2, 0.2], [s * 0.36, 0.25, H - 0.7], 0.16, 0.2, wood);
     kit.beam([s * 1, -1.4, 0.05], [s * 1, 4.2, 0.05], 0.32, 0.32, wood);
   }
-  kit.beam([-0.95, 0, H - 0.35], [0.95, 0, H - 0.35], 0.34, 0.3, wood);
+  kit.beam([-0.6, 0, H - 0.35], [0.6, 0, H - 0.35], 0.34, 0.3, wood);
   kit.beam([-2.8, 0.1, 0.3], [2.8, 0.1, 0.3], 0.3, 0.32, wood);
   kit.box([-0.22, -0.2, H * 0.55], [0.22, 0.2, H * 0.55 + 0.95], "plain/black", { under: true });
   kit.fine(() => {
     kit.beam([-3, 3.3, 0.3], [3, 3.3, 0.3], 0.3, 0.32, wood);
     for (let i = 0; i < 20; i++) {
-      const t = (i + 0.7) / 20.5, y = 3.2 + (0.25 - 3.2) * t, z = 0.2 + (H - 0.9) * t, w = 0.78 - 0.36 * t;
+      const t = (i + 0.7) / 20.5, y = 3.2 + (0.25 - 3.2) * t, z = 0.2 + (H - 0.9) * t, w = 0.6 - 0.24 * t;
       kit.beam([-w, y - 0.1, z], [w, y - 0.1, z], 0.06, 0.1, "timber/weathered");
     }
-    for (let i = 1; i < 5; i++) { const z = (H * i) / 5.4, w = 2.3 - (1.84 * z) / (H - 0.5); kit.beam([-w, 0.1, z], [w, 0.1, z], 0.1, 0.16, wood); }
-    kit.box([-0.45, -0.18, H - 0.2], [0.45, 0.18, H + 0.42], "plain/black", { under: true });
+    for (let i = 1; i < 5; i++) { const z = (H * i) / 5.4, w = 1.5 - (1.12 * z) / (H - 0.5); kit.beam([-w, 0.1, z], [w, 0.1, z], 0.1, 0.16, wood); }
+    kit.box([-0.28, -0.18, H - 0.2], [0.28, 0.18, H + 0.42], "plain/black", { under: true });
     kit.beam([-0.16, -0.24, H + 0.12], [0.16, -0.24, H + 0.12], 0.5, 0.5, "plain/iron");
     // Ropes, to the hammer and from the head to the ground.
     kit.beam([0, 0, H * 0.55 + 0.95], [0, 0, H], 0.03, 0.03, "plain/pile", { ends: false });

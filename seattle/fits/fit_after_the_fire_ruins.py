@@ -41,9 +41,10 @@ EDGES = dict(
         ('wall of the Union Block', FRONT, -443.9, 3480, 790), ('wall of the Union Block, low', FRONT, -443.9, 3452, 1400), ('back of the Yesler-Leary wall', -336.9, -549.97, 503, 880),
         ('HELD 623, south wall', FRONT, -523.3, 962, 940), ('HELD 709, north edge', FRONT, -462.4, 2775, 900), ('HELD pier at the stairs of 711', FRONT, -456.7, 2990, 1300)],
     HL=[('Safe Deposit Building and 627', REAR, -494.6, 713, 480), ('Safe Deposit Building, north corner', REAR, -485.4, 590, 640), ('627 and 625, low', REAR, -503.9, 870, 680),
+        ('Post Building, north-west corner', -370.1, -529.3, 1140, 400), ('Post Building, north-east corner', -361.4, -534.2, 1580, 400),
         ('HELD wall between 625 and 623', REAR, -512.8, 1052, 450), ('wall of the Union Block, back end', -359.9, -443.9, 100, 450), ('slab at the stairs of 711, back end', -360, -454.7, 168, 500)])
-# These ends are broken, or their place is from HK only.
-LOOSE = ('back of the Yesler-Leary wall', 'wall of the Union Block, back end', 'slab at the stairs of 711, back end')
+# These ends are broken, or their place is from HK or the map only.
+LOOSE = ('back of the Yesler-Leary wall', 'wall of the Union Block, back end', 'slab at the stairs of 711, back end', 'Post Building, north-west corner', 'Post Building, north-east corner')
 # Pairs of points of one height, which is solved: name, then x, y and pixel of each.
 LEVELS = dict(
     HK=[('string over the ground floor', (FRONT, -494, 1745, 1153), (FRONT, -486, 2010, 1166)), ('sills of the third floor', (FRONT, -494, 1740, 989), (FRONT, -488.5, 1930, 997)),
@@ -84,7 +85,8 @@ def off(n, q):
 
 def solve(n):
     def miss(q):
-        held = [(q[0]+206)/1.5, q[5]/.03] if n == 'HK' else [(q[2]+50.5)/1.5, q[5]/.03]
+        # HK is taken out of a window of the Boston Block, whose front is at -205.8. HL stands on the street, 1.5 m under the eye.
+        held = [(q[0]+206.5)/.3, q[5]/.03] if n == 'HK' else [(q[2]+49.9)/.3, q[5]/.03]
         return np.array([w*d for _, all_, w in off(n, q) for d in all_]+held)
     q0 = np.r_[START[n], [-43, -38, -31, -31, -43, -42, -34, -38, -43, -38.5] if n == 'HK' else [-34, -39, -44]]
     return least_squares(miss, q0, x_scale=np.r_[5, 5, 2, .05, .05, .02, 300, np.ones(len(q0)-7)], loss='soft_l1')
@@ -107,7 +109,7 @@ def write(found, scans):
     Image.MAX_IMAGE_PIXELS = None
     words = dict(
         HK=dict(title='Walls on Front Street after the fire', dated='June 1889', library='UW Libraries, Prosch Washington Views 167',
-                notes='From the west front of a house on Second Avenue. The Safe Deposit Building with its gable is in the middle. Lumber lies ready and a floor is being laid for a new store on the lot in front.'),
+                notes='From a window of the Boston Block on Second Avenue. The Safe Deposit Building with its gable is in the middle. Lumber lies ready and a floor is being laid for a new store on the lot in front.'),
         HL=dict(title='Behind the ruins of Front Street', dated='June 1889', library='UW Libraries, Boyd and Braas 93',
                 notes='From Yesler Avenue toward the north. The backs of the brick stores have lost their floors and roofs. On the right one looks into the Post Building.'))
     rows = []
