@@ -12,6 +12,8 @@ tower and its gable 5 to 6 m farther south than they are, and the picture agrees
 
 The result goes into data/later/captions.json as the "pose" of CX, and with it into
 data/later/photographs.json.
+
+fit_after_the_fire.py has since replaced this camera, with forty corners. Do not run this one again.
 """
 import json
 

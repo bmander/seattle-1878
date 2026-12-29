@@ -1,12 +1,11 @@
-"""The cameras of four pictures of the flats and trestles south of the town, FC to FF, of about 1900 to 1903.
+"""The cameras of three pictures of the flats and trestles south of the town, FD to FF, of about 1900 to 1903.
 
     python3 -m seattle.fits.fit_south_flats                    prints the cameras, the points and the errors
     python3 -m seattle.fits.fit_south_flats --write FOLDER     puts them into data/later/photographs.json too,
-                                                               with their scans from FC.jpg to FF.jpg in FOLDER
+                                                               with their scans from FD.jpg to FF.jpg in FOLDER
 
-Run it after fit_bay_view and fit_beacon_frames. There are three groups, each solved by itself:
+Run it after fit_beacon_frames. FC is in fit_bay_view. There are two groups, each solved by itself:
 
-canal     FC, the Bay View Brewery and the flats from the hill. The buildings stay where fit_bay_view has them.
 harbour   FD and FE, two wide views over the flats to Duwamish Head. They hang on the grain elevator and the huts
           on their islands, which EV and EZ show too, and FE on the ruined sawmill of Grant Street.
 spokane   FF, where Spokane Avenue leaves Grant Street.
@@ -21,12 +20,11 @@ import numpy as np
 from PIL import Image
 from scipy.optimize import least_squares
 
-from seattle.fits import fit_bay_view
 from seattle.free_camera import entry, project, spread
 from seattle.paths import PUBLIC
 from seattle.tools import later_photographs
 
-SIZE = dict(FC=(768, 665), FD=(768, 432), FE=(768, 305), FF=(700, 548))
+SIZE = dict(FD=(768, 432), FE=(768, 305), FF=(700, 548))
 DECK = -50.6
 # The west side of Grant Street and the middle of Spokane Avenue, as points and ways on the map of the model.
 LINES = dict(grant2=((-1390, -3795), (-1541.3, -4042.4), 6.85, -49.8),
@@ -62,12 +60,9 @@ GROUND = dict(FD=(40.46, .054, -.029), FE=(35.69, .095, -.043), FF=(-40.05, .13,
 # How far the eye may be from 1.7 m above that ground, or None where it is not held, and the lens in pixels with its error.
 STANDS = dict(FD=(2.5, 1400, 400), FE=(2.5, 1000, 400), FF=(None, 890, 150))
 UW = 'https://digitalcollections.lib.washington.edu/digital/collection/'
-SOURCE = dict(FC=UW+'seattle/id/956', FD=UW+'curtis/id/1496', FE=UW+'kiehl/id/569', FF=UW+'imlsmohai/id/6104')
-FIRST = dict(FC=-4301, FD=-4401, FE=-4501, FF=-4601)
+SOURCE = dict(FD=UW+'curtis/id/1496', FE=UW+'kiehl/id/569', FF=UW+'imlsmohai/id/6104')
+FIRST = dict(FD=-4401, FE=-4501, FF=-4601)
 WORDS = dict(
-    FC=dict(title='Bay View Brewery and the flats from the hill', dated='about 1902', library='Mrs. Frederick Swanstrom Collection, University of Washington Libraries, PH Coll 1177',
-            notes='The second part of a panorama from Beacon Hill, looking north. The brewery stands at the right, with its malt house in white boards and the high cellars behind the long ones. The trestle of the South Canal '
-                  'shows between the trees. The earth that was washed out of the hill has made land of the flats before it. The photographer is not known, and the library has 1901. The place of the camera is good to some 45 metres.'),
     FD=dict(title='Beacon Hill · the flats and Duwamish Head', dated='about 1901', library='Asahel Curtis 3022, University of Washington Libraries, PH Coll 482',
             notes='West Seattle lies across the water, with its grain elevator at the left. The white elevator in the middle stands at the end of the mills south of the town. Rows of piles mark lots that were still under '
                   'water. The place of the camera is good to some 80 metres.'),
@@ -78,43 +73,6 @@ WORDS = dict(
             notes='Grant Street crosses in front, the Airport Way of today. Spokane Avenue leaves it for West Seattle, and a railroad on its own trestle comes in beside it. Both pass the Seattle Box Works. The place of the '
                   'camera is good to some 40 metres.'),
 )
-
-
-# FC. Name, building, place on the sheet of 1904, height and pixel, and how blurred it is. The hat of the ventilator is lost against the hill.
-BREWERY = (
-    ('Box on the malt house, south west', 'malt', (1030, 1160), 'box_top', (593.2, 350), 1), ('Box on the malt house, south east', 'malt', (1090, 1167), 'box_top', (611.5, 351.2), 1),
-    ('Box on the malt house, north east', 'malt', (1097, 1110), 'box_top', (618, 348.8), 1), ('Tower, south west', 'malt', (1060, 920), 'tower_top', (619.6, 326.6), 1),
-    ('Tower, south east', 'malt', (1132, 929), 'tower_top', (645.4, 328.3), 1), ('Tower, north east', 'malt', (1138, 882), 'tower_top', (650.3, 326.5), 1),
-    ('Ventilator of the kiln', 'malt', (1089, 818), 'ventilator', (637.3, 306), (1, 4)), ('Cellars, south west', 'cellar', (1190, 1185), 'cellar_top', (650, 343.8), 1),
-    ('Cellars, south east', 'cellar', (1365, 1210), 'cellar_top', (714.3, 348), 1), ('High cellars, south west', 'cellar', (1226, 938), 'high_cellar_top', (680.3, 312.5), (1, 2)),
-    ('High cellars, south east', 'cellar', (1406, 962), 'high_cellar_top', (740.3, 313), (1, 2)), ('High cellars, north east', 'cellar', (1419, 873), 'high_cellar_top', (747, 312.5), (1.5, 2)))
-COURT_HOUSE = ('Court house, tip of the dome', (316.583, -840.042, 77.184), (741.5, 236), 1.5)
-# The far shore, taken 3000 m off, gives the horizon: pixels on it, good to 5.
-SHORE = ((80, 283), (400, 281))
-
-
-def brewery():
-    """FC by itself, from the buildings of fit_bay_view and the court house."""
-    size = dict(zip(fit_bay_view.K, fit_bay_view.Fit().solve().found.x[24:]))
-
-    def place(part, at, height):
-        x, y = fit_bay_view.on_sheet(*at)
-        turn = size['malt_turn']*(y-5) if part == 'malt' else 0
-        return fit_bay_view.in_walk((x+size[part+'_x']-turn, y+size[part+'_y'], size[height]))
-    rows = [(name, place(part, at, height), seen, blur) for name, part, at, height, seen, blur in BREWERY]+[COURT_HOUSE]
-    at, seen, blur = np.array([r[1] for r in rows]), np.array([r[2] for r in rows]), np.array([np.broadcast_to(r[3], 2) for r in rows])
-
-    def off(q):
-        return project(q, at, SIZE['FC'], (.5, q[7]))-seen
-
-    def misses(q):
-        far = []
-        for u, v in SHORE:
-            way = q[3]-np.arctan((u-SIZE['FC'][0]/2)/q[6])
-            far.append((project(q, [q[0]+3000*np.cos(way), q[1]+3000*np.sin(way), -54.5], SIZE['FC'], (.5, q[7]))[0][1]-v)/5)
-        return np.r_[(off(q)/blur).ravel()/1.5, q[5]/.02, q[4]/.05, (q[7]-.45)/.2, far]
-    found = min((least_squares(misses, [-1130, -3830, z, 1.467, 0, 0, 939, .45], x_scale=[20, 20, 5, .05, .03, .02, 50, .1], loss='soft_l1', max_nfev=500) for z in (-20, 10)), key=lambda r: r.cost)
-    return found.x[:7], (.5, float(found.x[7])), {r[0]: (r[1], r[2]) for r in rows}, {('FC', r[0]): e for r, e in zip(rows, off(found.x))}, spread(found)[:7]
 
 
 def above(v, p):
@@ -204,13 +162,9 @@ def solve(group):
 def main(folder=None):
     stored = {q['letter']: q for q in later_photographs.stored()}
     every = {}
-    for group in ('canal', *GROUPS):
+    for group in GROUPS:
         centre = None
-        if group == 'canal':
-            p, centre, marks, report, dev = brewery()
-            eyes, places, picks, dev = dict(FC=p), {k: at for k, (at, _) in marks.items()}, dict(FC=marks), [dev]
-        else:
-            eyes, places, picks, report, dev = solve(group)
+        eyes, places, picks, report, dev = solve(group)
         every |= {v: (eyes[v], places) for v in eyes}
         for (v, p), d in zip(eyes.items(), dev):
             print(v, 'x y z', p[:3].round(1), '±', d[:3].round(1), *(('above the ground', round(float(above(v, p)), 1)) if v in GROUND else ()), 'yaw tilt roll', p[3:6].round(4), 'lens', round(float(np.degrees(2*np.arctan(SIZE[v][0]/2/p[6]))), 1))

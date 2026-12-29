@@ -499,11 +499,11 @@ export function* steps(square, plan, note) {
           }
         }
       }
-      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, start, end, track, hand, 2 * room, zm);
+      if (record.gauge === "electric" && k % 12 === 6) trolley(m, null, start, end, track, hand, 2 * room, zm, record.arms);
     }
   }
   // Two poles, the wire between them, and the wire that the car runs under.
-  function trolley([x, y, u, v], zone, start, end, track, hand, apart, level) {
+  function trolley([x, y, u, v], zone, start, end, track, hand, apart, level, arms) {
     let reach = 3.2;
     if (zone?.way) {
       const w = zone.way, i = zone.i, [p, q] = w.points[i], [e, f] = w.dirs[i], o = (y - q) * e - (x - p) * f;
@@ -513,6 +513,15 @@ export function* steps(square, plan, note) {
     const z = (level ?? zone.z(x, y)) + 5.7, ends = [1, -1].map((e, i) => [x - v * e * reach[i], y + u * e * reach[i]]);
     // Two tracks hang from one pair of poles.
     if (hand < 0) return line(track, start, end, x, y, z);
+    // With `arms`, two tracks have one pole between them, with a bracket to either side.
+    if (hand && arms) {
+      const at = (o, high) => [x + v * (apart / 2 + o), y - u * (apart / 2 + o), z + high], [a, b] = at(0, 0);
+      post(a, b, z - 7.2, z + 2.4, 0.13, P.pole, start, end);
+      beam(at(-2.1, 0.9), at(2.1, 0.9), 0.09, 0.11, P.pole, start, end, "mid");
+      for (const e of [-1, 1]) for (const [o, low] of [[0.85, 0], [0.5, 0.3]]) beam(at(e * o, 0.86), at(0, low), 0.07, 0.09, P.pole, start, end, "mid");
+      wires.add([x, y, z + 0.86], [start, end]), wires.add([x, y, z + 0.1], [start, end]);
+      return line(track, start, end, x, y, z);
+    }
     for (const [a, b] of ends) post(a, b, z - 7.2, z + 1, 0.12, P.pole, start, end);
     wires.add([ends[0][0], ends[0][1], z + 0.7], [start, end]), wires.add([x, y, z + 0.1], [start, end]);
     wires.add([x, y, z + 0.1], [start, end]), wires.add([ends[1][0], ends[1][1], z + 0.7], [start, end]);
@@ -570,9 +579,10 @@ export function* steps(square, plan, note) {
   // and the posts are behind, to the left of the line. A record may add what faces the street:
   // a ledge so many metres below the top, a base board so high, and capped posts at metres along it,
   // or a band, one broad board along the top, and posts so thick, without a cap.
+  // With `board` and `gap` it is one of palings, so many metres wide and apart.
   for (const fence of square.fences) {
     yield;
-    const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = 0.19, n = max(1, round(fence.length / wide)), step = fence.length / n;
+    const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = record.board ?? 0.19, n = max(1, round(fence.length / (wide + (record.gap ?? 0)))), pitch = fence.length / n, step = record.gap ? wide : pitch;
     const base = (x, y) => plan.top(x, y, max(start, FROM) + 0.01)?.z ?? plan.ground.bottom(x, y);
     const top = (c) => {
       const { level } = fence;
@@ -587,7 +597,7 @@ export function* steps(square, plan, note) {
       continue;
     }
     for (let k = 0; k < n; k++) {
-      const p = fence.at(k * step), q = fence.at((k + 1) * step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
+      const p = fence.at(k * pitch), q = fence.at(k * pitch + step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
       const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
       quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, record.paint === "grey" ? 8 : 9, 0, floor(luck * 250)], start, end);
     }
@@ -698,7 +708,7 @@ export function* steps(square, plan, note) {
       // The posts of the high boards stand on the right of the line.
       if (kind > 4 && kind < 8) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
         const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
-        if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
+        if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, kind === 7 ? P.bark : P.fence, start, end, "mid");
       }
     }
   }

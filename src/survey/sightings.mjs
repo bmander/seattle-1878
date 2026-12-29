@@ -313,22 +313,33 @@ export function pixels(photo, world, { wide, high, seen, depth }) {
 // All photographs, for sightings.js: the letters, and for every building that some of them show a
 // list with the best first, as the number of the letter, the percentage that is not hidden
 // (0 where the camera stands on the building) and the box in thousandths of the scan.
-// `keep` takes the pixels of every photograph and the ground of the map as files.
-export async function sightings(records, packedGround, keep = () => {}) {
+// `keep` takes the pixels of every photograph and the ground of the map as files. Several threads
+// can share the work: each calls look() with its share, [which, of how many], and list() puts the
+// answers together. They are the same for any number of threads.
+export async function look(records, packedGround, keep = () => {}, [part, parts] = [0, 1]) {
   if (!landmarkNames().length) throw Error("The landmarks are missing. Bundle this with the plugin of bundle.mjs.");
-  const world = await town(records, packedGround), sites = {};
-  const { outer, distant } = world.chart();
-  keep("ground", ground(world.sheets(WALK), outer, distant, world.city.lakes));
+  const world = await town(records, packedGround), found = [];
+  if (!part) {
+    const { outer, distant } = world.chart();
+    keep("ground", ground(world.sheets(WALK), outer, distant, world.city.lakes));
+  }
   for (const [i, q] of views.entries()) {
+    if (i % parts !== part) continue;
     const photo = { ...q, when: world.city.cameras[q.letter] }, detail = Math.max(...(q.size ?? sizes[q.letter])) / WIDE;
-    const drawing = draw(photo, world);
+    const drawing = draw(photo, world), rows = [];
     keep(q.letter, pixels(photo, world, drawing));
     for (const [id, seen] of Object.entries(sight(photo, world, drawing))) {
       const [pixels, whole, box, on] = seen;
       if (clear(photo, seen))
-        (sites[id] ??= []).push([on ? 0 : pixels * detail ** 2, i, on ? 0 : Math.max(1, Math.round((100 * pixels) / whole)), ...box.map((v) => Math.round(1000 * v))]);
+        rows.push([id, [on ? 0 : pixels * detail ** 2, i, on ? 0 : Math.max(1, Math.round((100 * pixels) / whole)), ...box.map((v) => Math.round(1000 * v))]]);
     }
+    found.push([i, rows]);
   }
+  return found;
+}
+export function list(found) {
+  const sites = {};
+  for (const [, rows] of found.sort((a, b) => a[0] - b[0])) for (const [id, row] of rows) (sites[id] ??= []).push(row);
   for (const id in sites) sites[id] = sites[id].sort((a, b) => b[0] - a[0]).map((row) => row.slice(1));
   return { photos: views.map((q) => q.letter), sites };
 }
