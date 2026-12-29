@@ -66,6 +66,7 @@ A record. Only the first group is required. Metres, in the frame of town.py.
                                   left front corner, from that of the main block, looking at the front
      "picks": {"N": {"roof ridge front": [512, 300], "body left bottom to body left top": [[..], [..]]}},
      "fit": ["N"], "free": ["x", "y"],  sizes the picks may move, all by default
+     "looks": {"boards": true},   upright boards, a pale roof and pieces of its own, see builders/waterfront_1878.py
      "controls": [{"i": 1, "id": "…", "feature": "west peak"}]   survey points on it, as in register.json
     }
 Picks work as in data/buildings/. A building with a file there needs no record here.
@@ -77,6 +78,7 @@ from random import Random
 
 from seattle.paths import BUILD, DATA, PUBLIC
 from seattle import underpinning
+from seattle.builders.waterfront_1878 import dressed
 from seattle.eras import GONE, LATER, YARD, mark
 from seattle.kit import ring
 import gzip
@@ -94,7 +96,7 @@ TIDE = -54.65
 GLASS = {6, 7, 8, 9, 10, 11, 46, 47}
 FIELDS = {'name', 'about', 'at', 'size', 'facing', 'turn', 'storeys', 'evidence', 'district', 'guessed', 'print', 'lot', 'photos', 'links', 'images',
           'roof', 'ridge', 'wall', 'rise', 'floor', 'front', 'piles', 'porch', 'balcony', 'chimneys', 'paint', 'trim', 'columns', 'title', 'wings',
-           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'steps', 'until', 'since', 'controls', 'blank', 'openings', 'sides'}
+           'picks', 'fit', 'free', 'crown', 'hipped', 'lantern', 'stack', 'steps', 'until', 'since', 'controls', 'blank', 'openings', 'sides', 'looks'}
 
 
 @lru_cache(None)
@@ -494,7 +496,7 @@ def pieces(row, floor):
         for part in made.values():
             if part['kind'] == 'windows':
                 part['lit'] = [i for i in range(len(part['at'])) if rng.random() < .14]
-    return made
+    return dressed(row, made, floor) if 'looks' in row else made
 
 
 def house(key, row=None):
