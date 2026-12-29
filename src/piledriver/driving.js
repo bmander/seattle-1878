@@ -2,27 +2,30 @@ import { inventory, money } from "../inventory.js";
 import { engineSteam } from "../machinery/steam.js";
 import { gaugeRow, hands, make, panelRows, partOf } from "../machinery/hands.js";
 import { closeManual, openBook } from "../machinery/manual.js";
-import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, placeRow, push, showPanel, tool, wreckNote } from "../machinery/post.js";
+import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, placeRow, push, reach, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound } from "../machinery/seat.js";
 import { psi } from "../mill/millEngine.js";
 import { clamp, wrap } from "../maths.js";
+import { spare } from "../spare.js";
 import { sea } from "../tide.js";
 import { day, when } from "../time.js";
 import { Account, rates } from "./account.js";
 import { SHOVEL } from "./driverEngine.js";
 import { accountBook, driverBook } from "./driverBook.js";
 import { controls as all, controlsAt } from "./driverControls.js";
+import { A, B, stroll } from "./driverDeck.js";
 import { driverModel } from "./driverModel.js";
 import { afloat, DAY, driven, SEEN, START } from "./driverDates.js";
-import { BED, deck, each, EYE, pile, stakes, stations } from "./driverPlan.js";
+import { BED, deck, each, EYE, inHull, pile, stakes, stations } from "./driverPlan.js";
 import { driverSounds } from "./driverSound.js";
 import { driverSteam } from "./driverSteam.js";
 import { advice, inches, readings, refusals, wrecks } from "./driverWords.js";
 import { Driver, ROOM } from "./driverWorks.js";
 // Working on the pile driver. It lies off the end of the lumber wharf at Seneca Street, and one
-// is rowed out to it. While one is aboard the scow carries one along, and the crew does whatever
-// one leaves alone. Without a visitor the work rests. Every pile that is accepted is paid for at
-// once, and what is left of the price goes into the inventory.
+// is rowed out to it. While one is aboard the scow carries one along, and one walks about on its
+// deck. The panel is that of the place at hand. The crew does whatever one leaves alone. Without a
+// visitor the work rests. Every pile that is accepted is paid for at once, and what is left of the
+// price goes into the inventory.
 const { abs, hypot, max, min, round } = Math;
 const $ = (id) => document.getElementById(id);
 const STORE = "sea1878.piles.v1";
@@ -36,6 +39,10 @@ const greetings = {
   lines: "The winch heads and the lines. The red flag shows where the next pile goes.",
 };
 
+// Anywhere else on the deck there is nothing to work, only something to see.
+const about = { id: "deck", name: "On deck" };
+const ARRIVED = 0.05; // metres
+
 export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, sound, api }) {
   let kept = {};
   try { kept = JSON.parse(localStorage.getItem(STORE)) ?? {}; } catch { /* It begins anew. */ }
@@ -45,7 +52,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const bedAt = (x, y) => { const z = terrain().outland?.bed?.(x, y); return Number.isFinite(z) ? z : BED; };
   let works = fresh(whole(kept.slung, ROOM));
   const voices = driverSounds(sound), steam = engineSteam(viewer.scene), breathe = driverSteam();
-  let model = null, aboard = false, at = stations[2], controls = [], inputs = new Map(), row = null;
+  let model = null, aboard = false, at = stations[2], seat = at.at, goal = null, controls = [], inputs = new Map(), row = null;
   let clock = 0, tick = 0, drawn = 0, shown = 0, look = 0, idle = 0, pages = "";
   const held = new Set(), calls = offers(() => clock), fold = folding(), me = {};
 
@@ -70,6 +77,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   function board() {
     if (aboard || !available() || !toDay()) return;
     model ??= driverModel(viewer.scene);
+    while (model.grow());
     waters();
     api.still();
     aboard = true;
@@ -78,10 +86,10 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     calls.ride(true);
     model.group.visible = true;
     draw();
-    face();
+    face(at === about ? stations[2] : at);
     api.zoom(0.8);
     panel();
-    say(works.over ? "Every pile of this job is driven." : heads.length ? `Back aboard. ${heads.length} of ${stakes.length} piles stand.` : `A skiff brings you out. It is ${day(START)}, and ${stakes.length} piles are to be driven here.`, 7);
+    say(works.over ? "Every pile of this job is driven." : heads.length ? `Back aboard. ${heads.length} of ${stakes.length} piles stand.` : `A skiff brings you out. It is ${day(START)}, and ${stakes.length} piles are to be driven here. Have a look round first. (W, A, S, D)`, 8);
     api.changed();
   }
   function leave(quiet = false) {
@@ -103,20 +111,50 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     const [x, y] = deck.edge, a = works.y - y, b = works.x - x;
     api.stand([x, y], Math.atan2(a, b));
   }
-  // To another place on the deck.
+  // To a place on the deck, at once.
   function go(station) {
-    if (!aboard || at === station) return;
-    letGo();
-    at = station;
-    face();
-    panel();
-    say(greetings[at.id], 5);
+    if (!aboard) return;
+    face(station);
     api.changed();
   }
-  function face() {
+  function face(station) {
+    come(station);
+    goal = null;
+    seat = station.at;
     look = 0;
-    Object.assign(pose, { yaw: at.look[0], pitch: at.look[1] });
+    Object.assign(pose, { yaw: station.look[0], pitch: station.look[1] });
     ride(0);
+  }
+  // Whoever goes on lets go of the levers, and the next ones come to hand.
+  function come(station) {
+    if (at === station) return;
+    letGo();
+    at = station;
+    if (!aboard) return;
+    panel();
+    if (greetings[at.id]) say(greetings[at.id], 5);
+  }
+  // Steps on the deck, with the same keys as in town, or toward a spot that one has pointed out.
+  const heading = () => pose.yaw - model.scow.rotation.y;
+  function walk(f, r, dt) {
+    if (!aboard || works.wrecked) return;
+    goal = null;
+    pace([f, r], heading(), dt);
+  }
+  function pace(way, a, dt) {
+    seat = stroll(seat, way, a, dt);
+    come(reach(stations, [...seat, 0], heading(), at) ?? about);
+    ride(0);
+    api.invalidate();
+  }
+  // Goes on toward the goal, and gives up where something is in the way.
+  function onward(dt) {
+    const left = () => hypot(goal[0] - seat[0], goal[1] - seat[1]), far = left();
+    if (far < ARRIVED) return void (goal = null);
+    const step = min(dt, far / 2);
+    pace([1, 0], Math.atan2(goal[1] - seat[1], goal[0] - seat[0]), step);
+    // However short the picture lasted, a free way brings one nearer by the whole step.
+    if (far - left() < step * 0.2) goal = null;
   }
   function letGo() {
     held.clear();
@@ -124,7 +162,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     for (const c of controls) if (c.kind === "hold") works.ctl[c.id] = 0;
   }
   function ride(dt) {
-    const e = model.eye(at.at, EYE), yaw = model.scow.rotation.y;
+    const e = model.eye(seat, EYE), yaw = model.scow.rotation.y;
     pose.yaw += wrap(yaw - look);
     look = yaw;
     lookRound({ pose, held, rotate: api.rotate }, dt);
@@ -133,7 +171,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
 
   // --- The panel. ---
   function panel() {
-    controls = controlsAt(at.id);
+    controls = at === about ? [] : controlsAt(at.id);
     const rows = panelRows(controls, { set, work, text: (c, v) => (v < 0.01 ? "shut" : `${round(v * 100)}%`) });
     inputs = rows.inputs;
     const gauges = make("div", { className: "gauges" });
@@ -281,12 +319,25 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   }
 
   // --- The picture. ---
+  // The scow is made part by part while the eye rests. Who goes aboard sooner waits for the rest of it.
+  spare.add({
+    waiting: () => !!model && !model.ready && !aboard && available() && distance() < SEEN,
+    soon: () => true,
+    far: () => distance(),
+    work() {
+      if (model.grow()) return;
+      waters();
+      draw();
+      viewer.prepare?.();
+      api.invalidate();
+    },
+  });
   function draw() {
     // The last one is drawn in the leads until the scow has cast off from it.
-    const count = standing();
-    model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, stakes[count]);
+    const count = standing(), next = stakes[count];
+    model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, next && !inHull(next.x, next.y, works.x, works.y) ? next : null); // a stake under the scow does not show on deck
     model.raft(max(0, stakes.length - heads.length - works.slung - +!!(works.pile && !works.pile.passed)), sea.level, clock);
-    model.show(works, reducedMotion.matches ? 0 : clock);
+    model.show(works, reducedMotion.matches ? 0 : clock, aboard ? 0 : distance());
     for (const name in voices.places) model.spot({ hammer: "head", engine: "drum", stack: "stack", deck: "plug" }[name], voices.places[name]);
     // The blow comes from where the hammer is, and not from the block above it.
     voices.places.hammer.y = works.deck + works.hammer.z;
@@ -295,7 +346,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const atEdge = () => hypot(pose.x - deck.edge[0], pose.y - deck.edge[1]) < NEAR && abs(pose.z - deck.z) < 1.5;
 
   return {
-    leave, key,
+    leave, key, walk,
     stands: afloat,
     get aboard() { return aboard; },
     get model() { return model; },
@@ -308,6 +359,13 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       if (!available() && when.set(START) === false) return;
       board();
     },
+    // Where a ray from the eye meets the deck, and the way there.
+    spot({ origin: o, direction: d }) {
+      if (!aboard) return null;
+      const k = d.y < 0 ? (works.deck - o.y) / d.y : -1, s = o.x + k * d.x - works.x, l = -(o.z + k * d.z) - works.y;
+      return k > 0 && abs(s) < A && abs(l) < B ? [s, l] : null;
+    },
+    travel(spot) { goal = spot; },
     pick(hit) {
       if (aboard || !partOf(hit, model?.group)) return false;
       if (distance() < 120) calls.make("Row out to the pile driver", () => board());
@@ -324,12 +382,12 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
         while (steam.busy) steam.update([], 0.5, viewer.camera);
         return was;
       }
-      model ??= driverModel(viewer.scene);
+      if (!model) { model = driverModel(viewer.scene); spare.wake(); }
       if (document.querySelector("dialog[open]")) { voices.update(works, 0); return false; }
       clock += dt;
       waters();
-      let moved = !model.group.visible;
-      model.group.visible = true;
+      let moved = model.ready && !model.group.visible;
+      if (model.ready) model.group.visible = true;
       if (aboard) {
         push(controls, { held, set, value: (id) => works.ctl[id] }, dt);
         works.step(min(dt, 0.25));
@@ -339,14 +397,14 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       }
       shown += dt;
       const due = now >= tick;
-      if (aboard || moved || now >= drawn && far < ALIVE && !viewer.software && !reducedMotion.matches || due && shown > 20) {
+      if (model.ready && (aboard || moved || now >= drawn && far < ALIVE && !viewer.software && !reducedMotion.matches || due && shown > 20)) {
         draw();
         steam.update([], min(0.2, shown), viewer.camera, (tools, passed) => breathe(works, model, tools, passed));
         shown = 0;
         drawn = now + RIDES;
         moved = true;
       }
-      if (aboard) ride(dt);
+      if (aboard) { if (goal && !works.wrecked) onward(dt); ride(dt); }
       if (due) {
         tick = now + (viewer.software ? 400 : aboard ? 90 : 140);
         word();
