@@ -24,7 +24,7 @@ from copy import deepcopy
 from math import ceil, hypot
 from random import Random
 
-from seattle.kit import kinds
+from seattle.kit import kinds, more_kinds
 
 PLANK = 48   # weathered wood with its grain, in the tone of each face
 HEIGHTS = ('z', 'eave', 'ridge', 'top', 'foot', 'sill', 'front', 'back', 'base')
@@ -112,7 +112,7 @@ class Sheet(Plain):
         f.face(p.get('paint', PLANK), *[(*q, *uv, p.get('tone', 22)) for q, uv in zip(p['at'], ((40, 0), (200, 0), (200, 255), (40, 255)))])
 
 
-kinds.update(boards=Boards(), courses=Courses(), spar=Spar(), plank=Plank(), sheet=Sheet())
+more_kinds(uprights=Boards(), courses=Courses(), spar=Spar(), plank=Plank(), sheet=Sheet())
 
 
 def raised(piece, floor):
@@ -168,7 +168,7 @@ def dressed(row, made, floor):
             continue
         for side, (on, long, line) in walls(made, name, floor).items():
             if q.get('boards') is True or name+side in (q.get('boards') or []):
-                made[f'{name}boards {side}'] = dict(kind='boards', on=on, x=[0, long], foot=made[name+'body']['z'][0]-q.get('skirt', .12), line=line,
+                made[f'{name}boards {side}'] = dict(kind='uprights', on=on, x=[0, long], foot=made[name+'body']['z'][0]-q.get('skirt', .12), line=line,
                                                     wide=q.get('wide', .35), tone=q.get('tone '+name.strip() if name else 'tone', q.get('tone', [13, 23])), seed=seed+len(made))
         roof = made.get(name+'roof', {})
         tone = q.get(('roof '+name).strip(), q.get('roof'))

@@ -230,7 +230,7 @@ class Stilts(kit.Walls):
         super().draw(f, p | dict(under='posts'))
 
 
-kit.kinds |= dict(stilts=Stilts(), boards=Boards(), planks=Planks(), casement=Casement(), slab=Slab(), sticks=Sticks(), ladder=Ladder(), tub=Tub(), flue=Flue())
+kit.more_kinds(stilts=Stilts(), boards=Boards(), planks=Planks(), casement=Casement(), slab=Slab(), sticks=Sticks(), ladder=Ladder(), tub=Tub(), flue=Flue())
 
 
 class Site:
