@@ -103,7 +103,7 @@ A second pass over the sky line, with EP and CR together. Where both see the sam
 
 | record | house | what the pictures give |
 |---|---|---|
-| YT0580 | 305 Seventh | ridge at 33.9 m in EP, 33.3 to 34.4 m in CR. The floor is 25 m, and the ground there was 6 m too low (`M-ych-hill-lot-305`) |
+| YT0580 | 305 Seventh | ridge at 33.9 m in EP, 33.3 to 34.4 m in CR. The floor is 25 m, and the ground there was 6 m too low (`Y-terrace-bank` reaches over it now) |
 | YT0579 | Outhouse beside it | white gable from 25.3 to 28.5 m in CR |
 | YT0584 | 304 Sixth | white pediment from 16.5 to 19.6 m, a porch on two floors, boards down to 10 m |
 | YT0588 | 227 Alder | eave 23.5 m, ridge 24.9 m, small cross gable 26.2 m |
