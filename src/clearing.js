@@ -14,8 +14,8 @@ let bytes = null;
 // its height and how far inside its edge a place is, then its first and last year. Each of these is
 // kept in layers for what comes and goes at other times, see trenches() in plan.js.
 export const TRENCH = { x: -497, y: -1497, wide: 500, high: 1220, cell: 2, first: 1878, layers: 3 };
-// Both lie in one texture, the years behind the heights. The shader of the town asks many textures, and
-// some phones draw nothing with a shader that has more than 16. See test/check-textures.mjs.
+// Both lie in one texture, the years behind the heights. The shader of the town asks for as many textures
+// as some phones allow, and draws nothing there with one more. See test/check-textures.mjs.
 const nowhere = sheets(new Float32Array(4 * TRENCH.layers).map((_, i) => (i % 2 ? -9 : 0)), 1, 1, T.FloatType);
 function sheets(data, wide, high, type) {
   const m = new T.DataArrayTexture(data, wide, high, 2 * TRENCH.layers);
