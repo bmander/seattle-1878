@@ -13,7 +13,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `fences.json`: board fences measured in a photograph. `level` is the top at each point of the
   line, `foot` the gap below the boards. `ledge` is a white ledge so many metres below the top,
   `base` the height of a white base board, `posts` the places of white posts with caps, in metres
-  along the line, and `paint` can be grey.
+  along the line, and `paint` can be grey. `board` is the width of a board and `gap` the space beside it.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
@@ -61,6 +61,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   raised lot of the Haller house with its stone wall. The paths are in `streets.json`, two board fences in `fences.json`.
 - `yards-marion-terry-1891.json`: fences, firs, poles and open lots about Marion, Terry and Columbia, read from
   photographs DR and DS. The walks are in `streets.json`, the board fences in `fences.json`.
+- `yards-central-school.json`: the lots and the walk south of Pike at Second, the grove below Third and the trees by the
+  University, read from photograph BZ. The fences are in `fences.json`.
 - `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
 - `yards-waterfront-cabins.json`: brush, trees and poles on the hillside between Pike and Stewart in photograph DD.
   `python3 -m seattle.fits.fit_waterfront_cabins_ground <scan> --write` makes the whole file and three fences in `fences.json`.

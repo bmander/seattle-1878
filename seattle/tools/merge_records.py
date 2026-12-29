@@ -3,7 +3,8 @@
 These files have one record a line, and git merges lines. So two branches that each add a building
 at the end of a list, or change different fields of one record, get a conflict. This merges by the
 id and then by the field. Where both sides changed one field it keeps ours, names the record and
-reports a conflict. Where the frame of a file differs it merges by the line, as git does.
+reports a conflict, but a sentence that one added to a text goes to the end of the other's. Where the
+frame of a file differs it merges by the line, as git does.
 data/later/years.json and public/survey/architecture.json are worked out from the others, so they
 are left as they are. Make them anew after the merge: docs/ERAS.md, and python3 -m seattle.town.
 
@@ -97,6 +98,9 @@ def together(old, ours, theirs):
         elif all(isinstance(v, list) and all(isinstance(x, str) for x in v) for v in (va, vb)):
             before = vo or []
             out[f] = [x for x in va if x in vb or x not in before]+[x for x in vb if x not in va and x not in before]
+        elif all(isinstance(v, str) and v for v in (va, vb, vo)) and (va.startswith(vo+' ') or vb.startswith(vo+' ')):
+            # One added a sentence to a text that the other wrote anew.
+            out[f] = va+vb[len(vo):] if vb.startswith(vo+' ') else vb+va[len(vo):]
         else:
             both.append(f)
     marks = (', ', ': ') if '": ' in ours else (',', ':')

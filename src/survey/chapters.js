@@ -17,6 +17,7 @@ export const titles = {
   "beach-below-front": "The beach below Front Street",
   "union-street": "Union Street north of the university",
   "campus-gardens": "Gardens and houses between campus and the bay",
+  "central-school-views": "Pike Street toward the university, about 1883",
   "campus-cottage": "The campus cottage in AB",
   "horton-home": "The home of Dexter Horton, about 1888",
   "third-avenue-school": "Third Avenue schoolhouse",
@@ -105,6 +106,7 @@ export function chapters(site) {
   if (id === "S000") add("third-avenue-school");
   if (id === "S377") add("campus-cottage");
   if (id === "S371") add("horton-home");
+  if (["S285", "S286", "S849"].includes(id)) add("central-school-views");
   if (id === "S141") add("occidental-hotel");
   if (["S104","S105","S382","S500","S509","S510","S511"].includes(id)) add("mill-street");
   if (id === "S143") add("occidental-livery");
