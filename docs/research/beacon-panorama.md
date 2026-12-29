@@ -117,7 +117,7 @@ The heights of 1888 are rounded to tens, so a change is good to a metre or two. 
 
 * **The dates of the cuts.** The cable cars ran on Jackson from 29 September 1888, so that street is graded by the middle of the year. South Eighth, South Ninth and King follow in the same season, which is a guess. The houses beside them that only the map of 1893 has come later. Weller between South Eighth and South Ninth opens late in 1890, for three stables stood in its line in April 1888.
 * **King between South Seventh and South Eighth** is lettered "not opened" on the map of 1893, and stays a slope.
-* **King at South Tenth** still lies on the old ground, 3 m above the height of 1893. Beyond it the streets have not been worked over: Jackson at South Eleventh and South Twelfth lies some 6 m below the printed 205 and 210 feet.
+* **King at South Tenth** still lies on the old ground, 3 m above the height of 1893. [Jackson at South Eleventh and South Twelfth](south-of-jackson.md) has since been raised to the printed 205 and 210 feet.
 * **Main and Washington** pass through the heights of 1893 from South Eighth to South Twelfth. Before, the relief lay up to 6 m off them. At South Eighth the cause was a cap meant for the beach below, which reached too far up the hill.
 * **The stumps.** Fourteen pale specks of two or three pixels stand as stumps on the slope. They may be ends of logs.
 

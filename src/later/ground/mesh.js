@@ -98,9 +98,10 @@ function* poles(plan) {
     yield;
     const { trade } = way.record;
     if (!trade || way.length < 30) continue;
+    const wired = min(way.end, way.record.unwired ?? Infinity);
     const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
-    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, way.end, 5, "wire", trade);
-    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, way.end, 3, "light", trade);
+    if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, wired, 5, "wire", trade);
+    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, wired, 3, "light", trade);
   }
   for (const way of plan.others) if (way.record.high) {
     // Poles that a photograph shows, one at each point of the line, each with its height.
@@ -213,7 +214,7 @@ export function* steps(square, plan, note) {
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
         for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && (zone.way.record.step || plan.curved(zone.way)) ? closer(zone.way.record.step) : ground.lines)) {
           if (area(cell) < 2e-4) continue;
-          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt && zone.record?.trade ? 1 : 0, seed], top = [];
+          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt && (zone.record?.trade || zone.record?.bare) ? 1 : 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1], h = z(x, y);
             top.push(h);
@@ -287,7 +288,7 @@ export function* steps(square, plan, note) {
       const trestle = stilted(zone, x, y);
       // The rail of a trestle is seen from afar, one beside a walk only from near. So are the
       // timbers where a street is open for a part of its length, in the middle of the town.
-      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5) handrail(a, b, start, end, trestle && !partly(zone) ? "mid" : "near");
+      if ((trestle || railed(zone.way?.record, x, y)) && zone.kind !== "cross" && min(...out) > 0.5 && !opens(zone, a, b)) handrail(a, b, start, end, trestle && !partly(zone) ? "mid" : "near");
       if (max(...out) < 0.4) deep = out.map((h) => max(0.12, h + 0.15));
       else if (wet || zone.piles || (zone.way?.record.piles ?? trestle)) deep = [0.42, 0.42];
       else paint = M.wall, deep = out.map((h) => max(0.12, h + 0.2));
@@ -306,6 +307,12 @@ export function* steps(square, plan, note) {
       }
     }
     side(zone, a, b, deep, paint, start, end);
+  }
+  // Whether an edge lies on the side that the record leaves open, as a plank road is towards the tracks beside it.
+  function opens({ way, i }, a, b) {
+    if (!way?.record.open) return false;
+    const [e, f] = way.dirs[i ?? 0], left = (b[1] - a[1]) * -f - (b[0] - a[0]) * e > 0;
+    return way.record.open === (left ? "left" : "right");
   }
   // Whether a street has its rail here: `rail` is from where to where, in metres along the line.
   function railed(record, x, y) {
@@ -387,7 +394,7 @@ export function* steps(square, plan, note) {
           if (mine(x, y) && within(ring, x, y)) bent(zone, x, y, start, end, "near");
         }
     } else if (zone.kind === "road" && zone.way.record.piles !== false) {
-      const { way, i, start, end } = zone, long = way.arc[i + 1] - way.arc[i], n = max(1, round(long / 4.8)), across = max(2, ceil((2 * way.half) / 3.8));
+      const { way, i, start, end } = zone, long = way.arc[i + 1] - way.arc[i], n = max(1, round(long / (way.record.bents ?? 4.8))), across = max(2, ceil((2 * way.half) / 3.8));
       const [a, b] = way.points[i], [u, v] = way.dirs[i];
       for (let k = 0; k < n; k++) {
         const s = ((k + 0.5) * long) / n, x = a + u * s, y = b + v * s;
@@ -403,6 +410,11 @@ export function* steps(square, plan, note) {
         if (mine(x, y) && wet(0)) {
           const w = way.half - 0.05, h = z - 0.5;
           beam([x + v * w, y - u * w, h], [x - v * w, y + u * w, h], 0.32, 0.32, P.wood, start, end, partly(zone) ? "near" : "mid");
+          // Two boards crossed on the piles, from under the cap down to the ground or some 5 m.
+          if (way.record.braced && between(way.record, way.record.braced, x, y)) {
+            const t = h - 0.3, deep = min(5, t - max(plan.foot(x, y, start + 0.01), SEA) - 0.3), at = (e, z) => [x - v * w * 0.94 * e, y + u * w * 0.94 * e, z];
+            if (deep > 0.8) for (const e of [-1, 1]) beam([at(e, t)[0] + u * 0.22 * e, at(e, t)[1] + v * 0.22 * e, t], [at(-e, t)[0] + u * 0.22 * e, at(-e, t)[1] + v * 0.22 * e, t - deep], 0.09, 0.28, P.wood, start, end, "mid");
+          }
         }
       }
     }
@@ -413,7 +425,7 @@ export function* steps(square, plan, note) {
     rails(track, from, to, k);
   }
   function rails(track, from, to, k) {
-    const { record } = track, wide = { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
+    const { record } = track, wide = record.wide ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
       if (track.level === null) return null;
@@ -577,7 +589,8 @@ export function* steps(square, plan, note) {
   // A close fence of upright boards. Each board is a face of its own, sawn off a little
   // higher or lower than the next, with its foot some way above the ground. The rails
   // and the posts are behind, to the left of the line. A record may add what faces the street:
-  // a ledge so many metres below the top, a base board so high, and capped posts at metres along it.
+  // a ledge so many metres below the top, a base board so high, and capped posts at metres along it,
+  // or a band, one broad board along the top, and posts so thick, without a cap.
   // With `board` and `gap` it is one of palings, so many metres wide and apart.
   for (const fence of square.fences) {
     yield;
@@ -588,6 +601,13 @@ export function* steps(square, plan, note) {
       if (typeof level === "number") return level;
       return level ? level[c[4]] + (level[c[4] + 1] - level[c[4]]) * c[5] : base(c[0], c[1]) + (record.height ?? 1.8);
     };
+    // Only a heavy timber from point to point, on square posts.
+    if (record.timber) {
+      const t = record.timber, thick = record.thick ?? t, c = fence.at(0.001), d = fence.at(fence.length - 0.001);
+      beam([c[0], c[1], top(c)], [d[0], d[1], top(d)], 0.12, t, P.wood, start, end);
+      for (const s of record.posts ?? []) { const [x, y, ...e] = fence.at(max(0.001, s)); beam([x, y, base(x, y) - 0.3], [x, y, top([x, y, ...e]) + t / 2], thick, thick, P.wood, start, end); }
+      continue;
+    }
     for (let k = 0; k < n; k++) {
       const p = fence.at(k * pitch), q = fence.at(k * pitch + step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
       const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
@@ -605,6 +625,10 @@ export function* steps(square, plan, note) {
       }
     }
     const face = (s, d, z) => ((c) => [c[0] + c[3] * d, c[1] - c[2] * d, z(c)])(fence.at(s));
+    if (record.band) for (let k = 0, m = max(1, round(fence.length / 4)); k < m; k++) {
+      const z = (c) => top(c) - record.band / 2;
+      beam(face(max(0.01, (k * fence.length) / m), 0.05, z), face(min(fence.length - 0.01, ((k + 1) * fence.length) / m), 0.05, z), 0.06, record.band, P.wood, start, end);
+    }
     if (record.ledge || record.base) for (let k = 0, m = max(1, round(fence.length / 4)); k < m; k++) {
       const a = max(0.01, (k * fence.length) / m), b = min(fence.length - 0.01, ((k + 1) * fence.length) / m);
       if (record.ledge) for (const h of [0, record.ledge]) { const z = (c) => top(c) - h; beam(face(a, 0.05, z), face(b, 0.05, z), 0.14, 0.05, P.white, start, end, "mid"); }
@@ -612,6 +636,7 @@ export function* steps(square, plan, note) {
     }
     for (const s of record.posts ?? []) {
       const at = (d) => face(s, 0.06, (c) => (d === null ? base(c[0], c[1]) - 0.2 : top(c) + d));
+      if (record.thick) { beam(at(null), at(0.05), record.thick, record.thick, P.white, start, end); continue; }
       beam(at(null), at(0.14), 0.2, 0.2, P.white, start, end, "mid");
       beam(at(0.14), at(0.22), 0.42, 0.42, P.white, start, end, "mid");
       beam(at(0.22), at(0.3), 0.26, 0.26, P.white, start, end, "mid");

@@ -37,7 +37,7 @@ GF was solved from the hotel's own corners: the string course over the shops, th
 - **Measured in DD:** heights, the pitch of roofs, windows, the galleries of the Miles House, the bays and signs on the west side.
 - **Measured in GF:** both street fronts of the Hotel York, with its bays, arches, bands and cornice.
 - **From the map of 1893:** plans, floors, and what each house was for.
-- **Read by the same rule:** the slope. `seattle/fits/fit_pike_hill.py` has 146 heights, where the ground, a post or the foot of a wall can be seen.
+- **Read by the same rule:** the slope. `seattle/fits/fit_pike_hill.py` has 148 heights, where the ground, a post or the foot of a wall can be seen.
 - **Brush** stands where the slope is dark in the print, one place every 1.9 m. The size of each bush is guessed.
 
 Railroad Avenue north of Pike lies at −53.1 in this picture, 1.5 m lower than the model had it. Its decks and tracks were lowered there, with ramps to the old level at either end. Two baggage or mail cars and the end of a coach stand on it before the Louch store. Which of the four tracks they are on is a guess.
@@ -45,6 +45,8 @@ Railroad Avenue north of Pike lies at −53.1 in this picture, 1.5 m lower than 
 **The front of the wharf** (VD0010) has its posts, beams, ladders and hoist from DD. A house on a scow (VD0011), four boats with canvas over their loads and a small sloop lie before it. The tide was about 2 m lower than the sea of the scene, so all that floats stands higher here than in the print, and the lower rows of piles are under water.
 
 **Front Street before the Miles House** is higher than the model had it, by up to 1.5 m between 385 and 425 m north. Its west walk stands on posts there and has two rails. The white fence with bills (VD0009) stands on the far side of the street.
+
+**The dock at Pike Street** that the map of 1893 draws west of the avenue is not in DD, which has open water there. The scene ends it at 1894.0, and that date is a guess. DD shows a slip and a house on a scow in its place, and a pile driver before the fish market.
 
 **Pike Street** runs on past Front Street as a bare grade, down to a fence of rails at the head of the long stair. A wagon stands at its top.
 
