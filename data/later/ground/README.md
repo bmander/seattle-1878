@@ -14,6 +14,10 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   line, `foot` the gap below the boards. `ledge` is a white ledge so many metres below the top,
   `base` the height of a white base board, `posts` the places of white posts with caps, in metres
   along the line, and `paint` can be grey. `board` is the width of a board and `gap` the space beside it.
+  along the line, and `paint` can be grey. `band` is the height of one broad board along the
+  top, `thick` the size of posts without a cap. With `timber` there are no boards at all, but one
+  straight beam so high from point to point, its middle at `level`.
+- A street of earth has grass at its sides. `bare` says that a photograph shows none.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
 - `yards-third-avenue-1903.json`: the trees, the poles and the open lots along Third Avenue in photograph CY. Written by
