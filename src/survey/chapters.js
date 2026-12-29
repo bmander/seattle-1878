@@ -8,12 +8,14 @@ export const titles = {
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
   "denny-winter": "Pike and Pine from Denny Hill, winter of 1886",
+  "judkins-1884": "Pike, Union and Third in Judkins’s panorama, 1884",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
   "belltown-1882": "Belltown from the hill at Lenora, autumn 1882",
   "belltown-1884": "Front Street at Virginia, about 1884",
   "stewart-124": "Who lived at 124 Stewart?",
   "pike-coal-wharf": "The coal wharf at Pike Street",
+  "pike-valley-1878": "Pike Street and its shore, 1878 to 1881",
   "denny-residence": "The Denny residence near Union",
   "beach-below-front": "The beach below Front Street",
   "waterfront-1878": "The waterfront of 1878 to 1881 in six photographs",
@@ -79,6 +81,8 @@ export const titles = {
   "water-tower": "The houses seen from the water tower",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
   "gas-cove": "The gas cove and the houses under Beacon Hill",
+  "south-of-jackson": "South of Jackson Street",
+  "fremont-1903": "Fremont and Edgewater in 1903",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
   "waterfront-cabins": "The hillside from the bay, and the Hotel York",
@@ -118,7 +122,7 @@ export function chapters(site) {
   if (id === "S000") add("third-avenue-school");
   if (id === "S377") add("campus-cottage");
   if (id === "S371") add("horton-home");
-  if (["S285", "S286", "S849"].includes(id)) add("central-school-views");
+  if (["S285", "S286", "S849", "S1232", "S1257", "S1260"].includes(id)) add("central-school-views");
   if (id === "S141") add("occidental-hotel");
   if (["S104","S105","S382","S500","S509","S510","S511"].includes(id)) add("mill-street");
   if (id === "S143") add("occidental-livery");
@@ -159,6 +163,8 @@ export function chapters(site) {
   if (district === "Front Street") add("front-street-grade");
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("cherry-street");
   if (["S698", "S802", "S803"].includes(id)) add("pike-coal-wharf");
+  if (["S689","S690","S842","S843","S867","S874","S1790"].includes(id)) add("judkins-1884");
+  if (district === "Pike valley" || ["S442", "S443", "S444", "S446", "S698", "S801", "S809", "S1718"].includes(id)) add("pike-valley-1878");
   if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("hill-houses","denny-hill-south");
   if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");

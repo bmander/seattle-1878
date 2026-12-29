@@ -41,12 +41,12 @@ The hill was 3 to 8 m too high east of the avenue and hid the houses from FA and
 * **BE0103, BE0180, BE0199, BE0200, BE0203 and BE0213** have white walls in EX. BE0180, BE0200, BE0203, BE0250 and BE0254 stand 2 to 5 m south east of the map there, and the houses west of them do not. The map may be off here, so they stand where EX has them.
 * **Eight sheds east of the avenue**, VC0001, VC0003 and VC0005 to VC0010, and VC0002 on the open ground of Norman Street stand in EX. No map has them.
 * **BE0187** stands 14 m south of its place on the map of 1893. GA, EX and FA show its long white wall, and the three lines of sight meet within 1.2 m, inside Charles Street. So it was there in 1887 and still in 1898.
-* **Open ground in EX** lies where Koch draws BE0173, BE0176 to BE0178, BE0210, BE0211, BE0248, BE0255, BE0256, BE0261, BE0270 and BE0277 to BE0280 at the end of 1890, and where only the map of 1893 has BE0115, BE0264, BE0267, BE0269, BE0276, BE0368, BE0370 and BE0453. The model had most of them there before. They now start after EX.
+* **Open ground in EX** lies where Koch draws BE0173, BE0176 to BE0178, BE0210, BE0211, BE0248, BE0255, BE0256, BE0261, BE0270, BE0273 and BE0277 to BE0280 at the end of 1890, and where only the map of 1893 has BE0115, BE0262, BE0264, BE0267, BE0269, BE0276, BE0368, BE0370 and BE0453. The model had most of them there before. They now start after EX.
 * **BE0248 and BE0277** have the place and the outline of the map. FA shows a white part and a lower grey one of BE0248, and a small gable beside a lower half of BE0277.
-* **Gone in FA** are BE0204, BE0278, BE0279, BE0363, BE0364 and BE0367 of the map of 1893. The plank walk shows behind the place of BE0204.
+* **Gone in FA** are BE0204, BE0278, BE0279, BE0328 to BE0330, BE0363, BE0364 and BE0367 of the map of 1893. The plank walk shows behind the place of BE0204.
 * **Roads and walks.** EX has a pale graded road at the bend, a track from the cottages to it and a walk before BE0254. They lie on the roads that CG and CH show, to about 3 m. FA has a straight white plank walk past the cottages, 5 m west of the walk on the map.
 * **Yards.** GA has a board fence round the yard of BE0083 and one before BE0066. EX has stumps, a few of them taller than a man, and FA two poles by the walk.
-* **Brush** covers most of the open slope in all three. It is planted where a picture is dark on open ground: 450 bushes in EX, 150 in GA, and a thicket of 300 young trees in FA. Which bush stands where is made up inside that. The spacing and the heights of 1 to 5 m are read by eye.
+* **Brush** covers most of the open slope in all three. It is planted where a picture is dark on open ground: 520 bushes in EX, 150 in GA, and a thicket of 377 young trees in FA. Which bush stands where is made up inside that. The spacing and the heights of 1 to 5 m are read by eye.
 
 ## Guesses and open questions
 
@@ -54,6 +54,8 @@ The hill was 3 to 8 m too high east of the avenue and hid the houses from FA and
 * The colours, the sides away from the cameras and the days between two pictures are guesses. The models list the openings that a photograph shows as `seen` and the others as `guessed`.
 * The distance of VC0001 rests on one picture and is good to about 6 m.
 * JA0570 on Weller has a clear grey front with white trim in FA. In EX its place is dark with two pale uprights, and that may or may not be the house. Its date stays as it was.
+* A house with a gable to the south west stands just right of the road in FA, near (120, -1865), where the map has BE0263 and BE0255. It has the height of the first and nearly the width of the second. Both stay as they were.
+* EX and FA both have a small white gable near (38, -1594), and no map has a house within 25 m. They may be two houses.
 * A bright white peak stands beside the road in EX, near (160, -1486), and one near its end in FA. They are not in the same place. They may be tents. Neither is in the model.
 * In EX a grey gable stands north east of BE0187 and a small white house with two windows south east of BE0111. Neither has a name yet.
 * A view by Warner, 3111, looks along the railroad to this hill between 1887 and 1889 ([UW Libraries](https://digitalcollections.lib.washington.edu/digital/collection/warner/id/54)). The houses in it are only a few pixels wide, so it settles nothing here. A lantern slide of MOHAI (2002.3.485) shows the slope during the regrade, after the end of the timeline.
