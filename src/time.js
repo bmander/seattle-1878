@@ -244,7 +244,7 @@ export function month(year) {
 export function taken({ taken: [a, b] = [], best }) {
   if (!known(a)) return known(b) ? "By " + Math.floor(b - 0.005) : "Undated";
   if (!known(b)) return Math.floor(a) + " or later";
-  if (b - a < 0.1) return best === FIRE ? day(best) : month(best);
+  if (b - a < 0.1) return day(best) === day(FIRE) ? day(best) : month(best);
   const from = Math.floor(a + 1e-9), to = Math.floor(b - 0.005);
   return from === to ? String(from) : `${from}–${to}`;
 }

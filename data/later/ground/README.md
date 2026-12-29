@@ -67,6 +67,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
 - `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
+- `yards-after-the-fire-pike.json`: the open field between Pike and Union, the light fences about it, the poles on Second and
+  the bushes of the yards at Pike, read from photograph CU. Three board fences are in `fences.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
