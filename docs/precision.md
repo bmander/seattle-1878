@@ -24,9 +24,9 @@ npm run precision -- DD
 |---|---|---|
 | Buildings | 1,014 | 13,104 |
 | Half of them are right to | 2.3 m | 2.3 m |
-| Look of its own, right to 3 m | 183 | 253 |
+| Look of its own, right to 3 m | 183 | 254 |
 | Look of its own, place or size uncertain | 36 | 9 |
-| Stock, right to 3 m | 511 | 11,728 |
+| Stock, right to 3 m | 511 | 11,727 |
 | Stock, place or size uncertain | 284 | 1,114 |
 
 - What is missing most is detail. In the middle a stock house of 1893 has 3 details of its own, where a building with a look of its own has 57.
@@ -40,7 +40,7 @@ A control point is a feature that somebody marked in two photographs or more. `s
 
 A mark in one photograph, or in several from the same spot, gives a direction and no place. It is not a control point, and the map shows it as a ring. Its place comes from the model, so it cannot tell whether the model is right. One more photograph that shows it would make it one.
 
-Of 925 features 480 are solved, half of them to 85 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
+Of 1,097 features 530 are solved, half of them to 1.1 m or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
 
 The corners that tie the views of Glover and Koch to the ground are part of the network. The error of each is how far it misses when the other corners place it. The build writes the network to `survey/control-points.geojson`.
 
@@ -51,7 +51,7 @@ Each building has an error for its place, its size and its height, by what its r
 | | |
 |---|---|
 | the insurance maps | a middle distance of 1.9 m from 89 buildings that photographs place, and 1.0 m in size |
-| the rule for heights | misses the ridges of 542 buildings with a height from photographs by 0.8 m in the middle |
+| the rule for heights | misses the ridges of 574 buildings with a height from photographs by 0.9 m in the middle |
 | Glover’s and Koch’s views | the five nearest corners, 13 m and 12 m in the middle and far more in the suburbs |
 
 The rest is in `data/precision.json`, with the reason for each number. A solved control point on a building takes the place of the number for its place, if the building stood when one of the photographs was taken.
