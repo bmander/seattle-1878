@@ -9,10 +9,12 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Looking south from Denny Hill](denny-hill-south.md)
 - [Third Avenue from Denny Hill, 1903](third-avenue-1903.md)
 - [Judkins's panorama from Denny Hill, autumn 1884](judkins-panorama.md)
+- [Pike, Union and Third in Judkins's panorama, autumn 1884](judkins-1884.md)
 - [House studies on the hill](hill-houses.md)
 - [Front and Stewart](front-and-stewart.md)
 - [Who lived at 124 Stewart?](stewart-124.md)
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
+- [Pike Street, its wharf and the houses up to the university, 1878 to 1881](pike-valley-1878.md)
 - [Inside the Hotel Denny](hotel-denny.md)
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 - [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
@@ -130,6 +132,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
 - [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 - [Beacon Hill · the railway trestles, the cove and Twelfth Street](beacon-railway.md)
+- [South of Jackson Street](south-of-jackson.md)
 
 ## The whole town
 
@@ -154,7 +157,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Yesler mansion, its garden and the hill behind it, about 1893](yesler-mansion.md)
 - [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
-- [The houses seen from the water tower, 1887 to 1895](water-tower.md)
+- [The houses seen from the water tower, 1885 to 1895](water-tower.md)
 - [The Yesler-Leary Building](yesler-leary.md)
 - [Mill Street and Front Street before the fire](mill-street.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
@@ -162,6 +165,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The court house of 1882, later City Hall](city-hall.md)
 - [Yesler Way and the City Hall, 1895 to 1902](yesler-city-hall.md)
 - [The hill above Fifth Avenue in photograph EP](yesler-city-hall-hill.md)
+- [The brick blocks south of Yesler Way, 1893 to 1903](pioneer-square.md)
 - [Newell's mill in South Seattle](newell-mill.md)
 - [The Bay View Brewery and the trestle of the South Canal](bay-view-brewery.md)
 - [Grant Street · the cottages on the tide flats](grant-street.md)
@@ -184,3 +188,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
 - [Capitol Hill and the lake: Columbia School, Leschi and Madison Park](capitol-hill.md)
 - [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)
+- [Fremont and Edgewater in 1903](fremont-1903.md)
