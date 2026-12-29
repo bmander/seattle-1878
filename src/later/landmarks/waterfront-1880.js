@@ -189,7 +189,7 @@ register("yesler-wharf-shed", (kit, record, plan) => {
 
 // A small steamboat of two decks in the slip behind the ballast, in AC. Only her upper works show.
 register("small-steamer-1881", (kit, record, plan) => kit.afloat(() => {
-  const { w, d } = plan.q, water = sea(kit), wall = "boards/white", trim = "plain/white", dark = "plain/black", b = d / 2;
+  const { w, d } = plan.q, water = sea(kit), wall = "plain/white", trim = "plain/white", dark = "plain/black", b = d / 2;
   const ring = (z, k) => [[-w / 2 + 0.6, -b * k], [w / 2 - 5, -b * k], [w / 2 - 2, -b * k * 0.62], [w / 2, 0], [w / 2 - 2, b * k * 0.62], [w / 2 - 5, b * k], [-w / 2 + 0.6, b * k]].map(([u, v]) => [u, v, z]);
   const low = ring(water - 0.5, 0.86), rim = ring(0, 1);
   for (let i = 0; i < rim.length; i++) { const j = (i + 1) % rim.length; kit.quad(low[i], low[j], rim[j], rim[i], "boards/grey"); }
@@ -197,7 +197,8 @@ register("small-steamer-1881", (kit, record, plan) => kit.afloat(() => {
   const house = (u0, u1, z0, z1, deep) => { kit.box([u0, -deep, z0], [u1, deep, z1 - 0.12], wall); kit.box([u0 - 0.25, -deep - 0.35, z1 - 0.12], [u1 + 0.35, deep + 0.35, z1], trim, { under: true }); };
   const [z1, z2, z3] = [1.95, 4.2, 6.3];
   house(-7.4, 6.5, 0, z1, b - 0.5), house(-5.1, 6.3, z1, z2, b - 0.75), house(3.5, 6.1, z2, z3, 1.4);
-  kit.fine(() => {
+  // The openings are what one knows her by across the slip, so they stay at every distance.
+  {
     for (const side of [-1, 1]) {
       const at = (deep) => (u0, u1, z0, z, skin) => kit.box([u0, side * deep - 0.03, z0], [u1, side * deep + 0.03, z], skin);
       const lower = at(b - 0.5), upper = at(b - 0.75), pilot = at(1.4);
@@ -210,7 +211,27 @@ register("small-steamer-1881", (kit, record, plan) => kit.afloat(() => {
     }
     kit.box([6.08, -0.9, z2 + 0.95], [6.14, 0.9, z3 - 0.35], dark);
     kit.cylinder([1.2, 0], z2, z3 + 1.6, 0.24, 0.24, { sides: 10, skin: "plain/iron" });
-  });
+  }
   // The wheel at the stern.
   kit.box([-w / 2 - 1.9, -b * 0.62, water - 0.1], [-w / 2 + 0.5, b * 0.62, 1.5], "boards/weathered", { under: true });
 }));
+
+// A low building with a white gable over an open front, and an open wing beside it, in T.
+register("wharf-porch-house", (kit, record, plan) => {
+  const { w, d } = plan.q, high = record.wall, wide = 10.1, wing = w - wide;
+  onDeck(kit);
+  const main = hall(kit, { at: [-w / 2 + wide / 2, 0], size: [wide, d], high, rise: record.rise, facade: boards(kit, "white"), side: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.4 });
+  const side = hall(kit, { at: [w / 2 - wing / 2, 0], size: [wing, d], high, rise: 2.2, along: "u", facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.35, skip: ["left"] });
+  const [a, b] = main.path, [e, f] = side.path;
+  // Both fronts are open, with dark rooms behind. The posts are pale, and boards close a part of the wing.
+  gap(kit, a, b, wide / 2, { wide: wide - 0.5, high: high - 0.35, trim: "white" });
+  gap(kit, e, f, wing / 2, { wide: wing - 0.5, high: high - 0.35, trim: "white" });
+  const p = kit.onWall(a, b), q = kit.onWall(e, f);
+  // The slit in the gable.
+  kit.quad(p(4.75, high + 0.9, 0.05), p(5.35, high + 0.9, 0.05), p(5.35, high + 2.35, 0.05), p(4.75, high + 2.35, 0.05), "plain/black");
+  kit.fine(() => {
+    kit.bar(p, 0.3, 2.4, high - 0.75, high - 0.45, 0.12, "plain/white");
+    for (const x of [2.5, 9.6]) kit.bar(p, x, x + 0.16, 0, high - 0.3, 0.1, "plain/weathered");
+    for (const [x0, x1, z0, z1, skin] of [[0.3, 2.6, 0, 2.1, "tan"], [2.7, 5.2, 1.5, 3.1, "tan"], [2.7, 5.4, 0, 0.85, "weathered"], [7.2, 8.6, 0, 2.6, "tan"], [8.7, wing - 0.3, 0, 0.9, "weathered"]]) kit.bar(q, x0, x1, z0, z1, 0.07, "boards/" + skin);
+  });
+});

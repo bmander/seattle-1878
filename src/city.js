@@ -82,10 +82,22 @@ function signs(meta, g) {
       for (const letter of title) {
         const wide = letter === " " ? 13 : letter === "." ? 24 : 57.5;
         if (letters[letter]) {
-          const placed = new Path2D();
-          placed.addPath(new Path2D(letters[letter]), new DOMMatrix([wide / (letter === "." ? 4 : 10), 0, 0, 6.9, x, 9]));
+          // The strokes are laid by hand, for the town is also built where there is no Path2D.
+          const across = wide / (letter === "." ? 4 : 10);
+          let u = 0, v = 0;
           ctx.lineWidth = letter === "." ? 18 : 15;
-          ctx.stroke(placed);
+          ctx.beginPath();
+          for (const [, step, all] of letters[letter].matchAll(/([MLHVZ])([^MLHVZ]*)/g)) {
+            const n = (all.match(/-?[\d.]+/g) ?? []).map(Number);
+            if (step === "Z") ctx.closePath();
+            for (let i = 0; i < n.length; i += step === "H" || step === "V" ? 1 : 2) {
+              if (step === "H") u = n[i];
+              else if (step === "V") v = n[i];
+              else [u, v] = [n[i], n[i + 1]];
+              ctx[step === "M" && !i ? "moveTo" : "lineTo"](x + across * u, 9 + 6.9 * v);
+            }
+          }
+          ctx.stroke();
         }
         x += wide;
       }

@@ -88,8 +88,8 @@ class Courses(Plain):
             for i in range(m):
                 ink = round(lo+(hi-lo)*(.45*row+.55*rand.random()))
                 u, v = rand.randrange(60, 190), rand.randrange(0, 120)
-                f.face(p.get('paint', PLANK), (*at(i/m, j/n, .045), u, v, ink), (*at((i+1)/m, j/n, .045), u, v+90, ink),
-                       (*at((i+1)/m, (j+1)/n, .02), u+16, v+90, ink), (*at(i/m, (j+1)/n, .02), u+16, v, ink))
+                f.face(p.get('paint', PLANK), (*at(i/m, j/n, .075), u, v, ink), (*at((i+1)/m, j/n, .075), u, v+90, ink),
+                       (*at((i+1)/m, (j+1)/n, .05), u+16, v+90, ink), (*at(i/m, (j+1)/n, .05), u+16, v, ink))
 
 
 class Spar(Plain):
@@ -245,7 +245,7 @@ SHORE = {
             'sill': dict(kind='plank', a=[-.6, -.55, -.06], b=[4.6, -.55, -.06], wide=.25, high=.16, paint=22),
             **{f'post {i}': dict(kind='spar', a=[x, -.5, -1.9], b=[x, -.5, .04], thick=.24) for i, x in enumerate((-.4, 1.1, 3.4), 1)}})),
     'S480': dict(at=[-343.6, -395.45], size=[3.5, 4.1], floor=-53.5, wall=2.4, rise=1.496, piles=1.6, ridge='across',
-                 wings=[dict(at=[-1.05, -.5], size=[1.05, 2.6], roof='lean', wall=1.2, rise=1.5)], looks=dict(
+                 wings=[dict(at=[-1.3, -.5], size=[1.3, 2.6], roof='lean', wall=1.2, rise=1.5)], looks=dict(
         boards=True, tone=[12, 21], roof=[9, 14], eaves=22, drop=['door', 'wing 1 door'], set={'roof': dict(at=2.65, ends=1.1, lap=0.839)}, add={
             # Its near end is the point of the ridge that is measured in F.
             'ridge cap': dict(kind='gable', on=[3.5, 0, 90], x=[2.5, 2.8], y=[0, 3.5], at=2.65, eave=RIDGE-.06, ridge=RIDGE, over=0, lap=-2, ends=1.1, trim=22, gable=22),
@@ -257,7 +257,7 @@ SHORE = {
             'sill': dict(kind='plank', a=[-.6, -.7, -.12], b=[3.9, -.7, -.12], wide=.25, high=.16, paint=22),
             **{f'post {i}': dict(kind='spar', a=[x, -.7, -1.6], b=[x, -.7, h], thick=.16) for i, (x, h) in enumerate(((.05, 2.2), (1.15, 2.2), (2.3, .9)), 1)}})),
     'S481': dict(at=[-348.57, -400.964], size=[3.5, 4.15], floor=-54, wall=3.6, rise=1.653, piles=1.2,
-                 wings=[dict(at=[3.5, 1.15], size=[1.4, 3], roof='lean', wall=2, rise=1.75)],
+                 wings=[dict(at=[3.5, 1.0], size=[1.4, 3.3], roof='lean', wall=2, rise=1.75)],
                  openings=[dict(side='front', at=1.76, wide=.7, sill=1.61, high=1.26)], looks=dict(
         boards=True, tone=[11, 23], roof=[8, 14], eaves=22, skirt=.2, drop=['door', 'wing 1 door'], add={
             'sill': dict(kind='plank', a=[-.1, -.35, -.26], b=[4, -.35, -.26], wide=.3, high=.24, paint=22)})),
@@ -278,10 +278,13 @@ def lot(n):
 
 
 def lots(n):
-    """Its place and those of its lean-tos."""
+    """Its place with its lean-to in it, as one lot. The lots of the row do not touch."""
     q = SHORE[f'S{n}']
     (x, y), (w, d) = q['at'], q['size']
-    return [lot(n)]+[[round(x-d/2+k['at'][1]+k['size'][1]/2, 3), round(y+w/2-k['at'][0]-k['size'][0]/2, 3), k['size'][1], k['size'][0], 0] for k in q.get('wings', [])]
+    blocks = [((0, 0), (w, d))]+[(k['at'], k['size']) for k in q.get('wings', [])]
+    west, east = min(b for (_, b), _ in blocks), max(b+l for (_, b), (_, l) in blocks)
+    left, right = min(a for (a, _), _ in blocks), max(a+k for (a, _), (k, _) in blocks)
+    return [[round(x-d/2+(west+east)/2, 3), round(y+w/2-(left+right)/2, 3), round(east-west, 3), round(right-left, 3), 0]]
 
 
 def strand(t):

@@ -10973,24 +10973,24 @@
      [
       [
        [
-        -122.33534173,
-        47.60322952
+        -122.33534734,
+        47.6032271
        ],
        [
         -122.33529574,
         47.60324933
        ],
        [
-        -122.33532075,
-        47.60327588
+        -122.33533004,
+        47.60328574
        ],
        [
-        -122.33536674,
-        47.60325607
+        -122.33538164,
+        47.60326351
        ],
        [
-        -122.33534173,
-        47.60322952
+        -122.33534734,
+        47.6032271
        ]
       ]
      ]
@@ -11016,24 +11016,24 @@
      [
       [
        [
-        -122.33535835,
-        47.60316355
+        -122.33534835,
+        47.60315293
        ],
        [
-        -122.33531181,
-        47.60318361
+        -122.33530012,
+        47.60317371
        ],
        [
-        -122.33533682,
-        47.60321016
+        -122.33533513,
+        47.60321088
        ],
        [
         -122.33538336,
         47.6031901
        ],
        [
-        -122.33535835,
-        47.60316355
+        -122.33534835,
+        47.60315293
        ]
       ]
      ]
@@ -43180,7 +43180,7 @@
     "district": "Main and South Second",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
+    "views": "T",
     "notes": "A low row behind the shops, its windows to the water. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
@@ -43376,8 +43376,8 @@
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A house with rooms under the roof and a side wing stands behind Commercial Street, toward the wharf. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A white house of one storey stands over the bank behind Commercial Street. T, of about 1880, shows its flat-topped front to the bay on a platform, with a pair of pale doors between two windows. T is stretched at this edge, so the place and the width are those of the map of 1884. Glover draws rooms under a gabled roof here in 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Height within half a metre. Side wing. North, east and south sides. Depth of the platform.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
