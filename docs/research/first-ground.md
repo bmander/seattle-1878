@@ -66,7 +66,22 @@ The houses were set in line with the streets, and those that fell on Main Street
 
 **What it does not have.** Nothing stands between the cookhouse and Washington Street. So the houses that Phelps has there, and those beside the cookhouse in photograph DE, now come in 1855 or later. That is a guess from an empty place on a map. It has no house at Second and Cherry, on First at Cherry or at Marion either, where texts put Boren, the Blaines, Latimer and the Dennys by 1854. So it does not draw every house, or draws some of them out of place. The model keeps those of the texts, and the three houses up the hill, FT0039 to FT0041, may be some of the same. They go before the pictures AE and AF of about 1859, which show others there.
 
-Outside the town it draws a house near Bell's cabin, a cabin at Duwamish Head and five houses by the Duwamish and its flats. The last six are not in the model.
+### Around the bay
+
+Outside the town and Alki the survey draws a house near Bell's cabin, a cabin at Duwamish Head and five houses by the Duwamish and its flats. The last six are `data/later/records/landmarks-bay-1854.json`.
+
+For these the sheet was laid on the whole shore of the bay in the model, at 34 points from Alki to Beacon Hill. That gives 0.819 m a pixel, and half of the points lie within 31 m of the shore. At the river some miss by more than 100 m. The ground there follows the map of 1894, and the channels had moved in forty years.
+
+| On the survey | In the model |
+|---|---|
+| "Cabin", on the spit below Duwamish Head | BY0001, on its place |
+| Two on the grass of the east bank | BY0002 and BY0003, moved 122 and 91 m to stand behind the bank of 1894 |
+| One in the woods on the bluff of Pigeon Point | BY0004, moved 72 m up to gentler ground |
+| Two above the west bank | BY0005, within 11 m of its place, and BY0006, moved 128 m out of the river of 1894 |
+
+Nobody is named for them. The first settlers of the county had claims farther up the river from September 1851. The two on the west bank are at or near the Duwamish village həʔapus, [site 45KI23](https://en.wikipedia.org/wiki/Duwamish_Number_1_Site), and the survey does not tell a house of the Duwamish from one of a settler. So these may have been either, and their logs and boards are stand-ins. We have not shown this to the Duwamish, Suquamish or Muckleshoot tribes, whose history it is.
+
+The blocks measure 9 to 14 m, more than a cabin of the time was likely to. The houses have two thirds of that. Their form, their years and the clearings in the woods around three of them are guesses.
 
 ## Guesses
 

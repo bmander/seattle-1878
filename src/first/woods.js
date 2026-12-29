@@ -31,6 +31,10 @@ export function opened(x, y) {
   if (y > 1100 && CUT.some((q) => gap(x, y, q) < q[4])) year = min(year, CUT_ON);
   return year;
 }
+// The clearings around the lone houses of 1854 in the woods across the bay, as [x, y, reach, year].
+// They are records BY0004 to BY0006, and how wide each was is a guess.
+export const LONE = [[-3838, -2745, 34, 1853.7], [-4080, -4150, 34, 1853.3], [-4042, -4462, 34, 1853.1]];
+export const lone = (x, y) => LONE.find(([a, b, r]) => hypot(x - a, y - b) < r)?.[3];
 const f = (v) => (Number.isInteger(v) ? v + "." : String(v));
 // The same on the graphics card: how far the streets and yards of a place have come, from 0
 // in the forest to 1. All are there by 1873.
