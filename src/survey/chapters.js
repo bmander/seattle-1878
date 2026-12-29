@@ -99,7 +99,6 @@ export function chapters(site) {
   const add = (...names) => result.push(...names);
   if (site.record) return ["glover-print"];
   if (/^(MT00(06|08|09|10)|YT0(248|442|729)|CT000\d|FH0(171|179|305|332|435|476|483|484|493|496|498|509|525)|LC0016|VT0002)$/.test(id)) add("water-tower");
-  if (/^(MT00(06|08|09)|YT0248|CT000\d)$/.test(id)) add("water-tower");
   if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
   if (id === "S218") add("little-white-church");
