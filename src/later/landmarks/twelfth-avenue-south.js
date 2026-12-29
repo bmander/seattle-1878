@@ -173,6 +173,60 @@ register("twelfth-long-house", (kit, record) => {
   });
 });
 
+// 816 South Tenth: two storeys, white. FA shows three windows above two in the long south west
+// wall. The two porches are those of the map of 1893.
+register("tenth-white-tenement", (kit, record) => {
+  const [w, d] = record.size, r = w / 2, b = d / 2;
+  house(kit, {
+    paint: record.paint, storeys: 2,
+    masses: [box(-r, -b, r, b, record.wall, { ridge: "in", rise: record.rise })],
+    seen: [[0, "right", 1.4, 4.2, 0.85, 1.6], [0, "right", 5.4, 4.2, 0.85, 1.6], [0, "right", 9.75, 4.2, 0.85, 1.6], [0, "right", 5.4, 0.8, 0.85, 1.9], [0, "right", 9.75, 0.8, 0.85, 1.9]],
+    guessed: [[0, "front", 2, 0.8, 0.85, 1.8], [0, "front", 5, 0.05, 0.9, 2.1, "door"], [0, "front", 2, 4.2, 0.85, 1.6], [0, "front", 5, 4.2, 0.85, 1.6], [0, "back", 2, 4.2, 0.85, 1.6], [0, "back", 5, 4.2, 0.85, 1.6], [0, "left", 3.5, 4.2, 0.85, 1.6], [0, "left", 9.5, 4.2, 0.85, 1.6]],
+    porches: [[[-1.9, b, 3.3, b + 2.3], { open: { back: true, left: true, right: true }, eave: 2.6, rise: 0.4 }], [[-2.5, -b - 1.3, r, -b], { open: { front: true, left: true, right: true }, eave: 2.6, rise: 0.3 }]],
+    chimneys: [[0, 1.5, record.wall + record.rise - 0.4, record.wall + record.rise + 1]],
+  });
+});
+
+// The white house inside Charles Street. FA shows a short and a tall opening in the south west
+// wall, GA two windows high in the gable to the south east.
+register("charles-white-house", (kit, record) => {
+  const [w, d] = record.size, r = w / 2, b = d / 2;
+  house(kit, {
+    paint: record.paint, storeys: 1.5,
+    masses: [box(-r, -b, r, b, record.wall, { ridge: "across", rise: record.rise })],
+    seen: [[0, "front", 1.0, 1.3, 0.75, 1.5], [0, "front", 4.6, 0.7, 0.85, 2], [0, "right", 2.3, 3.7, 0.7, 1.4], [0, "right", 4.2, 3.7, 0.7, 1.4]],
+    guessed: [[0, "right", 1.8, 0.8, 0.85, 1.8], [0, "right", 4.7, 0.05, 0.9, 2.1, "door"], [0, "back", 1.6, 0.8, 0.85, 1.7], [0, "left", 3.2, 0.8, 0.85, 1.7]],
+    chimneys: [[0, 0, record.wall + record.rise - 0.4, record.wall + record.rise + 1]],
+  });
+});
+
+// Eleventh above Plummer. The map has one long narrow house. In FA its south east part is white
+// with a door and a small window, and the rest is grey and lower.
+register("eleventh-white-cottage", (kit, record) => {
+  const [w, d] = record.size, r = w / 2, b = d / 2, cut = b - 6.8;
+  house(kit, {
+    paint: record.paint, foot: "posts",
+    masses: [box(-r, cut, r, b, record.wall, { ridge: "in", rise: record.rise })],
+    seen: [[0, "right", 1.8, 0.6, 0.8, 1.9, "door"], [0, "right", 5.1, 1.2, 0.7, 0.9]],
+    guessed: [[0, "left", 3.4, 0.9, 0.8, 1.5]],
+    chimneys: [[0, cut + 2, record.wall + record.rise - 0.4, record.wall + record.rise + 0.8, 0.45]],
+  });
+  house(kit, { paint: "weathered", trim: "weathered", on: "boards", masses: [box(-r, -b, r, cut, record.wall - 0.7, { ridge: "in", rise: record.rise * 0.7 })], guessed: [[0, "front", 1.5, 0.05, 0.8, 1.7, "door"]] });
+});
+
+// A small cottage above Twelfth, in two halves in FA: the south east one under a gable to the
+// south west, the other lower.
+register("twelfth-half-cottage", (kit, record) => {
+  const [w, d] = record.size, r = w / 2, b = d / 2, low = record.wall - 0.6;
+  house(kit, {
+    paint: record.paint, trim: record.paint, on: "boards",
+    masses: [box(-r, 0, r, b, record.wall, { ridge: "across", rise: record.rise }), box(-r, -b, r, 0, low, { ridge: "across", rise: 0.7 })],
+    seen: [[0, "right", 1.7, 1.1, 0.8, 1.1]],
+    guessed: [[1, "right", 1.7, 0.05, 0.8, 1.75, "door"], [1, "front", 3.5, 0.7, 0.8, 1], [0, "back", 3.5, 0.9, 0.8, 1.3]],
+    chimneys: [[-1, b / 2, record.wall + record.rise - 0.4, record.wall + record.rise + 0.7, 0.45]],
+  });
+});
+
 // The sheds that EX shows and no map has: upright boards and a plain roof. Where the picture shows
 // an opening it is here. The doors on the far sides are guesses. A lean roof rises to the back, that of VC0003 to the right.
 const OPEN = { VC0001: [[0, "front", 2.0, 3.35, 0.45, 0.5]], VC0008: [[0, "front", 2.0, 0.05, 0.75, 1.75, "door"]] };
