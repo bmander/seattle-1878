@@ -105,7 +105,7 @@ function ballast(kit, heaps, foot, seed) {
       const t = ((j % n) / n) * 2 * Math.PI, y = i / rows, r = (1 - y) * (0.86 + 0.26 * rough(i + 9 * k, j % n)) + 0.06;
       return [u + Math.cos(t) * long * r, v + Math.sin(t) * deep * r, foot + (top - foot) * Math.min(1, y * (i === rows ? 1 : 0.92 + 0.16 * rough(j % n, i)))];
     };
-    for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) kit.quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), rough(j, i + k) > 0.88 ? "plain/tan" : "plain/weathered");
+    for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) kit.quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), rough(j, i + k) > 0.975 ? "plain/tan" : "plain/weathered");
     kit.plane(Array.from({ length: n }, (_, j) => at(rows, j)), "plain/weathered");
     kit.fine(() => {
       for (let i = 0; i < rows; i++) for (let j = 0; j < n; j++) for (let m = 0; m < 2; m++) {
@@ -157,7 +157,7 @@ register("pile-driver-1880", (kit, record, plan) => kit.afloat(() => {
 
 // Piles with their caps and stringers and no deck yet.
 register("pile-frame", (kit, record, plan) => {
-  const { w, d } = plan.q, foot = sea(kit) - 2, n = Math.max(3, Math.round(w / 2.6)), m = Math.max(2, Math.round(d / 5.2));
+  const { w, d } = plan.q, foot = sea(kit) - 2, n = Math.max(3, Math.round(w / 1.8)), m = Math.max(2, Math.round(d / 5.2));
   kit.terrain = () => foot + kit.oz;
   const u = (i) => -w / 2 + (w * i) / n, v = (j) => -d / 2 + (d * j) / m;
   for (let j = 0; j <= m; j++) {
@@ -218,10 +218,11 @@ register("small-steamer-1881", (kit, record, plan) => kit.afloat(() => {
 
 // A low building with a white gable over an open front, and an open wing beside it, in T.
 register("wharf-porch-house", (kit, record, plan) => {
-  const { w, d } = plan.q, high = record.wall, wide = 10.1, wing = w - wide;
+  const { w, d } = plan.q, high = record.wall, wide = 9.6, wing = w - wide;
   onDeck(kit);
+  legs(kit, rectOf(0, 0, w, d), -2, 2.6);
   const main = hall(kit, { at: [-w / 2 + wide / 2, 0], size: [wide, d], high, rise: record.rise, facade: boards(kit, "white"), side: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.4 });
-  const side = hall(kit, { at: [w / 2 - wing / 2, 0], size: [wing, d], high, rise: 2.2, along: "u", facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.35, skip: ["left"] });
+  const side = hall(kit, { at: [w / 2 - wing / 2, 0], size: [wing, d], high, rise: 2.0, along: "u", facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.35, skip: ["left"] });
   const [a, b] = main.path, [e, f] = side.path;
   // Both fronts are open, with dark rooms behind. The posts are pale, and boards close a part of the wing.
   gap(kit, a, b, wide / 2, { wide: wide - 0.5, high: high - 0.35, trim: "white" });
@@ -234,4 +235,25 @@ register("wharf-porch-house", (kit, record, plan) => {
     for (const x of [2.5, 9.6]) kit.bar(p, x, x + 0.16, 0, high - 0.3, 0.1, "plain/weathered");
     for (const [x0, x1, z0, z1, skin] of [[0.3, 2.6, 0, 2.1, "tan"], [2.7, 5.2, 1.5, 3.1, "tan"], [2.7, 5.4, 0, 0.85, "weathered"], [7.2, 8.6, 0, 2.6, "tan"], [8.7, wing - 0.3, 0, 0.9, "weathered"]]) kit.bar(q, x0, x1, z0, z1, 0.07, "boards/" + skin);
   });
+});
+
+// A white house of two storeys behind the shops of Commercial Street, in T. The lower storey is hidden there.
+register("rear-gallery-house", (kit, record, plan) => {
+  const { w, d } = plan.q, high = record.wall, upper = 3.6, [a, b, c] = pathOf(0, 0, w, d);
+  onDeck(kit);
+  hall(kit, { size: [w, d], high, rise: record.rise, facade: boards(kit, "white"), skin: "roof/weathered", trim: "white", over: 0.35 });
+  const p = kit.onWall(a, b), q = kit.onWall(b, c);
+  // A window, a door and a window. They look out over the ledge that runs along the front.
+  for (const x of [0.205 * w, 0.79 * w]) sash(kit, p, x - 0.42, x + 0.42, upper + 0.8, upper + 2.95, { trim: "plain/white" });
+  kit.quad(p(0.494 * w - 0.45, upper, 0.05), p(0.494 * w + 0.45, upper, 0.05), p(0.494 * w + 0.45, upper + 2.75, 0.05), p(0.494 * w - 0.45, upper + 2.75, 0.05), "plain/barn");
+  kit.bar(p, -0.2, w + 0.1, upper - 0.3, upper, 1.1, "plain/weathered");
+  kit.fine(() => {
+    for (const x of [0.3, w * 0.35, w * 0.65, w - 0.3]) kit.bar(p, x - 0.07, x + 0.07, 0, upper - 0.3, 0.95, "plain/weathered");
+    // The hood over the door, on two brackets.
+    kit.bar(p, 0.494 * w - 0.85, 0.494 * w + 0.85, upper + 2.95, upper + 3.1, 0.7, "plain/weathered");
+    for (const k of [-0.7, 0.7]) kit.bar(p, 0.494 * w + k - 0.05, 0.494 * w + k + 0.05, upper + 2.6, upper + 2.95, 0.4, "plain/weathered");
+  });
+  // The south side is dark between pale posts, as a gallery is.
+  kit.quad(q(0.35, upper, 0.04), q(d - 0.2, upper, 0.04), q(d - 0.2, high - 0.4, 0.04), q(0.35, high - 0.4, 0.04), "plain/black");
+  for (const x of [0.4, 2.8, 5.2, 7.6]) kit.bar(q, x, x + 0.16, upper, high - 0.3, 0.12, "plain/white");
 });

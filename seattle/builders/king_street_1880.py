@@ -86,10 +86,10 @@ def shop():
 
 ROWS = {
  # AQ sees the whole side and gives the heights. In AL the foot is outside the picture, and there the roof comes out .8 m lower.
- 408: dict(at=[-46.05, -334.89], size=[4.48, 7.43], turn=0, wall=2.0, rise=1.51, floor=-51.45, blank=['front'],
+ 408: dict(at=[-46.05, -334.89], size=[4.48, 7.43], turn=0, wall=2.23, rise=1.25, floor=-51.45, blank=['front'],
            looks=dict(boards=True, tone=[8, 22], wide=.24, roof=[19, 31], course=.2, eaves=16, set={'roof': dict(over=.28, lap=.21, ends=.21)},
                       # One new board stands under the ridge in AL.
-                      add={'new board': dict(kind='sheet', at=[[1.95, -.05, -.1], [2.4, -.05, -.1], [2.4, -.05, 3.19], [1.95, -.05, 3.19]], tone=25)})),
+                      add={'new board': dict(kind='sheet', at=[[1.95, -.05, -.1], [2.4, -.05, -.1], [2.4, -.05, 3.12], [1.95, -.05, 3.12]], tone=25)})),
  409: dict(at=[-30.6, -325.62], size=[5.29, 5.06], turn=WEST, wall=2.19, rise=1.27, floor=-50.15, blank=['front'],
            looks=dict(boards=True, tone=[8, 19], wide=.24, roof=[13, 25], course=.2, eaves=16, set={'roof': dict(over=.28, lap=.21, ends=.21)},
                       add={'slit': dict(kind='windows', at=[2.1], sill=2.0, high=.5, wide=.28, trim=16, panes=(1, 1))})),
