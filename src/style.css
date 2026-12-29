@@ -1761,9 +1761,12 @@ main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
 #mapLayers h3 {margin-top:14px}
 #mapLayers label {display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer}
 #mapLayers p {font-size:13px;line-height:1.5;margin:8px 0 12px}
-#evidenceKey {display:grid;gap:5px;padding:2px 0 6px 27px;font-size:13px;color:#d9d4c8}
-#evidenceKey span {display:flex;align-items:center;gap:8px}
-#evidenceKey i {width:11px;height:11px;flex:none;border-radius:2px}
+.mapKey {display:grid;gap:5px;padding:2px 0 6px 27px;font-size:13px;color:#d9d4c8}
+.mapKey span {display:flex;align-items:center;gap:8px}
+.mapKey i {width:11px;height:11px;flex:none;border-radius:2px}
+#pointsKey {grid-template-columns:1fr 1fr}
+#pointsKey :is(a,.wide) {grid-column:1/-1}
+#pointsKey svg {width:13px;height:12px;flex:none;stroke:#fff7e9;stroke-linejoin:round}
 #papers {display:grid;grid-template-columns:1fr 1fr}
 #mapFound {
   right:0;top:0;bottom:0;width:min(390px,40vw);overflow:auto;overscroll-behavior:contain;z-index:3;

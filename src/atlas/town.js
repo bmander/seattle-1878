@@ -6,6 +6,9 @@ import { inside } from "../outskirts.js";
 import { onPoint } from "../peninsula.js";
 import { GROWN } from "../placeName.js";
 import { prominent } from "../places.js";
+import { TWICE } from "../precision/load.js";
+import { spread } from "../precision/network.mjs";
+import { colorOf } from "../precision/scale.js";
 import { heading } from "../survey/photoGeometry.js";
 import { places, waters } from "./names.js";
 import { drawSheets, SEA } from "./sheets.js";
@@ -211,6 +214,59 @@ export function townPainter({ city, town, plan, ground, show }) {
     dot(g, [x, y], bright ? 5.5 : 4.5, GOLD);
   }
 
+  // Control points are triangles, as surveyors draw them, in the color of the meter. A mark that
+  // only one side saw is a ring, for its place is not known.
+  function control(g, view) {
+    const r = Math.max(3.2, Math.min(6, 3 + 2 * view.scale)), rim = show.paper ? INK : "#fff7e9";
+    // The best lie on top.
+    for (const p of show.points) {
+      const [x, y] = view.px(p.at);
+      // The chosen one is a small dot, or it would hide its own outline.
+      if (p === show.doubt?.point || x < -r || y < -r || x > view.wide + r || y > view.high + r) continue;
+      g.beginPath();
+      if (p.error === null) g.arc(x, y, 0.7 * r, 0, 7);
+      else for (const [a, b] of [[0, -1.15], [1, 0.75], [-1, 0.75]]) g.lineTo(x + a * r, y + b * r);
+      g.closePath();
+      g.lineJoin = "round";
+      g.strokeStyle = INK;
+      g.lineWidth = 3.5;
+      g.stroke();
+      if (p.error !== null) (g.fillStyle = colorOf(p.error)), g.fill();
+      g.strokeStyle = rim;
+      g.lineWidth = p.error === null ? 1.3 : 0.8;
+      g.stroke();
+    }
+  }
+  function dashed(g) {
+    g.setLineDash([6, 4]);
+    for (const [color, width] of [[show.paper ? "#fff7e9" : INK, 3.5], [show.paper ? INK : "#fff7e9", 1.5]]) (g.strokeStyle = color), (g.lineWidth = width), g.stroke();
+    g.setLineDash([]);
+  }
+  // Where the chosen point or camera may be: an ellipse, or all along the way that the only
+  // photographs of a point look.
+  function doubt(g, view, { at, error, area, point, sights }) {
+    if (area) {
+      const [long, short, turn] = area, [x, y] = view.px(at);
+      g.beginPath();
+      g.ellipse(x, y, TWICE * long * view.scale, TWICE * short * view.scale, view.angle(turn), 0, 2 * Math.PI);
+      g.globalAlpha = 0.45;
+      g.fillStyle = colorOf(error);
+      g.fill();
+      g.globalAlpha = 1;
+      dashed(g);
+    } else for (const q of sights ?? []) {
+      const [x, y] = q.cam, way = Math.atan2(at[1] - y, at[0] - x), [left, ahead, right] = [-1, 0, 1].map((k) => {
+        const a = way + k * TWICE * spread(q);
+        return [x + 3000 * Math.cos(a), y + 3000 * Math.sin(a)];
+      });
+      fill(g, view, [[[x, y], left, right]], show.paper ? "#12192440" : "#fff7e955");
+      g.beginPath();
+      trail(g, view, [[x, y], ahead]);
+      dashed(g);
+    }
+    if (point) dot(g, view.px(at), 3, area ? colorOf(error) : INK, show.paper || area ? INK : "#fff7e9");
+  }
+
   function paint(g, view, now) {
     const { year, paper } = show, box = view.box();
     g.fillStyle = SEA;
@@ -257,6 +313,8 @@ export function townPainter({ city, town, plan, ground, show }) {
       g.lineWidth = 2;
       g.stroke();
     }
+    if (show.doubt) doubt(g, view, show.doubt);
+    if (show.points) control(g, view);
     for (const { at, all } of groups) {
       const bright = all.includes(show.bright), one = all.length === 1;
       if (one || bright) cone(g, view, bright ? show.bright : all[0], bright);
@@ -283,9 +341,15 @@ export function townPainter({ city, town, plan, ground, show }) {
     }
   }
   const onDeck = (at) => decks.some((d) => stands(d, show.year) && inside(...at, d.shape));
-  // What is at a place of the canvas: { photos } or { row }, always with `at` in the town.
+  // What is at a place of the canvas: { photos }, { point } or { row }, always with `at` in the town.
   function find(view, p, reach = 0) {
-    const at = view.world(p), group = groups.find((s) => Math.hypot(s.at[0] - p[0], s.at[1] - p[1]) < 16 + reach);
+    const at = view.world(p), far = ([x, y]) => Math.hypot(x - p[0], y - p[1]), group = groups.find((s) => far(s.at) < 16 + reach);
+    // A dot or a number of photographs lies over the points, but not what is around it.
+    if (show.points && !(group && far(group.at) < (group.all.length > 1 ? 14 : 6))) {
+      let point = null, gap = 9 + reach;
+      for (const one of show.points) { const d = far(view.px(one.at)); if (d <= gap) (point = one), (gap = d); }
+      if (point) return { at, point };
+    }
     if (group) return { at, photos: group.all };
     const row = town().at(...at, show.year);
     if (row || !reach) return { at, row };

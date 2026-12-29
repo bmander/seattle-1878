@@ -10,6 +10,7 @@ import { headOf } from "../repack.js";
 import { whole } from "../spare.js";
 import { views } from "../survey/controls.js";
 import { pack, unpack } from "../survey/pointing.js";
+import { placed } from "./cameras.mjs";
 import { appraise, areaOf, inYear, measure, middle, viewError } from "./buildings.mjs";
 import { CELL, GRID, YEARS, chart, districts } from "./map.mjs";
 import { marked, tied } from "./network.mjs";
@@ -55,7 +56,7 @@ export function precision({ records, sightings, ground, parts }) {
     }),
     measured, control: points.filter((p) => p.error !== null).length, single: points.filter((p) => p.error === null).length,
   };
-  return { summary, points, ties, photos, houses, planes, work: work({ houses, photos, points, near: districts(JSON.parse(readFileSync("data/later/districts.json", "utf8"))) }) };
+  return { summary, points, ties, photos, cameras: placed(views, points, measured.map.place), houses, planes, work: work({ houses, photos, points, near: districts(JSON.parse(readFileSync("data/later/districts.json", "utf8"))) }) };
 }
 
 const names = { "north-shore": "Fremont, Ballard and Latona", "south-central": "South of Jackson Street", central: "Central district", commercial: "Commercial and Front Street", university: "University Hill", beacon: "Beacon Hill", jackson: "Jackson Street", madison: "Madison Street", pike: "Pike Street", "denny-east": "East of Denny Hill" };
@@ -87,11 +88,13 @@ function work({ houses, photos, points, near }) {
 // The file of the page: a line of JSON, then for each year five planes of bytes: the error, what
 // weighs most in it, how many buildings stand there, how many particular things there are, and how
 // many of the buildings have a look of their own.
-export const packed = ({ summary, points, ties, photos, planes, work: { photos: prints, areas } }) => pack({
+const outline = (area) => area?.map((v) => round(v)) ?? null;
+export const packed = ({ summary, points, ties, photos, cameras, planes, work: { photos: prints, areas } }) => pack({
   cell: CELL, ...GRID, years: YEARS, summary: { ...summary, measured: undefined },
-  points: points.map((p) => [round(p.at[0], 1), round(p.at[1], 1), round(p.error), p.photos.join(" "), p.name, p.ids]),
+  points: points.map((p) => [round(p.at[0], 1), round(p.at[1], 1), round(p.error), p.photos.join(" "), p.name, p.ids, outline(p.area)]),
   ties: ties.map((t) => [round(t.at[0], 0), round(t.at[1], 0), round(t.error, 1), t.map === "koch" ? 1 : 0]),
   photos: Object.fromEntries(photos.map((p) => { const { short, long } = about(p); return [p.letter, { short, long }]; })),
+  cameras: Object.fromEntries([...cameras].map(([letter, found]) => [letter, found && { error: round(found.error), area: outline(found.area) }])),
   work: { photos: prints.slice(0, 8), areas: areas.slice(0, 6) },
 }, ...planes);
 
