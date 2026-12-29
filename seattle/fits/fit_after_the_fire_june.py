@@ -68,7 +68,7 @@ def write(scan, p):
     row = {**entry('HM', [*p[:6], p[6]*k], picks, size=size, first=-9400, source=SOURCE,
                    title='After the fire · the Boston Block over the smoke',
                    notes='The ground west of Second still smokes, and people stand in the street to look. The Boston Block and the Colonial Block were spared. The Boston Block is only half as deep as it was a year later. The spire of the Methodist church and the towers of the hospital stand behind.',
-                   dated='June 1889'), 'size': size}
+                   dated='June 1889', library='University of Washington Libraries'), 'size': size}
     path = DATA/'later/photographs.json'
     old = [q for q in json.loads(path.read_text())['photos'] if q['letter'] != 'HM']
     path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in [*old, row])+'\n]}\n')
