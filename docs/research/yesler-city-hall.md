@@ -9,7 +9,8 @@ south of the street, and Fourth and James behind. The hall itself is in [its own
 | [EP](http://127.0.0.1:3000/?photo=EP), about 1895 | nearly everything between Third South, Jefferson and the hill, from the west |
 | [EQ](http://127.0.0.1:3000/?photo=EQ), 4 July 1899 | the shops of the wedge from near by, the height of Yesler |
 | [ER](http://127.0.0.1:3000/?photo=ER), about 1899 | the corner of Crawford & Hannon |
-| [ES](http://127.0.0.1:3000/?photo=ES), about 1900 | the fronts of the German House and of 317 Jefferson |
+| [ES](http://127.0.0.1:3000/?photo=ES), about 1900 | the line of the fronts on Jefferson |
+| [GY](http://127.0.0.1:3000/?photo=GY), about 1900 | the fronts of the German House, of 317 Jefferson and of Turner Hall |
 | [ET](http://127.0.0.1:3000/?photo=ET), about 1902 | Turner Hall, the hotels on James and Fifth, the church and the houses on Fourth |
 
 The maps are those of Sanborn of 1893 and of [1905](https://www.loc.gov/resource/g4284sm.g4284sm_g09315190502/), sheets 141 and 143.
@@ -38,8 +39,11 @@ of posters and a shop on the corner. EQ and ER see them from near by. The map of
 **The row behind the hall, from EP.** 410 to 418 Yesler with the sign for stove repairs, the corner saloon, the tenement on posts with the wire works, the
 laundry, the Clifton and the General Arthur. Fronts that EP cannot see are guesses.
 
-**Jefferson Street.** The German House and 317 have their fronts from ES and their roofs from EP and ET. In ES both stand about 2.5 m farther south than in EP. They stand at the edge
-of ES, and EP and the map were followed. Turner Hall is 0.6 m longer to the south and its roof 0.65 m lower than before.
+**Jefferson Street.** GY looks up the north side from Third. The German House begins 5.8 m from the City Hall, by GY and the 16 feet on the map of 1905, and not 9. It has two square bays under a skirt of shingles, and a board on its roof sells meals for 15 cents.
+317 has a level cornice with a small gable in the middle and a sign for beds at 15, 25 and 50 cents. An earlier model had its roof from a gable in EP that belongs to the house behind Turner Hall.
+Turner Hall has five bays, a deep cornice and a gable that curves up to a point, with nine balls on it. ET has the same line from behind. Its roof is 0.65 m lower than before. Its front
+stands 2 m farther south, in the middle between EP, which has 1 m, and GY, ET and the map of 1905, which have 2.5 m. In ES the German House and 317 stand about 2.5 m farther south than in EP. They
+lie at the edge of ES, and GY puts them within 0.6 m of the place they have.
 
 **The ground.** Yesler falls steeper below Third than the scene had it, by the feet of the policemen in EQ and of the first shop in EP. Third South begins 4 to 5 m below
 Yesler. EP gives the foot and the top of 21 poles, the two stacks and the loose sticks of timber on Yesler, and the long timbers that lie about the hollow.
@@ -76,6 +80,12 @@ photographs yet. The sheds (LK0054) reach from about (-101, -619) southward, and
 The picture also shows a tall chimney on the south slope of the mansion. ER has it with a pipe on its top, and in CR its cap looks over the ridge. A second one beside it is
 in ER. Both are on the house now.
 
+GY is a copy at 1000 across of a lost plate, on [a page of Paul Dorpat](https://pauldorpat.com/). The courses of clapboard run to a point far to the left of it, so it is the right part of a wider
+picture. `seattle/fits/fit_jefferson_street.py` solves it from the slopes of those courses and the marks on the north side of the hall, to 3.3 m along the street, 0.4 m across and 0.2 m in height.
+It stands 6 m behind the front that the stores at 501 to 505 Third have on the map of 1893. On the map of 1905 their lot is empty, so they are gone from 1899 at the latest. That year is a guess.
+The walk climbs 5.6 m from the City Hall to Fourth, where the scene had 2.1. Fourth and Jefferson had the 80 feet of the map of April 1888, which counts from a lower zero up the hill, as it does on Yesler.
+The map of 1905 prints 90 feet, 3 m more, and GY fits that. Jefferson, the lower end of Fourth, the wall and the lawn of the mansion along them and the lot of Turner Hall follow it now. The top of Turner Hall and the line of 317 come out 0.6 to 0.9 m higher in GY than in ET and EP, which were followed.
+
 ## Guesses
 
 The colours. The years of the buildings that only ET and the map of 1905 have: they came after the map of 1893, and the scene has the church from 1899 and the others from 1901.
@@ -83,6 +93,8 @@ The sides that no picture shows, among them all fronts on Yesler east of Third. 
 
 ## Open
 
+- In the scene something at the edge of Third, about 0.4 m above the lens, hides the lowest quarter of GY.
+- Third and James: a photograph of June 1889 puts the street at about -27.4, the scene has -33 and the map of 1888 prints 68 feet, -34.3. It is not settled, and the ground was left.
 - In EP a dark thing under a light coping cuts the lower right corner. It is near the camera, perhaps a parapet of the bank or a store on Third South.
 - Behind the hardware row EP has a wall of dark boards with patches, whose top is at -31 m, 6 m above Third South. It may be a hoarding for posters. No map has it, and it is not in the scene.
 - Behind the hardware row EP has more sheds and flat roofs than the map of 1893. The two that the map has (PS0601, PS0602) are hidden by the dwelling.

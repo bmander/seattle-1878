@@ -15,8 +15,8 @@ const course = (kit, a, b, y0, y1, out, skin) => { const p = kit.onWall(a, b); k
 // row of windows above each other. The part on the street is wider by a step on both sides.
 register("ych-hotel-mansfield", (kit, record, plan) => {
   const W = plan.q.w / 2, D = plan.q.d / 2, H = record.wall, s = 1.3, step = -D + 7.1, sill = [-1.95, 1.45, 4.7, 7.85];
-  const plain = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", bays: 0, foot: "brick" });
-  const front = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", storeys: 3, bays: 5, window: "sash", top: "sash", ground: "shop", door: 2, belts: true, foot: "brick" });
+  const plain = kit.facade({ on: "brick", paint: "buff", trim: "sandstone", bays: 0, foot: "brick" });
+  const front = kit.facade({ on: "brick", paint: "buff", trim: "sandstone", storeys: 3, bays: 5, window: "sash", top: "sash", ground: "shop", door: 2, belts: true, foot: "brick" });
   const path = [[-W, -D], [W, -D], [W, step], [W - s, step], [W - s, D], [-W + s, D], [-W + s, step], [-W, step]];
   path.forEach((a, i) => kit.wall(a, path[(i + 1) % path.length], H + 0.6, i ? plain : front));
   kit.flat(path, H, "tarroof/tar");

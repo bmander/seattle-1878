@@ -15,7 +15,7 @@ const slope = (kit, [l, f, r, b], z0, z1, skin) => kit.plane([[l, f, z0], [r, f,
 // A wall whose top follows such a roof, down to the floor or to `from`.
 const under = (kit, a, b, ha, hb, skin, more) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), from = more?.from ?? 0;
-  kit.wall(a, b, Math.min(ha, hb) - from, skin, { ...more, top: [[0, ha - from], [l, hb - from]] });
+  kit.wall(a, b, Math.min(ha, hb) - from, skin, { ...more, top: [[l, hb - from], [0, ha - from]] });
 };
 // A bar in the plane of a wall, given in metres from its left end and above the floor.
 const bars = (kit, a, b, list, skin) => { const p = kit.onWall(a, b); for (const [x0, x1, y0, y1, out] of list) kit.bar(p, x0, x1, y0, y1, out, skin); };
@@ -47,7 +47,7 @@ register("ych-tyee", (kit, record, plan) => kit.at({ at: [0, 0], z: 0.8, turn: 0
   kit.post([W - 0.45, -D + 0.2], -0.8, 5.7, 0.24, "plain/iron");
   kit.fine(() => { for (const z of [-0.8, 5.3]) kit.box([W - 0.66, -D - 0.01, z], [W - 0.24, -D + 0.41, z + 0.3], "plain/iron", { under: true }); });
   const A = [W, -D + c], B = [W, D], x = (m) => m - c;
-  kit.wall(A, B, zw + 5.5, wall, { from: -5.5, foot: 0 }); kit.wall([W, D], [-W, D], ze + 5.5, wall, { from: -5.5, foot: 0, top: [[0, zw + 5.5], [2 * W, ze + 5.5]] });
+  kit.wall(A, B, zw + 5.5, wall, { from: -5.5, foot: 0 }); kit.wall([W, D], [-W, D], ze + 5.5, wall, { from: -5.5, foot: 0, top: [[2 * W, ze + 5.5], [0, zw + 5.5]] });
   kit.wall([-W, D], [-W, -D], ze, brickOf(kit, { bays: 3, window: "brick", storeys: 1 }));
   slope(kit, [-W, -D - 0.55, W + 0.45, D], ze, zw, tar);
   // The dark cornice on the two streets.
@@ -104,7 +104,7 @@ register("ych-tyee", (kit, record, plan) => kit.at({ at: [0, 0], z: 0.8, turn: 0
     for (const e of [0, 0.5]) kit.beam([u - 0.9 - e, v + 0.3, z + 2.1 - e], [u - 1.9, v + 2.1, z + 0.05], 0.08, 0.08, "timber/plank");
     // The light patch in the roof.
     const patch = [[14.6, 8.6], [14.4, 5], [13.4, 4.6], [10.7, 5.5], [10.6, 6.9], [6.7, 7.9], [7.2, 8.9], [11, 9]];
-    kit.plane(patch.map(([a, b]) => [a, b, top(a) + 0.03]), "canvas/canvas");
+    kit.plane(patch.map(([a, b]) => [a, b, top(a) + 0.03]), "plain/canvas");
   });
 }));
 
