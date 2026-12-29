@@ -333,6 +333,27 @@ register("mill-street-stepped-shops", (kit, record) => {
   }
   kit.fine(() => kit.lathe([step - 6.2, f + 0.3], [[0.16, up(-41.7)], [0.08, up(-41.45)], [0.2, up(-41.25)], [0.07, up(-41)], [0.02, up(-40.6)]], { sides: 7, skin: "plain/brown" }));
   shelter(kit, [-h, f], [h, f], up(-45.05), { posts: [0.3, 9, w - 0.3], out: 3, skin: "plain/white" });
+  // IQ looks down on the roofs behind the front. The one beside the hall falls to the south from the hall, and
+  // ends 11 m from the street. Its chimneys and the pipe are those of IQ.
+  const at = scene(record).at, slope = (y0, z0, y1, z1, x1) => {
+    const [a, b, c, e] = [at(-307.9, y0), at(x1, y0), at(x1, y1), at(-307.9, y1)];
+    kit.plane([[...a, up(z0)], [...b, up(z0)], [...c, up(z1)], [...e, up(z1)]], "roof/shingle");
+  };
+  slope(-531.6, -42.95, -523.2, -42.15, -297.4);
+  slope(-541, -43.75, -531.6, -42.95, -297.4);
+  stackOf(kit, at(-303.4, -528.6), up(-43.4), up(-41.5), 0.8);
+  stackOf(kit, at(-297.8, -527), up(-43.4), up(-40.4), 0.5);
+  // In 1885 a gallery with a railing stood before the higher part at the height of its roof, with a tall flagpole.
+  kit.during(1884, 1886.2, () => {
+    const g = up(-43), [x0, x1, x2, y0, y1] = [-311.6, -309.7, -308.3, -531.2, -525.3], rect = (a, b, c, e) => { const p = at(a, b), q = at(c, e); return [[Math.min(p[0], q[0]), Math.min(p[1], q[1]), g - 0.14], [Math.max(p[0], q[0]), Math.max(p[1], q[1]), g]]; };
+    kit.box(...rect(x0, y0, x1, y1), "boards/weathered", { under: true });
+    kit.box(...rect(x1, y1 - 1, x2, y1), "boards/weathered", { under: true });
+    for (const y of [y0, y1]) kit.post(at(x0 + 0.1, y), Math.max(-0.6, kit.ground(...at(x0 + 0.1, y))), g, 0.14, "plain/white");
+    kit.rail(at(x0, y0), at(x0, y1), g, { high: 0.95, skin: "white" });
+    kit.rail(at(x0, y1), at(x1, y1), g, { high: 0.95, skin: "white" });
+    kit.rail(at(x1, y0), at(x0, y0), g, { high: 0.95, skin: "white" });
+    kit.fine(() => kit.lathe(at(-309.6, -525.6), [[0.11, g], [0.09, g + 6], [0.05, up(-31.4)], [0.12, up(-31.3)], [0.02, up(-31.1)]], { sides: 7, skin: "plain/white" }));
+  });
 });
 
 // The false front that Yesler Hall got on Front Street, with one deep cornice on brackets.
@@ -1076,6 +1097,14 @@ register("mill-street-cherry-shelters", (kit, record) => {
   const { at, up } = scene(record);
   shelter(kit, at(-308.2, -498.4), at(-308.2, -483), up(-45.6), { out: 3, posts: [0.3, 5.2, 10.2, 15.1] });
   shelter(kit, at(-302, -496), at(-308.2, -496), up(-45.6), { out: 2.6, posts: [0.3, 5.9] });
+  // The board of the hardware store at 704 Front, across the walk on two posts. IQ shows its first four letters.
+  // Whether it hung there longer than IQ is not known.
+  kit.during(1884.6, 1887, () => kit.fine(() => {
+    const a = at(-312.1, -482), b = at(-308.6, -482);
+    kit.letters("HARDWARE", a, b, up(-42.95), 1.1, { ink: "black", board: "white", out: 0.08 });
+    kit.letters("HARDWARE", b, a, up(-42.95), 1.1, { ink: "black", board: "white", out: 0.08 });
+    for (const q of [a, b]) kit.post(q, Math.max(-0.6, kit.ground(...q)), up(-41.8), 0.14, "plain/white");
+  }));
   shelter(kit, at(-332, -505), at(-332, -512.4), up(-45.4), { out: 3.2, posts: [0.3, 3.7, 7.1] });
 });
 
@@ -1126,8 +1155,8 @@ register("mill-street-chicago-boot-store", (kit, record) => {
     const [x0, x1, y0, y1] = [-331.7, -328.75, -511.5, -502.3], g = up(-49), hi = up(-42.35), lo = up(-43.2), c = "plain/canvas";
     const quad = (...q) => { kit.quad(...q, c); kit.quad(...[...q].reverse(), c); };
     quad([...at(x1, y0), lo], [...at(x1, y1), lo], [...at(x0, y1), hi], [...at(x0, y0), hi]);
-    quad([...at(x0, y0), g], [...at(x1, y0), g], [...at(x1, y0), lo - 0.05], [...at(x0, y0), hi - 0.05]);
-    quad([...at(x1, y0), g], [...at(x1, -506.2), g], [...at(x1, -506.2), lo - 0.05], [...at(x1, y0), lo - 0.05]);
+    quad([...at(x0, y0), g], [...at(x1, y0), g], [...at(x1, y0), lo], [...at(x0, y0), hi]);
+    quad([...at(x1, y0), g], [...at(x1, -506.2), g], [...at(x1, -506.2), lo], [...at(x1, y0), lo]);
     quad([...at(-330.9, -516.6), g], [...at(-331.3, y0), g], [...at(-331.3, y0), hi], [...at(-330.9, -516.6), hi]);
   });
   // The street on the Fourth of July: banners, strings of flags and cut firs at the curb.
