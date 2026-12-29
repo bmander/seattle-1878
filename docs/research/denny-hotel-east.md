@@ -280,6 +280,9 @@ must be lower.
 UN0836 by 1.4 m, UN0050 by 1.8, UN0038 by 3.8 and UN0037 by 1.0. So does UN0062 behind them, by 1.5. The dwelling UN0232 on Union, in the same block, stands
 3.7 m west. The houses north of Pike have no such shift.
 
+**401 Pike and 1430 Fourth** (UN0836, UN0050) stand in the model as photograph CY has them, of 1903, with the row on Fourth
+([page](third-avenue-1903.md)). The rows above are what GM gives for them.
+
 **The street is lower than our ground.** GM has the street at -18.2 to -18.7 by the corners of Fourth and Pike, and the
 map of 1893 prints 117 feet there, which is -19.3. The ground of the scene has -16.5, from the plates of 1882. The roofs
 stand as measured. The floors of the stores are on our ground, so their lower storeys are 2 m too low, and the shops of

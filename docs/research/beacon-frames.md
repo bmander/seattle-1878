@@ -4,7 +4,7 @@ Anders Wilse carried his camera along the brow of Beacon Hill in about 1898 and 
 
 [Open EX](http://127.0.0.1:3000/?photo=EX&split=1), [EY](http://127.0.0.1:3000/?photo=EY&split=1), [EZ](http://127.0.0.1:3000/?photo=EZ&split=1), [FA](http://127.0.0.1:3000/?photo=FA&split=1) or [FB](http://127.0.0.1:3000/?photo=FB&split=1) beside the scene.
 
-`python3 -m seattle.fits.fit_beacon_frames` solves the cameras and prints all that follows. Do not use its `--write` for EX and FA any more.
+`python3 -m seattle.fits.fit_beacon_frames` solves the cameras and prints all that follows. Do not use its `--write` for EX and FA any more. Their cameras in the scene come from a larger fit, on [the page of Twelfth Avenue South](twelfth-avenue-south.md), and their columns below are the older ones.
 
 ## The cameras
 

@@ -18831,24 +18831,24 @@
      [
       [
        [
-        -122.34493299,
-        47.61316134
+        -122.34492598,
+        47.61316675
        ],
        [
-        -122.34488218,
-        47.61320059
+        -122.34488919,
+        47.61319518
        ],
        [
-        -122.3449162,
-        47.61322073
+        -122.34492321,
+        47.61321532
        ],
        [
-        -122.34496701,
-        47.61318148
+        -122.34496,
+        47.6131869
        ],
        [
-        -122.34493299,
-        47.61316134
+        -122.34492598,
+        47.61316675
        ]
       ]
      ]
@@ -36061,24 +36061,48 @@
      [
       [
        [
-        -122.32834418,
-        47.60328136
+        -122.32835446,
+        47.60328056
        ],
        [
-        -122.32829702,
-        47.6032313
+        -122.32830015,
+        47.60322291
        ],
        [
-        -122.32817363,
-        47.60328446
+        -122.3281992,
+        47.6032664
        ],
        [
-        -122.3282208,
-        47.60333452
+        -122.32825351,
+        47.60332405
        ],
        [
-        -122.32834418,
-        47.60328136
+        -122.32835446,
+        47.60328056
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.32825351,
+        47.60332405
+       ],
+       [
+        -122.3281992,
+        47.6032664
+       ],
+       [
+        -122.32816331,
+        47.60328187
+       ],
+       [
+        -122.32821762,
+        47.60333952
+       ],
+       [
+        -122.32825351,
+        47.60332405
        ]
       ]
      ]
@@ -41522,8 +41546,8 @@
     "district": "Pioneer Place",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A long low gable at the back of the stores. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A long low gable at the back of the stores. Glover draws it in 1878, and the map of 1884 gives a building of this outline. T, of about 1880, shows a low dark roof before the white house at this place, which fixes the height of its ridge. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Height of the eaves. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42168,7 +42192,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The second of two tall gabled stores with false fronts where Mill Street becomes the wharf. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "notes": "The second of two gabled stores with false fronts where Mill Street becomes the wharf. Its place comes from the map of 1884 and its size from Glover's view of 1878. A photograph from the City Dock, of 1882, has its ridge about 6 metres over the deck. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

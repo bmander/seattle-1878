@@ -1,15 +1,19 @@
-"""The cameras of the photographs JS, JT, JU and JW, all solved in one go.
+"""The cameras of the photographs JS, JT, JU, JV, JW and JX, all solved in one go.
 
 JS looks south from the court house over the snow, JT south from a hillside by Seventh and
 Washington, JU west down Jackson Street and JW at the Academy of the Holy Names across Jackson.
-The academy stands in all four. Its corners come from the Sanborn map of 1893, and so do those
-of the houses. Each house may slide a little as a whole, and every eave and belt has one height
+JX looks east along King Street from the spur of the coal wharf, with the academy on the horizon.
+JV looks east from the tower of the King Street Station in about 1907, after the last year of the
+scene, so it is solved to see which houses still stood and is not stored. It is
+https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1482.
+The academy stands in all six. Its corners come from the Sanborn map of 1893, and so do those of
+the houses. Those of JX come from the map of 1888. Each house may slide a little as a whole, and every eave and belt has one height
 for all pictures. Feet lie on the ground of the model. Two marks are far off: the top of Mount
 Rainier in JS, half hidden by a cloud, and the shore of West Seattle in JU.
 
     npm run survey &                                    # the ground, on port 3111
     python3 -m seattle.fits.fit_south_of_jackson          # the numbers
-    python3 -m seattle.fits.fit_south_of_jackson --write folder   # with JS.jpg to JW.jpg there
+    python3 -m seattle.fits.fit_south_of_jackson --write folder   # with JS.jpg to JX.jpg there
 
 docs/research/south-of-jackson.md has the results.
 """
@@ -25,9 +29,10 @@ from seattle.free_camera import entry, project
 from seattle.tools import later_photographs
 from seattle.tools.photo_desk import ground
 
-SIZE = dict(JS=(1400, 833), JT=(768, 523), JU=(1400, 935), JW=(850, 1392))
+SIZE = dict(JS=(1400, 833), JT=(768, 523), JU=(1400, 935), JV=(676, 542), JW=(850, 1392), JX=(1584, 785))
 START = dict(JS=(313.7, -833.4, 56.7, -1.69, -.047, .02, 2521), JT=(207.2, -996.2, 11, -1.607, -.005, .08, 1278),
-             JU=(354.7, -1334.3, 15.7, -3.419, -.07, .007, 2135), JW=(160.4, -1208.9, -5.2, -1.535, .014, .022, 1769))
+             JU=(354.7, -1334.3, 15.7, -3.419, -.07, .007, 2135), JV=(-290.3, -1067, 9, -.527, -.145, .008, 900), JW=(160.4, -1208.9, -5.2, -1.535, .014, .022, 1769),
+             JX=(-736.5, -723.5, -43.8, -.683, -.038, .006, 2437))
 # The plat of the town south of Mill Street is turned against the axes.
 EAST, NORTH = np.array([.8434, -.5373]), np.array([.5373, .8434])
 MIDDLE = np.array([159.8, -1308.2])
@@ -39,7 +44,7 @@ def plan(east, north):
 
 
 # The outline of the sheet of 1893. The tower stands where the sheet of 1888 has it.
-ACADEMY = dict(NW=plan(-5.18, 14.08), NE=plan(11.8, 14.27), closet=plan(14.2, 13.89), wing=plan(23.14, 5.07), recess=plan(-5.27, 5.89), pavilion=plan(-7.74, 5.73), tower=plan(-2.8, .45))
+ACADEMY = dict(NW=plan(-5.18, 14.08), NE=plan(11.8, 14.27), closet=plan(14.2, 13.89), wing=plan(23.14, 5.07), recess=plan(-5.27, 5.89), pavilion=plan(-7.74, 5.73), tower=plan(-2.8, .45), SW=plan(-4.99, -15.26))
 A, T = 'JA0373', 'tower of the academy'
 SCHOOL = dict(east=(405.1, -1668.1), west=(361.9, -1679.1))
 # House, corner, level, pixel, and whether the mark is held back.
@@ -56,22 +61,33 @@ MARKS = dict(
         ('JA0576', 'NW', 'eave', None, 247), ('JA0576', 'left', 'eave', 138, None), ('JA0576', 'right', 'eave', 207, None), ('JA0589', 'NW', 'eave', None, 286)],
     JU=[(A, 'wing', 'cornice', 328.5, 457), (A, 'wing', 'upper belt', 328, 541), (A, 'wing', 'lower belt', 328.5, 608), (A, 'closet', 'cornice', 469.5, 453), (A, 'closet', 'upper belt', 469.5, 533),
         (A, 'closet', 'lower belt', 469.5, 599), (A, 'NE', 'upper belt', 488, None), (A, 'NW', 'cornice', 558, 439), (A, 'NW', 'upper belt', 558, 512), (T, 'tower', 'tip', 393.5, 155)],
+    JV=[(A, 'SW', 'cornice', 330.8, 143), (A, 'NW', 'cornice', 277.5, 143), (A, 'SW', 'foot', 330.8, 171), (T, 'tower', 'tip', 304, 101), ('LH0010', 'west', 'eave', 548, 127), ('LH0010', 'east', 'eave', None, 127),
+        ('JA0351', 'left', 'eave', 93.5, None), ('JA0351', 'right', 'eave', 145, None), ('JA0352', 'left', 'eave', 132, None), ('JA0352', 'right', 'eave', 163.5, None), ('JA0171', 'left', 'eave', 32, None),
+        ('JA0180', 'NW', 'eave', 96, 205), ('JA0180', 'SW', 'eave', 118, 205), ('JA0180', 'SW', 'foot', 118, 231), ('JA0369', 'left', 'eave', 334, None), ('JA0570', 'left', 'eave', 502.5, None),
+        ('JA0570', 'right', 'eave', 527, None), ('JA0568', 'left', 'eave', 500, None), ('JA0568', 'right', 'eave', 529, None), ('JA0822', 'left', 'eave', 605, None), ('JA0822', 'right', 'eave', 621, None),
+        ('JA0333', 'left', 'eave', 421, None, True), ('JA0333', 'right', 'eave', 453, None, True)],
     JW=[(A, 'NW', 'cornice', 428, 519), (A, 'NW', 'upper belt', 428, 664), (A, 'NW', 'lower belt', 428, 774), (A, 'NW', 'foot', 428, 852), (A, 'NE', 'cornice', 164, 533), (A, 'NE', 'upper belt', 164, 664),
         (A, 'NE', 'lower belt', 164, 763), (A, 'closet', 'upper belt', 130, 665, True), (A, 'closet', 'lower belt', 130, 762, True), (A, 'recess', 'cornice', 523, 542), (A, 'recess', 'upper belt', 521, 671),
-        (A, 'recess', 'lower belt', 518, 771), (A, 'pavilion', 'cornice', 566, 537), (A, 'pavilion', 'upper belt', 564, 672), (A, 'pavilion', 'lower belt', 560, 772), (T, 'tower', 'tip', 585, 85)])
+        (A, 'recess', 'lower belt', 518, 771), (A, 'pavilion', 'cornice', 566, 537), (A, 'pavilion', 'upper belt', 564, 672), (A, 'pavilion', 'lower belt', 560, 772), (T, 'tower', 'tip', 585, 85)],
+    JX=[(T, 'tower', 'tip', 536.5, 130), ('PS0355', 'NW', 'eave', 106, 355), ('PS0355', 'NW', 'foot', 106, 411), ('PS0355', 'SW', 'eave', 284, 355), ('PS0356', 'SW', 'eave', 377, 345),
+        ('PS0356', 'SW', 'foot', 377, 408, True), ('PS0648', 'SW', 'eave', 774.5, 328), ('PS0648', 'SW', 'foot', 774.5, 385), ('PS0647', 'NW', 'eave', 805.5, 362), ('PS0647', 'NW', 'foot', 805.5, 403),
+        ('PS0647', 'SW', 'eave', 853, 364, True), ('PS0664', 'NW', 'top', 830, 312), ('PS0664', 'SW', 'top', 905, 312, True), ('PS0672', 'NW', 'top', 956, 329), ('PS0672', 'NW', 'foot', 956, 374),
+        ('PS0672', 'SW', 'top', 1015, 329, True), ('PS0672', 'SW', 'foot', 1015, 375, True), ('LW0071', 'left', 'foot', 1339, None), ('LW0071', 'right', 'foot', 1425, None)])
 # Metres from the camera across the plat, height (from the camera or from the datum), pixel, trust in pixels.
 # The mountain is 4392 m high and 94 km off. The bend of the earth takes 610 m of it away.
 FAR = [('JS', 42900*EAST-83500*NORTH, True, 3578, (612, 183), (15, 6)), ('JU', -5200*EAST-450*NORTH, False, -52, (1005, 353), (60, 3))]
 TIP = 31.2, 1      # from EX and FG, docs/research/beacon-frames.md
 WORDS = {
-    'JS': dict(title='First Hill · snow south of Jackson', dated='about 1892', library='Seattle Now & Then, Paul Dorpat', first=-61000, source='https://pauldorpat.com/2011/12/24/seattle-now-then-the-jackson-street-regrade/',
+    'JS': dict(title='First Hill · snow south of Jackson', dated='about 1892', library='Seattle Now & Then, Paul Dorpat', first=-61000, near=14, source='https://pauldorpat.com/2011/12/24/seattle-now-then-the-jackson-street-regrade/',
                notes='Snow on the houses between First Hill and Beacon Hill, taken from the new court house. In front are the hose tower of Engine House No. 3 and four houses in a row on Main Street. The Academy of the Holy Names is at the right with its spire, and the South School at the left. Mount Rainier is behind a cloud.'),
     'JT': dict(title='Washington Street · the academy', dated='about 1886', library='University of Washington Libraries, SEA0383', first=-61050, source='https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/383',
                notes='The Academy of the Holy Names from the slope north of Washington Street, with the foot of Beacon Hill behind it. The four houses in a row stand on Main Street. Forest still covers the hill.'),
     'JU': dict(title='Jackson Street · down to the bay', dated='about 1888', library='Seattle Now & Then, Paul Dorpat', first=-61080, source='https://pauldorpat.com/2011/12/24/seattle-now-then-the-jackson-street-regrade/',
                notes='West down Jackson Street to the wharves, from the slope above Eleventh. The Academy of the Holy Names shows its back, with the galleries in the corner of the wing and the steps on the north side. West Seattle is across the bay.'),
     'JW': dict(title='Jackson Street · Academy of the Holy Names', dated='about 1887', library='Seattle Now & Then, Paul Dorpat', first=-61100, source='https://pauldorpat.com/2011/12/24/seattle-now-then-the-jackson-street-regrade/',
-               notes='The Academy of the Holy Names across Jackson Street, from the north. It opened in 1884 and was built of wood. The porch on Seventh is at the right, below the spire.')}
+               notes='The Academy of the Holy Names across Jackson Street, from the north. It opened in 1884 and was built of wood. The porch on Seventh is at the right, below the spire.'),
+    'JX': dict(title='King Street wharf · the yard and the hill', dated='about 1886', library='Seattle Now & Then, Paul Dorpat', first=-61130, near=2, source='https://pauldorpat.com/2011/10/29/seattle-now-then-go-hing-on-king/',
+               notes='East from the spur of the coal wharf. The long shed with skylights is a repair shop with the Brass and Bell Foundry, and the barn beside it belongs to the Standard Oil Company. At the right are the water tower of the sash and door works and the roofs of the furniture factory. The Academy of the Holy Names stands on the hill.')}
 PUBLIC = Path(__file__).parents[2]/'public'
 
 
@@ -152,6 +168,8 @@ def report(fit):
 def write(fit, folder=None):
     stored, at = {q['letter']: q for q in later_photographs.stored()}, fit.points(fit.moved, fit.heights)
     for v, p in zip(fit.photos, fit.eyes):
+        if v not in WORDS:  # JV, too late for the scene
+            continue
         words = dict(WORDS[v])
         first, source = words.pop('first'), words.pop('source')
         picks = {f'{house}, {level}, {corner}'.replace(f'{A}, ', 'Academy, '): (at[k], fit.seen[k]) for k, (w, house, corner, level, *_) in enumerate(fit.rows) if w == v and not np.isnan(fit.seen[k]).any()}

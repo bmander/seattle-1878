@@ -16,6 +16,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   along the line, and `paint` can be grey. `board` is the width of a board and `gap` the space beside it.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
+- `yards-third-avenue-1903.json`: the trees, the poles and the open lots along Third Avenue in photograph CY. Written by
+  `seattle/fits/fit_third_avenue_yards.py`, as are the records `VY0101` to `VY0108` of the streets and the rails.
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
   photograph FJ and a picture of 1900. The fence and the flagpole are in the model.
 - `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.
@@ -52,6 +54,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
 - `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
   photograph CR. `python3 -m seattle.fits.fit_yesler_mansion --write` makes the whole file. Its paths are in `streets.json`.
+- `yards-lake-union.json`: fences, poles, firs and shrubs about the south end of Lake Union, read from photographs JC, JD, JF, JG and JH.
+  `python3 -m seattle.fits.fit_lake_union_yards --write` makes the whole file.
 - `yards-king-street-1888.json`: the wharf before the coal dock, the planks of the outer track, the terrace with white
   fences on Eighth Street, the lots on Seventh and the yard of Turner Hall, read from photograph CC.
 - `yards-coppins.json`: the yard, the walk and the poles of the water works at Ninth and Columbia, read from
@@ -87,9 +91,15 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.
 - `yards-mill-street.json`: the walks, the poles and the bare ground of Mill Street and of Front Street at James,
   from photographs DU to EA. The foot of James Street is here too, the rest of it in `streets.json`.
+- `yards-capitol-hill.json`: the lawn of Leschi Park, the stair from the inclined tramway and the fence of Columbia School, from photographs
+  JK, JL and JM. The tramway is in `carlines.json`, the walks in `streets.json`, the pond in `cleared.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
+- `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at
+  Cherry, from photographs DA and CZ.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
+- `yards-twelfth-avenue-south.json`: trees, thickets, stumps and a fence on the slope below Beacon Hill, read from photograph EX,
+  and two poles on Twelfth in FA. The road, the tracks and the board walk of EX are in `streets.json`, `VC0101` to `VC0105`.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
 `step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is

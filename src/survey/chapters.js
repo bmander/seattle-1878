@@ -7,6 +7,7 @@ export const titles = {
   "alki": "Alki Point, 1851 to 1903",
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
+  "denny-winter": "Pike and Pine from Denny Hill, winter of 1886",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
   "belltown-1882": "Belltown from the hill at Lenora, autumn 1882",
@@ -23,6 +24,7 @@ export const titles = {
   "horton-home": "The home of Dexter Horton, about 1888",
   "third-avenue-school": "Third Avenue schoolhouse",
   "seneca-wharves": "The wharves at Seneca Street",
+  "ocean-dock": "The Ocean Dock and the old wharves, 1882 and 1888",
   "plymouth-church": "First Plymouth Congregational Church",
   "brown-church": "Brown Church at Second Avenue",
   "madison-above-second": "Madison above Second",
@@ -70,6 +72,7 @@ export const titles = {
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
   "sammis-studio": "Inside the gallery of Sammis, 1864",
+  "lake-union": "Lake Union, its mill and the foot of Queen Anne Hill",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
@@ -79,6 +82,8 @@ export const titles = {
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
   "waterfront-cabins": "The hillside from the bay, and the Hotel York",
+  "court-house-hill": "Seventh Street down to Fifth, 1891",
+  "capitol-hill": "Capitol Hill and the lake, 1890 to 1903",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
@@ -141,6 +146,7 @@ export function chapters(site) {
   if (district === "Beacon Hill") add("beacon-panorama"), add("beacon-railway");
   if (district === "Beacon Hill") add("beacon-panorama","gas-cove");
   if (district === "Seneca wharves") add("seneca-wharves");
+  if (["S1533","S1545","S1546","S1547","S1548","S1549","S1554","S1557"].includes(id)) add("ocean-dock");
   if (district === "Below Front Street" || id === "S260") add("beach-below-front");
   if (id === "S260") add("denny-residence");
   if (id === "S072") add("denny-front-street");

@@ -130,3 +130,35 @@ register("atf-second-622", house((k) => {
   const f = along(P, x, n, s);
   shopfront(k, f, -516.6, -521.8, floor, -38.9), shopfront(k, f, -522.6, -527.7, floor, -38.9);
 }));
+
+// ---- 713 Third, the white gabled house of 1878 (S429) as it stood after the fire: two floors
+// and a gable to the west, over a basement. CV and HM each put its south west corner within a
+// metre of the plan of 1888, which it keeps here. The low wing that this map has on the west
+// does not show in CV. The side toward Third is a guess, but for the plan of its veranda.
+register("atf-third-713", house((k) => {
+  const { kit, X, Y, Z, P, trim, plain, guess, part, west, south, belt, lean, deck, posts } = k, l = -142.6, r = -133.8, s = -459, m = -454.5, n = -451.2, e = -26.9, floor = -Z(0);
+  const main = part(l, s, r, m, e, -23.6, { roof: "gable", ridge: "across", storeys: 2, over: 0.35 });
+  const side = part(l, m, r, n, -27.4, -25.6, { roof: "lean", up: "front", storeys: 2, over: 0.25 });
+  kit.body([main, side], { dress: (q) => (q.side === "right" || q.side === "back" ? guess(2, q.long) : plain) });
+  west(l, (s + m) / 2, -26.5, -24.9, 0.75);
+  for (const x of [1.05, 4, 7.7]) south(s, l + x, -29.9, -28.3, 0.8);
+  west(l, -452.6, -29.7, -28.4, 0.8);
+  west(l, -454.4, -32.7, -31.3), west(l, -456.3, -32.7, -31.3);
+  belt([l, s], [r, s], -31.3, -31.1);
+  door(kit, P(l, n), P(l, s), { x: 6.2, y: Z(floor), w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
+  deck(r, s, -131.9, n, -31.3);
+  lean(r, s, -131.8, n, -28.9, -28.5, "left");
+  posts([s + 0.1, -456.4, -453.8, n - 0.1].map((y) => [-132, y]), -31.3, -28.9);
+}));
+
+// ---- The small false front on the alley, with two tall windows under a white cornice, in CV
+// and HM. It is later than the map of 1888 and gone before the Seattle Block. CV and HM look
+// almost the same way, so it may be 2 m off from west to east. Its depth is a guess.
+register("atf-alley-front", house((k) => {
+  const { kit, X, Y, Z, P, trim, plain, guess, part, west } = k, l = -169, r = -161, s = -470.5, n = -466.2, top = -31.35;
+  const main = part(l + 0.05, s, r, n, -32.1, -32, { roof: "flat", storeys: 1 });
+  kit.body([main], { dress: (q) => (q.side === "left" ? plain : guess(1, q.long)) });
+  kit.box([X(l), Y(s), Z(-32.2)], [X(l) + 0.15, Y(n), Z(top)], "clapboard/" + k.paint);
+  kit.cornice([P(l, n), P(l, s)], Z(top) - 0.3, { high: 0.35, out: 0.35, skin: "white", style: "plain", closed: false });
+  west(l, -467.5, -34.2, -32.2, 0.75), west(l, -469, -34.2, -32.2, 0.75);
+}));

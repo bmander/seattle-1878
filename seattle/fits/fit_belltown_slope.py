@@ -1,10 +1,12 @@
 """The brush on the slope in the foreground of photograph BE, from its pixels.
 
-    python3 -m seattle.fits.fit_belltown_slope     writes the plants G-belltown-brush in yards-belltown-1882.json
+    node test/photo-desk.mjs &                     for the ground west of Front
+    python3 -m seattle.fits.fit_belltown_slope     writes the plants G-belltown-brush and G-belltown-west in yards-belltown-1882.json
 
 THICK is the outline of the brush in the scan. The ground under it is the one through the spots of the yard
 Y-belltown-slope. Plants are strewn over that ground, denser near the camera, and stay where their foot falls in THICK
-and not in OPEN, the paths and the bare spots. The photograph gives the ground they cover and about how high they are.
+and not in OPEN, the paths and the bare spots. WEST is the logged ground beyond Front Street, where the walk
+of the model gives the ground. The photograph gives the ground they cover and about how high they are.
 It does not give each plant.
 """
 import json
@@ -14,9 +16,11 @@ from scipy.interpolate import RBFInterpolator
 from shapely.geometry import Point, Polygon
 
 from seattle.paths import DATA
+from seattle.tools.photo_desk import Desk
 
 FILE = DATA/'later/ground/yards-belltown-1882.json'
 THICK = [(0, 880), (100, 838), (190, 850), (225, 812), (290, 800), (350, 790), (400, 752), (520, 722), (640, 694), (720, 676), (840, 612), (900, 604), (1000, 606), (1080, 600), (1190, 612), (1230, 625), (1300, 615), (1400, 625), (1400, 1500), (0, 1500)]
+WEST = [(0, 425), (60, 402), (130, 400), (200, 392), (300, 420), (350, 420), (440, 425), (470, 445), (455, 480), (330, 508), (0, 508)]
 OPEN = [[(1270, 770), (1310, 740), (1360, 700), (1400, 680), (1400, 705), (1350, 745), (1290, 785)], [(1190, 650), (1290, 620), (1320, 640), (1230, 740), (1190, 720)]]
 # Tall bushes before 124 Blanchard: middle, foot and top in the scan.
 TALL = [(1290, 612, 548), (1322, 612, 528), (1352, 618, 545), (1385, 620, 540), (1130, 612, 572), (1180, 640, 600)]
@@ -55,13 +59,21 @@ def main():
         if len(kept) and np.min(np.hypot(*(kept-(x, y)).T)) < apart:
             continue
         kept = np.vstack([kept, (x, y)])
-        tall = luck.uniform(.45, 1.05)*(.65 if s[2] < 14 else 1)
-        plants.append([x, y, tall, tall*luck.uniform(1.4, 1.9)])
-    mine = next(r for r in records if r['id'] == 'G-belltown-brush')
-    mine['at'] = [[round(float(v), 1) for v in p] for p in plants]
-    text = json.dumps(mine, ensure_ascii=False)
-    FILE.write_text('\n'.join(text+(',' if line.endswith(',') else '') if '"id": "G-belltown-brush"' in line else line for line in lines))
-    print(len(plants), 'plants,', plants[:6])
+        tall = luck.uniform(.35, .75)*(.7 if s[2] < 14 else 1)
+        plants.append([x, y, tall, tall*luck.uniform(1.9, 2.6)])
+    desk, west, far = Desk('BE'), Polygon(WEST), []
+    while len(far) < 260:
+        pixel = luck.uniform((0, 392), (470, 508))
+        if west.contains(Point(pixel)) and (p := desk.foot(*pixel)) is not None:
+            tall = luck.uniform(.4, 1.1)
+            far.append([*p[:2], tall, tall*luck.uniform(1.6, 2.6)])
+    for name, rows in (('G-belltown-brush', plants), ('G-belltown-west', far)):
+        mine = next(r for r in records if r['id'] == name)
+        mine['at'] = [[round(float(v), 1) for v in p] for p in rows]
+        text = json.dumps(mine, ensure_ascii=False)
+        lines = [text+(',' if line.endswith(',') else '') if f'"id": "{name}"' in line else line for line in lines]
+        print(name, len(rows), 'plants')
+    FILE.write_text('\n'.join(lines))
 
 
 if __name__ == '__main__':

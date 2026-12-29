@@ -21,6 +21,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The houses east of the Denny Hotel, about 1892](denny-hotel-east.md)
 - [The Seattle Cemetery, 1864 to 1884](seattle-cemetery.md)
 - [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
+- [Pike and Pine from Denny Hill, winter of 1886](denny-winter.md)
 
 ## The university and Union Street
 
@@ -65,6 +66,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The slope from Mill to Spring in Watkins 5211](mill-to-spring.md)
 - [The foot of Marion](foot-of-marion.md)
 - [The docks between Marion and Columbia in 1886](marion-docks.md)
+- [The backs of Front Street in CD and CF](ocean-dock-front.md)
 
 ## Marion to Cherry
 
@@ -145,8 +147,10 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Hill tract, 1889 to 1893](hill-tract.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
+- [The Ocean Dock, the City Dock and the wharves, 1882 and 1888](ocean-dock.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
 - [The streets below the court house, 1891](court-house-view.md)
+- [Seventh Street down to Fifth, 1891](court-house-hill.md)
 - [The Yesler mansion, its garden and the hill behind it, about 1893](yesler-mansion.md)
 - [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
@@ -178,3 +182,5 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
 - [After the fire · Second Avenue in 1889 and the hillside above Columbia Street in 1890](after-the-fire.md)
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
+- [Capitol Hill and the lake: Columbia School, Leschi and Madison Park](capitol-hill.md)
+- [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)

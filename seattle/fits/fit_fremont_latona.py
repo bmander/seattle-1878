@@ -166,17 +166,17 @@ FEET = [((1356.9, 4406.2), 672), ((1340.6, 4416.3), 675), ((1322.5, 4382.6), 690
 BANK = [((1308, 4112), -39), ((1324, 4141), -41.5), ((1313, 4218), -30.8), ((1300, 4226), -29.5), ((1297, 4229), -29), ((1323, 4257), -37), ((1322, 4200), -35.5), ((1328, 4186), -40.5), ((1321, 4326), -44),
         ((1336, 4330), -47), ((1345, 4345), -48.5), ((1287.5, 3871), 11), ((1292.3, 3929), 2.2), ((1299, 3985), -10.5), ((1303, 4028), -20), ((1307, 4070), -30), ((1322, 3929), -2.5), ((1330, 3985), -21), ((1335, 4040), -34), ((1338, 4085), -43)]
 # The bank and the lots west of Lake Avenue. The old ground, or the road, is met at the edge.
-EDGE = [1200, 3800, 1290, 3790, 1380, 3850, 1440, 3885, 1480, 3880, 1506, 3886, 1503, 3910, 1500, 3930, 1495, 3950, 1486, 3967, 1475, 3981, 1464, 4003, 1450.5, 4022, 1421, 4059, 1402, 4080, 1380, 4103, 1361, 4119, 1348, 4142, 1364, 4160, 1363.5, 4230, 1369, 4249, 1366, 4262, 1340.1, 4281.1, 1444.3, 4442.5,
+EDGE = [1200, 3800, 1290, 3790, 1380, 3850, 1440, 3885, 1480, 3880, 1506, 3886, 1495.9, 3937.3, 1492.1, 3946.9, 1487.2, 3955.8, 1479.3, 3968.1, 1472.8, 3978.1, 1466.3, 3987.8, 1458.8, 3998.9, 1452.2, 4008.5, 1445.3, 4017.9, 1417.5, 4056.3, 1411.1, 4066.0, 1404.6, 4075.1, 1380, 4103, 1361, 4119, 1348, 4142, 1364, 4160, 1363.5, 4230, 1369, 4249, 1366, 4262, 1340.1, 4281.1, 1444.3, 4442.5,
         1409, 4461, 1426, 4488, 1384, 4524, 1330, 4500, 1290, 4440, 1250, 4395, 1205, 4330, 1190, 4200, 1190, 4000]
 # The road by the shore and the water's edge, on the levels of the plank road and the lake.
 ROAD = [((x+dx, y), -50.9) for x, y in ((1351, 4172), (1351.5, 4201), (1353.5, 4224), (1357, 4250)) for dx in (-4, 4)]
 # What DJ of 1893 shows west of the trestle: a path along the shore, the cut bank right behind it, and low ground with
 # brush between the path and the planks. The path is set at the height at which it runs beside them.
-PATH = [(1462, 3962), (1455, 3975), (1447, 3994), (1438.5, 4022), (1425, 4045), (1405, 4072), (1385, 4095)]
+PATH = [(1462, 3962), (1455, 3975), (1447, 3994), (1438.5, 4022), (1431, 4035)]
 CUT = [((1446, 3966), -40), ((1438, 3986), -39), ((1427, 4015), -40.5), ((1412, 4037), -42), ((1392, 4063), -43), ((1373, 4085), -44.5), ((1436, 3962), -35.5), ((1428, 3983), -34), ((1417, 4008), -36), ((1403, 4030), -37.5),
-       ((1384, 4055), -39.5), ((1364, 4000), -25), ((1400, 3990), -30.5), ((1355, 4050), -36), ((1313, 3925), -1), ((1467, 3950), -47.5), ((1450.5, 3985), -48), ((1443, 4008), -48), ((1432, 4034), -48), ((1415, 4059), -48), ((1395, 4084), -48.3)]
-FLAT = [((1470, 3950), -49.2), ((1467, 3967), -49.2), ((1477, 3946), -51.2), ((1476, 3964), -51.2), ((1460, 3981), -49.2), ((1469, 3980), -51), ((1453, 4000), -49.4), ((1460, 4000), -51), ((1444, 4022), -49.8), ((1450, 4021), -51), ((1431, 4048), -50), ((1420, 4060), -50.8),
-        ((1410, 4070), -50.4), ((1401, 4080), -50.8), ((1484, 3950), -54.2), ((1491, 3948), -56.5), ((1489, 3957), -56.5), ((1482, 3967), -55), ((1497, 3930), -56.5), ((1488, 3939), -55.8), ((1485, 3930), -54), ((1477, 3932), -50.8), ((1499, 3912), -56), ((1489, 3914), -54.3), ((1480, 3906), -50.8), ((1503, 3892), -55.5), ((1493, 3892), -51.5)]
+       ((1384, 4055), -39.5), ((1364, 4000), -25), ((1400, 3990), -30.5), ((1355, 4050), -36), ((1313, 3925), -1), ((1467, 3950), -47.5), ((1450.5, 3985), -48), ((1442, 4006), -48), ((1420, 4037), -47.5), ((1402, 4060), -47.5), ((1384, 4084), -48)]
+FLAT = [((1470, 3950), -49.2), ((1467, 3967), -49.2), ((1477, 3946), -51.2), ((1475, 3962), -51.2), ((1459, 3981), -49.2), ((1467, 3980), -51), ((1449, 4000), -49.2), ((1456, 4000), -50.7), ((1443, 4018), -50), ((1427, 4041), -50.2), ((1412, 4061), -50.4), ((1401, 4077), -50.4),
+        ((1484, 3950), -54.2), ((1490, 3947), -56.5), ((1486, 3954), -56), ((1478.5, 3966), -54), ((1497, 3930), -56.5), ((1488, 3939), -55.8), ((1485, 3930), -54), ((1477, 3932), -50.8), ((1499, 3912), -56), ((1489, 3914), -54.3), ((1480, 3906), -50.8), ((1503, 3892), -55.5), ((1493, 3892), -51.5)]
 SHORE = [((x, y), -52.6) for x, y in ((1360, 4176), (1360, 4204), (1361, 4231))]
 
 
@@ -341,6 +341,15 @@ LAKE = {
 HEAP = dict(name='Heap of slabs before the mill', kind='shed', model='fremont-slab-heap', at=[1509, 4401], size=[36, 11], turn=51, storeys=1, floor=-52.65, built=[1891.95, 1892.97], start=1892.2, end=1892.8, gone=[1892.5, 1893.5],
             guessed='start, end, its back and which slab lies where', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'961'],
             why='A grey heap with pale slabs on it hides the lower half of the planing mill in photograph DK of 1892. DH of about 1891 and the map of 1893 have none. Its height fits a place on the shore, good to about 15 m.')
+# DJ of 1893 shows them over the roofs of the stores, on a slope that is bare in DH. The line of sight to their feet meets the ground there.
+BEHIND = {i: dict(q, turn=327.3, storeys=2, roof='gable', built=[1890.95, 1893.5], start=1892.5, gone=[1893.5, None], read=1, sources=[old.UW+'912', old.UW+'1422'], evidence=dict(place='photograph', size='photograph', shape='photograph')) for i, q in {
+    'VX0013': dict(name='White house behind the stores', kind='dwelling', at=[1541.5, 4635], size=[8.6, 9], wall=5.6, rise=2.2, ridge='in', paint='white', guessed='start, how deep it is and its use',
+                   why='A white front of two storeys over the Shorey House in photograph DJ of 1893. DH of about 1891 shows the slope bare. Good to about 20 m along the line of sight.'),
+    'VX0014': dict(name='Long building behind the stores', kind='warehouse', at=[1559, 4625.5], size=[26, 11], wall=6.8, rise=3, ridge='across', paint='weathered', guessed='start, how deep it is and its use',
+                   why='A dark wall 26 m long under a light roof, above the row of stores in photograph DJ of 1893. DH of about 1891 shows the slope bare. Good to about 20 m along the line of sight.')}.items()}
+CAPS = dict(name='Caps and leaning poles of the trestle', kind='shed', model='fremont-trestle-caps', at=[1486, 3950], size=[1.5, 1.5], turn=0, floor=-52.46, storeys=1, roof='flat', built=[1890.78, 1893.5], start=1891, gone=[1893.5, None],
+            guessed='start, the feet of two of the leaning poles and how deep the piles go', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'912'],
+            why='The caps of the bents stand out some 3 m west of the planks in photograph DJ of 1893, one every 4.9 m. Poles that lean on them hold up the telegraph poles.')
 HUT = dict(name='Small white shed behind the mill', kind='shed', at=[1532.7, 4460.3], size=[2, 2], turn=290, storeys=1, wall=3.1, rise=0.8, roof='gable', ridge='across', paint='white', built=[1888.3, 1890.95], start=1890.5, gone=[1893.5, None],
            guessed='start and its use', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'1422'],
            why='Narrow and tall, white with a light roof, on the open ground between the mill and the row of stores in photograph DH of about 1891. Fremont was platted in May 1888. Good to about 5 m.')
@@ -456,6 +465,15 @@ def houses(cams):
         index['VX0011'] = dict(id='VX0011')
         rows.append(index['VX0011'])
     index['VX0011'].update(HEAP)
+    for i, q in BEHIND.items():
+        if i not in index:
+            index[i] = dict(id=i)
+            rows.append(index[i])
+        index[i].update(q)
+    if 'VX0012' not in index:
+        index['VX0012'] = dict(id='VX0012')
+        rows.append(index['VX0012'])
+    index['VX0012'].update(CAPS)
     if 'VX0008' not in index:
         index['VX0008'] = dict(id='VX0008')
         rows.append(index['VX0008'])

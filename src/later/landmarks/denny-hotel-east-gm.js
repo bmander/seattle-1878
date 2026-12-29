@@ -2,7 +2,7 @@
 // Read by seattle/fits/fit_denny_hotel_east.py, described in docs/research/denny-hotel-east.md.
 import data from "../../../data/later/denny-hotel-east/gm.json" with { type: "json" };
 import { register } from "./index.js";
-import { SHINGLE, course, long, measured, shop } from "./denny-hotel-east-parts.js";
+import { SHINGLE, course, long, measured } from "./denny-hotel-east-parts.js";
 
 // A board under the cornice of a flat roof.
 const crown = (kit, { wall, m, t }) => { for (const s of ["front", "left", "back", "right"]) course(kit, wall(s), m.high - 0.35, 0.35, 0.18, t); };
@@ -32,10 +32,8 @@ register("hotel-east-vf0002", measured(data.VF0002, { on: "boards", over: 0.25 }
 register("hotel-east-de0662", measured(data.DE0662));
 register("hotel-east-de0664", measured(data.DE0664));
 register("hotel-east-de0787", measured(data.DE0787, { over: 0.1, porch: "stick", draw: crown }));
-// The stores on Pike. The shops of 401 stand under an awning.
-register("hotel-east-un0836", measured(data.UN0836, { over: 0.1, draw(kit, h) { crown(kit, h); shop(kit, h.wall("front"), 0.35, long(h.wall("front")) - 0.35, 2.2, { tall: 2.05, drop: 0.5, out: 1.6 }); } }));
+// The stores on Pike.
 register("hotel-east-un0034", measured(data.UN0034, { over: 0.1, blank: ["front"], draw: crown }));
-register("hotel-east-un0050", measured(data.UN0050, { over: 0.1, draw: crown }));
 register("hotel-east-un0037", measured(data.UN0037, { over: 0.1, draw: crown }));
 register("hotel-east-un0038", measured(data.UN0038, { over: 0.1, draw: crown }));
 register("hotel-east-un0043", measured(data.UN0043));
