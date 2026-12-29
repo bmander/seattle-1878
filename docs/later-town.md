@@ -56,6 +56,8 @@
 
 **The crossing of Mill and South Second** in the autumn of 1884 is fitted to EB, with the first horse car, and to DZ. `seattle/fits/fit_first_street_car.py` solves both cameras together with the Occidental Hotel's front on Mill Street, and `src/later/landmarks/occidental.js` and `mill-saloons.js` have the models. [Its page](research/first-street-car.md) has the measurements and what is still open.
 
+**Mill Street and Front Street from 1884 to 1889** follow DV, DW, DX, DY, EA and ED, with DU, DZ and EB beside them. `seattle/fits/fit_mill_street.py` solves the six cameras with the houses on both sides of the streets, and `src/later/landmarks/mill-street.js` has the models. Places, heights and windows of the fronts are measured in the pictures. The colours, the backs and most of the months are guesses. Whether DV is of 1885 or of the winter of 1886 to 1887 is open. [Its page](research/mill-street.md) has the order of the photographs, the measurements and what is still open.
+
 **Beacon Hill, the cove and the academy** are fitted to the panorama CG and CH of about 1885 and to BX. [Their page](research/beacon-panorama.md) has the cameras, 30 measured houses and the guesses. `seattle/fits/fit_beacon_panorama.py` solves them, and `src/later/landmarks/beacon-panorama.js` has the models.
 
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EU of about 1890, EV of about 1898 and EW of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.

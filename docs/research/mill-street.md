@@ -1,0 +1,77 @@
+# Mill Street and Front Street before the fire · DU to EA, 1884 to 1889
+
+[Compare the photograph](http://127.0.0.1:3000/?photo=EA). Mill Street is now Yesler Way, and Front Street is First Avenue. They met at the busiest crossing of the town. Banks, ticket offices, saloons and stores stood round it, some of wood and some of brick, and all of them burnt on June 6, 1889. Ten photographs in the scene look along these two streets. This page is about the houses beside the Yesler-Leary Building and the Occidental Hotel, which have pages of their own.
+
+## The order of the photographs
+
+The pictures do not carry dates that can be trusted, but things in them do.
+
+| | What it has | Put in |
+|---|---|---|
+| EB | the first horse car, and an open lot west of the corner building | autumn of 1884 |
+| ED | deep snow, the bank corner across from the hotel | January 1885 |
+| DU | a board of the Daily Times, which began on May 3, 1886. No rail on the walk. The lot still open | late 1886 |
+| DV | bills for I. W. Baird's Minstrels. No rail. The lot still open. A bare tree | winter of 1886 to 1887 |
+| DW | bills for Nellie Boyd in Passion's Slave. The rail | March 1887 |
+| DX | barrels and a heap of earth in the street before the open lot | summer of 1887 |
+| DY | the Miles store on that lot | end of 1887 |
+| EA | the store, its steps and signs. The hotel being made longer | early 1888 |
+| DZ | the Korn Building at South Second | June 1889 |
+
+* **DW is the only one with a day.** [The Post-Intelligencer of March 20, 1887](https://www.loc.gov/resource/sn83045611/1887-03-20/ed-1/?sp=8) has Nellie Boyd at Frye's Opera House from March 23 to 25, with Passion's Slave on the first evening.
+* **DV is open.** Baird's company is in the paper on May 21, 1885, on June 9, 1887, and on March 1, 1888. The first is early for the three stores in the picture. The other two are after DW, and DV has no rail yet. So there may have been a visit that was not found.
+* **DX is open.** A bill on the pole begins with MONDAY. The rest was not read.
+
+## The cameras
+
+`python3 -m seattle.fits.fit_mill_street` solves six cameras together with the corners of the houses on both sides of the streets. The older fit used the Yesler-Leary Building alone, and houses on the other side of the street were up to 25 pixels off.
+
+| | Marks | Error at 900 pixels wide |
+|---|---|---|
+| DV | 84 | 2.0 |
+| DW | 62 | 2.2 |
+| DX | 26 | 2.1 |
+| DY | 21 | 3.3 |
+| EA | 27 | 2.1 |
+| ED | 5 | 2.2 |
+
+The error is the root of the mean square. To test the fit, each house was left out in turn and then looked for with the cameras of the rest. The stores 604 and 606 and the Masonic Hall came back within 1.3 pixels in DV and DW, the corner store within 1.3 in DV, 4.2 in DW and 5.2 in DY. The bank corner came back within 2 in EA, 7 in DX and 9 in ED. DU, DZ, EB and EC keep the cameras that they had.
+
+## The south side of Mill Street
+
+* **The line of the street.** All houses on the south side stand 1 to 3 m farther north in the photographs than on the maps. Korn's corner and the bank corner agree on one line.
+* **Schwabacher's store, LK0008.** Its front was moved 1 m.
+* **The low house with the bills, XA0009, and the drug store, XA0008.** Both are in EA only.
+* **The bank corner, XA0007.** Two floors of wood with a cut corner, a deep cornice on brackets, two urns and a tall sign on the roof. In DX the words UNION TICKET OFFICE are over the corner door, and the lawyers Peterson and Faden have the window above.
+* **The frame block, XA0011.** ED has a light front of two floors beside it, with one cornice over some 20 m. It stands on the ground of 17 Mill Street.
+* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it.
+* **The furniture store, XA0013.** The map has it clad in iron, and EA has FURN on a sign over the walk.
+* **The Korn Building, XA0010.** Three floors of brick at the corner of South Second, with a cut corner and a porch. DZ was taken on the day before the fire, from the corner across.
+
+## The north side of Mill Street
+
+* **The Miles store, LK0002.** EB, DU and DV look over an open lot to the wall of the Post Building. The reading of the map of 1884 had the store there already. Miles had a shop in the corner building in March 1887, for his name is at its foot in DW. The belts and the cornice of the front fit EA within 10 cm.
+* **The Post Building, LK0003.** Two floors, with pointed windows in pairs, balusters below them, a cornice on a cove and a round hood. Its west wall is of brick, with a painted board of a lumber company. The left part of the board is outside the picture.
+* **The walk, XA0014.** It is some 6 m wide and level with the doors of the store. Seven steps lead down at its west end. The clock of the jeweller hangs from a mast at the curb. EA and DX agree on it within half a pixel.
+* **The poles.** The one before the corner building meets in EA, DX and DZ within 1 pixel. The heights of the poles on both sides are measured in these three pictures.
+
+## Front Street at James
+
+* **602, XA0001.** A store of two floors at the corner, with a long wall on James Street that was let for bills. The map of 1884 still has the house of the Yeslers there.
+* **604 and 606, XA0002 and XA0003.** A plain front with the board of a dress maker, and a front with a cornice in two steps.
+* **608 and 610, XA0004.** Low shops of 1878 with new fronts under one roof over the walk.
+* **The Masonic Hall, XA0005.** The hall of 1878 with a false front, two cornices and a pediment.
+* **The curb, XA0006.** A dark pole, a pale one with five arms, a third with arms both ways, a lamp on a base of brick, a ramp, and a tree cut back to two stems.
+
+## What is guessed
+
+* The colours. All ten pictures are in one tone.
+* The months of building, except where the table above holds them.
+* The backs of all houses, and the shop fronts behind awnings, people and signs.
+* The words on bills and boards where they are too small to read are left out.
+
+## Still open
+
+* The two corners of the hotel that lie farther up Mill Street are 4 to 7 pixels off in DX and EA. Both cameras want the hotel shorter there.
+* DU, EB and EC were not solved again.
+* Front Street north of the Masonic Hall follows the maps.

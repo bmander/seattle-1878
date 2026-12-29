@@ -75,6 +75,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-yesler-city-hall.json`: the poles on Yesler and Third, and the steep walk at Fourth, from photograph EP. The fence beside it is in `fences.json`.
 - `yards-yesler-hill.json`: the bank below 227 Alder, the lots of 415 to 421 Terrace, 402 Fifth and 523 Terrace, two walks down Terrace, and the
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.
+- `yards-mill-street.json`: the walks, the poles and the bare ground of Mill Street and of Front Street at James,
+  from photographs DU to EA. The foot of James Street is here too, the rest of it in `streets.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
