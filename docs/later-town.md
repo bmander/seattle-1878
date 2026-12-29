@@ -56,6 +56,8 @@
 
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EU of about 1890, EV of about 1898 and EW of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.
 
+**The cove, the trestles and two houses on Twelfth** are fitted to BC and BS of 1882, BX, CG and CH. [Their page](research/beacon-railway.md) has the camera of BC, solved from the houses on the map of 1893, and tells what is measured and what is a guess.
+
 **The row of views from Beacon Hill** is EX of about 1890 and Wilse’s EY, EZ, FA and FB of about 1898, solved with EU and EV. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
 
 **The south flats** have five views of 1896 to about 1903, FC to FG, with the Bay View Brewery from the hill, the elevator by the bay and Spokane Avenue. FC to FF are weaker than most, and [their page](research/south-flats.md) says how weak. `seattle/fits/fit_south_flats.py` and `fit_tide_flats_1896.py` solve them.
