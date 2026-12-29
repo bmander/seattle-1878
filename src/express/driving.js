@@ -78,8 +78,8 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   }
   const { vehicles } = viewer.terrain;
   viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || fills(x, y) && !fills(pose.x, pose.y);
-  // The others clear the road before she goes out, and are back in the morning.
-  function clearRoad() { const away = !works.raising; if (cleared !== away) { cleared = away; for (const q of rivals) q.away = away; api.invalidate(); } }
+  // The others clear the road as soon as she has steam, and are back in the morning.
+  function clearRoad() { const away = !works.raising && stands(when.now); if (cleared !== away) { cleared = away; for (const q of rivals) q.away = away; api.invalidate(); } }
 
   function keep() {
     const now = JSON.stringify({ at: Date.now(), works: works.kept });
@@ -153,7 +153,6 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     aboard = false;
     timed();
     works.secure();
-    clearRoad();
     card.close();
     unmark();
     closeManual();
@@ -271,7 +270,8 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   function anew() {
     carry(null);
     works.cool();
-    for (const what of [clearWreck, clearRoad, spread]) what();
+    clearWreck();
+    spread();
     trail = [];
     if (aboard) seat = CAB;
     guide.reset();
@@ -438,7 +438,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
       if (what === "lit") say("It catches, and the smoke goes up the stack.", 4);
       if (what === "oil") click(0.3);
       if (what === "out") say("The fire is out. It wants wood again, and a match.", 6);
-      if (what === "up") { say(`A hundred pounds, and it is ${oclock(when.hour)}. She has steam enough to go.`, 7); clearRoad(); }
+      if (what === "up") { say(`A hundred pounds, and it is ${oclock(when.hour)}. She has steam enough to go.`, 7); }
       if (what === "arrive") arrived(detail);
       if (what === "bump") say("That was hard on the cars. Gently!", 4);
       if (what === "wreck") mourn(detail);
@@ -520,13 +520,14 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     },
     step(dt, now) {
       const far = distance(), near = available() && far < SEEN;
+      clearRoad();
       if (!near) {
         const was = !!model?.group.visible;
         if (aboard) leave(true);
         if (model) model.group.visible = false;
         if (mine[0]) mine[0].away = false;
         // In a year without her she is put back where she belongs.
-        if (!stands(when.now) && works.s !== works.home) { works.cool(); spread(); clearRoad(); }
+        if (!stands(when.now) && works.s !== works.home) { works.cool(); spread(); }
         calls.end();
         voices.update([], dt, clock);
         while (steam.busy) steam.update([], 0.5, viewer.camera);

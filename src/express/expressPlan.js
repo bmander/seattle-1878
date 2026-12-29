@@ -53,7 +53,7 @@ export function nearest(line, [x, y]) {
 }
 export const FRONT = [-469.8, -424]; // where the pilot stands on record, beside the depot
 export const COVE = [-1019, 2506]; // where it stops on the trestle at Smith Cove
-export const STAND = 22; // metres to either side of it that will do
+export const STAND = 22; // metres short of it that will do. The road ends soon after it
 
 // The cars as the fleet has them, from the engine back: [model, length, from its middle to a truck, the gap before it].
 export const cars = [["tender-np", 6.4, 1.7, 0.25], ["baggage", 15.4, 5.3, 0.7], ["coach", 16.4, 5.7, 0.7], ["coach", 16.4, 5.7, 0.7]];

@@ -45,7 +45,7 @@ export class Guide {
   // --- From a cold boiler to steam. ---
   cold(d, hand) {
     if (!d.tried) return { part: LOOK, thing: "tryCocks", act: press, title: "Is there water in her?", text: "Open the three small taps beside the fire door. Water has to come at the lowest one.", why: "Nobody lights a fire before that. A firebox with no water over it is burned in minutes." };
-    return this.lay(d, hand) ?? this.oil(d, hand) ?? this.wait(d);
+    return (d.fireman ? null : this.lay(d, hand)) ?? this.oil(d, hand) ?? this.wait(d);
   }
   lay(d, hand) {
     const { fire, ctl } = d, part = FIRE;

@@ -56,8 +56,11 @@ export class Express extends Locomotive {
   // What is left of the way to the next stop, in metres the way she goes there.
   get goal() { return this.leg === "out" ? this.cove : this.home; }
   get togo() { return this.leg === "out" ? this.cove - this.s : this.s - this.home; }
+  // Nobody is aboard any more, so she stands where she is.
   secure() {
     const { ctl } = this;
+    this.v = this.rim = this.rake.v = 0;
+    this.slipping = false;
     Object.assign(ctl, { throttle: 0, whistle: 0, bell: false, sand: false, blower: 0, door: false, hand: 1, valve: this.charged ? 0.6 : 0 });
     ctl.feeds.fill(0);
   }
@@ -135,7 +138,7 @@ export class Express extends Locomotive {
     this.watch();
     this.wear(dt);
     if (abs(this.v) > 0.02 || this.wrecked) return;
-    if (this.leg !== "done" && this.travelled > 200 && abs(this.togo) < STAND && this.ctl.throttle < 0.02) this.arrive();
+    if (this.leg !== "done" && this.travelled > 200 && this.togo < STAND && this.ctl.throttle < 0.02) this.arrive();
   }
   arrive() {
     this.say("arrive", this.leg);
@@ -183,6 +186,15 @@ export class Express extends Locomotive {
     this.tooting = this.ctl.whistle > 0.3 && this.pressure > 60 ? this.tooting + dt : 0;
     if (this.tooting > 0.4) this.warned = this.clock;
     if (!this.fireman) return;
+    // A cold grate wants wood and a match first. He sees to that as well.
+    const { fire, hands, ctl } = this;
+    if (!fire.lit) {
+      if ((hands.wait -= dt) > 0) return;
+      hands.wait = 3;
+      ctl.damper = 1;
+      ctl.door = !fire.wood;
+      return void (fire.wood ? this.light() : this.lay());
+    }
     // He has the fire and the water, and leaves the brakes to the engineer.
     const { brakes, brakesTo } = this;
     super.crew(dt);

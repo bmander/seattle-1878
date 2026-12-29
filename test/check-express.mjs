@@ -431,5 +431,40 @@ await check("the train is not there before its time, and in nobody's way", () =>
   Object.assign(pose, { x, y });
   assert(!viewer.terrain.vehicles(x, y), "whoever is in there gets out again");
 });
+await check("a fireman lights a cold grate himself", () => {
+  const d = express(), guide = new Guide();
+  d.tried = d.fireman = true;
+  assert(!["wood", "match", "coal", "door"].includes(guide.next(d).thing));
+  run(d, 120);
+  assert(d.fire.lit && d.fire.fuel > 0.2 && !d.stays);
+});
+await check("a stand past the mark is an arrival as well", () => {
+  const d = express();
+  d.s = d.cove + 40;
+  d.travelled = 3000;
+  run(d, 0.2);
+  assert.equal(d.leg, "back");
+});
+await check("the road is clear for steam that a reload has brought back, and only then", () => {
+  for (const k in store) delete store[k];
+  const v = visitor(), { place, go } = v, rival = (q) => q.things.find((x) => x.record.id === "R-lakeshore-2").away;
+  place.show("express");
+  go(0.2);
+  place.works.lay(), place.works.light(), (place.works.ctl.door = true);
+  for (let i = 0; i < 4; i++) place.works.coal();
+  place.works.pass(86400);
+  // Somebody takes the visitor off her on the way.
+  Object.assign(place.works, { v: 9, rim: 9 });
+  place.leave(true);
+  assert(!place.works.moving);
+  const w = visitor();
+  w.go(0.2);
+  assert(!w.place.works.raising && rival(w));
+  const was = when.at;
+  when.to(was + 6 * 365.25);
+  w.go(0.2);
+  assert(!rival(w));
+  when.to(was);
+});
 spare.stop?.();
 finish("Express");
