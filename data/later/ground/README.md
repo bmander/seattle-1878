@@ -14,6 +14,10 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   line, `foot` the gap below the boards. `ledge` is a white ledge so many metres below the top,
   `base` the height of a white base board, `posts` the places of white posts with caps, in metres
   along the line, and `paint` can be grey. `board` is the width of a board and `gap` the space beside it.
+  along the line, and `paint` can be grey. `band` is the height of one broad board along the
+  top, `thick` the size of posts without a cap. With `timber` there are no boards at all, but one
+  straight beam so high from point to point, its middle at `level`.
+- A street of earth has grass at its sides. `bare` says that a photograph shows none.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
 - `yards-third-avenue-1903.json`: the trees, the poles and the open lots along Third Avenue in photograph CY. Written by
@@ -27,6 +31,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-fremont-1902.json`: stumps, trunks, firs and thickets on the logged slope of Queen Anne Hill, the firs on the sky line
   behind Fremont and the brush below it, read from photographs FH and FI. `python3 -m seattle.fits.fit_fremont_slopes --write`
   makes the whole file. The clearings `C-1902-…` in `cleared.json` go with it.
+- `yards-fremont-1903.json`: the poles, rail, brush, fruit trees and the walk that photographs IE and IF of 1903 show in
+  Fremont, and the fences of two homes. The curve of the track in IF is in `carlines.json`.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
@@ -42,6 +48,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   Its posts stand on the right of the line.
 - `pike-hill.json`: the hillside of cabins between Pike and Stewart. A yard with `spots`, heights that
   `python3 -m seattle.fits.fit_pike_hill --write` reads from a photograph, three stairs, brush and a fence.
+- `yards-judkins-1884.json`: the open lots, fences and street trees at Pike, Union and Third and the wood below the
+  university, read from photographs U and CO.
 - `yards-denny-swale-1892.json`: the lots between Pike and Olive, Sixth and Ninth, from the feet of the houses in
   photograph CT and the heights printed in 1893.
 - `yards-belltown-1884.json`: the lots at Front and Virginia with the fill of that street, fences, stumps, burnt trunks and brush,
@@ -54,6 +62,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and Fifth late in 1890, read from photograph CX.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
+- `yards-south-of-jackson.json`: the level lot of the Academy of the Holy Names, read from photographs JU and JW,
+  and two lots below it from JU.
 - `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
   photograph CR. `python3 -m seattle.fits.fit_yesler_mansion --write` makes the whole file. Its paths are in `streets.json`.
 - `yards-lake-union.json`: fences, poles, firs and shrubs about the south end of Lake Union, read from photographs JC, JD, JF, JG and JH.
@@ -80,6 +90,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the brush, trees, fences and poles, read from photographs BG and BD.
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
+- `yards-south-seattle-mill.json`: the poles, the trestles over the flats and the narrow trestle at Spokane Avenue, read from
+  photograph FF. `python3 -m seattle.fits.fit_south_seattle_flats --write` makes the whole file.
 - `yards-grant-street.json`: bare piles, a narrow trestle, planks and the deck of the south row, read from
   photographs EU, EV and EW. Also the railroad beside Spokane Avenue, from FF.
 - `yards-alki.json`: the pier, the field, the orchard and the stumps of Alki Point. Its roads and Spokane Avenue are in `streets.json`.
@@ -97,7 +109,10 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at
   Cherry, from photographs DA and CZ.
+- `yards-pioneer-square.json`: the open street at Second South and Yesler and the walk before the Seattle Theatre, from photographs KD and KC.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
+- `yards-south-seattle.json`: the yard of the Bay View Brewery, the hill south of it before and after it was washed, the sand of the
+  South Canal, poles and trees, from photographs EL, EM, EN and FC (`seattle/fits/bay_view_ground.py` writes the heights) and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
 - `yards-twelfth-avenue-south.json`: trees, thickets, stumps and a fence on the slope below Beacon Hill, read from photograph EX,
   and two poles on Twelfth in FA. The road, the tracks and the board walk of EX are in `streets.json`, `VC0101` to `VC0105`.
@@ -113,7 +128,8 @@ estimated from the corners beside them.
 
 `crossings` true gives a street planks across it where it begins or ends at another, and false leaves them
 out along it. `wires` is the first year of the
-poles that the program sets along a street with shops, where a photograph shows none before.
+poles that the program sets along a street with shops, where a photograph shows none before. `unwired` is the
+year in which they go, because a photograph gives the real ones from then on.
 
 `start` is the best single year inside `built`. What lies beyond the Sanborn sheets rests on
 Koch and on the present street, and is good to about 100 m.

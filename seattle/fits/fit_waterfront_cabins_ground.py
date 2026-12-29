@@ -66,7 +66,7 @@ def main():
             z = float(height(x1, y1))
             if np.isnan(z) or -416 < x1 < -394.5:      # West Street
                 continue
-            if -397 < x1 < -375 and abs(y1-320.9) < 2.2:      # the long stair
+            if -397 < x1 < -375 and abs(y1-320.9) < 2.2 or -397 < x1 < -387 and abs(y1-391.8) < 1.6:      # the stairs
                 continue
             if any(abs((x1-a)*c+(y1-b)*s) < w+1 and abs((y1-b)*c-(x1-a)*s) < d+1 for a, b, w, d, c, s in houses):
                 continue

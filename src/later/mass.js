@@ -157,7 +157,8 @@ function roofOf(kit, m, masses, alone) {
       const far = run ? (side === "front" ? m.f - o.f : o.b - m.b) : side === "left" ? m.l - o.l : o.r - m.r;
       const at = (x) => (run ? [(m.l + m.r) / 2, side === "front" ? m.f - x : m.b + x] : [side === "left" ? m.l - x : m.r + x, (m.f + m.b) / 2]);
       while (e < far && o.roof !== "flat" && roofAt(o, ...at(e + 0.02)) < z + rise - 0.02) e += 0.2;
-      ends.push(Math.min(e, Math.max(0, far)));
+      // One that never does so is lower all along, so this roof ends at its own wall.
+      ends.push(e < far ? e : m.flush === side ? 0 : over);
     }
     kit.gable(rect, z, rise, { along, over, ends, skin, trim, verge: m.clip ? undefined : m.verge, clip: m.clip });
     if (m.roof === "monitor") {

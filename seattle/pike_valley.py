@@ -638,7 +638,32 @@ def lane_shed(s):
     s.door('front', (.85, 1.95), (.02, 1.45), paint=3, case=.06)
 
 
-SITES = dict.fromkeys(('S386', 'S801', 'S811', 'S833', 'S844', 'S893', 'S1717', 'S1792', 'S1794', 'S1795', 'S1796', 'S1805'), board_shed)
+def railway_shed(s):
+    """S801. BB: grey boards under a pale roof, a white door and a white shutter near the east end of the south side."""
+    closed_shed(s, GREY)
+    s.boards('front', wide=.3, out=.04, paints=PALE)
+    s.door('right', (5.35, 6.85), (0, 2.25), paint=3, case=.08)
+    s.door('right', (8.05, 9.35), (.85, 2.2), paint=3, trim=19, case=.08)
+
+
+def beach_box(s):
+    """S1718. A plain box of pale boards, in AY and in BB."""
+    s.drop('door')
+    board_shed(s, [(1, 20), (24, 24), (1, 14), (19, 28)])
+
+
+def beach_house(s):
+    """S809. BB and AY: a wide dark porch let into the south side, with a post, and white walls beside it."""
+    s.drop('door', 'front sash', 'landing', 'porch', 'deck')
+    grey_roof(s)
+    s.add('slab', 'front', [.35, 4.2], x=[.12, 6.3], y=[-.14, .02], paint=5, light=5)
+    for a, b in ((.02, .14), (4.05, 4.75), (6.2, 6.34)):
+        s.add('slab', 'front', [0, 4.25], x=[a, b], y=[-.3, .02], paint=1, light=28)
+    s.add('slab', 'front', [3.45, 4.2], x=[4.75, 6.2], y=[-.26, .02], paint=1, light=24)
+    s.add('slab', 'front', [0, .55], x=[.02, 6.34], y=[-.34, .02], paint=1, light=22)
+
+
+SITES = dict.fromkeys(('S386', 'S811', 'S833', 'S844', 'S893', 'S1717', 'S1792', 'S1794', 'S1795', 'S1796', 'S1805'), board_shed)
 SITES |= dict.fromkeys(('S1793', 'S1806'), small_shed)
 SITES |= {'S1792': yard_gable, 'S1793': outhouse, 'S1794': window_shed, 'S844': slot_shed, 'S281': lane_shed}
 SITES |= dict.fromkeys(('S1795', 'S1796', 'S1805'), closed_shed)
@@ -652,7 +677,7 @@ SITES |= {
     'S1803': lambda s: hen_house(s, wide=.2, gap=.3, paints=PALE+[(19, 26)]),
     'S1804': lambda s: hen_house(s, mix=[(.52, DULL+[(1, 4)]), (1, NEW)], wide=.22, gap=.12, hatch=((1.18, 1.46), (1.12, 1.6))),
     'S807': lambda s: white_pair(s, ((1.8, 2.62), (1.6, 3.1)), ((6.75, 7.55), (1.6, 3.1))),
-    'S828': white_shed, 'S285': valley_cottage, 'S284': tall_valley_house, 'S845': hipped_house,
+    'S828': white_shed, 'S801': railway_shed, 'S1718': beach_box, 'S809': beach_house, 'S285': valley_cottage, 'S284': tall_valley_house, 'S845': hipped_house,
     'S846': second_street_house, 'S847': second_street_ell, 'S851': university_house, 'S287': third_street_house,
 }
 
@@ -669,7 +694,9 @@ def dress(key, made, row, floor):
 NO_FENCE = {(-256, 326, -256, 361), (-269, 325, -269, 354), (-270, 354, -300, 354)}
 # Boxes [west, east, south, north] where W and V show grass between the trees that
 # data/glover/ground_yards.json lists one by one.
-OPEN = [(-291, -221, 194, 372), (-203, -145, 197, 300)]
+OPEN = [(-291, -221, 194, 372), (-203, -145, 197, 300),
+        # BB sees these two houses from the water with only brush before them.
+        (-425, -401, 254, 272), (-405, -384, 156, 171)]
 
 
 def bare(x, y):

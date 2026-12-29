@@ -502,6 +502,8 @@ h.hole(2690, 1740, 2712, 1780, trim='white', open=True)
 h.patch(2744, (1812, 1812), 2970, (1930, 1932), 'boards/weathered', out=0.1)
 h.deck(2970, (1824, 1830), 3306, 1.4, posts=3)
 h.patch(2990, 1828, 3316, 1850, 'black', on=-0.02).patch(3006, 1850, 3310, 1894, 'boards/tan', on=-0.03)
+# Steps down the bank to West Street.
+h.stair(2672, 2004, 2672, 2160, on=-10.3, on2=-15.7, wide=1.0, skin='grey', rail=False)
 
 # Cabin 6, with a lean-to at either end over a whitewashed base.
 h = House('PK0158', -383.0, 374.4, paint='weathered', trim='weathered')
@@ -530,12 +532,15 @@ h.hole(6574, 2220, 6628, 2326, trim='weathered', sash='white').hole(6748, 2232, 
 for u in (6430, 6524, 6640, 6694, 6726, 6840):
     h.pole(u, 2384, 2470, on=0.1, thick=0.14)
 h.deck(6430, (2380, 2388), 6846, 1.2, posts=4)
+h.patch(6436, 2388, 6846, 2446, 'black', on=-0.02).dark(6450, 2284, 6514, 2362, on=0.4, ring=0)
+# A paper on the rail of West Street below it.
+h.patch(6314, 2455, 6362, 2530, 'cream', on=-5.5)
 
 h = House('PK0168', -423.2, 362.3, paint='weathered', trim='weathered')
 h.box(4706, (2322, 2330), 5036, (2460, 2462), 4.5, roof='lean', up='back', rise=0.5, over=0.2, foot=h.front(4900, 2462, 0)[1])
 for u in (4712, 4830, 5020):
     h.pole(u, 2460, 2580, on=0.1, thick=0.16)
-h.patch(4706, 2462, 4830, 2570, 'boards/weathered', out=0.04)
+h.patch(4706, 2462, 4830, 2570, 'boards/weathered', out=0.04).patch(4832, 2466, 5016, 2540, 'black', on=0.6)
 
 # Cabin 26, two floors, and the lower roof before it.
 h = House('PK0327', -419.8, 352.6, paint='weathered', trim='weathered')
@@ -718,8 +723,17 @@ h.pole(4768, 3025, 3400, on=a+1, thick=0.34, skin='grey').pole(5112, 3090, 3400,
 h.line(4668, 3218, 5132, 3074, on=a+0.8, on2=b+0.8, wide=0.08, skin='black')
 h.line(4668, 3218, 4748, 3180, on=a+0.7, wide=0.3, high=0.34, skin='grey')
 h.line(4772, 3234, 5092, 3402, on=a+0.7, on2=b+0.7, wide=0.24, skin='grey').line(4876, 3290, 5092, 3098, on=a+0.6, on2=b+0.6, wide=0.24, skin='grey')
-# A tall ladder before the fish market and one down to the water.
-for u0, u1, top, low, step, on in [(5475, 5558, 2860, 3390, 48, edge(5500)+2), (6436, 6475, 3475, 3860, 36, edge(6455, 0.7))]:
+# A pile driver stands before the fish market: two leads with rungs between them, and stays to both sides.
+on = edge(5500)+2
+for u in (5481, 5550):
+    h.pole(u, 2146, 3392, on=on, thick=0.2, skin='black')
+for u0, u1 in [(5458, 5285), (5566, 5724)]:
+    h.line(u0, 2154, u1, 3390, on=on+0.1, on2=on+2.2, wide=0.14, skin='weathered')
+h.line(5400, 2382, 5610, 2382, on=on+0.3, wide=0.12).line(5462, 2150, 5570, 2150, on=on, wide=0.3, skin='black')
+for v in range(2190, 3390, 40):
+    h.line(5481, v, 5550, v, on=on, wide=0.05)
+# A ladder down to the water.
+for u0, u1, top, low, step, on in [(6436, 6475, 3475, 3860, 36, edge(6455, 0.7))]:
     for u in (u0, u1):
         h.pole(u, top, low, on=on, thick=0.09)
     for v in range(top+20, low, step):
@@ -733,12 +747,13 @@ for u0, v0, u1 in [(9780, 3310, 9850), (9800, 3260, 9870), (9850, 3215, 9925), (
 # A house on a scow, tied up south of the slip. The water in DD is about 2.2 m under high tide, by the feet of the posts.
 # The sea of the scene stands at high tide, so the scow is lifted by that much, 200 rows here.
 h = House('VD0011', -556.0, 356.0, paint='weathered', trim='weathered')
+h.floats = True
 up = 200
-h.box(5344, 3532-up, 5776, 3664-up, 4, at=0.6, roof='none')
+h.box(5344, 3532-up, 5776, 3664-up, 4, at=0.6, roof='none', foot=h.front(5500, 3672-up, 0)[1])
 h.v = 0
-h.box(5270, 3672-up, 5865, 3780-up, 5.2, at=0, roof='none', main=None, paint='weathered')
+h.box(5270, 3672-up, 5865, 3780-up, 5.2, at=0, roof='none', main=None, paint='weathered', foot=h.front(5500, 3780-up, 0)[1]-0.3)
 h.patch(5270, 3672-up, 5865, 3736-up, 'boards/cream', on=0)
-h.box(5325, 3512-up, 5785, 3532-up, 4.8, at=0.2, roof='none', main=None, paint='grey')
+h.box(5325, 3512-up, 5785, 3532-up, 4.8, at=0.2, roof='flat', main=None, paint='grey', foot=h.front(5500, 3532-up, 0)[1])
 h.dark(5372, 3596-up, 5432, 3640-up, on=0.58).pole(5480, 3462-up, 3520-up, on=2, thick=0.35)
 
 # ---------------------------------------------------------------- south of Pike Street

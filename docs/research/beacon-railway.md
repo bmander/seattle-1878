@@ -38,9 +38,9 @@ The records BE0218 and BE0254 take over from S1720 and S1721 in 1880. Those had 
 
 ## The cove
 
-* **The line of the Columbia & Puget Sound** at the foot of the hill (XC1007) is read from BX, CG and CH, which agree within 3 m. It lies up to 10 m east of the track of 1893. The old model of Beacon Hill drew a second trestle beside it, on a rougher course. That one is gone.
+* **The line of the Columbia & Puget Sound** at the foot of the hill (XC1007) is fitted to 21 points of its deck in BX and CH together, and passes them all within 3 px. It lies up to 10 m east of the track of 1893. The two pictures also tell its height: the curve lay lower than the yard of the railways, best at -54.3 with 0.2 m of doubt. The high water of the scene, -54.65, would come up to the ties there, so it is drawn at -53.7. The old model of Beacon Hill drew a second trestle beside it, on a rougher course. That one is gone.
 * **The broad trestle** (XC1004) carries the yard of the railways from 1883. It is 15 to 18 m wide and shows a dark closed side to the cove in BX and CH.
-* **The narrow trestle of close piles** with its shelter, the hut on a float, the rows of piles and the booms (XC0006) are measured in BX and CH. Their tops lie at -52.5 to -53 and the water at -57.4, which is low tide. The scene has high water.
+* **The narrow trestle of close piles** with its shelter, the hut on a float, the rows of piles and the booms (XC0006) are measured in BX and CH. Their tops lie at -52.5 to -53 and the water at -57.4, which is low tide. The scene has high water. Its rows of piles are drawn out to 750 m from the eye only, so the farther ones that BX shows are in the records and not on the screen.
 * **The single fir** stands behind the seven cottages, at [-107.8, -1375.3], and not at the curve of the trestle. The lines of sight of BX with CG and with CH cross within 1.5 m of each other.
 * **The seven cottages** (TF0372 to TF0383) have their floors 2 to 4 m above the old ground. The bank is raised (XC1006), and the open water comes close behind them as in all three pictures.
 * **The board houses at Dearborn Street** (TF0409, TF0388 and TF0408) stand on the map of 1888. BX and CH show them already, the dark house with two storeys, eave 5.6 m over the ground, and a long lean-to. The small shed VB0019 stood 16 m off and is mended.
@@ -65,5 +65,6 @@ The logs behind the boom (XC0003) and the lumber on the wharf (XC0004) lie where
 
 * The pair of houses on Twelfth could move 2 to 3 m east as a whole, see above. AU has not been solved again.
 * The south side of the first mill is not in any picture.
-* BS has a plank deck with a rail in its right foreground and drift logs beside the track. They are not modelled.
+* BS has railings along the plank deck in its foreground. They are not modelled. The timbers moored along the curve are. The forked track of the wharf lies 1 to 3 m off BS.
+* At Seventh and Weller, BX and CG have a small white gable and a larger house beside it. The gable lies 2.5 m from JA0348 of the map of 1888, with its eave at -45.4 and its ridge at -42.9. The larger house may be JA0349 or stand where JA0519 is. The pictures have 2 px for a metre there and cannot tell, so all three keep the heights of the rule.
 * CG has a gabled coal shed at the gas works, that of the map of 1888, already in 1885.
