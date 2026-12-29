@@ -221,6 +221,14 @@ function goBefore(site, asked = when.now) {
   // On a narrow screen the panel would hide what one came to see.
   if (innerWidth > 760) inspector.show(site, 0);
 }
+function step(at, yaw, year) {
+  walkAgain();
+  if (when.set(year) === false) return;
+  const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
+  if (!Number.isFinite(terrain.height(x, y))) return;
+  stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
+}
+let aboutPrecision = null;
 function openMap(more = {}) {
   keys.clear();
   input.reset();
@@ -230,13 +238,7 @@ function openMap(more = {}) {
     stand(place, year) { walkAgain(year); stand(place); },
     visit(key, year) { walkAgain(year); visit(key); },
     go: goBefore,
-    step(at, yaw, year) {
-      walkAgain();
-      if (when.set(year) === false) return;
-      const [x, y] = terrain.valid(...at) ? at : footing?.(terrain, ...at) ?? at;
-      if (!Number.isFinite(terrain.height(x, y))) return;
-      stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
-    },
+    step,
     // A photograph keeps its own date.
     date(year) {
       if (pose.photo) return;
@@ -552,6 +554,16 @@ function wire() {
     $("millEstimate").hidden = !evening(when.now);
     $("millEstimate").textContent = `From where you stand, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts.`;
     $("notes").showModal();
+    // How precise the scene is, for those who ask.
+    aboutPrecision ??= import("./precision/panel.js").then(({ precisionPanel }) => precisionPanel($("precision"), {
+      go(at, year) { $("notes").close(); step(at, null, year); },
+      photo(letter) { $("notes").close(); comparison.open(photos.findIndex((q) => q.letter === letter)); },
+    })).catch((error) => {
+      console.error(error);
+      $("precision").replaceChildren("The precision map did not load. Close this and open it again to try once more.");
+      aboutPrecision = null;
+    });
+    aboutPrecision.then((panel) => panel?.show(when.now));
   };
   for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();
   $("film").onchange = invalidate;

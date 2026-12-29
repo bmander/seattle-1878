@@ -47,6 +47,7 @@ main { flex: 1; min-height: 0; display: flex }
 .shot .im { position: relative; overflow: hidden; border-radius: 3px; background: var(--deep) }
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover }
 .shot:hover .im, .shot.on .im { outline: 2px solid var(--gold); outline-offset: 1px }
+.rating i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1px solid var(--border); border-radius: 50% }
 .shot b, .shot small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .shot b { padding-top: 5px }
 .shot .loose { color: var(--gold) }

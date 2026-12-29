@@ -36,6 +36,7 @@ import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
+import { geojson, packed as packPrecision, precision } from "./src/precision/bake.mjs";
 import { SHARE, social } from "./src/brand/social.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
@@ -48,7 +49,7 @@ if (!existsSync(baked) || !existsSync(placed)) {
 const age = (file) => statSync(file).mtimeMs;
 const [newest] = ["seattle", "data"]
   .flatMap((folder) => readdirSync(folder, { recursive: true }).map((f) => folder + "/" + f))
-  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/(studio|alki)\.json$/.test(f))
+  .filter((f) => /\.(py|json)$/.test(f) && !/^(seattle\/(blender|fits|studies|tools)|data\/first)\/|^data\/(studio|alki|precision)\.json$/.test(f))
   .sort((a, b) => age(b) - age(a));
 if (age(newest) > age(baked)) console.warn(`${newest} is newer than the baked town. If it changes the town of 1878, run python3 -m seattle.town.`);
 
@@ -117,7 +118,7 @@ for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.
 const html = read("src/index.html", "utf8").replace(
   "/*CSS*/",
   () =>
-    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css"].map((f) => read(f, "utf8")).join("\n"),
+    ["src/style.css", "src/engines/cab.css", "src/machinery/manual.css", "src/exchange/scanBook.css", "src/inventory.css", "src/precision/panel.css"].map((f) => read(f, "utf8")).join("\n"),
 );
 // The building register, on the Sanborn maps.
 await build({ entryPoints: ["src/survey/register.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "register.js" });
@@ -241,8 +242,13 @@ write(dir + LAND_FILE, first);
 // Where the old maps show a building, for its panel.
 write(dir + OLD_MAPS, gzipSync(read(placed), { level: 9 }));
 // All photographs, on a page of their own with a contact sheet and timelines.
-const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz"))));
-write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings: readJSONgz(dir + "survey/sightings.gz") })));
+const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz")))), sightings = readJSONgz(dir + "survey/sightings.gz");
+// How precisely the scene is known, for the page about it, the photographs and `npm run precision`.
+const precise = precision({ records: later.records, sightings, ground: dir + "survey/seen/ground.gz" });
+write(dir + "survey/precision.gz", gzipSync(packPrecision(precise), { level: 9 }));
+write(dir + "survey/control-points.geojson", JSON.stringify(geojson(precise)));
+write("build/precision.json", JSON.stringify({ summary: precise.summary, photos: precise.photos, work: precise.work }));
+write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings, ratings: precise.photos })));
 await build({ entryPoints: ["src/photographs/index.js"], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + "photographs.js" });
 write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))

@@ -129,7 +129,7 @@ Results are grouped by estimated sightline, then sorted by image pixels per metr
 
 The button beside it opens [all photographs](http://127.0.0.1:3000/photographs.html), a page of its own that loads without the town. It has three views:
 
-- **[Contact sheet](http://127.0.0.1:3000/photographs.html):** every photograph on one page, by period or by where it was taken. Type the name of a building, and the photographs that show it stay lit with a frame around it.
+- **[Contact sheet](http://127.0.0.1:3000/photographs.html):** every photograph on one page, by period, by where it was taken or by [precision](http://127.0.0.1:3000/photographs.html?by=precision). Under each is how closely the scene agrees with it. Type the name of a building, and the photographs that show it stay lit with a frame around it.
 - **[Timeline](http://127.0.0.1:3000/photographs.html?view=years):** every photograph in the year in which it was most likely taken. Point at one to read why. The strip below shows how sure that is, against the number of buildings in the model. Drag it to move through the years. A gold date can be off by more than four years.
 - **[One building](http://127.0.0.1:3000/photographs.html?view=building&site=S001):** when it stood, what is known of it, and each photograph that shows it, cut to the building and in order. Distant glimpses are left out until one asks for them.
 
@@ -165,6 +165,8 @@ All 54 camera funnels share a static buffer of 432 gold line segments in world c
 The four corner rays in `src/survey/photoGeometry.js` use the right, up and forward axes, horizontal field of view and aspect of the registered photograph. The wireframe extends 8 metres along the optical axis from each station. Its width and height follow the lens and scan proportions. The wireframes keep the same dimensions as you walk and zoom. The renderer moves to the selected camera with quaternion interpolation, respecting reduced motion. It uses the same full-window canvas throughout. The selected scan sits over its projected rectangle with a dimmed margin of the model visible beyond it. `npm test` checks all four corners and the reprojection of each measured feature for desktop, phone and the Details layout at two crop levels.
 
 ## The limits of the scene
+
+The button with an **i** has a map of how precise the scene is, by place and year. Click a square or a control point to read what is known of it. [How precise the scene is](precision.md) explains it.
 
 One can walk wherever something is modelled: First Hill, the streets to Lake Union, Belltown, Beacon Hill, the beach at Marion, and the wharves. The limits are the tide line, the walls of buildings, and 150 m from the nearest building or street. The coal wharf at Pike and the wharves above are open to their ends.
 

@@ -1,5 +1,6 @@
 // What the three views of the photographs share.
 import { h } from "../dom.js";
+import { colorOf } from "../precision/scale.js";
 import { keyOf, plain, ranked } from "../search.js";
 import { loose } from "./years.js";
 
@@ -16,7 +17,8 @@ export const leads = (photo, building, className, ...inside) => h("a", {
 export const small = (photo) => `survey/sheet/${photo.letter}.webp`;
 export const shot = (photo, building) => leads(photo, building, "shot",
   h("span", { className: "im" }, h("img", { loading: "lazy", decoding: "async", alt: "", src: small(photo) })),
-  h("b", {}, photo.title), h("small", { className: loose(photo) ? "loose" : "" }, photo.date));
+  h("b", {}, photo.title), h("small", { className: loose(photo) ? "loose" : "" }, photo.date),
+  h("small", { className: "rating", title: photo.rating.long }, h("i", photo.error === null ? {} : { style: "background:" + colorOf(photo.error) }), photo.rating.short));
 
 // The box to find a building in, with what it finds. `choose(null)` hears that it was emptied.
 export function finder(data, words, choose) {

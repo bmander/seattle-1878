@@ -12,6 +12,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "precision": "node src/precision/list.mjs",
     "test": "node test/all.mjs"
   },
   "devDependencies": {

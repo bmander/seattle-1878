@@ -42,8 +42,9 @@ def known():
 
 def view(tie, bent, weights, found):
     """A tie as numbers. `bent` are its corners where the weights apply, see oldMaps.js, and the last
-    three weights are those of a plane."""
-    return dict(plane=tie.plane.ravel().tolist(), at=rounded(tie.town, 2), bent=rounded(bent, 5), weights=rounded(weights, 5), known=found)
+    three weights are those of a plane. `missed` says how many metres each corner is off when the
+    others alone make the tie, for src/precision/."""
+    return dict(plane=tie.plane.ravel().tolist(), at=rounded(tie.town, 2), bent=rounded(bent, 5), weights=rounded(weights, 5), missed=rounded(tie.misses(), 1), known=found)
 
 
 def export(root):

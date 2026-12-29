@@ -35,7 +35,7 @@ async function start() {
   function read() {
     const query = new URLSearchParams(location.search);
     state.view = Object.hasOwn(views, query.get("view")) ? query.get("view") : "sheet";
-    state.by = query.get("by") === "place" ? "place" : "";
+    state.by = ["place", "precision"].includes(query.get("by")) ? query.get("by") : "";
     state.building = known.get(query.get("site")) ?? null;
   }
   function render() {
