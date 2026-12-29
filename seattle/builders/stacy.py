@@ -4,6 +4,7 @@ Peterson S and AD constrain the visible roof. Peiser and Judkins resolve the
 carpentry. The northern return, service ell and garden terrace are interpretations.
 """
 from math import ceil, hypot
+from seattle.builders import hillside_1878
 from seattle.grades import grades
 from seattle.builders.middle_distance import tree
 
@@ -85,6 +86,8 @@ def build(t,parts,peak):
     for face in [(sw,se,D,A),(se,ne,D),(nw,sw,A,U)]:
         F(15,*face)
         board(*face[:2],.155)
+    for face in [(nw,sw,A,U),(sw,se,D,A)]:hillside_1878.slope(t,*face,hillside_1878.GREY,85)
+    lod()
     def dormer(tip,span,side,setback):
         # Under the dormer the hip plane closes the attic. Extend the
         # slates into the hip to meet it along both valley lines.
@@ -164,14 +167,15 @@ def build(t,parts,peak):
         for k in range(1,ceil((n-s)/.166)):
             B(16,(l+r)/2,s+k*.166,floor-.002,r-l,.009,.006)
         lod()
-    # The paired uprights carry capitals, forked braces and a shallow
-    # frieze. Small crossed panels sit above, between the capped newels.
+    # The paired uprights carry capitals, forked braces and a shallow frieze.
     def veranda(side,length):
         def pt(u,h,off=0):
             return (px+u,py+off,h) if side else (px+off,py+u,h)
         def bar(u,h,w,d,b,off=0):
             B(4,*pt(u,h,off),*((w,d) if side else (d,w)),b)
-        for base,h,thick in [(-.237,.226,.157),(.014,.061,.094),(.539,.067,.122)]:
+        # S shows a plain white board along the edge of the roof, without the
+        # railing of the prints of 1886.
+        for base,h,thick in [(-.237,.226,.157),(0,.55,.094)]:
             bar(length/2,roof+base,length,thick,h)
         # The gallery stays level while its sill climbs away from the ground.
         B(16,*pt(length/2,floor-.39,.12),*((length,.18) if side else (.18,length)),.19)
@@ -186,8 +190,6 @@ def build(t,parts,peak):
                     t.pole(16,pt(u, floor-1.11,.12),pt(u+.73,floor-.35,.12),.077,N=4)
                     t.pole(16,pt(u+step,floor-1.11,.12),pt(u+step-.73,floor-.35,.12),.077,N=4)
                     lod()
-                bar(u,roof,.108,.108,.66)
-                bar(u,roof+.636,.17,.158,.049)
                 bar(u,floor,.256,.155,.15,.12)
                 bar(u,roof-.53,.267,.185,.072,.12)
                 # Narrow collar above the paired shafts and a plinth below.
@@ -202,26 +204,8 @@ def build(t,parts,peak):
                     for a,b in zip(path,path[1:]):t.pole(4,a,b,.03,N=4)
                     lod()
                 t.block(*pt(u,floor,.12)[:2],.18,.18)
-            if i==4:continue
-            lod(1)
-            for j in range(4):
-                v=u+(j+.5)*step/4
-                bar(v,roof+.073,.036,.054,.47)
-                lod(2)
-                for sign in (-1,1):
-                    a=pt(v+sign*.185,roof+.083)
-                    b=pt(v,roof+.306)
-                    c=pt(v+sign*.185,roof+.533)
-                    F(4,a,b,pt(v,roof+.25),pt(v+sign*.141,roof+.083))
-                    F(4,c,b,pt(v,roof+.359),pt(v+sign*.141,roof+.533))
-                lod(1)
-            lod()
     veranda(True,east-px)
     veranda(False,north-py)
-    for a,b,side in [(px,west,True),(py,south,False)]:
-        for h in (0,.54):
-            B(1,(a+b)/2 if side else east,north if side else (a+b)/2,
-              roof+h,*((b-a,.08) if side else (.08,b-a)),.067)
     yard=courtyard(t,X,Y)
     # Turn west from the open gate onto three short veranda steps.
     def tread(l,r,s,n,h):
@@ -273,25 +257,17 @@ def courtyard(t,X,Y):
         for k in range(5):
             h=-k*.193
             F(22,p(0,h),p(1,h),p(1,h-.193),p(0,h-.193),ao=29-k)
-        F(54,p(0,.086),p(1,.086),p(1,.95),p(0,.95),ao=1)
+        # S shows tight boards, white along Columbia and weathered along Second.
+        # The pickets of the print of 1886 are later.
+        paint=1 if along else 22
+        F(paint,p(0,.03),p(1,.03),p(1,1.05),p(0,1.05))
+        F(paint,p(1,.03),p(0,.03),p(0,1.05),p(1,1.05))
         t.chunk(x0,y0,1)
         for k in range(n+1):
             f=k/n
-            if along or 0<k<n:
-                post(f,.157,.157,-.16,1.31)
-                post(f,.20,.20,1.10,.052)
-                t.pole(1,p(f,1.152),p(f,1.24),.129,.03,4)
+            if along or 0<k<n:post(f,.157,.157,-.16,1.25,paint)
             if k==n:continue
-            for h,m,radius in [(0,16,.084),(.124,1,.043),(.838,1,.039)]:
-                t.pole(m,p(f,h),p(f+1/n,h),radius,N=4)
-        t.chunk(x0,y0,2)
-        m=round(length/.157)
-        for j in range(1,m):
-            f=j/m
-            if abs(f*n-round(f*n))*length/n<.105:continue
-            post(f,.084,.037,.026,.90)
-            tip=.042/length
-            F(4,p(f-tip,.926),p(f+tip,.926),p(f,1.012))
+            t.pole(paint,p(f,1.05),p(f+1/n,1.05),.05,N=4)
         t.chunk()
     fence('Columbia',(x,y),s.edge('Columbia',1,GATE-.71))
     fence('Columbia',s.edge('Columbia',1,GATE+.71),q)

@@ -52,23 +52,6 @@ def tip(row):
     side=row[8]=='pierSide'
     return ray(u,v,x+over+d/2 if side else x)
 
-def porch(t,x,y,w,floor,height,depth=1.65):
-    t.chunk()
-    t.box(16,x-depth/2,y,floor-.18,depth,w,.19)
-    t.face(15,(x,y-w/2,floor+height+.51),(x,y+w/2,floor+height+.51),
-           (x-depth-.18,y+w/2,floor+height),(x-depth-.18,y-w/2,floor+height))
-    t.box(1,x-depth,y,floor+height-.14,.2,w,.17)
-    count=ceil(w/2.7)
-    for j in range(count+1):
-        v=y+(w-.25)*(j/count-.5)
-        t.box(1,x-depth+.07,v,floor,.14,.14,height)
-        t.box(16,x-depth+.07,v,t.land(x-depth,v)-.4,.2,.2,max(.1,floor-t.land(x-depth,v)+.4))
-    t.chunk(x,y,1)
-    for sign in [-1,1]:
-        t.box(1,x-depth,y+sign*w*.325,floor+.83,.092,w*.35,.09)
-        for j in range(int(w*1.7)):
-            t.box(1,x-depth,y+sign*(w*.15+j*.2),floor,.044,.044,.83)
-
 def building(t,n,row):
     """One of the sheds on piles."""
     u,v,x,w,d,rise,_,paint,form=row[:9]
@@ -201,11 +184,6 @@ def build(t):
     for n,row in roofs.items():
         building(t,n,row)
     t.chunk()
-    # S shows the portico across the wide house and the porch next door.
-    for idx,depth in [(327,2.1)]:
-        x,y,z=t.CP[idx]
-        w=t.fits[str(idx)]['halfWidth']*2-.76
-        porch(t,x+over,y,w,t.land(x,y)+.33,2.65,depth)
     for picks,fir in [(hardwoods,False),(conifers,True)]:
         for pick in picks:
             tree(t,pick,fir)

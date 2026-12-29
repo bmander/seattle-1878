@@ -767,6 +767,30 @@
         47.60391303
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33439135,
+        47.60390336
+       ],
+       [
+        -122.33436892,
+        47.60391303
+       ],
+       [
+        -122.33441287,
+        47.60395968
+       ],
+       [
+        -122.3344353,
+        47.60395001
+       ],
+       [
+        -122.33439135,
+        47.60390336
+       ]
+      ]
      ]
     ]
    },
@@ -777,7 +801,7 @@
     "stage": "control",
     "control_ids": "UWTQNUPEIKKIS",
     "views": "F S AH AJ AL AZ",
-    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain. The foot of the wall and the steps to the door are hidden by trees. The steps are a guess.",
+    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. S and F show a lower part across the front under a dark lean-to roof, white, with one window. Its south end, the door and the foot of the wall are hidden by trees. The junction at the rear is uncertain.",
     "source": ""
    }
   },
@@ -1163,24 +1187,24 @@
      [
       [
        [
-        -122.33510457,
-        47.60375846
+        -122.33512707,
+        47.60374988
        ],
        [
-        -122.33498118,
-        47.60381162
+        -122.33503341,
+        47.60379023
        ],
        [
-        -122.33503626,
-        47.60387009
+        -122.33508558,
+        47.6038456
        ],
        [
-        -122.33515965,
-        47.60381693
+        -122.33517923,
+        47.60380525
        ],
        [
-        -122.33510457,
-        47.60375846
+        -122.33512707,
+        47.60374988
        ]
       ]
      ]
@@ -1193,7 +1217,7 @@
     "stage": "control",
     "control_ids": "J2PLBFEMYRFBU",
     "views": "F G S",
-    "notes": "G and S show the gable reaching over a deep porch that turns along the south wall, with a gangway from the plank walk over the low lot. Point 327 is the tip of the gable. S gives the floor. The depth of the house is an estimate.",
+    "notes": "G and S show a gable with two tall windows, a porch before it with a deep white board at its edge, and the porch turning along the south wall. Point 327 is the tip of the gable. S gives the floor, the posts and the end of the ridge. The door and the gangway from the plank walk are guesses.",
     "source": ""
    }
   },
@@ -1206,24 +1230,24 @@
      [
       [
        [
-        -122.33500511,
-        47.60365441
+        -122.33502339,
+        47.60364653
        ],
        [
-        -122.3349119,
-        47.60369457
+        -122.33496058,
+        47.6036736
        ],
        [
-        -122.33495177,
-        47.6037369
+        -122.33500045,
+        47.60371592
        ],
        [
-        -122.33504498,
-        47.60369674
+        -122.33506327,
+        47.60368886
        ],
        [
-        -122.33500511,
-        47.60365441
+        -122.33502339,
+        47.60364653
        ]
       ]
      ]
@@ -1236,7 +1260,7 @@
     "stage": "control",
     "control_ids": "EOKUSYSLQNH66",
     "views": "F G S",
-    "notes": "The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.",
+    "notes": "The narrow attic sash sits above a shallow full-width porch. S and F show two windows and a door at the right behind it. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326. S shows the ridge end about 6 m behind the front.",
     "source": ""
    }
   },
@@ -10592,7 +10616,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S AZ",
-    "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side. The steps to the west door are a guess. The fence hides its foot.",
+    "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. S gives the front: a window and a door in one white frame, a window, and the open end of a side porch under the longer slope of the roof. The south wall behind the porch is a guess, and so are the steps to the west door, whose foot the fence hides.",
     "source": ""
    }
   },
@@ -10898,7 +10922,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "P S AD AI AJ AM",
-    "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. Peterson shows the plank walk climbing across Second beside the pickets. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
+    "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts and retaining boards from the two 1886 prints. S has a plain white board at the edge of the porch roof in place of their railing, and tight boards in place of their pickets. Peterson shows the plank walk climbing across Second beside the fence. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
     "source": ""
    }
   },
@@ -14796,7 +14820,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S AI AL",
-    "notes": "A long low house with a shingled roof, a white band of wall above the porch, and a closed room at the north end of the porch. The posts are clear in June 1878. Views from three directions agree on its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Rear walls. Height of the ground under the porch.",
+    "notes": "A long low house with a shingled roof, a white band of wall above the porch, and a closed room at the north end of the porch. The posts are clear in June 1878, with white boards between them up to the height of a rail. Views from three directions agree on its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Rear walls. Height of the ground under the porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -14973,7 +14997,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S T AL",
-    "notes": "Four photographs, one of June 1878, show a white gable toward the bay and a long shingled roof running south behind it, with chimneys along the ridge. Trees hide the lower walls. A dwelling of this plan stands here on the 1884 map, and Glover draws a house with cross gables and a porch. One window stands in the west gable. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Lower walls. Back. Openings behind the trees.",
+    "notes": "Four photographs, one of June 1878, show a white gable toward the bay and a long shingled roof running south behind it, with three pale chimneys along the ridge. Trees hide the lower walls. A dwelling of this plan stands here on the 1884 map, and Glover draws a house with cross gables and a porch. One window stands in the west gable. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Lower walls. Back. Openings behind the trees.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15144,24 +15168,24 @@
      [
       [
        [
-        -122.33470043,
-        47.60382682
+        -122.33470108,
+        47.60381747
        ],
        [
-        -122.33466827,
-        47.60379268
+        -122.33467321,
+        47.60378788
        ],
        [
-        -122.33464135,
-        47.60380428
+        -122.33463956,
+        47.60380238
        ],
        [
-        -122.33467351,
-        47.60383841
+        -122.33466743,
+        47.60383197
        ],
        [
-        -122.33470043,
-        47.60382682
+        -122.33470108,
+        47.60381747
        ]
       ]
      ]
@@ -15174,7 +15198,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "Both wharf views, one of June 1878, show a tall building of upright boards with its gable to the bay. A lower gabled front of the same boards stands against it. Its lower part is hidden by the cottages on Front Street. Evidence: place from the 1878 print, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Depth. Lower part. Back.",
+    "notes": "Both wharf views, one of June 1878, show a tall building of upright boards with its gable to the bay. A lower gabled front of the same boards stands against it, with a pale roof and a patch of pale boards under its eave. No window or door shows. Its lower part is hidden by the cottages on Front Street. Evidence: place from the 1878 print, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Depth. Lower part. Back. What the pale boards on the lower front are.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15470,6 +15494,30 @@
         47.60371797
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33449722,
+        47.60373414
+       ],
+       [
+        -122.33448221,
+        47.60371821
+       ],
+       [
+        -122.33444969,
+        47.60373222
+       ],
+       [
+        -122.33446469,
+        47.60374815
+       ],
+       [
+        -122.33449722,
+        47.60373414
+       ]
+      ]
      ]
     ]
    },
@@ -15480,7 +15528,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A low shed of rough boards with a dark doorway stands at the edge of the terrace beside the white cottage in Peterson’s S, of 1878. Glover does not draw it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
+    "notes": "Low sheds of rough boards with two dark doorways stand at the edge of the terrace beside the white cottage in Peterson’s S, of 1878. Glover does not draw it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
     "source": ""
    }
   },
@@ -25876,7 +25924,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "A long low house under a dark roof, with a post at its north corner and fruit trees in front, stands behind the Front Street cottages in two of Peterson’s wharf views. A boarded skirt carries it over the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. South end. Position of the door.",
+    "notes": "A long low house under a dark roof, with a post at its north corner and fruit trees in front, stands behind the Front Street cottages in two of Peterson’s wharf views. A boarded skirt carries it over the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. South end. Position of the door. Depth of the small porch at the north end.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27043,7 +27091,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A broad white gable with two pairs of tall windows and doors stands behind the shops on Front in Peterson’s S. That view is the right end of his panorama of 1878. The use of the building is not known. The three openings are set where S shows them. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Use. Back.",
+    "notes": "A broad white gable with tall windows under one long heading at the left and an entrance under another at the right stands behind the shops on Front in Peterson’s S. That view is the right end of his panorama of 1878. The use of the building is not known. The openings are set where S shows them. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Use. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27153,7 +27201,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A small white gable shows between the clock shop and the hall in Peterson’s S. It matches the nearer of two small houses that Glover draws on Second south of the engine house. The 1884 plan has two joined parts there. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Depth. Openings.",
+    "notes": "A small white gable over a dark porch roof shows between the clock shop and the hall in Peterson’s S. It matches the nearer of two small houses that Glover draws on Second south of the engine house. The 1884 plan has two joined parts there. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Depth. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
