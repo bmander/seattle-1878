@@ -78,7 +78,7 @@
 <div class="eyebrow">Camera details<button id="closeDetails" aria-label="Close camera details">×</button></div>
 <div id="scope"><button id="wipe" aria-pressed="false">Split view</button><button id="minus" aria-label="Zoom out">−</button><button id="one" title="Reset zoom">1×</button><button id="plus" aria-label="Zoom in">+</button></div>
 <select id="feature" aria-label="Inspect a landmark"></select>
-<div id="metric"></div><div id="connections"></div>
+<div id="rating"></div><div id="metric"></div><div id="connections"></div>
 <label><input type="checkbox" id="pinsOn"> <span id="matches"></span></label>
 <div id="legend"><strong>○</strong> Measured &nbsp; <b>+</b> Projected</div>
 <label id="outlineChoice" hidden><input type="checkbox" id="outlineOn" checked> <span></span></label>
@@ -143,6 +143,8 @@
 <div class="mouse"><dt><kbd>M</kbd></dt><dd>Map and search</dd></div>
 <div class="mouse"><dt><kbd>H</kbd></dt><dd>Hide the controls</dd></div></dl>
 <p><a href="https://github.com/bmander/seattle-1878/blob/main/docs/walk.md" target="_blank" rel="noopener">All the controls</a></p>
+<h3 id="precisionTitle">Model quality</h3>
+<section id="precision" aria-labelledby="precisionTitle"><p>Loading…</p></section>
 <details><summary>Sources and credits</summary>
 <p><b>Photographs.</b> Cameras and survey points from the <a href="https://viewfinder.bmander.com/" target="_blank" rel="noopener">Viewfinder project</a>.</p>
 <p><b>Land, sky and weather.</b> <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> from USGS, NOAA and Canadian sources. Clouds from <a href="https://polyhaven.com/a/belfast_sunset_puresky" target="_blank" rel="noopener">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. Weather and tides worked out from NOAA records, and the diaries of the weather from its archive. Tide flats from the <a href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif" target="_blank" rel="noopener">USGS map of 1894</a>. <a href="distance/credits.txt" target="_blank" rel="noopener">Full credits</a></p>

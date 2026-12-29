@@ -117,6 +117,13 @@ def main():
             bad.append(f"{r['id']}: replaces {r['was']}, which is not here")
         if r['surface'] not in ('plank', 'dirt', 'brick', 'path') or not (1.5 if r['surface'] in ('path', 'plank') else 5) <= r['width'] <= 31 or len(r['walks']) != 2:
             bad.append(f"{r['id']}: surface, width or walks")
+        # Paving that came later, on a stretch of the line or a strip along it.
+        long = sum(math.dist(a, b) for a, b in zip(r['line'], r['line'][1:]))
+        for p in r.get('paved', []):
+            bounds({'id': f"{r['id']}, paved", 'gone': [None, None], **p}, bad)
+            (a, b), (c, d) = p.get('along', [0, long]), p.get('across', [0, 1])
+            if p.get('surface') != 'brick' or not p.get('sources') or not 0 <= a < b <= long+.1 or not -r['width']/2 <= c < d <= r['width']/2:
+                bad.append(f"{r['id']}: what it was paved with, its sources, along or across")
         # A street with a bank is cut to its level, and lots are cut with it.
         lots = r.get('lots', [0, 0])
         if 'bank' in r and (not isinstance(r.get('level'), list) or not .5 <= r['bank'] <= 5) or len(lots) != 2 or not all(0 <= d <= 21 for d in lots) or any(lots) and 'bank' not in r:

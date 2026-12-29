@@ -106,6 +106,20 @@ vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
  col*=1.-.6*smoothstep(size*.5-.02-fwidth(p.y),size*.5-.006,butt)*(1.-far);
  return col;
 }
+// Vitrified bricks on edge, in courses from kerb to kerb. p.x along the street and p.y across, in metres.
+vec3 bricks(vec2 p,float grit){
+ vec2 b=p*vec2(12.5,4.45),f=fwidth(b);
+ b.y+=.5*mod(floor(b.x),2.);
+ float far=smoothstep(.25,.9,f.x);
+ vec2 gap=min(fract(b),1.-fract(b)),line=1.-smoothstep(vec2(.03,.012),vec2(.1,.035)+f*.5,gap);
+ // From afar the joints run into one tone.
+ float joint=mix(max(line.x,line.y),.24,far);
+ float tint=mix(hash(floor(b)+7.),.5,far),worn=noise(at.xy*vec2(.23,.31)),dirt=smoothstep(.5,.9,noise(at.xy*vec2(.9,.7))+.35*grit-.12);
+ vec3 col=mix(vec3(.056,.028,.021),vec3(.069,.041,.031),tint)*(.62+.3*tint+.34*grit+.22*worn);
+ col*=1.-.55*joint;
+ col=mix(col,vec3(.034,.03,.028)*(.6+.7*grit),.36*dirt);
+ return col+vec3(.015,.018,.027)*smoothstep(.5,.9,noise(at.xy*vec2(.41,.53))+.22*grit)*(1.-.6*joint);
+}
 vec3 earth(vec2 p,float hw,float grit,float worn){
  float patches=unevenness();
  float dist=abs(p.y),wheel=dist+.27*sin(p.x*.21)+.18*sin(p.x*.61)+.43*patches;
@@ -153,10 +167,7 @@ void main(){
  }else if(k==${M.path}){
   col=earth(st,max(.6,hw-.5),grit,.2);
  }else if(k==${M.brick}){
-  vec2 b=vec2(st.x*9.3,st.y*4.6);b.y+=.5*mod(floor(b.x),2.);
-  float far=smoothstep(.2,.9,fwidth(b.x));
-  col=vec3(.045,.024,.019)*(.6+.6*mix(hash(floor(b)),.5,far)+.4*grit)*(1.-.5*max(seam(b.x,.08),seam(b.y,.05)));
-  col+=vec3(.025,.032,.052)*smoothstep(.5,.85,noise(at.xy*.5)+.2*grit);
+  col=bricks(st,grit);
  }else if(k==${M.fill}){
   float bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1);
   col=mix(grass(unevenness(),grit),vec3(.041,.036,.034)*(.5+.6*grit)*(.6+.5*grit),bare);
@@ -172,7 +183,7 @@ void main(){
  }else if(k==${M.street}||k==${M.cable}){
   float gauge=kind.y/200.,line=abs(abs(st.y)-gauge),f=fwidth(st.y);
   int under=int(kind.z+.5);
-  col=under==${M.dirt}?vec3(.036,.031,.029)*(.5+.5*grit+.4*noise(st*vec2(.5,7.))):boards(st.yx,.26,4.6,seed,grit,wood);
+  col=under==${M.dirt}?vec3(.036,.031,.029)*(.5+.5*grit+.4*noise(st*vec2(.5,7.))):under==${M.brick}?bricks(st,grit):boards(st.yx,.26,4.6,seed,grit,wood);
   col*=1.-.45*(1.-smoothstep(.03,.12+f,abs(line-.07)))*clamp(.1/max(f,.1),0.,1.);
   float rail=(1.-smoothstep(.026,.034+f,line))*clamp(.06/max(f,.06),0.,1.);
   if(k==${M.cable}){
