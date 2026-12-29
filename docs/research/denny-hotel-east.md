@@ -148,6 +148,10 @@ The letters are in full sight, so what stands before them is low or not there ye
 greatest height that leaves them free. The storehouse UN0148 and the dwelling DE0841 are on the map of 1893 only.
 CT has open ground at both places, so both come after it.
 
+The two white cottages at Minor and Olive (DE0623) had been measured in BF before, but a mark that made them a part of the
+church struck them out of the model. They stand again until the church takes the lot. Their gables, eaves and foot lie
+within a pixel of BF.
+
 ## The mansion at Ninth and University
 
 The map of 1893 has a house with a round tower, a porch around it, an open gallery and curved steps on a lawn over the
