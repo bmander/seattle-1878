@@ -339,7 +339,6 @@ void main(){
  if(today<life.x||today>=life.y)gl_Position=AWAY;
 }`;
 const leafFragment = `
-uniform sampler2D hardwood,pine;
 varying vec2 uv2;
 varying float tint;
 varying float fir;
@@ -349,8 +348,8 @@ void main(){
  int kind=int(plant.x+.5);
  float spray=1.;
  vec4 leaves,time=vec4(1.,0.,0.,0.);
- if(fir>.5)leaves=texture2D(pine,uv2);
- else{time=phase(kind,plant.y);spray=cardLeaf(hardwood,uv2,time,plant.y,leaves);}
+ if(fir>.5)leaves=firAt(uv2);
+ else{time=phase(kind,plant.y);spray=cardLeaf(uv2,time,plant.y,leaves);}
  if(leaves.a<.38)discard;
  if(fir>.5)leaves.r=.45+.3*uv2.y;
  float grit=noise(at.xy*4.+at.z*3.),clump=noise(at.xy*.96+at.z);
@@ -363,7 +362,7 @@ void main(){
 }`;
 
 export function materials(world) {
-  const uniforms = { ...tide, ...headlamp, ...hours, ...clearing, visibility: world.visibility, hardwood: world.hardwood, boughs: world.boughs, pine: world.pine };
+  const uniforms = { ...tide, ...headlamp, ...hours, ...clearing, visibility: world.visibility, crowns: world.crowns };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),

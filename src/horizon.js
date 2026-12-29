@@ -8,14 +8,14 @@ import { beam, headlamp } from "./headlamp.js";
 import { light, lightGLSL } from "./daylight.js";
 import { moon, moonGLSL } from "./moon.js";
 import { lakeAt, lakes } from "./lakes.js";
-import { KINDS, cardGLSL } from "./season.js";
+import { KINDS, SHEET, cardGLSL } from "./season.js";
 import { meanSkyGLSL } from "./meanSky.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { bedOf, unpack as unpackBed } from "./flats/bed.js";
 import { BOUNDS, point as pointOf } from "./alki/ground.js";
 import * as alki from "./alki/mesh.js";
 import { settle } from "./alki/shoals.js";
-import { drawBed, mudflats } from "./flats/mesh.js";
+import { mudflats } from "./flats/mesh.js";
 import { SEA, tide } from "./tide.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
@@ -259,13 +259,7 @@ vec3 wild(vec3 p){
 // holes through to the roofs. Luminance stores the light on a spray of leaves.
 // The boughs of the same crowns, bare and with their twigs, are a second atlas of twice the
 // size. Whatever draws them must take its chances from the same seed in the same order.
-const hardwoodAtlas = () => crowns(false), boughAtlas = () => crowns(true);
-function crowns(bare) {
-  const c = document.createElement("canvas"), size = bare ? 2 : 1;
-  c.width = 2048 * size;
-  c.height = 256 * size;
-  const g = c.getContext("2d");
-  g.scale(size, size);
+function crowns(g, bare) {
   let seed = 7168;
   const r = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   let bud = 2718;
@@ -331,14 +325,9 @@ function crowns(bare) {
     }
     g.restore();
   }
-  return new T.CanvasTexture(c);
 }
 
-function forestAtlas() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 256;
-  const g = canvas.getContext("2d");
+function firs(g) {
   let seed = 89;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   for (let k = 0; k < 8; k++) {
@@ -378,8 +367,26 @@ function forestAtlas() {
       }
     }
   }
-  const m = new T.CanvasTexture(canvas);
-  return m;
+}
+
+// All of them lie on one sheet, for the shaders have no textures to spare. See SHEET in season.js.
+function* sheet() {
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  [c.width, c.height] = SHEET.size;
+  for (const [name, draw] of Object.entries({ boughs: () => crowns(g, true), leaves: () => crowns(g, false), firs: () => firs(g) })) {
+    const [x, y, wide, high, scale] = SHEET[name];
+    g.save();
+    // The trunks begin below the edge.
+    g.beginPath();
+    g.rect(x, y, wide, high);
+    g.clip();
+    g.translate(x, y);
+    g.scale(scale, scale);
+    draw();
+    g.restore();
+    yield;
+  }
+  return new T.CanvasTexture(c);
 }
 
 // kinds gives the plants their names and heights. Without it a card is a fir, or a
@@ -671,17 +678,13 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   };
   const terrain = new T.ShaderMaterial(land);
   yield;
-  world.pine.value = forestAtlas();
-  yield;
-  world.hardwood.value = hardwoodAtlas();
-  yield;
-  world.boughs.value = boughAtlas();
+  world.crowns.value = yield* sheet();
   yield;
   // Around the eye the cards give way to solid trees, west, south, east and north of
   // them. scene.js builds those from the stock.
   const stand = { value: new T.Vector4() }, stock = [];
   const trees = new T.ShaderMaterial({
-    uniforms: { pine: world.pine, brush: world.hardwood, boughs: world.boughs, stand, year: lives.uniforms.year, ...light },
+    uniforms: { crowns: world.crowns, stand, year: lives.uniforms.year, ...light },
     side: T.DoubleSide,
     vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;attribute vec2 sort;varying vec2 st;varying vec2 plant;varying vec3 p;varying float tone; varying float shrub;
   void main(){
@@ -711,7 +714,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
       grain +
       air +
       cardGLSL +
-      `uniform sampler2D pine,brush;varying vec2 plant;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
+      `varying vec2 plant;varying vec2 st;varying vec3 p;varying float tone; varying float shrub;
   // A card has no sides. Its crown counts as round, so that one half of it takes the light.
   vec3 leafy(vec3 col,vec3 p,vec2 st){
     vec3 to=normalize(cameraPosition-p),side=normalize(vec3(to.z,0.,-to.x));
@@ -729,8 +732,8 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     vec4 sampleTree,time=vec4(1.,0.,0.,0.);
     int kind=int(plant.x+.5);
     float spray=1.;
-    if(shrub>.5){time=phase(kind,plant.y);spray=cardLeaf(brush,st,time,plant.y,sampleTree);}
-    else sampleTree=texture2D(pine,st);
+    if(shrub>.5){time=phase(kind,plant.y);spray=cardLeaf(st,time,plant.y,sampleTree);}
+    else sampleTree=firAt(st);
     float a=sampleTree.a;
     if(a<.34)discard;
     vec3 crown=(vec3(.064,.092,.125)+shrub*sampleTree.r*vec3(.098,.104,.07))*tone;
@@ -889,7 +892,6 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   // The ground that the tide lays bare.
   const bed = unpackBed(flats), bedAt = bedOf(bed), mud = yield* mudflats(bed, { sky: cloud, air, uniforms });
   scene.add(mud.seen);
-  drawBed(bedAt);
   yield;
   // The two passes keep separate depths. Draw the hills into that of the town
   // without colour, so that they hide what stands behind and below them.
