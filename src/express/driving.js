@@ -17,11 +17,11 @@ import { dayOf, oclock, when } from "../time.js";
 import { expressBook } from "./expressBook.js";
 import { thing } from "./expressControls.js";
 import { NOON, RECORD, SEEN, stands } from "./expressDates.js";
-import { free, hauled, outside, SIDE, STEP, stroll, way } from "./expressDeck.js";
+import { free, outside, PACE, SIDE, STEP, stroll, way } from "./expressDeck.js";
 import { Guide, parts } from "./expressGuide.js";
 import { expressModel } from "./expressModel.js";
-import { cars, laid } from "./expressPlan.js";
-import { mph, refusals, state, warning, wrecks, yards } from "./expressWords.js";
+import { cars, laid, ROAD, spec as engine } from "./expressPlan.js";
+import { refusals, state, warning, wrecks, yards } from "./expressWords.js";
 import { Express } from "./expressWorks.js";
 // Driving the passenger train of the Northern Pacific. In the morning it stands beside its depot with a
 // cold boiler, and nobody is aboard. There is no panel. One works the things themselves, in the cab and
@@ -29,14 +29,14 @@ import { Express } from "./expressWorks.js";
 // wants it, see expressGuide.js. The cars stay with the fleet, which is told where each of them is.
 const { abs, atan2, floor, hypot, max, min } = Math;
 const STORE = "sea1878.express.v1";
-const EYE = 1.62, FLOOR = 1.45; // metres: of the eyes over the feet, and of the footplate over the rail
+const EYE = 1.62, FLOOR = engine.look.floor; // metres: of the eyes over the feet, and of the footplate over the rail
 const FINE = 130, NEAR = 9, LIVES = 60; // metres: drawn bolt by bolt, close enough to climb up, and seen to smoke
+const RESTS = 70; // milliseconds between two pictures of the smoke while nobody is aboard
 const WARM = 30 * 60000; // milliseconds for which a page that has been closed keeps the steam
 const MORNING = 7, DAYLIGHT = [6, 18]; // o'clock: when one comes to a cold boiler, unless it is day already
 const ARRIVED = 0.05; // metres
 const CAB = [1.3, 0]; // where one stands on climbing up
 const WIDE = 1.36; // metres from the middle of the track that a train takes up
-const RIVALS = ["R-lakeshore-2", "R-freight-1", "R-lakeshore-3"]; // trains on record that stand on her road
 
 export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, sound, api, fleet, tracks }) {
   const records = [...new Set(tracks.map((t) => t.record))], deck = (x, y) => terrain().height(x, y);
@@ -46,13 +46,13 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   let model = null, train = null, aboard = false, seat = CAB, trail = [], gaze = null, faced = [0, 0];
   let hand = null, step = null, spaced = null; // what one carries, what the guide says, and what the space bar holds
   let seen = when.at, late = 0, sped = -Infinity; // the time of the town at the last step, the seconds that went by without any use, and when somebody last moved it
-  let clock = 0, tick = 0, shown = 0, look = 0, pages = "", put = null, cleared = false, stroke = 0;
+  let clock = 0, tick = 0, shown = 0, look = 0, drawn = 0, saved = 0, put = null, cleared = false, stroke = 0;
   const held = new Set(), calls = offers(() => clock);
 
   // --- The train among the others. ---
   // Where each car is, for the fleet: the engine in one piece from afar, and the four behind her.
   const spots = [], frame = new T.Object3D();
-  const mine = fleet.things.filter((q) => q.record.id === RECORD), rivals = fleet.things.filter((q) => RIVALS.includes(q.record.id));
+  const mine = fleet.things.filter((q) => q.record.id === RECORD), rivals = fleet.things.filter((q) => q.record.id !== RECORD && ROAD.includes(q.record.rail));
   function spread() {
     const key = `${works.s.toFixed(3)} ${works.rake.s.toFixed(3)}`;
     if (key === put) return;
@@ -71,7 +71,6 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   function fills(x, y) {
     if (!stands(when.now)) return false;
     return spots.some((q, i) => {
-      if (!q) return false;
       const c = Math.cos(q.yaw), s = Math.sin(q.yaw), a = x - q.x, b = y - q.y, long = i ? cars[i - 1][1] : spec.length;
       return abs(a * c + b * s) < long / 2 + 0.2 && abs(b * c - a * s) < WIDE;
     });
@@ -82,9 +81,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   function clearRoad() { const away = !works.raising && stands(when.now); if (cleared !== away) { cleared = away; for (const q of rivals) q.away = away; api.invalidate(); } }
 
   function keep() {
-    const now = JSON.stringify({ at: Date.now(), works: works.kept });
-    if (pages === (pages = now)) return;
-    try { localStorage.setItem(STORE, now); } catch { /* It holds until the page closes. */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), works: works.kept })); } catch { /* It holds until the page closes. */ }
   }
   // Cold, unless somebody has only just left her.
   try { const was = JSON.parse(localStorage.getItem(STORE)); if (was && abs(Date.now() - was.at) < WARM) works.recall(was.works); } catch { /* It begins anew. */ }
@@ -185,11 +182,9 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   const ground = () => (works.moving ? null : (s, l) => level(s, l) !== null);
   // The feet go from the footplate down to the ground at the steps.
   function eyeAt(at) {
-    const [s, l] = at, high = FLOOR + EYE, e = model.eye(at, high);
-    const down = outside(at) || abs(s - STEP) < 0.3 ? clamp((abs(l) - 1) / (SIDE - 1.1)) : 0, k = abs(s - STEP) < 0.3 ? down : +outside(at);
-    if (!k) return e;
-    const h = level(s, l > 0 ? max(l, SIDE) : min(l, -SIDE)) ?? e.y - high;
-    return model.eye(at, high).setY(model.eye(at, high).y * (1 - k) + (h + EYE) * k);
+    const [s, l] = at, high = FLOOR + EYE, k = abs(s - STEP) < 0.3 ? clamp((abs(l) - 1) / (SIDE - 1.1)) : +outside(at);
+    const h = k ? level(s, l > 0 ? max(l, SIDE) : min(l, -SIDE)) : null, e = model.eye(at, high);
+    return k ? e.setY(e.y * (1 - k) + ((h ?? e.y - high) + EYE) * k) : e;
   }
   const heading = () => pose.yaw - model.turn;
   // Steps with the same keys as in town, or along a way to a spot that one has pointed out.
@@ -220,7 +215,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   function onward(dt) {
     const [goal] = trail, left = () => hypot(goal[0] - seat[0], goal[1] - seat[1]), far = left();
     if (far < ARRIVED) return void trail.shift();
-    const quick = outside(seat) ? 2.1 : 1.2, go = min(dt, far / quick);
+    const quick = PACE[+outside(seat)], go = min(dt, far / quick);
     pace([1, 0], atan2(goal[1] - seat[1], goal[0] - seat[0]), go);
     // However short the picture lasted, a free way brings one nearer by the whole step.
     if (far - left() < go * quick * 0.2) trail = [];
@@ -232,7 +227,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   const close = (q, more = 0) => { const at = here(q) && spotOf(q.id, 1); return !!at && at.distanceTo(eyeAt(seat)) < (q.reach ?? REACH) + more; };
   function ride(dt) {
     // She takes along whoever still stands beside her.
-    if (works.moving && outside(seat)) { seat = hauled([STEP, 0]); trail = []; say("She moves, and you swing up into the cab.", 4); }
+    if (works.moving && outside(seat)) { seat = [STEP, 0]; trail = []; say("She moves, and you swing up into the cab.", 4); }
     const e = eyeAt(seat).clone(), yaw = model.turn;
     // Whoever turns the head themselves is not turned any more.
     if (gaze && (abs(wrap(pose.yaw - faced[0])) > 1e-3 || abs(pose.pitch - faced[1]) > 1e-3)) gaze = null;
@@ -292,7 +287,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   const HOT = ["blower", "feed0", "feed1", "pump"]; // what works by steam
   // What a hand does to a thing. Answers whether anything came of it.
   function use(q, press = true) {
-    const { ctl } = works, { id, kind } = q, no = (code) => { say(refusals[code] ?? refusals.unknown); return false; };
+    const { ctl } = works, { id, kind } = q, no = (code) => { say(refusals[code]); return false; };
     if (works.wrecked && press) return false;
     api.invalidate();
     if (kind === "hold") {
@@ -451,10 +446,9 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     api.changed();
   }
   function mourn(what) {
-    const [title, text] = wrecks[what] ?? wrecks.block;
     letGo();
     carry(null);
-    wreckNote([title, text], ["Begin another morning", anew], ["Climb down", () => { leave(); anew(); hush(); }]);
+    wreckNote(wrecks[what], ["Begin another morning", anew], ["Climb down", () => { leave(); anew(); hush(); }]);
   }
 
   // --- The picture. ---
@@ -474,16 +468,14 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   function draw(dt) {
     const near = distance() < FINE;
     model.group.visible = near && available();
-    if (mine[0]) mine[0].away = model.group.visible;
+    mine[0].away = model.group.visible;
     works.ctl.lamp = light.lampLight.value > 0.3;
     spread();
     model.show(works, reducedMotion.matches ? 0 : clock, dt);
     if (aboard) viewer.headlight(...model.beam, +works.ctl.lamp);
   }
-  // A fire of wood smokes as well, though the engines of 1878 count only what lies on the grate for good.
-  const smoking = Object.create(works, { fire: { get: () => { const { fire } = works; return fire.lit ? { ...fire, fuel: fire.fuel + fire.wood * 0.35, green: max(fire.green, fire.wood * 0.5) } : { ...fire, fuel: 0 }; } } });
   const distance = () => { const { x, y } = spots[0]; return hypot(pose.x - x, pose.y - y); };
-  const atHer = () => { const { x, y, z } = spots[0]; return hypot(pose.x - x, pose.y - y) < NEAR && abs(pose.z - z) < 1.8; };
+  const atHer = () => distance() < NEAR && abs(pose.z - spots[0].z) < 1.8;
 
   return {
     leave, key, walk, stands,
@@ -525,7 +517,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
         const was = !!model?.group.visible;
         if (aboard) leave(true);
         if (model) model.group.visible = false;
-        if (mine[0]) mine[0].away = false;
+        mine[0].away = false;
         // In a year without her she is put back where she belongs.
         if (!stands(when.now) && works.s !== works.home) { works.cool(); spread(); }
         calls.end();
@@ -543,26 +535,25 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
         hear(fast);
       }
       shown += dt;
-      const lives = works.fire.lit && far < LIVES && !viewer.software;
+      const smokes = aboard || works.fire.lit && far < LIVES, lives = (smokes || steam.busy) && now >= drawn && !viewer.software;
       if (model.ready && (aboard || moved || lives)) {
         ready();
         draw(min(0.2, shown));
         train.aboard = aboard && !outside(seat);
         // Each stroke of the air pump knocks.
         if (floor(works.air.theta / Math.PI) !== stroke) { stroke = floor(works.air.theta / Math.PI); if (works.air.stroke > 0.1) strike("link", 0.13 * works.air.stroke); }
-        train.loco = smoking;
-        steam.update([train], min(0.2, shown), viewer.camera);
-        train.loco = works;
+        steam.update(smokes ? [train] : [], min(0.2, shown), viewer.camera);
         shown = 0;
+        drawn = now + RESTS;
         moved = true;
       }
       if (aboard) { if (trail.length && !works.wrecked) onward(dt); ride(dt); grips.step(); mark(); }
       if (now >= tick) {
         tick = now + (viewer.software ? 400 : aboard ? 90 : 140);
-        const loud = aboard && !works.wrecked && warning(works);
+        const loud = aboard && warning(works);
         if (loud) say(loud, 1.2);
         word();
-        if (aboard) { advise(); timed(); calls.make(outside(seat) ? "Leave her" : "Climb down", climbDown, true); if (clock % 10 < 0.2) keep(); } else calls.make(atHer() ? "Drive the engine of the Northern Pacific" : "", board, true);
+        if (aboard) { advise(); timed(); calls.make(outside(seat) ? "Leave her" : "Climb down", climbDown, true); if (clock > saved) { saved = clock + 10; keep(); } } else calls.make(atHer() ? "Drive the engine of the Northern Pacific" : "", board, true);
       }
       voices.update(train ? [train] : [], dt, clock);
       return moved;

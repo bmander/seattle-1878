@@ -1,5 +1,7 @@
 import { psi } from "../engines/engines.js";
 import { Line } from "../engines/rails.js";
+import { rolling } from "../later/fleet/rolling.js";
+import { mix } from "../maths.js";
 // The engine that one drives and its road. The train is the one on record beside the depot, see
 // expressDates.js: an engine of the ordinary kind, a tender, a baggage car and two coaches. The figures
 // are estimates for an American type of about 1880, see docs/express.md. No drawing here.
@@ -7,11 +9,11 @@ const { hypot, min } = Math;
 const inch = 0.0254, gallon = 3.785;
 
 // The road of the Northern Pacific along Railroad Avenue, then that of the Lake Shore to Smith Cove.
-const ROAD = ["T-cps-avenue", "T-slse-front", "T-slse-north", "T-slse-cove"];
+export const ROAD = ["T-cps-avenue", "T-slse-front", "T-slse-north", "T-slse-cove"];
 const FLUSH = 0.8; // metres within which a rail lies in the deck and not on its own level, as in the fleet
 const BIT = 4; // metres
 // records are those of data/later/ground/railways.json. ground(x, y) is the deck or the street, or nothing.
-export function road(records, ground = () => null) {
+function road(records, ground = () => null) {
   const list = [];
   const parts = ROAD.map((id) => {
     const { line, level } = records.find((r) => r.id === id);
@@ -22,16 +24,19 @@ export function road(records, ground = () => null) {
     // Each goes on from where the last one ends. What lies before that is a road of its own.
     const last = list.at(-1);
     let from = 0;
-    if (last) for (let i = 1, least = Infinity; i < part.length; i++) { const d = hypot(part[i][0] - last[0], part[i][1] - last[1]); if (d < least) { least = d; from = i; } }
-    if (last && hypot(part[0][0] - last[0], part[0][1] - last[1]) < 1) from = 1;
-    else if (last && part[from][1] <= last[1] + 1) from++;
-    list.push(...part.slice(last ? from : 0));
+    if (last) {
+      const far = ([x, y]) => hypot(x - last[0], y - last[1]);
+      for (let i = 1, least = Infinity; i < part.length; i++) if (far(part[i]) < least) { least = far(part[i]); from = i; }
+      if (far(part[0]) < 1) from = 1;
+      else if (part[from][1] <= last[1] + 1) from++;
+    }
+    list.push(...part.slice(from));
   }
   // Points close enough for the grade. Corners stay where the rails have them.
   const out = [list[0]];
   for (let i = 1; i < list.length; i++) {
     const [a, b] = [list[i - 1], list[i]], n = Math.max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / BIT));
-    for (let k = 1; k <= n; k++) out.push(a.map((v, j) => v + ((b[j] - v) * k) / n));
+    for (let k = 1; k <= n; k++) out.push(mix(a, b, k / n));
   }
   const high = out.map(([x, y, level]) => { const z = ground(x, y); return Number.isFinite(z) && Math.abs(z - level) < FLUSH ? z : level; });
   return new Line(out.map(([x, y], i) => {
@@ -42,7 +47,7 @@ export function road(records, ground = () => null) {
   }));
 }
 // How far along a line the nearest point to a place is.
-export function nearest(line, [x, y]) {
+function nearest(line, [x, y]) {
   let best = 0, least = Infinity;
   for (let i = 1; i < line.points.length; i++) {
     const [a, b] = [line.points[i - 1], line.points[i]], u = b[0] - a[0], v = b[1] - a[1], k = Math.max(0, min(1, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v)));
@@ -51,12 +56,12 @@ export function nearest(line, [x, y]) {
   }
   return best;
 }
-export const FRONT = [-469.8, -424]; // where the pilot stands on record, beside the depot
-export const COVE = [-1019, 2506]; // where it stops on the trestle at Smith Cove
+const FRONT = [-469.8, -424]; // where the pilot stands on record, beside the depot
+const COVE = [-1019, 2506]; // where it stops on the trestle at Smith Cove
 export const STAND = 22; // metres short of it that will do. The road ends soon after it
 
 // The cars as the fleet has them, from the engine back: [model, length, from its middle to a truck, the gap before it].
-export const cars = [["tender-np", 6.4, 1.7, 0.25], ["baggage", 15.4, 5.3, 0.7], ["coach", 16.4, 5.7, 0.7], ["coach", 16.4, 5.7, 0.7]];
+export const cars = ["tender-np", "baggage", "coach", "coach"].map((name) => { const { long, base, gap = 0.7 } = rolling[name]; return [name, long, base / 2, gap]; });
 // For the reckoning they are four of one length.
 const long = cars.reduce((sum, [, l, , gap]) => sum + l + gap, 0), gap = 0.7;
 
@@ -75,7 +80,7 @@ export const spec = {
   whistle: { pitch: 330, bore: 1.25 }, bell: 740,
   cloth: "#5a1d17",
   look: {
-    tender: true, tools: true, gauge: 1.5, // the coal lies behind her, and what a hand carries is drawn in expressParts.js
+    gauge: 1.5, // she has no bunker: the coal lies behind her, and what a hand carries is drawn in expressParts.js
     floor: 1.45, back: 2.25, cab: [0.55, 3.0], half: 1.3, boiler: [2.13, 0.58, 7.0], smoke: 8.15, waist: 3.35, board: 1.68, boards: 8.2,
     door: [0.66, 1.2], windows: [[1.38, 1.98], [2.14, 2.76]], open: 0, hood: 0.5,
     stack: ["straight", 7.5, 4.35, 0.19, 0.27, 0.24], dome: [4.1, 0.31, 0.72], sand: [5.8, 0.24, 0.52], bell: 6.65, bell_size: 1.15, lamp: [7.9, 0.5, 0.26, 0.6],

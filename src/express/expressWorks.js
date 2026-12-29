@@ -7,7 +7,8 @@ import { STAND } from "./expressPlan.js";
 // No drawing and no sound. SI units, pressures in kPa above the air.
 const { abs, max, min } = Math;
 export const UP = 100 * psi; // steam enough to go
-export const AIR = 90 * psi, LINE = 70 * psi; // what the pump holds in the reservoir, and what belongs in the train pipe
+const AIR = 90 * psi; // what the pump holds in the reservoir
+export const LINE = 70 * psi; // what belongs in the train pipe
 const COLD = 12; // degrees, of a boiler that has stood for days
 const WOOD = 420; // seconds that an armful burns
 const KINDLING = 0.35; // of a full grate's heat from it
@@ -54,7 +55,6 @@ export class Express extends Locomotive {
   get dry() { return this.oil.findIndex((x) => x < 0.12); }
   get charged() { return this.air.store > 0.9 * LINE; }
   // What is left of the way to the next stop, in metres the way she goes there.
-  get goal() { return this.leg === "out" ? this.cove : this.home; }
   get togo() { return this.leg === "out" ? this.cove - this.s : this.s - this.home; }
   // Nobody is aboard any more, so she stands where she is.
   secure() {
@@ -180,25 +180,27 @@ export class Express extends Locomotive {
     // The driest bearing tells how hot she runs.
     this.hot = clamp(this.hot + (this.dry >= 0 ? went / 900 : -dt / 40));
   }
-  drag(mass, v, at) { return super.drag(mass, v, at) + (mass === this.spec.mass && abs(v) > 0.05 ? mass * 9.81 * 0.09 * this.hot : 0); }
+  stiffness() { return super.stiffness() + (abs(this.v) > 0.05 ? this.spec.mass * 9.81 * 0.09 * this.hot : 0); }
+  // Wood smokes as well, though the engines of 1878 count only what lies on the grate for good.
+  get smoke() {
+    const { fire } = this;
+    return fire.lit ? { ...fire, fuel: fire.fuel + fire.wood * 0.35, green: max(fire.green, fire.wood * 0.5) } : { ...fire, fuel: 0 };
+  }
 
-  crew(dt) {
+  // The whistle is for the street. No brakeman listens to it.
+  signals(dt) {
     this.tooting = this.ctl.whistle > 0.3 && this.pressure > 60 ? this.tooting + dt : 0;
     if (this.tooting > 0.4) this.warned = this.clock;
-    if (!this.fireman) return;
-    // A cold grate wants wood and a match first. He sees to that as well.
+  }
+  // The fireman. A cold grate wants wood and a match first, and he sees to that as well.
+  tend(dt) {
     const { fire, hands, ctl } = this;
-    if (!fire.lit) {
-      if ((hands.wait -= dt) > 0) return;
-      hands.wait = 3;
-      ctl.damper = 1;
-      ctl.door = !fire.wood;
-      return void (fire.wood ? this.light() : this.lay());
-    }
-    // He has the fire and the water, and leaves the brakes to the engineer.
-    const { brakes, brakesTo } = this;
-    super.crew(dt);
-    Object.assign(this, { brakes, brakesTo });
+    if (fire.lit) return super.tend(dt);
+    if ((hands.wait -= dt) > 0) return;
+    hands.wait = 3;
+    ctl.damper = 1;
+    ctl.door = !fire.wood;
+    if (fire.wood) this.light(); else this.lay();
   }
   steam(dt) {
     const { fire, boiler, ctl, spec } = this;

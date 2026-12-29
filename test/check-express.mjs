@@ -11,7 +11,7 @@ import { lay } from "../src/clearing.js";
 import { expressBook } from "../src/express/expressBook.js";
 import { thing, things } from "../src/express/expressControls.js";
 import { NOON, RECORD, SITE, stands } from "../src/express/expressDates.js";
-import { CAB, free, hauled, NOSE, outside, SIDE, STEP, stroll, way } from "../src/express/expressDeck.js";
+import { CAB, free, NOSE, outside, SIDE, STEP, stroll, way } from "../src/express/expressDeck.js";
 import { Guide, pace, parts } from "../src/express/expressGuide.js";
 import { expressModel } from "../src/express/expressModel.js";
 import { cars, laid, STREETS } from "../src/express/expressPlan.js";
@@ -199,7 +199,7 @@ await check("there is a way from every thing to every other, and none through th
   let seat = [1.3, 0];
   for (let i = 0; i < 400; i++) seat = stroll(seat, [0, 1], 0, 0.05, null);
   assert(!outside(seat) && free(seat, null), "nobody falls out");
-  assert(free(hauled([STEP, -SIDE]), null) && !free([NOSE - 1, 0], solid) && CAB.s[0] < CAB.s[1]);
+  assert(free([STEP, 0], null) && !free([NOSE - 1, 0], solid) && CAB.s[0] < CAB.s[1]);
 });
 
 // --- The guide. ---

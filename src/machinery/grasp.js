@@ -9,6 +9,28 @@ const $ = (id) => document.getElementById(id);
 export const REACH = 3; // metres from the eye
 const LOOKS = 26; // metres as far as one can point at a thing that is out of reach
 
+// The nearest point of a thing from an eye in the town, in there by a share, or null. Some are long.
+export function nearestGrab(grabs, name, eye, share = 1) {
+  let best = null, least = Infinity;
+  for (const g of grabs) if (g.name === name) {
+    const { width, height, depth } = g.geometry.parameters, p = g.worldToLocal(eye.clone()), half = new T.Vector3(width, height, depth).multiplyScalar(share / 2);
+    p.clamp(half.clone().negate(), half);
+    const at = g.localToWorld(p), far = at.distanceTo(eye);
+    if (far < least) { least = far; best = at; }
+  }
+  return best;
+}
+// What somebody has in the hands, before an eye that looks this way. homes are the things where they
+// lie and hands those that one holds, by name, and the latter are in the group hold.
+export function carryIn({ homes, hands, hold }, what, eye, yaw, pitch) {
+  for (const id in homes) homes[id].visible = id !== what;
+  for (const id in hands) hands[id].visible = id === what;
+  if (!what) return;
+  hold.position.copy(eye);
+  hold.rotation.set(0, yaw, pitch);
+  hold.updateMatrixWorld(true);
+}
+
 // model() gives { grabs, blocks }, or null while nobody can work there. grabs are boxes by the name of their
 // thing, with userData.light(on), if it lights up under the hand, and blocks hide what is behind them. find(id) gives the thing, or
 // nothing if there is no use for it just now. use(thing, press) works it, pull(thing, more) moves a

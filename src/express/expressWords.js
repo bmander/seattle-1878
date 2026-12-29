@@ -16,15 +16,12 @@ export function state(d, id) {
     case "valve": return ctl.valve < 0.04 ? "released" : `${share(ctl.valve)} on`;
     case "throttle": return ctl.throttle < 0.01 ? "shut" : `${share(ctl.throttle)} open`;
     case "reverse": return abs(ctl.reverse) < 0.05 ? "in the middle" : `${abs(ctl.reverse) > 0.95 ? "full" : share(abs(ctl.reverse))} ${ctl.reverse > 0 ? "forward" : "back"}`;
-    case "cap": return d.fireman ? "on the fireman’s head" : "on its hook";
-    case "feed0": case "feed1": return ctl.feeds[+id[4]] ? "open" : "shut";
     case "cup0": case "cup1": case "cup2": case "cup3": { const x = d.oil[+id[3]]; return x < 0.12 ? "dry" : `${share(x)} full`; }
     default: return null;
   }
 }
 // Why something does not work.
 export const refusals = {
-  unknown: "That does nothing just now.",
   wrecked: "She will not go any more.",
   underWay: "Not while she runs.",
   burns: "The fire burns already.",

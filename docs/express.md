@@ -42,7 +42,7 @@ The things in the cab want somebody in the cab, and the cups want somebody on th
 | `expressModel.js`, `expressParts.js` | the drawing |
 | `driving.js` | puts them together |
 
-Most of the drawing is that of the engines of 1878. In `look` of a spec, `gauge` tells how many times as wide as on the narrow gauge the wheels stand, `board` and `boards` where the running boards lie, and `tender` that coal and couplers are not hers. Without them the three old engines come out as they were, to the last bit.
+Most of the drawing is that of the engines of 1878. In `look` of a spec, `gauge` tells how many times as wide as on the narrow gauge the wheels stand, `board` and `boards` where the running boards lie, and one without a `bunker` has neither coal nor couplers of her own. Without them the three old engines come out as they were, to the last bit.
 
 The cars stay with the fleet. `driving.js` gives each of them an `own()`, which tells where it is, and hides the plain engine of the fleet while the fine one is there. Once she has steam, the trains on record that stand on her road are gone, and they are back in the morning.
 

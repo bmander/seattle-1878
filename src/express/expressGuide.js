@@ -29,7 +29,7 @@ export function pace(d) {
 export class Guide {
   constructor() { this.reset(); }
   reset() {
-    this.stoke = this.oiling = this.slow = this.feeding = this.stopping = false;
+    this.stoke = this.oiling = this.slow = this.stopping = false;
   }
   // A step is { part, thing, title, text, why, act }, and perhaps live, a reading that changes all the
   // time, and to, the value for a slide, which only the tests read. act is what the hand does: "press", "hold", "slide", or
@@ -58,9 +58,9 @@ export class Guide {
     return this.fire(d, hand, part, BED);
   }
   // Coal until there is so much of it, and the door shut behind it. Or null.
-  fire(d, hand, part, full, least = KEEP) {
+  fire(d, hand, part, full) {
     const { fire, ctl } = d, live = `Fire ${round(min(1, fire.fuel) * 100)}%`;
-    this.stoke = fire.fuel < (this.stoke ? full - 0.02 : least);
+    this.stoke = fire.fuel < (this.stoke ? full - 0.02 : KEEP);
     if (this.stoke || hand === "coal") {
       const cold = d.raising, title = cold ? "Coal on the wood" : "The fire is low";
       return hand === "coal" ? { part, thing: "door", act: press, title, text: "In at the fire door with it.", live }
@@ -128,7 +128,7 @@ export class Guide {
 
   // --- On the way. ---
   road(d, hand) {
-    const { ctl, air } = d, back = d.leg === "back", part = d.leg === "out" ? (d.travelled < 60 ? PULL : ROAD) : HOME;
+    const { ctl } = d, back = d.leg === "back", part = d.leg === "out" ? (d.travelled < 60 ? PULL : ROAD) : HOME;
     const way = back ? -1 : 1, v = abs(d.v), want = pace(d), stop = d.togo < 260, place = back ? "the depot" : "Smith Cove";
     const live = `${mph(v)} · ${d.leg === "done" ? "home" : `${yards(max(0, d.togo))} to ${place}`}`;
     if (d.leg === "done" || d.v * way < -0.3) {

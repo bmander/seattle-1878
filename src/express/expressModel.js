@@ -1,22 +1,25 @@
 import * as T from "three";
 import { assembled } from "../engines/engineModel.js";
 import { setOnLine } from "../engines/trains.js";
+import { psi } from "../engines/engines.js";
 import { dial, needle } from "../machinery/drawings.js";
+import { carryIn, nearestGrab } from "../machinery/grasp.js";
 import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop.js";
+import { three } from "../mill/millParts.js";
 import { carried, FLAME } from "../piledriver/driverFixtures.js";
 import { things } from "./expressControls.js";
 import * as P from "./expressParts.js";
 import { spec } from "./expressPlan.js";
+import { LINE } from "./expressWorks.js";
 // The engine that one drives, bolt by bolt. Most of her is drawn by engines/engineModel.js, as those of 1878
 // are. Here are the parts that are her own, see expressParts.js, and the box around every thing by which a
 // hand finds it. Her tender and her cars stay with the fleet.
 
-const three = ([s, l, z]) => new T.Vector3(s, z, -l);
 const { look: { gauge: K, floor: F, back: BH, half: W, boiler: [C, R, FRONT], door, cab }, stroke, drivers } = spec;
 
 export function expressModel(scene) {
   const group = new T.Group(), hold = new T.Group(), grabs = [], blocks = [], homes = {}, hands = {}, leaders = [];
-  let made = null, metal = null, hot = null, valve, cock, needleOf, cap, flame, turned = 0, knob = 0;
+  let made = null, metal = null, hot = null, valve, cock, needleOf, cap, flame;
   group.name = "Engine of the Northern Pacific";
   group.visible = false;
   hold.rotation.order = "YZX";
@@ -52,7 +55,7 @@ export function expressModel(scene) {
     needleOf = put(P.airHand());
     cap = put(P.cap());
     const { uniforms } = metal, face = 0.076;
-    her.add(plate(engineMaterial(uniforms, dial(LINE), 0.6), [P.AIR[0] - 0.012, P.AIR[1], P.AIR[2]], [0, -1, 0], [0, 0, 1], 2 * face, 2 * face));
+    her.add(plate(engineMaterial(uniforms, dial(LINE / psi), 0.6), [P.AIR[0] - 0.012, P.AIR[1], P.AIR[2]], [0, -1, 0], [0, 0, 1], 2 * face, 2 * face));
     yield;
     // What the engines of 1878 have as well, by the names that it has here.
     const names = new Map(things.map((q) => [q.grab ?? q.id, q.id]));
@@ -90,14 +93,7 @@ export function expressModel(scene) {
     const r = drivers / K, back = spec.look.cylinder / K - stroke / K / 2 - 0.09, guide = back - stroke / K - 0.06, gear = moving.cylinders.parent;
     for (const [i, side, onRod] of [[0, -1, 0], [1, -1, 1], [2, 1, 1], [3, 1, 0]]) {
       const node = onRod ? moving["main" + side] : gear, spot = onRod ? [0, side * 0.72, 0.07] : [guide, side * 0.75, r + 0.11];
-      const cup = put(P.cup(spot), node);
-      const box = new T.Mesh(new T.BoxGeometry(0.15, 0.2, 0.15), metal);
-      box.position.set(0, 0.05, 0);
-      box.name = "cup" + i;
-      box.visible = false;
-      box.userData = { shape: cup, light: (on) => { cup.material = on ? hot : metal; } };
-      cup.add(box);
-      grabs.push(box);
+      grab("cup" + i, put(P.cup(spot), node), [0, 0, 0.05], [0.15, 0.15, 0.2], { local: true });
     }
     // What one takes along, where it lies, and in the hand.
     homes.wood = put(P.woodHere());
@@ -125,7 +121,7 @@ export function expressModel(scene) {
   }
   const work = build();
   let ready = false;
-  const eye = new T.Vector3(), way = new T.Vector3(), forward = new T.Vector3(), lamp = new T.Vector3();
+  const eye = new T.Vector3(), forward = new T.Vector3(), lamp = new T.Vector3();
   return {
     group, grabs, blocks,
     get ready() { return ready; },
@@ -133,33 +129,14 @@ export function expressModel(scene) {
     get places() { return made?.places; },
     // Draws the next part. When there is none left the engine is whole.
     grow() { if (!ready && work.next().done) ready = true; return !ready; },
-    // The nearest point of a thing from an eye in the town, in there by a share, or null.
-    nearest(name, eye, share = 1) {
-      let best = null, least = Infinity;
-      for (const g of grabs) if (g.name === name) {
-        const { width: w, height: h, depth: d } = g.geometry.parameters, p = g.worldToLocal(eye.clone()), half = way.set(w, h, d).multiplyScalar(share / 2);
-        p.clamp(half.clone().negate(), half);
-        const at = g.localToWorld(p), far = at.distanceTo(eye);
-        if (far < least) { least = far; best = at; }
-      }
-      return best;
-    },
+    nearest: (name, eye, share) => nearestGrab(grabs, name, eye, share),
     // What the guide draws its line round.
     shape(name, eye) {
       let best = null, least = Infinity;
       for (const g of grabs) if (g.name === name) { const d = g.getWorldPosition(new T.Vector3()).distanceTo(eye); if (d < least) { least = d; best = g.userData.shape; } }
       return best;
     },
-    // What somebody has in the hands, before an eye that looks this way.
-    carry(what, eye, yaw, pitch) {
-      for (const id in homes) homes[id].visible = id !== what;
-      for (const id in hands) hands[id].visible = id === what;
-      hold.visible = !!what;
-      if (!what) return;
-      hold.position.copy(eye);
-      hold.rotation.set(0, yaw, pitch);
-      hold.updateMatrixWorld(true);
-    },
+    carry: (...at) => carryIn({ homes, hands, hold }, ...at),
     // On her road, with everything as the works have it. dt is the time since the last picture.
     show(d, clock, dt) {
       const { ctl, air } = d;
@@ -169,8 +146,8 @@ export function expressModel(scene) {
       made.show(Object.create(d, { ctl: { value: { ...ctl, brake: ctl.hand } } }), clock, dt);
       for (const w of leaders) w.rotation.z = -d.s / P.SMALL;
       const ease = 1 - Math.exp(-dt * 14);
-      valve.rotation.y = turned += (0.7 - 1.7 * ctl.valve - turned) * ease;
-      cock.rotation.x = knob += (ctl.pump * 7 - knob) * ease;
+      valve.rotation.y += (0.7 - 1.7 * ctl.valve - valve.rotation.y) * ease;
+      cock.rotation.x += (ctl.pump * 7 - cock.rotation.x) * ease;
       needleOf.rotation.x = needle(air.pipe);
       cap.visible = !d.fireman;
       flame.material.uniforms.time.value = clock;
@@ -183,4 +160,3 @@ export function expressModel(scene) {
     get turn() { return made.group.rotation.y; },
   };
 }
-const LINE = 70; // pounds, where the red begins on the gauge for the air

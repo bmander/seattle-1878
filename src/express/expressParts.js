@@ -1,7 +1,7 @@
 import { coupler } from "../engines/engineBody.js";
 import { both, oilCan, stick } from "../machinery/things.js";
-import { shop } from "../machinery/workshop.js";
 import { chance } from "../maths.js";
+import { at } from "../piledriver/driverFixtures.js";
 import { spec } from "./expressPlan.js";
 // What the engine of the Northern Pacific has and those of 1878 have not: a truck of four wheels in front,
 // a pilot, a pump and pipes for the air, and coal that lies in a tender behind her. And what a hand takes
@@ -9,8 +9,8 @@ import { spec } from "./expressPlan.js";
 // frame: s forward from her rear end, l to the left, z up from the rail.
 const { PI, abs, cos, sin } = Math;
 const { look: { floor: F, back: BH, half: W, boiler: [C, R], smoke, cylinder, lead }, length: L } = spec;
-export const SMALL = 0.38, GAUGE = 0.76; // the radius of the small wheels, and half the way from wheel to wheel
-const at = (point, draw, open = 7) => { const b = shop(point); b.open = open; b.shade = 0.9; draw(b); return b; };
+export const SMALL = 0.38;
+const GAUGE = 0.76; // the radius of the small wheels, and half the way from wheel to wheel
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
 const BEAM = 8.66, HIGH = 1.0; // the front beam, and the height of its middle
 
@@ -68,7 +68,7 @@ export const outside = () => at([0, 0, 0], (b) => {
   // An iron apron over the draw bar, and the bar itself.
   b.box("worn", [-0.36, 0.34], [-0.62, 0.62], [F - 0.045, F - 0.03]).block("iron", [-0.5, 0.4], [-0.07, 0.07], [0.86, 0.94], 0.01);
 });
-export const PUMP = [3.9, 0.86, 2.2];
+const PUMP = [3.9, 0.86, 2.2];
 
 // The iron over the drivers in the cab, the stand of the brake valve, and what holds the gauge for the air.
 export const VALVE = [2.12, -0.8, 2.42], AIR = [2.2, -0.29, 2.84], TURNCOCK = [2.17, -0.13, 2.3], HOOK = [0.7, W - 0.1, F + 1.74];
@@ -98,10 +98,10 @@ export const cap = () => at(HOOK, (b) => {
   b.turned("inBlue", [s, y, z - 0.1], [s, y, z + 0.02], [[0, 0.1], [0.3, 0.102], [0.55, 0.115], [0.8, 0.11], [1, 0.05], [1, 0]], 20, 1);
   b.cut("leather", "z", [z - 0.104, z - 0.094], [[s - 0.08, y - 0.06], [s + 0.08, y - 0.06], [s + 0.05, y - 0.15], [s - 0.05, y - 0.15]], { bevel: 0.002 });
 }, 4);
-// A brass cup with a lid, large enough for the spout. The running gear is drawn to another scale, so it is given one.
-export const cup = (point, k = 1) => at(point, (b) => {
+// A brass cup with a lid, large enough for the spout.
+export const cup = (point) => at(point, (b) => {
   const [s, l, z] = point;
-  b.turned("brass", [s, l, z], [s, l, z + 0.12 * k], [[0, 0.018 * k], [0.16, 0.018 * k], [0.26, 0.044 * k], [0.72, 0.046 * k], [0.76, 0.052 * k], [0.84, 0.05 * k], [0.96, 0.02 * k], [1, 0]], 16);
+  b.turned("brass", [s, l, z], [s, l, z + 0.12], [[0, 0.018], [0.16, 0.018], [0.26, 0.044], [0.72, 0.046], [0.76, 0.052], [0.84, 0.05], [0.96, 0.02], [1, 0]], 16);
 });
 
 // --- What one takes along, where it lies. ---

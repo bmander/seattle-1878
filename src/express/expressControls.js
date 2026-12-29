@@ -24,7 +24,7 @@ export const things = [
   { id: "wood", group: "fire", kind: "carry", to: ["door"], name: "Kindling", at: [0.85, 0.35], does: "An armful of split fir to start a fire with." },
   { id: "match", group: "fire", kind: "carry", to: ["door"], name: "Matches", at: HEAD, does: "One is enough, under dry wood." },
   { id: "coal", group: "fire", kind: "carry", crew: true, to: ["door"], name: "Coal", at: [0.85, -0.05], does: "Take the shovel, and a load out of the tender." },
-  { id: "door", group: "fire", kind: "put", crew: true, name: "Fire door", at: HEAD, does: "Whatever the fire wants goes in here. Shut it afterwards, or cold air kills the draught.", states: ["shut", "open"] },
+  { id: "door", group: "fire", kind: "put", crew: true, name: "Fire door", at: HEAD, does: "Whatever the fire wants goes in here. Shut it afterwards, or cold air kills the draught." },
   { id: "feed0", group: "fire", kind: "switch", crew: true, name: "Right injector", at: RIGHT, does: "Lifts water from the tender into the boiler with a jet of steam, moving or standing.", states: ["shut", "open"] },
   { id: "feed1", group: "fire", kind: "switch", crew: true, name: "Left injector", at: LEFT, does: "The same on the other side. One of them is enough.", states: ["shut", "open"] },
   { id: "cap", group: "fire", kind: "switch", name: "The fireman’s cap", at: [0.9, 0.5], does: "Take it off the hook, and a fireman climbs up and minds the fire and the water. Hang it up again, and they are yours.", states: ["on its hook", "on the fireman’s head"] },

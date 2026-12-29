@@ -29,12 +29,6 @@ export function doors(driver) {
   const show = (dark, stands) => () => (dark.visible = stands(when.now));
   return [
     {
-      // It wants the tracks of the ground and the cars of the fleet, see main.js.
-      name: "express", has: (id) => id === "express",
-      needed: near(trainStands, (x, y) => Math.hypot(x - SITE[0], y - SITE[1]), SEEN),
-      load: () => import("../express/driving.js"), make: ({ expressDriving }) => ({ express: expressDriving(driver) }),
-    },
-    {
       name: "powerhouse", has: (id) => stations.some((s) => s.id === id),
       needed: near(powerStands, toPower), meanwhile: show(powers, powerStands),
       load: () => import("../power/tending.js"), make: ({ tending }) => ({ powerhouse: tending({ ...driver, dark: powers }) }),
@@ -65,6 +59,12 @@ export function doors(driver) {
       name: "studio", has: (id) => Object.hasOwn(sittings, id),
       needed: near(studioStands, toStudio, ROOM), meanwhile: show(studios, studioStands),
       load: () => import("../studio/visiting.js"), make: ({ visiting }) => ({ studio: visiting({ ...driver, dark: studios }) }),
+    },
+    {
+      // It wants the tracks of the ground and the cars of the fleet, see main.js.
+      name: "express", has: (id) => id === "express",
+      needed: near(trainStands, (x, y) => Math.hypot(x - SITE[0], y - SITE[1]), SEEN),
+      load: () => import("../express/driving.js"), make: ({ expressDriving }) => ({ express: expressDriving(driver) }),
     },
   ];
 }

@@ -1,6 +1,7 @@
 import * as T from "three";
 import { carMaterial } from "../engines/carModel.js";
 import { dial, needle } from "../machinery/drawings.js";
+import { carryIn, nearestGrab } from "../machinery/grasp.js";
 import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/workshop.js";
 import { chance, clamp } from "../maths.js";
 import { three } from "../mill/millParts.js";
@@ -286,17 +287,7 @@ export function driverModel(scene) {
   return {
     group, scow: scowGroup, grabs, blocks,
     parts,
-    // The nearest point of a thing from an eye in the town, in there by a share, or null. Some are long.
-    nearest(name, eye, share = 1) {
-      let best = null, least = Infinity;
-      for (const g of grabs) if (g.name === name) {
-        const { width: w, height: h, depth: d } = g.geometry.parameters, p = g.worldToLocal(eye.clone()), half = way.set(w, h, d).multiplyScalar(share / 2);
-        p.clamp(half.clone().negate(), half);
-        const at = g.localToWorld(p), far = at.distanceTo(eye);
-        if (far < least) { least = far; best = at; }
-      }
-      return best;
-    },
+    nearest: (name, eye, share) => nearestGrab(grabs, name, eye, share),
     // What the guide draws its line round.
     shape(name, from) {
       let best = null, least = Infinity;
@@ -306,15 +297,7 @@ export function driverModel(scene) {
       }
       return best;
     },
-    // What somebody has in the hands, before an eye that looks this way.
-    carry(what, eye, yaw, pitch) {
-      for (const id in homes) homes[id].visible = id !== what;
-      for (const id in hands) hands[id].visible = id === what;
-      if (!what) return;
-      hold.position.copy(eye);
-      hold.rotation.set(0, yaw, pitch);
-      hold.updateMatrixWorld(true);
-    },
+    carry: (...at) => carryIn({ homes, hands, hold }, ...at),
     // Draws the next part. When there is none left the model is whole.
     grow: () => { jobs.shift()?.(); return jobs.length > 0; },
     get ready() { return !jobs.length; },

@@ -1,5 +1,4 @@
 import { spec } from "./expressPlan.js";
-import { clamp } from "../maths.js";
 // Where one can stand on the engine and beside her, as [s, l] in her own frame: metres forward from her
 // rear end, and to the left. In the cab one stands on the footplate, elsewhere on the ground. A door on
 // either side leads from the one to the other, while she stands still. No drawing.
@@ -11,7 +10,7 @@ export const STEP = (door[0] + door[1]) / 2;
 const OUT = 1.3, CLEAR = 1.62; // half the width of the engine for whoever stands on the ground, and what one keeps clear of
 export const NOSE = length + 0.5; // before the pilot
 const FAR = { s: [-5, NOSE + 4], l: 3.6 };
-const PACE = [1.2, 2.1]; // metres a second, in the cab and on the ground
+export const PACE = [1.2, 2.1]; // metres a second, in the cab and on the ground
 export const outside = ([s, l]) => abs(l) > OUT || s > length;
 const inCab = (s, l) => s >= CAB.s[0] && s <= CAB.s[1] && abs(l) <= CAB.l && !(l > 0.6 && s > 1.12); // the table with the book
 const inDoor = (s, l) => abs(s - STEP) < 0.24 && abs(l) <= SIDE;
@@ -39,5 +38,3 @@ export function way(from, to, ground) {
   if (!b) list.push([STEP, SIDE * goal], [STEP, 0.5 * goal]);
   return [...list, to];
 }
-// Into the cab again, for whoever hangs on to the step as she starts.
-export const hauled = ([s, l]) => [clamp(s, CAB.s[0], 1.1), clamp(l, -0.5, 0.5)];

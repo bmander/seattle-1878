@@ -20,7 +20,7 @@ export function measures(spec) {
     shell: (l, r = R) => C + sqrt(max(0, r * r - l * l)),
   };
   e.beam = look.pilot ? e.L - 0.78 : e.L - 0.2;
-  // An engine with a tender has her coal behind her, and beams of her own. gauge is how many times as
+  // An engine without a bunker has her coal behind her, and beams of her own. gauge is how many times as
   // wide as on the narrow gauge the wheels stand, and board how high the running boards lie.
   e.k = look.gauge ?? 1;
   e.board = look.board ?? deck;
@@ -98,7 +98,7 @@ export function body(e) {
     for (let s = cabFront + 0.35; s < boards - 0.14; s += 0.75) b.cut("iron", "s", [s, s + 0.03], [[side * 0.4, board - 0.05], [side * (W - 0.14), board - 0.05], [side * 0.4, board - 0.3]]);
   }
   // Beams. The front one of the bogie engine turns with the wheels: see engineGear.js.
-  const beams = bogie ? [[0.0, 1]] : look.tender ? [] : [[0.2, 1], [L - 0.2, -1]];
+  const beams = bogie ? [[0.0, 1]] : look.bunker ? [[0.2, 1], [L - 0.2, -1]] : [];
   for (const [s, way] of beams) {
     b.block(bogie ? "frame" : "red", order(s + way * 0.02, s + way * 0.17), [-0.94, 0.94], bogie ? [deck - 0.36, deck - 0.09] : [0.5, 0.8], 0.012);
   }
@@ -251,7 +251,7 @@ function fuel(b, e, walls) {
 // Couplers, steps, handrails, pipes, bolts: what one sees from the platform.
 export function trim(e) {
   const { spec, look, F, W, C, R, bh, front, cabBack, cabFront, deck, L, r, waist, bogie, Rb } = e, b = shop();
-  const ends = bogie || look.tender ? [] : [[0.2, -1], [L - 0.2, 1]], couplers = bogie ? [[0.0, -1, deck - 0.22]] : ends.map(([s, way]) => [s, way, 0.64]);
+  const ends = look.bunker ? [[0.2, -1], [L - 0.2, 1]] : [], couplers = bogie ? [[0.0, -1, deck - 0.22]] : ends.map(([s, way]) => [s, way, 0.64]);
   for (const [s, way, z] of couplers) coupler(b, s, way, z, 0.2);
   if (!bogie) for (const [s, way] of ends) {
     b.studs("worn", [-0.78, -0.62, -0.4, 0.4, 0.62, 0.78].flatMap((l) => [[s - way * 0.02, l, 0.58], [s - way * 0.02, l, 0.72]]), [way, 0, 0], 0.017, 0.8);
