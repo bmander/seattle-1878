@@ -10074,96 +10074,96 @@
      [
       [
        [
-        -122.32828406,
-        47.59896147
+        -122.32856469,
+        47.59905726
        ],
        [
-        -122.32808457,
-        47.59896147
+        -122.32856469,
+        47.59897631
        ],
        [
-        -122.32808457,
-        47.59903432
+        -122.32850883,
+        47.59897631
        ],
        [
-        -122.32828406,
-        47.59903432
+        -122.32850883,
+        47.59905726
        ],
        [
-        -122.32828406,
-        47.59896147
+        -122.32856469,
+        47.59905726
        ]
       ]
      ],
      [
       [
        [
-        -122.32805797,
-        47.59894663
+        -122.32815772,
+        47.59901049
        ],
        [
-        -122.32791168,
-        47.59894663
+        -122.32815772,
+        47.59893854
        ],
        [
-        -122.32791168,
-        47.59903117
+        -122.32803802,
+        47.59893854
        ],
        [
-        -122.32805797,
-        47.59903117
+        -122.32803802,
+        47.59901049
        ],
        [
-        -122.32805797,
-        47.59894663
+        -122.32815772,
+        47.59901049
        ]
       ]
      ],
      [
       [
        [
-        -122.32805797,
-        47.59891785
+        -122.32807127,
+        47.59893314
        ],
        [
-        -122.32791168,
-        47.59891785
+        -122.32807127,
+        47.59885129
        ],
        [
-        -122.32791168,
-        47.59894663
+        -122.32797285,
+        47.59885129
        ],
        [
-        -122.32805797,
-        47.59894663
+        -122.32797285,
+        47.59893314
        ],
        [
-        -122.32805797,
-        47.59891785
+        -122.32807127,
+        47.59893314
        ]
       ]
      ],
      [
       [
        [
-        -122.32822555,
-        47.59879732
+        -122.32806729,
+        47.59885039
        ],
        [
-        -122.32811649,
-        47.59879732
+        -122.32806729,
+        47.59882341
        ],
        [
-        -122.32811649,
-        47.59891065
+        -122.32800079,
+        47.59882341
        ],
        [
-        -122.32822555,
-        47.59891065
+        -122.32800079,
+        47.59885039
        ],
        [
-        -122.32822555,
-        47.59879732
+        -122.32806729,
+        47.59885039
        ]
       ]
      ]
@@ -10176,7 +10176,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS AU",
-    "notes": "The five footprints group the holder house, two gables, lean-to and coal shed. AS of October 1880 shows them side by side. The places across the view follow its corrected camera, within about 3 metres. The distance, the sizes, the wharf outline and the shoreline path are estimates.",
+    "notes": "The five footprints group the holder house, a low shed on piles before it, the furnace house with its stack, a long shed and its lean-to. AS of October 1880 shows them side by side. The places across the view and the heights follow its corrected camera, within about 3 metres. The distances, the depths, the wharf outline and the shoreline path are estimates.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -10232,24 +10232,24 @@
      [
       [
        [
-        -122.32705852,
-        47.60039403
+        -122.32716026,
+        47.6004001
        ],
        [
-        -122.32691621,
-        47.60039403
+        -122.32704056,
+        47.6004001
        ],
        [
-        -122.32691621,
-        47.60047093
+        -122.32704056,
+        47.60046666
        ],
        [
-        -122.32705852,
-        47.60047093
+        -122.32716026,
+        47.60046666
        ],
        [
-        -122.32705852,
-        47.60039403
+        -122.32716026,
+        47.6004001
        ]
       ]
      ]
@@ -10262,7 +10262,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (268, 292) of the photograph. The place follows the corrected camera of AS, at the distance where the hillside meets the foot of the house. That distance, the rear wall and presence in May 1878 remain uncertain.",
+    "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (252, 312) of the photograph. The place follows the corrected camera of AS, at the distance where the hillside meets the foot of the house. That distance, the depth, the rear wall and presence in May 1878 remain uncertain.",
     "source": ""
    }
   },
@@ -10275,48 +10275,48 @@
      [
       [
        [
-        -122.32723075,
-        47.60006327
+        -122.32743955,
+        47.60010239
        ],
        [
-        -122.32723075,
-        47.60015411
+        -122.32743955,
+        47.60017794
        ],
        [
-        -122.32732916,
-        47.60015411
+        -122.32753264,
+        47.60017794
        ],
        [
-        -122.32732916,
-        47.60006327
+        -122.32753264,
+        47.60010239
        ],
        [
-        -122.32723075,
-        47.60006327
+        -122.32743955,
+        47.60010239
        ]
       ]
      ],
      [
       [
        [
-        -122.32731919,
-        47.60015411
+        -122.32753131,
+        47.60017794
        ],
        [
-        -122.32725402,
-        47.60015411
+        -122.32746748,
+        47.60017794
        ],
        [
-        -122.32725402,
-        47.60019638
+        -122.32746748,
+        47.60021572
        ],
        [
-        -122.32731919,
-        47.60019638
+        -122.32753131,
+        47.60021572
        ],
        [
-        -122.32731919,
-        47.60015411
+        -122.32753131,
+        47.60017794
        ]
       ]
      ]
@@ -10329,7 +10329,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The broad roof below the white gable in AS, with a lower part at its left. The sightline passes just north of Main at the distance used here, which is a guess. The house is set about 3 metres above its foot in the picture, to follow the hillside. The model borrows this later appearance for May 1878.",
+    "notes": "The broad roof below the white gable in AS, with a lower part at its left and a porch at its right. The house is set just north of Main Street, a distance that is a guess. The hillside there is lowered by about 2.5 metres to meet its foot in the picture, and the foot still stands about 1.4 metres above it. The model borrows this later appearance for May 1878.",
     "source": ""
    }
   },
@@ -10347,11 +10347,11 @@
        ],
        [
         -122.32828739,
-        47.59948448
+        47.59944671
        ],
        [
         -122.32834724,
-        47.59948448
+        47.59944671
        ],
        [
         -122.32834724,
@@ -10366,24 +10366,24 @@
      [
       [
        [
-        -122.32834125,
-        47.59935182
+        -122.32833726,
+        47.59933608
        ],
        [
-        -122.32828007,
-        47.59935182
+        -122.32828406,
+        47.59933608
        ],
        [
-        -122.32828007,
-        47.5993815
+        -122.32828406,
+        47.59937565
        ],
        [
-        -122.32834125,
-        47.5993815
+        -122.32833726,
+        47.59937565
        ],
        [
-        -122.32834125,
-        47.59935182
+        -122.32833726,
+        47.59933608
        ]
       ]
      ]
@@ -10396,7 +10396,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "Two small roofs in AS rise beside the pale fence near the water. Glover draws small buildings west of the works. The match and the positions along the sightlines are uncertain.",
+    "notes": "Two small roofs in AS rise beside the pale fence near the water. Bushes hide the left side of the first, so its length may be greater. Glover draws small buildings west of the works. The match and the positions along the sightlines are uncertain.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42718,7 +42718,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AC",
-    "notes": "A big shed of upright boards under a hipped roof stands on the wharf south of Yesler’s, before the end of the long shed. Two photographs of 1880 and 1881 show its south end, one from the bay and one from the south. They put it 19 m nearer the shore than the map of 1884, whose size fits. Glover draws a shed with a wide flat-arched door here in 1878. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Doors and windows. North side.",
+    "notes": "A big shed of upright boards under a hipped roof stands at the end of the wharf south of Yesler’s. It was the Talbot coal yard. A photograph of about 1876 shows its south end and its east side, where the northern part is open between posts. Two photographs of 1880 and 1881 show the south end. They put it 19 m nearer the shore than the map of 1884, whose size fits. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: North and west sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -43118,24 +43118,24 @@
      [
       [
        [
-        -122.33480083,
-        47.60013836
+        -122.33479287,
+        47.60013838
        ],
        [
-        -122.33463991,
-        47.60013836
+        -122.33467849,
+        47.60013838
        ],
        [
-        -122.33463991,
-        47.60030026
+        -122.33467849,
+        47.60030027
        ],
        [
-        -122.33480083,
-        47.60030026
+        -122.33479287,
+        47.60030027
        ],
        [
-        -122.33480083,
-        47.60013836
+        -122.33479287,
+        47.60013838
        ]
       ]
      ]
@@ -43147,8 +43147,8 @@
     "district": "Main and South Second",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "The rear part of the New England House stands over the beach at the foot of Main Street. The map of 1884 gives its outline. Carleton Watkins shows its long pale south wall in 1882, with rows of windows over a basement. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Division of the rooms. Rear openings.",
+    "views": "AL",
+    "notes": "The rear house of the New England House stands over the beach at the foot of Main Street. A photograph from King Street of 1881 shows its dark south gable with a window in the attic and one chimney. The west corner lies where the map of 1884 has it. Glover draws a wide dark roof with a cross gable here in 1878. By September 1882 the hotel had been built back over this ground. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. East windows of the gable. West side and rear.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48527,24 +48527,24 @@
      [
       [
        [
-        -122.33483806,
-        47.59975162
+        -122.33480087,
+        47.59975165
        ],
        [
-        -122.33483806,
-        47.59970575
+        -122.33480087,
+        47.59970578
        ],
        [
-        -122.33475693,
-        47.59970575
+        -122.33471974,
+        47.59970578
        ],
        [
-        -122.33475693,
-        47.59975162
+        -122.33471974,
+        47.59975165
        ],
        [
-        -122.33483806,
-        47.59975162
+        -122.33480087,
+        47.59975165
        ]
       ]
      ]
@@ -48557,7 +48557,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "The northern of several small gabled houses on the bank above the water. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "notes": "The northern of several small gabled houses on the bank above the water. Glover draws it in 1878, and the map of 1884 gives a building of this outline. A photograph of about 1881 has nothing above the shed roof where the map puts its west wall, so it stands 2.8 m further east here, behind the tree. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49570,7 +49570,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AQ AT",
-    "notes": "A long gabled building on the wharf behind the sash works. The photograph of the works of October 1880 shows its roof beside the great sign, and that of 1883 shows its north wall beside the smokestack. A stereo view of the coal wharf labelled about 1878 has it too. The map of 1884 has a building on this lot. Glover draws a tall building with rows of openings here in 1878. The photographs leave no room for one so high. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows.",
+    "notes": "A long gabled building on the wharf behind the sash works. The photograph of the works of October 1880 shows its pale shingle roof and a corner of its pale west gable beside the great sign. That of 1882 shows its north wall of dark upright boards beside the smokestack. A stereo view of the coal wharf labelled about 1878 has it too. The map of 1884 has a building on this lot. Glover draws a tall building with rows of openings here in 1878. The photographs leave no room for one so high. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows, on the sides that the pictures do not show.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
