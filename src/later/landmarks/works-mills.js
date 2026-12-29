@@ -140,9 +140,15 @@ register("western-mill", (kit, record, plan) => {
     kit.beam([foot[0], foot[1], 0], head, 0.3, 0.3, t, { ends: false });
     for (const h of [3.7, 6.4, 9.9]) { const k = 1 - h / 12.1; kit.beam([x, y, h], [x + 0.6 + (foot[0] - x - 0.6) * k, y - 0.3 + (foot[1] - y + 0.3) * k, h], 0.22, 0.24, t); }
     kit.beam([x, y, 5.6], [-60, 47.5, 0.2], 0.2, 0.24, t, { ends: false });
-    for (let i = 0; i < 60; i++) { const u = -64 + 5.5 * kit.rand(), v = 49 + 7 * kit.rand(), z = 0.2 + 2.4 * kit.rand() * (1 - Math.abs(v - 52.5) / 5); kit.beam([u, v, z], [u + 0.6 * kit.rand(), v + 1.4, z + 0.15 * kit.rand()], 0.2, 0.12, "timber/plank"); }
+    // The heap of slabs, higher toward its middle, and the timbers that lie about the yard.
+    for (let i = 0; i < 260; i++) {
+      const a = kit.rand() * 2 - 1, b = kit.rand() * 2 - 1, u = -65 + 4.6 * a, v = 51 + 4.2 * b, z = 0.1 + 2.7 * (1 - Math.max(a * a, b * b)) * (0.35 + 0.65 * kit.rand()), w = kit.rand() * 6.3;
+      kit.beam([u, v, z], [u + 1.5 * Math.cos(w), v + 1.5 * Math.sin(w), z + 0.25 * (kit.rand() - 0.5)], 0.18, 0.07, i % 3 ? "timber/plank" : "timber/weathered");
+    }
+    for (const [u, v, l, n, h] of [[-73, 21.6, 8.4, 6, 2], [-63.5, 13, 7, 7, 2], [-48, 14, 6.5, 6, 2], [-63.4, 35.7, 4.5, 3, 2], [-71, 38.5, 5, 4, 1]])
+      for (let r = 0; r < h; r++) for (let c = 0; c < n; c++) { const x = u + (c - n / 2) * 0.42 + r * 0.1, d = 0.8 * (kit.rand() - 0.5); kit.beam([x, v - l / 2 + d, 0.17 + r * 0.3], [x + 0.15 * (kit.rand() - 0.5), v + l / 2 + d, 0.17 + r * 0.3], 0.3, 0.27, "timber/plank"); }
   });
-  for (const [u, v, h, n] of [[-70.6, 46.4, 1.5, 6], [-51, 13, 0.7, 5], [-47, 17.5, 0.9, 6], [-56, -2, 1, 6], [-31, 5, 2.4, 6.5], [-31, -3, 2, 6.5]]) lumber(kit, [u, v], { high: h, long: n, along: "v" });
+  for (const [u, v, h, n] of [[-70.6, 46.6, 1.72, 7], [-56, -2, 1, 6], [-31, 5, 2.4, 6.5], [-31, -3, 2, 6.5]]) lumber(kit, [u, v], { high: h, long: n, along: "v" });
 });
 
 // The water tower of the Western Mill, measured in JG: eight posts that lean in, braces in crosses, a round tank.
