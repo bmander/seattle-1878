@@ -245,6 +245,9 @@ register("hillside", (kit, record) => {
   const { x, y, z } = kit.base, dx = size.at[0] - x, dy = size.at[1] - y, { c, s } = kit.turned;
   // The frame of the list lies in the world, whatever way the record itself is turned.
   kit.at({ at: [dx * c + dy * s, dy * c - dx * s], z: -z, turn: size.turn - (Math.atan2(s, c) * 180) / Math.PI }, () => {
-    for (const { k, ...part } of size.parts) DRAW[k](kit, part);
+    const draw = () => { for (const { k, ...part } of size.parts) DRAW[k](kit, part); };
+    // What lies on the water goes up and down with it.
+    if (size.floats) kit.afloat(draw);
+    else draw();
   });
 });

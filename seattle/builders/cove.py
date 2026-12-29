@@ -71,9 +71,9 @@ def schedule(cp):
     u,v=local(*cp[:2])
     return {
         'S050':[(u+7.05,v,14.1,9.2,0)],
-        'S451':[(540,-142.5,10.7,8.55,0)],
-        'S452':[(518,-178.5,10.1,7.4,pi/2),(517.5,-171.1,4.9,4.7,0)],
-        'S453':[(440,-251.5,7.2,4.5,pi/2),(440.5,-261,4.6,3.3,0)],
+        'S451':[(531.5,-142.4,9,7.4,0)],
+        'S452':[(502.5,-175,8.4,7,pi/2),(501.5,-168.7,4.8,4.2,0)],
+        'S453':[(440,-253.6,3,4.5,pi/2),(440.5,-262.2,4,4.4,0)],
         'S454':[(320,-248,24.6,9.4,pi/2),(329.7,-245,18.6,9.3,pi/2)]}
 
 def lot(part):
@@ -194,7 +194,7 @@ def build(t):
         bottom=e-pitch*over/w
         if key=='S453':
             for x in [-l+.21,0,l-.21]:
-                for y in [-w+.19,w-.19]:block(22,x,y,sill-3,.19,.2,3)
+                for y in [-w+.19,w-.19]:block(22,x,y,sill-4.2,.19,.2,4.2)
         elif key!='S454':
             block(22,0,0,sill-3.1,length-.12,width-.12,3.1)
         block(16,0,0,sill-.22,length+.14,width+.14,.23)
@@ -210,9 +210,11 @@ def build(t):
                 p=a0*(l+over)
                 beam(24,(p,y,bottom-.06),(p,0,peak-.06),.095)
         block(16,0,0,peak-.024,length+2*over,.16,.086)
-        if not small and key!='S454':
-            block(17,l*.54,.72,peak-1.76,.55,.53,2.68)
-            block(17,l*.54,.72,peak+.91,.68,.64,.18)
+        if not small and key in ('S451','S452'):
+            # AS shows one short chimney on each, and none on the school.
+            q=0 if key=='S452' else -.55*l
+            block(17,q,.1,peak-1.2,.5,.5,2)
+            block(17,q,.1,peak+.8,.6,.6,.16)
 
         def opening(x,y,a,b,height,door=False,lit=False):
             def p(i,z,k):return x-b*i+a*k,y+a*i+b*k,height+z
@@ -233,9 +235,10 @@ def build(t):
         for s in [-1,1]:
             for k in range(stories):
                 z=sill+k*rise/stories+.86
-                for j in range(bays):
+                # The hill hides the sides of the low wing of S452.
+                for j in range(0 if small and key=='S452' else bays):
                     x=length*((j+.5)/bays-.5)
-                    door=k==0 and j==0 and s==1 and key in ('S050','S452')
+                    door=k==0 and j==0 and s==1 and key=='S050'
                     opening(x,s*w,0,s,sill if door else z,door,key in ('S451','S452') and j==1 and k==0)
                 if small:
                     if s==-1:opening(-l,0,-1,0,sill,True)
@@ -244,7 +247,7 @@ def build(t):
                     continue
                 else:
                     for j in [-1,1]:
-                        door=s==-1 and k==0 and j==1 and key in ('S451','S454')
+                        door=s==-1 and k==0 and j==1 and key in ('S451','S452','S454')
                         opening(s*l,j*w*.49,s,0,sill if door else z,door)
         if key=='S050' or key=='S451':
             # Short flight to the higher sill, facing Main or the west yard.
@@ -254,20 +257,18 @@ def build(t):
                 for j in range(6):block(22,-l-.16-j*.31,.49*w,sill-1.82,.315,1.52,1.66-.164*j)
 
         if key=='S452' and not small:
-            # The wing opens onto the side yard. Set the stair below
-            # the door and put a weather hood on two slender posts.
-            x=-length/3
-            for j in range(8):block(22,x,w+.155+j*.31,sill-2.3,1.64,.315,2.15-.17*j)
-            for side in [-1,1]:
-                block(24,x+.8*side,w+1.08,sill-.8,.115,.115,3.36)
-            face(15,(x-1,w,sill+3),(x+1,w,sill+3),(x+1,w+1.3,sill+2.55),(x-1,w+1.3,sill+2.55))
+            # AS shows a low porch roof against the south end.
+            x=-l-1.5
+            block(22,-l-.75,0,sill-1.6,1.5,width-1,1.5)
+            for y in (-w+.8,0,w-.8):block(24,x,y,sill-.1,.115,.115,2.4)
+            face(15,(x-.2,w-.4,sill+2.3),(x-.2,-w+.4,sill+2.3),(-l,-w+.4,sill+2.95),(-l,w-.4,sill+2.95))
 
     wing('S050',0,t.CP[50][2]-7.86,4.62,3.24,2,5)
-    wing('S451',0,-23.93,5.88,2.86,2,3,2)
-    wing('S452',0,-32.1,5.36,2.19,1,3,2)
-    wing('S452',1,-32.1,3.02,1.31,20,1,small=True)
-    wing('S453',0,-49.47,2.88,1.19,23,2,small=True)
-    wing('S453',1,-50.3,1.99,.80,20,1,small=True)
+    wing('S451',0,-27.2,5.9,2.9,2,3,2)
+    wing('S452',0,-35.6,5.6,2.4,1,3,2)
+    wing('S452',1,-35.6,3.4,.6,2,1,small=True)
+    wing('S453',0,-49.47,2.6,.7,20,1,small=True)
+    wing('S453',1,-50.75,1.3,.7,20,1,small=True)
     wing('S454',0,-52.53,6.38,2.14,20,7,2)
     wing('S454',1,-52.53,5.99,2.06,2,5,2)
     t.rotate(*origin,angle)
@@ -289,7 +290,7 @@ def build(t):
             t.chunk(self.ox+self.u,self.oy+self.v,n)
     yard=Yard()
     for a,b,c,d in [(326,-228,349,-228),(349,-228,376,-241),(376,-241,376,-247),(376,-251,376,-255),
-                    (402,-179,427,-179),(427,-179,427,-159),(504,-182,504,-162),
+                    (402,-179,427,-179),(427,-179,427,-159),
                     (529,-182,529,-162),(525,-157,525,-147),(525,-143,525,-126),
                     (504.15,-199.15,542.35,-199.15)]:
         yard.u,yard.v=(a+c)/2,(b+d)/2

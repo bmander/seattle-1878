@@ -15,6 +15,7 @@ WEST = -90        # a front that faces west, in degrees from one that faces sout
 YARD_1880 = 'yard:1880'
 STREET_1881 = 'wharf:king-street'
 MILL = 'mill:king'
+LOGS = 'logs:1880'
 
 PALE, GREY = [21, 31], [14, 24]
 
@@ -70,7 +71,7 @@ def engine_house():
 
 def shop():
     wide, deep = 7.39, 11.59
-    looks = dict(boards=True, tone=[8, 21], wide=.3, roof=PALE, course=.17, eaves=16,
+    looks = dict(boards=True, tone=[10, 16], wide=.3, roof=PALE, course=.17, eaves=16,
                  set={'roof': dict(over=.28, lap=.21, ends=.21), 'opening 1': dict(panes=(3, 4), trim=16), 'opening 2': dict(panes=(3, 4), trim=16)},
                  add={'pipe': dict(kind='spar', a=[2.24, 2.68, 4.2], b=[2.24, 2.68, 6.85], thick=.29, paint=36, sides=9),
                       # Two narrow troughs of boards lie down the south slope.
@@ -91,20 +92,20 @@ ROWS = {
                       # One new board stands under the ridge in AL.
                       add={'new board': dict(kind='sheet', at=[[1.95, -.05, -.1], [2.4, -.05, -.1], [2.4, -.05, 3.12], [1.95, -.05, 3.12]], tone=25)})),
  409: dict(at=[-30.6, -325.62], size=[5.29, 5.06], turn=WEST, wall=2.19, rise=1.27, floor=-50.15, blank=['front'],
-           looks=dict(boards=True, tone=[8, 19], wide=.24, roof=[13, 25], course=.2, eaves=16, set={'roof': dict(over=.28, lap=.21, ends=.21)},
+           looks=dict(boards=True, tone=[10, 14], wide=.24, roof=[13, 25], course=.2, eaves=16, set={'roof': dict(over=.28, lap=.21, ends=.21)},
                       add={'slit': dict(kind='windows', at=[2.1], sill=2.0, high=.5, wide=.28, trim=16, panes=(1, 1))})),
  411: dict(at=[12.89, -351.95], size=[2.45, 2.87], turn=0, wall=2.02, rise=1.68, floor=DECK, piles=4.4, blank=['front'],
-           looks=dict(boards=True, tone=[9, 21], wide=.24, roof=[17, 27], course=.17, eaves=16, set={'roof': dict(over=.2, lap=.2, ends=.2)})),
+           looks=dict(boards=True, tone=[10, 15], wide=.24, roof=[17, 27], course=.17, eaves=16, set={'roof': dict(over=.2, lap=.2, ends=.2)})),
  413: shop(),
  414: dict(at=[17.96, -354.27], size=[1.05, 1.82], turn=90, wall=1.48, rise=.65, floor=DECK, blank=['front'],
-           looks=dict(boards=True, tone=[10, 18], wide=.2, roof=[29, 31], course=.3, eaves=16, set={'roof': dict(over=.14, lap=.14, ends=.14)})),
+           looks=dict(boards=True, tone=[11, 16], wide=.2, roof=[29, 31], course=.3, eaves=16, set={'roof': dict(over=.14, lap=.14, ends=.14)})),
  417: dict(at=[-22.61, -257.7], size=[2.34, 4.8], turn=0, wall=1.65, rise=.82, floor=-50.2, roof='flat', front='tank',
            looks=dict(tone=[9, 21], wide=.24, drop=['cornice'], add={})),
  419: depot(),
  420: engine_house(),
  421: dict(at=[104.46, -384.65], size=[6.02, 8.01], turn=WEST, wall=2.83, rise=2.12, floor=DECK, piles=4.2, blank=['front'],
            openings=[dict(side='front', at=1.09, wide=1.03, sill=.06, high=1.03), dict(side='front', at=4.56, wide=.93, sill=.06, high=1.03)],
-           looks=dict(boards=True, tone=[15, 27], wide=.24, roof=GREY, course=.2, eaves=16, set={
+           looks=dict(boards=True, tone=[19, 22], wide=.24, roof=GREY, course=.2, eaves=16, set={
                'roof': dict(over=.28, lap=.21, ends=.21), 'opening 1': dict(trim=4, panes=(3, 2)), 'opening 2': dict(trim=4, panes=(3, 2))},
                # Both windows have a broad white frame.
                add={f'frame {i} {k}': dict(kind='plank', a=[x-w, -.06, z], b=[x+w, -.06, z], wide=.05, high=.2, paint=4)
@@ -135,12 +136,12 @@ def lean_shed(row):
 lean_shed(ROWS[417])
 
 
-def house(sid):
+def house(sid, row=None):
     """The building of a row, as houses.py makes them."""
     from seattle import houses
     from seattle.builders.pioneer_place import world
     row = dict(name=f'S{sid}', about='', district='King Street', front='shed', roof='gable', porch='none', storeys=1, paint=22, trim=16, chimneys=0,
-               facing='south', evidence=dict(place='photograph', size='photograph', shape='photograph')) | ROWS[sid]
+               facing='south', evidence=dict(place='photograph', size='photograph', shape='photograph')) | (row or ROWS[sid])
     x, y = world(*row['at'])
     row |= dict(at=[round(x, 3), round(y, 3)], turn=row['turn']-32.5)
     return houses.house(f'S{sid}', row)
@@ -269,7 +270,7 @@ def yard(t, frame, box, pole, lod, terrain):
     lod()
     t.mask = 64
     with t.owners.of('tree', each=True):
-        crown(t, x, y, 91.7, -322.2, terrain(91.7, -322.2), -37.3, 4.4, 11)
+        crown(t, x, y, 91.7, -322.2, terrain(91.7, -322.2), -37.3, 4.9, 11)
         crown(t, x, y, 45, -340, terrain(45, -340), -44.4, 3.9, 12)
     t.mask = 0
     lod()
@@ -277,7 +278,9 @@ def yard(t, frame, box, pole, lod, terrain):
 
 def mill(t, frame, pole, lod, terrain):
     """The open shed, its chimneys and the logs behind the board of the sash works in AT.
-    One picture gives their direction and no distance. They stand 130 metres from the camera as a guess."""
+    One picture gives their direction and no distance. They stand 130 metres from the camera as a guess.
+    The left chimney is also in AQ of 1882. The two lines of sight cross at 229 metres and agree on
+    its top to .6 metres. The other two and the shed are behind the water tower there."""
     x, y = frame(0, 0)
     rand = Random(79)
     z = DECK
@@ -317,9 +320,12 @@ def mill(t, frame, pole, lod, terrain):
         for s in (-3.4, 1.4, 6.3):
             for f in (13.4, 20.6):
                 bar((s, f, -55.4), (s, f, z), .15)
-        # Two thin chimneys and a thick one.
-        for s, f, top, thick in ((1.1, 1.5, -38.9, .27), (3.9, 1.5, -39.8, .2), (5.6, 1.2, -40.3, .52)):
+        # A thin chimney and a thick one, and the one that two pictures place.
+        for s, f, top, thick in ((3.9, 1.5, -39.8, .2), (5.6, 1.2, -40.3, .52)):
             pole(36, at(s, f, z), at(s, f, top), thick, None, 10)
+        lod(163.8, -455.3)
+        pole(36, (163.8, -455.3, -55.4), (163.8, -455.3, -39.4), .45, None, 10)
+    with t.owners.of(LOGS):
         # Logs afloat on both sides. Their number is a guess.
         for (u0, v0), (u1, v1), (u2, v2), (u3, v3), n in (((150, -468), (149, -500), (316, -590), (305, -528), 85), ((151, -433), (150, -462), (290, -505), (318, -439), 50)):
             for i in range(n):
@@ -343,7 +349,7 @@ def crown(t, x, y, u, v, foot, top, radius, look):
     for j in range(n):
         s = (j+.5)/n                      # from the lowest boughs to the tip
         h = foot+1.6+(top-foot-2)*s
-        r = radius*(1-s)**.55*min(1, .7+2*s)
+        r = radius*min(1, 1.7*(1-s))**.7*min(1, .7+1.2*s)
         for i in range(9):
             a = i*.698+j*2.4
             q = r*rand.uniform(.55, 1)
@@ -383,3 +389,51 @@ def car(box, face, pole, p, z):
             pole(5, (u, v+s-.07, z+.5), (u, v+s+.07, z+.5), .34, None, 14)
         pole(16, (u, v-.6, z+.5), (u, v+.6, z+.5), .06, None, 6)
     return m, v, r-l+.4, 2.3
+
+
+class Hand:
+    """What the pieces of waterfront_1878.py need of the town."""
+    def __init__(self, t):
+        self.face = t.face
+
+    def start(self):
+        pass
+
+
+def shingles(t, a, b, c, d, tone, high=.3, seed=1):
+    """A roof in rows. a and b are the ends of its eave, c and d the ends of its ridge above b and a."""
+    from seattle.builders.waterfront_1878 import Courses
+    Courses().draw(Hand(t), dict(slope=[a, b, c, d], tone=tone, high=high, long=1.1, seed=seed))
+
+
+def boards(t, a, b, foot, left, right, tone, seed=1, wide=.24):
+    """Upright boards from a to b, with the heights of their tops at both ends."""
+    rand = Random(seed)
+    n = max(1, round(hypot(b[0]-a[0], b[1]-a[1])/wide))
+    for i in range(n):
+        ink, k = round(tone[0]+(tone[1]-tone[0])*rand.random()**1.3), rand.randrange(0, 120)
+        p, q = [(a[0]+(b[0]-a[0])*s, a[1]+(b[1]-a[1])*s, left+(right-left)*s) for s in (i/n, (i+1)/n)]
+        t.face(48, (*p[:2], foot, 0, k, ink), (*q[:2], foot, 255, k, ink), (*q, 255, k+120, ink), (*p, 0, k+120, ink))
+
+
+# The gas works as AS shows them behind their round house, on the level of the wharf.
+# The places across the view are measured. The distances are guesses, and so is every depth.
+GAS = -52.6
+GAS_ROWS = {
+ 'low shed on the piles': dict(at=[423.5, -299.9], size=[9.0, 4.2], turn=WEST, wall=1.7, rise=2.7, floor=GAS+.36, roof='lean', blank=['front'],
+    looks=dict(boards=True, tone=[24, 31], wide=.5, roof=[20, 27], course=.35)),
+ 'furnace house': dict(at=[456.5, -304.6], size=[8, 9], turn=WEST, wall=5.2, rise=2.0, floor=GAS, blank=['front'],
+    openings=[dict(side='front', at=6.1, wide=1.3, sill=.9, high=2.1, hatch=True)],
+    looks=dict(boards=True, tone=[7, 13], roof=[22, 31], course=.35, eaves=16,
+               add={'stack': dict(kind='walls', x=[2.6, 3.9], y=[-1.4, -.1], z=[0, 10.4], paint=17, trim=17, footing=False)})),
+ 'long shed': dict(at=[462.2, -313.75], size=[9.1, 7.4], turn=WEST, ridge='across', wall=3.6, rise=3.5, floor=GAS, blank=['front'],
+    looks=dict(boards=True, tone=[22, 28], wide=.8, roof=[14, 22], course=.35, eaves=16)),
+ 'lean-to of the long shed': dict(at=[461.3, -319.9], size=[3.0, 5.0], turn=WEST, wall=3.3, rise=0, floor=GAS, front='tank', roof='flat',
+    looks=dict(drop=['cornice'], add={
+        'west': dict(kind='uprights', x=[0, 3], foot=0, line=[[0, 4.3], [3, 3.3]], tone=[17, 27], wide=.3),
+        'top': dict(kind='sheet', at=[[-.1, -.3, 4.4], [3.3, -.3, 3.3], [3.3, 5.2, 3.3], [-.1, 5.2, 4.4]], tone=29)})),
+}
+
+
+def gas_houses():
+    return [house(450, row | dict(piles=.6)) for row in GAS_ROWS.values()]

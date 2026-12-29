@@ -117,6 +117,10 @@ def shape(t):
             z = coarse[j,i]+weight*(z-coarse[j,i])
             if y < 36:
                 z = seneca.bank(t,x,y,top,coarse[j,i],z,ease)
+            # The bank was cut for the beach house S809. BB and AY show it on level ground.
+            z = min(z,-46.35+.65*max(0,abs(x+414.6)-7.4,abs(y-273.4)-4.2))
+            # So it was for the large barn above the soap works, in BB and AC.
+            z = min(z,-44.2+.65*max(0,abs(x+356.3)-7.4,abs(y-95.2)-9.8))
             z += (top-z)*ease((x+328)/3)
             z = round(float(z),3)
             row.append(z)

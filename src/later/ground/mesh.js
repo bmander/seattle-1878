@@ -214,7 +214,7 @@ export function* steps(square, plan, note) {
         const level = zone.body ? !zone.bank : (zone.way.level !== null && !zone.way.ties.length && clear(zone, part));
         for (const cell of level ? [part] : drape(part, zone.bank ? banks(zone.bank) : partly(zone) && clear(zone, part) ? twelves : zone.way && (zone.way.record.step || plan.curved(zone.way)) ? closer(zone.way.record.step) : ground.lines)) {
           if (area(cell) < 2e-4) continue;
-          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt && zone.record?.trade ? 1 : 0, seed], top = [];
+          const n = cell.length / 3, first = faces.count, look = [mat, floor(min(255, (zone.half ?? 0) * 8)), mat === M.dirt && (zone.record?.trade || zone.record?.bare) ? 1 : 0, seed], top = [];
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1], h = z(x, y);
             top.push(h);
@@ -589,7 +589,8 @@ export function* steps(square, plan, note) {
   // A close fence of upright boards. Each board is a face of its own, sawn off a little
   // higher or lower than the next, with its foot some way above the ground. The rails
   // and the posts are behind, to the left of the line. A record may add what faces the street:
-  // a ledge so many metres below the top, a base board so high, and capped posts at metres along it.
+  // a ledge so many metres below the top, a base board so high, and capped posts at metres along it,
+  // or a band, one broad board along the top, and posts so thick, without a cap.
   // With `board` and `gap` it is one of palings, so many metres wide and apart.
   for (const fence of square.fences) {
     yield;
@@ -600,6 +601,13 @@ export function* steps(square, plan, note) {
       if (typeof level === "number") return level;
       return level ? level[c[4]] + (level[c[4] + 1] - level[c[4]]) * c[5] : base(c[0], c[1]) + (record.height ?? 1.8);
     };
+    // Only a heavy timber from point to point, on square posts.
+    if (record.timber) {
+      const t = record.timber, thick = record.thick ?? t, c = fence.at(0.001), d = fence.at(fence.length - 0.001);
+      beam([c[0], c[1], top(c)], [d[0], d[1], top(d)], 0.12, t, P.wood, start, end);
+      for (const s of record.posts ?? []) { const [x, y, ...e] = fence.at(max(0.001, s)); beam([x, y, base(x, y) - 0.3], [x, y, top([x, y, ...e]) + t / 2], thick, thick, P.wood, start, end); }
+      continue;
+    }
     for (let k = 0; k < n; k++) {
       const p = fence.at(k * pitch), q = fence.at(k * pitch + step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
       const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
@@ -617,6 +625,10 @@ export function* steps(square, plan, note) {
       }
     }
     const face = (s, d, z) => ((c) => [c[0] + c[3] * d, c[1] - c[2] * d, z(c)])(fence.at(s));
+    if (record.band) for (let k = 0, m = max(1, round(fence.length / 4)); k < m; k++) {
+      const z = (c) => top(c) - record.band / 2;
+      beam(face(max(0.01, (k * fence.length) / m), 0.05, z), face(min(fence.length - 0.01, ((k + 1) * fence.length) / m), 0.05, z), 0.06, record.band, P.wood, start, end);
+    }
     if (record.ledge || record.base) for (let k = 0, m = max(1, round(fence.length / 4)); k < m; k++) {
       const a = max(0.01, (k * fence.length) / m), b = min(fence.length - 0.01, ((k + 1) * fence.length) / m);
       if (record.ledge) for (const h of [0, record.ledge]) { const z = (c) => top(c) - h; beam(face(a, 0.05, z), face(b, 0.05, z), 0.14, 0.05, P.white, start, end, "mid"); }
@@ -624,6 +636,7 @@ export function* steps(square, plan, note) {
     }
     for (const s of record.posts ?? []) {
       const at = (d) => face(s, 0.06, (c) => (d === null ? base(c[0], c[1]) - 0.2 : top(c) + d));
+      if (record.thick) { beam(at(null), at(0.05), record.thick, record.thick, P.white, start, end); continue; }
       beam(at(null), at(0.14), 0.2, 0.2, P.white, start, end, "mid");
       beam(at(0.14), at(0.22), 0.42, 0.42, P.white, start, end, "mid");
       beam(at(0.22), at(0.3), 0.26, 0.26, P.white, start, end, "mid");
