@@ -128,7 +128,7 @@ register("atf-pike-terrace", house((h, record) => {
 // the paint ends.
 register("atf-pike-concord", house((h) => {
   const { kit, X, Y, Z, P, paint, trim, plain, north, posts, stack } = h;
-  const e = -261.1, w = -296.7, n = 285.4, s = 277, mid = 281.2, eave = -13.6, ridge = -10.95, over = 0.35;
+  const e = -261.1, w = -296.7, n = 285.4, s = 277, mid = 281.2, eave = -13.38, ridge = -10.95, over = 0.35;
   const shop = kit.facade({ on: "clapboard", paint, trim, storeys: 1, first: 3, bays: 2, ground: "shop", corners: true, foot: "boards" });
   const rooms = (bays, storeys = 3) => kit.facade({ on: "clapboard", paint, trim, storeys, first: 3, bays, window: "cottage", corners: true, foot: "boards", lit: 0.3 });
   kit.wall(P(e, n), P(w, n), Z(eave), plain);
@@ -150,7 +150,7 @@ register("atf-pike-concord", house((h) => {
     kit.bar(kit.onWall(P(e, n), P(w, n)), 0, e - w, Z(-15.78), Z(-15.7), 0.03, "plain/" + trim, { ends: false });
   });
   const at = [-262.6, -265.1, -268.1, -270.4, -273.2, -275.8, -278.6, -281.2, -283.7, -286.2, -288.5];
-  for (const x of at) { north(n, x, -14.62, -13.98, 0.75, { hood: 0 }); north(n, x, -17.45, -15.95, 0.75); }
+  for (const x of at) { north(n, x, -14.62, -13.8, 0.75, { hood: 0 }); north(n, x, -17.45, -15.95, 0.75); }
   stack(-267.7, 280.6, -11.4, -10.25, { wide: 0.75, deep: 0.5 });
   // The stair in the open at the east end. CU has its tall posts, the map has a stair here. How
   // it turned is a guess.
