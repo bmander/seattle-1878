@@ -42,6 +42,8 @@
 
 **Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
 
+**Pike Street toward the University, about 1883**, is measured in BZ, with CI, CO and CP as a check. `src/later/landmarks/central-school-views.js` has models of ten buildings: two houses on Second, the meat market on Union, three houses on Third, three sheds and huts, and the long house at Seventh and Seneca. `seattle/fits/fit_central_school.py` tests the camera on the map of 1884. [Its page](research/central-school-views.md) has the heights, the fences, the guesses and what is still open, and also what was changed in the view BY from the Central School.
+
 **Pike to Howell, east of Terry**, is measured in BF of about 1892. 59 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
 
 **Yesler's College and the Pavilion**, on Second to both sides of Seneca, are fitted to the same views and to two prints of July 1889. The first was the school of the Holy Names, built in 1880. [Their page](research/yeslers-college.md) has the measurements, the corner house before 1880 and two cottages in the street that were only bare paper on the maps.
