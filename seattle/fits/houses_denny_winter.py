@@ -267,11 +267,11 @@ add('VG0049', '1512-fifth', 'House at 1512 Fifth', 'dwelling', (99.4, 355.85, 12
 
 
 F = -11.5
-add('VG0036', 'north-school', 'North School, an engine house', 'school', (-84.6, 458, -67.8, 467), F, [1882.9, 1883.4], [1893.5, None],
-    'The school of 1873, closed in 1883 and used by a hose company. A photograph of about 1880 shows the south wall with a door between four tall windows and a chimney at each end. It is S691 on lower ground. CN has brush where its roof would be seen on the old terrain.', 'the height, which CN only gives a limit for, the north side and the ends',
+add('VG0036', 'north-school', 'North School, an engine house', 'school', (-84.6, 458, -67.8, 467), F, [1882.9, 1883.4], [1893.5, 1903.4],
+    'The school of 1873, closed in 1883 and used by a hose company. A photograph of about 1880 shows the south wall with a door between four tall windows and a chimney at each end. It is S691 on lower ground. CN has brush where its roof would be seen on the old terrain. In photograph CY of 1903 one sees the wall of the church where its roof would be.', 'the height, which CN only gives a limit for, the north side, the ends, and the end of the school',
     dict(parts=[[-84.6, 458, -67.8, 467, F+4.1, F+8.3, dict(ridge='across', storeys=1, over=.4)]], seen=['front'], s=[[458, x, F+.9, F+3.4, 1.1] for x in (-82.6, -79.4, -73, -69.8)]+[[458, -76.2, F+.1, F+3, 1.3, dict(bars=[2, 1])]],
          stack=[[-82.8, 462.5, F+7, F+9.3], [-69.6, 462.5, F+7, F+9.3]]),
-    replaces=['PK0233'], was=['S691'], trace=[1893, 6174], maps=(1888, 1893), start=1883.2, photos=())
+    replaces=['PK0233'], was=['S691'], trace=[1893, 6174], maps=(1888, 1893), start=1883.2, end=1898, photos=('CY',))
 
 # East of Fifth and along Sixth, on the maps of 1888 and 1893. CN shows their north and west sides.
 WEST = 'the south and east sides, and the start'

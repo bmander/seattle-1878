@@ -10,6 +10,15 @@ Someone who stands in the scene where a photograph was taken sees the buildings 
 
 `docs/precision.md`, `docs/ERAS.md`, `docs/fitting.md`, and the parts of `docs/development.md` that you need. Worked examples of just this kind of work: `docs/research/denny-swale-1892.md` and `docs/research/pike-terry-1892.md`, each with its `seattle/fits/fit_….py`, its `src/later/landmarks/….js` and its `data/later/records/landmarks-….json`. Then the pages in `docs/research/` about your ground.
 
+## Tools
+
+- `node test/photo-desk.mjs &` and then `python3 -m seattle.tools.photo_desk compare DD out.png 200 100 900 500`: the scan above the model. `over` draws the records with their ids on the scan, `scan` enlarges a piece with its pixels at the edge, `at` gives the point of a ray. With a second worktree set `DESK=3120` for both.
+- `npm run build -- quick` after a change, then `curl 127.0.0.1:3111/reload`. A whole `npm run build` only before `npm test` and `npm run precision`.
+- `python3 -m seattle.maps.footprints sheet 1893 x0 y0 x1 y1 name`: the insurance map of a piece of ground.
+- `python3 -m seattle.tools.merge_records install`, once, before you merge the branch of a subagent or of the lead session.
+
+A tool that you miss and that others will miss too may go into `seattle/tools/`, small, with its use at the head of the file and a line in `docs/development.md`. Say so in your report, so that the others hear of it.
+
 ## The work, in this order
 
 1. **Set up.** `python3 -m seattle.town` and `npm run build`, about seven minutes, in the background while you read and look at the scans. `npm run precision -- DD` lists what a photograph could still settle.
@@ -27,7 +36,7 @@ Look at the result beside the photograph, from its own camera, again and again: 
 - Some twenty sessions work at once, each on its own branch. Change only the buildings of your part. If a neighbour's building is wrong, say so in your report.
 - New files carry the name of your part: `fit_<part>.py`, `landmarks-<part>.json`, `<part>.js`, `yards-<part>.json`. New records and photographs use the ids and letters given below. Names of models start with something of your own, since two of one name stop the build.
 - In files that all share, change only your own lines and do not reformat them.
-- Do not add to a shared kit, shader or tool what others may be adding too, unless you need it. Keep to the budget of triangles at the head of `src/later/landmarks/index.js`.
+- Change a shared kit or shader only if you need it. Keep to the budget of triangles at the head of `src/later/landmarks/index.js`.
 - Commit and push after every ten buildings or so, each time in a state that builds. The session may end without warning, and only what is pushed counts.
 - Before a report: bake if `data/` or `seattle/` changed what it reads, `npm run build`, `npm test`. Never weaken a test to pass it.
 - Do not open a pull request, and do not merge into `main`. The lead session merges the branches.

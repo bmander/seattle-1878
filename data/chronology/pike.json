@@ -96,7 +96,7 @@
  "S1794": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S1795": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S1796": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
- "S1797": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
+ "S1797": {"built": [1872.5, 1878.42], "gone": [1878.42, 1884.6], "start": 1875.97, "end": 1883.3, "guessed": ["start", "end"], "why": "In W of 1880. The map of 1884 has nothing here. BZ, of about 1883, shows open ground on the lots south of Pike, and the gardens of the lane went with it.", "sources": ["photograph W", "photograph BZ", "Sanborn 1884"]},
  "S1798": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S1800": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S1801": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
