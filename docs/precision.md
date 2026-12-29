@@ -22,15 +22,15 @@ npm run precision -- DD
 
 | | 1878 | 1893 |
 |---|---|---|
-| Buildings | 1,014 | 13,106 |
+| Buildings | 1,014 | 13,104 |
 | Half of them are right to | 2.3 m | 2.3 m |
 | Look of its own, right to 3 m | 183 | 253 |
 | Look of its own, place or size uncertain | 36 | 9 |
-| Stock, right to 3 m | 511 | 11,730 |
+| Stock, right to 3 m | 511 | 11,728 |
 | Stock, place or size uncertain | 284 | 1,114 |
 
 - What is missing most is detail. In the middle a stock house of 1893 has 3 details of its own, where a building with a look of its own has 57.
-- The richest buildings are the Yesler mansion with 381 details, the New York Kitchen Block with 277 and the First Methodist church with 264.
+- The richest buildings are the Yesler mansion with 381 details, the City Hall of the nineties with 319 and the New York Kitchen Block with 277.
 - The best places are right to about 40 cm. No building reaches 10 cm. The two finest bands of the fit are there to show what is missing.
 - In Fremont, Ballard and Latona the place is what is known least, as Koch’s view is hard to tie to the ground there.
 
@@ -40,7 +40,7 @@ A control point is a feature that somebody marked in two photographs or more. `s
 
 A mark in one photograph, or in several from the same spot, gives a direction and no place. It is not a control point, and the map shows it as a ring. Its place comes from the model, so it cannot tell whether the model is right. One more photograph that shows it would make it one.
 
-Of 894 features 461 are solved, half of them to 90 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
+Of 925 features 480 are solved, half of them to 85 cm or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
 
 The corners that tie the views of Glover and Koch to the ground are part of the network. The error of each is how far it misses when the other corners place it. The build writes the network to `survey/control-points.geojson`.
 
