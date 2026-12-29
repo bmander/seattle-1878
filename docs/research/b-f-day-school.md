@@ -65,10 +65,17 @@ The scene follows this by 1902. `seattle/fits/fit_fremont_slopes.py` sets 25 stu
 
 When the woods went is a guess. Koch still draws forest on the slope of Queen Anne Hill in December 1890, and the plates prove only that it was gone by 1902. The scene fells it in the middle of 1900, since the cut wood looks fresh. The clearings behind Fremont are set to 1897 and 1898.
 
-<!-- neighbours -->
+## The buildings round it
+
+FH shows the hill below the school full of houses. 40 houses and stores were added from it, FR0005 to FR0044, by `python3 -m seattle.fits.fit_fremont_1902 write`. Most have their place and size from the atlas of 1908, and only where FH shows a building. They lie two pixels from their place in FH on average. Their years, storeys, roofs and colours are guesses. Seven houses that only Koch gives were taken to be the same as houses of the atlas, and six more end before 1902. Many more houses are in the picture than in the scene.
+
+- **Fire Station No. 9** stands on the next block to the south. It is of [1901](https://pauldorpat.com/2012/02/04/seattle-now-then-fire-station-no-9/) and has a model of its own.
+- **The Baptist church** has a tower and stands lower on the hill. It was [dedicated on 24 March 1901](https://pcad.lib.washington.edu/building/5283), and [a later picture](https://pauldorpat.com/2009/05/10/seattle-now-then-the-musical-baptists-of-fremont/) gives its look.
+- **The Congregational church** at Edgewater and **the Methodist Episcopal church** have the two spires at the right in FH. [The congregation](https://pcad.lib.washington.edu/building/18847) of the first was formed in 1889. No source for the year of either building was found. The church that Koch draws in Fremont is taken to be the first.
 
 ## Open
 
+- A house shows at the right edge of FJ. Its foot is hidden, so it is not in the scene.
 - The north side is in none of the pictures. It has the windows of the south side.
 - The doors on the west side are taken to be as those on the east. The panorama of 1908 shows only a deep shadow there.
 - What the school looked like inside is not known. The halls behind the arches are made up.

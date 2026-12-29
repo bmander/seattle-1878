@@ -22,7 +22,7 @@
 
 **Fremont** is fitted to four photographs of its own, DH to DK. [Its page](research/fremont.md) has the measurements. `seattle/fits/fit_fremont.py` solves the cameras and sets the houses on the hill, and `src/later/landmarks/fremont.js` has the mills, the tannery, the depot, the Shorey House and the log booms.
 
-**The B. F. Day School in Fremont** is fitted to FJ, and two plates of 1902 from Queen Anne Hill, FH and FI, show the hill round it. [Its page](research/b-f-day-school.md) has the sources. `seattle/fits/fit_b_f_day.py` solves the cameras, `src/later/landmarks/b-f-day-school.js` has the school before and after 1901, and `data/later/ground/yards-day-school.json` its yard.
+**The B. F. Day School in Fremont** is fitted to FJ, and two plates of 1902 from Queen Anne Hill, FH and FI, show the hill round it. [Its page](research/b-f-day-school.md) has the sources. `seattle/fits/fit_b_f_day.py` solves the cameras, `src/later/landmarks/b-f-day-school.js` has the school before and after 1901, and `data/later/ground/yards-day-school.json` its yard. `seattle/fits/fit_fremont_1902.py` sets the houses, the engine house and the churches round it, and `seattle/fits/fit_fremont_slopes.py` the woods and the logged slope.
 
 **The north-east foot of Denny Hill** is fitted to BG and BD, with two more photographs to help. [Its page](research/denny-east-1892.md) has the cameras and the heights. `seattle/fits/fit_denny_east_1892.py` solves the four cameras together, `data/later/ground/yards-denny-east-1892.json` cuts the hill down to the grades of about 1890, and `src/later/landmarks/denny-east-1892.js` has the houses near the cameras and the church at Sixth and Virginia.
 
