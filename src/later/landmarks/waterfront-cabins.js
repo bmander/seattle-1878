@@ -41,8 +41,13 @@ const FEET = { H: [[0, 0], [0, 1], [1, 0], [1, 1]], T: [[0.5, 0]], E: [[0, 0], [
 
 const DRAW = {
   york,
-  // Four walls and a roof. They go down into the ground unless `foot` says where they end.
-  box(kit, { r, z: [z0, z1], on, paint, trim = "weathered", roof = "none", along = "u", rise = 0, up = "back", over = 0.3, roofing = "roof/shingle", foot, sides = {}, high, lip, cut }) {
+  // Four walls and a roof. They go down into the ground unless `foot` says where they end. `spin` turns the frame of
+  // this one box: u and v of its new middle, and how far, in degrees.
+  box(kit, { spin, ...more }) {
+    if (spin) kit.at({ at: spin.slice(0, 2), turn: spin[2] }, () => DRAW.body(kit, more));
+    else DRAW.body(kit, more);
+  },
+  body(kit, { r, z: [z0, z1], on, paint, trim = "weathered", roof = "none", along = "u", rise = 0, up = "back", over = 0.3, roofing = "roof/shingle", foot, sides = {}, high, lip, cut }) {
     const [u0, v0, u1, v1] = r, tall = z1 - z0;
     kit.at({ z: z0 }, () => {
       const look = (side) => kit.facade({ on, paint, trim, bays: 0, window: "sash", foot: "wall", ...sides[side] });
