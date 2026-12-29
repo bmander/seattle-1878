@@ -165,3 +165,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Fremont, 1888 to 1893](fremont.md)
 - [Fremont, Edgewater, Latona and Brooklyn, a second look](fremont-latona.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
+- [Fremont and Edgewater in 1903](fremont-1903.md)
