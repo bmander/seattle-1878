@@ -240,28 +240,6 @@ register("court-hill-stores", house((t) => {
   t.posts(Array.from({ length: 7 }, (_, i) => [R[2] + 2.3, R[1] + 0.15 + i * 3.48]), 8.7, 11.55, 0.14);
 }));
 
-// 722 Fifth. White, two storeys under a low hipped roof. The south side has a blank wall on
-// the left, an open porch of two floors in the middle, and on the right two windows over two.
-register("court-hill-fifth-722", house((t) => {
-  const { kit, X, Y, Z, P, trim, plain, part, dress, south, posts } = t, eave = 13.3, S = -438.2;
-  const usual = dress(["front"], 2, 3.7);
-  kit.body([
-    part(93.2, S, 98.1, -433.2, eave, eave, { roof: "none", storeys: 2 }),
-    part(98.1, S + 1.8, 102.3, -433.2, eave, eave, { roof: "none", storeys: 2 }),
-    part(102.3, S, 109.4, -433.2, eave, eave, { roof: "none", storeys: 2 }),
-  ], { dress: (s) => (s.side === "front" ? plain : usual(s)) });
-  kit.hip([X(93.2), Y(S), X(109.4), Y(-433.2)], Z(eave), 2.4, { over: 0.75, trim, skin: SHINGLE });
-  for (const x of [104.2, 106.95]) { south(S, x, 9.7, 11.9, 1.0, { bars: [2, 2] }); south(S, x, 6.3, 8.5, 1.0, { bars: [2, 2] }); }
-  for (const z of [5.7, 9.3]) {
-    kit.box([X(98.1), Y(S), Z(z) - 0.22], [X(102.3), Y(S + 1.8), Z(z)], "plain/" + trim);
-    kit.rail(P(98.1, S + 0.06), P(102.3, S + 0.06), Z(z), { high: 0.85, skin: trim });
-    door(kit, P(98.1, S + 1.8), P(102.3, S + 1.8), { x: 1.3, y: Z(z), w: 0.9, h: 2.1, light: 0.3, trim, paint: "brown" });
-    south(S + 1.8, 101.2, z + 0.8, z + 2.4, 0.8, { bars: [1, 2] });
-  }
-  posts([[99.5, S + 0.08], [100.9, S + 0.08]], 5.7, eave - 0.1, 0.13);
-  kit.fine(() => kit.bar(kit.onWall(P(102.3, S), P(109.4, S)), 0, 7.1, Z(8.95), Z(9.15), 0.05, "plain/grey"));
-}));
-
 // The cabins below the plank walk of Seventh, close before the camera of CZ. Their roofs are
 // of new shingles, bleached by the weather, and most of their walls are of upright boards.
 const PALE = "roof/weathered";

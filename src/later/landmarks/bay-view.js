@@ -397,9 +397,10 @@ register("south-canal-trestle", (kit, record) => {
   const stick = (p, q, w = 0.08, h = 0.22, skin = wood) => kit.beam(at(...p), at(...q), w, h, skin, { ends: false });
   // One bent of the lower trestle: four piles, a cap, and in the near view girts and braces.
   const under = (y, z, xs = [-50.3, -52.7, -55.3, -58]) => {
-    for (const x of xs) post(x + (x === xs[0] ? 0.5 : x === xs.at(-1) ? -0.5 : 0), y, foot(x, y), x, y, z - 0.3);
-    stick([xs[0] + 0.7, y, z - 0.15], [xs.at(-1) - 0.7, y, z - 0.15], 0.3, 0.32);
+    const pile = (x) => post(x + (x === xs[0] ? 0.5 : x === xs.at(-1) ? -0.5 : 0), y, foot(x, y), x, y, z - 0.3);
+    for (const x of xs) if (x !== xs[2]) pile(x);
     kit.fine(() => {
+      pile(xs[2]), stick([xs[0] + 0.7, y, z - 0.15], [xs.at(-1) - 0.7, y, z - 0.15], 0.3, 0.32);
       stick([xs[0] + 0.5, y + 0.17, 1.2], [xs.at(-1) - 0.5, y + 0.17, 1.2], 0.1, 0.26);
       stick([xs[0], y - 0.17, z - 0.5], [xs[2], y - 0.17, -1.5]), stick([xs.at(-1), y - 0.17, z - 0.5], [xs[1], y - 0.17, -1.5]);
     });
@@ -418,8 +419,8 @@ register("south-canal-trestle", (kit, record) => {
   trough(-58, -56.2, -28, 153, (y) => low(y) + 0.3, 1.45, 2.3);
   // The upper bents: legs that lean together under a cap.
   const over = (y, z0, z1) => {
-    for (const [a, b] of [[-50.6, -51.7], [-53.4, -53.4], [-56.1, -55.1]]) post(a, y, at.z(z0), b, y, z1 - 0.3, 0.28);
-    stick([-51, y, z1 - 0.15], [-55.8, y, z1 - 0.15], 0.28, 0.32);
+    for (const [a, b] of [[-50.6, -51.7], [-56.1, -55.1]]) post(a, y, at.z(z0), b, y, z1 - 0.3, 0.28);
+    kit.fine(() => { post(-53.4, y, at.z(z0), -53.4, y, z1 - 0.3, 0.28), stick([-51, y, z1 - 0.15], [-55.8, y, z1 - 0.15], 0.28, 0.32); });
   };
   const m = Math.round((153 + 17) / each), bents = Array.from({ length: m + 1 }, (_, i) => -17 + ((153 + 17) * i) / m);
   bents.forEach((y, i) => {
@@ -439,23 +440,33 @@ register("south-canal-trestle", (kit, record) => {
   // In EL a row of piles leads off to the road beyond the end, and more stand far out.
   const north = Array.from({ length: 34 }, (_, i) => 157.5 + i * 4.5), branch = Array.from({ length: 28 }, (_, i) => [-68 + i * 2.1, 192 + i * 0.85]);
   for (let i = 0; i < 9; i++) { const y = 298 + i * 12, x = -118 + i * i * 0.17; for (const o of [0, 5]) kit.cylinder(at(x + o, y), foot(x + o, y), at.z(6.6), 0.17, 0.15, { sides: 6, skin: wood }); stick([x - 0.5, y, 6.6], [x + 5.5, y, 6.6], 0.28, 0.3); }
-  for (const [x, y] of branch) for (const o of [0, 2.2]) kit.cylinder(at(x, y + o), foot(x, y + o), at.z(7.3 - (o ? 0.8 : 0) + ((x * 7) % 1.3) * 0.5), 0.17, 0.15, { sides: 6, skin: wood });
+  const row = (z) => { for (const [x, y] of branch) for (const o of [0, 2.2]) post(x, y + o, foot(x, y + o), x, y + o, z(x, o)); };
+  kit.during(1850, 1901.95, () => row((x, o) => 7.3 - (o ? 0.8 : 0) + ((x * 7) % 1.3) * 0.5));
   // By EM, about the turn of the year, planks and a second trough lay on top, and earth from the hill filled the flats.
   kit.during(1901.95, 1915, () => {
-    for (const y of north) { for (const x of [-51.4, -55.2]) post(x, y, foot(x, y), x, y, top(y)); stick([-50.9, y, top(y)], [-55.7, y, top(y)], 0.28, 0.3); }
+    for (const y of north) { for (const x of [-51.4, -55.2]) post(x, y, foot(x, y), x, y, top(y)); kit.fine(() => stick([-50.9, y, top(y)], [-55.7, y, top(y)], 0.28, 0.3)); }
     kit.fine(() => north.forEach((y, i) => { if (i % 2) stick([-51.4, y, top(y) - 0.4], [-51.4, y + 4.5, 0.5]); else stick([-51.4, y, 0.5], [-51.4, y + 4.5, top(y) - 0.4]); stick([-51.4, y, top(y) - 0.6], [-55.2, y, 0.6]); }));
     const end = 112;
     for (let y = -17; y < end - 1; y += 16) { const b = Math.min(end, y + 16); kit.quad(at(-50.9, y, top(y) + 0.32), at(-52.7, y, top(y) + 0.32), at(-52.7, b, top(b) + 0.32), at(-50.9, b, top(b) + 0.32), "deck/plank", { both: true }); }
     stick([-50.85, -17, top(-17) + 0.22], [-50.85, end, top(end) + 0.22], 0.12, 0.26, "timber/weathered");
     const box = (y) => top(y) + 1.15;
     for (let y = -17; y < 305; y += 23) trough(-55.1, -53.3, y, Math.min(305, y + 23), box, 1.15, 2.4);
-    for (const y of [...bents, ...north]) { for (const x of [-53.4, -55]) post(x, y, at.z(top(y)), x, y, box(y) - 0.1, 0.2); stick([-52.8, y, box(y) - 0.1], [-55.7, y, box(y) - 0.1], 0.24, 0.22); }
+    kit.fine(() => { for (const y of [...bents, ...north]) { for (const x of [-53.4, -55]) post(x, y, at.z(top(y)), x, y, box(y) - 0.1, 0.2); stick([-52.8, y, box(y) - 0.1], [-55.7, y, box(y) - 0.1], 0.24, 0.22); } });
     kit.fine(() => bents.forEach((y, i) => { const next = bents[i + 1]; if (next) { stick([-53.35, y, top(y) + 0.1], [-53.35, next, box(next) - 0.2], 0.07, 0.14); stick([-53.35, y, box(y) - 0.2], [-53.35, next, top(next) + 0.1], 0.07, 0.14); } }));
-    // The arm to the road, a trough on the row of piles.
-    const [p, q] = [branch[0], branch.at(-1)], arm = (t, o, h) => at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + o, 7.6 - 0.6 * t + h);
-    kit.quad(arm(0, 2.1, 0), arm(0, 0.1, 0), arm(1, 0.1, 0), arm(1, 2.1, 0), "deck/plank", { both: true });
-    for (const o of [0.1, 2.1]) kit.beam(arm(0, o, 0.5), arm(1, o, 0.5), 0.1, 1, "boards/pile");
-    kit.fine(() => { for (let i = 0; i < branch.length; i++) stick([branch[i][0], branch[i][1], 7], [branch[Math.min(27, i + 1)][0], branch[Math.min(27, i + 1)][1], -0.5]); });
+    // The row of piles is cut down, and a trough on bents goes to the road farther out.
+    kit.fine(() => row((x) => 0.6 + ((x * 7) % 1.3) * 0.7));
+    const [p, q] = [[-52, 270], [-8.5, 351]], arms = 24, l = Math.hypot(q[0] - p[0], q[1] - p[1]), side = [(p[1] - q[1]) / l, (q[0] - p[0]) / l];
+    const arm = (t, o, z) => [p[0] + (q[0] - p[0]) * t + side[0] * o, p[1] + (q[1] - p[1]) * t + side[1] * o, z], deck = (t) => 6.7 - 3.1 * t * t;
+    for (let i = 0; i < arms; i += 3) {
+      const s = i / arms, e = (i + 3) / arms;
+      kit.quad(at(...arm(s, 1, deck(s))), at(...arm(s, -1, deck(s))), at(...arm(e, -1, deck(e))), at(...arm(e, 1, deck(e))), "deck/plank", { both: true });
+      for (const o of [-1, 1]) kit.beam(at(...arm(s, o, deck(s) + 0.45)), at(...arm(e, o, deck(e) + 0.45)), 0.1, 0.9, "boards/pile", { ends: false });
+    }
+    for (let i = 0; i < arms; i++) {
+      const s = i / arms, e = (i + 1) / arms, z = deck(s);
+      for (const o of [-1, 1]) { const [x, y] = arm(s, o * 1.5, 0), [u, v] = arm(s, o * 0.8, 0); post(x, y, foot(x, y), u, v, z - 0.1, 0.24); }
+      kit.fine(() => { stick(arm(s, -1.3, z - 0.15), arm(s, 1.3, z - 0.15), 0.24, 0.26), stick(arm(s, 1.4, i % 2 ? 0 : z - 0.5), arm(e, 1.4, i % 2 ? deck(e) - 0.5 : 0)); });
+    }
     // The wall of planks and piles that kept the earth from the cove behind the saloon.
     const wall = [[-54.8, 91], [-43, 89.6], [-34, 89], [-26, 90.5], [-17, 94], [-8.2, 97]];
     for (let i = 1; i < wall.length; i++) {
@@ -574,4 +585,59 @@ register("bay-view-yard", (kit, record) => {
   for (const r of booth) kit.post(r, z - 0.3, z + 2.3, 0.14, "plain/weathered");
   kit.walls([booth[2], booth[3], booth[0]].slice(), z + 2.3, f, { closed: false });
   gabled(kit, booth, z + 2.3, 0.75, { over: 0.5, skin: "roof/weathered", f });
+});
+
+register("bay-view-washed", (kit, record) => {
+  // What lay on the hill south of the brewery after the giants had washed it, read in FC: a flume on bents, logs and a white boulder.
+  const at = place(kit, record), g = (x, y) => kit.ground(...at(x, y)), line = [[64.3, -46.5], [71, -53.5], [79, -63], [88, -75], [97, -86]], top = (i) => at.z(17.4 + i * 0.12);
+  line.slice(1).forEach(([x, y], i) => {
+    const [a, b] = line[i], p = at(a, b), q = at(x, y);
+    kit.beam([...p, top(i)], [...q, top(i + 1)], 1.1, 0.12, "deck/plank");
+    const l = long(p, q), n = [(-(q[1] - p[1]) / l) * 0.55, ((q[0] - p[0]) / l) * 0.55];
+    for (const s of [1, -1]) kit.beam([p[0] + n[0] * s, p[1] + n[1] * s, top(i) + 0.35], [q[0] + n[0] * s, q[1] + n[1] * s, top(i + 1) + 0.35], 0.08, 0.7, "plain/white");
+    const many = Math.max(2, Math.round(l / 3.4));
+    for (let k = 0; k < many; k++) {
+      const t = k / many, u = a + (x - a) * t, v = b + (y - b) * t, z = top(i + t) - 0.1, low = g(u, v), [m, o] = at(u, v);
+      if (z - low < 0.4) continue;
+      for (const s of [1, -1]) kit.beam([m + n[0] * s * 2.2, o + n[1] * s * 2.2, low - 0.3], [m + n[0] * s, o + n[1] * s, z], 0.18, 0.18, "timber/weathered");
+      kit.fine(() => kit.beam([m + n[0] * 1.8, o + n[1] * 1.8, low + (z - low) * 0.35], [m - n[0] * 1.5, o - n[1] * 1.5, low + (z - low) * 0.6], 0.06, 0.18, "timber/weathered"));
+    }
+  });
+  for (const [a, b, r] of [[[103.5, -284.2], [102.6, -271.3], 0.3], [[101.2, -258.2], [105.6, -275.2], 0.28], [[55.3, -79.5], [62, -92], 0.35], [[93.7, -230.5], [88.2, -192.6], 0.3], [[98.4, -290.8], [100.3, -292.6], 0.11], [[104, -297.3], [105.5, -299.6], 0.05], [[105.8, -297.8], [106.7, -298.6], 0.05]])
+    {
+    // Six sides, so that a log is round near the camera.
+    const p = at(...a), q = at(...b), s = long(p, q), n = [-(q[1] - p[1]) / s, (q[0] - p[0]) / s], ring = ([x, y], z) => Array.from({ length: 6 }, (_, i) => { const t = (i * Math.PI) / 3; return [x + n[0] * r * Math.cos(t), y + n[1] * r * Math.cos(t), z + r * 0.7 + r * Math.sin(t)]; });
+    const u = ring(p, g(...a)), v = ring(q, g(...b));
+    u.forEach((_, i) => { const k = (i + 1) % 6; kit.quad(u[i], u[k], v[k], v[i], "timber/weathered", { both: true }); });
+    kit.plane(u, "plain/tan"), kit.plane(v.slice().reverse(), "plain/tan");
+  }
+  const c = at(107.5, -297.7), z = g(107.5, -297.7);
+  kit.lathe(c, [[0.26, z - 0.1], [0.34, z + 0.1], [0.27, z + 0.26], [0.05, z + 0.34]], { sides: 7, skin: "plain/white" });
+});
+
+register("frye-bruhn", (kit, record) => {
+  // The packing house of Frye and Bruhn from the south, as EM shows it 750 m off. The outline, the stacks and the windows are read there.
+  // The map of 1904 has a larger plant, with the row of low sheds along the south edge, and gives the depth of the blocks.
+  const at = place(kit, record), z = at.z, deck = 3, f = wood(kit, { on: "boards", paint: "brown", trim: "brown" });
+  const ring = (x0, x1, y0, y1) => [at(x1, y0), at(x1, y1), at(x0, y1), at(x0, y0)], pier = ring(-105.5, -1.9, 688, 762), arm = ring(-121, -105.5, 694, 704);
+  for (const [p, t] of [[pier, 4], [arm, 3.4]]) kit.flat(p, z(deck), "deck/plank"), kit.piles(p, z(deck - 0.1), { thick: 0.5, every: t });
+  const block = (x0, x1, y0, y1, high, skin = "tarroof/tar") => { const p = ring(x0, x1, y0, y1); kit.walls(p, z(high) - z(deck), f, { from: z(deck) }), kit.flat(p, z(high - 0.02), skin); return p; };
+  const ridge = (x0, x1, y0, y1, eave, top) => { const p = ring(x0, x1, y0, y1); kit.walls(p, z(eave) - z(deck), f, { from: z(deck) }), gabled(kit, [p[3], p[0], p[1], p[2]], z(eave), top - eave, { over: 0.4, skin: "roof/weathered", f }); };
+  // The low sheds along the edge, and one with a gable at the road.
+  const lean = ring(-96, -13.3, 690, 698);
+  kit.walls(lean, z(7) - z(deck), f, { from: z(deck) }), kit.plane([[...lean[3], z(6.8)], [...lean[0], z(6.8)], [...lean[1], z(8.4)], [...lean[2], z(8.4)]], "roof/weathered");
+  ridge(-13.3, -3.1, 690, 706, 9.4, 12.2), ridge(-108.1, -96.4, 692, 704, 6.4, 8.6);
+  // The house for killing, the tall block at its west end, and the block to the east with two rows of windows.
+  block(-84.5, -77.2, 712, 728, 11.6), block(-77.4, -69.8, 712, 722, 17), block(-69.8, -61.8, 712, 740, 13.2);
+  const long1 = block(-62.3, -41.2, 713, 742, 16.2), front = block(-53.2, -38.4, 704, 713, 11), east = block(-38.4, -24.7, 712, 742, 14.1);
+  for (const x of [-60.4, -57.9, -55.2]) for (const y of [9.3, 12.2]) light(kit, long1[3], long1[0], x + 62.3, z(y), z(y + 1.5), { wide: 1.1, trim: "white", skin: "plain/white" });
+  for (const x of [2.2, 4.6, 7, 9.4, 11.7]) for (const y of [8.7, 11.7]) light(kit, east[3], east[0], x, z(y), z(y + 1.5), { wide: 1, trim: "white", skin: y > 10 && x > 6 ? "plain/white" : "plain/iron" });
+  for (const x of [3, 7.4, 11.8]) light(kit, front[3], front[0], x, z(8.8), z(10.2), { wide: 1, trim: "brown" });
+  // Two iron stacks from the boilers, and a third farther back.
+  for (const [x, y, top, coal] of [[-70.6, 709.5, 24.4, true], [-63.5, 709.5, 23.2, false], [-48.5, 730, 21.7, true]]) {
+    const c = at(x, y);
+    kit.cylinder(c, z(deck), z(top), 0.55, 0.5, { sides: 10, skin: "plain/iron" });
+    if (coal) kit.smoke(...c, z(top + 0.2), 0.6, { coal: true });
+  }
+  kit.fine(() => { for (const y of [688.2, 761.8]) kit.rail(at(-105, y), at(-2, y), z(deck), { high: 0.9 }); });
 });

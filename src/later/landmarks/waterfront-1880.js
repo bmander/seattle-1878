@@ -32,38 +32,59 @@ function legs(kit, rect, foot, every = 2.4) {
 }
 
 register("livery-on-piles", (kit, record, plan) => {
-  const { w, d } = plan.q, high = record.wall, rise = record.rise, foot = sea(kit) - 1.5;
+  const { w, d } = plan.q, high = record.wall ?? 7.65, rise = record.rise ?? 4.3, foot = sea(kit) - 1.5;
   onDeck(kit);
   const it = hall(kit, { size: [w, d], high, rise, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.3 }), [a, b, c, e] = it.path;
   legs(kit, rectOf(0, 0, w, d), foot, 1.9);
   for (const [p, q, g] of [[a, b, 0], [b, c, rise], [e, a, rise]]) planks(kit, p, q, 0, high, { gable: g });
   // The deck before the west end, with a rail post.
-  kit.box([-w / 2 - 5.6, -d / 2 + 2.2, -0.3], [-w / 2, d / 2, 0], "deck/weathered", { under: true });
+  kit.box([-w / 2 - 5, -d / 2 + 3, -0.3], [-w / 2, d / 2, 0], "deck/weathered", { under: true });
   kit.fine(() => {
-    for (const v of [2.5, 5.4, 8.6, 11.6]) for (const u of [5.3, 2.7]) kit.cylinder([-w / 2 - u, -d / 2 + v], foot, -0.3, 0.2, 0.17, { sides: 6, skin: pile, cap: false });
-    kit.post([-w / 2 - 1.2, -d / 2 + 2.6], 0, 1.1, 0.16, old);
+    for (const v of [3.3, 5.6, 8, 10.4]) for (const u of [4.7, 2.4]) kit.cylinder([-w / 2 - u, -d / 2 + v], foot, -0.3, 0.2, 0.17, { sides: 6, skin: pile, cap: false });
+    kit.post([-w / 2 - 1.2, -d / 2 + 3.4], 0, 1.1, 0.16, old);
     // Four windows of six panes under the eave and smaller ones below. AC has them all in the south wall.
     const p = kit.onWall(a, b);
-    for (const x of [3.04, 8.51, 14, 19.4]) sash(kit, p, x - 0.5, x + 0.5, high - 1.38, high - 0.52, { trim: "plain/tan" });
-    for (const [x, half] of [[5.96, 0.26], [12.9, 0.45], [16.5, 0.42], [20, 0.26], [23.6, 0.26]]) sash(kit, p, x - half, x + half, 1.95, 2.75, { trim: "plain/brown" });
+    for (const x of [2.47, 7.2, 12, 16.8]) sash(kit, p, x - 0.5, x + 0.5, high - 1.42, high - 0.4, { trim: "plain/tan" });
+    for (const [x, half] of [[5, 0.26], [11.1, 0.44], [14.2, 0.42], [17.3, 0.26], [20.7, 0.26]]) sash(kit, p, x - half, x + half, 2.17, 3.03, { trim: "plain/brown" });
   });
   gap(kit, e, a, d / 2, { wide: 3, high: 3 });
   // The board on the ridge.
-  const z = high + rise + 0.05, x0 = w / 2 - 7.5, x1 = w / 2 + 0.4;
-  kit.box([x0, -0.06, z], [x1, 0.06, z + 0.78], "plain/white", { under: true });
-  kit.sign("LIVERY STABLE", [x0, -0.07], [x1, -0.07], z + 0.03, 0.74, { ink: "black", board: "white", out: 0.03 });
+  const z = high + rise + 0.05, x0 = w / 2 - 6.4, x1 = w / 2 + 0.7;
+  kit.box([x0, -0.06, z], [x1, 0.06, z + 0.7], "plain/white", { under: true });
+  kit.sign("LIVERY STABLE", [x0, -0.07], [x1, -0.07], z + 0.02, 0.66, { ink: "black", board: "white", out: 0.03 });
 });
 
-// The lower sheds that go on from the stable toward the bank, their boards ending well above the beach.
-register("livery-sheds", (kit, record, plan) => {
-  const { w, d } = plan.q, high = record.wall, rise = record.rise, low = -4.2;
+const shedFoot = -4.2;
+function lowerShed(kit, record, plan) {
+  const { w, d } = plan.q, high = record.wall ?? 2.9, rise = record.rise ?? 1.6;
   onDeck(kit);
   const it = hall(kit, { size: [w, d], high, rise, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 }), [a, b, c, e] = it.path;
   for (const [p, q, g] of [[a, b, 0], [b, c, rise], [e, a, rise]]) planks(kit, p, q, 0, high, { gable: g, share: 0.3 });
-  legs(kit, rectOf(0, 0, w, d), low, 3.4);
+  legs(kit, rectOf(0, 0, w, d), shedFoot, 3.4);
+  return { w, d };
+}
+
+// The lower sheds that go on from the stable toward the bank, their boards ending well above the beach.
+register("livery-sheds", (kit, record, plan) => {
+  const { w, d } = lowerShed(kit, record, plan), high = record.wall ?? 2.9;
   // A second roof behind it, higher, that stops short of the first at its east end.
-  hall(kit, { at: [-1.8, d / 2 + 3.1], size: [w - 3.6, 6], high: high + 1.75, rise: 1.9, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 });
-  legs(kit, rectOf(-1.8, d / 2 + 3.1, w - 3.6, 6), low, 3.4);
+  hall(kit, { at: [-0.9, d / 2 + 3], size: [w - 2.9, 6], high: high + 1.4, rise: 2.1, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 });
+  legs(kit, rectOf(-0.9, d / 2 + 3, w - 2.9, 6), shedFoot, 3.4);
+});
+
+// The lowest of them, further east. AL shows its board roof and dark front.
+register("livery-shed-low", (kit, record, plan) => void lowerShed(kit, record, plan));
+
+// The higher part at the east end of the stable, of which AL shows the roof and the east verge.
+register("livery-east", (kit, record, plan) => {
+  onDeck(kit);
+  hall(kit, { size: [plan.q.w, plan.q.d], high: record.wall ?? 5.4, rise: record.rise ?? 5.4, along: "u", facade: boards(kit, "brown"), skin: "roof/weathered", trim: "weathered", over: 0.25 });
+});
+
+// The same shed in AL. The roof behind it is gone, and a small gable looks out over its own.
+register("livery-shed-gable", (kit, record, plan) => {
+  const { d } = lowerShed(kit, record, plan), high = record.wall ?? 2.9;
+  hall(kit, { at: [2.5, d / 2 - 1.75], size: [3.2, 3.5], from: high, high: 2.6, rise: 0.95, facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "weathered", over: 0.15 });
 });
 
 register("wharf-boarded-shed", (kit, record, plan) => {
@@ -214,7 +235,7 @@ register("wharf-porch-house", (kit, record, plan) => {
   const { w, d } = plan.q, high = record.wall, wide = 9.6, wing = w - wide;
   onDeck(kit);
   legs(kit, rectOf(0, 0, w, d), -2, 2.6);
-  const main = hall(kit, { at: [-w / 2 + wide / 2, 0], size: [wide, d], high, rise: record.rise, facade: boards(kit, "white"), side: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.4 });
+  const main = hall(kit, { at: [-w / 2 + wide / 2, 0], size: [wide, d], high, rise: record.rise ?? 2.4, facade: boards(kit, "white"), side: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.4 });
   const side = hall(kit, { at: [w / 2 - wing / 2, 0], size: [wing, d], high, rise: 2.0, along: "u", facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "brown", over: 0.35, skip: ["left"] });
   const [a, b] = main.path, [e, f] = side.path;
   // Both fronts are open, with dark rooms behind. The posts are pale, and boards close a part of the wing.
@@ -232,9 +253,9 @@ register("wharf-porch-house", (kit, record, plan) => {
 
 // A white house of two storeys behind the shops of Commercial Street, in T. The lower storey is hidden there.
 register("rear-gallery-house", (kit, record, plan) => {
-  const { w, d } = plan.q, high = record.wall, upper = 3.6, [a, b, c] = pathOf(0, 0, w, d);
+  const { w, d } = plan.q, high = record.wall ?? 7.2, upper = 3.6, [a, b, c] = pathOf(0, 0, w, d);
   onDeck(kit);
-  hall(kit, { size: [w, d], high, rise: record.rise, facade: boards(kit, "white"), skin: "roof/weathered", trim: "white", over: 0.35 });
+  hall(kit, { size: [w, d], high, rise: record.rise ?? 2.4, facade: boards(kit, "white"), skin: "roof/weathered", trim: "white", over: 0.35 });
   const p = kit.onWall(a, b), q = kit.onWall(b, c);
   // A window, a door and a window. They look out over the ledge that runs along the front.
   for (const x of [0.205 * w, 0.79 * w]) sash(kit, p, x - 0.42, x + 0.42, upper + 0.8, upper + 2.95, { trim: "plain/white" });
