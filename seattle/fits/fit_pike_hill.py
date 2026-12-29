@@ -26,7 +26,7 @@ GROUND = {
     'below cabin 12': (-466, 2150, 2860), 'cabin 16': (-450, 2900, 2550), 'cabin 23': (-425, 3500, 2520), 'cabin 14': (-461, 2700, 2920),
     'stones below the row': (-465, 1700, 2870), 'foot of the row': (-468, 1700, 2930), 'whitewashed lean-to': (-456, 700, 2580),
     'under the trestle': (-420, 1100, 2215),
-    'house above Pike': (-395, 6700, 2440), 'foot of the Pike stairs': (-396, 7070, 2560), 'head of the Pike stairs': (-376, 7050, 1910),
+    'house above Pike': (-395, 6760, 2462), 'north end of it': (-395, 6470, 2458), 'foot of the Pike stairs': (-396, 7070, 2560), 'head of the Pike stairs': (-376, 7050, 1910),
     'cabin 6': (-383, 3700, 2060), 'terrace of cabin 6': (-382, 4000, 2015), 'cabin 7': (-380, 3000, 1915), 'below its deck': (-383, 3320, 1925), 'cabin 31': (-396, 1600, 2050),
     'cabin 32 uphill': (-378, 1700, 1805), 'bare bank': (-380, 4700, 1980), 'path': (-393, 4100, 2180),
     'foot of the ladder stairs': (-393.4, 2660, 2160), 'their head': (-388, 2660, 2000), 'shrubs': (-393.2, 3400, 2200),

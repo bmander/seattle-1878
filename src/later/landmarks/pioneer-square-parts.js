@@ -27,3 +27,13 @@ export const shell = (kit, ring, high, paint) => {
 
 // The angle of a wall in the frame of the record, in degrees.
 export const angle = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+// One floor of a front with openings at any place: [the middle, a cell].
+export function strip(f, y0, y1, list) {
+  let x = 0;
+  for (const [at, c] of list) {
+    const l = at - c.w / 2 - 0.07;
+    f.rect(x, l, y0, y1, f.wallSkin);
+    f.cell(l, (x = l + c.w + 0.14), y0, y1, c);
+  }
+  f.rect(x, f.l, y0, y1, f.wallSkin);
+}
