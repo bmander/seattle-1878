@@ -223,7 +223,23 @@ smaller one. It is set to 3 m, a guess.
 
 Between Eighth and Ninth the lots stood above both streets. CT shows the foot of 1612 Eighth at -4.9, of a white gabled
 shed at -5.5 and of 816 Pine at -4.9, with the walk of Eighth at -10. The map draws the steps up to the houses. A light board
-fence runs along the lots.
+fence runs along the lots. The spots are in the yard of the earlier work on CT, `Y-denny-swale`.
+
+## The firs on the skyline
+
+A belt of dark firs with dead trunks runs along the whole horizon of CT. `seattle/fits/fit_denny_hotel_east_firs.py` reads
+its tops in the scan. The trees stand where our ground has the foot of the belt:
+
+| where | foot in CT | distance | height |
+|---|---|---|---|
+| crest of First Hill | v 287 | 1000 to 1100 m | 4 to 14 m |
+| brow above Pine | v 297 | 1050 to 1220 m | 5 to 32 m |
+| Capitol Hill, at the left edge | v 281 | 2000 m | 16 to 25 m |
+| 23 dead trunks | | 1130 and 2010 m | 33 to 55 m |
+
+Each tree, the depth of the belt and the year in which it was cut are guesses. The map of 1893 has streets there. The belt
+east of Broadway in `yards-water-tower.json` goes in 1892.3, the date that CT has by a guess. CT shows that it still
+stood.
 
 ## A picture by Haynes
 
