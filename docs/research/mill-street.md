@@ -44,7 +44,7 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **The low house with the bills, XA0009, and the drug store, XA0008.** Both are in EA only.
 * **The bank corner, XA0007.** Two floors of wood with a cut corner, a deep cornice on brackets, two urns and a tall sign on the roof. In DX the words UNION TICKET OFFICE are over the corner door, and the lawyers Peterson and Faden have the window above.
 * **The frame block, XA0011.** ED has a light front of two floors beside it, with one cornice over some 20 m. It stands on the ground of 17 Mill Street.
-* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it. The camera of DW stands 2.4 m over the floor of its balcony, and the picture was probably taken from there. So its front is set behind that camera.
+* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it. The camera of DW stands 2.4 m over the floor of its balcony, and the picture was probably taken from there. The camera of DV stood on the walk below. The house is set back so far that the edge of the balcony stays out of DV. How far it really stood is open.
 * **The furniture store, XA0013.** The map has it clad in iron, and EA has FURN on a sign over the walk.
 * **The Korn Building, XA0010.** Three floors of brick at the corner of South Second, with a cut corner and a porch. DZ was taken on the day before the fire, from the corner across.
 
@@ -61,6 +61,12 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **604 and 606, XA0002 and XA0003.** A plain front with the board of a dress maker, and a front with a cornice in two steps.
 * **608 and 610, XA0004.** Low shops of 1878 with new fronts under one roof over the walk.
 * **The Masonic Hall, XA0005.** The hall of 1878 with a false front, two cornices and a pediment.
+* **The Occidental Hotel from the west.** `seattle/fits/fit_mill_street_hotel.py` solves its west end and the camera of ED together, with DX held. ED stands 1.1 m lower than before and is right to 1.5 pixels with 20 marks, where it had 2.2 with 5. The west wall is 4.2 m wide, not 4.9 as on the map. James Street has three oriels, at 4.8, 19.8 and 34.6 m from the west, within about a metre. The tower roof, its dormer, the thin chimneys and the pairs of windows are drawn from DX. The basement with the arch of the brokers is that of DZ. The light colour of the walls is a guess from EB and DZ.
+* **The furniture store, XA0013,** now stands 1 m farther back. DZ was taken from its front and has no wall of it in view.
+* **DZ alone** has timbers on the street, XA0018. DZ and EC have an eight-sided sign and a post with street names, which meet within 3 pixels. Both awnings of the bank building are drawn from EA and DZ. EC has them rolled up.
+* **The awnings of the bank corner.** DX has two of them side by side, the first with the name of Charles Naher and a watch painted on it, and a dentist's board over the window beside it. EB has one of the two already in the fall of 1884, and the rail of the walk.
+* **The road at Commercial Street.** The barrels, the heap of earth and the curb of DX meet at -52.6 m, and the steps in EA end at -52.45. The ground of 1878 lay 1 m higher there in the scene. The later road goes down to that height from Front Street.
+* **Roofs over the walk at Cherry Street, XA0019.** Three narrow outlines on the maps stood as sheds in the road of DW and DY. They are drawn as roofs on posts. No picture shows them near.
 * **The walk of the bank corner, XA0017.** A pole with six arms, a clock on an arm, the sign of a piano store, that of Booth & Briscoe, searchers of records, a white lamp and a booth. DU and DV have a board of the Daily Times too. The clock and the board meet within 3 pixels in DU, DV and DW. The first letter of Booth is hidden and is a guess.
 * **The poles of Front Street, V-ms-front.** The second and the third stand within a pixel of their places in DU, DV and DW.
 * **Front Street 612 to 616, XA0015.** One stepped front of boards on the shops of 1878, S506 to S508. DV and DW both have it. Its ends and its step are within 3 pixels of the edges of those shops.
