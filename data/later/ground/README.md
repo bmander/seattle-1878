@@ -105,9 +105,9 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-capitol-hill.json`: the lawn of Leschi Park, the stair from the inclined tramway and the fence of Columbia School, from photographs
   JK, JL and JM. The tramway is in `carlines.json`, the walks in `streets.json`, the pond in `cleared.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
+- `yards-pioneer-square.json`: the open street at Second South and Yesler and the walk before the Seattle Theatre, from photographs KD and KC.
 - `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at
   Cherry, from photographs DA and CZ.
-- `yards-pioneer-square.json`: the open street at Second South and Yesler and the walk before the Seattle Theatre, from photographs KD and KC.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
 - `yards-south-seattle.json`: the yard of the Bay View Brewery, the hill south of it before and after it was washed, the sand of the
   South Canal, poles and trees, from photographs EL, EM, EN and FC (`seattle/fits/bay_view_ground.py` writes the heights) and the
