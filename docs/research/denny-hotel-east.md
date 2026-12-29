@@ -8,7 +8,7 @@ plan of the map before.
 
 The plan is that of the Sanborn map of 1893. `seattle/fits/fit_denny_hotel_east.py` does the measuring.
 What was read in the scans, in pixels, is in `data/later/denny-hotel-east/` as `ct.picks.json`,
-`bf.picks.json` and `bg.picks.json`. The models are in `src/later/landmarks/denny-hotel-east-*.js`.
+`bf.picks.json`, `bg.picks.json` and `gm.picks.json`. The models are in `src/later/landmarks/denny-hotel-east-*.js`.
 
 ## The cameras
 
@@ -26,7 +26,7 @@ the map, the middle error is 2.0 px. A pixel of CT is 11 cm at Sixth,
 ## How a house was measured
 
 The marks are the ends of the eaves, the tips of the gables and, where it can be seen, the foot. A house
-keeps its place and size on the map as far as the marks allow. 39 of the 62 moved
+keeps its place and size on the map as far as the marks allow. Of the first 62, 39 moved
 less than a metre, and four more than two: DE0180, DE0633, DE0476 and DE0190. The rays
 through the edges of windows and doors were brought to the plane of their wall, which gives their width,
 their height and the sill. Where the foot is hidden and the map gives no height, the floor is set half a
@@ -71,6 +71,11 @@ in pixels of the scan, after the fit.
 | DE0716 | Dwelling | -8.1 | -1.0 | 0.9 | 0.3 |
 | DE0737 | Free Methodist Church, 912 Pine | -10.8 | -1.5 | 1.1 | 0.2 |
 | DE0859 | Chinese laundry | -21.3 | -18.9 | -17.2 | 1.3 |
+| UN0435 | Dwelling, 1312 Tenth | 24.7 | 31.3 | 33.9 | 0.1 |
+| UN0316 | Dwelling, Union | 11.0 | 14.0 |  | 0.2 |
+| UN0315 | Pumping station of the Denny Water Company | 5.4 | 7.7 | 9.8 | 0.5 |
+| UN0653 | Dwelling, 1108 Seneca | 39.2 | 46.2 |  | 1.0 |
+| UN0628 | Dwelling, 1020 Seneca | 35.7 | 41.9 | 45.5 | 0.7 |
 
 ### From BF
 
@@ -153,8 +158,53 @@ with the date about 1890. The dome of the court house is not in it.
 of houses and ten sides of houses on the map. The marks are off by 1.9 px at 900 wide. The church tower at Fourth and Pine is
 off by less than 4 px when it is held back from the fit. The eye was at (-99, 558, 20), good to 2 m along the ground.
 
-The houses of this part are too far off to be read in it. It shows some 150 buildings between Third, Sixth, Pine and
-University that belong to no part of this work, and their fronts are plain to see. They are still stock.
+The houses between Sixth and Ninth are too far off to be read in it. It shows those about Fourth, Pike and Pine, and
+between Pike and Union, and they had only the plan of the map. 22 of them are measured in it as above, by
+`gm.picks.json`. A pixel is 18 cm at Pine, 25 cm north of Pike and 32 cm on its south side.
+
+| record | house | floor | eave | ridge | middle error, px |
+|---|---|---|---|---|---|
+| UN0038 | Lodgings, 405 and 407 Pike | -15.3 | -9.9 |  | 1.5 |
+| UN0836 | Saloon, 401 Pike | -15.8 | -10.8 |  | 0.9 |
+| UN0050 | Furnished rooms, 1430 Fourth | -15.6 | -11.3 |  | 1.0 |
+| UN0037 | Lodgings, 415 to 423 Pike | -13.5 | -8.0 |  | 1.6 |
+| PK0534 | Double dwelling, 1506 and 1508 Fourth | -17.3 | -10.2 | -7.0 | 1.9 |
+| PK0314 | Dwelling | -18.3 | -14.6 |  | 0.4 |
+| PK0309 | Dwelling | -17.8 | -12.9 | -11.3 | 1.1 |
+| PK0311 | Store | -17.3 | -13.8 |  | 0.1 |
+| PK0250 | Dwelling | -17.1 | -12.6 | -9.1 | 0.9 |
+| PK0235 | Double dwelling, 316 and 318 Pine | -13.8 | -5.5 | -3.1 | 2.9 |
+| PK0241 | Dwelling | -15.1 | -9.2 | -7.7 | 1.7 |
+| DE0787 | Idaho Block | -15.2 | -8.3 |  | 2.1 |
+| DE0664 | Two dwellings, 1513 and 1515 Fifth | -18.6 | -12.5 |  | 0.6 |
+| DE0662 | Two dwellings, 1517 and 1519 Fifth | -19.2 | -13.2 |  | 0.5 |
+| PK0536 | Outhouse | -17.5 | -14.2 | -11.6 | 0.8 |
+| UN0081 | Dwelling, 1425 Fifth | -11.2 | -5.1 |  | 0.9 |
+| UN0226 | Dwelling, 414 Union | -10.4 | -4.7 | -2.6 | 0.4 |
+| UN0232 | Dwelling, 404 Union | -13.5 | -8.0 | -5.6 | 1.0 |
+| UN0043 | Dwelling, 501 Pike | -15.7 | -10.9 |  | 0.2 |
+| PK0224 | Tenement | -13.5 | -7.4 |  | 0.0 |
+| VF0002 | Gabled building, corner of Fourth and Pike | -18.1 | -13.5 | -10.4 | 2.3 |
+
+**What the maps do not have.** A gabled building with a light roof stands on the corner of Fourth and Pike (VF0002).
+In April 1888 the ground was open, and in 1893 a row of six stores had it.
+The white house with a gallery beyond it, behind the north side of Pike, is S1207 of the model of 1878.
+
+**UN0037** is one house of 29 m on the map of 1893. In GM a blank white side wall stands in the middle of that front,
+and the two low stores of 1888 are still west of it. So its west part, 415 and 417, is a later house (VF0003).
+
+**PK0241** is one long house on both maps. GM shows a white gable at the west end of its east half, so the west half
+must be lower.
+
+**A shift.** The stores on the south side of Pike between Fourth and Fifth stand west of their place on the map in GM:
+UN0836 by 1.4 m, UN0050 by 1.8, UN0038 by 3.8 and UN0037 by 1.0. The dwelling UN0232 on Union, in the same block, stands
+3.7 m west. The houses north of Pike have no such shift.
+
+**The street is lower than our ground.** GM has the street at -18.2 to -18.7 by the corners of Fourth and Pike, and the
+map of 1893 prints 117 feet there, which is -19.3. The ground of the scene has -16.5, from the plates of 1882. The roofs
+stand as measured. The floors of the stores are on our ground, so their lower storeys are 2 m too low, and the shops of
+UN0038 and UN0037 have no room. A cut of Fourth and Pike to the printed heights would mend that. It would touch other
+parts, so it is not done.
 
 ## A band that is no fence
 
@@ -163,6 +213,11 @@ pixels to within 2, so it is taken for the street and has no fence here. `N-swal
 
 ## What is weak
 
+- **UN0316** shows CT its white wall 3 m lower than our ground on the slope under Union. It has the windows of the
+  picture and stands on our ground.
+- **UN0435**, on Tenth, stands 3 to 4 m higher in CT than our ground, so its lot is raised (`Y-he-tenth-terrace`). Its
+  neighbour UN0433 looks the same in CT and belongs to another part.
+- **PK0534** has the longest wing of the map behind it. The eave of its north wall is 5 px off at the far end.
 - **DE0313** misses its marks by 7 px. Its roof and the map do not agree, and it was left near the map.
 - **DE0178**: the main ridge is 19 px off across, though the heights fit.
 - **DE0180**, the German church, stands 3.9 m west of its place on the map.

@@ -1,0 +1,1008 @@
+{
+ "UN0038": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    371.5,
+    381.5
+   ],
+   "BRe": [
+    389,
+    380.5
+   ]
+  },
+  "sides": {
+   "front": [
+    [
+     341.4,
+     384,
+     344.2,
+     392.6
+    ],
+    [
+     345.6,
+     384,
+     348.6,
+     392.6
+    ],
+    [
+     350,
+     384,
+     353.4,
+     392.6
+    ],
+    [
+     355,
+     384,
+     358.2,
+     392.6
+    ],
+    [
+     359.8,
+     384,
+     362.8,
+     392.6
+    ],
+    [
+     364.6,
+     384,
+     368,
+     392.6
+    ]
+   ],
+   "right": [
+    [
+     378.6,
+     383.8,
+     380.8,
+     390.6
+    ],
+    [
+     381.8,
+     383.8,
+     384.4,
+     390.6
+    ]
+   ]
+  },
+  "record": {
+   "paint": "grey",
+   "why": "GM shows a flat light roof, a dark front to Pike with a row of six tall windows upstairs, and a white side wall with two.",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "UN0836": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    402.5,
+    386.5
+   ],
+   "FLe": [
+    388.5,
+    386
+   ],
+   "BRe": [
+    413,
+    384.5
+   ]
+  },
+  "sides": {
+   "front": [
+    [
+     391.8,
+     390.4,
+     395.4,
+     397
+    ],
+    [
+     397,
+     390.4,
+     399,
+     397
+    ],
+    [
+     399.8,
+     390.4,
+     401.4,
+     397
+    ]
+   ],
+   "right": [
+    [
+     403.6,
+     390.4,
+     405.6,
+     396.6
+    ],
+    [
+     406.6,
+     390.2,
+     408.6,
+     396.4
+    ],
+    [
+     410,
+     390,
+     411.8,
+     395.8
+    ]
+   ]
+  },
+  "record": {
+   "floor": -16.3,
+   "paint": "white",
+   "why": "GM shows this corner with two storeys, white to Fourth with five windows, dark to Pike over an awning.",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "UN0050": {
+  "photo": "GM",
+  "shape": {
+   "FLe": [
+    414,
+    385
+   ],
+   "FRe": [
+    424.5,
+    382
+   ]
+  },
+  "sides": {
+   "front": [
+    [
+     415.4,
+     387.6,
+     417,
+     393.4
+    ],
+    [
+     418.2,
+     388,
+     420,
+     393
+    ],
+    [
+     421.6,
+     387,
+     423.2,
+     392.4
+    ]
+   ]
+  },
+  "record": {
+   "floor": -15.6,
+   "paint": "white",
+   "why": "GM shows a light upper floor beyond the corner of Pike, over dark shops.",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "UN0037": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    265.5,
+    371
+   ],
+   "BRe": [
+    287.5,
+    371
+   ],
+   "FLe": [
+    226,
+    370.5
+   ]
+  },
+  "sides": {
+   "front": [
+    [
+     228.6,
+     376,
+     232.8,
+     385
+    ],
+    [
+     236.6,
+     376,
+     242.4,
+     385
+    ],
+    [
+     246.6,
+     376,
+     252.4,
+     385
+    ],
+    [
+     257.6,
+     376,
+     262.6,
+     385
+    ]
+   ],
+   "right": []
+  },
+  "record": {
+   "outline": [
+    67.4,
+    299.7,
+    50.1,
+    300.0,
+    50.1,
+    282.8,
+    67.1,
+    282.6
+   ],
+   "at": [
+    59.5,
+    292.4
+   ],
+   "size": [
+    17,
+    17.3
+   ],
+   "paint": "grey",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "PK0534": {
+  "photo": "GM",
+  "shape": {
+   "FLe": [
+    321.5,
+    405
+   ],
+   "BLe": [
+    269,
+    404.5
+   ],
+   "FRe": [
+    345,
+    402
+   ],
+   "r1": [
+    null,
+    390.5
+   ],
+   "FL0": [
+    321.5,
+    433.5
+   ],
+   "1:BLe": [
+    247,
+    408.5
+   ],
+   "1:FLe": [
+    268,
+    408
+   ]
+  },
+  "sides": {
+   "left": [
+    [
+     275,
+     407,
+     277.4,
+     413
+    ],
+    [
+     283.8,
+     407,
+     286.4,
+     413
+    ],
+    [
+     291,
+     407,
+     293.6,
+     413
+    ],
+    [
+     309.6,
+     407,
+     313,
+     413.6
+    ]
+   ],
+   "front": []
+  },
+  "record": {
+   "paint": "brown",
+   "porches": [
+    [
+     0,
+     -6.6,
+     14,
+     2.2,
+     2
+    ]
+   ],
+   "guessed": [
+    "The sides away from the camera of GM"
+   ],
+   "why": "GM shows a dark house of two storeys under a hipped roof. The front to Fourth has white galleries on both floors, and two white gables stand over them."
+  }
+ },
+ "PK0314": {
+  "photo": "GM",
+  "shape": {
+   "FLe": [
+    304.5,
+    429
+   ],
+   "FRe": [
+    317.5,
+    424
+   ]
+  },
+  "sides": {
+   "front": [
+    [
+     305.4,
+     428.6,
+     309.6,
+     433.4
+    ],
+    [
+     310.4,
+     428.4,
+     313,
+     431
+    ],
+    [
+     314.4,
+     427.4,
+     317,
+     430.4
+    ]
+   ]
+  },
+  "record": {
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "PK0309": {
+  "photo": "GM",
+  "shape": {
+   "FLe": [
+    270.8,
+    431.5
+   ],
+   "FRe": [
+    281,
+    428.5
+   ],
+   "R1": [
+    275.6,
+    423.5
+   ]
+  },
+  "sides": {
+   "front": [
+    [
+     274.8,
+     426,
+     277,
+     434.2
+    ]
+   ]
+  },
+  "record": {
+   "ridge": "in",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The boards and openings under the porch"
+   ],
+   "why": "GM shows a white gable to Fourth with one tall narrow window over a porch."
+  }
+ },
+ "PK0311": {
+  "photo": "GM",
+  "shape": {
+   "FLe": [
+    284,
+    431
+   ],
+   "FRe": [
+    295,
+    427.5
+   ]
+  },
+  "sides": {
+   "front": []
+  },
+  "record": {
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "PK0250": {
+  "photo": "GM",
+  "shape": {
+   "BRe": [
+    339.6,
+    463
+   ],
+   "BLe": [
+    352,
+    459
+   ],
+   "R2": [
+    346.6,
+    443
+   ]
+  },
+  "sides": {
+   "back": [
+    [
+     345.8,
+     449.6,
+     347.8,
+     458.6
+    ],
+    [
+     349,
+     449,
+     350.6,
+     458
+    ]
+   ]
+  },
+  "record": {
+   "ridge": "in",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "PK0235": {
+  "photo": "GM",
+  "shape": {
+   "BLe": [
+    275.5,
+    489.5
+   ],
+   "BL0": [
+    275,
+    557
+   ],
+   "FLe": [
+    310,
+    481.5
+   ],
+   "1:BRe": [
+    239.5,
+    491
+   ],
+   "1:BLe": [
+    275.5,
+    489.5
+   ],
+   "1:r2": [
+    260,
+    477.5
+   ]
+  },
+  "sides": {
+   "back:1": [
+    [
+     247,
+     496,
+     254.4,
+     511
+    ]
+   ],
+   "left": []
+  },
+  "record": {
+   "ridge": "across",
+   "rise": 2.4,
+   "wings": [
+    [
+     -3.5,
+     5.0,
+     5.6,
+     0.6,
+     2,
+     "gable",
+     "in",
+     8.6,
+     2.2
+    ]
+   ],
+   "paint": "grey",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ],
+   "why": "GM shows a grey gable of the back, with one wide dark opening, and a light side wall."
+  }
+ },
+ "PK0241": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    308,
+    462.5
+   ],
+   "BRe": [
+    318,
+    459
+   ],
+   "R2": [
+    312.6,
+    451.4
+   ],
+   "FLe": [
+    266,
+    456
+   ]
+  },
+  "sides": {
+   "right": [
+    [
+     314.6,
+     461.4,
+     316.6,
+     470.4
+    ]
+   ]
+  },
+  "record": {
+   "at": [
+    -29.0,
+    426.4
+   ],
+   "size": [
+    8.6,
+    5
+   ],
+   "ridge": "across",
+   "paint": "white",
+   "wings": [
+    [
+     7.9,
+     1.0,
+     7.2,
+     5,
+     1,
+     "gable",
+     "across",
+     2.8,
+     1.4
+    ]
+   ],
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The low west part, which is dark in GM"
+   ],
+   "why": "GM shows a white gable with one window at the west end of the higher part. The rest of the plan on the map must be lower, since nothing covers that gable."
+  }
+ },
+ "DE0787": {
+  "photo": "GM",
+  "shape": {
+   "BLe": [
+    89,
+    376.5
+   ],
+   "FLe": [
+    127,
+    373.5
+   ]
+  },
+  "sides": {
+   "left": [
+    [
+     91.2,
+     378.6,
+     93.4,
+     386,
+     "d"
+    ],
+    [
+     95,
+     379,
+     99,
+     385.5,
+     "p"
+    ],
+    [
+     107.4,
+     378,
+     111.4,
+     384.8,
+     "p"
+    ]
+   ]
+  },
+  "record": {
+   "paint": "white",
+   "wings": [],
+   "porches": [
+    [
+     1.0,
+     -2.8,
+     1.9,
+     4.5,
+     1
+    ],
+    [
+     -2.7,
+     9.5,
+     25.5,
+     2.5,
+     2
+    ]
+   ],
+   "guessed": [
+    "The sides away from the camera of GM"
+   ],
+   "why": "GM shows the back and the west side: open galleries on two floors with thin posts, a white side wall with a door and two pairs of windows, and stairs down at the corner."
+  }
+ },
+ "DE0664": {
+  "photo": "GM",
+  "shape": {
+   "BRe": [
+    118,
+    408.5
+   ],
+   "BLe": [
+    143,
+    404
+   ]
+  },
+  "sides": {
+   "back": [
+    [
+     126.8,
+     409.4,
+     129.2,
+     413.4
+    ],
+    [
+     132,
+     407.6,
+     134,
+     411.4
+    ],
+    [
+     139.2,
+     410,
+     141,
+     412.2
+    ]
+   ]
+  },
+  "record": {
+   "paint": "white",
+   "wings": [
+    [
+     0.3,
+     8,
+     8.4,
+     3.0,
+     1,
+     "lean"
+    ]
+   ],
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The depth of the low part behind"
+   ],
+   "why": "GM shows the white back wall with small windows, and a light roof falling from under them."
+  }
+ },
+ "DE0662": {
+  "photo": "GM",
+  "shape": {
+   "BRe": [
+    84,
+    416.5
+   ],
+   "BLe": [
+    108,
+    413
+   ]
+  },
+  "sides": {
+   "back": []
+  },
+  "record": {
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The openings, which trees cover"
+   ]
+  }
+ },
+ "PK0536": {
+  "photo": "GM",
+  "shape": {
+   "BLe": [
+    218.2,
+    408
+   ],
+   "FLe": [
+    232,
+    406
+   ],
+   "r1": [
+    null,
+    398
+   ]
+  },
+  "sides": {
+   "left": [
+    [
+     219.4,
+     411.4,
+     221.6,
+     415.4
+    ],
+    [
+     226.6,
+     407.8,
+     228.4,
+     410.4,
+     "s"
+    ]
+   ]
+  },
+  "record": {
+   "ridge": "across",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ],
+   "why": "GM shows a white side wall with a window and a small one, under a low roof."
+  }
+ },
+ "UN0081": {
+  "photo": "GM",
+  "shape": {
+   "BRe": [
+    312.2,
+    356
+   ],
+   "BLe": [
+    319.2,
+    356
+   ],
+   "FRe": [
+    286,
+    356.5
+   ]
+  },
+  "sides": {
+   "right": [
+    [
+     295.6,
+     357.6,
+     298.4,
+     363.4
+    ],
+    [
+     304.8,
+     357.6,
+     307.6,
+     363.4
+    ]
+   ],
+   "back": [
+    [
+     314.4,
+     357.8,
+     316.4,
+     363.6
+    ]
+   ]
+  },
+  "record": {
+   "ridge": "in",
+   "paint": "brown",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "UN0226": {
+  "photo": "GM",
+  "shape": {
+   "BLe": [
+    390.8,
+    348
+   ],
+   "FLe": [
+    398.8,
+    348
+   ],
+   "r1": [
+    null,
+    342.5
+   ]
+  },
+  "sides": {
+   "left": [
+    [
+     391.6,
+     349.6,
+     393.4,
+     353.6
+    ],
+    [
+     395.4,
+     349.4,
+     397.2,
+     353.4
+    ],
+    [
+     391.8,
+     356.6,
+     393.6,
+     360.6
+    ],
+    [
+     395.6,
+     356,
+     397.2,
+     360
+    ]
+   ]
+  },
+  "record": {
+   "roof": "hip",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ],
+   "why": "GM shows two floors under a low hipped roof, with two windows on each in the white side wall."
+  }
+ },
+ "UN0232": {
+  "photo": "GM",
+  "shape": {
+   "BLe": [
+    461.8,
+    359
+   ],
+   "FLe": [
+    466,
+    357
+   ],
+   "BRe": [
+    449.6,
+    357.5
+   ],
+   "R2": [
+    454.6,
+    352.6
+   ]
+  },
+  "sides": {
+   "back": [],
+   "left": []
+  },
+  "record": {
+   "ridge": "in",
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "UN0043": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    168,
+    374.5
+   ],
+   "BRe": [
+    181,
+    373
+   ]
+  },
+  "sides": {
+   "right": [
+    [
+     172.4,
+     376,
+     175,
+     380.6
+    ]
+   ]
+  },
+  "record": {
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM"
+   ]
+  }
+ },
+ "PK0224": {
+  "photo": "GM",
+  "shape": {
+   "BRe": [
+    154,
+    526.5
+   ]
+  },
+  "sides": {},
+  "record": {
+   "paint": "white",
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The openings, which trees cover"
+   ]
+  }
+ },
+ "VF0002": {
+  "photo": "GM",
+  "shape": {
+   "BLe": [
+    356.5,
+    409
+   ],
+   "BL0": [
+    357,
+    426
+   ],
+   "FLe": [
+    375.8,
+    404
+   ],
+   "r1": [
+    371,
+    395.3
+   ],
+   "r2": [
+    344.5,
+    396.5
+   ]
+  },
+  "sides": {
+   "back": [],
+   "left": []
+  },
+  "record": {
+   "ridge": "in"
+  }
+ },
+ "UN0034": {
+  "photo": "GM",
+  "shape": {
+   "FRe": [
+    388.5,
+    null
+   ],
+   "FLe": [
+    371,
+    null
+   ]
+  },
+  "sides": {},
+  "record": {
+   "guessed": [
+    "The sides away from the camera of GM",
+    "The front, of which GM shows only a dark strip"
+   ],
+   "why": "GM shows a low dark front beside the corner house."
+  }
+ }
+}
