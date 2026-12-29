@@ -26,6 +26,8 @@ OPENINGS={
 for one,door in ((415,-2.3),(416,-2.5)):
  OPENINGS[one]=[(-1,0,4.35,.5,1.2),(1,0,4.35,.6,1.1),(-1,door,.05,1.0,2.3,True),(-1,0,.8,.9,1.75),(-1,2.4,.8,.9,1.75),
   *[(k,j,.8,.85,1.6) for k in (-2,2) for j in (-3.3,1.5,3.9)],(1,-2,.8,.9,1.7),(1,2,.8,.9,1.7)]
+# AL shows the south wall of the south one. It is blank but for two windows toward its far end.
+OPENINGS[416]=[q for q in OPENINGS[416] if q[0]!=2]+[(2,.75,1,.65,1.5),(2,2.5,1,.65,1.5)]
 
 levels=grades["south_end"]
 fences=json.loads((DATA/'fences_south.json').read_text())
@@ -226,6 +228,8 @@ def decks(cp):
  # What AS shows laid of the street along King, and the whole of it from 1881.
  # The deck went on beside the bend of the trestle, with a train of coal cars at its north edge.
  out['later']+=[(125.5,-374.7,215,-373.2,9.8,z-.05,None,True),(215,-372.7,300,-371.2,8,z-.05,None,True)]
+ # The pier of the two tracks. AS shows it as far as u 16. From there it runs on to the wharf of S1701 as a guess.
+ out['later'].append((3,-385.6,34,-398.2,5.8,z-.02,None,True))
  out['laid']=[(1.5,-358,9,-358,7.7,z,None,True),(9,-355.75,31,-355.75,3.1,z,None,True)]
  out['street 1881']=[(-4.6,-358,52,-358,8.8,z,None,True)]
  ramp=ramp_of(cp)
@@ -327,19 +331,19 @@ def build(t,frame,register,barrier,cp,g):
  for q in planned['laid']:deck(*q,owner=king.YARD_1880)
  for q in planned['street 1881']:deck(*q,owner=king.STREET_1881)
  t.mask=0
- # A railing beside the pool, and one along the plank street.
- for (u,v),(A,D) in [((-4.6,-358.9),(-6,-369.6)),((86.4,-332),(81.6,-357))]:
+ # A railing beside the pool. AS has none along the plank street.
+ for (u,v),(A,D) in [((-4.6,-358.9),(-6,-369.6))]:
   # AS has one rail and a timber along the edge beside the pool.
-  n=max(1,round(hypot(A-u,D-v)/(1.8 if u<0 else 2.1)))
+  n=max(1,round(hypot(A-u,D-v)/1.8))
   with t.owners.of('wharf:king'):
-   for j in range(n+1):box(22,u+(A-u)*j/n,v+(D-v)*j/n,z,.11,.11,.88 if u<0 else 1.05)
-   for dh in (.86,) if u<0 else (.52,1):pole(23,(u,v,z+dh),(A,D,z+dh),.05,None,4)
-   if u<0:pole(22,(u+.2,v,z+.12),(A+.2,D,z+.12),.16,None,4)
+   for j in range(n+1):box(22,u+(A-u)*j/n,v+(D-v)*j/n,z,.11,.11,.88)
+   pole(23,(u,v,z+.86),(A,D,z+.86),.05,None,4)
+   pole(22,(u+.2,v,z+.12),(A+.2,D,z+.12),.16,None,4)
   stop((u+A)/2,(v+D)/2,abs(A-u)+.1,abs(D-v)+.1)
  # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
  from seattle.builders.railways import CROSSOVER,LEAD,SIDING,THROUGH,beside,smooth,wharf_track
- def track(line,ties=True):
-  with t.owners.of('rails:king'):iron(line,ties)
+ def track(line,ties=True,owner='rails:king'):
+  with t.owners.of(owner):iron(line,ties)
  def iron(line,ties=True):
   for (u,v,H),(A,D,K) in zip(line,line[1:]):
    length=hypot(A-u,D-v)
@@ -403,19 +407,23 @@ def build(t,frame,register,barrier,cp,g):
  for line in [
   [(-2,-374.6),(32,-373.7),(100,-372.6),(161,-375.3)],
   THROUGH,
-  [(8.7,-380.8),(32.7,-377.6),(56.8,-375.5),(75.1,-373.6),(93.5,-372.7)],
-  [(-24,-377.2),(1.7,-380.3),(44.3,-379.3),(98.3,-378.1),(161,-378.6)],
-  SIDING,
-  [(-20,-375.4),(-.8,-381.6),(11.6,-386.3)]]:
+  [(2.5,-381.1),(11.4,-380.3),(21.6,-378.9),(35.5,-377.3),(53.5,-376.3),(64.2,-374.4),(73.9,-373.1),(93.5,-372.7)],
+  SIDING]:
   track(smooth([(*p,z) for p in line]),False)
+ # Two tracks leave the deck on a pier of their own at the lower right of AS, and the siding goes on beside the lumber.
+ for line in [[(-20,-375.4),(-12.6,-378.3),(-5.7,-380.9),(1,-383.2),(9.6,-386.8),(15.1,-389),(33,-396.4)],
+  [(-12.6,-380.8),(-8.3,-382.9),(-2.5,-385.2),(4.5,-387.4),(12,-390.4),(26,-396.4)],
+  [(96.8,-380.2),(125,-379.2),(161,-378.5)]]:
+  track(smooth([(*p,z) for p in line]),False,'rails:king-1880')
+ # AS of 1880 no longer has it.
  # The line of 1877 crosses the deck to the first trestle at the southeast
  # corner. No photograph shows this end of it. The curve is the easiest one
  # that clears the sheds and the engine house. The knots are in railways.py.
  from seattle.grades import grades as levels
  first=levels['beacon_hill']['first_trestle']['points']
- track(smooth([(*p,z) for p in [*LEAD,*first[:2]]])[:-2],False)
+ track(smooth([(*p,z) for p in [*LEAD,*first[:2]]])[:-2],False,'rails:king-lead')
  # The crossover that lets a coal train out past the siding. Its place is a guess.
- track(smooth([(*p,z) for p in CROSSOVER]),False)
+ track(smooth([(*p,z) for p in CROSSOVER]),False,'rails:king-lead')
  # The railway leaves the yard over the flats, beyond the walk, in beacon.py.
  # The covered car of AS on the north track.
  U,V,w,d=king.car(box,F,pole,p,z)
@@ -449,6 +457,7 @@ def build(t,frame,register,barrier,cp,g):
     pole(trim,(0,q*(s+.19),ridge),(side*(r+.26),q*(s+.19),eave-.12),.09,None,4)
    a=side*(r+.28)
    F(15,p(0,-s-.21,ridge),p(a,-s-.21,eave-.12),p(a,s+.21,eave-.12),p(0,s+.21,ridge))
+   if sid in (415,416):king.shingles(t,p(a,-s-.21,eave-.1),p(a,s+.21,eave-.1),p(0,s+.21,ridge+.02),p(0,-s-.21,ridge+.02),[8,15],seed=sid+side)
    box(trim,a,0,eave-.27,.107,d+.46,.176)
   box(19,0,0,ridge-.025,.149,d+.46,.059)
   if kind!='factory' and sid not in (407,410,415,416):
@@ -525,8 +534,6 @@ def build(t,frame,register,barrier,cp,g):
  F(15,p(-25.1,-331.2,-47.3),p(-17.45,-331.2,-47.3),p(-17.45,-329.2,-46.6),p(-25.1,-329.2,-46.6))
  # A lower annex at the west end of the board shed.
  room(22,-34.5,-32.95,-327.6,-324.9,-50.4,-48.35,-47.75,'W',22)
- # The flue in the south slope of the barn by the pier.
- pole(5,(19.4,-355.9,-47.6),(19.4,-355.9,-45.4),.12,None,8)
  # The veranda under the gable of the boarding house.
  box(22,12.6,-316.7,-50.67,1.9,7,.2);stop(12.6,-316.7,1.9,7)
  for j in range(4):box(4,11.8,-313.35-6.7*j/3,-51.2,.14,.14,4.2)
@@ -583,7 +590,7 @@ def build(t,frame,register,barrier,cp,g):
  t.mask=64
  box(22,m+9,(far+near)/2,-51.16,18,near-far,z+51.16)
  for q in ((l-.28,near),(l-.28,far-.2),(r+.28,far-.2)),((r+.28,far-.2),(r+.28,near)):
-  for (a,b),(c,d) in zip(q,q[1:]):F(48,(*p(a,b,z-.12),40,0,26),(*p(c,d,z-.12),200,0,26),(*p(*top),120,255,26))
+  for (a,b),(c,d) in zip(q,q[1:]):F(15,p(a,b,z-.12),p(c,d,z-.12),p(*top))
  t.mask=0
  l,r,near,far=m+.1,m+13,n+25.65,n+31.6;low=z-1.9
  register(x+(l+r)/2,y+(near+far)/2,r-l,far-near,'')

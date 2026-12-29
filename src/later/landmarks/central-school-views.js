@@ -228,3 +228,25 @@ register("cs-seventh-1116", house((t) => {
   south(-83, 260.2, 11.4, 12.9, 0.8);
   kit.post([X(256.35), Y(-81.6)], Z(14.8), Z(17.95), 0.2, "plain/black");
 }));
+
+// Two sheds on the alley west of Seventh, in BY. Both have roofs of old boards, pale in the sun.
+const shed = (t) => t.kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" });
+register("cs-alley-shed", house((t) => {
+  const { kit, Z, P } = t;
+  kit.block({ at: P(223.6, -87.9), size: [4.4, 5.2], high: Z(14), rise: 1.5, roof: "lean", up: "back", trim: "weathered", over: 0.2, skin: "boards/weathered", storeys: 1, facade: shed(t) });
+}));
+
+// Behind the garden of 614 Spring. A white board runs under the eave and another along the top of the boards below it.
+register("cs-spring-shed", house((t) => {
+  const { kit, X, Y, Z, P } = t, [w, s, e, n] = [239.3, -103, 243.8, -100.6], rough = shed(t);
+  kit.block({ at: P((w + e) / 2, (s + n) / 2), size: [e - w, n - s], high: Z(15.95), rise: 0.95, roof: "lean", up: "back", trim: "white", over: 0.2, skin: "boards/weathered", storeys: 1, facades: { front: null, right: rough, back: rough, left: rough } });
+  kit.wall(P(w, s), P(e, s), Z(15.25), rough, { from: 0, foot: 0, relief: false });
+  kit.box([X(w), Y(s) - 0.05, Z(15.15)], [X(e), Y(s), Z(15.38)], "plain/white");
+}));
+
+// Open to the south under the roof. Its east half is on the map of 1888 and stands behind bushes in BY.
+register("cs-alley-open-shed", house((t) => {
+  const { kit, Z, P } = t, rough = shed(t);
+  kit.block({ at: P(231.7, -18.7), size: [3.6, 4], high: Z(8.65), rise: 1.7, roof: "gable", ridge: "across", trim: "weathered", over: 0.25, skin: "boards/weathered", storeys: 1, facades: { front: null, right: rough, back: rough, left: rough } });
+  kit.block({ at: P(235.5, -18.4), size: [4, 3], high: Z(8.2), rise: 0.7, roof: "lean", up: "back", trim: "weathered", over: 0.15, skin: "boards/weathered", storeys: 1, facade: rough });
+}));
