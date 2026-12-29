@@ -156,12 +156,12 @@ def walk(t,edge,front,mid,floor):
     def level(x0,x1,a,b,h,m):
         surfaces.append([x0,a,x1,b,h])
         B(m,(x0+x1)/2,(a+b)/2,h-.19,x1-x0,b-a,.19)
-    level(edge-.04,front,mid-SPAN,mid+SPAN,floor,22)
+    level(edge-.04,front,mid-SPAN,mid+SPAN,floor,2)
     for s in (1,-1):
         y=mid+s*1.1
         for i in range(3):
-            level(edge-(i+1)*.29,edge-i*.29,y-.86,y+.86,floor-.17*(i+1),22)
-    level(left,edge,mid-half,mid+half,deck,22)
+            level(edge-(i+1)*.29,edge-i*.29,y-.86,y+.86,floor-.17*(i+1),2)
+    level(left,edge,mid-half,mid+half,deck,2)
     hillside_1878.terrace_fence(t,left+.05,mid)
     t.block(left+.05,mid,.09,half*2)
     t.block(edge-.01,mid,.142,.163)

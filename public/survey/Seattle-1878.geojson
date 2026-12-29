@@ -26109,24 +26109,24 @@
      [
       [
        [
-        -122.33508148,
-        47.60406895
+        -122.33510241,
+        47.6040962
        ],
        [
-        -122.33504718,
-        47.60403254
+        -122.33505239,
+        47.6040431
        ],
        [
-        -122.33498886,
-        47.60405767
+        -122.3350008,
+        47.60406533
        ],
        [
-        -122.33502316,
-        47.60409408
+        -122.33505082,
+        47.60411843
        ],
        [
-        -122.33508148,
-        47.60406895
+        -122.33510241,
+        47.6040962
        ]
       ]
      ]
@@ -26138,8 +26138,8 @@
     "district": "Front Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F",
-    "notes": "A dark boarded outbuilding with a gable shows just right of the first cottage south of Marion in Peterson’s view of June 1878. Glover draws a small two-part building there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Back.",
+    "views": "F S",
+    "notes": "A dark boarded outbuilding with a gable shows just right of the first cottage south of Marion in Peterson’s view of June 1878. S shows its long dark roof running north behind the cottages, with the gable at the south end. Glover draws a small two-part building there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27416,7 +27416,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "Number 15 on Glover’s key. A narrow building with a bell tower faces Columbia between Front and Second, and the square top of the tower stands above the Elephant Store in Peterson’s S. The 1884 plan shows the brick station built near here in 1883, so the length of this earlier building is read from Glover alone. Evidence: place from the photograph, size from the 1878 print, shape from the photograph. Guessed: Length. Width. Distance from Second. Doors. Height of the engine room.",
+    "notes": "Number 15 on Glover’s key. A narrow building with a bell tower faces Columbia between Front and Second, and the square top of the tower stands above the Elephant Store in Peterson’s S. Its roof is pale. Below it the tower is dark and open, and lower down it is boarded. The 1884 plan shows the brick station built near here in 1883, so the length of this earlier building is read from Glover alone. Evidence: place from the photograph, size from the 1878 print, shape from the photograph. Guessed: Length. Width. Distance from Second. Doors. Height of the engine room.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27856,7 +27856,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AL",
-    "notes": "A white house with a steep gable toward the bay, a long roof and a porch beside it stands above Third. Two photographs of 1880 or later show it well. Glover draws it in 1878, and the 1884 plan has its outline. In S, of the summer of 1878, only a pale strip shows above the roof of S499 at this place, with dark trees in it. The long roof of the later views should be clear there, so the house may have been lower then. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings behind the porch. Back. Height in 1878.",
+    "notes": "A white house with a steep gable toward the bay, a long roof and a porch beside it stands above Third. Two photographs of 1880 or later show it well. Glover draws it in 1878, and the 1884 plan has its outline. In S, of the summer of 1878, only a pale strip shows above the roof of S499 at this place, with dark trees in it. The long roof of the later views should be clear there, so the house is drawn .9 m lower than in the later views, with its ridge at the pale strip. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings behind the porch. Back. Height in 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27942,7 +27942,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AL",
-    "notes": "A narrow white house of two storeys stands on a boarded base in S and T. Glover draws the same tall gable. The west front has one narrow window in each storey and no door. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
+    "notes": "A narrow white house of two storeys stands on a boarded base in S and T. Glover draws the same tall gable. The boarded base is dark and has a small window at the left. The west front has one narrow window in each storey and no door. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },

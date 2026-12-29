@@ -86,7 +86,9 @@ def build(t,parts,peak):
     for face in [(sw,se,D,A),(se,ne,D),(nw,sw,A,U)]:
         F(15,*face)
         board(*face[:2],.155)
-    for face in [(nw,sw,A,U),(sw,se,D,A)]:hillside_1878.slope(t,*face,hillside_1878.GREY,85)
+    # The gable toward Columbia carries its slope on to the west.
+    south_tip,foot=(ridge,south-.32,z),(ridge-2.14,south-.32,eave)
+    for face in [(nw,sw,A,U),(sw,se,D,A),(foot,foot,south_tip,A)]:hillside_1878.slope(t,*face,hillside_1878.GREY,85)
     lod()
     def dormer(tip,span,side,setback):
         # Under the dormer the hip plane closes the attic. Extend the

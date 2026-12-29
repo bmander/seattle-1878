@@ -16,7 +16,7 @@ from seattle.builders.residences import Front, W
 from seattle.kit import kinds
 
 # Tones of roofs in S, see waterfront_1878.py. A dark roof keeps the plain shingles.
-PALE, MIDDLE, GREY = [19, 28], [15, 23], [12, 18]
+PALE, MIDDLE, GREY = [15, 23], [11, 18], [8, 14]
 
 
 def draw(f, made):
@@ -31,6 +31,16 @@ def shingles(roof, tone, seed):
     return {f'courses {i}': dict(kind='courses', on=roof.get('on', [0, 0, 0]), slope=[q[k] for k in names], tone=tone, seed=seed+i)
             for i, names in enumerate((('left eave front', 'left eave back', 'ridge back', 'ridge front'),
                                        ('right eave back', 'right eave front', 'ridge front', 'ridge back')))}
+
+
+def verges(roof, high=.18):
+    """White boards along the front edge of a gable, as S shows them on the whole row."""
+    q, made = kinds['gable'].points(roof), {}
+    for side in ('left', 'right'):
+        (a, y, h), (b, _, k) = q[side+' eave front'], q['ridge front']
+        made['verge '+side] = dict(kind='sheet', on=roof.get('on', [0, 0, 0]), paint=2, tone=30,
+                                   at=[(b, y-.03, k-high), (a, y-.03, h-high), (a, y-.03, h+.03), (b, y-.03, k+.03)])
+    return made
 
 
 def slope(t, a, b, c, d, tone, seed=7):
@@ -80,7 +90,7 @@ def corner_shop_house(t, x, y, peak):
     t.rotate()
     t.block(*lot[:4])
     made = body(wide, deep, z, eave, peak)
-    made |= shingles(made['roof'], PALE, 69)
+    made |= shingles(made['roof'], PALE, 69) | verges(made['roof'])
     sash = dict(kind='windows', trim=2, panes=(2, 4))
     made |= {
         'attic': sash | dict(at=[.05], sill=-43.62, high=1.88, wide=.78),
@@ -88,11 +98,11 @@ def corner_shop_house(t, x, y, peak):
         'long windows': sash | dict(at=[-1.78, 1.84], sill=z+.3, high=2.36, wide=.92),
         # The front part of the porch. A deep white board hangs from its edge.
         'deck': slab([-3.5, 5.0], [-1.55, 0], [z-.2, z-.03], 22),
-        'porch roof': slab([-3.5, 5.0], [-1.5, 0], [-43.98, -43.9], 15),
+        'porch roof': slab([-3.45, 4.9], [-1.47, 0], [-43.98, -43.9], 15),
         'porch board': slab([-3.5, 5.0], [-1.6, -1.48], [-44.42, -43.47]),
         # Round the corner. S and F have its end 7.6 m from the ridge.
         'side deck': slab([3.65, 7.5], [.5, 6.5], [z-.2, z-.03], 22),
-        'side roof': slab([3.65, 7.5], [.5, 6.5], [-43.98, -43.9], 15),
+        'side roof': slab([3.65, 7.38], [.55, 6.5], [-43.98, -43.9], 15),
         'side board': slab([3.65, 7.5], [.42, .54], [-44.4, -43.9]),
         'side board south': slab([7.4, 7.5], [.5, 6.5], [-44.4, -43.9]),
         'side rail': slab([5.0, 7.5], [.44, .5], [-43.55, -43.47]),
@@ -126,7 +136,7 @@ def porch_cottage(t, x, y, peak):
     f = Front(t, x+.38, y-.12, W)
     z = -47.62
     made = body(5.55, 5.6, z, -44.22, peak, over=.42)
-    made |= shingles(made['roof'], MIDDLE, 70)
+    made |= shingles(made['roof'], MIDDLE, 70) | verges(made['roof'])
     sash = dict(kind='windows', trim=2, panes=(2, 4))
     made |= {
         'attic': sash | dict(at=[-.03], sill=-43.28, high=1.4, wide=.7),
@@ -138,7 +148,7 @@ def porch_cottage(t, x, y, peak):
         'deck': slab([-2.85, 2.8], [-1.6, 0], [z-.2, z-.02], 22),
         'porch': dict(kind='awning', x=[-2.85, 2.7], top=-44.42, out=1.55, rise=.03, foot=z-.05, posts=3, trim=2),
     }
-    made |= chimney(.2, 4.1, [-41.2, -39.95], .55)
+    made |= chimney(.2, 4.1, [-41.2, -39.95], .4)
     draw(f, made)
     for i in range(3):
         f.start().block(-2.73+2.655*i, -1.45, .15, .15)
@@ -160,7 +170,7 @@ def two_part_cottage(t, x, y, peak):
         'wing': dict(kind='walls', x=[2.62, r], y=[a, b], z=[z, -43.9], paint=2, trim=2),
         'wing roof': dict(kind='gable', on=[r, a, 90], x=[0, b-a], y=[0, r], eave=-43.98, ridge=-41.28, over=.25, ends=0, lap=.3, gable=2, trim=2),
     }
-    made |= shingles(made['roof'], MIDDLE, 71)
+    made |= shingles(made['roof'], MIDDLE, 71) | verges(made['roof'])
     made |= {'wing '+k: v for k, v in shingles(made['wing roof'], PALE, 74).items()}
     sash, corner = dict(kind='windows', trim=2, panes=(2, 4)), [2.62, a, 0]
     made |= {
@@ -168,7 +178,7 @@ def two_part_cottage(t, x, y, peak):
         'wing window': sash | dict(on=corner, at=[.3], sill=-46.42, high=1.15, wide=.5),
         'wing door': dict(kind='opening', on=corner, x=[1.62, 2.32], z=[z, -44.8], trim=2, door=True),
         'porch floor': slab([2.62, r], [a-1.7, a], [z-.2, z-.02], 22),
-        'porch': dict(kind='awning', on=corner, x=[0, r-2.62], top=-44.47, out=1.7, rise=.3, foot=z-.05, posts=[1.18, r-2.62-.1], trim=2),
+        'porch': dict(kind='awning', on=corner, x=[0, r-2.62], top=-44.47, out=1.7, rise=.04, foot=z-.05, posts=[1.18, r-2.62-.1], trim=2),
     }
     made |= chimney(3.4, 7.32, [-42.0, -40.3], .55)
     draw(f, made)
@@ -199,7 +209,7 @@ def corner_house(t, x, y, peak):
         'body': dict(kind='walls', x=[-4.05, wall], y=[0, deep], z=[z, -43.95], paint=18, trim=2),
         'roof': dict(kind='gable', x=[-4.05, end], y=[0, deep], at=0, eave=-44.2, ridge=peak, over=.3, lap=.32, gable=18, trim=2),
     }
-    made |= shingles(made['roof'], GREY, 77)
+    made |= shingles(made['roof'], GREY, 77) | verges(made['roof'], .36)
     sash = dict(kind='windows', trim=2, panes=(2, 4))
     made |= {
         # The window and the door stand in one white frame.
@@ -221,9 +231,6 @@ def corner_house(t, x, y, peak):
         'side window': sash | dict(on=[wall+.03, 0, 90], at=[6.9], sill=z+.69, high=1.5, wide=.84),
         'side door': dict(kind='opening', on=[wall+.03, 0, 90], x=[1.2, 2.1], z=[z, z+2.4], trim=2, door=True),
     }
-    for k in (-1, 1):
-        a, b = (0, -.36, peak-.2), (k*4.35 if k < 0 else 5.65, -.36, -44.36)
-        made[f'verge {k}'] = dict(kind='sheet', at=[a, b, (*b[:2], b[2]+.2), (*a[:2], a[2]+.2)], paint=1, tone=30)
     for i, v in enumerate((.06, 3.1, 6.2, deep-.1)):
         made[f'side post {i}'] = post(end-.07, v, [z-.05, -44.4])
     draw(f, made)
