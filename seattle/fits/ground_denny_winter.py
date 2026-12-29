@@ -148,9 +148,9 @@ def main():
                 evidence=dict(place='map', height='photograph'), why='The feet of eleven houses are measured in CN and CB, and the maps of 1884 to 1893 print the height of the corners. The ground between them is a guess.',
                 sources=['photograph CN', 'photograph CB', 'Sanborn 1888', 'docs/research/denny-winter.md'], # Before the streets of the maps, which then lie on this ground.
                 guessed='the start, and the ground between the houses')
-    school = dict(yard, id='Y-denny-winter-school', name='Lots round the North School', outline=LOTS, spots=SCHOOL, sources=['photograph CN', 'Sanborn 1888', 'docs/research/denny-winter.md'],
-                  evidence=dict(place='map', height='photograph'), why='In CN only brush is seen where the roof of the school would stand on the old terrain, so its lot lay at -11.5 or lower. The lot of the engine house beside it was levelled at -10 later, and the maps print the height of Fourth and Pine.',
-                  guessed='the start, and the ground between the corners')
+    school = dict(yard, id='Y-denny-winter-school', name='Lots round the North School', outline=LOTS, spots=SCHOOL, gone=[1893.5, 1903.4], end=1898, sources=['photograph CN', 'photograph CY', 'Sanborn 1888', 'docs/research/denny-winter.md'],
+                  evidence=dict(place='map', height='photograph'), why='In CN only brush is seen where the roof of the school would stand on the old terrain, so its lot lay at -11.5 or lower. The lot of the engine house beside it was levelled at -10 later, and the maps print the height of Fourth and Pine. It ends with the school, before Third was cut.',
+                  guessed='the start, the end, and the ground between the corners')
     # The lot of the engine house of 1889.9 lies on it, and the yard that is first in the files counts. So
     # this one stands in yards.json, after that lot.
     shared = DATA/'later/ground/yards.json'
