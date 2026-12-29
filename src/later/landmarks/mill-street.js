@@ -1121,6 +1121,15 @@ register("mill-street-chicago-boot-store", (kit, record) => {
   kit.post(at(-332.3, -535.9), up(-41), up(-33.1), 0.13, "plain/white");
   kit.fine(() => { for (const y of [-538.4, -533.6]) kit.beam([...at(-332.3, -535.9), up(-38.1)], [...at(-332.3, y), up(-40.6)], 0.09, 0.09, "timber/pile"); });
   kit.post(at(-325.7, -526.8), up(-49.6), up(-33.6), 0.16, "plain/white");
+  // The booth of canvas before nos 59 and 60, with a sheet hung along the shop beside it.
+  kit.during(1885.4, 1885.6, () => {
+    const [x0, x1, y0, y1] = [-331.7, -328.75, -511.5, -502.3], g = up(-49), hi = up(-42.35), lo = up(-43.2), c = "plain/canvas";
+    const quad = (...q) => { kit.quad(...q, c); kit.quad(...[...q].reverse(), c); };
+    quad([...at(x1, y0), lo], [...at(x1, y1), lo], [...at(x0, y1), hi], [...at(x0, y0), hi]);
+    quad([...at(x0, y0), g], [...at(x1, y0), g], [...at(x1, y0), lo - 0.05], [...at(x0, y0), hi - 0.05]);
+    quad([...at(x1, y0), g], [...at(x1, -506.2), g], [...at(x1, -506.2), lo - 0.05], [...at(x1, y0), lo - 0.05]);
+    quad([...at(-330.9, -516.6), g], [...at(-331.3, y0), g], [...at(-331.3, y0), hi], [...at(-330.9, -516.6), hi]);
+  });
   // The street on the Fourth of July: banners, strings of flags and cut firs at the curb.
   kit.during(1885.49, 1885.53, () => kit.fine(() => {
     const line = (p, q, sag, n, each) => { for (let i = 0; i < n; i++) { const s = [i / n, (i + 1) / n].map((k) => p.map((v, j) => v + (q[j] - v) * k - (j === 2 ? 4 * sag * k * (1 - k) : 0))); each(s[0], s[1], i); } };
