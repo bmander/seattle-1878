@@ -132,43 +132,8 @@ register("marion-alley-cottage", inWalk((kit, y, record) => {
   kit.veranda([620.4, -282, 622.4, -274.7], { open: { left: true, front: true, back: true }, steps: "left", gap: -278.4, trim, eave: y(44.9), rise: 0.5, foot: "lattice", posts: 4, style: "stick" });
 }));
 
-// The Ranke mansion from the south-west: a porch of two floors under a pale gable, a dormer, a
-// round tower with an open top, and a higher roof behind.
-register("ranke-mansion", inWalk((kit, y, record) => {
-  const paint = record.paint ?? "brown", trim = record.trim ?? "white", t = "plain/" + trim, wall = boards(kit, paint, trim, { storeys: 2, belts: true, foot: "stone" }), pale = kit.facade({ on: "shingles", paint: trim, trim, bays: 0 });
-  const A = [592.1, -274.5, 600.2, -258], B = [600.2, -274.2, 609, -258.4], o = { trim, ring: 0.14, lit: 0.4 };
-  kit.body([part(y, B, 47.6, 55.1, { roof: "hip", trim, over: 0.5 }), part(y, A, 47.8, 52.1, { ridge: "across", trim, over: 0.5 })], { dress: () => wall });
-  // The porch to Terry. Its upper floor is closed by arches under the gable.
-  const P = [589, -276.4, 592.1, -265.3], G = [589, -275.6, 592.1, -266], up = y(44.9);
-  kit.veranda([P[0], -277.4, P[2], P[3]], { open: { left: true, front: true, back: true }, steps: "left", gap: -270.8, trim, eave: y(44.3), rise: 0.25, foot: "lattice", style: "stick" });
-  kit.veranda([P[2], -277.4, 598, A[1]], { open: { front: true }, steps: "none", trim, eave: y(44.3), rise: 0.35, foot: "lattice" });
-  for (const [a, b] of [[[G[2], G[3]], [G[0], G[3]]], [[G[0], G[3]], [G[0], G[1]]], [[G[0], G[1]], [G[2], G[1]]]]) {
-    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = long > 5 ? 3 : 1;
-    kit.wall(a, b, 0.9, pale, { from: up - 0.3, foot: 0 }); kit.wall(a, b, 0.4, pale, { from: y(47.2), foot: 0 });
-    for (let i = 0; i <= n; i++) kit.post([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n], up, y(47.6), 0.24, t);
-    kit.fine(() => { for (let i = 0; i < n; i++) kit.arch(a, b, { at: ((i + 0.5) * long) / n, foot: up, wide: long / n - 0.35, high: y(47.2) - up, thick: 0.14, out: 0.04, skin: t, sides: 10, head: 2 }); });
-  }
-  kit.quad([G[0], G[1], up], [G[2], G[1], up], [G[2], G[3], up], [G[0], G[3], up], "deck/plank");
-  const F = [[G[0], G[3]], [G[0], G[1]]];
-  kit.wall(...F, 0.02, pale, { from: y(47.6), foot: 0, gable: 4.4, relief: false }); kit.gable([G[0], G[1], 596, G[3]], y(47.6), 4.4, { along: "u", trim, over: 0.4, ends: [0.4, 0] });
-  for (const s of [-0.8, 0.8]) opening(kit, ...F, { x: 4.8 + s, y: y(48.3), w: 0.8, h: 1.6, bars: [1, 2], ...o });
-  door(kit, ...sides(...A)[3], { x: 12.8, w: 1.4, h: 2.5, light: 0.5, trim, paint: "brown" });
-  // A square turret with a flared roof behind the gable.
-  kit.turret({ at: [594, -264.6], wide: 2.8, sides: 4, from: y(49), high: 3.2, facade: { ...wall, storeys: 1, belts: false }, roof: "cone", rise: 3.4, skin: roof, trim, over: 0.35, finial: 0.8, foot: 0 });
-  // The dormer over the south wall.
-  kit.body([part(y, [593.8, -274.7, 597.1, -270.5], 49.8, 51.7, { ridge: "in", trim, over: 0.4 })], { dress: () => ({ ...wall, storeys: 1, belts: false, foot: "boards" }) });
-  lights(kit, y, [593.8, -274.7, 597.1, -270.5], "south", [595.4], 48.6, 50.1, 0.95, o);
-  // The round tower. Its top floor stands open between white posts.
-  const c = [599.9, -276.2], w = 3.5;
-  kit.turret({ at: c, wide: w, sides: 16, high: y(47.3), facade: { ...wall, bays: 0, corners: false }, roof: "none", trim });
-  kit.belfry({ at: c, wide: w + 0.1, from: y(47.3), high: 2.9, skin: trim, roof: "spire", rise: 3.5, roofing: roof, posts: 1, base: 0.5, finial: 0.9, sides: 8, bell: false });
-  for (const [z0, z1] of [[41.8, 43.8], [45, 47]]) for (const a of [-1.9, -0.95]) { const p = [c[0] + 1.86 * Math.cos(a - 0.22), c[1] + 1.86 * Math.sin(a - 0.22)], q = [c[0] + 1.86 * Math.cos(a + 0.22), c[1] + 1.86 * Math.sin(a + 0.22)]; opening(kit, p, q, { x: Math.hypot(q[0] - p[0], q[1] - p[1]) / 2, y: y(z0), w: 0.7, h: z1 - z0, bars: [1, 2], ...o }); }
-  kit.fine(() => { for (const [z, r] of [[44.4, 1.8], [47.35, 1.8], [50.2, 2.15]]) kit.band(Array.from({ length: 16 }, (_, i) => [c[0] + r * Math.cos((i * Math.PI) / 8), c[1] + r * Math.sin((i * Math.PI) / 8)]), y(z) - 0.12, y(z) + 0.12, 0.1, t); });
-  const E = [600.2, -274.2, 609, -258.4];
-  rows(kit, y, A, "south", [593.6, 596.4], [[45.2, 47], [41.9, 43.8]], 1, o); rows(kit, y, E, "south", [603.4, 606.6], [[45.2, 47], [41.9, 43.9]], 1, o); rows(kit, y, A, "west", [-260.2, -263], [[45.2, 47], [41.9, 43.9]], 1, o);
-  rows(kit, y, E, "east", [-261, -266.3, -271.6], [[45.2, 47], [41.9, 43.9]], 1, o); rows(kit, y, E, "north", [602.6, 606.6], [[45.2, 47], [41.9, 43.9]], 1, o); rows(kit, y, A, "north", [594.2, 598], [[45.2, 47], [41.9, 43.9]], 1, o);
-  chimney(kit, y, [606.4, -270.4], 50, 56, 0.8); chimney(kit, y, [598.4, -263.5], 49.5, 54.6, 0.8);
-}));
+// The Ranke mansion is in water-tower-ranke.js.
+
 
 // 813 Boren from behind: a square dark house with a pyramid roof, and a lower part with one of
 // its own toward the alley.
@@ -182,47 +147,7 @@ register("boren-813", inWalk((kit, y, record) => {
   kit.veranda([651.4, -376, 653, -369.8], { open: { right: true, front: true, back: true }, steps: "right", trim, eave: 2.7, foot: "boards" });
 }));
 
-// 1016 Columbia, a plain house of two floors with a hipped roof and a porch to the south.
-register("columbia-1016", inWalk((kit, y, record) => {
-  const paint = record.paint ?? "white", trim = record.trim ?? "grey", wall = boards(kit, paint, paint), M = [619.4, -408.6, 627.2, -400.5], R = [621.6, -400.5, 626.6, -397], o = { trim, ring: 0.12, lit: 0.3 };
-  kit.body([part(y, M, 47.5, 50.2, { roof: "hip", trim: "brown", over: 0.5 }), part(y, R, 44.6, 45.8, { roof: "lean", up: "front", trim: "brown" })], { dress: () => wall });
-  lights(kit, y, M, "west", [-402.1, -406.2], 45.45, 47, 1.1, o); lights(kit, y, M, "west", [-402.7], 42.3, 44, 2.2, { ...o, bars: [4, 2] }); lights(kit, y, M, "west", [-406.3], 42.25, 44, 1.1, o);
-  lights(kit, y, M, "south", [621.4, 625], 45.4, 47, 1, o); lights(kit, y, M, "south", [624.8], 42.3, 44.1, 1.2, { ...o, bars: [2, 2] });
-  rows(kit, y, M, "east", [-403, -406.4], [[45.4, 47], [42.3, 44]], 1, o); lights(kit, y, M, "north", [621.2, 625.4], 46, 47.2, 0.9, o);
-  door(kit, [M[0], M[1]], [M[2], M[1]], { x: 1.7, w: 0.95, h: 2.2, light: 0.4, trim, paint: "brown" });
-  // The skirting is dark, with two openings.
-  kit.fine(() => { const p = kit.onWall([619.4, -400.5], [619.4, -408.6]); kit.bar(p, 0, 8.1, y(40.6), y(41.9), 0.05, "plain/weathered"); for (const x of [1.4, 6.6]) kit.bar(p, x - 0.45, x + 0.45, y(41.25), y(41.7), 0.07, "plain/black"); });
-  kit.veranda([619.6, -410.6, 627.4, -408.6], { open: { front: true, left: true, right: true }, gap: 625.9, trim, eave: y(44.5), rise: 0.8, foot: "boards", posts: 5 });
-  chimney(kit, y, [621.6, -404.2], 48.6, 49.9, 0.5);
-}));
-
-// The row at 1020 to 1024 Columbia: a tall roof cut off flat over three fronts, each with a bay
-// under a steep pointed gable, and porches between them.
-register("columbia-1020", inWalk((kit, y, record) => {
-  const paint = record.paint ?? "brown", trim = record.trim ?? "brown", wall = boards(kit, paint, trim), M = [631.4, -410.3, 652.6, -400.4], o = { trim: "tan", ring: 0.12, lit: 0.35 };
-  const back = [[636.7, -400.4, 640, -397.4], [644.2, -400.4, 647.6, -397.5], [632.6, -400.4, 634.6, -397.4]];
-  kit.body([part(y, M, 48, 53.4, { roof: "hip", deck: 0.42, trim, over: 0.6 }), ...back.map((b) => part(y, b, 44.8, 45.6, { roof: "lean", up: "front", trim }))], { dress: ({ side }) => (side === "left" ? boards(kit, "white", trim) : wall) });
-  const pale = kit.facade({ on: "shingles", paint: "tan", trim, bays: 0 });
-  for (const x of [633, 641.2, 649.4]) {
-    kit.bay([x, M[1]], "front", { wide: 2.9, out: 1.2, high: y(47.9), storeys: 2, facade: { ...wall, bays: 1, trim: "tan" }, trim, roof: "flat" });
-    kit.wall([x - 1.35, M[1] - 1.1], [x + 1.35, M[1] - 1.1], 0.02, pale, { from: y(47.9), foot: 0, gable: 2.7 }); kit.gable([x - 1.35, M[1] - 1.1, x + 1.35, M[1] + 2.6], y(47.9), 2.7, { along: "v", trim, over: 0.3, ends: [0.3, 0] });
-    door(kit, [M[0], M[1]], [M[2], M[1]], { x: x + 2.5 - M[0], w: 0.95, h: 2.2, light: 0.5, trim: "tan", paint: "maroon" }); if (x < 648) lights(kit, y, M, "south", [x + 3.9], 45.3, 47.2, 1, o);
-    if (x < 645) kit.veranda([x + 1.6, M[1] - 2, x + 6.5, M[1]], { open: { front: true }, gap: x + 2.6, trim, eave: 2.9, rise: 0.6, foot: "lattice", style: "stick" }); else kit.veranda([x + 1.6, M[1] - 2, M[2], M[1]], { open: { front: true, right: true }, gap: x + 2.5, trim, eave: 2.9, rise: 0.6, foot: "lattice", style: "stick" });
-    chimney(kit, y, [x + 1.2, -404], 50.5, 53.2, 0.6);
-  }
-  rows(kit, y, M, "north", [634.2, 642, 650], [[45.3, 47], [42.4, 44.3]], 0.9, o); rows(kit, y, M, "east", [-403.4, -407.6], [[45.3, 47], [42.4, 44.3]], 0.9, o); lights(kit, y, M, "west", [-403.2], 45.3, 47, 0.9, o);
-}));
-
-// 1110 Columbia, a dark house under a steep roof. Its broad gable looks west over an open yard.
-register("columbia-1110", inWalk((kit, y, record) => {
-  const paint = record.paint ?? "brown", trim = record.trim ?? "brown", t = "plain/tan", wall = boards(kit, paint, trim), M = [702, -407.4, 710.6, -396.4], S = [702.3, -408.8, 706.7, -404], o = { trim: "tan", ring: 0.12, lit: 0.5 };
-  kit.body([part(y, M, 47.6, 53.4, { ridge: "across", trim, over: 0.5 }), part(y, S, 48.6, 52.2, { ridge: "in", trim, over: 0.4 })], { dress: () => wall });
-  lights(kit, y, M, "west", [-401.4, -402.4], 51, 52.2, 0.6, o); lights(kit, y, M, "west", [-401.1, -402.2], 48.9, 50.2, 0.75, o); lights(kit, y, M, "west", [-400.4, -401.8], 45.8, 47, 0.95, o); lights(kit, y, M, "west", [-405.4], 45.4, 47, 0.9, o);
-  kit.fine(() => { const p = kit.onWall([M[0], M[3]], [M[0], M[1]]); kit.bar(p, 0, 11, y(47.55) - 0.07, y(47.55) + 0.07, 0.08, t); });
-  rows(kit, y, S, "south", [704.5], [[48.9, 50.5], [45.6, 47.3]], 1, o); lights(kit, y, M, "south", [708.8], 45.6, 47.3, 0.9, o); lights(kit, y, M, "north", [704.3, 708], 45.6, 47.3, 0.9, o); lights(kit, y, M, "east", [-400, -404], 45.6, 47.3, 0.9, o); lights(kit, y, M, "east", [-401.9], 49, 50.6, 0.9, o);
-  door(kit, [M[0], M[1]], [M[2], M[1]], { x: 5.6, w: 0.95, h: 2.1, light: 0.4, trim: "tan", paint: "maroon" });
-  kit.veranda([706.7, -409.3, 710.6, -407.4], { open: { front: true, right: true }, gap: 707.8, trim: "tan", eave: 2.6, foot: "lattice" });
-}));
+// 1016, the row at 1020 to 1024 and 1110 Columbia are in water-tower-columbia.js, from a closer photograph.
 
 // The house on Marion west of Terry, seen in DS from the south: two dark gables of unlike size
 // with a third between them, a hipped roof with tall chimneys, and a porch along the front.

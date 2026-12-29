@@ -67,6 +67,7 @@ export const titles = {
   "sammis-studio": "Inside the gallery of Sammis, 1864",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
+  "water-tower": "The houses seen from the water tower",
   "glover-print": "The rest of the town · Glover’s print of 1878",
 };
 
@@ -82,6 +83,7 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (site.record) return ["glover-print"];
+  if (/^(MT00(06|08|09)|YT0248|CT000\d)$/.test(id)) add("water-tower");
   if (district === "Front & James" || id === "S202") add("block-28");
   if (id === "S218") add("little-white-church");
   if (id === "S306") add("good-help");
