@@ -47,7 +47,7 @@ function corrected(q, said = FITTED) {
   return now;
 }
 // The photographs that the walk of 1878 was measured from.
-export const photos = survey.photos.map((q) => corrected(q));
+export const photos = survey.photos.map((q) => corrected(whole(q)));
 // Those and the photographs of other years, which only serve as viewpoints.
 // These cameras are inside a building of the model or right behind a wall of it. As many
 // metres open in front of the lens, unless somebody turns that off. What stands farther

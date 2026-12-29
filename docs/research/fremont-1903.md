@@ -1,6 +1,6 @@
 # Fremont and Edgewater in 1903
 
-[IE, 1903](http://127.0.0.1:3000/?photo=IE) · [IF, August 1903](http://127.0.0.1:3000/?photo=IF)
+[IE, 1903](http://127.0.0.1:3000/?photo=IE)
 
 Two photographs of 1903 were taken from the ground in Fremont, near enough to show the houses one by one. IE looks up Fremont Avenue past the refuse burner of the mill. IF looks along Blewett Street to a car that had left the track.
 
@@ -17,7 +17,7 @@ Two homes follow one photograph each at the University of Washington, whose came
 
 The plate of IE is also at MOHAI, with more of its left and upper edge. So the print on Dorpat's site is cropped, and the middle of the lens is not the middle of the print.
 
-The scene ends on 1 July 1903. IF is of 21 August, seven weeks later, and is shown on the last day of the scene. The month of IE is not known.
+The scene ends on 1 July 1903. IF is of 21 August, seven weeks later. The month of IE is not known.
 
 ## The cameras
 
@@ -28,7 +28,7 @@ The scene ends on 1 July 1903. IF is of 21 August, seven weeks later, and is sho
 | IE | middle 1.9, rms 2.8 px at 900 wide | middle 4.1, rms 8.5 px | good to 3 m |
 | IF | rms 5.9 px at 900 wide | none | good to 6 m along the street, 1 m across |
 
-Two of the marks held back are far off, a cottage by 14 px and a hipped house by 27 px. The atlas may show a later house there. IF has few marks: one dark house, a second one drawn small on the atlas, and the gauge of the track. Its lens is not certain.
+Two of the marks held back are far off, a cottage by 14 px and a hipped house by 27 px. The atlas may show a later house there. IF has few marks: one dark house, a second one drawn small on the atlas, and the gauge of the track. Its lens is not certain, and no mark is left to test the camera with. So the walk does not show IF as a view. It is a source for the corner only.
 
 ## What was measured
 

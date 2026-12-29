@@ -170,6 +170,13 @@ register("masonic-temple", (kit, record, plan) => {
   kit.cornice(line, z[3] + 0.5, { high: 0.7, out: 0.3, skin: BRICK, style: "corbel", closed: false });
   course(kit, line, top - 0.15, 0.25, 0.3, SMOOTH);
   for (const [e, list] of [[f, [0, 2, 4, 6]], [g, [0, 2, 4, 6, 9, 11]]]) for (const i of list) { const x = (e.x[i] + e.x[i + 1]) / 2; slab(kit, e.p, slab4(x - 0.45, 13.9, x + 0.45, top + 0.7), BRICK, { front: 0.36, back: -0.45 }); slab(kit, e.p, [[x - 0.52, top + 0.7], [x + 0.52, top + 0.7], [x, top + 1.1]], SMOOTH, { front: 0.42, back: -0.5 }); }
+  // Photograph CY of 1903: the sign of a dry goods house on the back, by the alley.
+  kit.during(1900, 3000, () => {
+    const q = kit.onWall(c, d), l = q(0.3, 0, 0.06).slice(0, 2), e = q(13.9, 0, 0.06).slice(0, 2);
+    kit.letters("PETERSON", l, e, top - 2.15, 1.5, { ink: "white", board: "slate", font: 1 });
+    kit.letters("DRY GOODS FURNISHINGS", l, e, top - 3.05, 0.9, { ink: "white", board: "slate", font: 1 });
+    for (const y of [top - 3.2, top - 0.65]) kit.bar(q, 0.3, 13.9, y, y + 0.15, 0.13, "plain/white");
+  });
   kit.fine(() => {
     // Woven brick under the great arches, and light clay panels over the flat windows.
     for (const [e, i] of [[f, 1], [g, g.x.length - 3]]) for (let y = 8.85; y < 9.8; y += 0.24) panels(kit, e.p, e.x[i] + 0.2, e.x[i + 1] - 0.2, y, y + 0.16, { every: 0.3, skin: DARK });

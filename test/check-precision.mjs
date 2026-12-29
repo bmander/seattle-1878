@@ -135,7 +135,8 @@ await check("detail", () => {
   // The houses of Beacon Hill come in a file of their own. A point in photographs of the old bank
   // says nothing of the one of 1892 on its lot.
   for (const id of ["S1720", "S1733"]) assert(find(id).detail > 0, `${id} has no details`);
-  assert(find("LP0010").metres > 2, `LP0010: ${find("LP0010").metres} m`);
+  const { summary: { measured } } = json("build/precision.json");
+  assert(find("LP0010").metres >= measured.map.place, `LP0010 is no better than its map: ${find("LP0010").metres} m`);
   // The town on the hill is richer than the rows of Fremont, though both are where they should be.
   const front = at([-160, -300], 1878.4), fremont = at([-200, 4800], 1893.5);
   log({ front, fremont });

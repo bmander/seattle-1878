@@ -1,7 +1,7 @@
 """The cameras of two photographs of Fremont by LeRoy Buck, 1903.
 
     python3 -m seattle.fits.fit_fremont_1903                 the cameras, and how far each mark is off
-    python3 -m seattle.fits.fit_fremont_1903 write FOLDER    the same, and the entries IE and IF of the walk
+    python3 -m seattle.fits.fit_fremont_1903 write FOLDER    the same, and the entry IE of the walk
     python3 -m seattle.fits.fit_fremont_1903 at IE 660,440 x=1547.5
                                                              where a pixel lies at an x, a y, a z or a distance d
 
@@ -181,6 +181,8 @@ def write(cams, picks, folder):
     from PIL import Image
     rows = []
     for k, (n, words) in enumerate(WORDS.items()):
+        if n == 'IF':  # Its few marks leave none to test the camera with, so the walk does not show it.
+            continue
         centre = CENTRE[n] if CENTRE[n] != (.5, .5) else None
         r = entry(n, cams[n], picks[n], size=SIZE[n], first=-5101-100*k, centre=centre, **words)
         with Image.open(folder/SCANS[n]) as im:

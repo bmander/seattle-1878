@@ -590,9 +590,10 @@ export function* steps(square, plan, note) {
   // higher or lower than the next, with its foot some way above the ground. The rails
   // and the posts are behind, to the left of the line. A record may add what faces the street:
   // a ledge so many metres below the top, a base board so high, and capped posts at metres along it.
+  // With `board` and `gap` it is one of palings, so many metres wide and apart.
   for (const fence of square.fences) {
     yield;
-    const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = 0.19, n = max(1, round(fence.length / wide)), step = fence.length / n;
+    const { start, end, record } = fence, rise = record.foot ?? 0.05, wide = record.board ?? 0.19, n = max(1, round(fence.length / (wide + (record.gap ?? 0)))), pitch = fence.length / n, step = record.gap ? wide : pitch;
     const base = (x, y) => plan.top(x, y, max(start, FROM) + 0.01)?.z ?? plan.ground.bottom(x, y);
     const top = (c) => {
       const { level } = fence;
@@ -600,7 +601,7 @@ export function* steps(square, plan, note) {
       return level ? level[c[4]] + (level[c[4] + 1] - level[c[4]]) * c[5] : base(c[0], c[1]) + (record.height ?? 1.8);
     };
     for (let k = 0; k < n; k++) {
-      const p = fence.at(k * step), q = fence.at((k + 1) * step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
+      const p = fence.at(k * pitch), q = fence.at(k * pitch + step), luck = chance(p[0], p[1], 3), off = 0.05 * (luck - 0.5);
       const f = [p, q].map((c) => base(c[0], c[1]) + rise + 0.09 * (chance(p[1], p[0], 5) - 0.5)), z = [top(p) + off, top(q) + off];
       quad([p[0], p[1], f[0]], [q[0], q[1], f[1]], [q[0], q[1], z[1]], [p[0], p[1], z[0]], [[0, 0], [step, 0], [step, z[1] - f[1]], [0, z[0] - f[0]]], [M.wall, record.paint === "grey" ? 8 : 9, 0, floor(luck * 250)], start, end);
     }
@@ -706,7 +707,7 @@ export function* steps(square, plan, note) {
       // The posts of the high boards stand on the right of the line.
       if (kind > 4 && kind < 8) for (let k = 0, m = max(1, round(l / 2.4)); k <= m; k++) {
         const p = x + ((a - x) * k) / m + ((b - y) / l) * 0.08, q = y + ((b - y) * k) / m - ((a - x) / l) * 0.08, foot = at(p, q);
-        if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, P.fence, start, end, "mid");
+        if (foot !== null) beam([p, q, foot - 0.1], [p, q, foot + tall - 0.12], 0.12, 0.12, kind === 7 ? P.bark : P.fence, start, end, "mid");
       }
     }
   }
