@@ -74,6 +74,7 @@ export const titles = {
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "water-tower": "The houses seen from the water tower",
   "yesler-city-hall": "Yesler Way and the City Hall, 1895 to 1902",
+  "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
 };
@@ -134,7 +135,7 @@ export function chapters(site) {
     add("lava-beds","lava-beds-foreground");
   if (["Jackson Street","King Street"].includes(district)) add("south-peninsula");
   if (["King Street","Lava Beds","Beacon Hill"].includes(district)) add("beacon-hill");
-  if (district === "Beacon Hill") add("beacon-panorama");
+  if (district === "Beacon Hill") add("beacon-panorama"), add("beacon-railway");
   if (district === "Seneca wharves") add("seneca-wharves");
   if (district === "Below Front Street" || id === "S260") add("beach-below-front");
   if (id === "S260") add("denny-residence");

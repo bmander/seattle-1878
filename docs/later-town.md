@@ -67,6 +67,8 @@
 
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EU of about 1890, EV of about 1898 and EW of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.
 
+**The cove, the trestles and two houses on Twelfth** are fitted to BC and BS of 1882, BX, CG and CH. [Their page](research/beacon-railway.md) has the camera of BC, solved from the houses on the map of 1893, and tells what is measured and what is a guess.
+
 **The row of views from Beacon Hill** is EX of about 1890 and Wilse’s EY, EZ, FA and FB of about 1898, solved with EU and EV. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
 
 **Twelfth Avenue South and the slope below it** are fitted to EX, FA and GA, a print of about 1887 from the same hill, solved together. [Their page](research/twelfth-avenue-south.md) has the cameras, the houses and what is open. `seattle/fits/fit_twelfth_avenue_south.py` solves them, `house_feet` in `data/grades.json` lowers the slope of Beacon Hill east of the avenue, and `src/later/landmarks/twelfth-avenue-south.js` has the models.
