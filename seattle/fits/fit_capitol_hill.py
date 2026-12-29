@@ -1,5 +1,5 @@
 """Cameras of Capitol Hill and the lake below it: JK Columbia School, JL and JM the landing at Leschi, JO and JP the shore
-of Madison Park.
+of Madison Park, JQ Lake View Avenue over Lake Union.
 
     python3 -m seattle.fits.fit_capitol_hill            solve and report
     python3 -m seattle.fits.fit_capitol_hill --write    also put them into data/later/photographs.json
@@ -8,21 +8,25 @@ The corners are those of the Sanborn map of 1893 (sheets of the traced buildings
 heights of the saloon C and the place, size and heights of two sheds that the map does not have yet: G with the lettered
 roof and H, the open boat house. So these two are measured here from two cameras. All heights hang on the plank walk,
 which has the level of the wharf in data/later/ground/waterfront.json. JO and JP share the bandstand. JO sees the one
-beside the Canoe Club, JP the next one to the north, and both are taken to be built alike.
+beside the Canoe Club, JP the next one to the north, and both are taken to be built alike. JQ rests on the shore of Lake Union in data/grades.json and on the
+plank walk of Lake View Avenue, which climbs evenly between the two heights printed on it in 1893.
 """
 
 import sys
 
 import numpy as np
+from scipy.spatial import cKDTree
 
+from seattle.builders import lakes
 from seattle.fits.capitol_hill_solver import Fit
-from seattle.free_camera import entry
+from seattle.free_camera import entry, project
+from seattle.grades import TIDE
 from seattle.tools import later_photographs
 
 UW = 'https://digitalcollections.lib.washington.edu/digital/collection/'
-SCANS = dict(JK=(629, 481), JL=(866, 500), JM=(682, 510), JO=(879, 500), JP=(620, 355))
-SOURCE = dict(JK=UW + 'imlsmohai/id/1828', JL=UW + 'laroche/id/182', JM=UW + 'boydBraas/id/44', JO=UW + 'laroche/id/13', JP=UW + 'warner/id/14')
-FIRST = dict(JK=-21001, JL=-21101, JM=-21201, JO=-21301, JP=-21401)
+SCANS = dict(JK=(629, 481), JL=(866, 500), JM=(682, 510), JO=(879, 500), JP=(620, 355), JQ=(768, 616))
+SOURCE = dict(JK=UW + 'imlsmohai/id/1828', JL=UW + 'laroche/id/182', JM=UW + 'boydBraas/id/44', JO=UW + 'laroche/id/13', JP=UW + 'warner/id/14', JQ=UW + 'seattle/id/713')
+FIRST = dict(JK=-21001, JL=-21101, JM=-21201, JO=-21301, JP=-21401, JQ=-21501)
 WORDS = dict(
     JK=dict(
         title='Capitol Hill · Columbia School from the south-east',
@@ -53,6 +57,12 @@ WORDS = dict(
         dated='about 1891',
         library='Arthur Warner 515, University of Washington Libraries, Special Collections, WAR0199',
         notes='The middle one of three bandstands, with a gable on every side, a lantern and a pointed roof. Stairs go up the bank to Laurel Shade Avenue. The boat house of the map of 1893 is not there yet.',
+    ),
+    JQ=dict(
+        title='Lake View Avenue · Lake Union from the slope of Capitol Hill',
+        dated='about 1895',
+        library='University of Washington Libraries, Special Collections, SEA0607',
+        notes='A plank walk with a railing runs north along the avenue. The house with two gables below it is 821 Lake View on the map of 1893, and the cottage with a porch in its corner stands on the bank above. Queen Anne Hill is at the left edge, Fremont and Latona lie across the lake.',
     ),
 )
 
@@ -211,10 +221,65 @@ def shore():
     return Fit(start, sizes, marks, SCANS, stray={'far shore': 0.01, 'stairs': 0.3}, lens=dict(JO=(850, 300), JP=(650, 200)), also=on_the_walk)
 
 
+def lake_view():
+    """JQ. Places are pixels of the map drawn at 9.375 to the metre from (1430, 1550)."""
+    at = lambda x, y: np.array((1430 + x / 9.375, 1550 - y / 9.375))
+    cottage, house = 'cottage on the bank', '821 Lake View'
+    fixed = lambda p, z: lambda s: (*p, s[z])
+    marks = [
+        ('JQ', cottage, 'eave, west corner of the gable', fixed(at(978, 652), 'cottage eave'), (510, 381), 0),
+        ('JQ', cottage, 'eave, south corner', fixed(at(1038, 700), 'cottage eave'), (572, 381), 0),
+        ('JQ', cottage, 'eave, corner of the gable by the porch', fixed(at(997, 686), 'cottage eave'), (539, 381), 1),
+        ('JQ', cottage, 'foot, corner of the gable by the porch', fixed(at(997, 686), 'cottage foot'), (539, 412), 0),
+        ('JQ', cottage, 'eave, north-west end', fixed(at(967, 627), 'cottage eave'), (491, 379), 1),
+        ('JQ', house, 'eave, west corner', fixed(at(485, 306), 'low eave'), (60, 477), 0),
+        ('JQ', house, 'eave, corner of the side gable', fixed(at(526, 364), 'house eave'), (96, 471), 0),
+        ('JQ', house, 'eave, south corner', fixed(at(557, 380), 'house eave'), (120.5, 472), 0),
+        ('JQ', house, 'inner corner by the side gable', fixed(at(534, 356), 'house eave'), (101.5, None), 1),
+        ('JQ', house, 'middle of the front gable', fixed(at(579, 359), 'house eave'), (138.5, None), 1),
+        ('JQ', house, 'post of the porch', fixed(at(574, 380), 'house eave'), (129.5, None), 1),
+        ('JQ', 'shed behind the cottage', 'middle', fixed(at(1118, 610), 'cottage eave'), (600, None), 1),
+        ('JQ', 'house behind 806 Waterton', 'middle', fixed((1519.8, 1595.8), 'low eave'), (231, None), 1),
+    ]
+    sizes = {'cottage eave': (11, 5), 'cottage foot': (8, 5), 'house eave': (-1, 5), 'low eave': (-2, 5), 'walk': (-6.3, 0.8), 'climb': (0.042, 0.008)}
+    union = next(w for w in lakes.WATERS if w['name'] == 'Lake Union')
+    ring = np.array([*union['shore'], union['shore'][0]], float)
+    shore = np.concatenate([a + (b - a) * np.arange(0, 1, 4 / max(4, np.hypot(*(b - a))))[:, None] for a, b in zip(ring, ring[1:])])
+    shore = np.c_[shore, union['level'] + TIDE - (shore**2).sum(1) / lakes.BEND]
+    line = [(0, 358), (40, 354), (80, 349), (110, 344), (140, 339), (180, 333), (260, 332), (340, 333), (420, 334), (480, 331), (508, 345), (520, 355), (560, 357), (600, 358)]
+    # The west edge of the avenue. The sheet prints 153 feet at its south end and 190 where it bends, 51 m before the
+    # first corner here and 216 m after it.
+    start, end = np.array((1489.5, 1507.0)), np.array((1522.5, 1538.5))
+    along = (end - start) / np.hypot(*(end - start))
+    planks = [(20, 535), (60, 523), (100, 512), (140, 502), (180, 490), (240, 472), (300, 455), (360, 436), (410, 420), (445, 408)]
+    steps = np.linspace(-40, 130, 120)
+
+    def lines(cams, sizes):
+        p, size = cams['JQ'], SCANS['JQ']
+        out = shore[(shore[:, :2] - p[:2]) @ (np.cos(p[3]), np.sin(p[3])) > 60]
+        near = cKDTree(np.array(project(p, out, size)).reshape(-1, 2)).query(line)[0]
+        walk = np.c_[start + steps[:, None] * along, sizes['walk'] + sizes['climb'] * steps]
+        walk = walk[(walk[:, :2] - p[:2]) @ (np.cos(p[3]), np.sin(p[3])) > 5]
+        u, v = np.array(project(p, walk, size)).reshape(-1, 2).T
+        order = np.argsort(u)
+        return near, np.array([np.interp(a, u[order], v[order]) - b for a, b in planks])
+
+    def also(cams, sizes):
+        near, off = lines(cams, sizes)
+        return [*(np.minimum(near, 60) / 1.5), *(off / 2), (sizes['walk'] + 216 * sizes['climb'] - 2.9) / 1.5]
+
+    fit = Fit(dict(JQ=(1492.7, 1391, 22, 1.26, 0, -0.013, 810)), sizes, marks, SCANS, also=also)
+    fit.lines = lines
+    return fit
+
+
 def main(write):
     rows = []
-    for fit in school(), landing(), shore():
+    for fit in school(), landing(), shore(), lake_view():
         fit.solve().report()
+        if hasattr(fit, 'lines'):
+            for name, off in zip(('shore of the lake', 'plank walk'), fit.lines(fit.cams, fit.sizes)):
+                print(f'   {name}: middle {np.median(np.abs(off)):.1f}, worst {np.abs(off).max():.1f} px of the scan')
         for k in fit.letters:
             picks = {f'{m[1]}, {m[2]}': (fit.place(m, fit.sizes, fit.moves), m[4]) for m in fit.marks if m[0] == k and None not in m[4]}
             rows.append(entry(k, fit.cams[k], picks, SCANS[k], SOURCE[k], FIRST[k], **WORDS[k]) | dict(size=list(SCANS[k])))

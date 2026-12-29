@@ -150,5 +150,6 @@
 "JL": {"there": ["XE0001", "XE0002", "XE0003", "XE0004"], "note": "The two sheds nearest to the camera are not on the map of 1893."},
 "JM": {"there": ["XE0001", "XE0002", "XE0003", "XE0004"]},
 "JO": {"there": ["XE0007", "XE0010", "XE0011"], "not yet": ["XE0012"], "note": "Open water lies where the boat works and their wharf were built."},
-"JP": {"there": ["XE0008"], "not yet": ["XE0011"], "note": "The water beyond the bandstand is open as far as the wharf."}
+"JP": {"there": ["XE0008"], "not yet": ["XE0011"], "note": "The water beyond the bandstand is open as far as the wharf."},
+"JQ": {"there": ["XE0013", "XE0014"], "gone": ["CA0755"], "note": "The low roof at the lower left edge is probably CA0154."}
 }

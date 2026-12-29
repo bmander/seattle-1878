@@ -167,4 +167,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Ballard and Salmon Bay](ballard.md)
 - [Fremont, 1888 to 1893](fremont.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
-- [Capitol Hill and the lake: Columbia School, Leschi and Madison Park](capitol-hill.md)
+- [Capitol Hill and the lakes: Columbia School, Lake View Avenue, Leschi and Madison Park](capitol-hill.md)
