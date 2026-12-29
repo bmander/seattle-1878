@@ -195,7 +195,23 @@ register("ych-alley-dwelling", (kit, record, plan) => {
 // the lines of the lot. u runs along Yesler, v into the lot. M gives a place in metres from the west tip along Yesler.
 // The Hair Store at the west end: a false front to the west, an open shop with an awning under a plain wall, and the wall of
 // posters with STAFFS OF LIFE that EQ shows from near by.
+// Timber lies on Yesler before the row in EP, in two stacks and in loose sticks along the walk. It is gone in EQ of July 1899.
+const timber = (kit) => {
+  const o = (m, v) => [m - 8.85, v - 2.6], z = (m, v) => kit.ground(...o(m, v)), stick = (m0, v0, m1, v1, up, w, h, skin) => kit.beam([...o(m0, v0), z(m0, v0) + up], [...o(m1, v1), z(m1, v1) + up], w, h, skin);
+  const stack = (m0, m1, v0, v1, rows, high) => {
+    const n = Math.max(2, Math.round((v1 - v0) / 0.4)), w = (v1 - v0) / n;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
+      const a = m0 + kit.rand() * 0.7, b = m1 - kit.rand() * 1.6, v = v0 + (i + 0.5) * w;
+      if (j < rows - 1 && i && i < n - 1) continue;
+      stick(a, v, b, v, 0.2 + (j + 0.5) * high, w * 0.88, high * 0.86, j === rows - 1 || kit.chance(0.3) ? "timber/plank" : "timber/weathered");
+    }
+    for (const m of [m0 + 1.2, (m0 + m1) / 2, m1 - 2.2]) stick(m, v0, m, v1, 0.1, 0.2, 0.2, "timber/weathered");
+  };
+  stack(1.6, 12.6, -7.7, -5.1, 5, 0.28); stack(15.6, 24, -7.6, -5.4, 4, 0.25); stack(-9.2, 1.0, -6.4, -5.2, 2, 0.28);
+  for (const [a, v, b, w, s] of [[-10.3, -7.2, -1.3, -6.9, 0], [-10.0, -6.8, 0.4, -6.5, 1], [-9.2, -6.3, 1.2, -6.1, 1], [2.6, -8.3, 13.4, -8.5, 0], [3.4, -8.8, 12.4, -9.0, 1], [5, -9.4, 14.5, -9.3, 0]]) stick(a, v, b, w, 0.14, 0.26, 0.14, s ? "timber/weathered" : "timber/plank");
+};
 register("ych-hair-store", (kit, record, plan) => {
+  kit.during(1894.4, 1899, () => timber(kit));
   const W = plan.q.w / 2, D = plan.q.d / 2, M = (m) => m - 8.85, k = M(9.6), H = 5.5, T = 5.75;
   const grey = kit.facade({ on: "clapboard", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" }), pale = kit.facade({ on: "clapboard", paint: "buff", trim: "white", bays: 0, foot: "boards" });
   const dark = kit.facade({ on: "boards", paint: "black", trim: "brown", bays: 0, foot: "boards" }), shop = kit.facade({ on: "boards", paint: "brown", trim: "brown", bays: 4, ground: "shop", storeys: 1, foot: "boards" });

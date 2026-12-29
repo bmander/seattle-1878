@@ -121,7 +121,15 @@ register("ych-fourth-tenement", (kit, record, plan) => {
 
 // The tenement on posts below Yesler. m runs south along its west wall from the north corner of the map, e into the building toward Fourth.
 // A gable stands over its north half, the lettered board of a wire works on the other. A veranda and two galleries below it look west.
+// Long timbers and poles that lie about the lot west of the tenement in EP: both ends in the scene and the height of the middle.
+const DRIFT = [[-72.2, -802.6, -84.3, -800.8, -38.8], [-72.1, -808, -91.2, -801.5, -40.2], [-70.6, -810.8, -89.3, -803.7, -39.8], [-73.6, -809.3, -83.1, -807.3, -39.2], [-81.3, -794.8, -83.2, -798.4, -39.2], [-82.4, -794.6, -86.2, -797, -39.6], [-87.4, -792.2, -85.9, -795.7, -39.7], [-90.5, -789.8, -89.5, -794.9, -40], [-91, -789.3, -93.8, -793.5, -40.3], [-109.9, -782.1, -111.4, -785.2, -39.3], [-111.8, -778.7, -118.8, -782.9, -39.5], [-117.9, -776.3, -123.2, -778, -39.7], [-82.6, -801.2, -95.8, -798.4, -41.4], [-82.1, -801.8, -94.4, -797.8, -41.2], [-87.4, -799.8, -82.2, -805.5, -40.8], [-84, -803.7, -94, -799.8, -41.7], [-85.8, -804.7, -86.4, -807.6, -41.5], [-106.5, -793.9, -111.3, -792.1, -39.4], [-104.2, -782.5, -112.2, -779.8, -39.1], [-105, -784.1, -108.9, -786.1, -39.1], [-77.6, -800.7, -80.5, -803, -39], [-78, -802.8, -84, -803.6, -39.8], [-82, -809.5, -85.7, -811.6, -40.9], [-108.3, -794, -113.2, -793, -39.4], [-72.5, -799.6, -77.1, -802.1, -37.6], [-76.7, -793.6, -76, -797.2, -37.4], [-79, -791.3, -79.8, -795.2, -37.8], [-73.2, -785.8, -69.2, -790.4, -35], [-77.3, -784.5, -72.3, -789.4, -35.7]];
 register("ych-wire-works", (kit, record, plan) => {
+  kit.during(1894.4, 1899.5, () => {
+    const h = here(record), way = ([x, y, z]) => [...h([x, y]), z - record.floor];
+    for (const [x0, y0, x1, y1, z] of DRIFT) { const [a, b] = [[x0, y0], [x1, y1]].map((q) => { const [u, v] = h(q); return [u, v, Math.max(kit.ground(u, v) + 0.15, z - record.floor)]; }), r = 0.16 + 0.1 * kit.rand(); kit.beam(a, b, r, r, kit.chance(0.6) ? "timber/plank" : "timber/weathered"); }
+    // Two props that lean from the street into the lot.
+    for (const [a, b] of [[[-72.6, -783.5, -32.8], [-82.7, -780.8, -37.1]], [[-69.4, -785.8, -32.5], [-77.8, -784.7, -36.7]]]) kit.beam(way(a), way(b), 0.22, 0.22, "timber/plank");
+  });
   const D = plan.q.d / 2, o = (m, e) => [6.7 - m, D - e], [n0, n1, s1] = [-0.8, 5.55, 14.2], deep = 12.4, gut = -1.05;
   // Heights from the floor of the veranda.
   const eave = 4.65, peak = 2.4, flat = 4.9, wall = (bays) => kit.facade({ on: "clapboard", paint: "weathered", trim: "white", bays, storeys: 1, foot: "posts" }), dark = kit.facade({ on: "boards", paint: "brown", trim: "brown", bays: 0, foot: "posts" });
