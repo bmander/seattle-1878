@@ -27,7 +27,13 @@ In JG the held marks are far off across because of one of them, the second stack
 * **The mansion of Clarence and Alice Bagley** (QA0189): its tower on the diagonal, eight-sided bay, dormer and arched veranda. It stands about 9 m north-east of its place on the sheet.
 * **The Western Mill** (LW0032): the power house with three stacks of 28 to 30 m, about 7 m west of where they stood before, the saw mill with its low roof, the smithy and the tank on eight posts.
 * **Westlake at Thomas**: the grocery of W. D. Graves (XD0001) with its bay windows and the painted wall, the meat market (XD0002), the cottage at 921 Thomas (XD0003), the store at 222 Westlake (XD0004), and the drug store, shed and shop of the sheet of 1893 (LU0804, LU0833, LU0810). The four XD buildings came after the sheet of 1893 and are on that of 1905.
-* **Yards**: fences, poles and trees that the pictures show, from `seattle/fits/fit_lake_union_yards.py`.
+* **Yards**: fences, poles and trees that the pictures show, and the lots along Thomas Street, from `seattle/fits/fit_lake_union_yards.py`.
+
+## The street and its rails
+
+`python3 -m seattle.fits.fit_westlake_rails --write` lays the car line anew. On record it ran 13 to 20 m east of the middle of Rollin Street, now Westlake Avenue, through the houses. In JH the rails of one track lie 0.8 m on either side of the middle line and those of a second 3.6 m east of it. In JG a car stands on the middle line beside the mill. The line now keeps to the middle from Denny Way to the edge of the sheet of 1893, north of the mill on the plank road. The second track has a record of its own, laid between 1893.5 and 1902.
+
+Thomas Street climbs 1.7 m along the side of the grocery in JH and another metre to the cottage. The scene had it level. North of Mercer Street the ground lay 3 m below the planks that JG shows, and the street now goes over it on a fill.
 
 ## The dates
 
@@ -39,6 +45,8 @@ The sides that no picture shows, the colours, the year in which each of the XD b
 
 ## What is open
 
+* Between the edge of the sheet of 1893 and y 2194 no picture shows the trestle. It is a straight line there.
+* The pales at Westlake and Thomas are dark in JH. The scene has only white ones for a record.
 * The ground at LU0021 lies about 3 m below the floor measured in JC.
 * The shed on piles at the left of JG is on no sheet and is not drawn.
 * The double house at 913 and 915 Thomas at the right edge of JH and the flats at 218 to 221 Westlake are not measured.
