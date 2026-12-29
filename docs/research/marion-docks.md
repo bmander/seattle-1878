@@ -64,4 +64,4 @@ Behind the bunkers CF and CD show a long platform with a railing, on posts, one 
 
 In CD a sign hangs over it at the back of 807-811 Front, which is a restaurant on both maps. The first line reads THE BERLIN. The second line ends in what may be HOUSE and is left out.
 
-The map of 1888 has a storehouse behind the restaurant. Neither photograph shows it, so LD0018 is the row without it, up to 1887. The floor of the row is set to the height of Front Street, with a storey below it at the back. Both photographs look across the ground of the shops at 114-116 Columbia, CO0777, to the walk. So these shops start in 1887 as well.
+The map of 1888 has a storehouse behind the restaurant. Neither photograph shows it, so LD0018 is the row without it, up to 1887. IQ shows the front of the row, which XA0023 now draws in its place ([Mill Street](mill-street.md)). The floor of the row is set to the height of Front Street, with a storey below it at the back. Both photographs look across the ground of the shops at 114-116 Columbia, CO0777, to the walk. So these shops start in 1887 as well.

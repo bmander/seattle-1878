@@ -1141,3 +1141,98 @@ register("mill-street-chicago-boot-store", (kit, record) => {
     }
   }));
 });
+
+// The false front of the saloon, the grocery and the barber on the ground of the Union Block, and the low store
+// at its south side. The ends, the windows, the boards and the cornice are measured in IQ.
+register("mill-street-odd-row", (kit, record) => {
+  const { at, up } = scene(record), X = -327.6, S = -463.1, M = -449.5, N = -442.9, B = -349, floor = 0;
+  const wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards", storeys: 2 }, plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" });
+  const side = kit.facade({ ...wood, paint: "weathered", bays: 0, window: "none" }), back = kit.facade({ ...wood, paint: "weathered", bays: 2, window: "old", ground: "door" });
+  const a = at(X, S), b = at(X, N), top = up(-38.5), eave = up(-40.2), p = kit.onWall(a, b), l = N - S, low = 3.4;
+  storefront(kit, a, b, low, "white", "brown", 6, 2);
+  kit.wall(a, b, top - low, plain, { from: low });
+  wing(kit, a, b, low, top, 0.5, plain, "plain/weathered");
+  for (const [y0, y1, rise] of [[S, M, 1.5], [M, N, 1.1]]) {
+    const [c, d, e, f] = [at(X, y0), at(X, y1), at(B, y1), at(B, y0)];
+    kit.wall(d, e, eave, side);
+    kit.wall(e, f, eave, back, { gable: rise });
+    kit.wall(f, c, eave, side);
+    kit.gable([c[0], c[1] + 0.4, e[0], e[1]], eave, rise, { along: "v", over: 0.15, ends: [0, 0.3], skin: "roof/shingle", trim: "weathered" });
+  }
+  // The cornice with a plain parapet of four posts on it.
+  crown(kit, a, b, top, { at: [0.3, l - 0.3], out: 0.75, high: 0.9, skin: "plain/cream", ends: "plain/cream" });
+  const q = kit.onWall(at(X - 0.1, S), at(X - 0.1, N));
+  kit.bar(q, 0.1, l - 0.1, top, top + 0.95, 0.1, "plain/white");
+  kit.quad([...at(X - 0.12, N), top], [...at(X - 0.12, S), top], [...at(X - 0.12, S), top + 0.95], [...at(X - 0.12, N), top + 0.95], "plain/weathered");
+  kit.fine(() => {
+    for (const x of [0.25, l * 0.36, l * 0.66, l - 0.25]) kit.bar(q, x - 0.16, x + 0.16, top, top + 1.1, 0.22, "plain/cream");
+    kit.bar(q, 0, l, top + 0.92, top + 1.02, 0.18, "plain/cream");
+    for (const y of [-460.95, -455.65, -450.6]) sash(kit, p, y - S, up(-42.6), 1.25, 2.05, { cap: 0.34, trim: "plain/cream", lights: 2 });
+    for (const [y0, y1] of [[-458.35, -452.2], [S + 0.3, -460.4]]) kit.bar(p, y0 - S, y1 - S, up(-39.95), up(-39.45), 0.08, "plain/black");
+    kit.bar(p, 0.2, l - 0.2, up(-42.95), up(-42.8), 0.14, "plain/cream");
+    kit.bar(p, 4.5, 8, up(-43.45), up(-43.05), 0.08, "plain/black");
+  });
+  stackOf(kit, at(-334, M), eave, eave + 2.6, 0.6);
+  shelter(kit, at(X, S), at(X, N), up(-44.55), { out: 3.2, drop: 0.45, skin: "plain/cream", posts: [0.3, 5, 9.8, 14.8, l - 0.3] });
+  // The narrow store at the south side, a tall blank front 1.4 m behind the other.
+  const W = -329, c = at(W, -469.1), d = at(W, S), e = at(B + 3, S), f = at(B + 3, -469.1), h = up(-42.4), high = up(-38.7), wide = S + 469.1, r = kit.onWall(c, d);
+  storefront(kit, c, d, 3.2, "white", "brown", 2, 1);
+  kit.wall(c, d, high - 3.2, plain, { from: 3.2 });
+  wing(kit, c, d, h, high, 0.4, plain, "plain/weathered");
+  kit.wall(e, f, h, back);
+  kit.wall(f, c, h, side);
+  kit.quad([...c, h + 0.3], [...d, h + 0.3], [...e, h], [...f, h], "tarroof/tar");
+  kit.bar(r, -0.05, wide, high - 0.14, high + 0.06, 0.35, "plain/cream");
+  // Its porch has a rail on the roof.
+  shelter(kit, c, d, up(-45.3), { out: 4.2, drop: 0.3, skin: "plain/cream", posts: [0.3, wide - 0.4] });
+  kit.fine(() => kit.rail(r(0.2, 0, 4).slice(0, 2), r(wide - 0.2, 0, 4).slice(0, 2), up(-45.25), { high: 0.8, pattern: "cross", skin: "white" }));
+  // The board on end at its post.
+  kit.fine(() => { for (const s of [1, -1]) kit.box([...at(-324.6, -466), up(-48.2)].map((v, i) => v - (i < 2 ? 0.16 : 0)), [...at(-324.6, -466), up(-45.3)].map((v, i) => v + (i < 2 ? 0.16 : 0)), s > 0 ? "plain/white" : "plain/white", { under: true }); });
+});
+
+// The plumber and the saloon at the corner of Columbia Street: a low false front, a roof over the walk that turns
+// the corner, and the house behind with its hipped end to the street. Measured in IQ.
+register("mill-street-columbia-corner", (kit, record) => {
+  const { at, up } = scene(record), X = -327.6, S = -442.9, N = -426, E = -419.2, B = -346, wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 0, window: "none" });
+  const back = kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 3, window: "old", ground: "door" });
+  const a = at(X, S), b = at(X, N), top = up(-41.65), roof = up(-42.9), shop = 3.5;
+  storefront(kit, a, b, shop, "white", "brown", 5, 1);
+  kit.wall(a, b, top - shop, plain, { from: shop });
+  wing(kit, a, b, shop, top, 0.4, plain, "plain/weathered");
+  kit.wall(b, at(B, N), roof, side);
+  kit.wall(at(B, N), at(B, S), roof, back);
+  kit.wall(at(B, S), a, roof, side);
+  kit.quad([...a, roof + 0.3], [...b, roof + 0.3], [...at(B, N), roof], [...at(B, S), roof], "tarroof/tar");
+  const p = kit.onWall(a, b);
+  kit.fine(() => kit.bar(p, 0, N - S, top - 0.2, top + 0.04, 0.3, "plain/brown"));
+  // The house at the corner, its long side on Columbia Street.
+  const c = at(X + 0.3, N + 0.05), d = at(X + 0.3, E), e = at(-352, E), f = at(-352, N + 0.05), eave = up(-41.9);
+  storefront(kit, c, d, shop, "white", "brown", 2, 1);
+  kit.wall(c, d, eave - shop, plain, { from: shop });
+  kit.wall(d, e, eave, kit.facade({ ...wood, storeys: 2, first: 3.4, bays: 6, window: "old", ground: "old" }));
+  kit.wall(e, f, eave, back);
+  kit.wall(f, c, eave, side);
+  kit.hip([Math.min(c[0], e[0]), Math.min(c[1], e[1]), Math.max(c[0], e[0]), Math.max(c[1], e[1])], eave, 1.9, { over: 0.35, skin: "roof/shingle", trim: "weathered" });
+  stackOf(kit, at(-330.2, -424.2), eave + 0.3, eave + 2.2, 0.6);
+  // Its sign on the south wall, over the low roof.
+  kit.fine(() => kit.bar(kit.onWall(f, c), 20.2, 23.7, eave - 0.78, eave - 0.1, 0.08, "plain/black"));
+  shelter(kit, a, d, up(-44.4), { out: 3, drop: 1.1, skin: "plain/cream", posts: [0.3, 4.2, 8, 12, 16, 20, 23.2] });
+});
+
+// The long row between Columbia and Marion Street: one low front, one flat roof and a roof of planks over the
+// walk. IQ has the top of the front level from end to end.
+register("mill-street-colman-row", (kit, record) => {
+  const { at, up } = scene(record), S = -400, N = -335.8, B = -343.5, X = (y) => -328.7 + (0.7 * (y - S)) / (N - S), wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards" };
+  const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 0, window: "none" });
+  const a = at(X(S), S), b = at(X(N), N), c = at(B, N), d = at(B, S), top = up(-41.15), roof = up(-42.3), low = 3.4, l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b);
+  storefront(kit, a, b, low, "white", "brown", 18, 3);
+  kit.wall(a, b, top - low, plain, { from: low });
+  wing(kit, a, b, low, top, 0.35, plain, "plain/weathered");
+  kit.wall(b, c, roof, side);
+  kit.wall(c, d, roof, kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 14, window: "old", ground: "old" }));
+  kit.wall(d, a, roof, side);
+  kit.quad([...a, roof + 0.25], [...b, roof + 0.25], [...c, roof], [...d, roof], "tarroof/tar");
+  kit.fine(() => kit.bar(p, 0, l, top - 0.16, top + 0.05, 0.32, "plain/brown"));
+  shelter(kit, a, b, up(-44.95), { out: 3.2, drop: 1.05, skin: "plain/cream", posts: Array.from({ length: 17 }, (_, i) => 0.4 + ((l - 0.8) * i) / 16) });
+});
