@@ -35,6 +35,7 @@ The camera of DH comes out 15 m above the ground of today. If it is tied to that
 - **The mill** has no dry kiln, no brick stack and no burner in DH and in DK of 1892. They are on the map of 1893 or in Koch's view, and come at the end of 1892 now, with the wharf of the kiln.
 - **A large building on the shore road** is new. DJ shows its long roof at the left edge. The slant of its ridge and its eave gives the distance, good to about 30 m.
 - **The shore by the trestle** runs 15 m farther west than in the atlas of 1908, for DJ looks down into water. The works beyond the trestle, the long shed and a boathouse stand behind the poles as in DJ.
+- **The trestle** is measured in DJ from the bend at y 3940 to y 4030. The tracks lie 2.6 m farther west than before, and the road for wagons is 11.5 m wide there, not 8.2. It has the caps of its bents standing out 3 m west of the planks, one every 4.9 m, with a pile under each and the leaning poles that hold up the telegraph poles. **Ewing Street** stands on bents for its first 45 m, as in DH.
 - **What DK shows across the lake.** The hose cart house is a plain gable, the store at the east end of the row has two storeys, and a heap of slabs hides the lower half of the planing mill. The logs before the camera lie side by side, square to the line of sight. They were strewn at random before.
 - **DI is of 1890 at the latest.** The ground of the opera house is open in it, and Koch draws the house at the end of 1890.
 - **Between the houses** there are a rail fence, a board fence, brush, five dead trunks, the firs on the hill, the thicket and the path beside the trestle, and three telegraph poles, all read from DH and DJ.
@@ -44,4 +45,4 @@ The camera of DH comes out 15 m above the ground of today. If it is tied to that
 - A house on the hill is placed where the line of sight to its foot meets the ground of the scene. The slope is gentle, so the distance is good to about 15 m.
 - What the smoke hides in DH, east of the store with the lodge hall, is from the map alone.
 - The use of the large building in DJ is not known, nor that of the works and the boathouse there.
-- The leaning poles that hold up the telegraph poles in DJ, and the freight cars behind the mill in DH, are not in the scene.
+- The freight cars behind the mill in DH are not in the scene.
