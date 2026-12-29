@@ -125,6 +125,13 @@ const BRICKS = {
   VY0011: { paint: "cream", trim: "white", roof: "plain/canvas", walls: { front: { ...FRONT, bays: 8, window: "lintelpair" }, right: { ...FRONT, bays: 8, window: "lintelpair" }, back: { bays: 8 } }, wells: [[8, -4.4, 17, 2.8]], crown: true, huts: [[-14.2, -7, -11, -4.4, 2.2, "brick/buff"]],
     holes: { left: [[12.1, 8.6, 1.3, 2.3, "round"], [15.8, 8.6, 1.3, 2.3, "round"], [19.3, 8.7, 1.3, 2.3, "round"], [22.9, 8.8, 1.3, 2.3, "round"], [26.4, 8.9, 1.3, 2.3, "round"], [29.6, 8.9, 1.3, 2.3, "round"]] } },
   // The Arcade Building of 1903. Of its long front CY shows the upper part, dark, with piers.
+  // The Burke Building of 1890, then the Plaza House, with the round oriel at the corner and a long
+  // board on posts over the north edge of its roof.
+  PK0648: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "roundpair" }, left: { ...FRONT, bays: 6, window: "roundpair" }, back: { bays: 4 } }, oriel: true, huts: [[2, 0, 5, 3, 1.4, "boards/weathered"]],
+    signs: [{ side: "right", from: 0.4, to: 18.7, z: 12, high: 1.6, text: "PLAZA HOUSE. FURNISHED ROOMS", board: "black", ink: "white", posts: true }] },
+  // The Abbott, whose board stands over its cornice on Pike near the corner of Third.
+  UN0001: { paint: "brick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 15 }, right: { bays: 6, window: "lintel" }, back: { bays: 9 } }, huts: [[-13, -3, -9, 0, 1.2, "glass/slate"], [-3, -3, 1, 0, 1.2, "glass/slate"], [7, -3, 11, 0, 1.2, "glass/slate"]],
+    signs: [{ side: "front", from: 30.4, to: 37.2, z: 12.4, high: 1.4, text: "ABBOTT", board: "black", ink: "white", posts: true }] },
   VY0012: { paint: "darkbrick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 22, window: "triple", piers: true }, right: { bays: 5 }, left: { bays: 5 }, back: { bays: 20 } }, crown: true, huts: [[-30, -2, -14, 4, 1.8, "glass/slate"], [10, -2, 26, 4, 1.8, "glass/slate"]] },
 };
 register("third-avenue-brick", (kit, r) => {
@@ -168,5 +175,93 @@ register("third-avenue-brick", (kit, r) => {
     kit.cornice([c[i], c[(i + 1) % 4]], top - 1.25, { high: 1.1, out: s.crown ? 0.7 : 0.4, skin: s.crown ? s.trim : on, style: s.crown ? "bracket" : "corbel", closed: false, every: 1.1 });
     kit.cornice([c[i], c[(i + 1) % 4]], high / r.storeys + 0.1, { high: 0.45, out: 0.3, skin: s.trim, style: "plain", closed: false });
   }
+  for (const q of s.signs ?? []) {
+    const i = sides.indexOf(q.side), at = kit.onWall(c[i], c[(i + 1) % 4]), a = at(q.from, 0, 0).slice(0, 2), b = at(q.to, 0, 0).slice(0, 2), p = kit.onWall(a, b, q.z);
+    kit.quad(p(0, 0, 0.14), p(q.to - q.from, 0, 0.14), p(q.to - q.from, q.high, 0.14), p(0, q.high, 0.14), "plain/" + q.board);
+    kit.quad(p(q.to - q.from, 0, 0.02), p(0, 0, 0.02), p(0, q.high, 0.02), p(q.to - q.from, q.high, 0.02), "boards/weathered");
+    kit.letters(q.text, a, b, q.z + q.high * 0.13, q.high * 0.76, { font: 1, ink: q.ink, board: q.board, out: 0.17 });
+    for (const [x0, x1, y0, y1] of [[0, q.to - q.from, 0, 0.12], [0, q.to - q.from, q.high - 0.12, q.high], [0, 0.12, 0, q.high], [q.to - q.from - 0.12, q.to - q.from, 0, q.high]]) kit.bar(p, x0, x1, y0, y1, 0.2, "plain/white");
+    for (let x = 0.3; x < q.to - q.from; x += 2.4) kit.beam(p(x, high - q.z, -0.05), p(x, q.high * 0.8, -0.05), 0.1, 0.1, "plain/weathered"), kit.beam(p(x, high - q.z, -1.6), p(x, q.high * 0.7, -0.05), 0.08, 0.08, "plain/weathered");
+  }
+  if (s.oriel) kit.turret({ at: [-w + 0.2, -d + 0.2], wide: 2.8, sides: 16, from: high / r.storeys + 0.7, high: top - high / r.storeys - 0.4, facade: { ...dress, on: "plain", paint: s.trim, storeys: 2, first: high / r.storeys, bays: 1, window: "sash" }, roof: "cone", rise: 2.6, trim: s.trim });
   for (const [u, v] of [[w - 0.7, d * 0.45], [-w + 0.7, d * 0.6]]) kit.chimney([u, v], high, top + 1.1, { wide: 0.65, deep: 0.95 });
+});
+
+// Engine House No. 2 as CY shows it from behind: a long gable roof now runs north from the hip of
+// 1890, with a wide dormer over the wall on Third. Measured are the ridge, 9.9 m above the floor,
+// the eave at 5.9, the north end and its openings, and the tower. The front is that of 1890.
+register("engine-house-2-1903", (kit) => {
+  const l = -6, r = 6.1, f = -13.2, b = 13.2, eave = 5.9, ridge = 9.9, m = 0.1, paint = "tan", trim = "cream", o = 0.55, rf = "roof/shingle";
+  const wall = kit.facade({ on: "clapboard", paint, trim, storeys: 2, first: 3.3, window: "sash", foot: "boards", lit: 0.25, corners: true, bays: 0 });
+  const [p, q, s, t] = corners([l, f, r, b]);
+  kit.wall(p, q, eave, wall);
+  kit.wall(q, s, eave, { ...wall, bays: 6 });
+  kit.wall(s, t, eave, wall, { gable: ridge - eave - 0.2 });
+  kit.wall(t, p, eave, { ...wall, bays: 7 });
+  // The hip in front and the gable behind.
+  const low = eave - (o * (ridge - eave)) / 6, at = f + 4.6, c = [[l - o, f - o, low], [r + o, f - o, low], [r + o, b + o, low], [l - o, b + o, low]], a = [m, at, ridge], e = [m, b + o, ridge];
+  kit.plane([c[0], c[1], a], rf); kit.plane([c[1], c[2], e, a], rf); kit.plane([c[3], c[0], a, e], rf);
+  kit.eaves([c[3], c[0], c[1], c[2]].map((x) => x.slice(0, 2)), low, { trim, over: o, closed: false });
+  kit.fine(() => { for (const x of [c[3], c[2]]) kit.beam([x[0], x[1], x[2] - 0.12], [e[0], e[1], e[2] - 0.12], 0.12, 0.3, "plain/" + trim, { ends: false }); });
+  // North end, seen from left to right: the wall falls off with the ground.
+  opening(kit, s, t, { x: 6.55, y: 6.5, w: 0.85, h: 1.85, trim, bars: [1, 2], lit: 0.2 });
+  opening(kit, s, t, { x: 5.5, y: 3.2, w: 1.0, h: 1.75, trim, bars: [1, 2], lit: 0.2 });
+  opening(kit, s, t, { x: 10.8, y: 3.1, w: 0.95, h: 1.75, trim, bars: [1, 2], lit: 0.2 });
+  // The dormer on Third: windows in a row under a roof that leaves the slope low.
+  const d = [-1, 6.6], front = l - 0.05, back = l + 3.7, top = eave + 0.9;
+  kit.wall([front, d[1]], [front, d[0]], 2.6, { ...wall, storeys: 1, first: 0, corners: true, bays: 4 }, { from: eave - 1.7, foot: 0 });
+  for (const v of d) kit.plane(v > 0 ? [[back, v, top + 1.35], [front, v, top], [front, v, eave - 0.5]] : [[front, v, eave - 0.5], [front, v, top], [back, v, top + 1.35]], "clapboard/" + paint);
+  kit.quad([front - 0.4, d[1] + 0.3, top - 0.1], [front - 0.4, d[0] - 0.3, top - 0.1], [back + 0.4, d[0] - 0.3, top + 1.5], [back + 0.4, d[1] + 0.3, top + 1.5], rf);
+  kit.quad([front - 0.4, d[0] - 0.3, top - 0.12], [front - 0.4, d[1] + 0.3, top - 0.12], [back + 0.4, d[1] + 0.3, top + 1.4], [back + 0.4, d[0] - 0.3, top + 1.4], "plain/" + trim);
+  // The front of 1890: two doors for the engines and the open arches over them.
+  const x = kit.onWall(p, q);
+  for (const w of [4.7, 9.3]) kit.bar(x, w - 1.55, w + 1.55, -0.2, 3.1, 0.05, "plain/maroon"), kit.fine(() => kit.arch(p, q, { at: w, foot: -0.2, wide: 3.1, high: 3.3, thick: 0.28, out: 0.12, skin: "plain/" + trim, sides: 10, head: 0.2 }));
+  for (const w of [4.2, 7, 9.8]) opening(kit, p, q, { x: w, y: 3.75, w: 1.9, h: 1.45, head: "round", trim, bars: [1, 1], lit: 0 });
+  // The hose tower, white in the sun, with its open lantern under a cone and the pole.
+  const h = [-5.7, -12.7];
+  kit.turret({ at: h, wide: 2.5, sides: 16, from: 0, high: 8.3, facade: { ...wall, on: "shingles", paint: "white", bays: 0, corners: false }, roof: "none" });
+  for (let i = 0; i < 8; i++) kit.post([h[0] + 1.1 * Math.cos((i * Math.PI) / 4), h[1] + 1.1 * Math.sin((i * Math.PI) / 4)], 8.3, 9.8, 0.34, "white");
+  kit.cylinder(h, 8.2, 8.3, 1.25, 1.25, { sides: 16, skin: "plain/black", cap: true });
+  kit.spire(h, 1.25, 9.8, 1.75, { sides: 16, over: 0.4, bell: 0, trim, finial: 0 });
+  kit.post(h, 11.4, 15.6, 0.09, "white");
+  kit.box([-2.2, -5.2, 8], [-1.5, -4.2, 8.9], "plain/tin");
+});
+
+// The white cottage behind the engine house. Its north side, the west gable and the roof are
+// measured, the rest is a guess.
+register("third-avenue-cottage", (kit, rec) => {
+  const [w, d] = [rec.size[0] / 2, rec.size[1] / 2], high = rec.wall, rise = rec.rise, trim = "white", c = corners([-w, -d, w, d]);
+  const wall = kit.facade({ on: "clapboard", paint: "white", trim, storeys: 1, first: 0, window: "sash", foot: "boards", lit: 0.3, corners: true, bays: 0 });
+  kit.wall(c[0], c[1], high, { ...wall, bays: 4 });
+  kit.wall(c[1], c[2], high, { ...wall, bays: 1 }, { gable: rise });
+  kit.wall(c[2], c[3], high, wall);
+  kit.wall(c[3], c[0], high, wall, { gable: rise });
+  kit.gable([-w, -d, w, d], high, rise, { along: "u", over: 0.55, ends: [0.55, 0.55], trim });
+  for (const x of [1.4, 3.65]) opening(kit, c[2], c[3], { x, y: 0.35, w: 0.75, h: 1.85, trim, bars: [1, 2], lit: 0.3 });
+  opening(kit, c[3], c[0], { x: 1.3, y: 0.1, w: 0.95, h: 2.3, trim, bars: [1, 2], lit: 0.2, sill: false });
+  for (const x of [3, 5.6]) opening(kit, c[3], c[0], { x, y: 0.4, w: 0.85, h: 2.1, trim, bars: [1, 2], lit: 0.2 });
+  // The lean-to at its east end.
+  const s = [w, -1.2, w + 6.2, d + 0.2];
+  kit.solid(...s);
+  corners(s).forEach((p, i, l) => i < 3 && kit.wall(p, l[(i + 1) % 4], 0.9, { ...wall, on: "boards", paint: "weathered", corners: false }, i === 0 ? { top: [[6.2, 2.5], [0, 2.5]] } : i === 1 ? { top: [[Math.hypot(0, s[3] - s[1]), 0.9], [0, 2.5]] } : {}));
+  kit.lean(s, 0.9, 2.5, { up: "front", over: 0.3, trim: "weathered" });
+});
+
+// The white house on the bank above Pine. Its north side has one window with small panes and two low
+// ones behind the bank.
+register("third-avenue-bank-house", (kit, rec) => {
+  const [w, d] = [rec.size[0] / 2, rec.size[1] / 2], high = rec.wall, trim = "white", c = corners([-w, -d, w, d]);
+  const wall = kit.facade({ on: "clapboard", paint: "white", trim, storeys: 2, first: 3.3, window: "sash", foot: "boards", lit: 0.3, corners: true, bays: 0 });
+  c.forEach((p, i) => kit.wall(p, c[(i + 1) % 4], high, { ...wall, bays: [3, 0, 3, 3][i] }));
+  kit.hip([-w, -d, w, d], high, rec.rise, { over: 0.5, trim });
+  opening(kit, c[1], c[2], { x: 5, y: 3.75, w: 0.95, h: 2.45, trim, bars: [2, 4], lit: 0.2 });
+  opening(kit, c[1], c[2], { x: 5, y: 0.75, w: 0.9, h: 1.5, trim, bars: [2, 2], lit: 0 });
+  opening(kit, c[1], c[2], { x: 10, y: 1.2, w: 1, h: 0.8, trim, bars: [2, 1], lit: 0 });
+  kit.fine(() => kit.gable([-1, -0.9, 1, 1.4], high + rec.rise - 1.3, 1, { along: "v", over: 0.15, trim }));
+  // The porch toward Third.
+  kit.box([-3.4, -d - 1.7, -0.25], [1.6, -d, 0], "deck/plank");
+  kit.solid(-3.4, -d - 1.7, 1.6, -d);
+  kit.lean([-3.4, -d - 1.8, 1.6, -d], 2.7, 3.3, { up: "back", trim });
+  for (const u of [-3.2, -0.9, 1.4]) kit.post([u, -d - 1.55], 0, 2.7, 0.14, trim);
+  kit.chimney([1.9, 1.4], high + 0.8, high + rec.rise + 0.7);
 });
