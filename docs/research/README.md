@@ -165,3 +165,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Fremont, 1888 to 1893](fremont.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
 - [After the fire · Second Avenue in 1889 and the hillside above Columbia Street in 1890](after-the-fire.md)
+- [The great fire · the houses round Pike and Second on 6 June 1889](after-the-fire-pike.md)
