@@ -93,6 +93,8 @@ The sides that no picture shows, among them all fronts on Yesler east of Third. 
 
 ## Open
 
+- In the scene something at the edge of Third, about 0.4 m above the lens, hides the lowest quarter of GY.
+- Third and James: a photograph of June 1889 puts the street at about -27.4, the scene has -33 and the map of 1888 prints 68 feet, -34.3. It is not settled, and the ground was left.
 - In EP a dark thing under a light coping cuts the lower right corner. It is near the camera, perhaps a parapet of the bank or a store on Third South.
 - Behind the hardware row EP has a wall of dark boards with patches, whose top is at -31 m, 6 m above Third South. It may be a hoarding for posters. No map has it, and it is not in the scene.
 - Behind the hardware row EP has more sheds and flat roofs than the map of 1893. The two that the map has (PS0601, PS0602) are hidden by the dwelling.
