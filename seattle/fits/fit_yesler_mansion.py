@@ -276,6 +276,15 @@ def main():
     captions = json.loads(path.read_text())
     captions['CR']['pose'] = {'cam': cam[:3].round(3).tolist(), 'az': round(cam[3], 6), 'tilt': round(cam[4], 6), 'roll': round(cam[5], 6), 'fov': round(cam[6], 4)}
     path.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in captions.items())+'\n}\n')
+    # The corners stand in the photograph as marks. Those of Viewfinder are left out in the captions.
+    photos = later_photographs.stored()
+    for q in photos:
+        if q['letter'] == 'CR':
+            at = np.c_[plan, heights].round(3)
+            at[[c[0].startswith('dome') for c in CORNERS], 2] = 79.6  # the finial, solved later with the court house
+            q['marks'] = [m for m in q['marks'] if m['i'] > -9101]+[
+                dict(i=-9101-i, id=f'cr-{i+1}', name=c[0], xyz=at[i].tolist(), obs=[round(c[4]/SIZE[0], 5), round(c[5]/SIZE[1], 5)], modeled=False) for i, c in enumerate(CORNERS) if c[5] is not None]
+    later_photographs.write(photos)
     later_photographs.recaption()
     (DATA/'later/ground/yards-yesler-mansion.json').write_text('[\n'+',\n'.join(json.dumps(r, ensure_ascii=False) for r in found)+'\n]\n')
 

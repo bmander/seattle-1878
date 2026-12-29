@@ -48,7 +48,7 @@ GV and U share 338 features that lie on one another to within a pixel, so the tw
 
 S266 and S267 of the 1878 model are the houses UN0027 and UN0015. U shows them smaller and at other places, so the model of 1878 gives way to the measured houses in 1882. Whether they were altered or were like this from the start is not known.
 
-The three houses with false fronts on the north side of Union, UN0232, UN0234 and UN0235, stand in U already, with their backs to the camera. So does UN0164 behind the university. Their dates follow from that, and their shapes are not measured. The house UN0546 at Fifth and Spring stands in U too, on the place of S1270 of the 1878 model.
+The three houses with false fronts on the north side of Union, VG0024, UN0234 and VG0023, stand in U already, with their backs to the camera. So does the stable VG0032 on Fourth, whose record starts only in 1885. Their dates follow from that, and their shapes are not measured. The house UN0546 at Fifth and Spring stands in U too, on the place of S1270 of the 1878 model.
 
 S873 is not in U, nor on the map of 1884. The gables near its place belong to S289.
 

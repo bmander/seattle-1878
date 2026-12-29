@@ -1,6 +1,7 @@
-// For build.mjs: the later photographs without what the page can work out for itself. Every mark
+// For build.mjs: the photographs without what the page can work out for itself. Every mark
 // has the place where its camera sees it and the error of that. They are left out where the camera
-// gives the same again, and controls.js fills them in. A view that was raised keeps its own.
+// gives the same again, and controls.js fills them in. A view that was raised keeps its own. The
+// marks of the later photographs come in a file of their own, which marks.js fetches.
 import { readFileSync } from "node:fs";
 import { measured } from "./controls.js";
 
@@ -11,12 +12,14 @@ export function lean(q) {
   });
   return { ...q, marks };
 }
+// The file for marks.js, out of the views of controls.js as they are in the end.
+export const laterMarks = (views) => Object.fromEntries(views.filter((q) => q.later).map((q) => [q.letter, { rms: q.rms, marks: lean(q).marks }]));
 export const leanPhotographs = {
   name: "lean photographs",
   setup(build) {
-    build.onLoad({ filter: /data[\\/]later[\\/]photographs\.json$/ }, ({ path }) => ({
-      contents: JSON.stringify({ photos: JSON.parse(readFileSync(path, "utf8")).photos.map(lean) }),
-      loader: "json",
-    }));
+    build.onLoad({ filter: /(data[\\/]later[\\/]photographs|public[\\/]survey[\\/]controls)\.json$/ }, ({ path }) => {
+      const survey = JSON.parse(readFileSync(path, "utf8"));
+      return { contents: JSON.stringify({ ...survey, photos: survey.photos.map(/later/.test(path) ? (q) => ({ ...q, marks: [] }) : lean) }), loader: "json" };
+    });
   },
 };
