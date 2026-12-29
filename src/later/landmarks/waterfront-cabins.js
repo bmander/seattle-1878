@@ -12,6 +12,7 @@
 // the floor. sides: front to the bay, left to the north, right to the south, back to the hill.
 import { register } from "./index.js";
 import { SIZES } from "./waterfront-cabins-sizes.js";
+import { york } from "./waterfront-cabins-york.js";
 
 const plain = (paint) => (paint.includes("/") ? paint : "plain/" + paint);
 
@@ -24,9 +25,24 @@ const SIDES = {
   right: (on, t0, t1) => [[on, t0], [on, t1]],
 };
 
+// Letters as lines in a square of one, for those that the photograph shows.
+const ROUND = [0.2, 0, 0, 0.2, 0, 0.8, 0.2, 1, 0.8, 1, 1, 0.8, 1, 0.2, 0.8, 0, 0.2, 0];
+const STROKES = {
+  A: [[0, 0, 0.5, 1, 1, 0], [0.2, 0.32, 0.8, 0.32]], C: [[1, 0.75, 0.8, 1, 0.2, 1, 0, 0.8, 0, 0.2, 0.2, 0, 0.8, 0, 1, 0.25]], D: [[0, 0, 0, 1, 0.7, 1, 1, 0.75, 1, 0.25, 0.7, 0, 0, 0]],
+  E: [[1, 0, 0, 0, 0, 1, 1, 1], [0, 0.5, 0.75, 0.5]], F: [[0, 0, 0, 1, 1, 1], [0, 0.5, 0.75, 0.5]], G: [[1, 0.78, 0.8, 1, 0.2, 1, 0, 0.8, 0, 0.2, 0.2, 0, 1, 0, 1, 0.42, 0.6, 0.42]],
+  H: [[0, 0, 0, 1], [1, 0, 1, 1], [0, 0.5, 1, 0.5]], I: [[0.5, 0, 0.5, 1]], K: [[0, 0, 0, 1], [1, 1, 0.05, 0.4], [0.35, 0.6, 1, 0]], L: [[0, 1, 0, 0, 1, 0]],
+  N: [[0, 0, 0, 1, 1, 0, 1, 1]], O: [ROUND], P: [[0, 0, 0, 1, 0.8, 1, 1, 0.85, 1, 0.6, 0.8, 0.45, 0, 0.45]], R: [[0, 0, 0, 1, 0.8, 1, 1, 0.85, 1, 0.6, 0.8, 0.47, 0, 0.47], [0.55, 0.47, 1, 0]],
+  S: [[1, 0.8, 0.8, 1, 0.2, 1, 0, 0.82, 0, 0.65, 0.2, 0.52, 0.8, 0.48, 1, 0.35, 1, 0.18, 0.8, 0, 0.2, 0, 0, 0.2]], T: [[0.5, 0, 0.5, 1], [0, 1, 1, 1]], U: [[0, 1, 0, 0.2, 0.2, 0, 0.8, 0, 1, 0.2, 1, 1]],
+  V: [[0, 1, 0.5, 0, 1, 1]], Y: [[0, 1, 0.5, 0.48, 1, 1], [0.5, 0.48, 0.5, 0]], 1: [[0.2, 0.8, 0.55, 1, 0.55, 0], [0.2, 0, 0.9, 0]],
+  8: [[0.2, 0.52, 0.05, 0.68, 0.05, 0.85, 0.22, 1, 0.78, 1, 0.95, 0.85, 0.95, 0.68, 0.8, 0.52, 0.2, 0.52, 0, 0.35, 0, 0.17, 0.2, 0, 0.8, 0, 1, 0.17, 1, 0.35, 0.8, 0.52]],
+  "&": [[1, 0, 0.2, 0.75, 0.25, 0.95, 0.5, 1, 0.68, 0.85, 0.6, 0.65, 0.08, 0.35, 0.05, 0.15, 0.25, 0, 0.6, 0, 1, 0.42]], ",": [[0.6, 0.1, 0.6, 0, 0.3, -0.16]], ".": [[0.35, 0, 0.65, 0]],
+};
+const FEET = { H: [[0, 0], [0, 1], [1, 0], [1, 1]], T: [[0.5, 0]], E: [[0, 0], [0, 1]], L: [[0, 1]], Y: [[0, 1], [1, 1], [0.5, 0]], R: [[0, 0], [1, 0]], K: [[0, 0], [0, 1], [1, 0], [1, 1]], F: [[0, 0]], I: [[0.5, 0], [0.5, 1]], A: [[0, 0], [1, 0]] };
+
 const DRAW = {
+  york,
   // Four walls and a roof. They go down into the ground unless `foot` says where they end.
-  box(kit, { r, z: [z0, z1], on, paint, trim = "weathered", roof = "none", along = "u", rise = 0, up = "back", over = 0.3, roofing = "roof/shingle", foot, sides = {}, high, lip }) {
+  box(kit, { r, z: [z0, z1], on, paint, trim = "weathered", roof = "none", along = "u", rise = 0, up = "back", over = 0.3, roofing = "roof/shingle", foot, sides = {}, high, lip, cut }) {
     const [u0, v0, u1, v1] = r, tall = z1 - z0;
     kit.at({ z: z0 }, () => {
       const look = (side) => kit.facade({ on, paint, trim, bays: 0, window: "sash", foot: "wall", ...sides[side] });
@@ -38,14 +54,15 @@ const DRAW = {
       };
       const [f, b, l, q] = [up === "front", up === "back", up === "left", up === "right"].map((yes) => (yes ? lean : 0));
       wall("front", [u0, v0], [u1, v0], f + l, f + q, along === "v" ? gable : 0);
-      wall("right", [u1, v0], [u1, v1], q + f, q + b, along === "u" ? gable : 0);
-      wall("back", [u1, v1], [u0, v1], b + q, b + l, along === "v" ? gable : 0);
+      // With a cut corner the walls on the two streets are drawn on their own.
+      if (!cut) wall("right", [u1, v0], [u1, v1], q + f, q + b, along === "u" ? gable : 0);
+      if (!cut) wall("back", [u1, v1], [u0, v1], b + q, b + l, along === "v" ? gable : 0);
       wall("left", [u0, v1], [u0, v0], l + b, l + f, along === "u" ? gable : 0);
       if (roof === "gable") kit.gable(r, tall, rise, { along, over, skin: roofing, trim });
       else if (roof === "lean") kit.lean(r, tall, tall + rise, { up, over, skin: roofing, trim });
       else if (roof === "hip") kit.hip(r, tall, rise, { over, skin: roofing, trim });
       else if (roof === "flat") {
-        const path = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+        const path = [[u0, v0], [u1, v0], ...(cut ? [[u1, v1 - cut], [u1 - cut, v1]] : [[u1, v1]]), [u0, v1]];
         kit.flat(path, tall - (high ?? 0.3), "tarroof/tar");
         if (lip) kit.cornice(path, tall - lip.high, { skin: "plain/" + trim, style: "plain", every: 1.2, ...lip });
       }
@@ -63,7 +80,7 @@ const DRAW = {
       return all;
     };
     if (ring) kit.plane(arc(ring, out + 0.02), t);
-    kit.plane(arc(0, out + 0.035), open ? "plain/black" : { on: "glass", paint: "slate", trim: sash.includes("/") ? "white" : sash, bays: 0, storeys: 1, window: "none", top: "none", ground: "same", door: 15, first: 0, lit });
+    kit.plane(arc(0, out + 0.035), open ? "plain/black" : { on: "glass", paint: "slate", trim: "white", bays: 0, storeys: 1, window: "none", top: "none", ground: "same", door: 15, first: 0, lit });
     kit.fine(() => {
       if (ring) {
         const top = h - bow;
@@ -97,6 +114,27 @@ const DRAW = {
     const [a, b] = SIDES[side](on, t0, t1);
     if (edge) kit.bar(kit.onWall(a, b, z0), -0.14, Math.abs(t1 - t0) + 0.14, -0.14, z1 - z0 + 0.14, out - 0.02, plain(edge));
     kit.letters(text, a, b, z0, z1 - z0, { ink, board, font, out, fill });
+  },
+  // Letters that were read one by one, each [left, right, foot, height, letter], in strokes as thick as in the photograph. feet gives them their blocks.
+  painted(kit, { on, list, ink = "white", thick = 0.2, feet = false, out = 0.07 }) {
+    for (const [t0, t1, z, high, letter] of list) {
+      const t = thick * high, wide = t1 - t0, X = (x) => t0 + t / 2 + x * (wide - t), Z = (y) => z + t / 2 + y * (high - t);
+      const bar = (x0, z0, x1, z1) => {
+        const l = Math.hypot(x1 - x0, z1 - z0) || 1, a = ((x1 - x0) / l) * (t / 2), b = ((z1 - z0) / l) * (t / 2);
+        const p = (x, y, i, j) => [x + i * a - j * b, on - out, y + i * b + j * a];
+        kit.quad(p(x0, z0, -1, -1), p(x1, z1, 1, -1), p(x1, z1, 1, 1), p(x0, z0, -1, 1), plain(ink));
+      };
+      for (const line of STROKES[letter] ?? []) for (let i = 2; i < line.length; i += 2) bar(X(line[i - 2]), Z(line[i - 1]), X(line[i]), Z(line[i + 1]));
+      if (feet) for (const [x, y] of FEET[letter] ?? []) kit.quad([X(x) - t * 0.95, on - out, Z(y) - t * 0.3], [X(x) + t * 0.95, on - out, Z(y) - t * 0.3], [X(x) + t * 0.95, on - out, Z(y) + t * 0.3], [X(x) - t * 0.95, on - out, Z(y) + t * 0.3], plain(ink));
+    }
+  },
+  // A line painted on a wall, through places [u, z].
+  stroke(kit, { on, path, wide = 0.12, skin = "white", out = 0.06 }) {
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = [path[i - 1], path[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(-(b[1] - a[1]) / l) * (wide / 2), ((b[0] - a[0]) / l) * (wide / 2)];
+      const p = (q, k) => [q[0] + n[0] * k, on - out, q[1] + n[1] * k];
+      kit.quad(p(a, -1), p(b, -1), p(b, 1), p(a, 1), plain(skin));
+    }
   },
   // Letters on a curve, each on its own, as over the door of a warehouse.
   arch(kit, { on, t: [t0, t1], z: [z0, z1], high, text, ink = "white", board }) {

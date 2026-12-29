@@ -45,7 +45,7 @@ GUESSED = [
     [-486, 437, -52.4], [-484, 413, -52.6], [-476, 392, -52.6], [-469, 379, -52.6], [-465, 366, -52.6], [-460, 352, -52.6], [-455, 340, -52.4],  # its lower line
     [-435, 365, -43.07], [-446, 366, -44.98], [-446, 380, -43.18], [-440, 400, -41.7], [-430, 405, -39.95], [-440, 425, -41.2], [-440, 440, -40.8], [-460, 440, -44.28],
     [-424, 440, -37.4], [-436, 318, -50.3], [-446, 318, -51.98], [-424, 311, -47.0],
-    [-360, 345, -25.99], [-352, 330, -24.58], [-360, 318, -26.59], [-350, 350, -22.54], [-360, 405, -23.59], [-362, 426, -24.07], [-352, 435, -19.28], [-352, 392, -20.38],
+    [-360, 345, -25.99], [-352, 330, -24.58], [-360, 318, -26.59], [-350, 350, -22.54], [-360, 405, -23.59], [-364, 428, -26.3], [-364, 434, -26.6], [-355.5, 424, -23.5], [-350.5, 424, -22.6], [-352, 437, -21.0], [-352, 392, -20.38],
     [-368, 441, -24.13], [-382, 445, -28.75], [-392, 455, -30.18], [-356, 370, -22.46], [-392, 345, -36.88],
 ]
 OLD = [  # the ground of 1878 along the rim
@@ -63,11 +63,14 @@ def main():
         _, y, z = meet(p, x, u, v)
         seen.append([x, round(float(y), 1), round(float(z), 1)])
         print(f'{name:28s}', *seen[-1])
-    # Land beside and under West Street, just below its planks.
+    # Land beside and under West Street, below its planks. They stand on posts, and only ground that is
+    # more than 0.7 m lower is drawn under them. The plan asks for that in the middle of each strip of the
+    # street, so the strips of the roadway and the upper walk have a spot there.
     street = [[x, y, round(float(np.interp(y, *STREET))-d, 1)] for y in (270, 290, 312, 345, 370, 395, 420, 440, 465, 480)
-              for x, d in ((-396, .3), (-405, .7 if y > 330 else .3), (-414, 3.2 if 335 < y < 360 else 1.5 if y > 330 else .3))]
+              for x, d in ((-396, .9 if y > 300 else .3), (-405, 1.7 if y > 300 else .3), (-414, 3.2 if 335 < y < 360 else 1.9 if y > 300 else .3))]
+    street = [[x, y, round(float(np.interp(y, *STREET))-d, 1)] for x, y, d in ((-396, 405, 1.1), (-405, 383, 1.7))]+street
     spots = []
-    for s in seen+street+GUESSED+OLD:
+    for s in street[:2]+seen+street[2:]+GUESSED+OLD:
         # Two readings of one place would make a crease.
         if all(np.hypot(s[0]-t[0], s[1]-t[1]) > 3.5 for t in spots):
             spots.append(s)
