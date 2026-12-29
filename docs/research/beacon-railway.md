@@ -34,7 +34,7 @@ The page on [the panorama](beacon-panorama.md) tells how CG, CH and BX were solv
 
 Measured from BC: the five openings of the south east side, the two windows to the north east, frieze, chimney, the porch deck in the corner, the lattice, the gate post, the close board fence whose top falls 0.6 m to the north west, the picket fence, the fence between the two lots, the stump and the young tree. Guessed: the sides away from the camera, the colours, the depth of the lean-to and how far off the firs and the burnt trunks stand. The family and the horse are not modelled.
 
-The records BE0218 and BE0254 take over from S1720 and S1721 in 1880. Those had been drawn after AU, where they are a few pixels wide.
+The records BE0218 and VC0013 take over from S1720 and S1721 in 1880. Those had been drawn after AU, where they are a few pixels wide.
 
 ## The cove
 

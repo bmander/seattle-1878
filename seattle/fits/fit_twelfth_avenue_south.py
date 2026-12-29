@@ -161,19 +161,6 @@ def said(name, k):
     return f"{name}, {dict(f='foot', w='wall', o='eave')[k[1]]}, {dict(S='south', E='east', N='north', W='west')[k[0]]} corner"
 
 
-def few(names, at, n=3):
-    """Up to n marks of each house, far from each other. The page fetches the marks of all
-    photographs before its first picture, so it gets these and the fit keeps the others."""
-    keep = []
-    for house in dict.fromkeys(name[0] for name in names):
-        left = [i for i, name in enumerate(names) if name[0] == house and np.isfinite(at[i]).all()]
-        taken = left[:1]
-        while len(taken) < min(n, len(left)):
-            taken.append(max(left, key=lambda i: min(np.linalg.norm(at[i]-at[j]) for j in taken)))
-        keep += sorted(taken)
-    return keep
-
-
 def write(s):
     stored = {q['letter']: q for q in later_photographs.stored()}
     for v in s['views']:
@@ -181,7 +168,7 @@ def write(s):
             continue
         m, p, old = s['marks'][v], s['eyes'][v], stored.get(v, {})
         at = m.places(s['h'])
-        picks = {said(*m.names[i]): (at[i], m.at[i]) for i in few(m.names, m.at, 1 if v == 'EX' else 2)}
+        picks = {said(*m.names[i]): (at[i], m.at[i]) for i in range(len(m.names)) if np.isfinite(m.at[i]).all()}
         for k, q in s['sight'][v].items():
             if k in s['points'] and q[1] is not None and (v, 'points', k) not in CHECK:
                 picks[k] = (s['points'][k], q[:2])
