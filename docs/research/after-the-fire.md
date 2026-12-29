@@ -30,14 +30,16 @@ Walls whose plane the map gives were measured point by point: eaves, ridges, win
 
 ## The summer of 1889 · CV and HM
 
-[CV](http://127.0.0.1:3000/?photo=CV) looks up from the ruins at Front and Cherry to the hill. [HM](http://127.0.0.1:3000/?photo=HM) is [UW seattle/3194](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3194), taken in June 1889 while the ground still smoked. `python3 -m seattle.fits.fit_after_the_fire_june` solves its camera from the front of the Boston Block, the Colonial Block, the church and the hospital, to about 2 pixels of 2464. The north end of the front is 14 pixels off, about a metre, and that is still open.
+[CV](http://127.0.0.1:3000/?photo=CV) looks up from the ruins at Front and Cherry to the hill. [HM](http://127.0.0.1:3000/?photo=HM) is [UW seattle/3194](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3194), taken in June 1889 while the ground still smoked. `python3 -m seattle.fits.fit_after_the_fire_june` solves its camera from the Boston Block, the Colonial Block, the church and the hospital, to about 5 pixels of 2464. The house at 622 Second is held back as a check: its eave falls 17 pixels, half a metre, from the place that CV gives it.
 
-* **The Boston Block was half as deep.** The map of 1893 and CX of late 1890 give it 30.8 m. HM gives 14.2 m, and CV, whose camera rests on other points, gives 14.9. Behind it stood a wall of brick one storey high. The back half was built between, and the scene puts that in the spring of 1890 (guess).
+* **The Boston Block was half as deep.** The map of 1893 and CX of late 1890 give it 30.8 m. HM gives 14.8 m, and CV, whose camera rests on other points, gives 14.9. Other choices of marks in HM give 14.2 to 15.9. Behind it stood a wall of brick one storey high. The back half was built between, and the scene puts that in the spring of 1890 (guess).
+* **The row south of Cherry was there.** The model had raised it after the summer of 1889. In CV the fronts of the Dodge Block and the Kilgen Block meet the map of 1893 within half a metre: two storeys of brick, a pale cornice, a gable in the middle, and a roof over the walk. None of it is on the map of 1888. The awnings of the Kilgen Block have two lines of letters that cannot be read.
+* **The old house at Second and Cherry had moved.** On the map of 1888 it stands 4 m behind the line of the street. In CV and HM a house with the same kind of hipped roof stands at the street, over shops, on the plan of 1893. That it is the same house is likely, not proven. A second hipped house stands at 616 to 618. Whether that is the dwelling that made room for the Dodge Block is open.
 * **Eight tents.** The feet of the great tents in CV lie on the line of the lots on Second. Their floors fall from 33.1 m below the datum north of Marion to 40.0 m south of Columbia, evenly, as a street does. They stood on platforms over the lots below the street, whose posts and braces CV shows. `VQ0010` to `VQ0016` and `LK0051`.
 * **Not yet there.** The Shorey Block and the works behind the Seattle Block are not in CV, so they are later than the summer of 1889.
 * **Gone.** The house with the porch south of the Boston Block (S1034) is gone in HM, and a tent stands there in CV.
 
-Open: a dark building of two floors with a flat top at 1120 to 1225 pixels from the left of CV, above the tents, has not been matched to the maps.
+Open: at the Kilgen Block the walk in CV lies about 1.5 m below the street of the scene, which rises to the south there. Open too: a dark building of two floors with a flat top at 1120 to 1225 pixels from the left of CV, above the tents, has not been matched to the maps.
 
 ## What is guessed
 
