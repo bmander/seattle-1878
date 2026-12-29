@@ -274,7 +274,7 @@ register("mill-street-low-shops", (kit, record) => {
 // The hall of the Masons with the front that it had by then: a false one with two cornices and a pediment.
 register("mill-street-masonic-hall", (kit, record) => {
   const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2;
-  const eave = up(-42.05), ridge = up(-39.62), brow = up(-39.8), floor = up(-45.4), wood = { on: "clapboard", paint: "buff", trim: "white", foot: "boards" };
+  const eave = up(-42.05), ridge = up(-39.62), brow = up(-39.45), floor = up(-45.4), wood = { on: "clapboard", paint: "buff", trim: "white", foot: "boards" };
   const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 2, bays: 4, window: "old", ground: "blank", door: 1 });
   storefront(kit, [-h, f], [h, f], floor, "buff", "brown", 3, 1);
   kit.wall([-h, f], [h, f], brow - floor, plain, { from: floor });
@@ -285,16 +285,16 @@ register("mill-street-masonic-hall", (kit, record) => {
   wing(kit, [-h, f], [h, f], floor, brow, 0.55, plain, "plain/white");
   const at = [0.15, w * 0.24, w * 0.5, w * 0.76, w - 0.15], p = kit.onWall([-h, f], [h, f]);
   crown(kit, [-h, f], [h, f], brow, { at, out: 0.85, high: 1.1 });
-  crown(kit, [-h, f], [h, f], brow - 1.45, { at, out: 0.6, high: 0.8, tip: false, wide: 0.12 });
-  kit.pediment(p(w * 0.18, 0, 0.55).slice(0, 2), p(w * 0.82, 0, 0.55).slice(0, 2), brow, 0.95, { out: 0.3, skin: "buff", trim: "white" });
+  crown(kit, [-h, f], [h, f], brow - 1.1, { at, out: 0.75, high: 0.7, tip: false, wide: 0.12 });
+  kit.pediment(p(w * 0.18, 0, 0.55).slice(0, 2), p(w * 0.82, 0, 0.55).slice(0, 2), brow, 0.62, { out: 0.3, skin: "buff", trim: "white" });
   kit.fine(() => {
     // The knob on the pediment, and three narrow windows.
-    kit.box([-0.2, f - 0.75, brow + 0.85], [0.2, f - 0.4, brow + 1.25], "plain/tan");
-    kit.box([-0.12, f - 0.72, brow + 1.25], [0.12, f - 0.43, brow + 1.4], "plain/tan");
+    kit.box([-0.2, f - 0.75, brow + 0.55], [0.2, f - 0.4, brow + 0.9], "plain/tan");
+    kit.box([-0.12, f - 0.72, brow + 0.9], [0.12, f - 0.43, brow + 1.05], "plain/tan");
     for (const x of [0.22, 0.5, 0.78]) sash(kit, p, w * x, up(-44.95), 0.8, 2.1, { cap: 0.2, trim: "plain/brown" });
   });
   stackOf(kit, [0.2, f + 11.8], ridge - 0.4, ridge + 0.8, 0.5);
-  shelter(kit, [-h, f], [h, f], up(-45.4), { posts: [0.3, w * 0.35, w * 0.68, w - 0.3], out: 2.9, skin: "plain/white" });
+  shelter(kit, [-h, f], [h, f], up(-45.4), { posts: [0.3, w - 0.3], out: 2.9, skin: "plain/white" });
   kit.fine(() => {
     // The sign of a gun maker: a rifle some 4 m long on a wire, and the pole of a barber at the curb.
     const a = [h - 1.6, f - 3.5, up(-46.1)], c = [h + 3.2, f - 3.6, up(-49.1)], on = (s) => a.map((x, i) => x + (c[i] - x) * s);
@@ -307,6 +307,51 @@ register("mill-street-masonic-hall", (kit, record) => {
     kit.box([q[0] - 0.28, q[1] - 0.28, foot], [q[0] + 0.28, q[1] + 0.28, foot + 0.6], "plain/white");
     kit.lathe(q, [[0.05, foot + 2.58], [0.13, foot + 2.68], [0.02, foot + 2.82]], { sides: 8, skin: "plain/gold" });
   });
+});
+
+// The low shops between the Masonic Hall and Yesler Hall, with one stepped front of boards and a cover over the walk.
+register("mill-street-stepped-shops", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, step = h - 9.6, floor = up(-45.3);
+  const wood = { on: "clapboard", paint: "tan", trim: "brown", foot: "boards" }, plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" });
+  const back = kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 3, window: "old", ground: "door" });
+  // From the hall north: the wide part, then the higher one.
+  for (const [l, r, top, n] of [[step, h, up(-42.35), 3], [-h, step, up(-41.7), 2]]) {
+    const p = kit.onWall([l, f], [r, f]), eave = top - 1.5;
+    storefront(kit, [l, f], [r, f], floor, "buff", "brown", n, 1);
+    kit.wall([l, f], [r, f], top - floor, plain, { from: floor });
+    kit.wall([r, f], [r, b], eave, plain, { relief: false });
+    kit.wall([r, b], [l, b], eave, back);
+    kit.wall([l, b], [l, f], eave, plain, { relief: false });
+    kit.quad([l, f + 0.1, top], [r, f + 0.1, top], [r, f + 0.1, eave - 0.1], [l, f + 0.1, eave - 0.1], "boards/weathered");
+    kit.quad([r, f + 0.1, eave - 0.1], [l, f + 0.1, eave - 0.1], [l, f + 0.1, top], [r, f + 0.1, top], "boards/weathered");
+    kit.flat([[l, f + 0.1], [r, f + 0.1], [r, b], [l, b]], eave - 0.1, "tarroof/tar");
+    kit.fine(() => {
+      kit.bar(p, 0, r - l, top - 0.02, top + 0.1, 0.16, "plain/brown");
+      kit.bar(p, 0, 0.14, floor, top, 0.06, "plain/tan");
+      for (const [x, o] of [[0.27, -0.45], [0.27, 0.45], [0.73, -0.45], [0.73, 0.45]]) sash(kit, p, (r - l) * x + o, up(-44.75), 0.55, 1.35, { cap: 0.12, trim: "plain/brown" });
+    });
+  }
+  kit.fine(() => kit.lathe([step - 6.2, f + 0.3], [[0.16, up(-41.7)], [0.08, up(-41.45)], [0.2, up(-41.25)], [0.07, up(-41)], [0.02, up(-40.6)]], { sides: 7, skin: "plain/brown" }));
+  shelter(kit, [-h, f], [h, f], up(-45.05), { posts: [0.3, 9, w - 0.3], out: 3, skin: "plain/white" });
+});
+
+// The false front that Yesler Hall got on Front Street, with one deep cornice on brackets.
+register("mill-street-hall-front", (kit, record) => {
+  const { up } = scene(record), [w, d] = record.size, h = w / 2, f = -d / 2, b = d / 2, brow = up(-37.6), eave = up(-41), ridge = up(-38.75), floor = up(-45.2);
+  const wood = { on: "clapboard", paint: "tan", trim: "white", foot: "boards" }, plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 2, bays: 3, window: "old" });
+  storefront(kit, [-h, f], [h, f], floor, "buff", "brown", 3, 1);
+  kit.wall([-h, f], [h, f], brow - floor, plain, { from: floor });
+  kit.wall([h, f], [h, b], eave, side);
+  kit.wall([h, b], [-h, b], eave, side, { gable: ridge - eave });
+  kit.wall([-h, b], [-h, f], eave, side);
+  kit.gable([-h, f + 0.4, h, b], eave, ridge - eave, { along: "v", over: 0.3, ends: [0, 0.2], skin: "roof/shingle", trim: "white" });
+  wing(kit, [-h, f], [h, f], floor, brow, 0.5, plain, "plain/white");
+  crown(kit, [-h, f], [h, f], brow, { at: [0.15, w * 0.25, w * 0.5, w * 0.75, w - 0.15], out: 0.85, high: 1.1 });
+  kit.fine(() => {
+    const p = kit.onWall([-h, f], [h, f]);
+    for (const x of [0.2, 0.5, 0.8]) sash(kit, p, w * x, up(-44.4), 0.85, 2.3, { cap: 0.2, trim: "plain/brown" });
+  });
+  shelter(kit, [-h, f], [h, f], up(-45), { posts: [0.3, w - 0.3], out: 2.8, skin: "plain/white" });
 });
 
 // What stands at the curb before the corner store: three poles, a lamp, the ramp down to the crossing, a bare tree.
