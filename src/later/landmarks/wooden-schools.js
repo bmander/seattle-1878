@@ -199,7 +199,7 @@ register("columbia-school", (raw) => raised(raw, 1, [0, -19], [[-13.8, -10], [13
   for (const y of [0.72, 2.98]) opening(kit, e, f, { x: 12.8, y, w: 0.85, h: 0.95, trim, ring: 0.12, bars: [1, 1] });
   const [, , g, h] = wing(back, 1, 8.25, [[-5.72, 5.02]], 0.72, [[2, 4], [6.6, 8.6]]);
   kit.fine(() => kit.bar(kit.onWall(g, h), 3.7, 6.2, 0, 2.6, 0.05, "plain/barn"));
-  kit.chimney([1.1, -4.8], eave + 3.6, eave + 6.1, { wide: 0.5, deep: 0.5, skin: "plain/iron" });
+  kit.chimney([4.2, 0.7], eave + 3.6, eave + 6.5, { wide: 0.5, deep: 0.5, skin: "plain/iron" });
   // The gabled porch between posts, with a fan of boards in its gable, and the broad steps round it.
   const p = [-4.45, -17.3, 3.15, -14.5], hi = 2.85, m = (p[0] + p[2]) / 2, top = 2.35;
   kit.solid(...p);

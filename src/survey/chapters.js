@@ -80,6 +80,7 @@ export const titles = {
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
   "waterfront-cabins": "The hillside from the bay, and the Hotel York",
   "court-house-hill": "Seventh Street down to Fifth, 1891",
+  "capitol-hill": "Capitol Hill and the lake, 1890 to 1903",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.

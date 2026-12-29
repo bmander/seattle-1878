@@ -88,6 +88,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.
 - `yards-mill-street.json`: the walks, the poles and the bare ground of Mill Street and of Front Street at James,
   from photographs DU to EA. The foot of James Street is here too, the rest of it in `streets.json`.
+- `yards-capitol-hill.json`: the lawn of Leschi Park, the stair from the inclined tramway and the fence of Columbia School, from photographs
+  JK, JL and JM. The tramway is in `carlines.json`, the walks in `streets.json`, the pond in `cleared.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at
   Cherry, from photographs DA and CZ.
