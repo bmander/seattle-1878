@@ -11,6 +11,7 @@
 // a sharp angle. Its curves and its windows are drawn after that as well as one can.
 import { register } from "./index.js";
 import { corners, onto, raised, volume } from "./public-parts.js";
+import { opening } from "./church-parts.js";
 
 // A wall of pieces with a round opening left out, for deep arches.
 function arched(kit, p, x0, x1, y0, y1, c, r, spring, skin) {
@@ -101,10 +102,12 @@ register("armory-hall", (raw) => raised(raw, 0.5, [0, -28.5], [[-12, -27.5], [12
 }));
 function c0(w) { return w / 2; }
 
-register("turner-hall", (raw) => raised(raw, 0.9, [0, -18], [[-8.5, -16.7], [10.3, -16.7], [10.3, 17], [-8.5, 17]], (kit) => {
-  const first = 4.4, eave = 9.4, rise = 4.8, trim = "tan", line = "plain/tan", rect = [-8.5, -16.7, 10.3, 17], w = 18.8;
+register("turner-hall", (raw) => raised(raw, 0.9, [0, -18], [[-8.5, -16.7], [10.3, -16.7], [10.3, 17.6], [-8.5, 17.6]], (kit) => {
+  const first = 4.4, eave = 9.4, rise = 4.15, trim = "tan", line = "plain/tan", rect = [-8.5, -16.7, 10.3, 17.6], w = 18.8;
   const wall = kit.facade({ on: "clapboard", paint: "buff", trim, storeys: 2, first, window: "tall", every: 4.6, corners: true, foot: "stone", lit: 0.3 }), none = { ...wall, every: 0, bays: 0 };
-  volume(kit, rect, 0, eave, { all: wall, front: null, back: { ...wall, every: 0, bays: 3 } }, { roof: "gable", rise, over: 0.4, ends: [-0.2, 0.4], trim });
+  volume(kit, rect, 0, eave, { all: wall, front: null, right: { ...none, paint: "weathered" }, back: { ...wall, every: 0, bays: 3 } }, { roof: "gable", rise, over: 0.4, ends: [-0.2, 0.4], trim });
+  // The west wall is dark and has a single window, in photographs EP and ET.
+  opening(kit, [10.3, -16.7], [10.3, 17.6], { x: 21.6, y: 0.7, w: 0.95, h: 3.1, trim: "white", ring: 0.1, bars: [2, 2] });
   // The false front: five bays with pilasters, above them steps and a round top.
   const a = [rect[0] - 0.2, rect[1] - 0.15], b = [rect[2] + 0.2, rect[1] - 0.15], l = w + 0.4, p = onto(kit, a, b), c = l / 2, sill = 10.3;
   kit.wall(a, b, sill, { ...none, bays: 5, window: "tall", top: "round", ground: "same" });
@@ -145,6 +148,6 @@ register("turner-hall", (raw) => raised(raw, 0.9, [0, -18], [[-8.5, -16.7], [10.
     kit.arch(a, b, { at: c, foot: 0, wide: 2.9, high: 4, thick: 0.4, out: 0.3, skin: line, sides: 14 });
   });
   kit.steps([a[0] + c, a[1]], [0, -1], { wide: 3.6, skin: "plank" });
-  volume(kit, [-8.5, 17, 10.3, 18.6], 0, 3.4, { all: { ...none, storeys: 1, first: 0 }, front: null }, { roof: "flat" });
+  volume(kit, [-8.5, 17.6, 10.3, 19.2], 0, 3.4, { all: { ...none, storeys: 1, first: 0 }, front: null }, { roof: "flat" });
   for (const v of [-4, 9]) kit.chimney([-7.6, v], eave, eave + 3.4);
 }));
