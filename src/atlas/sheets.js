@@ -1,10 +1,11 @@
 // What lies under the map: the ground, which mapGround.mjs has shaded in the build, and the
-// Sanborn maps as Web Mercator tiles, turned to the street grid.
+// Sanborn maps as Web Mercator tiles, turned to the street grid. harris.js draws the map of 1875.
 import { bytes } from "../bytes.js";
 import { gridUp, mercator, northUp, toScene } from "../coords.js";
 import { boxOf } from "../footprints.js";
 import { ALL, ARCHIVE, LOCAL, editions } from "../survey/sanborn.js";
 import { unpack } from "../survey/pointing.js";
+import { drawHarris } from "./harris.js";
 
 const scene = (z, x, y) => {
   const n = 2 ** z, lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
@@ -48,8 +49,9 @@ const alone = ({ scale }) => [16, 17, 18, 19].filter((z, i) => scale > [0, 1.1, 
 // `loaded` hears of every tile that arrives. It has to be the same function in every picture, or it
 // hears of one tile many times. The map keeps to the town that comes with the walk. A `single` plan
 // may lie anywhere, and fetches only its finest zoom. Says how many tiles were drawn and how many
-// are still to come.
+// are still to come. "harris" is one sheet, drawn as lines.
 export function drawSheets(g, view, year, loaded, single = false) {
+  if (year === "harris") return drawHarris(g, view, loaded);
   const { wide, high } = view, base = g.getTransform(), count = { drawn: 0, coming: 0 }, held = editions.includes(+year);
   const ground = [[0, 0], [wide, 0], [wide, high], [0, high]].map((p) => view.world(p)), zooms = single ? alone(view) : onMap(view);
   for (const z of zooms) {

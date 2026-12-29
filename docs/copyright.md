@@ -24,6 +24,7 @@ The pictures on the walls of the Stetson and Post Block are crops of these, tone
 
 These are old enough to be in the public domain in the United States.
 
+- **Map of the City of Seattle**, 1875, by S. C. Harris, from the print in the [Seattle Public Library](https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77). The walk has it drawn anew in lines.
 - **Fire insurance maps** of 1884, 1888 and 1893 by the Sanborn Map Company, from the [Library of Congress](https://www.loc.gov/item/sanborn09315_001/), by way of [bmander.com/seamap](https://bmander.com/seamap).
 - **Views from above** by [E. S. Glover, 1878](https://www.loc.gov/item/75696660/), and [Augustus Koch, 1891](https://www.loc.gov/resource/g4284s.pm009750/), from the Library of Congress.
 - **Sheets of the government**: the [U.S. Geological Survey of 1894](https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif) and the [Coast Survey of 1854](https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854).

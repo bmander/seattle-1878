@@ -12,7 +12,7 @@ import { evidence as found } from "../survey/buildings.js";
 import { lifeOf, sightThumb } from "../survey/inspector.js";
 import { heading } from "../survey/photoGeometry.js";
 import { dates, researchPanel } from "../survey/researchPanel.js";
-import { credits, editions } from "../survey/sanborn.js";
+import { credits, editions, harris } from "../survey/sanborn.js";
 import { listed } from "../survey/sightedBy.js";
 import { sightingsOf } from "../survey/sightings.js";
 import { SUMMER as FIRST, LAST, WALK, lifeLine } from "../time.js";
@@ -268,12 +268,16 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   const sign = (fill, text, className = "") => h("span", { className }, svg("svg", { viewBox: "0 0 13 12", "aria-hidden": true }, svg("path", { d: className ? "M3 6a3.5 3.5 0 1 1 7 0a3.5 3.5 0 1 1-7 0z" : "M6.5 1l5.5 10h-11z", fill })), text);
   $("pointsKey").prepend(...BANDS.map(([, color, text]) => sign(color, text)).reverse(), sign("none", "Seen from one side only", "wide"));
   $("evidenceKey").prepend(...Object.values(evidence).map(([color, words]) => { const i = h("i"); i.style.background = color; return h("span", {}, i, words); }));
-  $("papers").append(...[null, ...editions].map((edition) => {
-    const input = h("input", { type: "radio", name: "paper", id: "paper" + (edition ?? "None"), checked: !edition });
-    input.onchange = () => { show.paper = edition; $("mapCredits").hidden = !edition; view.draw(); };
-    return h("label", {}, input, edition ? "Sanborn " + edition : "None");
+  $("papers").append(...[null, "harris", ...editions].map((paper) => {
+    const input = h("input", { type: "radio", name: "paper", id: "paper" + (paper ?? "None"), checked: !paper }), { url, text } = paper === "harris" ? harris : credits;
+    input.onchange = () => {
+      show.paper = paper;
+      $("mapCredits").hidden = !paper;
+      $("mapCredits").replaceChildren(h("a", { href: url, target: "_blank", rel: "noopener" }, text));
+      view.draw();
+    };
+    return h("label", {}, input, !paper ? "None" : paper === "harris" ? "Harris 1875" : "Sanborn " + paper);
   }));
-  $("mapCredits").replaceChildren(h("a", { href: credits.url, target: "_blank", rel: "noopener" }, credits.text));
 
   // ---- the date and the view
   slider.min = FIRST;
