@@ -82,37 +82,58 @@ register("columbia-house", (kit, record, plan) => {
   kit.flat(path, eave + 0.45, "tarroof/tar");
   kit.band(path, eave, eave + 0.5, 0.02, brown, { top: false });
   kit.cornice([a, b, c], eave - 0.35, { high: 1, out: 0.75, skin: "brown", every: 0.85, closed: false });
-  for (const [x, y] of [[-3, 2.6], [5, 2.8]]) kit.chimney([x, y], eave + 0.4, eave + 1.7);
+  for (const [x, y] of [[-5.8, 0.2], [3.2, -3.1]]) kit.chimney([x, y], eave + 0.4, eave + 1.95);
 });
 
 // ---- The Eureka House. The ground floor is of brick and carries bays of two storeys. The
 // top of the side wall falls towards the back, and only two pairs of windows look west.
 register("eureka-house", (kit, record, plan) => {
-  const u = plan.q.w / 2, v = plan.q.d / 2, path = corners([-u, -v, u, v]), [a, b, c, d] = path, l = 2 * v, brick = 1.6, eave = 8.7, back = 8.55;
+  const u = plan.q.w / 2, v = plan.q.d / 2, path = corners([-u, -v, u, v]), [a, b, c, d] = path, l = 2 * v, brick = 1.6, eave = 8.7, back = 8, K = 12.8;
   const f = new Front(kit, a, b, { levels: [0, 2.35, eave], skin: WHITE, stone: "plain/white", foot: "brick/brick" });
   kit.wall(a, b, 2.35, kit.facade({ on: "brick", paint: "brick", trim: "bottle", ground: "shop", first: 2.35, door: 1, bays: 0, lit: 0.6 }));
   f.rect(0, 2 * u, 2.35, 9.5, WHITE);
   const face = kit.facade({ on: "clapboard", paint: "white", trim: "white", window: "sash", foot: "boards" });
   for (const x of [-u + 2.1, u - 2.1]) kit.bay([x, -v], "front", { wide: 3.4, out: 0.95, from: 2.45, high: eave - 2.5, facade: { ...face, first: 3.15 }, storeys: 2, roof: "flat" });
   for (const y of [2.75, 5.9]) sash(f, 2 * u / 2 - 0.45, 2 * u / 2 + 0.45, y, y + 1.9);
-  const slope = [[l, 9.5], [14.2, 8.95], [0, back]];
-  const top = (x) => (x > 14.2 ? 8.95 + ((x - 14.2) / (l - 14.2)) * 0.55 : back + (x / 14.2) * 0.4);
+  const slope = [[l, 9.7], [K, 9.2], [0, back]];
+  const top = (x) => (x > K ? 9.2 + ((x - K) / (l - K)) * 0.5 : back + (x / K) * 1.2);
   // Seen from outside, each side wall has its high end at the street.
-  const w = side(kit, d, a, 9.5, { corners: false }, { top: slope });
-  kit.wall(b, c, 9.5, face, { top: [[l, back], [l - 14.2, 8.95], [0, 9.5]] });
-  kit.wall(c, d, back, kit.facade({ ...face, storeys: 3, first: 2.6, bays: 3 }));
-  for (const [x0, x1, y0, y1] of [[10.95, 12.75, 6.1, 7.7], [14.25, 16.15, 4.4, 6.3]]) sash(w, x0, x1, y0, y1, { n: 2, hood: "" });
-  text(w, "EUREKA", 14.9, 17.05, 8.0, 0.85, { ink: "black", board: "white" });
-  text(w, "BAKERY", 17.2, 20.1, 7.85, 0.85, { ink: "black", board: "white" });
-  text(w, "AND", 15.3, 16.1, 7.0, 0.36, { ink: "black", board: "white" });
-  text(w, "CONFECTIONERY.", 16.2, 20.2, 6.9, 0.55, { ink: "black", board: "white" });
+  // Late in 1890 (CX) only the front part stood, 11.5 m deep, before the brick bakery of 1888.
+  // The map of 1893 has the house as deep as the lot. The year between is a guess.
+  const GREW = 1891.6, x9 = 8.4, y9 = v - x9, end9 = top(x9);
+  const w = new Front(kit, d, a, { levels: [1, 9.5], skin: WHITE, stone: "plain/white", wood: "white" });
+  const flank = kit.facade({ on: "clapboard", paint: "white", trim: "white", bays: 0, foot: "boards" });
+  kit.during(0, GREW, () => {
+    kit.wall([-u, y9], a, 9.5, flank, { top: [[l - x9, 9.7], [K - x9, 9.2], [0, end9]] });
+    kit.wall(b, [u, y9], 9.5, { ...face, bays: 3 }, { top: [[l - x9, end9], [l - K, 9.2], [0, 9.7]] });
+    kit.wall([u, y9], [-u, y9], end9, kit.facade({ ...face, storeys: 3, first: 2.6, bays: 3 }));
+    // The bakery: brick, one storey on a cellar, with a dark gable roof along the lot.
+    kit.block({ at: [-1.6, (y9 + v) / 2], size: [6.6, v - y9], high: 5, facade: kit.facade({ on: "brick", paint: "brick", trim: "brick", storeys: 2, first: 2.6, window: "sash", bays: 3 }), roof: "gable", ridge: "in", rise: 2.5, over: 0.3 });
+    kit.chimney([-1.6, y9 + 4.6], 6.8, 8.6, { skin: "plain/canvas" });
+  });
+  kit.during(GREW, 3000, () => {
+    kit.wall(d, a, 9.5, flank, { top: slope });
+    kit.wall(b, c, 9.5, face, { top: [[l, back], [l - K, 9.2], [0, 9.7]] });
+    kit.wall(c, d, back, kit.facade({ ...face, storeys: 3, first: 2.6, bays: 3 }));
+  });
+  for (const [x0, x1, y0, y1] of [[9.5, 11.4, 6.3, 8.05], [12.86, 14.77, 4.63, 6.6]]) sash(w, x0, x1, y0, y1, { n: 2, hood: "" });
+  // The name in three sizes: the first word rises to the right.
+  text(w, "EUREKA", 14.33, 16.5, 8.15, 0.95, { ink: "black", board: "white" });
+  text(w, "BAKERY", 16.68, 20.2, 8.0, 1.0, { ink: "black", board: "white" });
+  text(w, "AND", 14.9, 15.5, 7.2, 0.45, { ink: "black", board: "white" });
+  text(w, "CONFECTIONERY.", 15.62, 20.45, 7.12, 0.66, { ink: "black", board: "white" });
   // Below the bays the wall is of brick.
-  w.bar(0, l, Math.min(-0.3, kit.ground(-u, 0)) - 1.5, brick, 0.03, "brick/brick", { ends: false });
-  kit.plane([[-u, -v, 9.0], [u, -v, 9.0], [u, v - 14.2, 8.45], [-u, v - 14.2, 8.45]], "tarroof/tar");
-  kit.plane([[-u, v - 14.2, 8.45], [u, v - 14.2, 8.45], [u, v, 8.1], [-u, v, 8.1]], "tarroof/tar");
+  w.bar(x9, l, Math.min(-0.3, kit.ground(-u, 0)) - 1.5, brick, 0.03, "brick/brick", { ends: false });
+  kit.plane([[-u, -v, 9.2], [u, -v, 9.2], [u, v - K, 8.7], [-u, v - K, 8.7]], "tarroof/tar");
+  const low9 = end9 - 0.45;
+  kit.plane([[-u, v - K, 8.7], [u, v - K, 8.7], [u, y9, low9], [-u, y9, low9]], "tarroof/tar");
+  kit.during(GREW, 3000, () => {
+    w.bar(0, x9, Math.min(-0.3, kit.ground(-u, v)) - 1.5, brick, 0.03, "brick/brick", { ends: false });
+    kit.plane([[-u, y9, low9], [u, y9, low9], [u, v, 7.6], [-u, v, 7.6]], "tarroof/tar");
+  });
   // The backs of the side walls above the roof.
   for (const [s, turn] of [[-1, 1], [1, -1]]) {
-    const pts = [[-v, 9.0, 9.5], [v - 14.2, 8.45, top(14.2)], [v, 8.1, back]];
+    const pts = [[-v, 9.2, 9.7], [v - K, 8.7, 9.2], [y9, low9, end9]];
     for (let i = 1; i < 3; i++) {
       const [p, q] = [pts[i - 1], pts[i]], four = [[s * u, p[0], p[1]], [s * u, q[0], q[1]], [s * u, q[0], q[2]], [s * u, p[0], p[2]]];
       kit.quad(...(turn > 0 ? four : four.reverse()), WHITE);
@@ -124,7 +145,7 @@ register("eureka-house", (kit, record, plan) => {
     board(f, "MILLINERY", 7.2, 10.9, 1.85, 0.45, { ink: "black", board: "white", out: 1.0 });
     board(f, "EUREKA HOUSE", 0.6, 5.2, 1.85, 0.45, { ink: "black", board: "white", out: 0.25 });
   });
-  for (const [x, y] of [[-3.5, 7.8], [2.5, 6]]) kit.chimney([x, y], 8.1, 9.7);
+  for (const [x, y] of [[-3.6, -0.2], [2.5, -2.2]]) kit.chimney([x, y], 8.2, 9.9, { skin: "plain/canvas" });
 });
 
 // ---- The Shorey Block on Third. Two box bays, a board along the whole front over the
@@ -182,7 +203,13 @@ register("atkins-block", (kit, record, plan) => {
   kit.wall(d, a, eave, { ...face, bays: 4 });
   const w = side(kit, b, c, eave);
   for (const x of [3.85, 8.25, 12.55]) for (const top of [9.2, 6.1, 2.7]) sash(w, x, x + 0.9, top - 1.95, top, { hood: "" });
-  kit.hip([-u, -v, u, v], eave + 0.12, 2.85, { over: 0.6, trim: "white" });
+  kit.hip([-u, -v, u, v], eave + 0.12, 3.05, { over: 0.6, trim: "white" });
+  // Over the entrance a lower gable runs out to the street, with a cresting of its own.
+  kit.gable([-3.4, -v, 3.4, -v + 4.6], eave + 0.12, 1.55, { along: "v", over: 0.6, trim: "white" });
+  kit.wall([-3.4, -v], [3.4, -v], 0.12, kit.facade({ on: "clapboard", paint: "white", trim: "white", bays: 0 }), { from: eave, foot: 0, gable: 1.55, relief: false });
+  kit.fine(() => kit.screen([0, -v - 0.5, eave + 1.62], [0, -v + 2.6, eave + 1.62], 0.38, "cresting", "white"));
+  // A white cresting along the ridge, as CX shows it, and along the hip over the entrance.
+  kit.fine(() => kit.screen([0, -v + u, eave + 3.12], [0, v - u, eave + 3.12], 0.42, "cresting", "white"));
   const [x0, x1, y1, deck] = [1.2, u, v + 1.75, 4.6];
   kit.wall([x0, y1], [x0, v], eave - deck - 0.25, kit.facade({ on: "clapboard", bays: 0 }), { from: deck, foot: 0 });
   kit.wall([x1, y1], [x0, y1], eave - deck - 0.25, kit.facade({ on: "clapboard", storeys: 2, bays: 1, window: "slit" }), { from: deck, foot: 0 });
@@ -219,13 +246,14 @@ register("cruse-shop", (kit, record, plan) => {
   kit.wall(c, d, eave, face);
   kit.wall(d, a, eave, { ...face, bays: 1 });
   kit.lean([-u, -v, u, v], eave, eave + 0.9, { up: "front", over: 0.15 });
-  // The board: a heading and four lines of trades. The last line cannot be read.
+  // The board: a heading and three lines of trades. The last line cannot be read.
   const top = 8.1;
   kit.box([-u, -v - 0.12, eave], [u, -v, top], "boards/white", { under: true });
   const line = (words, x0, x1, z, high) => text(f, words, x0, x1, z, high, { ink: "black", board: "white", out: 0.14 });
   line("O. CRUSE & SON.", 0.9, l - 0.8, top - 0.85, 0.66);
-  line("BUILDERS & CONTRACTORS", 0.7, l - 0.6, top - 2.05, 0.85);
+  line("BUILDERS Contractors", 0.7, l - 0.6, top - 2.05, 0.85);
   line("Store Office and Saloon Fittings", 0.45, l - 0.5, top - 2.95, 0.62);
+  line("General Jobbing", 1.2, l - 1.2, top - 3.7, 0.5);
   kit.fine(() => {
     f.bar(-0.05, l + 0.05, top - 1.05, top - 0.95, 0.17, "plain/brown");
     f.bar(-0.05, l + 0.05, top - 0.02, top + 0.08, 0.2, "plain/white");

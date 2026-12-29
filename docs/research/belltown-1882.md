@@ -20,6 +20,10 @@ S663. It looks to 292 degrees on the compass and 8.4 degrees down. The lens take
 alone the place is known to about 6 m each way and the height to 4 m. The other two views and the heights
 printed at Front and Blanchard in 1888 narrow that to two or three metres.
 
+The brief of December 2026 found seven marks of BE 26 px off. Those marks had places of the old camera. The camera was right:
+57 marks now sit in it with a middle error of 1.4 px at 900 wide, the worst 3.3. The two other pictures of the fit are in the walk as well:
+IA, Watkins 5226, looks from the same hill over Lenora, with 28 marks at 1.3 px, and IB, Belltown from the water about 1881, with 73 at 0.4 px.
+
 An earlier fit took the large white building for a hall on the ground of Bell's hotel. Its errors were
 a third larger. The Odd Fellows' hall of the map of 1884, 18 m farther south, fits to 1.4 px.
 
@@ -84,6 +88,18 @@ In metres of the scene, where the printed 100 feet is -24.5.
   11 m from its place in the print. Both may be other sheds than those of the print.
 - **The white privy** behind the hall and the sheds between Blanchard and Bell are on no map.
 
+## The shapes
+
+`src/later/landmarks/belltown-1882.js` has the models of the later buildings, and the records of 1878 carry the rest under `looks`.
+
+- **124 Blanchard** has a ladder on the roof, a brick chimney out of the flat roof of its kitchen and white boards on the ridge.
+- **The stable** is of black boards under a pale roof, with one window of four panes.
+- **Five sheds** stand under roofs of new boards, nearly white in the sun, that fall to the east.
+- **The barn at 112 Bell** has a hatch over its door and an open lean-to with a brace.
+- **2335 Front** has a strip of small openings right below its eave. **The store at Battery** has a steep gable across its long roof.
+- **The north and west sides** of all of them are out of sight, and so is most of what faces Front. Those are guesses.
+- **The brush** covers the ground that it covers in the picture. `seattle/fits/fit_belltown_slope.py` strews it, and the single plant is a guess.
+
 ## The ground
 
 The ground of 1878 lay 1.5 to 5 m too low about Front and Bell, and up to 2.5 m too high on the slope
@@ -99,8 +115,8 @@ there. The tall firs begin beyond the hall. The camera does not show how far nor
 ## Open
 
 - The name of whoever lived at 124 Blanchard.
-- A white house with a porch at about (-512, 1108), between the carpenter's shop BN0506 and Front. The map of
-  1884 has the shop 6 m away from it.
+- The white house with a porch below Front, VV0008. Its foot meets the ground of the model at (-504, 1083). Its distance rests on that
+  ground alone. An earlier note here had it 26 m farther along the line of sight.
 - The long building behind the hall toward Battery, with a dark porch, and the houses at First and Cedar.
 - The hill in Second Street beside the camera. The model has it at 11 m, 5 m above the ground under the camera, and no
   corner of BE measures it.

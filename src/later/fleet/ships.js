@@ -180,6 +180,8 @@ export function squareRigger(b, spec, fine, sign) {
       for (const [k, w] of [[0.36, 0.86], [0.5, 0.74], [0.59, 0.7], [0.73, 0.53], [0.85, 0.38]]) yard(b, [m.at(z + high * k)[0] + 0.55, 0, z + high * k], beam * w * (last ? 0.82 : 1), fine, { brace: 0.1 * (i % 2 ? 1 : -1), r: 0.17 * w + 0.03, sail: o.sails ?? true });
       if (fine) for (const side of both) for (const [k, w] of [[0.36, 0.84], [0.59, 0.68], [0.73, 0.51]]) rope(b, [m.at(z + high * k)[0] + 0.55, side * beam * w * (last ? 0.82 : 1), z + high * k], m.at(z + high * min(0.98, k + 0.2)), 0.014);
       for (const side of both) rope(b, [s - 3.6, side * beam * 0.49, h.rail(s)], m.at(z + high * 0.8), 0.022);
+      // courses: the lower sails of the masts before the last are set, as on a ship that gets under way.
+      if (o.courses && !last) for (const [k0, k1, w0, w1] of [[0.1, 0.345, 0.8, 0.82], [0.375, 0.485, 0.8, 0.7]]) b.surface("cream", [0, 0.25, 0.5, 0.75, 1].map((v) => [-1, -0.5, 0, 0.5, 1].map((x) => { const y = z + high * mix(k0, k1, v); return [m.at(y)[0] + 0.7 + 1.5 * (1 - x * x) * Math.sin(Math.PI * (0.15 + 0.75 * (1 - v))), x * beam * mix(w0, w1, v), y]; })));
     }
     if (kind === "f" || last) {
       const run = min(long * 0.2, i === n - 1 ? s - 0.5 : long * 0.23);

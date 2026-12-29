@@ -180,7 +180,11 @@ def bend(x, y, h):
     road = w.ravel() > 0
     plain = bent.copy().ravel()
     plain[road] = RBFInterpolator(here, level, neighbors=30, kernel="linear")(grid[road])
-    return mix(bent, plain.reshape(h.shape), w)
+    out = mix(bent, plain.reshape(h.shape), w)
+    # Single points of the grid that must lie below a later street or lot, and move nothing around them.
+    for p, q, feet, _ in levels["under"]["points"]:
+        out = np.where((x == p) & (y == q), np.minimum(out, feet * 0.3048 + ZERO - TIDE), out)
+    return out
 
 
 # The mouth of Elliott Bay, well clear of its shores, from Duwamish Head round to Smith Cove.
