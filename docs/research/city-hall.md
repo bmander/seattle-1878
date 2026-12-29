@@ -67,6 +67,9 @@ roof of the porch in ES, 9.5. The porch in ER has a frieze where ES has the boar
 CC, taken from the bay and fitted by itself, has the eave 0.5 m lower than these six say. EP looks from far off, and its
 place is good to about 15 m along the line of sight.
 
+The cameras of EP and ER have since been solved again with corners of the town, in `seattle/fits/fit_yesler_city_hall.py`. This fit still uses both pictures for
+the sizes of the hall, but no longer writes their cameras.
+
 ## The lens of ET
 
 The marks of ET were all on the hall, 50 to 75 m from the camera. They fit from nearer by with a wider lens as well as from farther off with a
@@ -78,7 +81,8 @@ Two places that are not in the fit test it. The west end of the ridge of Trinity
 one pixel of 700 across. The tower of the Coppins Water Works, which should show at 592 pixels from the left, is not to be seen, so it may have been gone by then.
 
 Turner Hall, the long dark roof at the right, is 20 pixels farther left in the picture than in the model, about 3 m. No camera
-that fits the hall and the hill closes that gap, so it lies in the place of Turner Hall or in that of the hall. It is still open.
+that fits the hall and the hill closes that gap, so it lies in the place of Turner Hall or in that of the hall. It is still open. The houses on Fourth and James
+are beside their place in the same way, by 1.3 to 2 m, see [Yesler Way and the City Hall](yesler-city-hall.md).
 
 ## The ground
 
@@ -91,4 +95,4 @@ the map of 1893 leaves room for Jefferson Street down to Yesler. It is a street 
 
 The colours. The trim is much darker than the walls in EP, EQ and ER, and light in EO. The back of the hall and its south side, the jail, the vaults and the
 heater have their plan from the maps only. That everything on the map of 1893 came at once in 1890 is a guess too. EP shows
-shops in the wedge between Jefferson and Yesler, and the corner of one is in ER. No map covers them, and they are not in the scene.
+shops in the wedge between Jefferson and Yesler, and the corner of one is in ER. They are in the scene now, see [Yesler Way and the City Hall](yesler-city-hall.md).

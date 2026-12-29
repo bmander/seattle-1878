@@ -191,6 +191,26 @@ register("ych-alley-dwelling", (kit, record, plan) => {
   kit.solid(l, -D + 0.1, -W, D - 2);
 });
 
+// The shed in the hollow behind the hardware row, in EP between the row and the dwelling: a high open lean-to under a roof of loose
+// boards that falls to the west, dark below, with a pale board on end and slats beside it. Its sides away from EP are guessed.
+register("ych-plank-shed", (kit, record, plan) => {
+  const W = plan.q.w / 2, D = plan.q.d / 2, H = record.wall, rise = record.rise;
+  const wall = kit.facade({ on: "boards", paint: "brown", trim: "brown", bays: 0, foot: "boards" });
+  const [F, R, B, L] = sides(-W, -D, W, D), z = (u) => H + rise * (W - u) / (2 * W);
+  under(kit, ...F, H + rise, H, wall); kit.wall(...R, H, wall); under(kit, ...B, H, H + rise, wall); kit.wall(...L, H + rise, wall);
+  slope(kit, [-W - 0.15, -D - 0.15, W + 0.25, D + 0.15], z(-W - 0.15), z(W + 0.25), "timber/weathered");
+  kit.fine(() => {
+    for (let i = 0; i < 9; i++) {
+      const u = -W + 0.1 + (i * (2 * W + 0.1)) / 8, a = -D - 0.1 - 0.35 * kit.rand(), b = D + 0.75 * kit.rand() - 0.2;
+      kit.beam([u, a, z(u) + 0.1], [u + 0.2 * (kit.rand() - 0.5), b, z(u) + 0.1], 0.24, 0.07, kit.chance(0.45) ? "timber/plank" : "timber/weathered");
+    }
+    // To the west the first bay is open, then the board on end, then slats.
+    bars(kit, ...R, [[0.1, 1.4, 0, H - 0.35, 0.04]], "plain/black");
+    bars(kit, ...R, [[1.45, 1.72, H - 1.75, H + 0.35, 0.12], [1.25, 1.45, H - 1.75, H - 0.4, 0.1]], "plain/white");
+    for (const y of [0.55, 1.35, 2.2]) bars(kit, ...R, [[1.75, 2 * D - 0.4, H - y - 0.17, H - y, 0.08]], "timber/plank");
+  });
+});
+
 // The wedge between Jefferson, Third and Yesler. Its shops are in EP, EQ and ER and on no map of their time; that of 1905 has
 // the lines of the lot. u runs along Yesler, v into the lot. M gives a place in metres from the west tip along Yesler.
 // The Hair Store at the west end: a false front to the west, an open shop with an awning under a plain wall, and the wall of

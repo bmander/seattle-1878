@@ -150,6 +150,8 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
 - [The court house of 1882, later City Hall](city-hall.md)
+- [Yesler Way and the City Hall, 1895 to 1902](yesler-city-hall.md)
+- [The hill above Fifth Avenue in photograph EP](yesler-city-hall-hill.md)
 - [Newell's mill in South Seattle](newell-mill.md)
 - [The Bay View Brewery and the trestle of the South Canal](bay-view-brewery.md)
 - [Grant Street · the cottages on the tide flats](grant-street.md)
