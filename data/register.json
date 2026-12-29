@@ -6077,35 +6077,35 @@
     -0.56723
    ],
    [
-    -144.54833,
-    -1083.15904,
-    15.0,
-    8.1,
-    -0.56723
+    -165.77,
+    -1067.149,
+    9.0,
+    4.2,
+    -2.13803
    ],
    [
-    -132.43476,
-    -1092.06193,
-    11.0,
-    9.4,
-    -0.56723
+    -140.463,
+    -1088.844,
+    8.0,
+    9.0,
+    -2.13803
    ],
    [
-    -135.81975,
-    -1097.37529,
-    11.0,
-    3.2,
-    -0.56723
+    -140.572,
+    -1099.624,
+    9.1,
+    7.4,
+    -2.13803
    ],
    [
-    -152.30173,
-    -1097.1906,
-    8.2,
-    12.6,
-    -0.56723
+    -144.636,
+    -1104.327,
+    3.0,
+    5.0,
+    -2.13803
    ]
   ],
-  "notes": "The five footprints group the holder house, two gables, lean-to and coal shed. AS of October 1880 shows them side by side. The places across the view follow its corrected camera, within about 3 metres. The distance, the sizes, the wharf outline and the shoreline path are estimates.",
+  "notes": "The five footprints group the holder house, a low shed on piles before it, the furnace house with its stack, a long shed and its lean-to. AS of October 1880 shows them side by side. The places across the view and the heights follow its corrected camera, within about 3 metres. The distances, the depths, the wharf outline and the shoreline path are estimates.",
   "mesh": "town",
   "walk": "gasworks",
   "views": [
@@ -6152,14 +6152,14 @@
   "district": "Gas Cove",
   "parts": [
    [
-    17.05619,
-    -996.99507,
-    10.7,
-    8.55,
+    9.94109,
+    -992.34368,
+    9.0,
+    7.4,
     -0.56723
    ]
   ],
-  "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (268, 292) of the photograph. The place follows the corrected camera of AS, at the distance where the hillside meets the foot of the house. That distance, the rear wall and presence in May 1878 remain uncertain.",
+  "notes": "The high pale gable above the pair of roofs at left in AS. Its west peak falls near pixel (252, 312) of the photograph. The place follows the corrected camera of AS, at the distance where the hillside meets the foot of the house. That distance, the depth, the rear wall and presence in May 1878 remain uncertain.",
   "mesh": "town",
   "walk": "uppermain",
   "views": [
@@ -6174,21 +6174,21 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -20.84121,
-    -1015.53657,
-    10.1,
-    7.4,
+    -32.03323,
+    -1004.25656,
+    8.4,
+    7.0,
     1.00356
    ],
    [
-    -17.28689,
-    -1009.02682,
-    4.9,
-    4.7,
+    -29.49163,
+    -998.40589,
+    4.8,
+    4.2,
     -0.56723
    ]
   ],
-  "notes": "The broad roof below the white gable in AS, with a lower part at its left. The sightline passes just north of Main at the distance used here, which is a guess. The house is set about 3 metres above its foot in the picture, to follow the hillside. The model borrows this later appearance for May 1878.",
+  "notes": "The broad roof below the white gable in AS, with a lower part at its left and a porch at its right. The house is set just north of Main Street, a distance that is a guess. The hillside there is lowered by about 2.5 metres to meet its foot in the picture, and the foot still stands about 1.4 metres above it. The model borrows this later appearance for May 1878.",
   "mesh": "town",
   "walk": "uppermain",
   "views": [
@@ -6203,21 +6203,21 @@
   "district": "Gas Cove",
   "parts": [
    [
-    -125.84862,
-    -1035.19478,
-    7.2,
+    -126.97694,
+    -1036.9659,
+    3.0,
     4.5,
     1.00356
    ],
    [
-    -130.53127,
-    -1043.47564,
-    4.6,
-    3.3,
+    -131.17603,
+    -1044.48771,
+    4.0,
+    4.4,
     -0.56723
    ]
   ],
-  "notes": "Two small roofs in AS rise beside the pale fence near the water. Glover draws small buildings west of the works. The match and the positions along the sightlines are uncertain.",
+  "notes": "Two small roofs in AS rise beside the pale fence near the water. Bushes hide the left side of the first, so its length may be greater. Glover draws small buildings west of the works. The match and the positions along the sightlines are uncertain.",
   "mesh": "town",
   "walk": "coveyard",
   "views": [

@@ -327,7 +327,7 @@ await check("the gas works", () => {
   }
   assert(!world.valid(...uv(437,-320)),"Water between the piers");
   for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1086,452],[1156,477],
-                  [679,327,"S050"],[249,324,"S451"],[437,350,"S452"],[739,476,"S453"],[795,494,"S453"]]],
+                  [679,327,"S050"],[249,324,"S451"],[355,380,"S452"],[739,476,"S453"],[795,494,"S453"]]],
                                   ["AU",1500,[[982,430],[997,430],[1302,383,"S050"]]]]){
     const q=photos.find(p=>p.letter===letter);
     for(const [x,y,expected=site.id] of targets){
