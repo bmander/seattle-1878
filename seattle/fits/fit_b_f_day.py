@@ -14,7 +14,10 @@ eaves of the school, the feet of houses on the maps of 1893 and 1908, the trestl
 lake, the shore of the lake, and what both plates show at their common edge.
 
 The ground on the far shore is known on a coarse grid only, and the churches of Edgewater come out some
-seven pixels high. With other weights for these marks the eye moves by up to 50 m along the slope."""
+seven pixels high. With other weights for these marks the eye moves by up to 50 m along the slope.
+None of them says how high it is above the ground. The stumps and trunks before it do: they come out as
+thick as in life, half a metre to a metre, when it stands some seven metres over the ground of the walk,
+and a fifth of that at two. The coarse grid may miss a brow there, or he stood on a stump or a log."""
 import json
 import sys
 from math import atan2
@@ -159,7 +162,7 @@ def pair():
             k = np.argmax((z-c[2])/far)
             parts.append([(project(c, [x[k], y[k], z[k]+1.5], SIZE['FH'])[0, 1]-v)/5])
         stands = ground(q[0], q[1])[0]
-        parts.append([(q[2]-stands-2.5)/2, q[5]/.008, q[8]/.008])
+        parts.append([q[2]-stands-7, q[5]/.008, q[8]/.008])
         return np.concatenate([np.ravel(p) for p in parts])
     r = least_squares(off, [815, 4069, 29, .708, -.077, -.02, .03, -.05, .03, 901], x_scale=[50, 50, 5, .05, .02, .02, .05, .02, .02, 100], diff_step=1e-4, loss='soft_l1', max_nfev=200)
     c, e = cams(r.x)
