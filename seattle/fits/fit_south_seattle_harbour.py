@@ -5,7 +5,7 @@
                                                                  and data/later/records/landmarks-south-seattle-harbour.json,
                                                                  and the single parts of these in data/later/south-seattle-harbour.json
 
-Run it after fit_tide_flats_1896 and fit_south_flats, whose cameras it takes. In FG a thing lies where the ray through its
+Run it after fit_tide_flats_1896 and fit_south_seattle_harbour_views, whose cameras it takes. In FG a thing lies where the ray through its
 foot meets the mud. The slope of the mud comes from the front of the wharf of the Oregon Improvement Co. on the map of 1888,
 whose burnt piles are the field in the picture, and from posts of a usual thickness near the eye. The water of that
 hour stood some 1.5 m below the high tide of the scene, which would cover most of the mud. So the scene has the
@@ -16,9 +16,11 @@ import json
 import sys
 
 import numpy as np
+from scipy.interpolate import RectBivariateSpline
 
 from seattle.paths import DATA
 from seattle.tools import later_photographs
+from seattle.tools.later_photographs import GRID
 
 OUT = DATA/'later/ground/yards-south-seattle-harbour.json'
 RECORDS = DATA/'later/records/landmarks-south-seattle-harbour.json'
@@ -272,12 +274,281 @@ def before_the_eye():
     return rows
 
 
+# --- FD and FE. East and north in metres from the origin of the scene. The plats of the tide lands follow them.
+FLAT = GRID[:2, :2]
+NORTH = 57.5                                        # The turn of a house whose front looks east.
+TIDE = dict(FD=-54.68, FE=-55.35)                   # From fit_south_seattle_harbour_views.
+HIGH_TIDE, MADE = -54.65, -52.7
+SEEN_1901 = dict(built=[1896.42, 1901.9], start=1901.0, gone=[1901.9, None])
+SEEN_1898 = dict(built=[1893.5, 1900.0], start=1898.0, gone=[1901.9, None])
+
+
+BRUSH = []
+HILL = DATA/'later/south-seattle-harbour-hill.json'
+
+
+def east_north(p):
+    return FLAT.T@np.asarray(p, float)[:2]
+
+
+def scene(e, n):
+    return [round(float(v), 1) for v in FLAT@(e, n)]
+
+
+def at_east(cam, u, v, east):
+    """Where a pixel lies if it is so far east."""
+    way = cam.ray(u, v)
+    return cam.at+way*(east-east_north(cam.at)[0])/east_north(way)[0]
+
+
+# Piles in the water by themselves: the middle, the top, the water and the width, in pixels.
+def dark_spots(letter, land, lower, least):
+    """Narrow upright spots darker than what is round them, below the line of the land and above that of the brush."""
+    import cv2
+    from seattle.paths import PUBLIC
+    scan = cv2.imread(str(PUBLIC/f'survey/later/{letter}.jpg'), 0)
+    dark = cv2.medianBlur(scan, 21).astype(np.float32)-scan
+    dark = cv2.GaussianBlur(cv2.resize(dark, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC), (3, 9), 0)
+    count, label, stats, _ = cv2.connectedComponentsWithStats((dark > 22).astype(np.uint8), connectivity=4)
+    out = []
+    for i in range(1, count):
+        x, y, w, h = stats[i][:4]/4
+        u, v = x+w/2, y+h
+        if v > np.interp(u, *zip(*land))+1 and v < np.interp(u, *zip(*lower)) and 2.5 <= h and h >= .8*w and w <= 5.5 and stats[i][4] > 35 and dark[label == i].max() > least:
+            out.append((round(float(u), 1), round(float(y), 1), round(float(v), 1), round(float(w), 1)))
+    return out
+
+
+# Those of the head of the long row and of the twelve that the search does not find, in FD.
+BY_HAND = [(430.3, 223.5, 228, 2), (431.7, 224, 228.5, 2), (433.5, 223.5, 227.5, 2), (434.5, 227, 231, 2), (436.5, 225, 230, 2), (438, 228, 232, 2), (606, 217, 226.5, 1.6), (610.5, 223, 228.5, 1.6), (615.5, 224, 230, 1.6), (620, 225, 231.5, 1.6),
+           (516, 287.5, 294, 2), (519, 288, 295, 2), (522.5, 291, 301, 2.2), (537, 303, 309.5, 2.5), (541, 306, 312, 2.5), (521.5, 262, 270, 1.6), (588, 216.5, 222.5, 2)]
+# A house or shed: its left and right side and its top in FD, how far east its front is, how deep it is, its roof, the rise of that, and words.
+SHEDS = [
+    ('XB0241', 'Dark mill with four rows of windows', 'warehouse', (418.5, 448.5, 178), -100, 16, dict(roof='gable', ridge='across', rise=2.5, storeys=4, paint='brown', trim='white'), 'Four rows of six pale windows stand out of a dark front.', 'the depth, the walls and the back'),
+    ('XB0242', 'Low shed on the west shore of the new land', 'shed', (343, 355.5, 163.5), -690, 9, dict(roof='flat', storeys=2, paint='brown'), 'It stands by itself at the edge of the land, with a mast on it.', 'the depth'),
+    ('XB0243', 'Shed among the mills', 'warehouse', (525, 543.5, 175.5), -300, 14, dict(roof='gable', ridge='across', rise=3, storeys=2, paint='brown'), 'Its roof is a level line.', 'the distance, the depth and all below the roof'),
+    ('XB0244', 'Mill with a band of windows', 'warehouse', (550.5, 574.5, 173), -300, 18, dict(roof='gable', ridge='across', rise=3, storeys=3, paint='weathered', trim='white'), 'A row of pale windows runs along its front, 8 pixels below the roof.', 'the distance, the depth and all below the windows'),
+    ('XB0245', 'Long shed among the mills', 'warehouse', (575, 611, 175), -340, 16, dict(roof='gable', ridge='across', rise=3, storeys=2, paint='brown'), 'Its roof is a long line. FE has all of its length.', 'the distance, the depth and all below the roof'),
+    ('XB0246', 'House with an open front among the mills', 'warehouse', (657.5, 688, 167.7), -400, 22, dict(roof='flat', storeys=3, paint='weathered', trim='brown'), 'It has a flat dark roof, a dark post in the middle and a bright opening.', 'the distance and the depth'),
+    ('XB0247', 'Large pale house at the north of the mills', 'warehouse', (738.5, 772, 162.5), -450, 26, dict(roof='flat', storeys=4, paint='tan', trim='brown'), 'A pale front with a dark edge along its roof, cut off by the side of the picture.', 'the distance, the depth and the north end'),
+    ('XB0248', 'Gabled mill beside the elevator', 'warehouse', (485, 512.5, 180), -200, 34, dict(roof='gable', ridge='in', rise=5.5, storeys=2, paint='brown'), 'A wide dark gable with a bright patch of roof beside it.', 'the distance, the depth and all below the roof'),
+    ('XB0249', 'Tall dark building on the new land', 'warehouse', (69, 86.5, 149.5), -650, 20, dict(roof='flat', storeys=6, paint='brown', trim='tan', tall=.8), 'Three rows of lights cross its dark front. Its foot is behind the edge of the land.', 'the depth, the back, and what it was'),
+    ('XB0240', 'Low dark shed on the west shore of the new land', 'shed', (0, 33, 166.6), -690, 10, dict(roof='flat', storeys=1, paint='brown'), 'It lies along the shore at the left edge of the picture, with thin masts behind it.', 'the depth, the south end, and that it is no hull of a ship'),
+    ('XB0251', 'Dark low building beside the trestle', 'warehouse', (0, 23.5, 187), -62, 12, dict(roof='flat', storeys=2, paint='brown'), 'It stands at the left edge of the picture, on the far side of the trestle.', 'the depth, the walls and the south end'),
+]
+# The bright walls of small houses on the made land: left, right, top and foot in FD.
+WALLS = [(690, 696, 180, 189.5), (716.5, 721.5, 184, 188.5), (593, 605, 193, 198), (682, 692, 194, 199), (730, 735, 190, 196), (747, 759, 190, 197.5), (547, 552.5, 192, 199), (653.5, 658, 185, 187.5), (703, 712, 195, 198), (471, 479, 177.5, 181)]
+
+
+def harbour():
+    """The ground records and the things of FD and FE."""
+    fd, fe = Camera('FD'), Camera('FE')
+    ground, things = [], []
+    flat = lambda ring: [v for e, n in ring for v in scene(e, n)]
+
+    def land(id, name, ring, dates, **words):
+        """A flat yard. It has spots and no level, as the bank of a level yard would run far out over the deep water."""
+        spots = [[*scene(e, n), MADE] for e in range(-735, 330, 15) for n in range(-2690, -1430, 15) if inside(e, n, ring)]+[[*scene(*p), MADE] for p in ring]
+        ground.append(dict(id=id, name=name, kind='yard', surface='dirt', fade=.5, step=9, outline=flat(ring), spots=spots, **dates, **words))
+
+    # The made land. In FE it ends some 2150 m south of the origin of the scene. In FD it runs on beyond the left edge.
+    land('XB0221', 'Made land south of the town, about 1899', [(-24, -2004), (30, -1963), (101, -1829), (195, -1842), (285, -1821), (311, -1788), (287, -1714), (200, -1620), (145, -1553), (151, -1440), (-150, -1440), (-330, -1590), (-540, -1660), (-566, -1840), (-570, -1960), (-520, -2130), (-397, -2146), (-302, -2056), (-200, -2050)], SEEN_1898 | dict(gone=[1900.0, 1901.9], end=1901.0),
+         why='FE and FD both have this land. Its east shore comes out the same in the two within 15 m, and EZ of about 1898 has its corner within 30 m of there.', guessed='start, the height, and the north and west sides, which no picture shows', sources=['photograph FE', 'photograph FD', 'photograph EZ'])
+    land('XB0222', 'Made land south of the town, about 1901', [(-24, -2004), (30, -1963), (101, -1829), (195, -1842), (285, -1821), (311, -1788), (287, -1714), (200, -1620), (145, -1553), (151, -1440), (-150, -1440), (-330, -1590), (-540, -1660), (-566, -1840), (-640, -1960), (-712, -2080), (-705, -2281), (-680, -2407), (-690, -2563), (-690, -2680), (-200, -2680), (-199, -2446), (-213, -2264), (-220, -2159), (-200, -2050)], SEEN_1901,
+         why='FD of about 1901 has a wide flat land behind the trestle, where FE has water. Both of its shores are read. It takes the place of XB0221.', guessed='start, the height, and the south end beyond the edge of the picture', sources=['photograph FD', 'photograph FE'])
+    ground.append(dict(id='XB0223', name='Bulkhead of the made land', kind='wall', width=.4, line=[scene(*p) for p in [(-24, -2004.5), (30.5, -1963.5), (101.5, -1829.5), (195, -1842.6), (285.5, -1821.5), (311.6, -1788), (287.6, -1714)]], level=-51.9, **SEEN_1898,
+                       why='The east shore of the made land is a straight dark edge in FD and FE.', guessed='start, and that boards hold it', sources=['photograph FD', 'photograph FE']))
+    # The trestle in the line of First Avenue South.
+    line = 3.0
+    ground.append(dict(id='XB0224', name='Trestle in the line of First Avenue South', kind='deck', level=-51.4, piles=True, outline=flat([(line-5, -1735), (line+5, -1735), (line+5, -2680), (line-5, -2680)]), **SEEN_1898 | dict(start=1897.0),
+                       why='A long trestle runs due north across FD and FE. It comes out 7 m west of the line of Commercial Street on the map of 1893, which is First Avenue South, and that is within the error.', guessed='start, the width, both ends, and that it carried the avenue', sources=['photograph FD', 'photograph FE']))
+    # The track on piles behind the shore in FE, buried by 1901.
+    ground.append(dict(id='XB0225', name='Trestle west of First Avenue South', kind='deck', level=-51.4, piles=True, outline=flat([(-185, -2055), (-177, -2055), (-99, -1866), (-107, -1866)]), **SEEN_1898 | dict(gone=[1900.0, 1901.9], end=1901.0),
+                       why='FE shows light between its piles. In FD of about 1901 the ground is filled.', guessed='start, end and width', sources=['photograph FE', 'photograph FD']))
+    # The wharf with the huts, a spur of the trestle to West Seattle.
+    ground.append(dict(id='XB0226', name='Wharf with huts on the bay', kind='deck', level=-51.4, piles=True, outline=flat([(-1012, -2300), (-990, -2300), (-990, -2040), (-1012, -2040)]), **SEEN_1898 | dict(start=1896),
+                       why='EV, EZ, FD and FE have a low dark line with huts on it, which leaves the trestle to West Seattle and runs due north.', guessed='start and width', sources=['photograph FD', 'photograph FE', 'photograph EV', 'photograph EZ']))
+    huts = [('XB0227', 'Dark huts beside the trestle to West Seattle', (201, 229, 155.5), dict(rise=2.5, roof='gable', ridge='across')), ('XB0228', 'Small hut on the wharf in the bay', (247.5, 254, 156), dict(rise=1.5, roof='gable', ridge='across')),
+            ('XB0229', 'Round dark roof at the end of the wharf in the bay', (305.5, 322.5, 153), dict(rise=6.5, roof='hip'))]
+
+    def shed(id, name, kind, box, east, deep, more, why, guessed, floor=MADE, dates=SEEN_1901, sources=('photograph FD',), longer=0):
+        u0, u1, top = box
+        a, b = at_east(fd, u0, top, east), at_east(fd, u1, top, east)
+        n0, n1, high = east_north(a)[1], east_north(b)[1], float((a[2]+b[2])/2)-floor
+        n1, rise = n1+longer, more.get('rise', 0)
+        things.append(dict(id=id, name=name, kind=kind, at=scene(east-deep/2, (n0+n1)/2), size=[round(float(n1-n0), 1), deep], turn=NORTH, floor=floor, wall=round(high-rise, 1), porch='none', chimneys=0, walls='frame', **more, **dates,
+                           evidence=dict(place='photograph', size='photograph', shape='photograph'), why=why, guessed='start, '+guessed, sources=list(sources)))
+    for id, name, box, more in huts:
+        shed(id, name, 'shed', box, -995, 11, dict(storeys=1, paint='brown', **more), 'FD and FE both have it, at the same place within 40 m.', 'the depth, the walls and what it was', -51.3, SEEN_1898 | dict(start=1896), ('photograph FD', 'photograph FE'))
+    for row in SHEDS:
+        both = row[0] in ('XB0245', 'XB0246', 'XB0248')
+        shed(*row[:-2], row[-2]+(' FE has it too, and that gives the distance.' if both else ''), row[-1].replace('the distance, ', '') if both else row[-1], floor=-51.3 if row[4] == -62 else MADE,
+             dates=SEEN_1898 if both else SEEN_1901, sources=('photograph FD', 'photograph FE') if both else ('photograph FD',), longer=52 if row[0] == 'XB0245' else 0)
+    for i, (u0, u1, top, foot) in enumerate(WALLS):
+        a, b = fd.on(u0, foot, MADE), fd.on(u1, foot, MADE)
+        east, (n0, n1) = float(east_north((a+b)/2)[0]), (east_north(a)[1], east_north(b)[1])
+        high = (foot-top)*np.hypot(*(a-fd.at)[:2])/fd.f
+        things.append(dict(id=f'XB0{252+i}', name='Small white house on the made land', kind='shed', at=scene(east-4, (n0+n1)/2), size=[round(float(max(n1-n0, 3)), 1), 8], turn=NORTH, floor=MADE, storeys=1, wall=round(float(high)*.8, 1), rise=round(float(high)*.3, 1), roof='gable', ridge='across', paint='white',
+                           porch='none', chimneys=0, walls='frame', **SEEN_1901, evidence=dict(place='photograph', size='photograph', shape='guess'), why='A bright wall among the dark roofs of FD. The land has its height, so its foot gives the distance.', guessed='start, the depth, the roof, and that it is a house and not a stack of boards', sources=['photograph FD']))
+    def lone(id, name, dates, why, guessed, sources, make):
+        p = Piece.__new__(Piece)
+        p.cam, p.parts = fd, []
+        p.at = make(p)
+        things.append(dict(id=id, name=name, kind='shed', model='south-harbour-read', at=[round(float(v), 1) for v in p.at[:2]], size=[2.0, 2.0], turn=0, floor=round(float(p.at[2]), 2), storeys=1, roof='flat', walls='frame', **dates, evidence=dict(place='photograph', size='photograph', shape='photograph'), why=why, guessed=guessed, sources=sources, parts=p.parts))
+
+    def stacks(p):
+        p.at = np.array([*scene(-380, -1700), MADE])
+        for u, top, wide in ((638, 168.5, 1.6), (647.3, 167.5, 1.6), (576, 172.5, .9), (620.5, 171.5, .7), (722, 158, 1.8), (731.5, 156, 1.2), (726.5, 164, 1.6)):
+            q = at_east(fd, u, top, -350)
+            p.parts.append(['post', p.local(q)[:2], -.5, round(float(q[2]-MADE), 2), wide, 'plain/iron'])
+        return p.at
+    lone('XB0231', 'Stacks and masts among the mills', SEEN_1901, 'Seven dark uprights stand over the roofs of FD.', 'start, the distance, and which of them are stacks and which are masts of ships', ['photograph FD'], stacks)
+
+    def tank(p):
+        p.at = np.array([*scene(-645, -2411), MADE])
+        a, b = at_east(fd, 95, 158, -645), at_east(fd, 104.5, 158, -645)
+        mid, half, high = (a+b)/2, float(np.hypot(*(b-a)[:2]))/2, float(a[2]-MADE)
+        for k in range(12):
+            t = np.radians([k*30, k*30+30])
+            q = [[mid[0]+half*np.cos(w), mid[1]+half*np.sin(w)] for w in t]
+            p.plane([[*q[0], MADE-.5], [*q[1], MADE-.5], [*q[1], MADE+high], [*q[0], MADE+high]], 'boards/brown')
+            p.plane([[*q[0], MADE+high], [*q[1], MADE+high], [*mid[:2], MADE+high+1.2]], 'tarroof/tar')
+        for v, thick in ((152, .7), (160.5, 2.5), (166, 3)):
+            p.beam(at_east(fd, 86, v, -650), at_east(fd, 100 if v == 152 else 95.5, v, -650), 3 if v > 155 else .6, thick, 'plain/brown')
+        p.beam(at_east(fd, 100, 151.5, -650), at_east(fd, 100, 158, -650), .5, .5, 'plain/brown')
+        return p.at
+    lone('XB0232', 'Tank beside the tall dark building', SEEN_1901, 'A round dark tank stands at the north side of XB0249 in FD, with a beam between the two.', 'start, that it is round, and what it was', ['photograph FD'], tank)
+
+    def chute(p):
+        p.at = np.array([*scene(-100, -2038), MADE])
+        for u0, u1, top, foot in ((415.5, 417.6, 179, 190), (414.6, 416, 174, 180), (411.7, 414, 190, 195)):
+            a, b = at_east(fd, u0, top, -99), at_east(fd, u1, foot, -99)
+            lo, hi = np.minimum(a, b), np.maximum(a, b)
+            p.parts.append(['box', p.local(lo-[.4, .4, 0]), p.local(hi+[.4, .4, 0]), 'plain/white'])
+        return p.at
+    lone('XB0233', 'White upright beside the dark mill', SEEN_1901, 'A narrow bright upright in three pieces stands at the south side of XB0241 in FD.', 'start, and what it was', ['photograph FD'], chute)
+
+    def dark(p):
+        p.at = np.array([*scene(-62, -2205), HIGH_TIDE])
+        for u0, u1, top in ((209, 225, 197), (218, 238, 194), (230, 298, 190.5)):
+            a, b = at_east(fd, u0, top, -62), at_east(fd, u1, top, -62)
+            p.beam([*((a[:2])), (a[2]+HIGH_TIDE)/2], [*b[:2], (b[2]+HIGH_TIDE)/2], 9, round(float(a[2]-HIGH_TIDE), 2), 'plain/pile')
+        for u in (240, 245, 250, 255, 260, 268):
+            a = at_east(fd, u, 178, -62)
+            p.parts.append(['post', p.local(a)[:2], 0, round(float(a[2]-HIGH_TIDE), 2), .4, 'timber/pile'])
+        return p.at
+    lone('XB0234', 'Dark stack beside the trestle', SEEN_1901, 'A long black mass with a sloping south end stands behind the trestle in FD, with thin posts over it.', 'start, the depth, and what it was: timber, coal or earth', ['photograph FD'], dark)
+
+    def pipes(p):
+        p.cam, p.at = fe, np.array([*fe.on(50, 236, HIGH_TIDE)[:2], HIGH_TIDE])
+        for way in ([(26, 220.5), (45, 223.5), (58, 226), (63, 228), (60, 230), (45, 232.5), (25, 234.5), (0, 236.3)], [(97, 230), (80, 232.5), (66, 234), (54, 237), (49, 239.5), (53, 242.5)]):
+            at = [fe.on(u, v, TIDE['FE'])*[1, 1, 0]+[0, 0, HIGH_TIDE+.3] for u, v in way]
+            for a, b in zip(at, at[1:]):
+                p.beam(a, b, 2.2, .7, 'plain/pile')
+        return p.at
+    lone('XB0235', 'Two dark curves on the water', SEEN_1898 | dict(gone=[1900.0, 1901.9], end=1901.0), 'FE has two bent dark lines on the water south of the made land. A dredge sends its mud through a pipe that floats on the bay, and such a pipe lies in bends.', 'start, end, and that they are pipes of a dredge', ['photograph FE'], pipes)
+
+    def along(line, wide, deep, every=None):
+        def make(p):
+            p.at = np.array([*np.mean(line, axis=0)[:2], -51.45])
+            p.parts.append(['trestle', [p.local([*q[:2], -51.5]) for q in line], wide, deep]+([every] if every else []))
+            return p.at
+        return make
+    lone('XB0263', 'Timbers of the trestle in the line of First Avenue South', SEEN_1898 | dict(start=1897.0), 'FD has light between its bents, some 6 m apart.', 'start, the thickness of the timbers, and both ends', ['photograph FD', 'photograph FE'], along([scene(line, -1990), scene(line, -2680)], 9.6, .9, 6))
+    lone('XB0264', 'Timbers of the wharf with huts', SEEN_1898 | dict(start=1896), 'The wharf is a dark line in FD and FE.', 'start and the thickness of the timbers', ['photograph FD', 'photograph FE'], along([scene(-1001, -2300), scene(-1001, -2040)], 21, .9, 12))
+    way = next(r for r in json.loads((DATA/'later/ground/railways.json').read_text()) if r['id'] == 'T-terminal-out')['line']
+    for id, part in (('XB0265', way[9:15]), ('XB0266', way[14:])):
+        lone(id, 'Timbers of the trestle to West Seattle', dict(built=[1889.45, 1890.95], start=1890.5, gone=[1901.9, None]), 'The trestle is a dark line across the bay in FD and FE. Its place is that of the track T-terminal-out.', 'start and the thickness of the timbers', ['photograph FD', 'photograph FE'], along(part, 4.4, 1.3, 12))
+
+    def heaps(p):
+        p.at = np.array([*scene(-330, -2330), MADE])
+        for u, v, wide in ((84, 179, 3), (89, 178.5, 3), (95, 178, 2.5), (105, 178.5, 5), (110.5, 178, 3), (116, 179, 4), (121, 178.5, 3), (127, 179.5, 5), (134, 180, 5), (143, 180.5, 5), (156, 181, 6), (165, 181, 7), (170, 180.5, 5), (184, 181.5, 7), (193, 181, 3), (204, 182.5, 8)):
+            p.beam(fd.on(u-wide/2, v+1, MADE)+[0, 0, .8], fd.on(u+wide/2, v+1, MADE)+[0, 0, .8], 3, 1.8, 'plain/canvas')
+        return p.at
+    lone('XB0267', 'Pale heaps on the made land', SEEN_1901, 'A row of pale heaps lies on the bare land in FD.', 'start, the depth of the heaps, and what they are', ['photograph FD'], heaps)
+
+    brush = []
+    for u, top in ((5, 340), (30, 356), (60, 358), (95, 354), (125, 362), (165, 330), (185, 326), (205, 322), (235, 334), (262, 320), (285, 314), (310, 322), (345, 352), (390, 376), (425, 362), (450, 350), (478, 328), (505, 314), (532, 318), (560, 312), (585, 296), (612, 272), (632, 288), (655, 276), (680, 272), (705, 290), (722, 246), (745, 262), (764, 272)):
+        far = 13+(u % 4)
+        q = fd.at+fd.ray(u, top)*far
+        brush.append([round(float(q[0]), 1), round(float(q[1]), 1), round(float(q[2]), 1)])
+    BRUSH[:] = brush
+
+    # The white house on the shore north of the elevator at West Seattle.
+    a = fd.on(163.3, 133.3, HIGH_TIDE)
+    b = fd.on(170, 133.3, HIGH_TIDE)
+    far = 4130/np.hypot(*(a-fd.at)[:2])
+    a, b = (fd.at+(q-fd.at)*[far, far, 0]+[0, 0, 0] for q in (a, b))
+    wide = float(np.hypot(*(b-a)[:2]))
+    things.append(dict(id='XB0236', name='White house on the shore north of the elevator', kind='mill', at=[round(float(v), 1) for v in ((a+b)/2)[:2]], size=[round(wide, 1), 14], turn=round(float(np.degrees(np.arctan2(*(b-a)[1::-1]))), 1), floor=-51.6, storeys=4, wall=19, rise=1.5, roof='gable', ridge='across', paint='white', porch='none', chimneys=0,
+                       walls='frame', piles=True, **SEEN_1898 | dict(start=1896), evidence=dict(place='photograph', size='photograph', shape='photograph'), why='A bright tall block in FD and in EZ, 63 pixels to the right of the tower of the elevator in FD. It stands where its ray meets the shore of the model.', guessed='start, the depth, and what it was', sources=['photograph FD', 'photograph EZ']))
+
+    def ramp(p):
+        p.at = np.array([*things[-1]['at'], -51.6])
+        p.beam(*(fd.at+fd.ray(u, v)*4130 for u, v in ((169.5, 130), (176, 125.8))), 3, 2.5, 'plain/white')
+        return p.at
+    lone('XB0268', 'Ramp of the white house', SEEN_1898 | dict(start=1896), 'A bright slanting line climbs away from the house in FD.', 'start, and that it is a ramp', ['photograph FD'], ramp)
+    # The low white roof south of the elevator at West Seattle, in the line of the houses of LW0040.
+    way = np.array([-.454, -.891])
+    a, b = (np.array([-3929, -609])+way*s for s in (118, 52))
+    things.append(dict(id='XB0269', name='Low white shed south of the elevator', kind='warehouse', at=[round(float(v), 1) for v in (a+b)/2], size=[66.0, 16], turn=243, floor=-51.6, storeys=1, wall=6, rise=2.5, roof='gable', ridge='across', paint='white', porch='none', chimneys=0, walls='frame', piles=True, **SEEN_1898 | dict(start=1896),
+                       evidence=dict(place='photograph', size='photograph', shape='photograph'), why='A low bright shed runs from pixel 80 to pixel 101 in FD, on the left of the tower. EZ has it as a pale line.', guessed='start and the depth', sources=['photograph FD']))
+
+    # The piles.
+    def field(p, cam, spots, tide, east=None):
+        at = [cam.on(u, v, tide) if east is None else at_east(cam, u, v, east) for u, _, v, _ in spots]
+        p.at = np.array([*np.mean(at, axis=0)[:2], HIGH_TIDE])
+        for q, (u, top, _, wide) in zip(at, spots):
+            d = float(np.hypot(*(q-cam.at)[:2]))
+            p.parts.append(['post', p.local(q)[:2], -5, round(float(np.clip(cam.at[2]+cam.ray(u, top)[2]*d-HIGH_TIDE, .5, 4.5)), 2), round(float(np.clip(wide*d/cam.f*.4, .3, .6)), 2), 'timber/pile'])
+        return p.at
+    spots = dark_spots('FD', [(0, 203), (440, 206), (475, 209), (600, 212), (660, 216), (700, 224), (768, 234)], [(0, 214), (290, 214), (310, 224), (380, 224), (381, 300), (430, 300), (480, 292), (500, 300), (545, 312), (550, 240), (585, 230), (650, 242), (651, 200), (768, 200)], 38)
+    spots = sorted({s for s in spots if not any(abs(s[0]-q[0]) < 1.6 and abs(s[2]-q[2]) < 4 for q in BY_HAND)} | set(BY_HAND))
+    row = lambda s: s[2] < 214 and s[0] < 470 and abs(east_north(fd.on(s[0], s[2], TIDE['FD']))[0]-97.3) < 20
+    spots = [s for k, s in enumerate(spots) if not k or s[0]-spots[k-1][0] > .8 or s[2] > 214]
+    west, rest = [s for s in spots if row(s)], [s for s in spots if not row(s)]
+    dates = SEEN_1898
+    why = 'Read one by one in FD, where they meet the water. The rows run due north and due west within what can be measured, as the plats of the tide lands do.'
+    lone('XB0237', 'Long row of piles in the water, running north', dates, why+' FE has six of them too. A pixel is 13 m of distance here, so all are set on the line that fits them best.', 'start and the thickness', ['photograph FD', 'photograph FE'], lambda p: field(p, fd, west, TIDE['FD'], 97.3))
+    lone('XB0238', 'Rows of piles in the water, running west', dates, why+' FE has the rows too.', 'start and the thickness', ['photograph FD', 'photograph FE'], lambda p: field(p, fd, rest, TIDE['FD']))
+    spots = [s for s in dark_spots('FE', [(0, 270), (235, 270), (236, 262), (380, 262), (430, 257), (480, 259), (535, 255), (600, 250), (700, 250), (768, 250)], [(0, 275), (248, 275), (249, 304), (688, 304), (690, 268), (735, 266), (736, 200), (768, 200)], 22) if not (300 < s[0] < 352 and s[2] < 268)]
+    shore = [(20+u/6, 189.8, 191.4, 1.3) for u in (48, 62, 78, 92, 108, 125, 165, 180, 195, 215, 270, 285, 300, 325, 600, 625, 640, 675, 700, 730, 760, 790, 815, 830, 855, 880, 900, 925, 960, 985, 1010, 1040, 1090, 1120, 1180, 1215, 1240, 1270, 1290)]
+    lone('XB0279', 'Row of piles along the shore of 1901', SEEN_1901, 'A row of dark dots stands in the strip of water between the trestle and the made land in FD.', 'start, and how far they stand from the shore', ['photograph FD'], lambda p: field(p, fd, shore, TIDE['FD'], -192))
+
+    def poles(p):
+        p.at = np.array([*scene(line, -2350), -51.4])
+        for u in (124, 129, 144, 169, 201, 206.7):
+            q = at_east(fd, u, 189.5, line-4)
+            p.parts.append(['post', p.local(q)[:2], -.1, round(float(q[2]+51.4), 2), .25, 'timber/pile'])
+        return p.at
+    lone('XB0262', 'Poles on the trestle in the line of First Avenue South', SEEN_1901, 'Six thin uprights stand on the trestle in FD.', 'start, and that they are poles', ['photograph FD'], poles)
+    lone('XB0239', 'Piles in the water north of the ruined sawmill', dates, 'Read one by one in FE, where they meet the water. FD does not reach so far to the right.', 'start and the thickness', ['photograph FE'], lambda p: field(p, fe, spots, TIDE['FE']))
+    hill = json.loads(HILL.read_text())
+    level = lambda x, y: float(RectBivariateSpline(hill['x0']+10*np.arange(len(hill['z'])), hill['y0']+10*np.arange(len(hill['z'][0])), np.array(hill['z'])).ev(x, y))
+    ground.append(dict(id='XB0219', name='Brush on the edge of the hill', kind='plants', sort='shrub', at=[[x, y, round(min(max(z-level(x, y), .8), 6), 1), 3] for x, y, z in BRUSH], built=[1893.5, 1901.9], start=1899, gone=[1901.9, 1903.9], end=1903,
+                       why='Bushes stand along the lower edge of FD. The height of each comes from its top in the picture.', guessed='start, end, and how far each stands from the eye, some 15 m', sources=['photograph FD']))
+    print(len(west), len(rest), len(spots), 'piles of FD and FE')
+    return ground, things
+
+
+def ships():
+    """Where the ships of FD lie, for data/later/fleet.json."""
+    fd = Camera('FD')
+    for name, u0, u1, v, top in (('bark with four masts', 531, 577, 157, 130.5), ('schooner', 667, 693, 156.5, 146.5)):
+        a, b = (fd.on(u, v, TIDE['FD']) for u in (u0, u1))
+        d = np.hypot(*((a+b)/2-fd.at)[:2])
+        print(name, 'middle', ((a+b)/2)[:2].round(), 'long', round(float(np.hypot(*(b-a)[:2])), 1), 'the way from its left end to its right', round(float(np.degrees(np.arctan2(*(b-a)[1::-1]))), 1), 'masts', round(float((v-top)*d/fd.f), 1))
+
+
 def lines(path, rows):
     path.write_text('[\n'+',\n'.join(json.dumps(r, ensure_ascii=False) for r in rows)+'\n]\n')
 
 
 def main(write=False):
     rows, things = tide_flats(), before_the_eye()
+    for old, new in zip((rows, things), harbour()):
+        old.extend(new)
+    ships()
     for r in things:
         print(r['id'], r['name'], r['at'], r['size'], 'floor', r['floor'], r.get('wall', ''), len(r.get('parts', '')))
     print(len(rows), 'records,', sum(len(r['at']) for r in rows if r['kind'] == 'plants'), 'posts')

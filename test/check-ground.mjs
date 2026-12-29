@@ -139,11 +139,11 @@ if (!sample) for (const [x, y, feet] of [[-82, -879, 47], [1, -930, 82], [82, -9
   assert(Math.abs(world.height(x, y) - (-55 + feet * 0.3048)) < 0.45, `${feet} feet at ${x}, ${y}: ${world.height(x, y)}`);
 }
 // A yard with measured spots passes through them where nothing is laid over it.
-for (const { record, ring } of plan.terraces) {
+for (const { record, ring, start } of plan.terraces) {
   if (!record.spots) continue;
   const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
   const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
-  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
+  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, Math.max(1893, start + 0.01)) - z)).sort((a, b) => a - b);
   // A small yard has few spots, but a good part of them must lie clear of its edge.
   assert(inside.length > Math.min(40, record.spots.length / 4) && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
   console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
