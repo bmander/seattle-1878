@@ -47,6 +47,8 @@ def plan(east, north):
 ACADEMY = dict(NW=plan(-5.18, 14.08), NE=plan(11.8, 14.27), closet=plan(14.2, 13.89), wing=plan(23.14, 5.07), recess=plan(-5.27, 5.89), pavilion=plan(-7.74, 5.73), tower=plan(-2.8, .45), SW=plan(-4.99, -15.26))
 A, T = 'JA0373', 'tower of the academy'
 SCHOOL = dict(east=(405.1, -1668.1), west=(361.9, -1679.1))
+# The cabin by the track in JX, as the map has it. Its record has since taken its width from JX.
+CABIN = dict(north=(-588.8, -845.9), south=(-592.0, -849.0))
 # House, corner, level, pixel, and whether the mark is held back.
 MARKS = dict(
     JS=[('JA0378', 'NE', 'eave', 951, 667, True), ('JA0378', 'NE', 'eave', None, 667), ('JA0202', 'NW', 'eave', 1172, 695), ('JA0202', 'SW', 'eave', 1196, None), ('JA0202', 'NW', 'foot', 1172, 754),
@@ -70,8 +72,8 @@ MARKS = dict(
         (A, 'NE', 'lower belt', 164, 763), (A, 'closet', 'upper belt', 130, 665, True), (A, 'closet', 'lower belt', 130, 762, True), (A, 'recess', 'cornice', 523, 542), (A, 'recess', 'upper belt', 521, 671),
         (A, 'recess', 'lower belt', 518, 771), (A, 'pavilion', 'cornice', 566, 537), (A, 'pavilion', 'upper belt', 564, 672), (A, 'pavilion', 'lower belt', 560, 772), (T, 'tower', 'tip', 585, 85)],
     JX=[(T, 'tower', 'tip', 536.5, 130), ('PS0355', 'NW', 'eave', 106, 355), ('PS0355', 'NW', 'foot', 106, 411), ('PS0355', 'SW', 'eave', 284, 355), ('PS0356', 'SW', 'eave', 377, 345),
-        ('PS0356', 'SW', 'foot', 377, 408, True), ('PS0648', 'SW', 'eave', 774.5, 328), ('PS0648', 'SW', 'foot', 774.5, 385), ('PS0647', 'NW', 'eave', 805.5, 362), ('PS0647', 'NW', 'foot', 805.5, 403),
-        ('PS0647', 'SW', 'eave', 853, 364, True), ('PS0664', 'NW', 'top', 830, 312), ('PS0664', 'SW', 'top', 905, 312, True), ('PS0672', 'NW', 'top', 956, 329), ('PS0672', 'NW', 'foot', 956, 374),
+        ('PS0356', 'SW', 'foot', 377, 408, True), ('PS0648', 'SW', 'eave', 774.5, 328), ('PS0648', 'SW', 'foot', 774.5, 385), ('PS0647', 'north', 'eave', 805.5, 362), ('PS0647', 'north', 'foot', 805.5, 403),
+        ('PS0647', 'south', 'eave', 853, 364, True), ('PS0664', 'NW', 'top', 830, 312), ('PS0664', 'SW', 'top', 905, 312, True), ('PS0672', 'NW', 'top', 956, 329), ('PS0672', 'NW', 'foot', 956, 374),
         ('PS0672', 'SW', 'top', 1015, 329, True), ('PS0672', 'SW', 'foot', 1015, 375, True), ('LW0071', 'left', 'foot', 1339, None), ('LW0071', 'right', 'foot', 1425, None)])
 # Metres from the camera across the plat, height (from the camera or from the datum), pixel, trust in pixels.
 # The mountain is 4392 m high and 94 km off. The bend of the earth takes 610 m of it away.
@@ -115,8 +117,8 @@ class Fit:
     def spot(records, photo, house, corner):
         if house in (A, T):
             return ACADEMY[corner]
-        if corner in SCHOOL:
-            return SCHOOL[corner]
+        if corner in SCHOOL | CABIN:
+            return (SCHOOL | CABIN)[corner]
         rings = later.rings(records[house])
         if corner in ('left', 'right'):
             ring = np.concatenate(rings[:1+len(records[house].get('wings') or [])])-START[photo][:2]

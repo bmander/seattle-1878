@@ -67,6 +67,7 @@ export const titles = {
   "sammis-studio": "Inside the gallery of Sammis, 1864",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
+  "south-of-jackson": "South of Jackson Street",
   "glover-print": "The rest of the town · Glover’s print of 1878",
 };
 

@@ -149,5 +149,5 @@
 "JS": {"there": ["JA0202", "JA0203", "JA0377", "JA0378", "LH0030", "LH0010", "JA0389", "JA0391", "JA0392", "JA0418"], "note": "South from the court house over the snow."},
 "JT": {"there": ["JA0202", "JA0203", "JA0377", "JA0378", "JA0176", "JA0177", "JA0183", "JA0576"], "note": "The academy has its spire."},
 "JU": {"there": ["JA0576", "JA0894", "JA0361"], "not yet": ["JA0408"], "note": "Open ground lies where 314 South Eleventh stands on the map of 1888."},
-"JX": {"there": ["PS0355", "PS0356", "PS0647", "PS0648", "PS0664", "PS0672", "LW0071"], "note": "The academy stands on the hill with its spire."}
+"JX": {"there": ["XF0001", "XF0002", "PS0647", "PS0651", "PS0661", "XF0003", "XF0004", "XF0005", "XF0006", "XF0007", "PS0659", "LW0071"], "not yet": ["PS0663"], "note": "The academy stands on the hill with its spire. The sheds of the sash works lie open where the carpenter shop stands on the map of 1888."}
 }
