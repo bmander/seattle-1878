@@ -166,7 +166,7 @@ The four corner rays in `src/survey/photoGeometry.js` use the right, up and forw
 
 ## The limits of the scene
 
-The button with an **i** has **Model quality**, maps of the scene by place and year. **Fit** shows how precise it is, **Detail** how much was made for each place, and **Both** which buildings are in the right place and look like themselves. Click a building or a square to read what is known of it. The control points are on the map of the fit. [Model quality](precision.md) explains it.
+The button with an **i** has **Model quality**, which unfolds maps of the scene by place and year. **Fit** shows how precise it is, **Detail** how much was made for each place, and **Both** which buildings are in the right place and look like themselves. Click a building or a square to read what is known of it. The control points are on the map of the fit. [Model quality](precision.md) explains it.
 
 One can walk wherever something is modelled: First Hill, the streets to Lake Union, Belltown, Beacon Hill, the beach at Marion, and the wharves. The limits are the tide line, the walls of buildings, and 150 m from the nearest building or street. The coal wharf at Pike and the wharves above are open to their ends.
 

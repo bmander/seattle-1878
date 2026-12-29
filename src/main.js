@@ -545,16 +545,10 @@ function wire() {
   };
   $("cache").onclick = () => $("live").click();
   if (params.get("tiles") === "1") $("live").click();
-  $("about").onclick = () => {
-    input.reset();
-    const ear = viewer.camera.position;
-    const meters = Math.round(ear.distanceTo(mill[2].at));
-    const cut = Math.round(millLevel(ear)), idle = Math.round(millLevel(ear, false));
-    // The estimate is for the evening of 1878, and that sounds only in the years around it.
-    $("millEstimate").hidden = !evening(when.now);
-    $("millEstimate").textContent = `From where you stand, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts.`;
-    $("notes").showModal();
-    // How precise the scene is, for those who ask.
+  // How good the model is, for those who unfold it. Its maps load only then.
+  function showQuality() {
+    const open = () => $("notes").open && $("quality").open;
+    if (!open()) return;
     aboutPrecision ??= import("./precision/panel.js").then(({ precisionPanel }) => precisionPanel($("precision"), {
       go(at, year) { $("notes").close(); step(at, null, year); },
       // Before the later town has come, one stands beside the place.
@@ -570,7 +564,19 @@ function wire() {
       $("precision").replaceChildren("The precision map did not load. Close this and open it again to try once more.");
       aboutPrecision = null;
     });
-    aboutPrecision.then((panel) => panel?.show(when.now));
+    aboutPrecision.then((panel) => open() && panel?.show(when.now));
+  }
+  $("quality").ontoggle = showQuality;
+  $("about").onclick = () => {
+    input.reset();
+    const ear = viewer.camera.position;
+    const meters = Math.round(ear.distanceTo(mill[2].at));
+    const cut = Math.round(millLevel(ear)), idle = Math.round(millLevel(ear, false));
+    // The estimate is for the evening of 1878, and that sounds only in the years around it.
+    $("millEstimate").hidden = !evening(when.now);
+    $("millEstimate").textContent = `From where you stand, ${meters} m from Yesler’s saw, the mill alone would reach about ${cut} dBA during a cut and ${idle} dBA between cuts.`;
+    $("notes").showModal();
+    showQuality();
   };
   for (let b of document.querySelectorAll(".close")) b.onclick = () => b.parentElement.close();
   $("film").onchange = invalidate;
