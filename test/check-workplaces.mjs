@@ -51,7 +51,7 @@ await check("what did not come is fetched again later", async () => {
   } finally { globalThis.setTimeout = wait, console.warn = warn; }
 });
 await check("the houses that one can go into", () => {
-  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, exchange, telegraph, hotel, phonograph, studio] = all;
+  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, exchange, telegraph, hotel, phonograph, studio] = all, express = all.at(-1);
   const sheets = [scene.getObjectByName("Dark doors"), scene.getObjectByName("Dark door of the hotel"), scene.getObjectByName("Dark lights of the tower")];
   const at = (year, x, y) => (when.set(year), Object.assign(pose, { x, y }), all.forEach((p) => p.meanwhile?.()), all.filter((p) => p.needed()).map((p) => p.name));
   assert.deepEqual(at(1893.33, -352, -600), [], "The opening needs none of them");
@@ -61,6 +61,8 @@ await check("the houses that one can go into", () => {
   assert.deepEqual(sheets.map((s) => s.visible), [true, true, true]);
   assert(at(1892, ...SITE.at).includes("phonograph") && !at(1880, ...SITE.at).includes("phonograph") && at(1903.4, ...SITE.at).includes("phonograph"), "The row stands from 1881 to the end of the walk");
   assert.deepEqual(at(1878.33, 95, 300), []);
+  assert.deepEqual([at(1890.95, -470, -500).includes("express"), at(1889, -470, -500).includes("express")], [true, false], "The train of the Northern Pacific");
+  assert(express.has("express") && !power.has("express"));
   assert.deepEqual([at(SAT, -555, -809), at(1864.2, -555, -809), at(1878.33, -555, -809)], [["studio"], [], []], "The gallery of Sammis");
   assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && telegraph.has("telegraph") && !telegraph.has("exchange") && hotel.has("lobby") && !hotel.has("toString") && studio.has("portrait") && !studio.has("lobby") && phonograph.has("phonograph") && phonograph.has("victrola") && !phonograph.has("lobby"));
   assert(NEAR > 260 + 100, "The front of the exchange is made at 260 m");

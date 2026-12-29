@@ -90,6 +90,8 @@ export class Locomotive {
 
   // What the gauges show.
   get pressure() { return max(0, pressureAt(this.boiler.t)); }
+  // The fire that the stack shows.
+  get smoke() { return this.fire; }
   get level() {
     // The glass stands at the back. On a rising grade the water runs back into it.
     const lean = this.line.grade(this.s - this.spec.length / 2, 3);
@@ -167,7 +169,11 @@ export class Locomotive {
   }
 
   crew(dt) {
-    const { ctl, hands, spec, fire } = this;
+    this.signals(dt);
+    if (this.fireman) this.tend(dt);
+  }
+  signals(dt) {
+    const { ctl } = this;
     // Whistle signals to the brakemen. One short, down brakes. Two, off brakes.
     if (ctl.whistle > 0.3 && this.pressure > 60) {
       this.tooting += dt;
@@ -188,8 +194,10 @@ export class Locomotive {
     }
     if (this.crewed || this.brakesTo === 1)
       this.brakes += clamp(this.brakesTo - this.brakes, -dt / 4, dt / 7);
-    if (!this.fireman) return;
-    // The fireman: a charge at a time, the feed by the glass, the blower when she lags.
+  }
+  // The fireman: a charge at a time, the feed by the glass, the blower when she lags.
+  tend(dt) {
+    const { ctl, hands, spec, fire } = this;
     hands.wait -= dt;
     if (hands.t > 0) {
       hands.t -= dt;
@@ -332,6 +340,9 @@ export class Locomotive {
     return mass * g * (stiff + 0.55 * abs(this.line.curve(at)));
   }
 
+  // What the engine herself drags.
+  stiffness() { return this.drag(this.spec.mass, this.v, this.s); }
+
   run(dt) {
     if (this.held) {
       this.v = this.rim = 0;
@@ -351,7 +362,7 @@ export class Locomotive {
     const pull = this.hill(this.s, spec.length, spec.mass) + (this.coupled ? this.load() : 0) + (lead && this.loadBefore());
     const shoes = min(0.17, grip * 0.92) * spec.braked * g * ctl.brake ** 1.2;
     const carShoes = this.brakes * this.trainMass * g * 0.085;
-    const resist = this.drag(spec.mass, this.v, this.s) + shoes +
+    const resist = this.stiffness() + shoes +
       (this.coupled ? this.drag(train, this.v, rake.s - this.rakeLength / 2) + carShoes : 0) +
       (lead && this.drag(lead, this.v, (this.s + this.nose) / 2) + this.brakes * lead * g * 0.085) + (this.wrecked === "track" ? M * g * 0.5 : 0);
     const mover = (force, v, m) => {

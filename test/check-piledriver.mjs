@@ -24,6 +24,7 @@ import { sea, tideAt } from "../src/tide.js";
 import { town1878 } from "./town1878.mjs";
 import waterfront from "../data/later/ground/waterfront.json" with { type: "json" };
 import { check, finish, near } from "./kit/check.mjs";
+import { canvas, listeners, main, nodes, store } from "./kit/elements.mjs";
 
 const { abs, hypot, max, min, round } = Math;
 const { town } = town1878();
@@ -445,24 +446,8 @@ await check("the voice is loud when it strikes, still when nothing moves, and ne
 });
 
 // --- A visitor. ---
-const nodes = {}, listeners = {}, node = (tag) => {
-  const names = new Set(), q = {
-    tag, hidden: true, textContent: "", title: "", children: [], append(...a) { q.children.push(...a); }, replaceChildren(...a) { q.children = a; q.textContent = a.map((x) => x.textContent ?? "").join(""); }, setAttribute() {}, removeAttribute() {}, toggleAttribute() {}, blur() {}, closest: () => null, addEventListener() {},
-    classList: { toggle(name, on = !names.has(name)) { names[on ? "add" : "delete"](name); }, add: (name) => names.add(name), remove: (name) => names.delete(name), contains: (name) => names.has(name) },
-    style: { setProperty() {} }, dataset: {}, getContext: painter,
-  };
-  Object.defineProperty(q, "firstChild", { get: () => q.children[0] });
-  return q;
-};
-const { createElement } = document, painter = () => createElement().getContext(), main = node();
-globalThis.HTMLElement = class {};
-Object.assign(document, { querySelector: (q) => (q === "main" ? main : null), getElementById: (id) => (nodes[id] ??= node()), createElement: node, body: node() });
-const store = {};
-globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
-Object.assign(globalThis, { innerWidth: 1280, innerHeight: 800 });
 const { pileDriving } = await import("../src/piledriver/driving.js");
 const { guideEdge, guideOutline } = await import("../src/machinery/guide.js");
-const canvas = { style: {}, addEventListener(type, f) { (listeners[type] ??= []).push(f); } };
 function visitor() {
   const pose = { x: deck.edge[0], y: deck.edge[1], z: deck.z, yaw: 0, pitch: 0, zoom: 1 }, stood = [];
   const api = { invalidate() {}, rotate(yaw, pitch) { Object.assign(pose, { yaw, pitch }); }, still() {}, forget() {}, changed() {}, spot() {}, fly() {}, zoom() {}, stand(at, yaw) { stood.push(at); Object.assign(pose, { x: at[0], y: at[1], z: deck.z, yaw }); } };

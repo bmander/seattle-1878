@@ -9,7 +9,7 @@ import { BELL, BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR,  RINGS, TALLY, WOOD 
 // of the boiler, and what one carries from one place to another. Each is a drawing by itself, so that
 // it can light up, move or go. Points are in the frame of the scow, and what is carried has its own,
 // with the eye in the middle, ahead, to the left and up.
-const at = (point, draw, open = 7) => { const b = shop(point); b.open = open; b.shade = 0.9; draw(b); return b; };
+export const at = (point, draw, open = 7) => { const b = shop(point); b.open = open; b.shade = 0.9; draw(b); return b; };
 
 // Split wood in two rows by the rail.
 export const woodPile = () => at([0, 0, 0], (b) => {

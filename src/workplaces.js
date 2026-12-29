@@ -14,6 +14,7 @@ const order = [
   { name: "house", rests: true },
   { name: "wagon", ride: true, rests: true },
   { name: "piledriver", ride: true, rests: true },
+  { name: "express", ride: true, rests: true },
   { name: "powerhouse", title: "The Power House" },
   { name: "exchange", title: "The Telephone Exchange" },
   { name: "telegraph", ride: true, rests: true },

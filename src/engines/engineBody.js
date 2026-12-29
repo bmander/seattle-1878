@@ -20,6 +20,11 @@ export function measures(spec) {
     shell: (l, r = R) => C + sqrt(max(0, r * r - l * l)),
   };
   e.beam = look.pilot ? e.L - 0.78 : e.L - 0.2;
+  // An engine without a bunker has her coal behind her, and beams of her own. gauge is how many times as
+  // wide as on the narrow gauge the wheels stand, and board how high the running boards lie.
+  e.k = look.gauge ?? 1;
+  e.board = look.board ?? deck;
+  e.boards = look.boards ?? e.L - 0.36;
   e.windows = look.windows.map(([a, b]) => arched(a, b, F + 1.0, F + 1.9, 0.07));
   e.door = arched(...look.door, deck + 0.001, F + 1.9, 0.09);
   e.frontWindows = both.map((side) => arched(...order(side * 0.17, side * (W - 0.14)), F + 1.26, F + 1.86, 0.06));
@@ -61,7 +66,7 @@ const tankRound = (e, grow = 0) => {
 export const tankFace = (e) => (e.look.saddle ? e.R + 0.24 : e.look.side ? e.W - 0.08 : e.W - 0.04);
 
 export function body(e) {
-  const { look, F, W, C, R, bh, front, cabBack, cabFront, deck, eaves, L, r, Rb, waist, bogie, wood } = e, b = shop();
+  const { look, F, W, C, R, bh, front, cabBack, cabFront, deck, eaves, L, r, Rb, waist, bogie, wood, k, board, boards } = e, b = shop();
 
   // --- Frame, deck and beams. ---
   b.open = 5;
@@ -78,8 +83,8 @@ export function body(e) {
       [s0 + 0.02, ...ends, s1 - 0.02].forEach((s, i, all) => {
         if (i) open.push(rect(all[i - 1] + (i === 1 ? 0.06 : 0.17), s - (i === all.length - 1 ? 0.06 : 0.17), z0 + 0.075, z1 - 0.085, 0.03));
       });
-      b.cut("frame", "l", order(side * 0.32, side * 0.4), rect(s0, s1, z0, z1, 0.03), { holes: open.filter((q) => q[0][0] - q[8][0] > 0.08), bevel: 0.007 });
-      b.box("frame", [0.32, cabFront], order(side * 0.34, side * 0.4), [z1, deck - 0.02]);
+      b.cut("frame", "l", order(side * 0.32 * k, side * 0.4 * k), rect(s0, s1, z0, z1, 0.03), { holes: open.filter((q) => q[0][0] - q[8][0] > 0.08), bevel: 0.007 });
+      if (z1 < deck - 0.02) b.box("frame", [0.32, cabFront], order(side * 0.34 * k, side * 0.4 * k), [z1, deck - 0.02]);
     }
   b.open = 8;
   const deckFrom = bogie ? 0.04 : 0.26;
@@ -88,12 +93,12 @@ export function body(e) {
   for (const side of both) b.block("worn", [deckFrom - 0.01, cabFront + (bogie ? 0.14 : 0)], order(side * (W + 0.02), side * (W + 0.034)), [deck - 0.045, deck + 0.004], 0.005);
   // Running boards along the boiler, over the wheels. The bogie engine has none.
   if (!bogie) for (const side of both) {
-    b.box("frame", [cabFront - 0.05, L - 0.36], order(side * (R - 0.04), side * (W - 0.1)), [deck - 0.05, deck], "floor");
-    b.block("brass", [cabFront - 0.05, L - 0.35], order(side * (W - 0.1), side * (W - 0.086)), [deck - 0.06, deck + 0.008], 0.005);
-    for (let s = cabFront + 0.35; s < L - 0.5; s += 0.75) b.cut("iron", "s", [s, s + 0.03], [[side * 0.4, deck - 0.05], [side * (W - 0.14), deck - 0.05], [side * 0.4, deck - 0.3]]);
+    b.box("frame", [cabFront - 0.05, boards], order(side * (R - 0.04), side * (W - 0.1)), [board - 0.05, board], "floor");
+    b.block("brass", [cabFront - 0.05, boards + 0.01], order(side * (W - 0.1), side * (W - 0.086)), [board - 0.06, board + 0.008], 0.005);
+    for (let s = cabFront + 0.35; s < boards - 0.14; s += 0.75) b.cut("iron", "s", [s, s + 0.03], [[side * 0.4, board - 0.05], [side * (W - 0.14), board - 0.05], [side * 0.4, board - 0.3]]);
   }
   // Beams. The front one of the bogie engine turns with the wheels: see engineGear.js.
-  const beams = bogie ? [[0.0, 1]] : [[0.2, 1], [L - 0.2, -1]];
+  const beams = bogie ? [[0.0, 1]] : look.bunker ? [[0.2, 1], [L - 0.2, -1]] : [];
   for (const [s, way] of beams) {
     b.block(bogie ? "frame" : "red", order(s + way * 0.02, s + way * 0.17), [-0.94, 0.94], bogie ? [deck - 0.36, deck - 0.09] : [0.5, 0.8], 0.012);
   }
@@ -111,10 +116,10 @@ export function body(e) {
   b.turned("black", [look.smoke, 0, C], [look.smoke + 0.1, 0, C], [[-0.2, R + 0.024], [-0.2, R + 0.045], [0.18, R + 0.045], [0.24, R + 0.035], [0.24, R * 0.79], [0.42, R * 0.77], [0.5, R * 0.73], [0.62, R * 0.58], [0.76, R * 0.3], [0.8, 0]], 44);
   // Firebox, ashpan, and the saddle under the smokebox.
   b.open = 4;
-  const fire = bogie ? 0.5 : 0.31;
+  const fire = bogie ? 0.5 : 0.31 * k;
   b.block("black", [bh + 0.02, waist], [-fire, fire], [bogie ? 0.42 : 0.5, C], 0.03);
   b.cut("soot", "l", [-fire + 0.03, fire - 0.03], [[bh + 0.06, 0.5], [bh + 0.2, bogie ? 0.2 : 0.27], [waist - 0.2, bogie ? 0.2 : 0.27], [waist - 0.06, 0.5]]);
-  if (!bogie) b.cut("black", "s", [look.cylinder - 0.24, look.cylinder + 0.24], [[-0.42, r + 0.1], [0.42, r + 0.1], [0.42, r + 0.2], [0.2, C - R * 0.98], [0.3, C - R * 0.72], [-0.3, C - R * 0.72], [-0.2, C - R * 0.98], [-0.42, r + 0.2]], { bevel: 0.015 });
+  if (!bogie) b.cut("black", "s", [look.cylinder - 0.24, look.cylinder + 0.24], [[-0.42 * k, r + 0.1], [0.42 * k, r + 0.1], [0.42 * k, r + 0.2], [0.2, C - R * 0.98], [0.3, C - R * 0.72], [-0.3, C - R * 0.72], [-0.2, C - R * 0.98], [-0.42 * k, r + 0.2]], { bevel: 0.015 });
   else b.cut("black", "s", [look.cylinder - 0.2, look.cylinder + 0.2], [[-0.26, C - R * 1.12], [0.26, C - R * 1.12], [0.34, C - R * 0.7], [-0.34, C - R * 0.7]], { bevel: 0.012 });
   b.open = 8;
 
@@ -126,7 +131,9 @@ export function body(e) {
   skirt(b, "black", e, at, pipe * 1.03, pipe * 1.65, foot + 0.09);
   b.turned(bogie ? "black" : "brass", [at, 0, foot + 0.07], [at, 0, foot + 0.12], [[0, pipe], [0.2, pipe + 0.02], [0.8, pipe + 0.02], [1, pipe]], 32);
   const inside = [[1, lip * 0.88], [0.93, lip * 0.76], [0.8, lip * 0.62], [0.8, 0]];
-  const profile = kind === "balloon"
+  const profile = kind === "straight"
+    ? [[0, pipe], [0.84, pipe * 1.16], [0.845, wide * 0.93], [0.87, wide], [0.93, wide], [0.95, wide * 0.93], [1, wide * 0.93]]
+    : kind === "balloon"
     ? [[0, pipe], [0.3, pipe], [0.33, pipe * 1.12], [0.345, pipe * 1.02], [0.44, pipe * 1.5], [0.56, wide * 0.68], [0.68, wide * 0.9], [0.76, wide * 0.985], [0.8, wide], [0.835, wide * 0.985], [0.89, wide * 0.86], [0.95, lip * 1.04], [0.97, lip * 1.07], [1, lip * 1.05]]
     : [[0, pipe], [0.44, pipe], [0.445, pipe * 1.05], [0.47, pipe * 1.05], [0.71, wide * 0.985], [0.715, wide], [0.735, wide], [0.74, wide * 0.985], [0.95, lip], [0.955, lip * 1.07], [0.99, lip * 1.07], [1, lip]];
   b.turned("soot", [at, 0, foot], [at, 0, top], [...profile, ...inside], 40);
@@ -172,18 +179,7 @@ export function body(e) {
     b.block("black", [look.side[0] - 0.01, look.side[1] + 0.012], [l[0] - 0.012, l[1] + 0.012], [z[1] - 0.03, z[1] + 0.012], 0.012);
     b.turned("black", [look.side[1] - 0.28, side * (W - 0.31), z[1]], [look.side[1] - 0.28, side * (W - 0.31), z[1] + 0.09], [[0, 0.14], [0.65, 0.14], [0.67, 0.152], [0.84, 0.152], [1, 0.11]], 20, 3);
   }
-  const [f0, f1] = look.bunker, walls = F + (bogie ? 1.02 : 0.92);
-  for (const side of both) b.cut(look.bunker_paint, "l", order(side * (W - 0.075), side * (W - 0.04)), rect(f0, f1, deck, walls), { bevel: 0.006 });
-  b.cut(look.bunker_paint, "s", [f0, f0 + 0.035], rect(-W + 0.045, W - 0.045, deck, walls), { bevel: 0.006 });
-  // The coping flares, and keeps the coal off the road.
-  for (const side of both) {
-    b.surface(look.bunker_paint, [0, 0.33, 0.66, 1].map((t) => [f0 - 0.09 * t * t, f1].map((s) => [s, side * (W - 0.04 + 0.075 * t * t), walls - 0.01 + 0.13 * t])));
-    b.rod("worn", [f0 - 0.09, side * (W + 0.035), walls + 0.12], [f1, side * (W + 0.035), walls + 0.12], 0.012);
-  }
-  b.surface(look.bunker_paint, [0, 0.33, 0.66, 1].map((t) => both.map((side) => [f0 - 0.09 * t * t, side * (W - 0.04 + 0.075 * t * t), walls - 0.01 + 0.13 * t])));
-  b.rod("worn", [f0 - 0.09, -W - 0.035, walls + 0.12], [f0 - 0.09, W + 0.035, walls + 0.12], 0.012);
-  fuel(b, e, walls);
-
+  if (look.bunker) bunker(b, e);
   // --- The cab. ---
   for (const side of both) b.cut(wood, "l", [side * (W - 0.045), side * W], rect(cabBack, cabFront, deck, eaves), { holes: [e.door, ...e.windows], back: "ash" });
   const gable = Array.from({ length: 13 }, (_, i) => { const l = W - (i * 2 * W) / 12; return [l, e.roof(l)]; });
@@ -191,7 +187,7 @@ export function body(e) {
   b.cut(wood, "s", [cabBack, cabBack + 0.045], [[-W, F + 1.9], ...arched(-W + 0.1, W - 0.1, F + 1.8, F + 1.98, 0.08).slice(2).reverse(), [W, F + 1.9], ...gable], { edge: wood });
   for (const side of both) b.block(wood, [cabBack, cabBack + 0.07], order(side * W, side * (W - 0.09)), [deck, eaves], 0.008);
   // A low gate of iron holds the coal back from the footplate.
-  b.cut("iron", "s", [cabBack - 0.02, cabBack], rect(-W + 0.05, W - 0.05, deck, F + 0.95), { holes: [arched(-0.3, 0.3, F + 0.02, F + 0.55, 0.12)], bevel: 0.004 });
+  if (look.bunker) b.cut("iron", "s", [cabBack - 0.02, cabBack], rect(-W + 0.05, W - 0.05, deck, F + 0.95), { holes: [arched(-0.3, 0.3, F + 0.02, F + 0.55, 0.12)], bevel: 0.004 });
   const n = 18, [r0, r1] = [cabBack - look.hood, cabFront + 0.24];
   const arch = (lift) => Array.from({ length: n + 1 }, (_, i) => { const l = (W + e.over) * (1 - (2 * i) / n); return [l, e.roof(l) + lift]; });
   b.cut("roof", "s", [r0, r1], [...arch(0.05), ...arch(0.012).reverse()], { bevel: 0.006 });
@@ -209,6 +205,21 @@ export function body(e) {
     }
   }
   return b;
+}
+
+// The iron box behind the crew, and what is in it.
+function bunker(b, e) {
+  const { look, F, W, deck, bogie } = e, [f0, f1] = look.bunker, walls = F + (bogie ? 1.02 : 0.92);
+  for (const side of both) b.cut(look.bunker_paint, "l", order(side * (W - 0.075), side * (W - 0.04)), rect(f0, f1, deck, walls), { bevel: 0.006 });
+  b.cut(look.bunker_paint, "s", [f0, f0 + 0.035], rect(-W + 0.045, W - 0.045, deck, walls), { bevel: 0.006 });
+  // The coping flares, and keeps the coal off the road.
+  for (const side of both) {
+    b.surface(look.bunker_paint, [0, 0.33, 0.66, 1].map((t) => [f0 - 0.09 * t * t, f1].map((s) => [s, side * (W - 0.04 + 0.075 * t * t), walls - 0.01 + 0.13 * t])));
+    b.rod("worn", [f0 - 0.09, side * (W + 0.035), walls + 0.12], [f1, side * (W + 0.035), walls + 0.12], 0.012);
+  }
+  b.surface(look.bunker_paint, [0, 0.33, 0.66, 1].map((t) => both.map((side) => [f0 - 0.09 * t * t, side * (W - 0.04 + 0.075 * t * t), walls - 0.01 + 0.13 * t])));
+  b.rod("worn", [f0 - 0.09, -W - 0.035, walls + 0.12], [f0 - 0.09, W + 0.035, walls + 0.12], 0.012);
+  fuel(b, e, walls);
 }
 
 // Coal or cordwood behind the crew.
@@ -240,9 +251,9 @@ function fuel(b, e, walls) {
 // Couplers, steps, handrails, pipes, bolts: what one sees from the platform.
 export function trim(e) {
   const { spec, look, F, W, C, R, bh, front, cabBack, cabFront, deck, L, r, waist, bogie, Rb } = e, b = shop();
-  const couplers = bogie ? [[0.0, -1, deck - 0.22]] : [[0.2, -1, 0.64], [L - 0.2, 1, 0.64]];
+  const ends = look.bunker ? [[0.2, -1], [L - 0.2, 1]] : [], couplers = bogie ? [[0.0, -1, deck - 0.22]] : ends.map(([s, way]) => [s, way, 0.64]);
   for (const [s, way, z] of couplers) coupler(b, s, way, z, 0.2);
-  if (!bogie) for (const [s, way] of [[0.2, -1], [L - 0.2, 1]]) {
+  if (!bogie) for (const [s, way] of ends) {
     b.studs("worn", [-0.78, -0.62, -0.4, 0.4, 0.62, 0.78].flatMap((l) => [[s - way * 0.02, l, 0.58], [s - way * 0.02, l, 0.72]]), [way, 0, 0], 0.017, 0.8);
     for (const side of both) {
       // Flag staffs with a brass knob, and footboards for the switchman.
@@ -330,7 +341,7 @@ export function trim(e) {
   if (look.sand) for (const side of both) {
     const [s, w] = look.sand, first = look.axles[0];
     b.turned("brass", [s, side * (w * 1.25), e.shell(w * 1.25) + 0.03], [s, side * (w * 1.25 + 0.07), e.shell(w * 1.25) - 0.02], [[0, 0.03], [1, 0.024]], 10, 1);
-    b.pipe("worn", [[s, side * (w * 1.25 + 0.05), e.shell(w * 1.25)], [s + 0.02, side * (R + 0.02), C + 0.05], [s + 0.15, side * (R + 0.03), C - 0.25], [first + r + 0.06, side * 0.5, r + 0.55], [first + r + 0.05, side * 0.5, 0.1]], 0.016, { bend: 0.12 });
+    b.pipe("worn", [[s, side * (w * 1.25 + 0.05), e.shell(w * 1.25)], [s + 0.02, side * (R + 0.02), C + 0.05], [s + 0.15, side * (R + 0.03), C - 0.25], [first + r + 0.06, side * 0.5 * e.k, r + 0.55], [first + r + 0.05, side * 0.5 * e.k, 0.1]], 0.016, { bend: 0.12 });
   }
   // The rod from the reversing lever. On the bogie engine it goes over the boiler: engineGear.js.
   if (!bogie) b.pipe("worn", [[cabFront - 0.02, -(R + 0.08), F + 0.12], [look.axles[0] + 0.1, -(R + 0.08), F + 0.12]], 0.014);
@@ -354,6 +365,7 @@ export function trim(e) {
     b.rod("iron", [s1 - 0.28, side * (W - 0.48), z[1] + 0.07], [s1 - 0.28, side * (W - 0.14), z[1] + 0.07], 0.011);
     b.pipe("copper", [[s1 - 0.1, side * (R + 0.12), z[0] + 0.04], [s1 - 0.1, side * (R + 0.12), z[0] - 0.2], [s1 - 0.1, 0, z[0] - 0.22]], 0.03, { bend: 0.09 });
   }
+  if (!look.bunker) return b;
   const [f0, f1] = look.bunker, walls = F + (bogie ? 1.02 : 0.92);
   for (const side of both) {
     const l = side * (W - 0.04), n = Math.round((f1 - f0) / 0.055);

@@ -226,7 +226,7 @@ export function engineSteam(scene) {
   };
 
   function breathe({ spec, loco, model }, dt) {
-    const { ctl, fire } = loco, { places, group } = model, e = group.matrixWorld.elements, m = recall(model);
+    const { ctl, smoke: fire } = loco, { places, group } = model, e = group.matrixWorld.elements, m = recall(model);
     // Forward, up and to the right in the scene.
     const fx = e[0], fy = e[1], fz = e[2], ux = e[4], uy = e[5], uz = e[6], rx = e[8], ry = e[9], rz = e[10];
     const jump = m.quarter === null || abs(e[12] - m.x) + abs(e[14] - m.z) > 25 + 40 * dt;
