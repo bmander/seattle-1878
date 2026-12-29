@@ -259,6 +259,13 @@ add('VG0035', '1611-fifth', 'House at Fifth and Pine', 'dwelling', (55.8, 469.2,
     storeys=1.5, replaces=['DE0644'], trace=[1893, 7722], maps=(1888, 1893), start=1885, photos=('CB',))
 
 
+add('VG0049', '1512-fifth', 'House at 1512 Fifth', 'dwelling', (99.4, 355.85, 120.75, 363.35), -20.6, [1878.42, 1884.6], [1893.5, None],
+    'Two storeys under a low dark hipped roof with wide eaves, along the lot north of the alley, in CB. The maps have the plan.', 'the porch, the south and east sides, and the start',
+    dict(parts=[[101.25, 355.85, 120.75, 363.35, -14.4, -12.4, dict(roof='hip', storeys=2, over=.8)]], n=north('CB', 363.35, (643, 371.5, 380.5, .9), (651.7, 371.5, 383, .9)),
+         lean=[[99.4, 356.4, 101.25, 362.8, -17.6, -17.1, 'right']], deck=[[99.4, 356.4, 101.25, 362.8, -20.4]], posts=[[[[99.6, y] for y in (356.6, 359.6, 362.6)], -20.4, -17.6]]),
+    storeys=2, replaces=['DE0777'], trace=[1893, 8105], maps=(1888, 1893), start=1884, photos=('CB',))
+
+
 F = -11.5
 add('VG0036', 'north-school', 'North School, an engine house', 'school', (-84.6, 458, -67.8, 467), F, [1882.9, 1883.4], [1893.5, None],
     'The school of 1873, closed in 1883 and used by a hose company. A photograph of about 1880 shows the south wall with a door between four tall windows and a chimney at each end. It is S691 on lower ground. CN has brush where its roof would be seen on the old terrain.', 'the height, which CN only gives a limit for, the north side and the ends',

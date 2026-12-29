@@ -79,7 +79,7 @@
  "S893": {"gone": [1880.0, 1888.27], "why": "Not on the map of 1888. The map of 1884 does not reach it. It still stands in BB, taken in 1880 or later.", "sources": ["Sanborn 1888", "photograph BB"]},
  "S1200": {"gone": [1878.42, 1886.0], "why": "CN of about 1886 has brush on this ground and no house. The house that the map of 1888 has here is PK0301.", "sources": ["photograph CN", "Sanborn 1888"]},
  "S1201": {"gone": [1878.42, 1886.0], "why": "CN of about 1886 has brush on this ground and no house. Not on the map of 1888. The map of 1884 does not reach it.", "sources": ["photograph CN", "Sanborn 1888"]},
- "S1202": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888. The map of 1884 does not reach it.", "sources": ["Sanborn 1888"]},
+ "S1202": {"gone": [1878.42, 1886.0], "end": 1885.3, "guessed": ["end"], "why": "CN of about 1886 has brush on this ground and no house. Not on the map of 1888. The map of 1884 does not reach it.", "sources": ["photograph CN", "Sanborn 1888"]},
  "S1203": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888. The map of 1884 does not reach it.", "sources": ["Sanborn 1888"]},
  "S1204": {"gone": [1878.42, 1882.5], "end": 1881.9, "guessed": ["end"], "why": "On the map of 1893 with much the same outline. CN of about 1886 shows it as VG0006, and so does the plate of 1882, so the scene draws that form from 1882 on.", "sources": ["Sanborn 1893"]},
  "S1207": {"gone": [1878.42, 1882.5], "end": 1881.9, "guessed": ["end"], "why": "On the map of 1888. The Ranke Building took its place, which Koch does not draw. CN of about 1886 shows it as VG0001, and so does the plate of 1882, so the scene draws that form from 1882 on.", "sources": ["Sanborn 1888", "Sanborn 1893", "Koch's view"]},
