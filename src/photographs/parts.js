@@ -18,7 +18,8 @@ export const small = (photo) => `survey/sheet/${photo.letter}.webp`;
 export const shot = (photo, building) => leads(photo, building, "shot",
   h("span", { className: "im" }, h("img", { loading: "lazy", decoding: "async", alt: "", src: small(photo) })),
   h("b", {}, photo.title), h("small", { className: loose(photo) ? "loose" : "" }, photo.date),
-  h("small", { className: "rating", title: photo.rating.long }, h("i", photo.error === null ? {} : { style: "background:" + colorOf(photo.error) }), photo.rating.short));
+  h("small", { className: "rating", title: photo.rating.long }, h("i", photo.error === null ? {} : { style: "background:" + colorOf(photo.error) }), photo.rating.short),
+  photo.rating.look && h("small", { title: photo.rating.long }, photo.rating.look));
 
 // The box to find a building in, with what it finds. `choose(null)` hears that it was emptied.
 export function finder(data, words, choose) {

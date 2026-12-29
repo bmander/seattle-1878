@@ -557,6 +557,13 @@ function wire() {
     // How precise the scene is, for those who ask.
     aboutPrecision ??= import("./precision/panel.js").then(({ precisionPanel }) => precisionPanel($("precision"), {
       go(at, year) { $("notes").close(); step(at, null, year); },
+      // Before the later town has come, one stands beside the place.
+      before({ id, at: [x, y], deep }, year) {
+        const site = siteOf(id);
+        $("notes").close();
+        if (site && allTown().byId(id)) goBefore(site, year);
+        else step([x, y - deep / 2 - 12], Math.PI / 2, year);
+      },
       photo(letter) { $("notes").close(); comparison.open(photos.findIndex((q) => q.letter === letter)); },
     })).catch((error) => {
       console.error(error);

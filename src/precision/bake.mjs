@@ -3,17 +3,17 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { fromScene, northUp } from "../coords.js";
-import { footprints } from "../footprints.js";
+import { boxOf, footprints } from "../footprints.js";
 import { read } from "../later/ground/bake.js";
 import { lives } from "../lives.js";
 import { whole } from "../spare.js";
 import { views } from "../survey/controls.js";
 import { pack, unpack } from "../survey/pointing.js";
-import { appraise, inYear, measure, middle, viewError } from "./buildings.mjs";
+import { appraise, areaOf, inYear, measure, middle, viewError } from "./buildings.mjs";
 import { CELL, GRID, YEARS, chart, districts } from "./map.mjs";
 import { marked, tied } from "./network.mjs";
-import { FITTED, about, rate } from "./ratings.mjs";
-import { partNames } from "./scale.js";
+import { FITTED, about, gains, rate } from "./ratings.mjs";
+import { byteOf, classOf, partNames } from "./scale.js";
 
 const open = (file) => { let data = readFileSync(file); while (data[0] === 31 && data[1] === 139) data = gunzipSync(data); return new Uint8Array(data); };
 const head = (file) => { const data = open(file); return JSON.parse(new TextDecoder().decode(data.subarray(0, data.indexOf(10)))); };
@@ -34,18 +34,24 @@ function landOf(file) {
   };
 }
 
-export function precision({ records, sightings, ground }) {
+export function precision({ records, sightings, ground, parts }) {
   const city = JSON.parse(new TextDecoder().decode(open("public/coast/index.gz"))), maps = JSON.parse(readFileSync("public/coast/maps.json", "utf8"));
   lives.load(city);
   const sources = new Map(readdirSync("data/later/records").filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync("data/later/records/" + f, "utf8"))).map((r) => [r.id, r]));
   const town = whole(footprints(city, records)), points = marked(views), ties = tied(maps), measured = measure(records, sources);
-  const houses = appraise({ city, records, sources, town, points, ties, sheets: maps.sheets, measured }), photos = rate({ views, houses, points, sightings, cameras: city.cameras });
+  const houses = appraise({ city, records, sources, town, points, ties, sheets: maps.sheets, measured, parts }), photos = rate({ views, houses, points, sightings, cameras: city.cameras });
   const planes = chart({
     city, houses, grounds: read("data/later/ground"), land: landOf(ground), relief: head("public/distance/shore.gz"), alki: head("public/distance/alki.gz"),
-    beacon: head("public/distance/beacon.gz").bounds, sheets: maps.sheets, near: viewError(ties), measured,
+    beacon: head("public/distance/beacon.gz").bounds, sheets: maps.sheets, near: viewError(ties), measured, parts,
   });
   const summary = {
-    years: YEARS.map((year) => { const all = houses.map((h) => inYear(h, year, measured.turnover)).filter((h) => h?.there); return { year, buildings: all.length, error: round(middle(all.map((h) => h.metres))) }; }),
+    years: YEARS.map((year) => {
+      const all = houses.map((h) => ({ h, now: inYear(h, year, measured.turnover) })).filter(({ now }) => now?.there), own = all.filter(({ h }) => h.own);
+      // One of the four classes each, by what is known of the building apart from its dates.
+      const classes = [0, 0, 0, 0];
+      for (const { h } of all) classes[classOf(h.error, h.own)]++;
+      return { year, buildings: all.length, error: round(middle(all.map(({ now }) => now.metres))), own: own.length, classes };
+    }),
     measured, control: points.filter((p) => p.error !== null).length, single: points.filter((p) => p.error === null).length,
   };
   return { summary, points, ties, photos, houses, planes, work: work({ houses, photos, points, measured, near: districts(JSON.parse(readFileSync("data/later/districts.json", "utf8"))) }) };
@@ -58,19 +64,20 @@ const title = (id) => names[id] ?? (id ? id.replace(/-/g, " ").replace(/\b\w/g, 
 function work({ houses, photos, points, measured, near }) {
   const areas = new Map();
   for (const h of houses) {
-    const id = near(h.row.at), area = areas.get(id) ?? areas.set(id, { name: title(id), at: [], houses: 0, short: 0, parts: {}, errors: [] }).get(id);
-    const gain = Math.log10(h.error / FITTED);
-    if (gain <= 0) continue;
+    const id = near(h.row.at), area = areas.get(id) ?? areas.set(id, { name: title(id), at: [], houses: 0, own: 0, short: 0, parts: {}, errors: [] }).get(id);
+    const { fit, look } = gains(h);
     area.houses++;
-    area.short += gain;
+    area.own += h.own ? 1 : 0;
+    area.short += fit + look;
     area.errors.push(h.error);
     area.at.push(h.row.at);
-    area.parts[h.weakest] = (area.parts[h.weakest] ?? 0) + gain;
+    area.parts[h.weakest] = (area.parts[h.weakest] ?? 0) + fit;
+    area.parts.look = (area.parts.look ?? 0) + look;
   }
   return {
-    photos: photos.filter((p) => p.left > 0).sort((a, b) => b.left - a.left).map(({ letter, title: name, toDo, error }) => ({ letter, name, buildings: toDo.length, error: round(error) })),
-    areas: [...areas.values()].map(({ name, at, houses: n, short, parts, errors }) => ({
-      name, buildings: n, error: round(middle(errors)), short: round(short, 0), weakest: Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0],
+    photos: photos.filter((p) => p.left > 0).sort((a, b) => b.left - a.left).map(({ letter, title: name, toDo, error, plain }) => ({ letter, name, buildings: toDo.length, plain, error: round(error) })),
+    areas: [...areas.values()].map(({ name, at, houses: n, own, short, parts, errors }) => ({
+      name, buildings: n, own, error: round(middle(errors)), short: round(short, 0), weakest: Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0],
       at: [0, 1].map((k) => round(middle(at.map((p) => p[k])), 0)),
     })).sort((a, b) => b.short - a.short),
     // One more photograph would make these control points. Those that others stand close to matter less.
@@ -78,8 +85,9 @@ function work({ houses, photos, points, measured, near }) {
   };
 }
 
-// The file of the page: a line of JSON, then for each year three planes of bytes, the error, what
-// weighs most in it and how many buildings stand there.
+// The file of the page: a line of JSON, then for each year five planes of bytes: the error, what
+// weighs most in it, how many buildings stand there, how many particular things there are, and how
+// many of the buildings have a look of their own.
 export const packed = ({ summary, points, ties, photos, planes, work: { photos: prints, areas } }) => pack({
   cell: CELL, ...GRID, years: YEARS, parts: partNames, summary: { ...summary, measured: undefined },
   points: points.map((p) => [round(p.at[0], 1), round(p.at[1], 1), round(p.error), p.photos.join(" "), p.name, p.ids]),
@@ -87,6 +95,22 @@ export const packed = ({ summary, points, ties, photos, planes, work: { photos: 
   photos: Object.fromEntries(photos.map((p) => [p.letter, { error: round(p.error), ...about(p) }])),
   work: { photos: prints.slice(0, 8), areas: areas.slice(0, 6) },
 }, ...planes);
+
+// Every building for the map of all of them, in columns: where it is as a box, when it stood, its
+// error as a byte of the meter, its details, those that are usual for its size, and its look.
+export function listed({ houses }) {
+  const boxes = houses.map(({ row }) => {
+    const shape = row.shapes.reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a)), edges = shape.map((p, i) => [shape[(i + 1) % shape.length][0] - p[0], shape[(i + 1) % shape.length][1] - p[1]]);
+    const [u, v] = edges.reduce((a, b) => (Math.hypot(...b) > Math.hypot(...a) + 0.01 ? b : a)), turn = Math.atan2(v, u), c = Math.cos(turn), s = Math.sin(turn);
+    const [l, d, r, t] = boxOf(shape.map(([x, y]) => [x * c + y * s, y * c - x * s])), [x, y] = [(l + r) / 2, (d + t) / 2];
+    return [x * c - y * s, x * s + y * c, r - l, t - d].map((v) => round(v, 1)).concat(round(turn));
+  });
+  const column = (value) => houses.map(value), year = (v) => (Number.isFinite(v) ? round(v) : null);
+  return {
+    id: column((h) => h.row.id), name: column((h) => h.row.name), box: boxes, from: column((h) => year(h.row.from)), to: column((h) => year(h.row.to)),
+    error: column((h) => byteOf(h.error)), detail: column((h) => h.detail), usual: column((h) => h.wanted), own: column((h) => +h.own),
+  };
+}
 
 // The network for other programs.
 export function geojson({ points, ties }) {

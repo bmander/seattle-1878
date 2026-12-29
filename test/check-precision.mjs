@@ -1,12 +1,13 @@
-// The precision of the scene: the meter, the control points solved again from the photographs, the
-// map of the build, the ratings and the lists of work.
+// The quality of the model: the meter, the control points solved again from the photographs, the
+// maps of the build, the detail of buildings, the ratings and the lists of work.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { boxOf } from "../src/footprints.js";
-import { opened, quality } from "../src/precision/load.js";
+import { housed, opened, quality } from "../src/precision/load.js";
 import { leftOut, marked, solve, spread } from "../src/precision/network.mjs";
-import { BANDS, NONE, bandOf, byteOf, metresOf, partNames, words } from "../src/precision/scale.js";
+import { BANDS, MANY, NONE, bandOf, byteOf, manyBand, manyByte, manyOf, metresOf, partNames, words } from "../src/precision/scale.js";
 import { doubt } from "../src/precision/buildings.mjs";
+import { detailOf, evidenceOf, facts, usual } from "../src/precision/detail.mjs";
 import { views } from "../src/survey/controls.js";
 import { check, finish, log } from "./kit/check.mjs";
 import { json, read } from "./kit/files.mjs";
@@ -16,13 +17,16 @@ const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 const at = (place, year) => {
   const i = Math.floor((place[0] - data.x) / data.cell), j = Math.floor((place[1] - data.y) / data.cell), k = j * data.wide + i;
   const plane = planes.reduce((best, p) => (Math.abs(p.year - year) < Math.abs(best.year - year) ? p : best));
-  return { metres: plane.error[k] === NONE ? null : metresOf(plane.error[k]), count: plane.count[k], weakest: partNames[plane.weakest[k]] };
+  return { metres: plane.error[k] === NONE ? null : metresOf(plane.error[k]), count: plane.count[k], weakest: partNames[plane.weakest[k]], detail: plane.detail[k] === NONE ? null : manyOf(plane.detail[k]), own: plane.own[k] };
 };
 
 await check("the meter", () => {
   for (const metres of [0.01, 0.05, 0.3, 1, 7, 45, 900]) assert(Math.abs(Math.log(metresOf(byteOf(metres)) / metres)) < 0.025, `${metres} m comes back as ${metresOf(byteOf(metres))}`);
   assert(byteOf(1e9) < NONE && byteOf(1e-9) === 0);
   assert.deepEqual([0.02, 0.35, 0.96, 0.98, 1.44, 14.4, 144, 9.96, 996, 1560].map(words), ["2 cm", "35 cm", "95 cm", "1 m", "1.4 m", "14 m", "140 m", "10 m", "1 km", "1.6 km"]);
+  for (const n of [0.1, 1, 7, 45, 5000]) assert(Math.abs(Math.log(manyOf(manyByte(n)) / n)) < 0.025, `${n} things come back as ${manyOf(manyByte(n))}`);
+  assert(manyOf(manyByte(0)) === 0 && manyByte(1e9) < NONE);
+  assert.deepEqual([0, 0.9, 2, 5000].map(manyBand), [0, 0, 1, MANY.length - 1]);
   assert.deepEqual([500, 50, 0.5, 0.001].map(bandOf), [0, 1, 5, BANDS.length - 1]);
 });
 
@@ -71,6 +75,37 @@ await check("the map", () => {
   for (const { error } of planes) assert(error.every((byte) => metresOf(byte) > 0.3));
 });
 
+await check("details of a record", () => {
+  const house = { evidence: { place: "map", size: "map", shape: "guess" }, storeys: 2, walls: "frame", wings: [{}, {}], roof: "gable", paint: "#fff" };
+  assert.equal(facts(house), 4, "The outline, the storeys and two wings. Nobody saw the roof or the paint");
+  assert.equal(facts({ ...house, evidence: { size: "map", shape: "photograph" } }), 6, "A photograph shows the roof and the paint");
+  assert.equal(facts({ ...house, evidence: { size: "map", shape: "photograph" }, guessed: ["paint"] }), 5, "A guess does not count");
+  const model = { ...house, model: "x", evidence: { size: "map", shape: "photograph" } };
+  assert.equal(detailOf(model, 100), 100);
+  assert.equal(detailOf(model, 100, 5), 20, "Five that share a model have a fifth each");
+  assert.equal(detailOf({ ...house, model: "x" }, 100), 4, "A model whose looks nobody knows is a stock house");
+  assert.equal(evidenceOf({ sources: ["Sanborn 1888"] }).shape, "guess");
+  assert.equal(usual([[10, 5], [20, 50], [30, 60]])(20), 50);
+});
+
+await check("detail", () => {
+  const houses = housed(json("dist/survey/quality.gz")), find = (id) => houses.find((h) => h.id === id);
+  assert(houses.length > 16000 && houses.every((h) => h.detail >= 0 && h.usual > 0 && h.name && h.shape.flat().every(Number.isFinite)));
+  // The Yesler mansion and the University have models of their own.
+  for (const id of ["LC0002", "S370"]) assert(find(id).kind === 3 && find(id).detail > 100, `${id}: ${find(id).detail} details`);
+  // The town on the hill is richer than the rows of Fremont, though both are where they should be.
+  const front = at([-160, -300], 1878.4), fremont = at([-200, 4800], 1893.5);
+  log({ front, fremont });
+  assert(front.detail > 5 * fremont.detail, `${front.detail} and ${fremont.detail}`);
+  for (const { year, buildings, own, classes } of data.summary.years) {
+    assert.equal(classes.reduce((a, b) => a + b), buildings, `The classes of ${year} are not all of its buildings`);
+    assert.equal(classes[2] + classes[3], own);
+    const standing = houses.filter((h) => h.from <= year && year < h.to).length;
+    assert(Math.abs(standing - buildings) <= 0.01 * buildings + 1, `The map shows ${standing} of ${buildings} buildings in ${year}`);
+  }
+  for (const { count, own } of planes) assert(own.every((n, k) => n <= count[k]));
+});
+
 await check("dates", () => {
   const life = { built: [1880, 1884], gone: [1890, null] };
   assert.equal(doubt({ built: [1880, 1884], gone: [1890, 1892] }, 1886, 0.07), 0, "Between its dates it stood");
@@ -93,14 +128,14 @@ await check("ratings", () => {
   }
   assert(photos.filter((p) => p.error === null).length < 3, "Hardly any goes without a rating");
   // With its place from a control point, a building of its own model still has the errors of its
-  // size, height and front. They are 49 cm together.
-  assert(photos.every((p) => p.error === null || p.error > 0.49), "A photograph is rated better than any building in it can be");
+  // size and height. They are 39 cm together.
+  assert(photos.every((p) => p.error === null || p.error > 0.39), "A photograph is rated better than any building in it can be");
 });
 
 await check("work", () => {
   const { work: { photos, areas } } = json("build/precision.json");
   assert(photos.length > 20 && areas.length > 8);
   assert(photos.every((p) => p.buildings > 0 && views.some((q) => q.letter === p.letter)));
-  assert(areas.every((a) => partNames.includes(a.weakest) && a.at.every(Number.isFinite)));
+  assert(areas.every((a) => [...partNames, "look"].includes(a.weakest) && a.own <= a.buildings && a.at.every(Number.isFinite)));
 });
 finish("precision");

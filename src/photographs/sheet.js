@@ -12,7 +12,7 @@ const periods = [
   ["Railways and hotels, 1880 to 1884", 1880, 1885], ["The boom, 1885 to the fire", 1885, FIRE], ["The fire and after", FIRE, Infinity],
 ];
 // By how closely the scene agrees with them, the best first.
-const rated = (photos) => [...BANDS.map(([, , words], i) => ["Off by " + words, photos.filter((p) => p.error !== null && bandOf(p.error) === i)]).reverse(), ["Not rated", photos.filter((p) => p.error === null)]];
+const rated = (photos) => [...BANDS.map(([, , words], i) => ["Right to about " + words, photos.filter((p) => p.error !== null && bandOf(p.error) === i)]).reverse(), ["Not rated", photos.filter((p) => p.error === null)]];
 export const groups = (photos, by) => (by === "place"
   ? placeNames.map((name) => [name, photos.filter((p) => p.place === name)])
   : by === "precision" ? rated([...photos].sort((a, b) => a.error - b.error))

@@ -1,4 +1,10 @@
-/* How precise the scene is, in the dialog about the walk. See panel.js. */
+/* The quality of the model, in the dialog about the walk. See panel.js. */
+#precision .views {display:flex;gap:6px;margin:0 0 10px}
+#precision .views button {min-height:38px;padding:0 18px;border:1px solid var(--border);border-radius:20px;background:none;color:#fff7e9;font-size:14px}
+#precision .views button:hover {background:#24303d}
+#precision .views [aria-pressed=true] {background:var(--gold);color:#1c2430}
+#precision .bands.both {grid-template-columns:1fr 1fr;justify-content:stretch}
+#precision .bands b {margin-left:7px;font-weight:normal;color:#fff7e9}
 #precision .when {display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px;margin:12px 0 6px}
 #precision .when output {font:19px/1.3 display,Georgia,serif;color:#fff7e9}
 #precision .when input {width:100%;height:32px;margin:0;accent-color:var(--gold)}
@@ -23,7 +29,7 @@
 #precision li small {display:block;color:#adb8be;font-size:12px}
 #precision .jobs li {margin-bottom:8px}
 #precision .link {
-  min-height:0;padding:0;border:0;background:none;color:var(--gold);font:inherit;line-height:1.35;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+  display:inline;width:auto;min-height:0;padding:0;border:0;background:none;color:var(--gold);font:inherit;line-height:1.35;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
 }
 #precision button:focus-visible,#precision canvas:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
 #rating {margin:12px 0 8px;line-height:1.5;color:#ced2d7}
@@ -31,5 +37,6 @@
 @media(max-width:480px) {
   #precision .plan {height:270px}
   #precision .bands {grid-template-columns:repeat(2,auto);justify-content:start;gap:4px 26px}
+  #precision .bands.both {grid-template-columns:1fr}
   #precision .jobs {grid-template-columns:1fr}
 }

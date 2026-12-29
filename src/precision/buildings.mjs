@@ -1,8 +1,9 @@
-// How precisely each building is known: its place, its size, its height and its front, each in
-// metres, and whether it stood in a year. What it rests on comes from its record, and how good
+// How precisely each building is known: its place, its size and its height, each in metres, and
+// whether it stood in a year. What it rests on comes from its record, and how good
 // that is from data/precision.json and from what measure() finds in the records.
 import { readFileSync } from "node:fs";
 import { boxOf, sites1878, stands } from "../footprints.js";
+import { detailOf, evidenceOf, usual } from "./detail.mjs";
 import { frame, plan } from "../later/plan.js";
 import { covered } from "../survey/oldMaps.js";
 import { span } from "../time.js";
@@ -15,8 +16,6 @@ export const rules = json("data/precision.json");
 export const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 const photograph = (word) => ["photograph", "photo", "view"].includes(word);
 const EDITIONS = ["1884", "1888", "1893"];
-// Words of a record for what nobody has seen.
-const UNSEEN = /side|back|rear|window|door|porch|front|estimat|provisional|inferred|assum|hidden|unseen/i;
 
 export const areaOf = (shape) => abs(shape.reduce((sum, [x, y], i) => { const [a, b] = shape[(i + 1) % shape.length]; return sum + x * b - a * y; }, 0)) / 2;
 
@@ -30,7 +29,7 @@ export function measure(records, sources) {
     return { x: (l + r) / 2, y: (b + t) / 2, w: r - l, d: t - b };
   })]));
   for (const r of records) {
-    const { evidence = {}, maps = [] } = sources.get(r.id);
+    const source = sources.get(r.id), evidence = evidenceOf(source), { maps = [] } = source;
     if (photograph(evidence.shape) && r.wall && r.rise) {
       const rule = plan({ ...r, wall: undefined, rise: undefined });
       ridges.push(abs(rule.high + rule.rise - r.wall - r.rise));
@@ -80,23 +79,23 @@ export function inYear({ row, life, error, area }, year, turnover) {
 }
 
 // Every building with the error of each of its parts. `town` is that of footprints.js, `sources`
-// the records as they are in data/, by id, and `points` the network.
-export function appraise({ city, records, sources, town, points, ties, sheets, measured }) {
+// the records as they are in data/, by id, `points` the network and `parts` what parts.mjs counts.
+export function appraise({ city, records, sources, town, points, ties, sheets, measured, parts: made }) {
   const houses = Object.assign({}, ...["campus", "centre", "hill", "north", "south"].map((part) => json(`data/houses/${part}.json`)));
-  const fitted = new Set(json("data/register.json").map((s) => s.id)), files = (id) => { try { return json(`data/buildings/${id}.json`); } catch { return null; } };
-  const near = viewError(ties), value = ([metres]) => metres, { photograph: seen, front, guess } = rules;
+  const files = (id) => { try { return json(`data/buildings/${id}.json`); } catch { return null; } };
+  const near = viewError(ties), value = ([metres]) => metres, { photograph: seen, guess } = rules, users = new Map();
+  for (const { model } of records) if (model) users.set(model, (users.get(model) ?? 0) + 1);
   const control = points.filter((p) => p.error !== null);
-  function parts({ evidence: e, at, view, measuredHeight, own, unseen, surveyed }) {
+  function parts({ evidence: e, at, view, measuredHeight, surveyed }) {
     const map = surveyed ? measured.map.place : value(rules.unsurveyed);
     return {
       place: photograph(e.place) ? value(seen.place) : e.place === "map" ? map : e.place === "print" ? near(at, view) : value(guess.place),
       size: photograph(e.size) ? value(seen.size) : e.size === "map" ? (surveyed ? measured.map.size : value(guess.size)) : value(guess.size),
       height: photograph(e.shape) && measuredHeight ? value(seen.height) : photograph(e.shape) || (surveyed && e.place === "map") ? measured.ridge : value(guess.height),
-      front: !photograph(e.shape) ? value(front.rule) : own && !unseen ? value(front.model) : value(front.partly),
     };
   }
   const rows = [];
-  function add(id, life, facts) {
+  function add(id, life, facts, detail, own) {
     const row = town.byId(id);
     if (!row || row.ground) return;
     const surveyed = EDITIONS.some((year) => row.from <= +year + 1 && row.to > +year && covered(sheets, year, row.at));
@@ -105,22 +104,26 @@ export function appraise({ city, records, sources, town, points, ties, sheets, m
     const [l, b, r, t] = row.box, on = control.filter(({ at: [x, y] }) => x > l - 1 && x < r + 1 && y > b - 1 && y < t + 1);
     if (on.length) errors.place = min(errors.place, ...on.map((p) => p.error));
     const error = hypot(...Object.values(errors)), [weakest] = Object.entries(errors).sort((x, y) => y[1] - x[1])[0];
-    rows.push({ row, life, errors, error, weakest, area: max(1, row.shapes.reduce((sum, s) => sum + areaOf(s), 0)) });
+    rows.push({ row, life, errors, error, weakest, detail, model: own, area: max(1, row.shapes.reduce((sum, s) => sum + areaOf(s), 0)) });
   }
   for (const s of sites1878(city)) {
     const house = houses[s.id];
     if (house) {
-      add(s.id, s.life, { evidence: house.evidence, view: "glover", measuredHeight: known(house.wall), own: false, unseen: true });
+      add(s.id, s.life, { evidence: house.evidence, view: "glover", measuredHeight: known(house.wall) }, detailOf(house), false);
       continue;
     }
     // The register: a "control" stands on points of the survey, an "estimate" is drawn after
     // photographs with a distance that somebody assumed.
-    const file = files(s.id), firm = !!file || s.stage === "control", unseen = UNSEEN.test([].concat(file?.guessed ?? s.notes ?? "").join(" "));
-    add(s.id, s.life, { evidence: { place: firm ? "photograph" : "map", size: firm ? "photograph" : "map", shape: "photograph" }, view: "glover", measuredHeight: firm, own: fitted.has(s.id), unseen });
+    const file = files(s.id), firm = !!file || s.stage === "control";
+    add(s.id, s.life, { evidence: { place: firm ? "photograph" : "map", size: firm ? "photograph" : "map", shape: "photograph" }, view: "glover", measuredHeight: firm }, made.buildings[s.id] ?? 0, true);
   }
   for (const r of records) {
-    const { evidence = {}, guessed } = sources.get(r.id);
-    add(r.id, r, { evidence, view: "koch", measuredHeight: known(r.wall) || !!r.model, own: !!r.model, unseen: UNSEEN.test([].concat(guessed ?? []).join(" ")) });
+    const source = sources.get(r.id), evidence = evidenceOf(source);
+    add(r.id, r, { evidence, view: "koch", measuredHeight: known(r.wall) || !!r.model }, detailOf(source, made.buildings[r.id] ?? 0, users.get(r.model)), !!r.model && users.get(r.model) === 1 && photograph(evidence.shape));
   }
+  // What a building of its size has where somebody made a model of it. With half as much it has a
+  // look of its own, and with less it is a stock house.
+  const wanted = usual(rows.filter((h) => h.model).map((h) => [h.area, h.detail]));
+  for (const h of rows) (h.wanted = wanted(h.area)), (h.own = h.detail >= h.wanted / 2);
   return rows;
 }

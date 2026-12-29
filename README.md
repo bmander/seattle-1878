@@ -33,7 +33,7 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 
 | | |
 |---|---|
-| `src/` | the viewer, in Three.js. `mill/`, `piledriver/`, `power/`, `exchange/`, `telegraph/`, `hotel/`, `studio/`, `phonograph/`, `engines/` and the `machinery/` they share, `streetcars/` for the horse, cable and electric cars, `survey/` for photographs, fits and research, `precision/` for how precisely it is all known, `later/` for the town after 1878, `pages/` for the study pages |
+| `src/` | the viewer, in Three.js. `mill/`, `piledriver/`, `power/`, `exchange/`, `telegraph/`, `hotel/`, `studio/`, `phonograph/`, `engines/` and the `machinery/` they share, `streetcars/` for the horse, cable and electric cars, `survey/` for photographs, fits and research, `precision/` for how precisely and how richly it is modelled, `later/` for the town after 1878, `pages/` for the study pages |
 | `seattle/` | the Python. `town.py` is the bake, `ground.py` the ground and `pen.py` what the builders draw with. What else several parts share lies beside them |
 | `seattle/builders/` | one module for each place or kind of thing in the town |
 | `seattle/fits/` | measurements of buildings and cameras in the photographs |
@@ -54,5 +54,5 @@ Bake again after pulling or switching to a branch that changes `seattle/` or `da
 - [Fit a building to photographs](docs/fitting.md)
 - [Build, check, publish and extend](docs/development.md)
 - [Evidence and uncertainties](docs/evidence.md), with cartography and dating
-- [Model quality](docs/precision.md): how precise the scene is, where, in which year, and what to work on next
+- [Model quality](docs/precision.md): how precise and how detailed the scene is, where, in which year, and what to work on next
 - [Research by place](docs/research/README.md): what is known of each building and block, and from what

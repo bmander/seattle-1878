@@ -36,7 +36,7 @@ import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
 import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
-import { geojson, packed as packPrecision, precision } from "./src/precision/bake.mjs";
+import { geojson, listed, packed as packPrecision, precision } from "./src/precision/bake.mjs";
 import { SHARE, social } from "./src/brand/social.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
@@ -244,8 +244,23 @@ write(dir + OLD_MAPS, gzipSync(read(placed), { level: 9 }));
 // All photographs, on a page of their own with a contact sheet and timelines.
 const town = unpackTables(new Uint8Array(gunzipSync(read(dir + "coast/index.gz")))), sightings = readJSONgz(dir + "survey/sightings.gz");
 // How precisely the scene is known, for the page about it, the photographs and `npm run precision`.
-const precise = precision({ records: later.records, sightings, ground: dir + "survey/seen/ground.gz" });
+// Taking the models apart needs all of them, and some seconds, so what it finds is kept as well.
+let made;
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/precision/parts.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
+  const key = createHash("sha256").update(text).update(JSON.stringify(later.records));
+  for (const file of [...TOWN_FILES, ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f), "../data/glover/ground_yards.json", "../data/fences.json", "../data/fences_south.json"]) key.update(read("public/" + file));
+  const name = "build/parts/" + key.digest("hex").slice(0, 16);
+  if (!existsSync(name + ".json")) {
+    mkdir("build/parts", { recursive: true });
+    write(name + ".mjs", text);
+    write(name + ".json", JSON.stringify((await import(pathToFileURL(name + ".mjs"))).parts(later.records)));
+  }
+  made = readJSON(name + ".json");
+}
+const precise = precision({ records: later.records, sightings, ground: dir + "survey/seen/ground.gz", parts: made });
 write(dir + "survey/precision.gz", gzipSync(packPrecision(precise), { level: 9 }));
+write(dir + "survey/quality.gz", gzipSync(JSON.stringify(listed(precise)), { level: 9 }));
 write(dir + "survey/control-points.geojson", JSON.stringify(geojson(precise)));
 write("build/precision.json", JSON.stringify({ summary: precise.summary, photos: precise.photos, work: precise.work }));
 write(dir + "survey/photographs.gz", packed(photographs({ city: town, records: later.records, sightings, ratings: precise.photos })));

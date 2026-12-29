@@ -23,10 +23,10 @@ if (letter) {
   }
   const { buildings } = JSON.parse(gunzipSync(readFileSync("dist/survey/photographs.gz"))), names = new Map(buildings.map((b) => [b.id, b.name]));
   console.log(`${letter}  ${photo.title}\n  ${photo.error === null ? "Not rated" : `Right to about ${words(photo.error)}`}. ${photo.solved} of its ${photo.marks} marks are control points.`);
-  table("To fit, what fills the most of the picture and is known the least first", photo.toDo.map((id) => [id, names.get(id) ?? ""]));
+  table("To work on, what fills the most of the picture and is known the least first", photo.toDo.map((id) => [id, names.get(id) ?? ""]));
 } else {
-  table("Buildings by year, and what half of them are right to", summary.years.map(({ year, buildings, error }) => [Math.floor(year), buildings, words(error)]));
-  table("Photographs to work from", work.photos.slice(0, 15).map((p) => [p.letter, p.name, `${p.buildings} buildings to fit`, `now ${words(p.error)}`]));
-  table("Parts of town to work on", work.areas.slice(0, 12).map((a) => [a.name, `${a.buildings} buildings`, `half within ${words(a.error)}`, `least known: ${a.weakest}`]));
+  table("Buildings by year, what half of them are right to, and how many have a look of their own", summary.years.map(({ year, buildings, error, own }) => [Math.floor(year), buildings, words(error), `${own} own`]));
+  table("Photographs to work from", work.photos.slice(0, 15).map((p) => [p.letter, p.name, `${p.buildings} buildings to work on`, `${p.plain} stock`, `now ${words(p.error)}`]));
+  table("Parts of town to work on", work.areas.slice(0, 12).map((a) => [a.name, `${a.buildings} buildings`, `half within ${words(a.error)}`, `${a.own} with a look of their own`, `least known: ${a.weakest}`]));
   table(`Marks that a second photograph would make control points, ${summary.single} in all, the loneliest first`, work.points.slice(0, 15).map((p) => [p.id, p.name, p.photos.join(" "), Number.isFinite(p.alone) ? `${words(p.alone)} from the next control point` : ""]));
 }

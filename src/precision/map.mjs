@@ -1,4 +1,6 @@
-// The map: how precisely what stands and lies in a square of ground is known in a year. It is the
+// The map, for each year. How many particular things a square of ground has: the parts of the models
+// in it, what the records say of its stock houses, and the trees, fences, wharves and ships that
+// somebody placed by a source. And how precisely what stands and lies in it is known. That is the
 // mean over the square, by the ground that each thing covers. The mean is that of the powers of
 // ten, so that one house a kilometre off does not stand for its street.
 import { boxOf, stands } from "../footprints.js";
@@ -6,7 +8,7 @@ import { inside } from "../outskirts.js";
 import { covered } from "../survey/oldMaps.js";
 import { span } from "../time.js";
 import { areaOf, inYear, rules } from "./buildings.mjs";
-import { NONE, byteOf, partNames } from "./scale.js";
+import { NONE, byteOf, manyByte, partNames } from "./scale.js";
 
 const { ceil, floor, hypot, log10, max, min } = Math;
 export const CELL = 100; // metres
@@ -26,7 +28,7 @@ function spacing(city, relief, alki, beacon) {
   };
 }
 
-export function chart({ city, houses, grounds, land, relief, alki, beacon, sheets, near, measured }) {
+export function chart({ city, houses, grounds, land, relief, alki, beacon, sheets, near, measured, parts }) {
   const { x, y, wide, high } = GRID, n = wide * high, cellOf = (px, py) => { const i = floor((px - x) / CELL), j = floor((py - y) / CELL); return i < 0 || j < 0 || i >= wide || j >= high ? -1 : j * wide + i; };
   const middles = Array.from({ length: n }, (_, k) => [x + ((k % wide) + 0.5) * CELL, y + (floor(k / wide) + 0.5) * CELL]);
   const dry = Float32Array.from(middles, ([a, b]) => { let sum = 0; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) sum += land(a + (i * CELL) / 3, b + (j * CELL) / 3) ? 1 : 0; return sum / 9; });
@@ -72,8 +74,19 @@ export function chart({ city, houses, grounds, land, relief, alki, beacon, sheet
     else if (r.kind === "plants") for (const [a, b] of r.at) yard([a, b, a, b], 25, r);
   }
 
+  // What else there is to see that somebody put there for itself, as [square, how many, from, to].
+  const extras = parts.things.map(([a, b, many, from, to]) => [cellOf(a, b), many, from ?? -Infinity, to ?? Infinity]).filter(([k]) => k >= 0);
+  const once = (record, cells, many = 1) => { const [from, to] = span(record); for (const k of new Set(cells)) if (k >= 0) extras.push([k, many, from, to]); };
+  for (const r of grounds) {
+    const line = r.line ?? r.at ?? (r.outline ? [[r.outline[0], r.outline[1]]] : []);
+    if (r.kind === "plants") for (const [a, b] of r.at) once(r, [cellOf(a, b)]);
+    // Every point of a line or a yard that has a height of its own was measured.
+    else if (r.spots) once(r, [cellOf(r.spots[0][0], r.spots[0][1])], r.spots.length);
+    else once(r, line.map(([a, b]) => cellOf(a, b)));
+  }
+
   const planes = YEARS.flatMap((year) => {
-    const weight = new Float64Array(n), sum = new Float64Array(n), share = partNames.map(() => new Float64Array(n)), count = new Uint8Array(n);
+    const weight = new Float64Array(n), sum = new Float64Array(n), share = partNames.map(() => new Float64Array(n)), count = new Uint8Array(n), many = new Float64Array(n), detail = new Uint8Array(n).fill(NONE), own = new Uint8Array(n);
     const put = (k, area, metres, part) => {
       const far = log10(metres);
       weight[k] += area;
@@ -87,19 +100,24 @@ export function chart({ city, houses, grounds, land, relief, alki, beacon, sheet
       const { there, share: part, metres, late } = found;
       for (const [k, area] of h.over) put(k, area * part, metres, late ? "date" : h.weakest);
       const k = cellOf(...h.row.at);
-      if (there && k >= 0 && count[k] < 255) count[k]++;
+      if (!there) continue;
+      for (const [k, area] of h.over) many[k] += (h.detail * area) / h.area;
+      if (k >= 0 && count[k] < 255) count[k]++, (own[k] += h.own ? 1 : 0);
     }
+    for (const [k, more, from, to] of extras) if (from <= year && year < to) many[k] += more;
     for (const t of things) if (stands(t, year)) put(t.k, t.area, t.metres, t.part);
     const error = new Uint8Array(n).fill(NONE), weakest = new Uint8Array(n);
     for (let k = 0; k < n; k++) {
       // What nothing covers is open ground.
       const rest = dry[k] * CELL ** 2 - weight[k];
       if (dry[k] && rest > 0) put(k, rest, open[k], "ground");
+      // A wharf or a ship may lie where there is no land.
+      if (weight[k] || many[k]) detail[k] = manyByte(many[k]);
       if (!weight[k]) continue;
       error[k] = byteOf(10 ** (sum[k] / weight[k]));
       weakest[k] = share.reduce((best, s, i) => (s[k] > share[best][k] ? i : best), 0);
     }
-    return [error, weakest, count];
+    return [error, weakest, count, detail, own];
   });
   return planes;
 }
