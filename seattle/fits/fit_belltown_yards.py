@@ -53,15 +53,15 @@ def place(e, s):
 # The feet of houses, sheds, fences, stumps and banks: e, s and the elevation.
 SPOTS = [
     (-26, 90, -13.1), (-16, 91, -12.7), (-20, 91, -12.9), (-14.5, 80, -12.4), (-14.5, 70, -12.2), (-27, 97, -13.3), (-15, 100, -12.6), (-16, 110, -12), (-36, 100, -14), (-30, 108, -13), (-24, 84, -13.1),
-    (-41, 83, -14.6), (-48, 82, -15), (-44, 98, -14.6), (-48, 98, -15.2), (-48, 108, -15.3), (-48, 117, -15), (-38, 116, -13.6), (-23, 116, -12.2), (-30, 72, -14), (-42, 70, -15.2),
-    (-14.2, 141, -10.4), (-16, 139, -11.2), (-20, 139, -11.4), (-25, 138, -12), (-30, 138, -12.3), (-36, 138, -12.6), (-46, 138, -14.5), (-13.3, 155, -8.2), (-15, 152, -8.9), (-21, 152, -9.8),
+    (-41, 83, -14.6), (-48, 82, -15), (-44, 98, -14.6), (-48, 98, -15.2), (-48, 108, -15.3), (-38, 114, -14.1), (-23, 114, -12.6), (-30, 72, -14), (-42, 70, -15.2),
+    (-14.2, 141, -10.4), (-16, 139, -11.2), (-18, 135, -11.8), (-22.5, 135, -11.9), (-27.8, 136, -11.8), (-36, 138, -12.6), (-46, 138, -14.5), (-13.3, 155, -8.2), (-15, 152, -8.9), (-21, 152, -9.8),
     (-25, 147, -11.3), (-30, 145, -12), (-46, 152, -15), (-15, 166, -9.2), (-25, 166, -11.8), (-40, 166, -14.8),
     # The fill of Virginia west of Front: its edge to the north, its middle, and the rail fence to the south.
-    (-13.5, 135, -9.0), (-16.2, 135, -9.1), (-19, 134.5, -9.4), (-22.7, 135, -9.5), (-25.1, 135, -9.75), (-29, 133, -11.2), (-32.2, 133, -11.5), (-36, 132, -12.1), (-44, 131, -13.6), (-52, 128, -15.4),
-    (-13.4, 126, -9.8), (-20, 126, -10.2), (-24, 125, -10.6), (-30, 125, -11.5), (-37, 125, -12.7), (-46, 124, -14.1),
-    (-13.6, 118, -10.7), (-19.6, 118, -11), (-24, 118, -11.4), (-31.5, 118, -12.2), (-38.5, 118, -13.4), (-48, 118, -14.9),
+    (-13.8, 130, -9.7), (-17.5, 130, -9.8), (-20.5, 130, -9.95), (-24.6, 130, -10.15), (-27.8, 130, -10.5), (-30.3, 131, -11.4), (-34, 131, -11.8), (-44, 131, -13.5), (-52, 128, -15.3),
+    (-13.6, 124, -10.2), (-24, 124, -10.8), (-34, 124, -12.2), (-46, 124, -14.1),
+    (-13.7, 117.5, -11.5), (-17.2, 117.5, -11.85), (-22.9, 117.5, -12.55), (-26.8, 117.5, -12.95), (-30.5, 117.5, -13.25), (-35.2, 117.5, -13.75), (-40.6, 117.5, -14.3), (-45.7, 117.5, -14.85), (-48.6, 117.5, -15.1),
     # The foot of the fill, the hollow before it and the two mounds of earth beside the walk.
-    (-24, 138.5, -11.7), (-28.3, 139, -11.9), (-32, 137, -12.7), (-17, 145, -10.7), (-15.4, 147, -9.7), (-17, 150, -9.8), (-20, 151.5, -10), (-23, 143, -11.6), (-30, 143, -12), (-22, 149.5, -11), (-28, 149, -12),
+    (-17, 145, -10.7), (-15.4, 147, -9.7), (-17, 150, -9.8), (-20, 151.5, -10), (-23, 143, -11.6), (-30, 143, -12), (-22, 149.5, -11), (-28, 149, -12),
 ]
 
 
@@ -71,17 +71,18 @@ def rows():
     def add(id, name, kind, why, guessed=None, **more):
         out.append({'id': id, 'name': name, 'kind': kind} | more | {k: v for k, v in SEEN.items() if k not in more} | {'why': why} | ({'guessed': guessed} if guessed else {}))
     lots = dict(gone=[1893.5, None])
-    ring = [(-12.4, 60), (-12.4, 172), (-30, 178), (-54, 172), (-60, 140), (-60, 80), (-50, 60), (-30, 56)]
+    # Its east side lies under the street, for the fade must not reach the walk.
+    ring = [(-3, 56), (-3, 182), (-30, 184), (-54, 176), (-60, 140), (-60, 80), (-50, 60), (-30, 52)]
     add('Y-belltown-1884', 'Lots at Front and Virginia', 'yard', 'The ground of 1878 lies up to six metres too low here. The spots are the feet of the houses, fences and stumps in photograph BU, and the rough fill of Virginia Street west of Front. The foot of 1725 Front agrees with the view from the shore of 1881. '
         'Nothing tells of filling outside the streets, so the ground keeps this height.', 'the ground between the spots, what lies behind the camera, and the date', outline=[a for e, s in ring for a in place(e, s)], fade=9, step=2,
         spots=[[*place(e, s), z] for e, s, z in SPOTS], **lots)
     del out[-1]['end']
-    bare = [(-12.4, -40), (-12.4, 176), (-75, 176), (-85, 60), (-90, -40)]
+    bare = [(-12.4, -66), (-12.4, 176), (-75, 176), (-90, 60), (-90, -38), (-67, -38), (-67, -66)]
     add('O-belltown-1884', 'The bluff west of Front Street in photograph BU', 'bare', 'BU looks over this ground, and no firs stand on it. What grew here is given one by one.', 'the end', outline=[a for e, s in bare for a in place(e, s)])
 
     def fence(id, name, style, line, why, guessed):
         add('N-belltown-'+id, name, 'fence', why, guessed, style=style, line=[place(e, s) for e, s in line])
-    fence('virginia', 'Picket fence on the south side of Virginia', 'pickets', [(-13.5, 117.4), (-48.2, 117.4)], 'White pickets run down along the fill of Virginia Street from Front to the corner of the lots in BU.', 'where it ends at Front')
+    fence('virginia', 'Picket fence on the south side of Virginia', 'low pickets', [(-13.5, 117.4), (-48.2, 117.4)], 'White pickets run down along the fill of Virginia Street from Front to the corner of the lots in BU.', 'where it ends at Front')
     fence('lots-1725', 'Board fence behind the lots of Front Street', 'low boards', [(-48.3, 82.3), (-48.3, 117.2)], 'Dark upright boards run from the stable to the corner at Virginia in BU.', 'their height')
     fence('lot-1723', 'Board fence between 1725 and 1723 Front', 'low boards', [(-26.2, 83.5), (-48.3, 82.6)], 'Old pale boards of uneven length stand before the stable in BU.', 'where the fence begins behind the house')
     fence('lot-1719', 'Board fence behind 1719 Front', 'low boards', [(-29, 66), (-41, 66)], 'A second fence of pale boards stands behind the first in BU, before the barn.', 'how far behind')
@@ -101,11 +102,12 @@ def rows():
            'Stumps stand below the fill of Virginia in BU.', 'how far away they stand')
     plants('trees-1884', 'Round trees on the bluff', 'tree', [(645, 385, 355, dict(s=20), 32), (725, 372, 352, dict(s=0), 42), (515, 340, 312, dict(s=-25), 52), (825, 442, 400, dict(s=70), 26), (862, 445, 422, dict(s=74), 14), (375, 330, 298, dict(s=-60), 22)],
            'Low round trees stand on the bluff in BU.', 'how far away they stand')
-    brush = [(u, foot, foot-h, dict(s=s), 1.4*h) for u, foot, h, s in (
-        (700, 600, 42, 141), (730, 602, 40, 141), (755, 604, 34, 141), (790, 606, 30, 141), (840, 606, 36, 141), (870, 604, 30, 141), (610, 606, 18, 142), (650, 618, 30, 144), (680, 625, 30, 144), (560, 612, 16, 143),
-        (255, 588, 18, 143), (285, 596, 22, 144), (320, 608, 22, 146), (345, 620, 20, 147), (900, 640, 22, 142), (950, 650, 24, 142), (1010, 640, 26, 141), (1060, 650, 24, 142), (1120, 660, 24, 142), (1190, 670, 24, 143), (1260, 680, 24, 143),
-        (1330, 690, 26, 143), (1380, 700, 26, 143), (760, 660, 24, 145), (830, 680, 26, 146), (980, 690, 26, 146), (1100, 700, 26, 146), (1240, 720, 28, 147), (1360, 740, 28, 148), (520, 650, 22, 147), (450, 620, 14, 144),
-        (445, 398, 22, 60), (470, 398, 28, 60), (495, 398, 26, 60), (520, 402, 22, 60), (580, 404, 34, 46), (430, 440, 10, 88), (660, 462, 22, 88), (740, 468, 14, 88), (600, 380, 30, 25), (825, 445, 22, 72), (960, 470, 14, 60), (1080, 495, 14, 60), (1120, 500, 12, 60))]
+    brush = [(u, foot, foot-h, dict(s=s), w*h) for u, foot, h, w, s in (
+        (598, 672, 64, 1.5, 149.5), (640, 650, 40, 1.5, 146), (700, 622, 58, 1.5, 135.2), (735, 618, 48, 1.4, 135), (770, 612, 30, 1.6, 134.5), (825, 622, 46, 1.4, 134.5), (855, 616, 40, 1.4, 134.5), (660, 612, 34, 1.5, 134.5), (610, 606, 22, 1.6, 134.5), (560, 612, 18, 1.8, 134.5),
+        (262, 592, 22, 1.8, 149.2), (285, 602, 26, 1.8, 149.6), (310, 616, 28, 1.6, 150), (338, 628, 26, 1.8, 149.6), (372, 652, 26, 1.8, 149.5), (410, 690, 24, 1.8, 149.5), (445, 725, 24, 1.8, 149.5), (480, 640, 16, 2, 143), (530, 648, 16, 2, 142),
+        (900, 640, 22, 1.8, 136.7), (950, 650, 24, 1.8, 137.5), (1010, 640, 26, 1.8, 137), (1060, 650, 24, 1.8, 137.5), (1120, 660, 24, 1.8, 138), (1190, 670, 24, 1.8, 139), (1260, 680, 24, 1.8, 140), (1330, 690, 26, 1.8, 141), (1380, 700, 26, 1.8, 142),
+        (760, 660, 24, 1.8, 138), (830, 680, 26, 1.8, 140.5), (980, 690, 26, 1.8, 141.5), (1100, 700, 26, 1.8, 142.5), (1240, 720, 28, 1.8, 144), (1360, 740, 28, 1.8, 145),
+        (445, 398, 22, 1.4, 60), (470, 398, 28, 1.4, 60), (495, 398, 26, 1.4, 60), (520, 402, 22, 1.4, 60), (580, 404, 34, 1.4, 46), (430, 440, 10, 1.4, 88), (660, 462, 22, 1.4, 88), (740, 468, 14, 1.4, 88), (600, 380, 30, 1.4, 25), (825, 445, 22, 1.4, 72), (960, 470, 14, 1.4, 60), (1080, 495, 14, 1.4, 60), (1120, 500, 12, 1.4, 60))]
     plants('brush-1884', 'Brush at Virginia', 'shrub', brush, 'Brush grows along the walk, at the foot of the fill and on the lots in BU.', 'the place and the height of each plant')
     return out
 

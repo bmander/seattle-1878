@@ -303,6 +303,12 @@ WORDS = {
 }
 
 
+def few(picks, most):
+    """So many points of the roof and one foot of a house. More would only fill the page that everybody loads."""
+    roof, foot = [k for k in picks if len(k) < 3], [k for k in picks if k.endswith('b')]
+    return {k: picks[k] for k in (roof or [k for k in picks if k not in foot])[:most]+foot[:1]}
+
+
 def write(folder=None):
     """The camera of BE and its corners into the captions. With a folder that holds the two scans of the
     library, curtis-1160.jpg and hester-121.jpg, IA and IB into the photographs too."""
@@ -315,7 +321,7 @@ def write(folder=None):
     from seattle.tools import later_photographs
     cameras, houses, _, _ = solve(PICKS)
     seen = {v: {f'{NAMES.get(h, h)}, {CORNER[k]}': (np.round(corners(houses[h], HOUSES[h][0])[k], 3), np.array(pixel, float))
-                for h, p in PICKS[v].items() for k, pixel in p.items()} for v in PICKS}
+                for h, p in PICKS[v].items() for k, pixel in (p if v == '5226' else few(p, 1 if v == 'shore' else 2)).items()} for v in PICKS}
     q = cameras['5227']
     file = DATA/'later/captions.json'
     captions = json.loads(file.read_text())

@@ -1,0 +1,4 @@
+{
+"QA0275": {"photo": "JF", "shape": {"FL0": [498, 720], "FR0": [541, 707], "FLo": [497, 662], "FRo": [549, 647], "R1": [523, 607], "BLo": [396, 653], "BL0": [398, 709]}, "sides": {"front": [[516, 625, 523.5, 657], [515.5, 674, 531, 703, "p"], [500.5, 676, 507.5, 717, "d"]], "left": [[406, 672, 432, 703, "p"]]}, "smoke": [[465, 590, 470, 604, null, 0]], "record": {"storeys": 1.5, "ridge": "in", "paint": "white", "why": "JF shows a white gable to the west with one window over a pair, the door at its left corner, and a wide window to the north."}},
+"QA0274": {"photo": "JF", "shape": {"FLo": [379, 716], "FRo": [396, 712], "R1": [388, 700], "R2": [336, 693], "BLo": [323, 709], "FL0": [380, 738]}, "sides": {"left": []}, "record": {"roof": "gable", "ridge": "in", "paint": "weathered", "why": "JF shows a shed of boards with a gable to the west."}, "draw": false}
+}

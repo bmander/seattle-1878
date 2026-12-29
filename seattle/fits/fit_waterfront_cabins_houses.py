@@ -31,12 +31,23 @@ def ends(v):
 class House:
     """A house whose front to the bay goes through x, y. turn is that of the front: 270 looks due west."""
 
+    auto = False      # when true, openings go on the nearest wall that they fall on
+
     def __init__(self, id, x, y, turn=270, on='boards', paint='weathered', trim='weathered', **record):
         self.id, self.at, self.turn, self.on, self.paint, self.trim, self.record = id, (x, y), turn, on, paint, trim, record
         a = np.radians(turn)
         self.axes = np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]])
         self.parts, self.boxes, self.v, self.u = [], [], 0., None
         HOUSES[id] = self
+
+    def face(self, u, v):
+        """The depth of the nearest wall that a pixel falls on, or else that of the last body."""
+        found = []
+        for _, (a, d, b, _), low, high, rise, *_ in self.boxes if self.auto else ():
+            x, z = self.front(u, v, d)
+            if a <= x <= b and low <= z <= high+rise:
+                found.append(d)
+        return min(found) if found and self.v >= min(found) else self.v
 
     # ---- places
     def ray(self, u, v):
@@ -96,6 +107,7 @@ class House:
         return self
 
     def hole(self, u0, v0, u1, v1, on=None, **more):
+        on = self.face((u0+u1)/2, (np.mean(v0)+np.mean(v1))/2) if on is None else on
         a, b, low, high = self.rect(u0, v0, u1, v1, on)
         return self.add('hole', on=self.v if on is None else on, t=[a, b], z=[low, high], **more)
 
@@ -122,16 +134,32 @@ class House:
         return self.hole(*p, **{'open': True, 'ring': 0, **more})
 
     def door(self, u0, v0, u1, v1, on=None, **more):
+        on = self.face((u0+u1)/2, (v0+v1)/2) if on is None else on
         a, b, low, high = self.rect(u0, v0, u1, v1, on)
         return self.add('door', on=self.v if on is None else on, t=[a, b], z=[low, high], **more)
 
     def patch(self, u0, v0, u1, v1, skin, on=None, **more):
+        on = self.face((u0+u1)/2, (np.mean(v0)+np.mean(v1))/2) if on is None else on
         a, b, low, high = self.rect(u0, v0, u1, v1, on)
         return self.add('patch', on=self.v if on is None else on, t=[a, b], z=[low, high], skin=skin, **more)
 
     def sign(self, u0, v0, u1, v1, text, on=None, **more):
         a, b, low, high = self.rect(u0, v0, u1, v1, on)
+        more.setdefault('board', self.paint)
         return self.add('sign', on=self.v if on is None else on, t=[a, b], z=[low, high], text=text, **more)
+
+    def word(self, text, us, v0, v1, wide, on=None, **more):
+        """Letters at the columns us. v0 and v1 are the rows of their heads and feet, one for all, or one for each."""
+        on, out = self.v if on is None else on, []
+        for i, (c, u) in enumerate(zip(text, us)):
+            w = wide*{'I': .45, ',': .4, '.': .4, '1': .75, '&': 1.1}.get(c, 1)
+            a, b, low, high = self.rect(u-w/2, v0[i] if isinstance(v0, list) else v0, u+w/2, v1[i] if isinstance(v1, list) else v1, on)
+            out.append([a, b, low, high-low, c])
+        return self.add('painted', on=on, list=out, **more)
+
+    def stroke(self, points, on=None, **more):
+        on = self.v if on is None else on
+        return self.add('stroke', on=on, path=[self.front(u, v, on) for u, v in points], **more)
 
     def left(self, u0, v0, u1, v1, kind='hole', at=None, **more):
         """An opening of the north wall."""
@@ -198,7 +226,7 @@ class House:
         turn = (self.turn+90*quarter) % 360
         size = [u1-u0, v1-v0][::-1 if quarter % 2 else 1]
         first = max(main, key=lambda b: (b[1][2]-b[1][0])*(b[1][3]-b[1][1]))
-        out = dict(at=[round(float(c), 1) for c in mid], size=[round(float(c), 1) for c in size], turn=turn, floor=round(float(first[2]), 2), wall=round(float(first[3]-first[2]), 1), roof=first[5] if first[5] != 'none' else 'flat')
+        out = dict(at=[round(float(c), 1) for c in mid], size=[max(.6, round(float(c), 1)) for c in size], turn=turn, floor=round(float(first[2]), 2), wall=round(float(first[3]-first[2]), 1), roof=first[5] if first[5] != 'none' else 'flat')
         if first[4]:
             out['rise'] = round(float(first[4]), 1)
         if out['roof'] == 'gable':
@@ -215,6 +243,8 @@ class House:
 
 
 def tidy(o):
+    if isinstance(o, np.ndarray):
+        o = o.tolist()
     if isinstance(o, dict):
         return '{'+','.join(f'{k}:{tidy(v)}' for k, v in o.items() if v is not None)+'}'
     if isinstance(o, (list, tuple)):
@@ -243,7 +273,7 @@ def write():
             h, comma = left.pop(m[1]), row.rstrip().endswith(',')
             old = json.loads(row.rstrip().rstrip(','))
             new = {**old, **h.fields(old.get('turn', 270)), 'model': 'hillside', 'porches': [], **h.record}
-            new['evidence'] = dict(place='photograph', size='photograph', shape='photograph')
+            new['evidence'] = dict(place='map' if new.get('maps') else 'photograph', size='photograph', shape='photograph')
             new['sources'] = list(dict.fromkeys([*new.get('sources', []), 'photograph DD']))
             for k in [k for k, v in new.items() if v is None or v == [] and k not in old]:
                 del new[k]

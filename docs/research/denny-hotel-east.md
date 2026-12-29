@@ -26,7 +26,7 @@ the map, the middle error is 2.0 px. A pixel of CT is 11 cm at Sixth,
 ## How a house was measured
 
 The marks are the ends of the eaves, the tips of the gables and, where it can be seen, the foot. A house
-keeps its place and size on the map as far as the marks allow. 38 of the 61 moved
+keeps its place and size on the map as far as the marks allow. 39 of the 62 moved
 less than a metre, and four more than two: DE0180, DE0633, DE0476 and DE0190. The rays
 through the edges of windows and doors were brought to the plane of their wall, which gives their width,
 their height and the sill. Where the foot is hidden and the map gives no height, the floor is set half a
@@ -70,6 +70,7 @@ in pixels of the scan, after the fit.
 | DE0766 | Dwelling, 1123 Pine | 16.8 | 23.1 | 25.3 | 0.4 |
 | DE0716 | Dwelling | -8.1 | -1.0 | 0.9 | 0.3 |
 | DE0737 | Free Methodist Church, 912 Pine | -10.8 | -1.5 | 1.1 | 0.2 |
+| DE0859 | Chinese laundry | -21.3 | -18.9 | -17.2 | 1.3 |
 
 ### From BF
 
@@ -116,6 +117,50 @@ in pixels of the scan, after the fit.
 | DE0365 | Dwelling | -13.3 | -9.6 | -7.9 | 2.7 |
 | DE0369 | Dwelling | -15.1 | -11.9 | -10.3 | 4.5 |
 
+## READ THE PRESS
+
+CT shows a wall of planks under the west edge of Terry, from Pike up to Union. It is 3 to 5 m high. White
+letters 3 m high on its lower part say READ THE PRESS. A tree hides the first of them. South of the letters
+the wall has light and dark stripes, about 2.5 m from one to the next. They are taken for boards over a dark
+ground.
+
+`seattle/fits/fit_denny_hotel_east_terry.py` measures it. The plank walk on the east side of Terry has its
+heights from BF. Drawn into CT it falls on the upper edge of the light band over the wall, within 2 px, so
+the two pictures agree. The band is the roadway. It falls to the west by 2 to 3 m over its width. The wall is
+VF0001. The yards `Y-he-terry-street` and `Y-he-terry-slope` have the street and the lots below, which had
+stood up to 9 m too high to see the wall. How the lots fall below the line of sight is a guess.
+
+The wall of the model ends at y 213. CT has it go on to Union, where its top is 19.8 m and the printed
+corner 21.2 m. But the camera of BF stands at y 198 with its ground at 20 m, and the wall has 17 m there.
+That is not solved, and the street keeps its old height over the last metres.
+
+The wall is dated with the grading of the street, which is a guess. The years of the letters are not known.
+
+The old ground is only cut away west of x 503 for a later street, so thirteen points of the relief itself lie lower
+here. They are `under` in `data/grades.json`, and nothing around them moves.
+
+The letters are in full sight, so what stands before them is low or not there yet. DE0835, which BY shows, has the
+greatest height that leaves them free. The storehouse UN0148 and the dwelling DE0841 are on the map of 1893 only.
+CT has open ground at both places, so both come after it.
+
+## A picture by Haynes
+
+Photograph GM is a view from beside the place of the Hotel Denny over Fourth and Pike to First Hill. The
+[University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/529) has it
+with the date about 1890. The dome of the court house is not in it.
+
+`seattle/fits/fit_denny_hotel_east_haynes.py` solves the camera from five towers on First Hill and beyond, three feet
+of houses and ten sides of houses on the map. The marks are off by 1.9 px at 900 wide. The church tower at Fourth and Pine is
+off by less than 4 px when it is held back from the fit. The eye was at (-99, 558, 20), good to 2 m along the ground.
+
+The houses of this part are too far off to be read in it. It shows some 150 buildings between Third, Sixth, Pine and
+University that belong to no part of this work, and their fronts are plain to see. They are still stock.
+
+## A band that is no fence
+
+A light band crosses CT at u 478 to 705, v 433 to 441, south of Pine. The roadway of Eighth falls on the same
+pixels to within 2, so it is taken for the street and has no fence here. `N-swale-eighth-south` stands on it.
+
 ## What is weak
 
 - **DE0313** misses its marks by 7 px. Its roof and the map do not agree, and it was left near the map.
@@ -123,6 +168,8 @@ in pixels of the scan, after the fit.
 - **DE0180**, the German church, stands 3.9 m west of its place on the map.
 - **DE0671 and DE0666** go on below the lower edge of CT. Their floors are guesses.
 - **DE0823, DE0737 and DE0716** are half hidden. Their upper windows are read and the rest is not.
+- **DE0859**, the Chinese laundry, shows one long roof slope. Two like it make a house 4.3 m wide, and the map
+  draws 8.
 - **DE0365 and DE0369** stand behind bushes in BG. The map gives them no porch and BG shows none.
 
 ## What cannot be told

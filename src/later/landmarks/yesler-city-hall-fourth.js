@@ -1,11 +1,12 @@
 // What stands behind the City Hall in photograph ET of about 1902: the First Baptist Church and the houses with bays on Fourth
-// between James and Cherry, the Hotel Mansfield on James and the Pioneer Hotel toward Fifth.
+// between James and Cherry, the Hotel Mansfield on James and the Pioneer Hotel toward Fifth. At the end the terrace houses on James
+// that stand behind the mansion in ER.
 //
 // Plans, floors and the height of the hotel are from the Sanborn map of 1905, sheet 143, laid over that of 1893 by the corners of
 // the blocks. The west and south sides, their windows, gables and heights are read in ET. The sides to the north and east are
 // guesses, and so are the colours. docs/research/yesler-city-hall.md has the measures.
 import { register } from "./index.js";
-import { cross, door, opening, sides } from "./church-parts.js";
+import { cross, door, hooded, opening, sides } from "./church-parts.js";
 
 const sash = (kit, a, b, x, y, w, h, more) => opening(kit, a, b, { x, y, w, h, trim: "white", ring: 0.1, bars: [1, 2], ...more });
 const course = (kit, a, b, y0, y1, out, skin) => { const p = kit.onWall(a, b); kit.bar(p, 0, Math.hypot(b[0] - a[0], b[1] - a[1]), y0, y1, out, skin); };
@@ -28,7 +29,7 @@ register("ych-hotel-mansfield", (kit, record, plan) => {
     path.forEach((a, i) => course(kit, a, path[(i + 1) % path.length], H + 0.45, H + 0.7, 0.12, "plain/sandstone"));
     kit.box([-1.2, 1, H], [0.6, 4.6, H + 0.9], "glass/slate");
   });
-  kit.cornice([[-W, -D], [W, -D]], H + 0.7, { high: 0.7, out: 0.55, skin: "plain/sandstone", style: "bracket" });
+  kit.cornice([[-W, -D], [W, -D]], H + 0.7, { high: 0.7, out: 0.55, skin: "sandstone", style: "bracket" });
   kit.chimney([0.4, -2.4], H, H + 1.7, { wide: 0.7, deep: 0.7 });
 });
 
@@ -47,7 +48,7 @@ register("ych-pioneer-hotel", (kit, record, plan) => {
   const e = [[m, -D], [W, -D], [W, D + 2.6], [m, D + 2.6]];
   e.forEach((a, i) => kit.wall(a, e[(i + 1) % 4], low, wall(i === 1 ? 5 : i === 3 ? 0 : 4, { storeys: 3, ground: i === 1 ? "door" : "same", door: 2 })));
   kit.flat(e, low, "tarroof/tar");
-  kit.cornice(e, low, { high: 0.35, out: 0.35, skin: "plain/white", style: "plain", closed: true });
+  kit.cornice(e, low, { high: 0.35, out: 0.35, skin: "white", style: "plain", closed: true });
 });
 
 // The First Baptist Church after it was built larger. The front faces Fourth, u runs south. A gable with three lancets under a cross
@@ -125,10 +126,10 @@ function bayHouse(kit, record, plan, { bays, porches, bow, deep = 0 }) {
       const z = k * 3.35;
       kit.box([l, o, z - 0.18], [r, -D, z], "plain/white");
       for (const u of [l + 0.1, r - 0.1]) kit.post([u, o + 0.1], z, z + 3.17, 0.14, "plain/white");
-      if (k) kit.rail([l, o + 0.08], [r, o + 0.08], z, { high: 0.8, pattern: "spindles", skin: "plain/white" });
+      if (k) kit.rail([l, o + 0.08], [r, o + 0.08], z, { high: 0.8, pattern: "spindles", skin: "white" });
       door(kit, ...F, { x: x + W, y: z, w: 0.95, h: 2.15, paint: "brown", light: 0.4 });
     }
-    kit.lean([l - 0.1, o - 0.15, r + 0.1, -D], floors * 3.35 - 0.15, floors * 3.35 + 0.25, { high: "back", skin: "roof/shingle", trim: "white" });
+    kit.lean([l - 0.1, o - 0.15, r + 0.1, -D], floors * 3.35 - 0.15, floors * 3.35 + 0.25, { up: "back", skin: "roof/shingle", trim: "white" });
     kit.steps([x, o], [0, -1], { wide: 1.4, top: -0.05, skin: "plank" });
   }
   kit.chimney([W * 0.35, 0], H + 1, H + rise + 1.1, { wide: 0.6, deep: 0.6 });
@@ -136,3 +137,73 @@ function bayHouse(kit, record, plan, { bays, porches, bow, deep = 0 }) {
 register("ych-fourth-608", (kit, record, plan) => bayHouse(kit, record, plan, { bays: [[-plan.q.w / 2 + 1.75, 3.1], [plan.q.w / 2 - 1.75, 3.1]], porches: [[-1.3, 2.4, 2], [1.3, 2.4, 2]], deep: 7.4 }));
 register("ych-fourth-606", (kit, record, plan) => bayHouse(kit, record, plan, { bays: [[-plan.q.w / 2 + 2.1, 3.4]], porches: [[plan.q.w / 2 - 1.9, 2.8, 2]] }));
 register("ych-fourth-602", (kit, record, plan) => bayHouse(kit, record, plan, { bays: [[plan.q.w / 2 - 2.1, 3.4]], porches: [[-plan.q.w / 2 + 1.9, 2.8, 2]], bow: [0.6, 4.4] }));
+
+// 312-322 James, six houses in one row. The front faces south, u runs east. The three houses to the west stand 2 m forward of the
+// others, and the cornice goes up by one step behind the second house, as the street climbs. Each house has its door and one window
+// above it at the west, and a pair of windows under a small pediment at the east. ER shows the first three fronts, ET the last two,
+// and a photograph of the Terry home the west corner with its porch.
+register("ych-james-terrace", (kit, record, plan) => {
+  const W = plan.q.w / 2, D = plan.q.d / 2, H = record.wall, wide = W / 3, up = 0.75, two = -W + 2 * wide, paint = record.paint ?? "cream";
+  const wall = (bays = 0) => kit.facade({ on: "clapboard", paint, trim: "white", bays, storeys: 2, window: "sash", corners: true, foot: "clapboard" });
+  const f = -D - 2, g = -D, m = D, r = D + 1.4, crown = { high: 0.95, out: 0.6, skin: "white", style: "bracket", every: 0.75, closed: false };
+  const run = (a, b, z, bays, from = 0) => kit.wall(a, b, z, wall(bays), from ? { from } : {});
+  run([-W, f], [two, f], H, 0); run([two, f], [0, f], H + up, 0); run([0, f], [0, g], H + up, 0); run([0, g], [W, g], H + up, 0);
+  run([W, g], [W, r], H + up, 0); run([W, r], [0, r], H + up, 9); run([0, r], [0, m], H + up, 0); run([0, m], [two, m], H + up, 3); run([two, m], [-W, m], H, 6);
+  run([-W, m], [-W, f], H, 0); run([two, m], [two, f], H + up, 0, H);
+  kit.flat([[-W, f], [two, f], [two, m], [-W, m]], H + 0.5, "tarroof/tar");
+  kit.flat([[two, f], [0, f], [0, g], [W, g], [W, r], [0, r], [0, m], [two, m]], H + up + 0.5, "tarroof/tar");
+  kit.band([[two, m], [-W, m], [-W, f]], H, H + 0.55, 0.05, "plain/white", { closed: false });
+  kit.band([[W, g], [W, r], [0, r], [0, m], [two, m]], H + up, H + up + 0.55, 0.05, "plain/white", { closed: false });
+  kit.cornice([[-W, f], [two, f]], H, crown);
+  kit.cornice([[two, f], [0, f], [0, g]], H + up, crown);
+  kit.cornice([[0, g], [W, g]], H + up, crown);
+  // The rear wings of the map.
+  for (const [x, w, a, b, z] of [[-9.5, 3.5, m, D + 5, 0], [-3.5, 3.5, m, D + 5, up], [8.5, 3.5, r, D + 6.5, up]]) {
+    const q = [[x + w / 2, a], [x + w / 2, b], [x - w / 2, b], [x - w / 2, a]];
+    for (let i = 0; i < 3; i++) run(q[i], q[i + 1], H + z - 0.9, i === 1 ? 1 : 2);
+    kit.gable([x - w / 2, a, x + w / 2, b], H + z - 0.9, 0.85, { along: "v", over: 0.2, ends: [0, 0.2], skin: "roof/shingle", trim: "white" });
+  }
+  for (let i = 0; i < 6; i++) {
+    const l = -W + i * wide, v = i < 3 ? f : g, z = i < 2 ? 0 : up, a = [l, v], b = [l + wide, v], top = H + z + crown.high;
+    kit.at({ z }, () => {
+      hooded(kit, a, b, 1.6, 1, 3.85, 2.05, { w: 0.9, lit: 0.3 });
+      hooded(kit, a, b, 4.55, 2, 3.85, 2.05, { w: 0.8 });
+      hooded(kit, a, b, 4.55, 2, 0.6, 2.2, { w: 0.8 });
+      door(kit, a, b, { x: 1.6, y: 0, w: 1.4, h: 2.7, paint: "brown", light: 0.6 });
+      // The porch with its balustrade above, and the stair that comes down eastward before it.
+      const p = l + 0.45, q = l + wide - 0.2, o = v - 1.55, deck = 3.1;
+      kit.box([p, o, -0.2], [q, v, 0], "plain/white");
+      for (const [c, d] of [[[p, v], [p, o]], [[p, o], [q, o]], [[q, o], [q, v]]]) kit.wall(c, d, -0.2, kit.facade({ on: "boards", paint, trim: "white", bays: 0 }), { from: -3 - z });
+      kit.box([p - 0.1, o - 0.1, deck], [q + 0.1, v, deck + 0.3], "plain/white");
+      kit.fine(() => {
+        kit.band([[p, v], [p, o], [q, o], [q, v]], deck + 0.22, deck + 0.34, 0.25, "plain/white", { closed: false });
+        for (const x of [p + 0.1, p + 1.75, p + 3.5, q - 0.1]) {
+          kit.post([x, o + 0.1], 0, deck, 0.17, "plain/white");
+          kit.box([x - 0.16, o - 0.06, deck - 0.45], [x + 0.16, o + 0.26, deck - 0.3], "plain/white");
+          kit.post([x, o + 0.02], deck + 0.3, deck + 0.85, 0.2, "plain/white");
+        }
+        for (const y of [[p + 0.1, p + 1.75], [p + 1.75, p + 3.5], [p + 3.5, q - 0.1]]) kit.arch([y[0], o + 0.05], [y[1], o + 0.05], { at: (y[1] - y[0]) / 2, foot: deck - 0.75, wide: y[1] - y[0] - 0.25, high: 0.6, thick: 0.14, out: 0.06, skin: "plain/white", sides: 8 });
+      });
+      kit.rail([p, o + 0.05], [q, o + 0.05], deck + 0.3, { high: 0.5, pattern: "spindles", skin: "white" });
+      kit.rail([p, o + 0.05], [p, v], deck + 0.3, { high: 0.5, pattern: "spindles", skin: "white" });
+      kit.rail([p, o + 0.05], [p, v], 0, { high: 0.8, pattern: "spindles", skin: "white" });
+      kit.rail([p + 1.75, o + 0.05], [q, o + 0.05], 0, { high: 0.8, pattern: "spindles", skin: "white" });
+      kit.box([p, o - 1.1, -0.2], [p + 1.5, o, 0], "plain/white");
+      kit.steps([p + 1.5, o - 0.55], [1, 0], { wide: 1.05, top: 0, skin: "plank" });
+    });
+    // On the cornice: an urn at the corner and at the step, a small pediment over each pair of windows, and a rail between them.
+    kit.fine(() => {
+      const c = l + 4.55, s = v - 0.25;
+      kit.box([c - 1.15, s - 0.2, top], [c + 1.15, s + 0.15, top + 0.35], "plain/white");
+      kit.pediment([c - 0.95, s - 0.12], [c + 0.95, s - 0.12], top + 0.35, 0.55, { out: 0.15, skin: "white" });
+      kit.finial([c, s], top + 0.95, 0.7, "white");
+      for (const x of [c - 1, c + 1]) kit.finial([x, s], top + 0.3, 0.55, "white");
+      kit.beam([l + 0.3, s, top + 0.4], [c - 1.15, s, top + 0.4], 0.06, 0.06, "plain/iron");
+      kit.beam([c + 1.15, s, top + 0.4], [l + wide - 0.1, s, top + 0.4], 0.06, 0.06, "plain/iron");
+      if (i % 2 === 0) {
+        kit.box([l - 0.05, s - 0.3, top], [l + 0.6, s + 0.3, top + 0.45], "plain/white");
+        kit.lathe([l + 0.28, s], [[0.12, top + 0.45], [0.3, top + 0.6], [0.38, top + 0.85], [0.2, top + 1], [0.05, top + 1.1]], { sides: 8, skin: "plain/white" });
+      }
+    });
+  }
+});

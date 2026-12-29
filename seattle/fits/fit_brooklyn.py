@@ -1,5 +1,8 @@
 """Solve the cameras of DL, the view over Brooklyn from Denny Hall, and DM, the Latona Bridge.
 
+These are the first solutions. fit_brooklyn_1908.py goes on from them, and what it writes is in the data. Do not run the
+two commands below that write, or they put the old cameras and houses back.
+
     python3 -m seattle.fits.fit_brooklyn                both cameras, the bridge and the hotel beside it
     python3 -m seattle.fits.fit_brooklyn DENNY BRIDGE   the same, and both entries of the walk from the two scans
 
