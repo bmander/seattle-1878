@@ -3,7 +3,7 @@
 //
 // The plan is off the atlas of 1908. The heights and the windows of the east side are
 // measured in FJ (seattle/fits/fit_b_f_day.py). The south front, its porch and the steps
-// follow a picture of 1900 in the brochure "Seattle and the Orient", see
+// follow FK, a picture of 1900 in "Seattle and the Orient" (fit_b_f_day_more.py), see
 // docs/research/b-f-day-school.md. Guessed: the north side before 1901 and after, the arch
 // on the west side, taken to be that of the east side, and what is behind the arches.
 //
@@ -104,7 +104,7 @@ function portico(kit) {
   });
   kit.steps([0, out], [0, -1], { wide: 3.4, skin: "ashlar/sandstone" });
   const run = Math.max(1, -kit.ground(0, out - 2)) * 1.7;
-  // The cheeks come down in a curve under a pale coping and end level, as the picture of 1900 has them.
+  // The cheeks come down in a curve under a pale coping and end level, as FK has them.
   const fall = run / 1.7, end = run + 0.9, top = (t) => 0.55 - (fall - 0.15) * (t < 0.12 ? 0 : t > 0.8 ? 1 : ((k) => k * k * (3 - 2 * k))((t - 0.12) / 0.68));
   for (const s of [-1, 1]) {
     const u = s * 1.95, n = 9, on = (k) => [out - (end * k) / n, top(k / n)];
@@ -123,19 +123,21 @@ function portico(kit) {
 
 // The fence of two white rails, in a frame whose u runs north along Linden Avenue from the
 // middle of the later school and whose v runs west. gap: the way in before the later entry.
-// In the picture of 1900 the posts are square and thick, sawn level, and the rails lie on their outer
+// In FK the posts are square and thick, sawn level, and the rails lie on their outer
 // faces, let in by half their depth. The post at the corner is thicker and has a pointed cap.
 function fence(kit, gap) {
   const rough = (k) => kit.between(-1, 1) * k;
+  // FK has fewer and stouter posts than FJ.
+  const [pitch, stout, high0] = gap ? [2.4, 0.22, 1.2] : [3.75, 0.34, 1.52];
   const rails = (a, b, out, capped = []) => {
-    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / 2.4), way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / pitch), way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
     const at = (k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], face = (p, d) => [p[0] + out[0] * d, p[1] + out[1] * d];
     let last = 0;
     for (let k = 0; k <= n; k++) {
       const p = at(k), z = kit.ground(...p), cap = capped.includes(k);
       if (cap) {
-        kit.post(p, z - 0.3, z + 1.42, 0.3, "white");
-        const [u, v] = p, h = 0.19, foot = z + 1.42;
+        kit.post(p, z - 0.3, z + high0 + 0.2, stout + 0.1, "white");
+        const [u, v] = p, h = stout / 2 + 0.09, foot = z + high0 + 0.2;
         kit.box([u - h, v - h, foot], [u + h, v + h, foot + 0.05], "white", { under: true });
         for (let e = 0; e < 4; e++) {
           const c = [[-h, -h], [h, -h], [h, h], [-h, h]], [q, r] = [c[e], c[(e + 1) % 4]];
@@ -144,22 +146,24 @@ function fence(kit, gap) {
       } else {
         // No two are sawn alike, and some lean by a finger's breadth.
         const lean = [rough(0.02), rough(0.02)];
-        kit.beam([p[0], p[1], z - 0.3], [p[0] + lean[0], p[1] + lean[1], z + 1.2 + rough(0.025)], 0.22, 0.22, "white");
+        kit.beam([p[0], p[1], z - 0.3], [p[0] + lean[0], p[1] + lean[1], z + high0 + rough(0.025)], stout, stout, "white");
       }
       if (k === n) break;
       const q = at(k + 1), y = kit.ground(...q), sag = rough(0.018);
       // The boards run from the middle of one post to the middle of the next and butt there.
-      for (const [up, high] of [[1.12, 0.15], [0.56, 0.14]]) {
+      for (const [up, high] of [[high0 - 0.08, 0.15], [high0 * 0.47, 0.14]]) {
         const s = up > 1 ? last : 0, t = up > 1 ? sag : 0;
-        kit.beam([...face([p[0] + way[0] * 0.012, p[1] + way[1] * 0.012], 0.105), z + up + s], [...face([q[0] - way[0] * 0.012, q[1] - way[1] * 0.012], 0.105), y + up + t], 0.045, high, "white");
+        kit.beam([...face([p[0] + way[0] * 0.012, p[1] + way[1] * 0.012], stout / 2 - 0.005), z + up + s], [...face([q[0] - way[0] * 0.012, q[1] - way[1] * 0.012], stout / 2 - 0.005), y + up + t], 0.045, high, "white");
       }
       last = sag;
     }
   };
   kit.fine(() => {
-    rails([-46, -26], [-46, 40], [-1, 0]);
-    if (!gap) return rails([-46, -26], [55, -26], [0, -1], [0]);
-    rails([-46, -26], [-4.6, -26], [0, -1], [0]);
+    // In FK the corner comes out two metres farther to the east. That may be the error of its camera.
+    const east = gap ? -26 : -28.2;
+    rails([-47.6, east], [-47.6, 40], [-1, 0]);
+    if (!gap) return rails([-47.6, east], [55, east], [0, -1], [0]);
+    rails([-47.6, -26], [-4.6, -26], [0, -1], [0]);
     rails([0.6, -26], [55, -26], [0, -1]);
     // Posts in the way in, that let children through and no wagon. In FJ no two are of a height.
     [0.95, 1.18, 0.86, 1.24, 0.78].forEach((high, k) => {
@@ -194,7 +198,7 @@ function pickets(kit) {
   });
 }
 
-// What hangs on the walls: the pipes from the gutter, seen in FJ and in the picture of 1900.
+// What hangs on the walls: the pipes from the gutter, seen in FJ and in FK.
 function pipe(kit, p, x, eave) {
   const foot = p(x, 0, 0), low = kit.ground(foot[0], foot[1]);
   kit.bar(p, x - 0.055, x + 0.055, low + 0.25, eave - 1.7, 0.13, "plain/brown", { ends: true });

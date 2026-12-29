@@ -4,7 +4,7 @@ import { engineSounds, strikesFor } from "./engineSound.js";
 import { MPH, psi, YARD } from "./engines.js";
 import { gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { lives } from "../lives.js";
-import { closeManual, openManual } from "../machinery/manual.js";
+import { closeManual } from "../machinery/manual.js";
 import { clamp, wrap } from "../maths.js";
 import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
@@ -162,10 +162,13 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     inputs.get("read-speed")(abs(loco.v) < 0.05 ? "standing" : `${abs(loco.v * MPH).toFixed(abs(loco.v) < 4 ? 1 : 0)} mph`);
     inputs.get("read-cars")(!loco.crewed ? "uncoupled" : abs(loco.brakes - loco.brakesTo) > 0.05 ? (loco.brakesTo ? "winding on" : "letting off") : loco.brakes > 0.5 ? "on" : "off");
   }
-  const book = () => {
+  const book = async () => {
     api.still();
     held.clear();
-    openManual(aboard.spec, { line: aboard.line, yard: aboard.yard?.plan, onClose: api.invalidate });
+    // The words come with the first book that is opened. By then the engineer may have climbed down.
+    const { spec } = aboard, { openManual } = await import("./ruleBook.js");
+    if (aboard?.spec !== spec) return;
+    openManual(spec, { line: aboard.line, yard: aboard.yard?.plan, onClose: api.invalidate });
   };
 
   // --- Hands on the controls. ---

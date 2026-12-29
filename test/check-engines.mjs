@@ -765,7 +765,7 @@ await check("controls and cab", async () => {
 
 // Every handle and key of an engine is in its own book.
 await check("manual", async () => {
-  const { manualPages } = await import("../src/machinery/manual.js");
+  const { manualPages } = await import("../src/engines/ruleBook.js");
   const books = [];
   for (const e of engines) {
     const pages = manualPages(e, lineOf(e), yards);

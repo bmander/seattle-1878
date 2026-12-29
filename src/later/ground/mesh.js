@@ -9,7 +9,7 @@ const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
 export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12, stone: 13, hedge: 14 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
-export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02, 9: 1.6 };
+export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02, 9: 2.8 };
 const chance = (a, b, c = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - floor(s);
@@ -217,7 +217,7 @@ export function* steps(square, plan, note) {
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1], h = z(x, y);
             top.push(h);
-            point(x, y, h, arc + (x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v, worn ? [mat, rim(zone.record.outline, x, y), bare(worn, x, y), seed] : look, start, end);
+            point(x, y, h, arc + (x - ox) * u + (y - oy) * v, (y - oy) * u - (x - ox) * v, worn ? [mat, max(rim(zone.record.outline, x, y), zone.record.green ? 140 : 0), bare(worn, x, y), seed] : look, start, end);
           }
           fan(first, n);
           note?.(first, n, ox, oy, u, v, arc);
@@ -673,7 +673,7 @@ export function* steps(square, plan, note) {
       const mid = (tall - 0.3) / 2;
       beam([...p, zp + mid], [...q, zq + mid], wide, tall + 0.3, P.hedge, start, end, "mid");
     }
-    for (let k = 0, m = ceil(l / 0.3); k < m; k++) {
+    for (let k = 0, m = ceil(l / 0.16); k < m; k++) {
       const luck = chance(x, y, k), [u, v] = on((k + 0.5) / m), side = (k % 3) - 1, z = at(u, v), size = 0.5 + 0.25 * luck;
       if (z === null) continue;
       const [p, q] = [u + (((b - y) / l) * side * wide) / 2, v - (((a - x) / l) * side * wide) / 2];

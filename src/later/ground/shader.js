@@ -307,8 +307,8 @@ void main(){
  if(k==${P.hedge}){
   // Small leaves, each at its own angle to the light. From afar they run into one.
   vec2 q=vec2(at.x+at.y*.83,at.z+(at.x-at.y)*.31),wide=fwidth(q);
-  float small=mix(noise(q*23.)*.6+noise(q*51.)*.4,.5,smoothstep(.02,.09,max(wide.x,wide.y))),clump=noise(q*3.1);
-  col=lit(vec3(.115,.135,.085),normalize(n+vec3(0.,0.,.35)),grit)*(.25+1.25*small*small+.45*clump);
+  float foot=max(wide.x,wide.y),small=mix(noise(q*23.)*.6+noise(q*51.)*.4,.5,smoothstep(.02,.09,foot)),clump=noise(q*3.1),spray=mix(noise(q*8.3),.5,smoothstep(.08,.3,foot));
+  col=lit(vec3(.115,.135,.085),normalize(n+vec3(0.,0.,.35)),grit)*(.12+1.1*small*small+.3*clump+.75*spray*spray);
   bare=true;
   gl_FragColor=seen(col,n);
   return;
