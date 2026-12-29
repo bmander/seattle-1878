@@ -1,4 +1,5 @@
 {
+"spire:plymouth": {"name": "Spire of Plymouth Church", "start": 1873.6, "end": 1895, "guessed": ["end"], "why": "Dorpat writes that the church soon lost its spire after the congregation left it, about 1892. A photograph of about 1903 and CY show the tower without it. The year is a guess.", "sources": ["https://pauldorpat.com/2019/01/26/seattle-now-then-second-and-spring-1902/", "https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1143", "photograph CY"]},
 "walk:front": {"name": "Front Street walk", "start": 1876.9, "why": "Front Street was raised and planked in 1876. The fire took the walk."},
 "tree@-412,-863": {"name": "Street tree", "start": 1868, "end": 1884.2, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
 "tree@-419,-872": {"name": "Street tree", "start": 1868, "end": 1882.74, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
@@ -104,5 +105,9 @@
 "fence@-255,260": {"name": "Boards on the lane south of Pike", "start": 1875.97, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
 "fence@-261,257": {"name": "Boards on the lane south of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
 "walk@-258,322": {"name": "Plank walk on the north side of Pike", "start": 1874.78, "end": 1883.3, "why": "BZ, of about 1883, has churned earth here and no planks. The day they went is a guess."},
-"walk@-258,305": {"name": "Plank walk on the south side of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, has a wider walk here at another height, R-pike-1. The day it came is a guess."}
+"walk@-258,305": {"name": "Plank walk on the south side of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, has a wider walk here at another height, R-pike-1. The day it came is a guess."},
+"walk@-121,378": {"name": "Walk on Third below Pine, west side", "start": 1874, "end": 1889.6, "why": "It lay on the old hill. The street that was cut below it before the map of 1893 has walks of its own. The year is a guess."},
+"walk@-103,378": {"name": "Walk on Third below Pine, east side", "start": 1874, "end": 1889.6, "why": "It lay on the old hill. The street that was cut below it before the map of 1893 has walks of its own. The year is a guess."},
+"walk@-159,432": {"name": "Walk on Pine, south side", "start": 1876.71, "end": 1889.6, "why": "It lay on the old hill. The street that was cut below it before the map of 1893 has walks of its own. The year is a guess."},
+"walk@-160,449": {"name": "Walk on Pine, north side", "start": 1876, "end": 1889.6, "why": "It lay on the old hill. The street that was cut below it before the map of 1893 has walks of its own. The year is a guess."}
 }

@@ -9,7 +9,9 @@
 //   lumber-exchange    Second and Seneca, 1903. The north side and the cornice are from CY.
 //   third-avenue-row   the saloon, the lodgings and the low front south of Pike on Fourth.
 //   hotel-federal      Third and Pine. The upper floor on Pine, dark timber and light panels, the
-//                      oriel, the turret and the roof are measured in CY. Third repeats Pine.
+//                      oriel, the turret and the roof are measured in CY. The rest of both streets
+//                      follows two photographs of about 1903, MOHAI 1972.5346.28 and UW SEA1176.
+//   third-avenue-germania the hall of the German clubs at Second and Seneca, see below.
 //   third-avenue-brick the business blocks of 1893 to 1903, see below.
 import { register } from "./index.js";
 import { opening } from "./church-parts.js";
@@ -70,41 +72,88 @@ register("lumber-exchange", (kit) => {
 });
 
 register("hotel-federal", (kit) => {
-  // u runs west along Pine, v south along Third.
-  const path = [[-16.5, -17.7], [16.5, -17.7], [16.5, -0.3], [-1.5, -0.3], [-1.5, 17.7], [-16.5, 17.7]], high = 11.2, first = 5.3, paint = "cream", trim = "white", dark = "plain/brown";
-  const wall = kit.facade({ on: "plain", paint, trim, storeys: 2, first, window: "pair", foot: "stone", lit: 0.35, bays: 0 });
-  const looks = [{ ground: "shop" }, {}, { on: "clapboard", bays: 4, window: "sash" }, { on: "clapboard", bays: 4, window: "sash" }, { on: "clapboard", bays: 3, window: "sash" }, { ground: "shop" }];
-  path.forEach((p, i) => kit.wall(p, path[(i + 1) % 6], high, { ...wall, ...looks[i] }));
+  // u runs west along Pine, v south along Third. The corner is cut off.
+  const [l, f, r, b] = [-16.5, -17.7, 16.5, 17.7], cut = 1.9, high = 11.2, belt = 5.15, dark = "plain/brown", light = "clapboard/cream";
+  const path = [[l + cut, f], [r, f], [r, -0.3], [-1.5, -0.3], [-1.5, b], [l, b], [l, f + cut]];
+  const wall = kit.facade({ on: "clapboard", paint: "cream", trim: "brown", storeys: 2, first: belt, window: "sash", foot: "boards", lit: 0.35, bays: 0 });
+  const looks = [{}, {}, { bays: 4 }, { bays: 4 }, { bays: 3 }, {}, {}];
+  path.forEach((p, i) => kit.wall(p, path[(i + 1) % 7], high, { ...wall, ...looks[i] }));
   kit.flat(path, high - 0.05, "tinroof/tin");
-  // The upper floor toward both streets: light panels between dark posts, windows three by three,
-  // two white lines under the brackets, and a skirt of shingles below the edge of the roof.
-  const u = -9.5, v = path[0][1];
-  for (const [a, b, long, groups] of [[path[0], path[1], 33, [3.4, 10.3, 14.6, 20.8, 27]], [path[5], path[0], 35.4, [3.5, 9.8, 16.1, 22.4, 28.7]]]) {
-    const p = kit.onWall(a, b);
+  const hole = (p, q, x, y, h, w = 0.72, bars = [1, 2]) => opening(kit, p, q, { x, y, w, h, trim: "brown", ring: 0.1, bars, sash: "brown", lit: 0.35 });
+  const pair = (p, q, x, y, h, bars, e = 0.46) => (hole(p, q, x - e, y, h, 0.72, bars), hole(p, q, x + e, y, h, 0.72, bars));
+  // Belts, brackets and the skirt of shingles below the edge of the roof.
+  const dress = (p, long) => {
     kit.quad(p(0, 10.35, 0.75), p(long, 10.35, 0.75), p(long, high, 0), p(0, high, 0), "roof/shingle");
     kit.quad(p(long, 10.35, 0.75), p(0, 10.35, 0.75), p(0, 10.3, 0), p(long, 10.3, 0), dark);
-    for (const x of groups) for (const e of [-0.62, 0, 0.62]) opening(kit, a, b, { x: x + e, y: 6.2, w: 0.48, h: 2.4, trim: "brown", ring: 0.08, bars: [1, 3], sash: "brown", lit: 0.35 });
     kit.fine(() => {
-      for (const [y0, y1, out, skin] of [[10.05, 10.35, 0.3, dark], [9.55, 9.68, 0.28, "plain/white"], [9.2, 9.33, 0.28, "plain/white"], [8.95, 9.2, 0.1, dark], [9.33, 9.55, 0.1, dark], [5.65, 6, 0.14, dark], [4.95, 5.15, 0.2, dark]]) kit.bar(p, 0, long, y0, y1, out, skin);
-      for (let x = 0.4; x < long; x += 0.95) kit.bar(p, x - 0.12, x + 0.12, 9.68, 10.1, 0.5, dark);
-      for (const x of groups) for (const e of [-1.05, 1.05]) kit.bar(p, x + e - 0.16, x + e + 0.16, 5.15, 9, 0.1, dark);
+      for (const [y0, y1, out, skin] of [[10.05, 10.35, 0.3, dark], [9.55, 9.68, 0.28, "plain/white"], [9.2, 9.33, 0.28, "plain/white"], [9.33, 9.55, 0.1, dark], [6, 6.16, 0.12, dark], [belt - 0.2, belt, 0.2, dark], [0.75, 0.95, 0.14, dark]]) kit.bar(p, 0, long, y0, y1, out, skin);
+      for (let x = 0.4; x < long; x += 1.15) kit.bar(p, x - 0.12, x + 0.12, 9.68, 10.1, 0.5, dark);
     });
-  }
-  // The turret over the corner, with an open top under a bell of shingles and a tall pole.
-  const at = [path[0][0] + 0.1, path[0][1] + 0.2], ring = (r) => Array.from({ length: 8 }, (_, i) => [at[0] + r * Math.cos(((i + 0.5) * Math.PI) / 4), at[1] + r * Math.sin(((i + 0.5) * Math.PI) / 4)]);
-  kit.turret({ at, wide: 3.4, sides: 8, from: 0, high: 12.4, facade: { ...wall, storeys: 3, first, bays: 1, window: "sash", ground: "same" }, roof: "none" });
+  };
+  // Bays of two floors that rise through the skirt under gables of their own. Pairs of windows between.
+  const deep = 0.9, half = 1.3, out = deep + 0.35;
+  const street = (a, c, bays, pairs) => {
+    const p = kit.onWall(a, c), long = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    dress(p, long);
+    for (const x of pairs) pair(a, c, x, 1.35, 3, [1, 3]), pair(a, c, x, 6.2, 2.95, [1, 2]);
+    for (const x of bays) {
+      const [g, h] = [x - half, x + half], at = (k, o) => p(k, 0, o).slice(0, 2), sides = [[at(g, 0), at(g, deep)], [at(g, deep), at(h, deep)], [at(h, deep), at(h, 0)]];
+      sides.forEach(([m, n], i) => {
+        const w = kit.onWall(m, n), wide = i === 1 ? 2 * half : deep;
+        kit.quad(w(0, 0.6, 0), w(wide, 0.6, 0), w(wide, 10.35, 0), w(0, 10.35, 0), light);
+        if (i === 1) pair(m, n, half, 1.35, 3, [1, 3], 0.5), pair(m, n, half, 6.2, 2.95, [1, 2], 0.5);
+        else hole(m, n, deep / 2, 1.35, 3, 0.42, [1, 3]), hole(m, n, deep / 2, 6.2, 2.95, 0.42);
+        kit.fine(() => {
+          for (const [y0, y1, o] of [[0.6, 0.95, 0.1], [belt - 0.2, belt, 0.14], [6, 6.16, 0.1], [9.33, 9.6, 0.1], [10, 10.35, 0.25]]) kit.bar(w, 0, wide, y0, y1, o, dark);
+          if (i === 1) for (const e of [0.12, 2 * half - 0.12]) kit.bar(w, e - 0.12, e + 0.12, 0.95, 10, 0.08, dark);
+        });
+      });
+      kit.quad(p(g, 0.6, 0), p(h, 0.6, 0), p(h, 0.6, deep), p(g, 0.6, deep), dark);
+      // The gable: its face, a dark arch in it, and two slopes back to the roof.
+      const e = half + 0.3, y = 10.35, peak = y + 1.75;
+      kit.plane([p(x - e, y, deep), p(x + e, y, deep), p(x, peak, deep)], "plain/cream");
+      kit.plane([p(x - e, y, out), p(x, peak, out), p(x, peak, -2.2), p(x - e, y, -2.2)].reverse(), "roof/shingle");
+      kit.plane([p(x + e, y, -2.2), p(x, peak, -2.2), p(x, peak, out), p(x + e, y, out)].reverse(), "roof/shingle");
+      kit.fine(() => {
+        for (const k of [-1, 1]) kit.beam(p(x + k * e, y, out), p(x, peak, out), 0.12, 0.24, dark, { ends: false });
+        kit.bar(p, x - e, x + e, y - 0.12, y + 0.08, out, dark);
+        opening(kit, at(x - e, deep), at(x + e, deep), { x: e, y: y + 0.3, w: 0.9, h: 0.75, head: "round", trim: "brown", ring: 0.08, bars: [1, 1], lit: 0 });
+      });
+    }
+  };
+  const from = ([l0, long], xs) => xs.map((x) => long - x + l0);
+  street(path[0], path[1], [7, 16.3, 25.7].map((x) => x - cut), [2.9, 9.7, 12, 19, 21.3, 30].map((x) => x - cut));
+  street(path[5], path[6], from([0, 35.4], [8.9, 19.9, 33]), from([0, 35.4], [3, 5.6, 12.4, 15.6, 22.7, 25.2, 29.3]));
+  // Shops in the basement, where Third falls away to the south.
+  const third = kit.onWall(path[5], path[6]);
+  kit.fine(() => { for (const x of [1.6, 5, 8.4, 11.8]) kit.bar(third, x - 1.3, x + 1.3, -2.4, 0.2, 0.05, "glass/slate"), kit.bar(third, x + 1.6, x + 1.8, -2.4, 0.6, 0.12, dark); });
+  // The cut corner, with a small pediment over the parlour window.
+  const [g, h] = [path[6], path[0]], face = kit.onWall(g, h), wide = Math.hypot(cut, cut);
+  dress(face, wide);
+  pair(g, h, wide / 2, 1.35, 3.1, [1, 3]);
+  pair(g, h, wide / 2, 6.2, 2.95, [1, 2]);
+  kit.plane([face(0.1, belt, 0.22), face(wide - 0.1, belt, 0.22), face(wide / 2, belt + 0.85, 0.22)], "plain/cream");
   kit.fine(() => {
-    const c = ring(1.72);
-    c.forEach((a, i) => kit.beam([...a, 0], [...a, 12.3], 0.24, 0.24, dark, { ends: false, seed: i }));
-    for (const [z0, z1] of [[5, 5.3], [5.75, 6], [9.1, 9.4], [10.1, 10.4], [12, 12.4]]) kit.band(c, z0, z1, 0.06, dark, { closed: true });
+    for (const k of [0.1, wide - 0.1]) kit.beam(face(k, belt, 0.25), face(wide / 2, belt + 0.85, 0.25), 0.14, 0.14, dark, { ends: false });
+    for (const x of [0.22, wide - 0.22]) kit.bar(face, x - 0.2, x + 0.2, 6.16, 9.33, 0.14, dark);
   });
-  kit.lathe(at, [[2.55, 12.35], [2.1, 12.75], [1.5, 13.7], [1.05, 14.6], [0.55, 15.4], [0.05, 15.9]], { sides: 8, skin: "roof/shingle" });
-  kit.post(at, 15.6, 20.5, 0.12, "white");
-  // The oriel on Pine under its own small gable, white with a dark edge.
-  kit.box([u - 1.05, v - 0.9, first + 0.3], [u + 1.05, v, high - 1.1], "plain/brown", { under: true });
-  for (const s of [-0.55, 0.55]) for (const [y, h] of [[6.2, 2.2], [8.65, 0.8]]) opening(kit, [u - 1.05, v - 0.9], [u + 1.05, v - 0.9], { x: 1.05 + s, y, w: 0.7, h, trim: "brown", ring: 0.08, bars: [1, 1], sash: "brown", lit: 0.35 });
-  kit.gable([u - 1.35, v - 1.1, u + 1.35, v + 2], high - 1.1, 1.75, { along: "v", over: 0.25, trim: "brown" });
-  kit.wall([u - 1.35, v - 1.08], [u + 1.35, v - 1.08], 0.02, { ...wall, storeys: 1 }, { from: high - 1.1, gable: 1.6 });
+  // Over it a square turret with two shutters to each side, under a flared bell of shingles.
+  const mid = [l + cut / 2 + 0.75, f + cut / 2 + 0.75], ring = (q) => [[0, -q], [q, 0], [0, q], [-q, 0]].map(([x, y]) => [mid[0] + x, mid[1] + y]), base = ring(1.95), top = 13.1;
+  base.forEach((m, i) => {
+    const n = base[(i + 1) % 4], w = Math.hypot(n[0] - m[0], n[1] - m[1]), q = kit.onWall(m, n);
+    kit.quad(q(0, 10.4, 0), q(w, 10.4, 0), q(w, top, 0), q(0, top, 0), "clapboard/cream");
+    kit.fine(() => {
+      for (const x of [w / 2 - 0.5, w / 2 + 0.5]) kit.bar(q, x - 0.28, x + 0.28, 11.95, 12.6, 0.03, "plain/black");
+      kit.bar(q, 0, w, top - 0.25, top, 0.12, dark);
+    });
+  });
+  const bell = [[2.75, 12.95], [2.25, 13.35], [1.75, 14.1], [1.45, 14.9], [0.95, 15.7], [0.05, 16.4]];
+  kit.plane(ring(bell[0][0]).map((q) => [...q, bell[0][1]]).reverse(), dark);
+  for (let k = 1; k < bell.length; k++) {
+    const [low, up] = [bell[k - 1], bell[k]].map(([q, z]) => ring(q).map((c) => [...c, z]));
+    for (let i = 0; i < 4; i++) kit.quad(low[i], low[(i + 1) % 4], up[(i + 1) % 4], up[i], "roof/shingle");
+  }
+  kit.post(mid, 16.2, 20.5, 0.12, "white");
   // What stands on the roof: a stack, skylights with raised lids and hatches.
   for (const [l, f, r, b, tall, skin] of [[-10.2, 8.4, -8.4, 10, 0.8, "plain/tin"], [-9.8, 3.5, -7.5, 4.7, 0.45, "glass/slate"], [-9.9, -13.6, -8.3, -12, 0.9, "boards/weathered"], [-5.8, -5.2, -4.6, -4.2, 1.3, "brick/brick"], [-9, 0.4, -8.2, 1.1, 0.9, "plain/tin"]]) kit.box([l, f, high - 0.05], [r, b, high + tall], skin);
   kit.lean([-9.8, 3.3, -7.4, 4.9], high + 0.4, high + 0.85, { up: "back", over: 0.1, trim: "weathered" });
@@ -121,20 +170,25 @@ register("hotel-federal", (kit) => {
 //   huts     [l, f, r, b, high, skin] on the roof
 //   party    [l, f, r, b] walls that rise through the roof, with a white cap
 const FRONT = { window: "lintel", ground: "shop" }, BLIND = { bays: 0 };
+// Three lights in the width of a shop, the middle one the widest.
+const WIDE = (xs) => xs.flatMap((x) => [[x - 2.2, 6.1, 1.2, 2.9], [x, 6.1, 2.6, 2.9], [x + 2.2, 6.1, 1.2, 2.9]]);
 const BRICKS = {
-  // Acme. Dark brick, with an arched pair and a square one on its Pike side near the alley.
-  VY0001: { paint: "darkbrick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 10 }, left: { ground: "shop", bays: 0 }, right: BLIND, back: { bays: 9 } }, huts: [[7, 5, 11, 10, 0.5, "plain/tin"], [-6, -3, -3.6, 1.6, 0.6, "glass/slate"]],
-    holes: { left: [[0.75, 6.8, 0.75, 3.2], [2.6, 6.75, 0.95, 2.1, "round"], [3.75, 6.75, 0.95, 2.1, "round"], [3.9, 3.8, 1.1, 2]], } },
+  // Acme. Dark brick, with an arched pair and a square one on its Pike side near the alley. Toward the
+  // corner wide windows between dark posts fill the upper floor, in a photograph of 1903 to 1905 (UW SEA0762).
+  VY0001: { paint: "darkbrick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 0 }, left: { ground: "shop", bays: 0 }, right: BLIND, back: { bays: 9 } }, crown: true, huts: [[7, 5, 11, 10, 0.5, "plain/tin"], [-6, -3, -3.6, 1.6, 0.6, "glass/slate"]],
+    holes: { left: [[0.75, 6.8, 0.75, 3.2], [2.6, 6.75, 0.95, 2.1, "round"], [3.75, 6.75, 0.95, 2.1, "round"], [3.9, 3.8, 1.1, 2], ...WIDE([14.8, 22, 29.2])], front: WIDE([3.6, 10.8, 18, 25.3, 32.5]) } },
   VY0002: { paint: "darkbrick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 5 }, back: { bays: 4 } }, huts: [[-2, 4, 1, 8, 0.6, "glass/slate"], [2, -8, 4, -5, 0.6, "glass/slate"]] },
   // A. W. Denny. Long light side, a white cap on the wall between its halves, two huts by it.
   VY0003: { paint: "buff", trim: "sandstone", roof: "tarroof/weathered", walls: { front: { ...FRONT, bays: 12, window: "lintelpair" }, back: { bays: 9 } }, wells: [[-16.6, -7.1, -13.5, 7.9], [-2.9, -7.6, 3.7, 6.6], [14.4, -7.6, 17, 9.1]], party: [[-0.1, -16, 0.3, 15.8]], huts: [[4.2, 0, 7, 4, 1.6, "boards/weathered"], [-13, 0.5, -10.4, 4, 1.5, "boards/weathered"], [8, -12, 11, -8, 0.7, "glass/slate"]] },
-  VY0004: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "lintelpair" }, right: { ...FRONT, bays: 10, window: "lintelpair" }, back: { bays: 4 } }, huts: [[-4, -4, -1, 0, 1.6, "boards/weathered"], [2, 5, 5, 9, 0.7, "glass/slate"]] },
+  // The Times stood on the corner of Union. Light brick like its neighbour, by a photograph of about 1903, MOHAI 1972.5346.17.
+  VY0004: { paint: "buff", trim: "buff", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "lintelpair" }, right: { ...FRONT, bays: 10, window: "lintelpair" }, back: { bays: 4 } }, huts: [[-4, -4, -1, 0, 1.6, "boards/weathered"], [2, 5, 5, 9, 0.7, "glass/slate"]] },
   // The Manhattan. Light side wall with narrow windows in pairs, white cornice on Third.
   VY0005: { paint: "buff", trim: "white", roof: "tarroof/weathered", walls: { front: { ...FRONT, bays: 6, window: "lintelpair" }, left: { bays: 9, window: "lintel" }, back: { bays: 4 } }, wells: [[-0.1, -6.5, 4, 10.8]], crown: true,
     holes: { right: [5.6, 7.7, 9.2, 13, 18.1, 19.4, 21.5, 26.4, 31].flatMap((x) => [[x, 11.1, 0.75, 1.9], [x, 7.4, 0.75, 1.9]]) } },
   VY0006: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 5, window: "lintelpair" }, back: { bays: 5 }, right: BLIND, left: { bays: 4 } }, wells: [[-0.7, 0.6, 2.3, 8]], huts: [[-6, -4, -3, 0, 0.7, "glass/slate"]] },
-  // The Sterling. A blind light wall to the north under a white cap.
-  VY0007: { paint: "buff", trim: "white", roof: "tarroof/canvas", walls: { front: { ...FRONT, bays: 5, window: "lintelpair" }, back: { bays: 5 } }, wells: [[-2.2, -9.3, 2.9, 10.4]], crown: true },
+  // The Sterling. A blind light wall to the north under a white cap. Its front, with single windows under stone
+  // lintels and a balustrade, is that of a photograph of about 1906, MOHAI 1972.5346.15.
+  VY0007: { paint: "buff", trim: "white", roof: "tarroof/canvas", walls: { front: { ...FRONT, bays: 5, window: "lintel" }, back: { bays: 5 } }, wells: [[-2.2, -9.3, 2.9, 10.4]], crown: true },
   // Antlers Hotel. Light common brick to the north with a few openings, a white rear with flat piers.
   VY0008: { paint: "cream", trim: "white", roof: "tarroof/canvas", walls: { front: { ...FRONT, bays: 9 }, left: { ...FRONT, bays: 10, window: "lintelpair" }, back: { bays: 9, piers: true } }, wells: [[7.3, -11.3, 10.9, 11.8], [-7.5, -11.3, -3.4, 11.5]], crown: true, party: [[2.6, -17.8, 3, 18]],
     holes: { right: [[12.9, 6.3, 0.95, 2.1], [19.9, 6.3, 0.95, 2.1], [26.4, 6.3, 0.95, 2.1], [26.4, 3.3, 0.95, 2]] } },
@@ -144,9 +198,10 @@ const BRICKS = {
   // a court open to the south.
   VY0011: { paint: "cream", trim: "white", roof: "plain/canvas", walls: { front: { ...FRONT, bays: 8, window: "lintelpair" }, right: { ...FRONT, bays: 8, window: "lintelpair" }, back: { bays: 8 } }, wells: [[8, -4.4, 17, 2.8]], crown: true, huts: [[-14.2, -7, -11, -4.4, 2.2, "brick/buff"]],
     holes: { left: [[12.1, 8.6, 1.3, 2.3, "round"], [15.8, 8.6, 1.3, 2.3, "round"], [19.3, 8.7, 1.3, 2.3, "round"], [22.9, 8.8, 1.3, 2.3, "round"], [26.4, 8.9, 1.3, 2.3, "round"], [29.6, 8.9, 1.3, 2.3, "round"]] } },
-  // The Burke Building of 1890, then the Plaza House, with the round oriel at the corner and a long
+  // The Burke Building of 1890, then the Plaza House, with threes of windows between piers, round heads on top,
+  // in a photograph of about 1903, MOHAI 1972.5346.4, and with the round oriel at the corner and a long
   // board on posts over the north edge of its roof.
-  PK0648: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 6, window: "roundpair" }, left: { ...FRONT, bays: 6, window: "roundpair" }, back: { bays: 4 } }, oriel: true, huts: [[2, 0, 5, 3, 1.4, "boards/weathered"]],
+  PK0648: { paint: "brick", trim: "sandstone", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 3, window: "triple", top: "roundtriple" }, left: { ...FRONT, bays: 3, window: "triple", top: "roundtriple" }, back: { bays: 4 } }, oriel: true, crown: true, huts: [[2, 0, 5, 3, 1.4, "boards/weathered"]],
     signs: [{ side: "right", from: 0.4, to: 18.7, z: 12, high: 1.6, text: "PLAZA HOUSE. FURNISHED ROOMS", board: "black", ink: "white", posts: true }] },
   // The Abbott, whose board stands over its cornice on Pike near the corner of Third.
   UN0001: { paint: "brick", trim: "brick", roof: "tarroof/tar", walls: { front: { ...FRONT, bays: 15 }, right: { bays: 6, window: "lintel" }, back: { bays: 9 } }, huts: [[-13, -3, -9, 0, 1.2, "glass/slate"], [-3, -3, 1, 0, 1.2, "glass/slate"], [7, -3, 11, 0, 1.2, "glass/slate"]],
@@ -372,4 +427,56 @@ register("third-avenue-church-house", (kit, rec) => {
   for (const x of [w - 0.9, w + 1.6]) for (const y of [0.6, 3.3]) opening(kit, c[0], c[1], { x, y, w: 0.85, h: 1.9, trim, bars: [1, 2], lit: 0.3 });
   opening(kit, c[0], c[1], { x: w - 1, y: 7.1, w: 1.1, h: 1.1, head: "round", trim, ring: 0.12, bars: [2, 2], sill: false, lit: 0 });
   opening(kit, c[0], c[1], { x: 0.95, y: 0, w: 0.95, h: 2.2, trim, bars: [1, 1], sill: false, lit: 0.3 });
+});
+
+// Germania Hall, Second and Seneca. The eave along Seneca, the small pediment over its middle and the
+// roof behind are measured in CY. The fronts follow a photograph of about 1903, UW SEA0770.
+register("third-avenue-germania", (kit, rec) => {
+  // u runs south along Second, v east up Seneca. The corner is cut off.
+  const [w, d] = [rec.size[0] / 2, rec.size[1] / 2], high = rec.wall, rise = 4, cut = 1.7, peak = 18.8, trim = "brick", stone = "plain/sandstone";
+  const path = [[-w + cut, -d], [w, -d], [w, d], [-w, d], [-w, -d + cut]];
+  const wall = kit.facade({ on: "brick", paint: "brick", trim: "sandstone", storeys: 3, first: 6.5, window: "sash", foot: "stone", lit: 0.35, bays: 0 });
+  const looks = [{ ground: "shop" }, { bays: 0 }, { bays: 7 }, {}, { ground: "shop" }];
+  path.forEach((a, i) => kit.wall(a, path[(i + 1) % 5], high, { ...wall, ...looks[i] }));
+  const [front, north, corner] = [[0, 1], [3, 4], [4, 0]].map(([i, j]) => ({ a: path[i], b: path[j], p: kit.onWall(path[i], path[j]), long: Math.hypot(path[j][0] - path[i][0], path[j][1] - path[i][1]) }));
+  const hole = ({ a, b }, x, y, h, wide = 1.05) => opening(kit, a, b, { x, y, w: wide, h, trim: "sandstone", ring: 0.05, bars: [1, 2], sash: "white", lit: 0.35 });
+  // Second: five windows between flat piers and a narrow one at the south end.
+  const step = 2.95, first = 1.75, lines = [0, 1, 2, 3, 4].map((i) => first + i * step);
+  for (const y of [6.9, 11.6]) { for (const x of lines) hole(front, x, y, y < 7 ? 2.9 : 2.35, 1.15); hole(front, front.long - 1, y, y < 7 ? 2.9 : 2.35, 0.7); hole(corner, corner.long / 2, y, y < 7 ? 2.9 : 2.35, 1.3); }
+  // Seneca: pairs, three of them between piers under the pediment. x counts from the uphill end.
+  const mid = north.long - peak + cut, pairs = [mid - 3.7, mid, mid + 3.7, mid + 8.4, north.long - 2.6];
+  for (const x of pairs) for (const e of [-0.62, 0.62]) hole(north, x + e, 6.9, 2.9, 0.95), hole(north, x + e, 11.6, 2.35, 0.95);
+  for (const x of [1.7, 5]) for (const e of [-0.55, 0.55]) hole(north, x + e, 9.1, 2.2, 0.8), hole(north, x + e, 12.3, 1.9, 0.8);
+  opening(kit, north.a, north.b, { x: mid - 7.3, y: 7, w: 1.5, h: 2.9, trim: "brown", bars: [2, 1], sill: false, lit: 0.3 });
+  kit.fine(() => {
+    for (const side of [front, corner, north]) {
+      for (const [y0, y1, out, skin] of [[6.5, 6.75, 0.16, stone], [11.05, 11.3, 0.12, stone], [14.75, 14.95, 0.2, stone], [high - 0.5, high - 0.3, 0.2, stone], [high - 0.3, high, 0.6, "plain/" + trim]]) kit.bar(side.p, 0, side.long, y0, y1, out, skin);
+    }
+    const pier = (side, x) => { kit.bar(side.p, x - 0.3, x + 0.3, 6.75, 14.3, 0.14, "brick/brick"); kit.bar(side.p, x - 0.4, x + 0.4, 14.3, 14.75, 0.24, stone); };
+    for (let i = 0; i <= 5; i++) pier(front, first + (i - 0.5) * step);
+    for (const x of [mid - 5.6, mid - 1.85, mid + 1.85, mid + 5.6]) pier(north, x);
+    // The painted band over the shops, and awnings.
+    for (const [side, x0, x1, text] of [[front, 0.3, 10.2, "GERMANIA CAFE"], [front, 10.4, front.long - 0.2, "GRILL ROOM"], [corner, 0.1, corner.long - 0.1, "WILLIAM BLOCH"], [north, north.long - 17.5, north.long - 0.3, "GERMANIA CAFE AND GRILL ROOM"]])
+      kit.letters(text, side.p(x0, 0, 0.1).slice(0, 2), side.p(x1, 0, 0.1).slice(0, 2), 5.15, text === "WILLIAM BLOCH" ? 0.6 : 1.2, { ink: "white", board: "black" });
+    for (const x of [2.6, 7.6, 12.8]) kit.quad(front.p(x - 2.1, 3.7, 1.4), front.p(x + 2.1, 3.7, 1.4), front.p(x + 2.1, 4.6, 0.05), front.p(x - 2.1, 4.6, 0.05), "canvas/cream");
+  });
+  // A gabled roof the length of the lot, with a pediment to Second and a smaller one to Seneca.
+  const over = 0.6, ridge = high + rise, f = -d - over, b = d;
+  kit.plane([[-w - over, f + cut, high], [-w - over, b, high], [0, b, ridge], [0, f, ridge], [-w + cut, f, high + rise * cut / (w + over)]].reverse(), "roof/shingle");
+  kit.plane([[w + over, b, high], [w + over, f, high], [0, f, ridge], [0, b, ridge]].reverse(), "roof/shingle");
+  kit.plane([[-w + cut, -d, high], [w, -d, high], [0, -d, ridge - 0.25], [-w + cut, -d, high + rise * cut / (w + over)]], "brick/brick");
+  kit.plane([[w, d, high], [-w, d, high], [0, d, ridge - 0.25]], "brick/brick");
+  const half = 6.2, top = 3.2, m = peak - d, back = -w + (top * (w + over)) / rise;
+  kit.plane([[-w - 0.02, m + half, high], [-w - 0.02, m - half, high], [-w - 0.02, m, high + top]], "brick/brick");
+  kit.plane([[-w - over, m - half - 0.4, high], [-w - over, m, high + top], [back, m, high + top], [-w - over, m - half - 0.4, high]].slice(0, 3), "roof/shingle");
+  kit.plane([[-w - over, m, high + top], [-w - over, m + half + 0.4, high], [back, m, high + top]], "roof/shingle");
+  kit.fine(() => {
+    for (const [p, q] of [[[-w + cut, f, high + rise * cut / (w + over)], [0, f, ridge]], [[w + over, f, high], [0, f, ridge]], [[-w - over, m - half - 0.4, high], [-w - over, m, high + top]], [[-w - over, m + half + 0.4, high], [-w - over, m, high + top]]]) kit.beam(p, q, 0.2, 0.42, "plain/" + trim, { ends: false });
+    kit.letters("GERMANIA HALL", [-3.4, -d - 0.03], [3.4, -d - 0.03], high + 0.95, 0.85, { ink: "white", board: "brick" });
+    opening(kit, [-w - 0.03, m + 1], [-w - 0.03, m - 1], { x: 1, y: high + 0.9, w: 0.9, h: 1.2, head: "round", trim: "sandstone", sill: false, bars: [1, 1], lit: 0 });
+  });
+  // The ventilator with its ball on the ridge, and the flagstaff on the peak toward Second.
+  kit.cylinder([0, -5.5], ridge - 0.5, ridge + 1.1, 0.75, 0.75, { sides: 10, skin: "plain/tin", cap: true });
+  kit.lathe([0, -5.5], [[0.85, ridge + 1.1], [0.35, ridge + 1.6], [0.25, ridge + 1.8], [0.45, ridge + 2.15], [0.3, ridge + 2.5], [0.02, ridge + 2.7]], { sides: 10, skin: "plain/tin" });
+  kit.post([0, -d + 0.3], ridge - 0.2, ridge + 4, 0.08, "white");
 });

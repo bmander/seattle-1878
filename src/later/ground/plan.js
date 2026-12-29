@@ -199,7 +199,9 @@ export function* planning(records, ground, known = null) {
     // The bank ends where the measured land of a yard with spots begins.
     for (const { from, to, box: [a, c, d, f], poly } of spotted)
       if (from <= start && end <= to && a < e && d > w && c < h && f > s) rest = rest.flatMap((p) => carve(p, poly, SEAM)[0]);
-    Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] });
+    const nearby = spotted.filter(({ from, to, box: [a, c, d, f] }) => from <= start && end <= to && a < e && d > w && c < h && f > s);
+    const taken = (x, y) => nearby.some(({ poly }) => holds(poly, x, y)) && apart(ring, x, y) > 0;
+    Object.assign(body, { z, outer, covers: (x, y) => x > outer[0] && x < outer[2] && y > outer[1] && y < outer[3] && !taken(x, y) });
     terraces.push(body);
     const seams = { x: ring.map((p) => p[0]), y: ring.map((p) => p[1]), step: record.step };
     return [

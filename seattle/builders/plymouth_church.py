@@ -133,10 +133,16 @@ def build(t):
                 else:
                     x = 1.04 if x>0 else -1.04
                 face(roof,end,corner,(x,y,spring))
-        face(roof,p,q,tip)
-        level(1)
-        rod(16,p,tip,.025)
-        level(0)
+    # The spire has an end of its own. Without it the folds close on a flat lid.
+    face(roof,*(ring(i) for i in range(8)))
+    with t.owners.within('spire:plymouth'):
+        for i in range(8):
+            face(roof,ring(i),ring(i+1),tip)
+            level(1)
+            rod(16,ring(i),tip,.025)
+            level(0)
+        rod(14,(0,0,-.6),(0,0,0),.038)
+        t.pole(14,pt(0,0,-.43),pt(0,0,-.25),.12,.045,N=8)
 
     for j in [-1,1]:
         for axis in ['x','y']:
@@ -166,9 +172,6 @@ def build(t):
                 for i in range(10):
                     rod(trim,scroll(i/10),scroll((i+1)/10),.043)
                 level(0)
-    rod(14,(0,0,-.6),(0,0,0),.038)
-    t.pole(14,pt(0,0,-.43),pt(0,0,-.25),.12,.045,N=8)
-
     # The same sweeping trim is visible beneath the west rake in the
     # Second and Spring view. The middle of the tympanum stays solid.
     level(1)
