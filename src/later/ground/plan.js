@@ -295,7 +295,7 @@ export function* planning(records, ground, known = null) {
       for (const e of [-0.85, -0.45, 0, 0.45, 0.85]) {
         const a = x - v * e * way.half, b = y + u * e * way.half;
         if (!(ground.town(a, b) > 0)) continue;
-        const z = ground.ground(a, b);
+        const z = soil(a, b, way.start);
         if (z !== null) found.push(z);
       }
       // The middle one, so that the edge of a bluff does not pull the street down.
