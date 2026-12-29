@@ -194,3 +194,37 @@ register("ych-general-arthur", (kit, record, plan) => {
   // The two bays of the front that the map draws.
   for (const x of [0.35, 0.7]) kit.bay([-W + x * 2 * W, -D], "front", { wide: 2.4, out: 0.75, high: H - 0.15, storeys: 2, facade: wall(1), skin: "roof/shingle", trim: "white" });
 });
+
+// The German House, 315 Jefferson. ES of 1900 looks along its front: a dark false front with a heavy cornice over a bay window, a shop below.
+// Its roof falls to the back, which EP and ET have. Only the west side is seen whole.
+register("ych-german-house", (kit, record, plan) => {
+  const W = plan.q.w / 2, D = plan.q.d / 2, top = 9.5, z0 = 8.4, z1 = 6.35, side = 2.2;
+  const wall = (bays) => kit.facade({ on: "clapboard", paint: "weathered", trim: "weathered", bays, storeys: 2, foot: "boards" }), front = kit.facade({ on: "clapboard", paint: "brown", trim: "buff", bays: 0, foot: "boards" });
+  const A = [-W, -D], B = [W, -D], l = 2 * W, d = 2 * D, p = kit.onWall(A, B);
+  kit.wall(A, B, 4.1, kit.facade({ on: "boards", paint: "brown", trim: "buff", bays: 3, ground: "shop", storeys: 1, foot: "boards" })); kit.wall(A, B, top - 4.1, front, { from: 4.1, foot: 0 });
+  kit.wall(B, [W, D], z0, wall(0), { top: [[0, z0], [d, z1]] }); kit.wall([W, D], [-W, D], z1, wall(3)); kit.wall([-W, D], A, z0, wall(0), { top: [[0, z1], [d, z0]] });
+  kit.plane([[-W, -D, z0], [W, -D, z0], [W, D, z1], [-W, D, z1]], "tinroof/tin");
+  for (const u of [-W, W]) { const s = [[u, -D, z0 - 0.2], [u, -D + side, z0 - 0.3], [u, -D + side, top - 0.2], [u, -D, top]]; both(kit, s, "clapboard/weathered"); }
+  kit.plane([[W, -D + 0.02, z0], [-W, -D + 0.02, z0], [-W, -D + 0.02, top], [W, -D + 0.02, top]], "boards/weathered");
+  for (const [y0, y1, o] of [[8.5, 8.75, 0.75], [8.2, 8.5, 0.5], [top - 0.2, top + 0.05, 0.25], [4.0, 4.3, 0.3]]) kit.bar(p, -0.05, l + 0.05, y0, y1, o, brown);
+  kit.fine(() => { for (const x of [0.1, l - 0.35]) { kit.bar(p, x, x + 0.25, 7.6, 8.4, 0.45, "plain/buff"); kit.bar(p, x, x + 0.25, 0, 7.6, 0.08, "plain/buff"); } for (let i = 1; i < 12; i++) kit.bar(p, (i * l) / 12 - 0.06, (i * l) / 12 + 0.06, 7.95, 8.25, 0.3, "plain/buff"); });
+  // The bay window: glass on its three sides over a panelled foot.
+  const c = l - 2.5, h = 1.45, out = 0.95, q = [p(c - h, 0, 0), p(c - h + 0.5, 0, out), p(c + h - 0.5, 0, out), p(c + h, 0, 0)].map((e) => e.slice(0, 2)), glazed = kit.facade({ on: "boards", paint: "buff", trim: "buff", bays: 0, foot: "boards" });
+  for (let i = 0; i < 3; i++) { kit.wall(q[i], q[i + 1], 3.0, glazed, { from: 4.5, foot: 0 }); const w = far(q[i], q[i + 1]); for (let j = 0; j < (i === 1 ? 2 : 1); j++) sash(kit, q[i], q[i + 1], i === 1 ? w * (0.27 + 0.46 * j) : w / 2, 5.35, 0.72, 1.7, { trim: "buff", ring: 0.06 }); }
+  kit.plane([...q].reverse().map((e) => [...e, 4.5]), "boards/brown"); kit.plane(q.map((e) => [...e, 7.52]), "tinroof/iron"); kit.bar(p, c - h - 0.1, c + h + 0.1, 7.4, 7.62, out + 0.1, brown);
+  for (const x of [1.3, 2.9]) sash(kit, A, B, x, 5.1, 0.85, 2.0, { trim: "buff" });
+});
+
+// 317 Jefferson, between the German House and Turner Hall, a light house of two floors behind a false front. EP has its gable to the west over the City Hall.
+register("ych-jefferson-317", (kit, record, plan) => {
+  const W = plan.q.w / 2, D = plan.q.d / 2, H = record.wall, rise = record.rise, wall = (bays) => kit.facade({ on: "clapboard", paint: "white", trim: "white", bays, storeys: 2, foot: "boards" });
+  const A = [-W, -D], B = [W, -D], l = 2 * W, p = kit.onWall(A, B), top = 9.7;
+  kit.wall(A, B, 3.9, kit.facade({ on: "boards", paint: "white", trim: "white", bays: 3, ground: "shop", storeys: 1, foot: "boards" })); kit.wall(A, B, H - 3.9, wall(0), { from: 3.9, foot: 0 });
+  kit.wall(B, [W, D], H, wall(0), { gable: rise }); kit.wall([W, D], [-W, D], H, wall(3)); kit.wall([-W, D], A, H, wall(0), { gable: rise });
+  kit.gable([-W, -D, W, D], H, rise, { along: "u", over: 0.25, ends: [0.05, 0.05], skin: "roof/shingle", trim: "white" });
+  // The false front sweeps up from its ends.
+  const shape = [[0, H - 0.1], [l, H - 0.1], [l, H + 0.5], [l - 0.5, H + 0.8], [l - 0.9, H + 1.3], [l - 1.0, top], [1.0, top], [0.9, H + 1.3], [0.5, H + 0.8], [0, H + 0.5]];
+  kit.plane(shape.map(([x, y]) => p(x, y, 0.05)), "clapboard/white"); kit.plane(shape.map(([x, y]) => p(x, y, -0.15)).reverse(), "boards/weathered");
+  kit.bar(p, 0.9, l - 0.9, top - 0.15, top + 0.05, 0.2, white); kit.bar(p, 0, l, 3.8, 4.1, 0.35, white);
+  for (const x of [1.2, 3.1, 5.4, 7.3]) sash(kit, A, B, x, 4.75, 0.8, 2.0);
+});
