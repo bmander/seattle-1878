@@ -12,6 +12,8 @@ import { FIRST_FILES, GONE_FILE, LATER_FILES, MOON, PICTURES, STARS, WEATHER } f
 import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../src/lens.js";
 import { threshold } from "../src/places.js";
 import { GROWN, REBUILT, START, START_HOUR } from "../src/years.js";
+import { whole } from "../src/survey/controls.js";
+import { lean } from "../src/survey/lean.mjs";
 
 const html = readFileSync("dist/index.html", "utf8"), read = (file) => JSON.parse(readFileSync(file, "utf8"));
 // The walk begins at the camera of the photograph and on its date, or the town would jump.
@@ -80,6 +82,11 @@ assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece sta
 assert(!listed.some(([file]) => start.includes(file)));
 for (const inside of ["tending", "operating", "messenger", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !start.some((name) => name.includes(inside)), inside + " comes when somebody is near");
 assert(first.find(([file]) => file === "viewer.js")[1] < 800e3, "The viewer starts with less than half of its code");
+// The page works out itself where a camera sees its marks. See src/survey/lean.mjs.
+for (const q of JSON.parse(readFileSync("data/later/photographs.json", "utf8")).photos) {
+  const got = whole(JSON.parse(JSON.stringify(lean(q))));
+  got.marks.forEach((m, i) => assert(Math.hypot(m.fit[0] - q.marks[i].fit[0], m.fit[1] - q.marks[i].fit[1]) < 5e-5 && Math.abs(m.err - q.marks[i].err) < 0.05, `The page finds mark ${m.i} of ${q.letter} where it is`));
+}
 for (const [file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");
   const real = file === "viewer.js" ? [file, ...start].reduce((sum, f) => sum + zipped(f), 0) : file.startsWith("code/") ? zipped(file) : statSync("dist/" + file).size;

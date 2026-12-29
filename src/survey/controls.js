@@ -28,16 +28,20 @@ function posed(q) {
   const place = fromScene({ x: cam[0], y: cam[2], z: -cam[1] });
   return { ...q, ...place, cam, axes: turned(q.axes, c.turn), fov: (half * 360) / Math.PI };
 }
+// Where a camera sees a mark, and how far that is off in pixels at 900 wide. The build leaves both
+// out of the page where they follow from the camera, see lean.mjs.
+export function measured(q, m) {
+  const fit = projectPoint(q, m.xyz);
+  return { ...m, fit, err: 900 * Math.hypot(fit[0] - m.obs[0], (fit[1] - m.obs[1]) / q.aspect) };
+}
+export const whole = (q) => (q.marks.every((m) => m.fit) ? q : { ...q, marks: q.marks.map((m) => (m.fit ? m : measured(q, m))) });
 const FITTED = " The buildings here have since been fitted to the photographs and the 1884 map, which moved this view or its marks.";
 function corrected(q, said = FITTED) {
   const marks = q.marks.map((m) => (corrections.points[m.i] ? { ...m, xyz: corrections.points[m.i] } : m));
   if (!corrections.cameras[q.letter] && marks.every((m, i) => m === q.marks[i])) return q;
   // The stored errors, in pixels at 900 wide, belong to the old poses and places.
   const now = { ...posed(q) };
-  now.marks = marks.map((m) => {
-    const fit = projectPoint(now, m.xyz);
-    return { ...m, fit, err: 900 * Math.hypot(fit[0] - m.obs[0], (fit[1] - m.obs[1]) / q.aspect) };
-  });
+  now.marks = marks.map((m) => measured(now, m));
   now.rms = Math.sqrt(now.marks.reduce((sum, m) => sum + m.err ** 2, 0) / now.marks.length);
   now.notes += said;
   return now;
@@ -60,4 +64,4 @@ const LATER = {
   CF: DOCKS,
   CO: " The school of the Holy Names, the Pavilion and three houses on the map of 1884 have since turned this view by about one pixel. The tripod stays at the place of U.",
 };
-export const views = photos.concat(later.photos.map((q) => ({ ...(corrections.cameras[q.letter] ? corrected(q, LATER[q.letter]) : q), later: true })));
+export const views = photos.concat(later.photos.map((q) => ({ ...(corrections.cameras[q.letter] ? corrected(q, LATER[q.letter]) : whole(q)), later: true })));

@@ -19,6 +19,7 @@ import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey
 import { refit } from "./src/survey/fitSolver.js";
 import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/survey/photoGeometry.js";
+import { leanPhotographs } from "./src/survey/lean.mjs";
 import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
@@ -94,7 +95,7 @@ const result = await build({
   metafile: true,
   target: "es2020",
   minify: true,
-  plugins: [landmarks],
+  plugins: [landmarks, leanPhotographs],
 });
 // What only some views need is in files of its own, in code/. The page fetches the later town
 // with its years, and the mill and the other houses with somebody near them.
