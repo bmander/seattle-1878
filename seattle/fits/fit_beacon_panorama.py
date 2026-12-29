@@ -13,6 +13,10 @@ its roof. All houses stand square to the plat of the hill, whose axes are SE and
 known beforehand goes in with its own error: the place and the sides from the Sanborn maps of
 1888 and 1893, and the floor from the heights printed at the street corners.
 
+CG is a trimmed print. Its lens points some 170 px left of the middle of the scan, so the place of
+that point is solved too. The place of the panorama is held where the hill was baked to it. Left
+free it moves 2.7 m, less than its error.
+
 The marks in CHECK never enter the fit. They show what it is worth.
 See docs/research/beacon-panorama.md.
 """
@@ -166,8 +170,10 @@ SAME = np.array([
     (795.3, 394.9, 1245.9, 358.2), (797.0, 257.4, 1246.2, 226.4), (798.6, 363.0, 1249.1, 326.3), (799.8, 512.8, 1250.8, 471.2), (801.6, 583.7, 1253.2, 539.5),
     (807.9, 285.3, 1256.7, 253.0), (813.5, 640.5, 1264.5, 595.2),
 ])
+# Where the cameras stood when the ground of the hill was baked.
+STOOD = dict(CG=(99.363, -2123.395, 37.882), BX=(234.802, -1842.91, 31.256))
 # What stands far beyond the houses, from the Sanborn maps alone: east, north, height, and where
-# it is on the scans. No part of the fit. The academy is on the map of 1888, its height is that
+# it is on the scans. In the fit with an error of 4 px, for the lens of CG. The academy is on the map of 1888, its height is that
 # of the ground. The two sheds on the docks are on the maps of 1884 and 1888, Ocean Dock and
 # City Dock, and their height is the one solved here.
 MAPPED = [
@@ -191,16 +197,17 @@ def axes(turn, tilt, roll):
 
 
 def project(camera, points):
-    at, look, lens, (w, h) = camera
+    at, look, lens, middle = camera
     a = (np.atleast_2d(points)-at)@look.T
-    return np.c_[w/2+lens*a[:, 0]/a[:, 2], h/2-lens*a[:, 1]/a[:, 2]]
+    return np.c_[middle[0]+lens*a[:, 0]/a[:, 2], middle[1]-lens*a[:, 1]/a[:, 2]]
 
 
 def cameras(p):
-    """p: the place of the panorama, then turn, tilt, roll and lens of CG and CH, then BX."""
-    def one(name, at, q):
-        return at, axes(*q[:3]), 1000*np.exp(q[3]), VIEWS[name]
-    return dict(CG=one('CG', p[:3], p[3:7]), CH=one('CH', p[:3], p[7:11]), BX=one('BX', p[11:14], p[14:18]))
+    """p: the place of the panorama, then turn, tilt, roll and lens of CG and CH, then BX. The last
+    two are how far the lens of CG points from the middle of the scan, in 100 px."""
+    def one(name, at, q, off=0):
+        return at, axes(*q[:3]), 1000*np.exp(q[3]), np.array(VIEWS[name])/2+100*off
+    return dict(CG=one('CG', p[:3], p[3:7], p[-2:]), CH=one('CH', p[:3], p[7:11]), BX=one('BX', p[11:14], p[14:18]))
 
 
 class Marks:
@@ -261,21 +268,24 @@ def solve():
     n = 18+first.size
 
     def errors(p):
-        eyes, h, s = cameras(p), p[18:n].reshape(-1, 8), p[n:].reshape(-1, 3)
+        eyes, h, s = cameras(p), p[18:n].reshape(-1, 8), p[n:-2].reshape(-1, 3)
         out = [marks.errors(eyes, h).ravel()/1.2]
         for k in VIEWS:
             if known[k]:
                 out.append((project(eyes[k], [m[2] for m in known[k]])-[m[3] for m in known[k]]).ravel()/3)
             if sheds[k]:
                 out.append((project(eyes[k], [s[place.index(m[0])] for m in sheds[k]])-[m[3] for m in sheds[k]]).ravel()/3)
-        out.append(same(eyes).ravel()*.15)
+        for _, *at, seen in MAPPED:
+            out += [(project(eyes[k], at)[0]-q)/4 for k, q in seen.items()]
+        out.append(same(eyes).ravel()*.3)
+        out += [(p[:3]-STOOD['CG'])*100, (p[11:14]-STOOD['BX'])*100, p[-2:]/5]
         out.append(((h-first)/free).ravel())
         out.append(((s-peaks)/12).ravel())
         return np.concatenate(out)
 
     p0 = np.r_[99.1, -2121.7, 38.9, .1121, -.1018, .0318, .6412, .401, -.1047, .003, .553,
-               234.1, -1841.3, 31.9, .714, -.1132, -.0212, 1.2033, first.ravel(), peaks.ravel()]
-    scale = np.r_[1, 1, 1, [.01]*8, 1, 1, 1, [.01]*4, np.ones(first.size+peaks.size)]
+               234.1, -1841.3, 31.9, .714, -.1132, -.0212, 1.2033, first.ravel(), peaks.ravel(), -2, 0]
+    scale = np.r_[1, 1, 1, [.01]*8, 1, 1, 1, [.01]*4, np.ones(first.size+peaks.size+2)]
     found = least_squares(errors, p0, x_scale=scale, loss='soft_l1', f_scale=1)
     spread = np.sqrt(np.diag(np.linalg.pinv(found.jac.T@found.jac)))
     return found.x, spread, n
@@ -283,15 +293,16 @@ def solve():
 
 def same(eyes):
     """How far the features of CG fall from the same ones in CH."""
-    (_, a, f, (w, h)), (_, b, g, (v, k)) = eyes['CG'], eyes['CH']
-    r = np.c_[(SAME[:, 0]-w/2)/f, (h/2-SAME[:, 1])/f, np.ones(len(SAME))]@a@b.T
-    return np.c_[v/2+g*r[:, 0]/r[:, 2], k/2-g*r[:, 1]/r[:, 2]]-SAME[:, 2:]
+    (_, a, f, (x, y)), (_, b, g, (u, v)) = eyes['CG'], eyes['CH']
+    r = np.c_[(SAME[:, 0]-x)/f, (y-SAME[:, 1])/f, np.ones(len(SAME))]@a@b.T
+    return np.c_[u+g*r[:, 0]/r[:, 2], v-g*r[:, 1]/r[:, 2]]-SAME[:, 2:]
 
 
 def main(write):
     p, spread, n = solve()
     eyes, h = cameras(p), p[18:n].reshape(-1, 8)
     print('CG and CH stand at', p[:3].round(2), '±', spread[:3].round(2))
+    print('CG points at', eyes['CG'][3].round(), '±', (100*spread[-2:]).round())
     print('BX stands at', p[11:14].round(2), '±', spread[11:14].round(2))
     for k, i in dict(CG=3, CH=7, BX=14).items():
         fov = 2*np.degrees(np.arctan(VIEWS[k][0]/2/eyes[k][2]))
@@ -307,8 +318,8 @@ def main(write):
             if o > (3.5 if title == 'fitted' else 0):
                 print(f'    {title} {name:10}', e.round(1))
     print('features of CG in CH: half within', np.median(np.hypot(*same(eyes).T)).round(1), 'px')
-    peaks = p[n:].reshape(-1, 3)
-    for i, s, e in zip(SHEDS, peaks, spread[n:].reshape(-1, 3)):
+    peaks = p[n:-2].reshape(-1, 3)
+    for i, s, e in zip(SHEDS, peaks, spread[n:-2].reshape(-1, 3)):
         print('shed', i, 'solved', s.round(1), '±', e.round(1), 'was', SHEDS[i])
     for name, x, y, z, at in MAPPED:
         print(f'    map  {name:34}', *(f'{k} {(project(eyes[k], (x, y, z))[0]-at[k]).round(1)}' for k in at))
@@ -325,7 +336,8 @@ def main(write):
         for k, i in dict(CG=3, CH=7, BX=14).items():
             at, turn = eyes[k][0], p[i:i+3]
             captions[k]['pose'] = dict(cam=np.round(at, 3).tolist(), az=round(turn[0]+np.radians(32.5), 6), tilt=round(turn[1], 6), roll=round(turn[2], 6),
-                                       fov=round(float(2*np.degrees(np.arctan(VIEWS[k][0]/2/eyes[k][2]))), 4))
+                                       fov=round(float(2*np.degrees(np.arctan(VIEWS[k][0]/2/eyes[k][2]))), 4),
+                                       **({'centre': np.round(eyes[k][3]/VIEWS[k], 5).tolist()} if k == 'CG' else {}))
         file.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(c, ensure_ascii=False)}' for k, c in captions.items())+'\n}\n')
         later_photographs.recaption()
     return eyes, h

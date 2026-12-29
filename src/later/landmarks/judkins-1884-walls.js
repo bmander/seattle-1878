@@ -1,0 +1,30 @@
+// Written by seattle/fits/fit_judkins_1884.py from the corners in data/judkins-1884.json.
+// openings: block, side, metres from the left end of the wall to the middle, sill, width, height.
+// seen: the walls that a photograph shows. porches: left, front, right, back, eave, rise.
+export default {
+  UN0002: {"seen": ["0 front", "0 right"], "openings": [[0, "front", 1.35, 3.62, 1.03, 1.7], [0, "front", 3.27, 3.63, 0.9, 1.69], [0, "front", 8.82, 3.65, 0.89, 1.69], [0, "front", 10.66, 3.66, 0.89, 1.68], [0, "front", 1.29, 0.46, 1.03, 1.94], [0, "front", 8.83, 0.45, 0.89, 1.99], [0, "front", 10.61, 0.47, 0.89, 1.99], [0, "front", 5.19, 0.01, 1.15, 2.42, "door"], [0, "right", 7.08, 3.49, 0.71, 1.7], [0, "right", 2.9, 0.42, 0.69, 1.91]], "porches": [[-2.82, -5.88, 2.07, -3.88, 3.1, 0.74]]},
+  UN0007: {"seen": ["0 left"], "openings": [], "porches": [[-3.92, -7.55, 3.83, -5.83, 1.77, 0.68]]},
+  UN0193: {"seen": ["0 left"], "openings": [[0, "left", 3.72, 3.77, 0.63, 2.25, "door"], [0, "left", 5.68, 4.69, 0.71, 1.78], [0, "left", 8.65, 3.75, 0.71, 2.25, "door"], [0, "left", 12.04, 4.66, 0.7, 1.62], [0, "left", 14.81, 4.73, 0.78, 1.54], [0, "left", 16.55, 3.72, 0.7, 2.24, "door"], [0, "left", 18.51, 4.71, 0.7, 1.54], [0, "left", 9.62, 0.65, 0.79, 1.32], [0, "left", 12.16, 0.72, 1.33, 1.01]]},
+  UN0027: {"seen": ["0 left"], "openings": []},
+  UN0015: {"seen": ["0 front", "0 left", "1 left"], "openings": [[0, "left", 3.58, 1.11, 0.87, 0.59]], "porches": [[2.53, -4.85, 7.39, -4.48, 2.38, 0.52]]},
+  UN0192: {"seen": ["0 back"], "openings": [[0, "back", 2.26, 3.02, 0.65, 1.19], [0, "back", 3.96, 3.09, 0.65, 1.26]]},
+  LC0018: {"seen": ["0 left"], "openings": [[0, "left", 6.17, 0.79, 0.83, 2.63, "pointed"], [0, "left", 9.63, 0.84, 0.73, 2.63, "pointed"], [0, "left", 13.12, 0.89, 0.72, 2.62, "pointed"]]},
+  PK0917: {"seen": ["0 back"], "openings": [[0, "back", 2.81, 4.44, 0.85, 1.64]]},
+  PK0499: {"seen": ["0 back"], "openings": [[0, "back", 2.47, 1.29, 0.79, 1.53]]},
+  PK0095: {"seen": [], "openings": []},
+  PK0450: {"seen": ["0 left"], "openings": [[0, "left", 2.02, 3.7, 0.89, 1.48], [0, "left", 6.07, 4.12, 0.82, 1.16]]},
+  PK0448: {"seen": ["0 back", "0 left", "1 left"], "openings": [[0, "back", 2.32, 3.79, 1.19, 1.45], [0, "back", 5.03, 3.75, 0.94, 1.53], [0, "left", 1.44, 0.8, 0.67, 1.16], [1, "left", 1.45, 1.01, 0.57, 1.07]]},
+  PK0421: {"seen": ["0 back"], "openings": [[0, "back", 2.02, 5.95, 0.65, 1.17], [0, "back", 5.25, 6.43, 0.64, 0.77]]},
+  PK0455: {"seen": ["1 back"], "openings": [[1, "back", 1.72, 3.23, 1.04, 1.5], [1, "back", 3.52, 3.17, 1.03, 1.49]]},
+  PK0923: {"seen": ["0 front", "0 left"], "openings": []},
+  PK0457: {"seen": ["0 front", "0 left"], "openings": []},
+  UN0371: {"seen": ["0 front", "0 left"], "openings": [[0, "left", 1.75, 3.55, 1.69, 1.57], [0, "left", 4.48, 3.5, 1.43, 1.57], [0, "left", 6.56, 3.58, 0.91, 1.57], [0, "left", 1.83, 0.88, 1.82, 1.45], [0, "left", 4.3, 0.84, 1.82, 1.45], [0, "left", 6.5, 0.8, 1.04, 1.45], [0, "front", 1.25, 3.74, 1.79, 1.33], [0, "front", 3.65, 3.64, 1.21, 1.33], [0, "front", 6.39, 3.64, 1.82, 1.34], [0, "front", 8.84, 3.53, 1.23, 1.47], [0, "front", 11.77, 3.41, 1.55, 1.59], [0, "front", 1.28, 0.83, 1.79, 1.45], [0, "front", 3.84, 0.83, 1.51, 1.33]]},
+  UN0378: {"seen": ["0 front"], "openings": []},
+  UN0516: {"seen": ["0 left"], "openings": []},
+  UN0474: {"seen": ["0 left"], "openings": [[0, "left", 0.66, 3.87, 0.83, 1.5], [0, "left", 5.41, 3.92, 0.96, 1.5]]},
+  PK0760: {"seen": ["0 right"], "openings": []},
+  PK0774: {"seen": ["0 front"], "openings": [[0, "front", 1.29, -0.04, 0.8, 1.64, "door"], [0, "front", 5.71, 0.14, 0.89, 1.53]]},
+  UN0009: {"seen": [], "openings": []},
+  UN0181: {"seen": [], "openings": []},
+  PK0486: {"seen": [], "openings": []},
+};
