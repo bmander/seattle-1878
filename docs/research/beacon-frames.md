@@ -4,7 +4,7 @@ Anders Wilse carried his camera along the brow of Beacon Hill in about 1898 and 
 
 [Open EX](http://127.0.0.1:3000/?photo=EX&split=1), [EY](http://127.0.0.1:3000/?photo=EY&split=1), [EZ](http://127.0.0.1:3000/?photo=EZ&split=1), [FA](http://127.0.0.1:3000/?photo=FA&split=1) or [FB](http://127.0.0.1:3000/?photo=FB&split=1) beside the scene.
 
-`python3 -m seattle.fits.fit_beacon_frames` solves the cameras and prints all that follows.
+`python3 -m seattle.fits.fit_beacon_frames` solves the cameras and prints all that follows. Do not use its `--write` for EX and FA any more.
 
 ## The cameras
 
@@ -28,7 +28,7 @@ EU and EX have the freight depot of 1889 and no court house on First Hill, which
 
 ## What they show
 
-* **The row on Twelfth Avenue South**, BE0314, 0313, 0311, 0326 and 0325, stands in front of EX, EY and FA. The five are cottages of one plan under hipped roofs, 3.7 m to the eave, with a bay window and a porch to the avenue. BE0324 beside them is a dark house with a plain gable.
+* **The row on Twelfth Avenue South**, BE0314, 0313, 0311 and 0326, stands in front of EX, EY and FA. The four are cottages of one plan under hipped roofs, with a bay window and a porch to the avenue. BE0325 between them and the dark house BE0324 is not there yet in EX. [A page of its own](twelfth-avenue-south.md) has a later and fuller fit of EX and FA, whose cameras are now those of the scene.
 * **The ground under that row** was 2 to 4 m too low. The feet of the houses are now in `beacon_hill.house_feet` of `data/grades.json`.
 * **The plant with two stacks**, TF0462. The stacks reach to -12.3 and -19.6, which is 39 and 32 m over the flats.
 * **The spire of the Academy of the Holy Names** has its tip at 31.2, where the model had it 9 m lower. EX gives the height, and FG of 1896, from the other side of the flats, agrees. The spire by itself is some 20 m high.

@@ -58,6 +58,8 @@
 
 **The row of views from Beacon Hill** is EX of about 1890 and Wilse’s EY, EZ, FA and FB of about 1898, solved with EU and EV. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
 
+**Twelfth Avenue South and the slope below it** are fitted to EX, FA and GA, a print of about 1887 from the same hill, solved together. [Their page](research/twelfth-avenue-south.md) has the cameras, the houses and what is open. `seattle/fits/fit_twelfth_avenue_south.py` solves them, `house_feet` in `data/grades.json` lowers the slope of Beacon Hill east of the avenue, and `src/later/landmarks/twelfth-avenue-south.js` has the models.
+
 **The south flats** have five views of 1896 to about 1903, FC to FG, with the Bay View Brewery from the hill, the elevator by the bay and Spokane Avenue. FC to FF are weaker than most, and [their page](research/south-flats.md) says how weak. `seattle/fits/fit_south_flats.py` and `fit_tide_flats_1896.py` solve them.
 
 **The Russell** at Third and Cherry is fitted to a photograph of its front of 1901, and its cornice to a view of July 1889. [Its page](research/russell.md) has the measurements. `seattle/fits/fit_russell.py` solves the camera and the front, and `src/later/landmarks/russell.js` has the model.
