@@ -8,7 +8,7 @@ import { clamp } from "../maths.js";
 import { LAST } from "../time.js";
 import { cut, mapsOf } from "./oldMaps.js";
 import { el, sourceLink } from "./researchPanel.js";
-import { credits } from "./sanborn.js";
+import { credits, harris } from "./sanborn.js";
 
 let data;
 const load = () => (data ??= bytes(OLD_MAPS).then((a) => JSON.parse(new TextDecoder().decode(a)), (error) => { data = null; throw error; }));
@@ -31,7 +31,7 @@ function northUp([x, y], across, wide, high, ratio) {
 // Both put the picture of a map into its button and return what draws it, closer or wider. The
 // button has the class "lost" while there is none.
 function plan(button, { map }, row) {
-  const canvas = el("canvas", ""), [l, b, r, t] = row.box, near = clamp(Math.max(r - l, t - b) * 2.6, 85, 420);
+  const canvas = el("canvas", ""), [l, b, r, t] = row.box, near = clamp(Math.max(r - l, t - b) * 2.6, map.across ?? 85, 420);
   let across = near, due = null;
   button.prepend(canvas);
   function draw() {
@@ -108,7 +108,7 @@ function sheet(found, row, sight) {
   link.title = "Source · " + name;
   link.setAttribute("aria-label", link.title);
   const words = map.view && !known ? "About here, going by the street corners."
-    : when === "own" && map.at > LAST ? "Drawn after the last year of the timeline." : "";
+    : when === "own" && map.at > LAST ? "Drawn after the last year of the timeline." : map.note ?? "";
   const caption = el("figcaption", "", name);
   if (words) caption.append(el("small", "", words));
   card.append(button, caption, link);
@@ -149,8 +149,8 @@ export function mapsPanel(row) {
       page.append(...some.map((found) => sheet(found, row, sight)));
     }
     if (!list.length) return page.append(el("p", "noPoints", "None of the old maps reaches this place."));
-    const notes = el("p", "buildingNotes", "The outline is where the model puts the building. The views by Glover and Koch are in the Library of Congress, and the plans come from ");
-    notes.append(sourceLink("bmander.com/seamap", credits.url), ".");
+    const notes = el("p", "buildingNotes", "The outline is where the model puts the building. The views by Glover and Koch are in the Library of Congress, the print of Harris’s map is in the ");
+    notes.append(sourceLink("Seattle Public Library", harris.url), ", and the other plans come from ", sourceLink("bmander.com/seamap", credits.url), ".");
     page.append(notes);
   }
   return { page, look };

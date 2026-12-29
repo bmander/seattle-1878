@@ -33,7 +33,7 @@ import { meshFiles, packTown } from "./src/pack.mjs";
 import { unpack as unpackTables } from "./src/tables.js";
 import { FIRST, MILLED, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, HARRIS, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -51,8 +51,8 @@ const quick = process.argv.includes("quick");
 const latest = (folder) => existsSync(folder) ? readdirSync(folder).filter((f) => /^[0-9a-f]{16}\.(gz|json)$/.test(f)).map((f) => folder + "/" + f).sort((a, b) => age(b) - age(a))[0]?.replace(/\.\w+$/, "") : undefined;
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
-const baked = "public/coast/index.gz", placed = "public/coast/maps.json";
-if (!existsSync(baked) || !existsSync(placed)) {
+const baked = "public/coast/index.gz", placed = "public/coast/maps.json", harris = "public/" + HARRIS;
+if (![baked, placed, harris].every((file) => existsSync(file))) {
   console.error("public/coast/ is empty or lacks some files. Bake the town first, which takes about three minutes:\n  pip install -r requirements.txt\n  python3 -m seattle.town");
   process.exit(1);
 }

@@ -6,7 +6,7 @@ import { lives } from "../src/lives.js";
 import { whole } from "../src/spare.js";
 import { covered, cut, mapsOf, oldMaps, pixel } from "../src/survey/oldMaps.js";
 import { check, finish, log } from "./kit/check.mjs";
-import { json } from "./kit/files.mjs";
+import { json, read } from "./kit/files.mjs";
 
 const data = json("dist/survey/maps.gz"), city = json("public/coast/index.gz"), { records } = gather("data/later/records/", modelNames());
 lives.load(city);
@@ -34,12 +34,12 @@ await check("the ground of the plans", () => {
   assert.deepEqual(of([-264, -616]), ["1884", "1888", "1893", "1908"]);
   assert.deepEqual(of([-2000, -600]), []);
   assert.deepEqual(of([0, 90000]), []);
-  for (const { id, view } of oldMaps) assert(view || data.sheets[id].rows.every((row) => row.length % 2 === 0 && row.every((v, i) => !i || v > row[i - 1])), id);
+  for (const { id, view } of oldMaps) assert(view || data.sheets[id].ring || data.sheets[id].rows.every((row) => row.length % 2 === 0 && row.every((v, i) => !i || v > row[i - 1])), id);
 });
 await check("the maps of a building", () => {
-  assert.deepEqual(names("S141"), [["glover", "own"], ["1884", "after"], ["1888", "after"], ["koch", "after"], ["1893", "after"], ["1908", "after"]]);
-  assert.deepEqual(names("LP0001").slice(0, 3).map(([, when]) => when), ["before", "before", "before"]);
-  assert.equal(mapsOf(town.byId("S141"), data)[0].known, true);
+  assert.deepEqual(names("S141"), [["harris", "own"], ["glover", "own"], ["1884", "after"], ["1888", "after"], ["koch", "after"], ["1893", "after"], ["1908", "after"]]);
+  assert.deepEqual(names("LP0001").slice(0, 4).map(([, when]) => when), ["before", "before", "before", "before"]);
+  assert.equal(mapsOf(town.byId("S141"), data)[1].known, true);
   let without = 0;
   for (const row of town.rows) {
     const list = mapsOf(row, data);
@@ -52,5 +52,21 @@ await check("the maps of a building", () => {
   }
   log(without, "of", town.rows.length, "buildings are on no map");
   assert(without < town.rows.length / 100, `${without} buildings are on no map`);
+});
+await check("the map of Harris", () => {
+  const sheet = json("dist/coast/harris.gz"), blocks = json("data/harris/blocks.json"), picture = new TextDecoder().decode(read("public/survey/harris.svg"));
+  // The university and Pioneer Place are on it, West Seattle and Fremont are not.
+  for (const [at, on] of [[[0, 0], true], [[-264, -616], true], [[-4500, -600], false], [[-300, 5200], false]]) assert.equal(covered(data.sheets, "harris", at), on, `${at}`);
+  assert(blocks.length > 1200 && sheet.blocks.length + sheet.lostBlocks.length > 0.98 * blocks.length, "Some blocks are missing");
+  assert(sheet.lostBlocks.length < 40, `${sheet.lostBlocks.length} blocks are guesses`);
+  // Both drawings were made from the same data.
+  const drawn = (id) => picture.match(new RegExp(`<g id="${id}"[^>]*>(.*)</g>`))[1].split("M").length - 1;
+  assert.deepEqual([drawn("blocks"), drawn("lostBlocks")], [sheet.blocks.length, sheet.lostBlocks.length], "public/survey/harris.svg is old. Run python3 -m seattle.maps.harris.");
+  for (const word of ["CITY OF SEATTLE", "LAKE WASHINGTON", "CARSON D. BOREN CLAIM"]) for (const part of word.split(" ")) assert(sheet.letters.some(([, , text]) => text.includes(part)) && picture.includes(part), part);
+  // Block 6 of Maynard lies south of Main between Commercial and South Second, as our own corners have them.
+  const corners = json("public/survey/corners.json"), [b, c] = ["South Second & Main", "Commercial & Jackson"].map((name) => corners.find((q) => q.name === name).at);
+  const off = Math.min(...sheet.numbers.filter(([n]) => n === "6").map(([, x, y]) => apart([x, y], [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2])));
+  log(Math.round(off), "m between block 6 and its streets");
+  assert(off < 12, `Block 6 of Maynard is ${off} m from its place`);
 });
 finish("Old maps");

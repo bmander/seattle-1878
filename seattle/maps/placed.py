@@ -17,7 +17,7 @@ import sys
 
 import numpy as np
 
-from seattle.maps import glover, koch
+from seattle.maps import glover, harris, koch
 from seattle.paths import BUILD, DATA, PUBLIC
 
 ARCHIVE = 'https://storage.googleapis.com/seatimemap/'
@@ -53,7 +53,7 @@ def export(root):
     (root/'maps.json').write_text(json.dumps(dict(
         glover=view(first, first.town, np.vstack([first.weights, np.zeros((3, 2))]), drawn),
         koch=view(second, second.flat, second.weights, seen),
-        sheets=json.loads((DATA/'sheets.json').read_text())), separators=(',', ':')))
+        sheets=json.loads((DATA/'sheets.json').read_text()) | dict(harris=dict(ring=harris.edge()))), separators=(',', ':')))
 
 
 def fetch(path, *more):
