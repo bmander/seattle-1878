@@ -2,8 +2,10 @@
 // date of the walk, and whatever one picks says what it is and takes one there.
 import corners from "../../public/survey/corners.json" with { type: "json" };
 import { during } from "../approach.js";
-import { h } from "../dom.js";
+import { h, svg } from "../dom.js";
 import { boxOf, stands } from "../footprints.js";
+import { TWICE, across, loadPrecision, quality } from "../precision/load.js";
+import { BANDS, words } from "../precision/scale.js";
 import { findPlace, landmarks, placeNames } from "../places.js";
 import { keyOf, plain, ranked } from "../search.js";
 import { evidence as found } from "../survey/buildings.js";
@@ -32,9 +34,9 @@ const TOWN = [[-560, 0], [-330, 620], [120, 300], [60, -760], [-420, -930]], GRO
 // go(site, year), step(at, yaw, year) and date(year), which hears of a new date when the map closes.
 export function townMap({ city, photos, town, plan, site: siteOf, corner, photo, stand, visit, go, step, date }) {
   const dialog = $("atlas"), panel = $("mapFound"), seek = $("seek"), hits = $("seekHits"), tip = $("mapTip"), layers = $("mapLayers"), slider = $("mapYear");
-  let ground = null, painter, keys, began, ending = null, wanted = null;
+  let ground = null, known = null, painter, keys, began, ending = null, wanted = null;
   // What to show and what is chosen, for the painter.
-  const show = { photos: true, names: true, evidence: false, rights: false, paper: null, year: WALK, pool: photos, site: null, lit: null, bright: null, spot: null, here: null, ray: null };
+  const show = { photos: true, names: true, evidence: false, rights: false, paper: null, year: WALK, pool: photos, site: null, lit: null, bright: null, spot: null, here: null, ray: null, points: null, doubt: null };
   const view = new MapView($("plan"), { paint(g, v, now) { painter.paint(g, v, now); measure(v); }, hover, pick });
   renew();
   loadGround().then((g) => { ground = g; view.draw(); }, (error) => console.error(error));
@@ -68,7 +70,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
 
   // ---- the panel
   function clear() {
-    Object.assign(show, { site: null, spot: null, ray: null, bright: null, pool: photos });
+    Object.assign(show, { site: null, spot: null, ray: null, bright: null, doubt: null, pool: photos });
   }
   function open(name, ...inside) {
     const title = h("h2", { id: "foundName", tabIndex: -1 }, name), x = h("button", { className: "x", onclick: close, "aria-label": "Close" }, "×");
@@ -125,13 +127,47 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     show.ray = { from: [x, y], to: [a, b], began: calm.matches ? -Infinity : performance.now() };
     view.draw();
   }
+  // ---- how well a place is known
+  // The build has worked it out, see src/precision. Most who open the map never ask.
+  const learn = () => loadPrecision().then((found) => (known = found));
+  const SHARE = "The dashed outline should hold it about six times in seven";
+  // Draw where a point or a camera may be, close enough to make it out.
+  function outline(doubt) {
+    show.doubt = doubt;
+    const { at: [x, y], area: [long] } = doubt, r = TWICE * long, most = Math.max(view.scale, 40 / r);
+    view.fly(view.frame([[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]], margins(), most));
+  }
+  // The camera of a photograph, in a line of its panel that fills once the file is there.
+  function stood(q) {
+    const line = h("p", { role: "status" });
+    learn().then(({ cameras }) => {
+      if (show.bright !== q || !line.isConnected) return;
+      const found = cameras[q.letter];
+      line.textContent = found ? `Its marks place the camera to about ${words(found.error)}. ${SHARE}, ${across(found.area)}.` : "Its marks are too few or too close together to tell how well the camera is placed.";
+      if (found) outline({ at: q.cam, ...found });
+    }, (error) => console.error(error));
+    return line;
+  }
+  function control(point) {
+    clear();
+    const seen = photos.filter((q) => point.photos.includes(q.letter)), { at: [x, y], area } = point;
+    const near = known.points.filter((p) => p !== point && Math.hypot(p.at[0] - x, p.at[1] - y) < 1);
+    show.pool = seen;
+    open(point.name, h("p", { className: "life" }, quality(point)), h("p", {}, area ? `${SHARE}, ${across(area)}.` : "It lies somewhere along the dashed line. The mark on the map is where the model has it."),
+      h("h3", {}, seen.length === 1 ? "Marked in one photograph" : `Marked in ${seen.length} photographs`),
+      h("div", { className: "shots" }, seen.map((q) => shot(q, null, () => leave(() => photo(photos.indexOf(q), q.marks.find((m) => point.ids.includes(m.id)).id, null))))),
+      near.length > 0 && [h("h3", {}, "Above, below or beside it"), row(near.map((p) => button(p.name, () => control(p))))]);
+    if (area) return outline({ ...point, point });
+    show.doubt = { at: point.at, point, sights: seen };
+    view.fly(view.frame([[x, y], ...seen.map((q) => q.cam)].flatMap(([a, b]) => [[a - 25, b - 25], [a + 25, b + 25], [a - 25, b + 25], [a + 25, b - 25]]), margins()));
+  }
   function print(q) {
     const i = photos.indexOf(q), enter = () => leave(() => photo(i, null, null)), image = h("img", { src: `survey/thumb/${q.letter}.jpg`, alt: "" });
     clear();
     show.bright = q;
     image.onload = () => { image.onload = null; image.src = `survey/${q.j}.jpg`; };
     open(q.title, h("p", { className: "life" }, `${dates(q)}. ${corner(q.cam, q.when.best)}.`), h("button", { className: "big", onclick: enter, "aria-label": "Open the photograph" }, image),
-      row(button("Open the photograph", enter, true), button("Stand here", () => leave(() => step(q.cam, heading(q), q.when.best)))), h("p", {}, q.notes));
+      row(button("Open the photograph", enter, true), button("Stand here", () => leave(() => step(q.cam, heading(q), q.when.best)))), stood(q), h("p", {}, q.notes));
   }
   function several(all) {
     clear();
@@ -149,7 +185,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   // ---- pointing at the map
   function hover(p) {
     const hit = p && painter.find(view, p), one = hit?.photos?.length === 1 && hit.photos[0], id = hit?.row?.id ?? null;
-    const text = one ? `${one.title}, ${dates(one)}` : hit?.photos ? `${hit.photos.length} photographs` : hit?.row?.name ?? "";
+    const text = one ? `${one.title}, ${dates(one)}` : hit?.photos ? `${hit.photos.length} photographs` : hit?.point ? `${hit.point.name}, ${hit.point.error === null ? "seen from one side only" : `good to ${words(hit.point.error)}`}` : hit?.row?.name ?? "";
     tip.hidden = !text;
     view.canvas.classList.toggle("over", !!text);
     if (text) {
@@ -165,6 +201,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
     hover(null);
     const hit = painter.find(view, p, touch ? 10 : 0);
     if (hit.photos) return hit.photos.length === 1 ? print(hit.photos[0]) : several(hit.photos);
+    if (hit.point) return control(hit.point);
     if (hit.row) return building(hit.row.id);
     if (!painter.onDeck(hit.at) && (!ground || ground.water(...hit.at))) return close();
     spot(hit.at, corner(hit.at, show.year), () => step(hit.at, null, show.year));
@@ -216,6 +253,20 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   $("layersButton").onclick = () => toggle(layers.hidden);
   for (const [id, key] of [["showPhotos", "photos"], ["showNames", "names"], ["showRights", "rights"], ["showEvidence", "evidence"]])
     $(id).onchange = () => { show[key] = $(id).checked; $("evidenceKey").hidden = !show.evidence; view.draw(); };
+  $("showPoints").onchange = () => {
+    const on = $("showPoints").checked;
+    $("pointsKey").hidden = !on;
+    show.points = null;
+    // The best come last, so that they lie on top.
+    if (on) learn().then(({ points }) => {
+      if (!$("showPoints").checked) return;
+      show.points = [...points].sort((a, b) => (b.error ?? Infinity) - (a.error ?? Infinity) || 0);
+      view.draw();
+    }, (error) => { console.error(error); $("showPoints").checked = false; $("pointsKey").hidden = true; });
+    view.draw();
+  };
+  const sign = (fill, text, className = "") => h("span", { className }, svg("svg", { viewBox: "0 0 13 12", "aria-hidden": true }, svg("path", { d: className ? "M3 6a3.5 3.5 0 1 1 7 0a3.5 3.5 0 1 1-7 0z" : "M6.5 1l5.5 10h-11z", fill })), text);
+  $("pointsKey").prepend(...BANDS.map(([, color, text]) => sign(color, text)).reverse(), sign("none", "Seen from one side only", "wide"));
   $("evidenceKey").prepend(...Object.values(evidence).map(([color, words]) => { const i = h("i"); i.style.background = color; return h("span", {}, i, words); }));
   $("papers").append(...[null, ...editions].map((edition) => {
     const input = h("input", { type: "radio", name: "paper", id: "paper" + (edition ?? "None"), checked: !edition });

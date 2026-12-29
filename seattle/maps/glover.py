@@ -146,6 +146,10 @@ class Tie:
             p = self.through(self.back, q-self.bend(p))
         return p
 
+    def misses(self):
+        """How far in metres each corner falls from its place when the others alone make the tie."""
+        return [hypot(*(Tie(name).place(mark)[0]-town)) for name, town, mark in zip(self.names, self.town, self.print)]
+
 
 @lru_cache(None)
 def tie():
@@ -311,8 +315,7 @@ if __name__ == '__main__':
         pictures()
     elif command == 'ties':
         t = tie()
-        for name, town, mark in zip(t.names, t.town, t.print):
-            without = Tie(name).place(mark)[0]
-            print(f'{name:24} off by {hypot(*(t.place(mark)[0]-town)):5.1f} m, {hypot(*(without-town)):5.1f} m when left out')
+        for name, town, mark, miss in zip(t.names, t.town, t.print, t.misses()):
+            print(f'{name:24} off by {hypot(*(t.place(mark)[0]-town)):5.1f} m, {miss:5.1f} m when left out')
     else:
         sys.exit(__doc__)

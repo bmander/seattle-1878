@@ -5,7 +5,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `streets.json`: streets that the Sanborn maps of 1884, 1888 and 1893 or Koch's view show open.
   `width` is the distance between the property lines. It is up to a quarter less where a house
   reaches in. `was` names what the record replaces: a street of the 1878 model, or the record
-  of the same street from before the fire.
+  of the same street from before the fire. `paved` is the brick laid on it later, with its own date
+  and sources. `docs/research/street-paving.md` has the evidence.
 - `carlines.json`: horse, cable and electric lines, and the bridge at Fremont. The Latona Bridge is
   three pieces of street in `streets.json`, since wagons used it before the cars.
   `power` names the power house.
@@ -54,6 +55,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the brush, trees, fences and poles, read from photographs BG and BD.
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
+- `yards-grant-street.json`: bare piles, a narrow trestle, planks and the deck of the south row, read from
+  photographs EU, EV and EW. Also the railroad beside Spokane Avenue, from FF.
 - `yards-alki.json`: the pier, the field, the orchard and the stumps of Alki Point. Its roads and Spokane Avenue are in `streets.json`.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its

@@ -80,7 +80,7 @@
 <div class="eyebrow">Camera details<button id="closeDetails" aria-label="Close camera details">×</button></div>
 <div id="scope"><button id="wipe" aria-pressed="false">Split view</button><button id="minus" aria-label="Zoom out">−</button><button id="one" title="Reset zoom">1×</button><button id="plus" aria-label="Zoom in">+</button></div>
 <select id="feature" aria-label="Inspect a landmark"></select>
-<div id="metric"></div><div id="connections"></div>
+<div id="rating"></div><div id="metric"></div><div id="connections"></div>
 <label><input type="checkbox" id="pinsOn"> <span id="matches"></span></label>
 <div id="legend"><strong>○</strong> Measured &nbsp; <b>+</b> Projected</div>
 <label id="outlineChoice" hidden><input type="checkbox" id="outlineOn" checked> <span></span></label>
@@ -114,7 +114,9 @@
 <label><input id="showNames" type="checkbox" checked autocomplete="off">Names</label>
 <label><input id="showRights" type="checkbox" autocomplete="off">66 ft rights-of-way</label>
 <label><input id="showEvidence" type="checkbox" autocomplete="off">Evidence for each building</label>
-<div id="evidenceKey" hidden><a href="survey/Seattle-1878.geojson" download>Download as GeoJSON</a></div>
+<div id="evidenceKey" class="mapKey" hidden><a href="survey/Seattle-1878.geojson" download>Download as GeoJSON</a></div>
+<label><input id="showPoints" type="checkbox" autocomplete="off">Control points</label>
+<div id="pointsKey" class="mapKey" hidden><a href="survey/control-points.geojson" download>Download as GeoJSON</a></div>
 <h3>Paper map underneath</h3>
 <div id="papers"></div>
 <p>The paper maps are later than the 1878 scene. <a target="_blank" rel="noopener" href="https://spl.contentdm.oclc.org/digital/collection/p16118coll2/id/77">Harris map, 1875</a></p>
@@ -145,6 +147,9 @@
 <div class="mouse"><dt><kbd>M</kbd></dt><dd>Map and search</dd></div>
 <div class="mouse"><dt><kbd>H</kbd></dt><dd>Hide the controls</dd></div></dl>
 <p><a href="https://github.com/bmander/seattle-1878/blob/main/docs/walk.md" target="_blank" rel="noopener">All the controls</a></p>
+<details id="quality"><summary>Model quality</summary>
+<div id="precision"><p>Loading…</p></div>
+</details>
 <details><summary>Sources and credits</summary>
 <p><b>Photographs.</b> Cameras and survey points from the <a href="https://viewfinder.bmander.com/" target="_blank" rel="noopener">Viewfinder project</a>.</p>
 <p><b>Land, sky and weather.</b> <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> from USGS, NOAA and Canadian sources. Clouds from <a href="https://polyhaven.com/a/belfast_sunset_puresky" target="_blank" rel="noopener">Belfast Sunset</a> by Dimitrios Savva, Jarod Guest and Greg Zaal. Weather and tides worked out from NOAA records, and the diaries of the weather from its archive. Tide flats from the <a href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/WA/WA_Seattle_243633_1894_62500_geo.tif" target="_blank" rel="noopener">USGS map of 1894</a>. <a href="distance/credits.txt" target="_blank" rel="noopener">Full credits</a></p>

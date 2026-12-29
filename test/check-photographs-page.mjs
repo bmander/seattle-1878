@@ -18,7 +18,7 @@ for (const p of photos) {
   assert(placeNames.includes(p.place), `${p.letter} was taken in no part of town`);
 }
 // Each photograph is in one group.
-for (const by of ["", "place"]) assert.deepEqual(groups(photos, by).flatMap(([, list]) => list.map((p) => p.letter)).sort(), photos.map((p) => p.letter).sort());
+for (const by of ["", "place", "precision"]) assert.deepEqual(groups(photos, by).flatMap(([, list]) => list.map((p) => p.letter)).sort(), photos.map((p) => p.letter).sort());
 // Titles that begin with the place of the camera agree with the group.
 for (const [hill, place] of [["Beacon Hill ·", "Beacon Hill"], ["First Hill ·", "First Hill"], ["Denny Hill ·", "Pike Street and Denny Hill"]])
   for (const p of photos.filter((p) => p.title.startsWith(hill))) assert.equal(p.place, place, `${p.letter}: ${p.title}`);

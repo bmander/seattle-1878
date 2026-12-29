@@ -24,7 +24,6 @@ import { rainfall } from "./rainfall.js";
 import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 import { sea, tide as water } from "./tide.js";
-import { bedMap } from "./flats/mesh.js";
 import { afloat, launch } from "./afloat.js";
 import { off } from "./switches.js";
 
@@ -321,12 +320,9 @@ export function* paint(canvas) {
       ...early,
       ...doorway,
       ...water,
-      ...bedMap,
       ...afloat,
       seaPass: { value: 0 },
-      pine: { value: null },
-      hardwood: { value: null },
-      boughs: { value: null },
+      crowns: { value: null },
       reflection: { value: null },
       reflectionVP: { value: new T.Matrix4() },
       seaTime: { value: 0 },

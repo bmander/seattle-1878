@@ -1,0 +1,43 @@
+/* The quality of the model, in the dialog about the walk. See panel.js. */
+#precision {padding-top:12px}
+#precision .views {display:flex;gap:6px;margin:0 0 10px}
+#precision .views button {min-height:38px;padding:0 18px;border:1px solid var(--border);border-radius:20px;background:none;color:#fff7e9;font-size:14px}
+#precision .views button:hover {background:#24303d}
+#precision .views [aria-pressed=true] {background:var(--gold);color:#1c2430}
+#precision .bands.both {grid-template-columns:1fr 1fr;justify-content:stretch}
+#precision .bands b {margin-left:7px;font-weight:normal;color:#fff7e9}
+#precision .when {display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px;margin:12px 0 6px}
+#precision .when output {font:19px/1.3 display,Georgia,serif;color:#fff7e9}
+#precision .when input {width:100%;height:32px;margin:0;accent-color:var(--gold)}
+#precision .plan {position:relative;height:330px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+#precision canvas {display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#precision .tools {position:absolute;right:8px;top:8px;display:flex;gap:4px}
+#precision .tools button {
+  min-width:36px;height:36px;padding:0 11px;border:1px solid var(--border);border-radius:18px;background:var(--pan);color:#fff7e9;font-size:13px;
+}
+#precision .tools button:hover {background:#24303d}
+#precision .bands {display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 12px;margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:#ced2d7}
+#precision .bands i {display:inline-block;width:12px;height:12px;margin-right:6px;border:1px solid var(--border);border-radius:3px;vertical-align:-2px}
+#precision .read {margin-top:12px;min-height:3.1em}
+#precision .read b {font-weight:normal;color:#fff7e9}
+#precision .line {margin-top:4px}
+#precision .marks {display:flex;align-items:center;gap:8px;min-height:36px;margin-top:6px;color:#fff7e9;cursor:pointer}
+#precision .marks input {accent-color:var(--gold);width:16px;height:16px;margin:0}
+#precision .jobs {display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:18px 0 14px}
+#precision h4 {margin:0 0 4px;font-size:14px;font-weight:normal;color:#fff7e9}
+#precision .jobs p {font-size:12px;color:#adb8be}
+#precision ol {margin:8px 0 0;padding:0;list-style:none}
+#precision li small {display:block;color:#adb8be;font-size:12px}
+#precision .jobs li {margin-bottom:8px}
+#precision .link {
+  display:inline;width:auto;min-height:0;padding:0;border:0;background:none;color:var(--gold);font:inherit;line-height:1.35;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+}
+#precision button:focus-visible,#precision canvas:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+#rating {margin:12px 0 8px;line-height:1.5;color:#ced2d7}
+#rating:empty {display:none}
+@media(max-width:480px) {
+  #precision .plan {height:270px}
+  #precision .bands {grid-template-columns:repeat(2,auto);justify-content:start;gap:4px 26px}
+  #precision .bands.both {grid-template-columns:1fr}
+  #precision .jobs {grid-template-columns:1fr}
+}

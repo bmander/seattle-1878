@@ -16,7 +16,7 @@ records are `LH0005` (1882), `LH0032` (longer, on the map of 1888) and `LH0006` 
 | EQ, 4 July 1899 | by W. T. Milholland, at the Museum of History & Industry, on the same page |
 | ER, about 1899 | with the Yesler mansion, on [Dorpat's page about the Public Safety Building](https://pauldorpat.com/2011/05/01/seattle-now-then-the-public-safety-building/) |
 | ES, about 1900 | by Anders Wilse, plate 1268, on the same page. [MOHAI has one taken from nearly the same place](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/385) |
-| ET, about 1902 | [MOHAI imlsmohai/9512](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9512), from a roof to the south-west |
+| ET, about 1902 | [MOHAI imlsmohai/9512](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/9512), from a roof to the south-west, with First Hill behind |
 
 These are not in the walk, and helped with the dates and the back:
 [the front in 1901](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3949),
@@ -57,15 +57,28 @@ Metres. Heights are above the board round the hall at its main floor, which lies
 | tower | 3.0 wide, stands out 1.4, edge of its eave 12.1 |
 | porch from 1890 | 4.5 wide, stands out 2.8, roof 4.1 |
 | passage and stable | the front ends 27.8 from the north corner, cornices 4.5 and 1.4, later 4.5 for both |
-| rooms on top | 9.1 |
+| rooms on top | 9.1, as deep as the stable, 15.3 |
 | police station | front 15.3 behind that of the hall, floor -2.5, eave 1.2, ridge 5.5 |
 | ground before the front | -4.3 at the north, -4.4 to -4.9 at the stable |
 | ground along Jefferson | -3.3 at Third, -1.5 at 19 m, -0.2 at the back |
 
-The middle mark is 1.1 to 1.6 pixels off in each picture at 900 pixels across. The worst are the edge of the main floor in ER, 12 pixels, and the
+The middle mark is 1.1 to 1.6 pixels off in each picture at 900 pixels across. The worst are the edge of the main floor in ER, 11 pixels, and the
 roof of the porch in ES, 9.5. The porch in ER has a frieze where ES has the board with the name, so they may not be the same edge.
-CC, taken from the bay and fitted by itself, has the eave 0.5 m lower than these six say. EP and ET look from far off, and their
-places are good to about 15 m along the line of sight.
+CC, taken from the bay and fitted by itself, has the eave 0.5 m lower than these six say. EP looks from far off, and its
+place is good to about 15 m along the line of sight.
+
+## The lens of ET
+
+The marks of ET were all on the hall, 50 to 75 m from the camera. They fit from nearer by with a wider lens as well as from farther off with a
+longer one, and the fit had settled on 32.6 degrees, give or take 8. Behind the hall the hill was then 40 pixels too high.
+Four marks on First Hill now hold it: both towers of the Central School, the south gable of the Rainier Hotel in front of them, and the hose tower
+of the Fire Department. The lens is 41.0 degrees and the camera stands 17 m nearer, good to 2 m.
+
+Two places that are not in the fit test it. The west end of the ridge of Trinity Church and the corner tower of 704 Ninth, both at the right edge, fall within
+one pixel of 700 across. The tower of the Coppins Water Works, which should show at 592 pixels from the left, is not to be seen, so it may have been gone by then.
+
+Turner Hall, the long dark roof at the right, is 20 pixels farther left in the picture than in the model, about 3 m. No camera
+that fits the hall and the hill closes that gap, so it lies in the place of Turner Hall or in that of the hall. It is still open.
 
 ## The ground
 

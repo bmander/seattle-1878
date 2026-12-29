@@ -5,7 +5,8 @@ import { boxOf } from "../footprints.js";
 import { wheeled } from "../lens.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const CLOSEST = 7, FARTHEST = 0.028;
+// Close enough for the outline of a point that is known to 20 cm.
+const CLOSEST = 30, FARTHEST = 0.028;
 // How far the middle of the map may go, in metres [west, south, east, north] of the origin, and the
 // most metres that it shows across. mapGround.mjs has ground for all of it.
 const REACH = [-12000, -12000, 12500, 12500], ACROSS = 54000;

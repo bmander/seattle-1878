@@ -1,13 +1,14 @@
 """The cameras that saw the court house of 1882 as City Hall, and the sizes of the building.
 
     python3 -m seattle.fits.fit_city_hall                  prints cameras, sizes and misses, 10 s
-    python3 -m seattle.fits.fit_city_hall --write FOLDER   the same, and puts EO to ET into the walk from
-                                                           the scans in FOLDER, named EO.jpg to ET.jpg
+    python3 -m seattle.fits.fit_city_hall --write          the same, and brings the cameras of the walk up to date
+    python3 -m seattle.fits.fit_city_hall --write FOLDER   the same, with the scans in FOLDER, named EO.jpg to ET.jpg
 
 Six photographs are solved together. EO is of 1882, EP of about 1895, EQ of 4 July 1899, ER of 1900,
 ES of about 1900, and ET of about 1902. The maps of 1888 and 1893 give the width, the depth and the place,
 each with an error of its own. Heights are free. The tower of the new court house in EP and EQ and the
-Yesler mansion in ER, all measured elsewhere, tie the hall to the town.
+Yesler mansion in ER, all measured elsewhere, tie the hall to the town. ET is tied to First Hill, 400 to
+650 m away. The hall alone leaves its lens open by 8 degrees.
 
 The frame of the building: u along the front from its north corner, v into the building from the
 wall of the front, z up from the board that runs round the hall at its main floor. Lenses may
@@ -39,7 +40,7 @@ GUESS = dict(
 # First guess of each camera: place, yaw, focal length, and the middle of the plate from above.
 START = dict(
     EO=(-131, -692, -34, -.6, 700, .5), EP=(-290, -655, -22, -.35, 1300, .5), EQ=(-195, -742, -39, .2, 1250, .5),
-    ER=(-146, -709, -28, .15, 1000, .5), ES=(-138, -690, -35, -.62, 1050, .5), ET=(-137, -775, -20, .95, 700, .5))
+    ER=(-146, -709, -28, .15, 1000, .5), ES=(-138, -690, -35, -.62, 1050, .5), ET=(-154, -770, -19, .7, 930, .5))
 
 
 def on_front(u, z, v=0.):
@@ -112,7 +113,12 @@ EDGES = [
 TOWN = [
     ('EP', 'tip of the court house', (316.4, -840, 79.6), 575.5, 78, 3), ('EP', 'peak of its portico', (298.5, -839.8, 50.8), 580, 143, 4),
     ('EQ', 'tip of the court house', (316.4, -840, 79.6), 786.5, 218, 3), ('EQ', 'peak of its portico', (298.5, -839.8, 50.8), 804, 318, 4),
-    ('ER', 'peak of the tower of the mansion', (-81.4, -646.8, -6.9), 316.5, 148, 3)]
+    ('ER', 'peak of the tower of the mansion', (-81.4, -646.8, -6.9), 316.5, 148, 3),
+    # The towers of the school are points of the survey. The gable and the hose tower have their places from the map of 1893.
+    ('ET', 'north tower of the Central School', (221.939, -257.162, 52.655), 124, 103, 2), ('ET', 'south tower of the Central School', (221.327, -296.482, 49.035), 162, 104.5, 2),
+    ('ET', 'south gable of the Rainier Hotel', (115.7, -391.8, 28.9), 110, 114, 3), ('ET', 'eave of the hose tower, Fire Department', (225.8, -441.2, 27.2), 339, 126, 3)]
+# Seen in ET and left out of the fit, to test it: the west end of the ridge of Trinity Church and the corner tower of 704 Ninth. Pixels across.
+TEST = [('Trinity Church', (330.5, -581, 39.3), 672), ('704 Ninth', (480.5, -503, 45), 646)]
 
 
 def frame(s):
@@ -201,16 +207,17 @@ ABOUT = dict(
 
 
 def write(row, scan, letter, size):
-    with Image.open(scan) as im:
-        assert im.size == size, (letter, im.size)
-        im = im.convert('RGB')
-        im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=90, optimize=True)
-        im.thumbnail((248, 170))
-        im.save(PUBLIC/f'survey/thumb/{letter}.jpg', quality=78)
+    if scan:
+        with Image.open(scan) as im:
+            assert im.size == size, (letter, im.size)
+            im = im.convert('RGB')
+            im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=90, optimize=True)
+            im.thumbnail((248, 170))
+            im.save(PUBLIC/f'survey/thumb/{letter}.jpg', quality=78)
     later_photographs.write([k for k in later_photographs.stored() if k['letter'] != letter]+[row | dict(size=list(size))])
 
 
-def main(folder=None):
+def main(folder=None, keep=False):
     fit = Fit().solve()
     q, dev = fit.found.x, spread(fit.found)
     cams, s, _ = fit.split(q)
@@ -224,6 +231,8 @@ def main(folder=None):
         rows = [(name, err) for kk, name, err, _ in fit.rows(q) if kk == k]
         off = [np.hypot(*(e if len(e) > 1 else (e[0], 0)))*900/SIZES[k][0] for _, e in rows]
         print(k, f'{len(rows)} readings, middle {np.median(off):.1f} px at 900 wide, the worst:', ', '.join(f'{rows[i][0]} {off[i]:.1f}' for i in np.argsort(off)[::-1][:4]))
+    for name, at, u in TEST:
+        print(f"ET, not in the fit: {name} {project(cams['ET'][:7], at, SIZES['ET'], (.5, cams['ET'][7]))[0][0]-u:.1f} px across")
     turn, foot = frame(s)
     for i, (k, c) in enumerate(cams.items()):
         picks = {name: (foot+turn@np.array(place(s), float), (u, v)) for kk, name, place, u, v, _ in PICKS if kk == k}
@@ -231,12 +240,12 @@ def main(folder=None):
         title, dated, library, source, notes = ABOUT[k]
         row = entry(k, c[:7], picks, SIZES[k], source, -2901-100*i, centre=(.5, float(c[7])), title=title, dated=dated, library=library, notes=notes)
         print(k, len(row['marks']), 'marks', row['rms'], 'px at 900 wide')
-        if folder:
-            write(row, Path(folder)/f'{k}.jpg', k, SIZES[k])
-    if folder:
+        if keep:
+            write(row, folder and Path(folder)/f'{k}.jpg', k, SIZES[k])
+    if keep:
         later_photographs.recaption()
     return fit
 
 
 if __name__ == '__main__':
-    main(sys.argv[sys.argv.index('--write')+1] if '--write' in sys.argv else None)
+    main(*sys.argv[2:3], keep='--write' in sys.argv)

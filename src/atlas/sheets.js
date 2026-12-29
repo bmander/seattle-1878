@@ -85,7 +85,10 @@ function landAt(metres) {
   const i = Math.max(1, HEIGHTS.findIndex(([h]) => h >= metres)), [[a, ...low], [b, ...high]] = [HEIGHTS[i - 1], HEIGHTS[i]];
   return mix(low, high, (metres - a) / (b - a));
 }
-export async function loadGround() {
+// The map and the dialog about the walk share it.
+let ground = null;
+export const loadGround = () => (ground ??= shaded().catch((error) => { ground = null; throw error; }));
+async function shaded() {
   const { head: parts, body } = unpack(await bytes("survey/seen/ground.gz"));
   // What mapGround.mjs means by the last byte of a square: for land its height, for water the flats
   // in the upper half and the nearness of the shore in the lower.

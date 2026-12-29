@@ -14,7 +14,7 @@ import { holds, area, split, carve } from "../src/later/ground/clip.js";
 import { ENDS } from "../src/later/ground/living.js";
 import { build, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
-import { FROM, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
+import { FROM, M, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
 import { walk } from "../src/later/ground/walk.js";
 import { whole as atOnce } from "../src/spare.js";
 import { town1878 } from "./town1878.mjs";
@@ -56,6 +56,23 @@ for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
   if (!holds(zone.poly, x, y)) continue; // a sliver
   assert(zone.start >= FROM && on(zone.start) && !on(zone.start - 0.01), zone.record.id + " begins");
   if (zone.end < 1893.5) assert(on(zone.end - 0.01) && !on(zone.end), zone.record.id + " ends");
+}
+// Paving takes the place of what was there on its day, at the same height, and no zone below it shows.
+let bricked = 0;
+for (const zone of plan.zones.filter((z) => z.laid)) {
+  const x = [0, 3, 6, 9].reduce((n, i) => n + zone.poly[i] / 4, 0), y = [1, 4, 7, 10].reduce((n, i) => n + zone.poly[i] / 4, 0);
+  const old = plan.top(x, y, zone.start - 0.02), now = plan.top(x, y, zone.start + 0.02), where = `${zone.record.id} at ${x.toFixed(0)}, ${y.toFixed(0)}`;
+  assert(now.zone.mat === M.brick && old.zone.mat !== M.brick, where + " is paved on its day");
+  assert(Math.abs(now.z - old.z) < 0.05, where + " keeps its height");
+  for (const under of plan.index.at(x, y)) if (under.kind === "road" && !under.laid)
+    assert(!plan.pieces(under).some((p) => p.start < zone.start + 0.02 && p.end > zone.start + 0.02 && holds(p.poly, x, y)), where + " covers the planks");
+  bricked += area(zone.poly);
+}
+if (!sample) {
+  // The city had 48,000 square yards of paving in 1900, which is 40,100 square metres. Not all of its streets are known.
+  const by1900 = plan.zones.filter((z) => z.laid && z.start < 1900).reduce((n, z) => n + area(z.poly), 0);
+  assert(by1900 > 0 && by1900 < 40100, `${by1900.toFixed(0)} square metres of brick by 1900 is more than the city had`);
+  console.log(`${by1900.toFixed(0)} square metres of brick by 1900, ${bricked.toFixed(0)} by 1903`);
 }
 // A yard is level inside, joins the old ground at its rim, and goes with its record.
 for (const { outer: [l, b, r, t], ring, record, start, end } of plan.terraces) {

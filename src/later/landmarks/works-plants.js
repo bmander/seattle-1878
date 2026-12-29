@@ -93,13 +93,15 @@ register("moran-foundry", (kit, record, plan) => {
 register("works-shop", (kit, record, plan) => {
   onDeck(kit);
   const { w, d } = plan.q, red = record.name.includes("Washington"), trim = red ? "sandstone" : "buff", f = shop(kit, { paint: red ? "brick" : "maroon", trim, first: 5.2 });
-  const m = hall(kit, { size: [w, d], high: 5.4, rise: w * 0.36, facade: { ...f, bays: Math.max(2, Math.round(w / 3.3)), attic: 1 }, side: { ...f, bays: Math.round(d / 3.6) }, trim, over: 0.4 });
-  if (w > 10) lantern(kit, { from: -d * 0.32, to: d * 0.32, u: 0, z: m.top - 1, wide: 2.8, high: 1.3, paint: red ? "brick" : "maroon" });
+  // Photographs EV and EW have the shop of the iron works from behind, with a plain roof. They give its record a wall and a rise.
+  const { wall = 5.4, rise = w * 0.36 } = record;
+  const m = hall(kit, { size: [w, d], high: wall, rise, facade: { ...f, bays: Math.max(2, Math.round(w / 3.3)), attic: 1 }, side: { ...f, bays: Math.round(d / 3.6) }, trim, over: 0.4 });
+  if (w > 10 && !record.wall) lantern(kit, { from: -d * 0.32, to: d * 0.32, u: 0, z: m.top - 1, wide: 2.8, high: 1.3, paint: red ? "brick" : "maroon" });
   else vents(kit, [-0.3, 0, 0.3].map((k) => [0, d * k]), m.top);
   slider(kit, m.path[0], m.path[1], w / 2, { wide: Math.min(4, w * 0.4), high: 4, skin: red ? "brick" : "maroon", trim });
   slider(kit, m.path[1], m.path[2], d * 0.3, { wide: 3.2, high: 3.8, skin: red ? "brick" : "maroon", trim });
   gap(kit, m.path[3], m.path[0], d * 0.6, { wide: 3, high: 3.6, trim });
-  for (const [u, v, wide, high] of record.stack ?? []) pipe(kit, [u, v], Math.abs(u) < w / 2 ? 5.4 + w * 0.36 * (1 - Math.abs(u) / (w / 2)) - 0.3 : 0, high, { wide, guys: 6, low: 5 });
+  for (const [u, v, wide, high] of record.stack ?? []) pipe(kit, [u, v], Math.abs(u) < w / 2 ? wall + rise * (1 - Math.abs(u) / (w / 2)) - 0.3 : 0, high, { wide, guys: 6, low: 5 });
   if (record.sign) kit.sign(record.sign, [-w * 0.42, -d / 2], [w * 0.42, -d / 2], 4.6, 0.75, { board: "white", ink: "black" });
 });
 

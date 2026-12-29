@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { afloat, floats, launch, lowest } from "../src/afloat.js";
+import { floats, launch, lowest, restOf } from "../src/afloat.js";
 import { DEEP, XS, YS, bedOf, unpack } from "../src/flats/bed.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { lives } from "../src/lives.js";
@@ -113,7 +113,7 @@ assert.ok(!(town.outland.height(-2000, -2200) > SEA), "The relief has the bay wh
 // ---- what floats
 lives.load(city);
 launch(city, bed);
-const rest = (id) => afloat.rests.value.image.data[lives.number(id)], ships = city.owners.filter((id) => id.startsWith("ship:"));
+const rest = (id) => restOf(lives.number(id)), ships = city.owners.filter((id) => id.startsWith("ship:"));
 assert.ok(ships.length > 15);
 for (const id of ships) assert.ok(floats(lives.number(id)) && rest(id) < 0 && rest(id) > -90, `${id} goes down to ${rest(id)}`);
 assert.ok(rest("raft:yesler") < -90 && rest("beach") < -150 && rest("wharf:commercial") === 0 && lowest("S063", [0, 0], bed) === 0);

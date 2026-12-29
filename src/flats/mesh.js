@@ -144,25 +144,3 @@ export function* mudflats(bed, { sky, air, uniforms }) {
   depths.traverse((mesh) => (mesh.renderOrder = -10));
   return { seen, depths };
 }
-
-// The bottom before the town as a picture, for the shaders of what floats there: metres above high tide.
-const PATCH = [-1000, -1240, 720, 1640], TEXEL = 8;
-export const bedMap = { bed: { value: null } };
-export function drawBed(bedAt) {
-  const [x, y, w, h] = PATCH, m = w / TEXEL, n = h / TEXEL, data = new Float32Array(m * n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) data[j * m + i] = bedAt(x + (i + 0.5) * TEXEL, y + (j + 0.5) * TEXEL) - SEA;
-  const map = new T.DataTexture(data, m, n, T.RedFormat, T.FloatType);
-  map.needsUpdate = true;
-  bedMap.bed.value?.dispose();
-  bedMap.bed.value = map;
-}
-// Float textures are not everywhere smooth, so four of its places are mixed by hand.
-export const bedGLSL = `
-uniform sampler2D bed;
-float bottom(vec2 at){
- vec2 q=(at-vec2(${PATCH[0]}.,${PATCH[1]}.))/${TEXEL}.-.5;
- ivec2 most=ivec2(${PATCH[2] / TEXEL - 1},${PATCH[3] / TEXEL - 1}),i=ivec2(floor(q));
- if(i.x<0||i.y<0||i.x>=most.x||i.y>=most.y)return -99.;
- vec2 f=q-floor(q);
- return mix(mix(texelFetch(bed,i,0).r,texelFetch(bed,i+ivec2(1,0),0).r,f.x),mix(texelFetch(bed,i+ivec2(0,1),0).r,texelFetch(bed,i+ivec2(1,1),0).r,f.x),f.y);
-}`;

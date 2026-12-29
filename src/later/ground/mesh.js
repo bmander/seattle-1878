@@ -434,7 +434,7 @@ export function* steps(square, plan, note) {
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
       const paved = found && !["walk", "track", "fill", "yard", "bank"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
-        // Rails in the street, with planks between them.
+        // Rails in the street, with its own paving between them, planks or brick.
         const w = wide / 2 + 0.42, corners = [across(a, keep(a, -w)), across(b, keep(b, -w)), across(b, keep(b, w)), across(a, keep(a, w))];
         const poly = corners.flatMap(([x, y]) => [x, y, SEAM]), year = end === Infinity ? start + 0.01 : (start + end) / 2;
         const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l;
