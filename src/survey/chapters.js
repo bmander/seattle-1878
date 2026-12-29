@@ -79,6 +79,7 @@ export const titles = {
   "gas-cove": "The gas cove and the houses under Beacon Hill",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
+  "waterfront-cabins": "The hillside from the bay, and the Hotel York",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.

@@ -80,28 +80,28 @@ const DRAW = {
       return all;
     };
     if (ring) kit.plane(arc(ring, out + 0.02), t);
-    kit.plane(arc(0, out + 0.035), open ? "plain/black" : { on: "glass", paint: "slate", trim: "white", bays: 0, storeys: 1, window: "none", top: "none", ground: "same", door: 15, first: 0, lit });
+    kit.plane(arc(0, out + 0.055), open ? "plain/black" : { on: "glass", paint: "slate", trim: "white", bays: 0, storeys: 1, window: "none", top: "none", ground: "same", door: 15, first: 0, lit });
     kit.fine(() => {
       if (ring) {
         const top = h - bow;
-        kit.bar(p, -ring, 0, -ring, top, out + 0.07, t);
-        kit.bar(p, w, w + ring, -ring, top, out + 0.07, t);
-        if (!bow) kit.bar(p, -ring, w + ring, h, h + ring, out + 0.08, t);
-        if (sill) kit.bar(p, -ring - 0.05, w + ring + 0.05, -ring - 0.04, -0.01, out + 0.12, t);
+        kit.bar(p, -ring, 0, -ring, top, out + 0.09, t);
+        kit.bar(p, w, w + ring, -ring, top, out + 0.09, t);
+        if (!bow) kit.bar(p, -ring, w + ring, h, h + ring, out + 0.1, t);
+        if (sill) kit.bar(p, -ring - 0.05, w + ring + 0.05, -ring - 0.04, -0.01, out + 0.14, t);
       }
       if (open) return;
-      for (let i = 1; i < bars[0]; i++) kit.bar(p, (w * i) / bars[0] - 0.02, (w * i) / bars[0] + 0.02, 0, h - bow, out + 0.055, s, { ends: false, top: false, under: false });
-      for (let i = 1; i < bars[1]; i++) kit.bar(p, 0, w, (h * i) / bars[1] - 0.025, (h * i) / bars[1] + 0.025, out + 0.055, s, { ends: false, top: false, under: false });
+      for (let i = 1; i < bars[0]; i++) kit.bar(p, (w * i) / bars[0] - 0.02, (w * i) / bars[0] + 0.02, 0, h - bow, out + 0.075, s, { ends: false, top: false, under: false });
+      for (let i = 1; i < bars[1]; i++) kit.bar(p, 0, w, (h * i) / bars[1] - 0.025, (h * i) / bars[1] + 0.025, out + 0.075, s, { ends: false, top: false, under: false });
     });
   },
   door(kit, { side = "front", on, t: [t0, t1], z: [z0, z1], paint = "brown", trim = "white", ring = 0.1, panels = 2, out = 0 }) {
     const [a, b] = SIDES[side](on, t0, t1), p = kit.onWall(a, b, z0), w = Math.abs(t1 - t0), h = z1 - z0, t = plain(trim), s = plain(paint);
     if (ring) kit.plane([p(-ring, 0, out + 0.02), p(w + ring, 0, out + 0.02), p(w + ring, h + ring, out + 0.02), p(-ring, h + ring, out + 0.02)], t);
-    kit.plane([p(0, 0, out + 0.035), p(w, 0, out + 0.035), p(w, h, out + 0.035), p(0, h, out + 0.035)], s);
+    kit.plane([p(0, 0, out + 0.055), p(w, 0, out + 0.055), p(w, h, out + 0.055), p(0, h, out + 0.055)], s);
     kit.fine(() => {
-      if (ring) kit.bar(p, -ring, 0, 0, h, out + 0.07, t), kit.bar(p, w, w + ring, 0, h, out + 0.07, t), kit.bar(p, -ring, w + ring, h, h + ring, out + 0.08, t);
-      if (panels) for (const [y0, y1] of [[0.08, 0.42], [0.5, 0.94]]) for (let i = 0; i < panels; i++) kit.bar(p, (w * (i + 0.14)) / panels, (w * (i + 0.86)) / panels, h * y0, h * y1, out + 0.055, s);
-      else for (const y of [0.18, 0.8]) kit.bar(p, 0.04, w - 0.04, h * y - 0.06, h * y + 0.06, out + 0.07, s);
+      if (ring) kit.bar(p, -ring, 0, 0, h, out + 0.09, t), kit.bar(p, w, w + ring, 0, h, out + 0.09, t), kit.bar(p, -ring, w + ring, h, h + ring, out + 0.1, t);
+      if (panels) for (const [y0, y1] of [[0.08, 0.42], [0.5, 0.94]]) for (let i = 0; i < panels; i++) kit.bar(p, (w * (i + 0.14)) / panels, (w * (i + 0.86)) / panels, h * y0, h * y1, out + 0.075, s);
+      else for (const y of [0.18, 0.8]) kit.bar(p, 0.04, w - 0.04, h * y - 0.06, h * y + 0.06, out + 0.09, s);
       kit.bar(p, w - 0.16, w - 0.11, h * 0.45, h * 0.45 + 0.05, out + 0.1, "plain/iron");
     });
   },
@@ -203,7 +203,7 @@ const DRAW = {
     else kit.chimney(at, z0, z1, { wide, deep, skin });
   },
   // Washing on a line: the pieces hang from z, each [where along it, wide, long].
-  wash(kit, { p, q, pieces, skin = "canvas/canvas" }) {
+  wash(kit, { p, q, pieces, skin = "plain/white" }) {
     kit.fine(() => kit.beam(p, q, 0.015, 0.015, "plain/weathered"));
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]), at = (x, down) => [p[0] + ((q[0] - p[0]) * x) / l, p[1] + ((q[1] - p[1]) * x) / l, p[2] + ((q[2] - p[2]) * x) / l - down];
     for (const [x, w, h, tone] of pieces) {
