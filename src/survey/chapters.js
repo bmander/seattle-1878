@@ -79,6 +79,7 @@ export const titles = {
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "south-of-jackson": "South of Jackson Street",
   "after-the-fire": "After the fire · Second Avenue and the slope above Columbia Street",
+  "fremont-1903": "Fremont and Edgewater in 1903",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "water-tower": "The houses seen from the water tower",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
