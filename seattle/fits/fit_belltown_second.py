@@ -27,6 +27,7 @@ SEEN = {'built': [1878.42, 1882.85], 'start': 1881.5, 'gone': [1882.85, 1888.27]
 RING = [(64, 30), (90, 24), (140, 20), (200, 22), (222, 60), (222, 150), (190, 196), (150, 212), (112, 206), (92, 176), (70, 150), (60, 110)]
 SPOTS = [
     # Below the camera: under the sight lines of the lower edge.
+    (90, 30, 7.8), (110, 30, 12.8), (125, 30, 16.2), (140, 30, 18.8), (154, 30, 19.8), (170, 30, 18.6),
     (85, 45, 5.5), (110, 45, 10.2), (130, 45, 13.6), (150, 45, 14.6), (170, 45, 15.2), (195, 45, 18.5),
     (84, 78, 0), (109, 78, 3.7), (123, 78, 4.8), (139, 78, 5.6), (154, 78, 6.5), (164, 78, 7.2), (180, 78, 9), (203, 78, 12),
     (80, 100, -3.8), (98, 100, -2.8), (114, 100, -1.8), (135, 100, -.6), (154, 100, .6), (167, 100, 1.4), (185, 100, 3.5), (205, 102, 6.5),
@@ -87,7 +88,7 @@ def rows():
         out.append({'id': id, 'name': name, 'kind': kind} | more | SEEN | {'why': why, 'guessed': guessed})
     add('Y-belltown-second', 'The hollow at Second and Virginia', 'yard',
         'The camera of IA looks down into a hollow here. The spots are feet of fences, houses and of the road, and the ground under the lower edge of the picture. The heights printed in 1888 and 1893 lie three to four metres higher, so the crossing was filled between.',
-        'the ground between the spots, the slope just below the camera, and when it was filled', outline=[a for e, s in RING for a in place(e, s)], fade=10, step=3, spots=[[*place(e, s), z] for e, s, z in SPOTS])
+        'the ground between the spots, the slope just below the camera, and when it was filled', outline=[a for e, s in RING for a in place(e, s)], fade=14, step=2, spots=[[*place(e, s), z] for e, s, z in SPOTS])
     ring = [(70, 24), (140, 12), (205, 10), (250, 90), (280, 230), (262, 262), (112, 240), (108, 176), (62, 150), (56, 90)]
     add('O-belltown-second', 'The hill between Stewart and Lenora in photograph IA', 'bare', 'IA looks over this ground. It was cleared, and no firs stand on it.', 'the end', outline=[a for e, s in ring for a in place(e, s)])
 
