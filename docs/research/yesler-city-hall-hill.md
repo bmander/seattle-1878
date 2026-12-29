@@ -96,3 +96,19 @@ The steps of Terrace between Sixth and Seventh are 5 m wide, not 2.6. The map of
 - Hidden, or nothing clear at their place: YT0182, YT0183, YT0195, YT0339, YT0351, YT0365, YT0367, YT0375, YT0377,
   YT0380, YT0579, YT0580, YT0582, YT0584, YT0587.
 - FH0384, FH0514, FH0531, FH0533 and JA0191 were not looked at one by one.
+
+## The brow at Seventh
+
+A second pass over the sky line, with EP and CR together. Where both see the same edge its place and height come from both.
+
+| record | house | what the pictures give |
+|---|---|---|
+| YT0580 | 305 Seventh | ridge at 33.9 m in EP, 33.3 to 34.4 m in CR. The floor is 25 m, and the ground there was 6 m too low (`M-ych-hill-lot-305`) |
+| YT0579 | Outhouse beside it | white gable from 25.3 to 28.5 m in CR |
+| YT0584 | 304 Sixth | white pediment from 16.5 to 19.6 m, a porch on two floors, boards down to 10 m |
+| YT0588 | 227 Alder | eave 23.5 m, ridge 24.9 m, small cross gable 26.2 m |
+| YT0596 | House south of 227 Alder | eave 25.4 m, top 29.1 m. It stands 3.4 m south of its place on the map |
+| YT0587, YT0591 | 220 and 218 Seventh | no higher than 29.4 m and 28.7 m |
+
+A broad tree stands behind 305 Seventh, where the lines of sight of both pictures cross, and dark firs beside it.
+306 Sixth (YT0582) is hidden behind dark trees in EP, and its height is still the rule's.

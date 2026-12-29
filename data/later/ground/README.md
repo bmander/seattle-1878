@@ -67,6 +67,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
 - `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
+- `yards-yesler-city-hall.json`: the poles on Yesler and Third, and the steep walk at Fourth, from photograph EP. The fence beside it is in `fences.json`.
 - `yards-yesler-hill.json`: the bank below 227 Alder, the lots of 415 to 421 Terrace, 402 Fifth and 523 Terrace, two walks down Terrace, and the
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
