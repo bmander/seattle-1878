@@ -40,7 +40,7 @@ A control point is a feature that somebody marked in two photographs or more. `s
 
 A mark in one photograph, or in several from the same spot, gives a direction and no place. It is not a control point, and the map shows it as a ring. Its place comes from the model, so it cannot tell whether the model is right. One more photograph that shows it would make it one.
 
-Of 1,097 features 530 are solved, half of them to 1.1 m or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
+Of 1,099 features 530 are solved, half of them to 1.1 m or better. To see whether the errors can be believed, the test leaves out one photograph after another and predicts its mark from the others. In the middle the miss is 0.45 of what the errors allow, and 3 of 100 miss by more than twice as much.
 
 On the map of the scene **Control points** under **Layers** shows them as triangles in the colors of the fit. Click one to see where it may be: an ellipse of twice the standard error each way in the plan, as Viewfinder draws it. If the errors are right it holds the point 86 times in 100. For a mark seen from one side only the map draws the line of sight.
 
