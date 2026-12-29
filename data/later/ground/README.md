@@ -41,6 +41,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   photograph CT and the heights printed in 1893.
 - `yards-belltown-1882.json`: the ground about Front and Bell and the slope below the camera, two fences and a rail,
   stumps, burnt trunks and brush, read from photograph BE.
+- `yards-after-the-fire.json`: the bare lots, the brush, the fence and the poles on both sides of Columbia between Third
+  and Fifth late in 1890, read from photograph CX.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
 - `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
