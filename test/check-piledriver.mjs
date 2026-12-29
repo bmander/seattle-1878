@@ -12,6 +12,7 @@ import { thing, things } from "../src/piledriver/driverControls.js";
 import { SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
 import { afloat, DAILY, driven, END, START } from "../src/piledriver/driverDates.js";
+import { abroad, leading, LINES, lines, local, Mooring, reeling, SLIPS, STALL, TIGHT, touches } from "../src/piledriver/mooring.js";
 import { boom, CAP, deck, each, EYE, hammer, LEVEL, mooring, pan, pile, resistance, scow, stakes } from "../src/piledriver/driverPlan.js";
 import { DriverVoice, blows, outputs, quiet } from "../src/piledriver/driverVoice.js";
 import { heard } from "../src/piledriver/driverSound.js";
@@ -211,7 +212,7 @@ await check("an engine without oil drags, and every cup wants its own", () => {
 });
 await check("a crew that comes aboard a cold scow gets her to work", () => {
   const d = driver({ cold: true });
-  assert(d.x === mooring[0] && d.y === mooring[1] && !d.within(d.x, d.y) && Object.values(d.crew).every((on) => !on));
+  assert(d.x === mooring[0] && d.y === mooring[1] && !touches(d, d.stood).length && Object.values(d.crew).every((on) => !on));
   d.step(30);
   assert(d.boiler.pressure === 0 && d.done === 0, "by itself nothing happens");
   for (const id in d.crew) d.crew[id] = true;
@@ -233,40 +234,101 @@ await check("a page that opens again soon finds the steam and the place as they 
 });
 
 // --- The lines. ---
-await check("the scow stays where it is made fast, and stops at what stands in its way", () => {
-  const d = driver({ done: 9 });
-  for (const id in d.crew) d.crew[id] = false;
-  const at = [d.x, d.y];
-  for (let t = 0; t < 60; t += 0.05) d.step(0.05);
-  assert(hypot(d.x - at[0], d.y - at[1]) < 0.05);
-  assert.equal(d.act("fast"), true);
-  // Toward the town and the old deck, to port into the first row, to starboard into the boom.
-  for (const [way, stop] of [["ahead", () => d.x + scow.long / 2 < deck.x[0]], ["port", () => d.y + scow.wide / 2 < stakes[0].y], ["starboard", () => d.y - scow.wide / 2 > boom.y[1] - 0.2]]) {
-    for (const k of ["ahead", "astern", "port", "starboard"]) d.ctl[k] = 0;
-    d.ctl[way] = 1;
-    for (let t = 0; t < 120; t += 0.05) { d.step(0.05); assert(stop(), way); assert(d.within(d.x, d.y) === 0); }
-  }
-  assert(d.news.some(([what]) => what === "bump"));
+const alone = (d) => { for (const id in d.crew) d.crew[id] = false; return d; };
+// The levers of the four reels, from the left.
+const levers = (d, ...set) => LINES.forEach((id, i) => { d.ctl[id] = set[i]; });
+await check("the scow goes where her lines draw her, and one of them alone turns her", () => {
+  const go = (...set) => {
+    const d = alone(driver({ done: 0 }));
+    d.lie(-440, -20);
+    d.boiler.reset(); d.ctl.throttle = 0.8;
+    assert.equal(d.act("fast"), true);
+    levers(d, ...set);
+    for (let t = 0; t < 25; t += 0.05) d.step(0.05);
+    return [d.x + 440, d.y + 20, d.a];
+  };
+  let [e, n, a] = go(-1, 1, 1, -1); assert(e > 4 && abs(n) < 2 && abs(a) < 0.15, `ahead: ${[e, n, a]}`);
+  [e, n, a] = go(1, -1, -1, 1); assert(e < -4 && abs(n) < 2 && abs(a) < 0.15, `astern: ${[e, n, a]}`);
+  [e, n, a] = go(1, 1, -1, -1); assert(n > 4 && abs(a) < 0.3, `to port: ${[e, n, a]}`);
+  [e, n, a] = go(-1, -1, 1, 1); assert(n < -4 && abs(a) < 0.3, `to starboard: ${[e, n, a]}`);
+  [e, n, a] = go(-1, 1, -1, -1); assert(a > 0.15, `the bow goes to port: ${[e, n, a]}`);
+  [e, n, a] = go(-1, -1, -1, 1); assert(a > 0.05, `the stern goes to starboard: ${[e, n, a]}`);
+  [e, n, a] = go(0, 1, 0, 0); assert(hypot(e, n) < 3.5, `the other three hold her: ${[e, n, a]}`);
+  [e, n, a] = go(-1, -1, -1, -1); assert(hypot(e, n) < 1.5, `the tide alone does little: ${[e, n, a]}`);
 });
-await check("nothing lets the scow through the wharf, not even the pile between its leads", () => {
-  for (const way of ["ahead", "port", "starboard"]) {
-    const d = driver({ done: 1 });
-    for (const id in d.crew) d.crew[id] = false;
-    Object.assign(d, { x: stakes[0].x - scow.leads, y: stakes[0].y });
-    d.ctl.fast = 0;
-    d.ctl[way] = 1;
-    for (let t = 0; t < 60; t += 0.05) d.step(0.05);
-    assert(hypot(d.x + scow.leads - stakes[0].x, d.y - stakes[0].y) < 0.1, way);
-    Object.assign(d.ctl, { [way]: 0, astern: 1 });
-    until(d, () => d.within(d.x, d.y) === 0, 60);
+await check("a line never pushes, gives a little, and goes round the hull and not through it", () => {
+  const m = new Mooring(0, { x: -440, y: -20 });
+  for (const id of LINES) near(m.lines[id].pull, TIGHT, 400, id);
+  m.step(0, () => 0);
+  for (const id of LINES) near(m.lines[id].pull, TIGHT, 400, `${id} while time stands still`);
+  for (let t = 0; t < 20; t += 0.02) m.step(0.02, (id, q, dt) => dt * 0.1); // everybody pays out
+  for (const id of LINES) assert(m.lines[id].pull === 0 && m.lines[id].out > m.lines[id].long, id);
+  assert(m.pace < 0.02 && hypot(m.x + 440, m.y + 20) < 1);
+  // Straight off its own side, and round two corners to the other.
+  const at = { x: 0, y: 0 };
+  near(leading("pb", at, [lines.pb.at[0], 30]).long, 30 - lines.pb.at[1], 1e-6, "off the side");
+  const { path, long } = leading("pb", at, [30, -30]);
+  assert(path.length > 2 && long > hypot(30 - lines.pb.at[0], 30 + lines.pb.at[1]), "round the bow");
+  for (const id of LINES) for (let w = 0; w < 6.28; w += 0.1) {
+    const { path } = leading(id, { x: 3, y: 4, a: 0.7 }, [3 + 40 * Math.cos(w), 4 + 40 * Math.sin(w)]);
+    for (let i = 1; i < path.length; i++) for (const k of [0.1, 0.5, 0.9]) { const [s, l] = path[i].map((v, j) => path[i - 1][j] + k * (v - path[i - 1][j])); assert(!(abs(s) < A - 0.01 && abs(l) < B - 0.01), `${id} at ${w} goes through her`); }
   }
+  // From the town into her frame and back.
+  const pose = { x: 5, y: -7, a: 1.1 }, back = abroad(pose, local(pose, [12, 3]));
+  near(back[0], 12, 1e-9, "east"); near(back[1], 3, 1e-9, "north");
+  // A reel in gear stalls, one let go runs only as far as it is pulled, and the pawl gives way at last.
+  assert(reeling(1, { pull: 0 }, 1, 1) < -0.3 && reeling(1, { pull: STALL }, 1, 1) === 0 && reeling(1, { pull: 0 }, 0, 1) < 0);
+  assert(reeling(-1, { pull: 0 }, 1, 1) === 0 && reeling(-1, { pull: 3000 }, 0, 1) > 0.5 && reeling(-0.5, { pull: 3000 }, 0, 1) === 0);
+  assert(reeling(0, { pull: 30000 }, 1, 1) === 0 && reeling(0, { pull: SLIPS + 9000 }, 1, 1) > 0);
+});
+await check("the scow stays where it is made fast, and stops at what stands in its way", () => {
+  const d = alone(driver({ done: 9 })), at = [d.x, d.y], deep = () => max(0, ...touches(d, d.stood).map((q) => q.deep));
+  for (let t = 0; t < 60; t += 0.05) d.step(0.05);
+  assert(hypot(d.x - at[0], d.y - at[1]) < 0.12, "at her stake");
+  assert.equal(d.bars("pb"), "madeFast");
+  // Toward the town and what is driven already, and to starboard into the boom.
+  for (const [name, from, ...set] of [["ahead", [-425, -20], -1, 1, 1, -1], ["to starboard", [-431, -30], -1, -1, 1, 1], ["to port", [-416.5, -34], 1, 1, -1, -1]]) {
+    d.lie(...from);
+    d.boiler.reset(); d.ctl.throttle = 0.8;
+    d.take();
+    assert.equal(d.act("fast"), true);
+    levers(d, ...set);
+    for (let t = 0; t < 70; t += 0.05) { d.step(0.05); assert(deep() < 0.25, `${name}, ${deep()} m deep`); }
+    assert(d.take().some(([what]) => what === "bump"), name);
+  }
+});
+await check("nothing lets the scow through the pile between its leads, and astern she comes clear", () => {
+  for (const set of [[-1, 1, 1, -1], [1, 1, -1, -1], [-1, -1, 1, 1]]) {
+    const d = alone(driver({ done: 1 })), [x, y] = d.stood[0];
+    d.lie(x - scow.leads, y);
+    d.boiler.reset(); d.ctl.throttle = 0.8;
+    d.act("fast");
+    levers(d, ...set);
+    // It stays between the cheeks of the leads for as long as they reach beyond it.
+    for (let t = 0; t < 40; t += 0.05) { d.step(0.05); const [s, l] = local(d, [x, y]); assert(s > scow.leads - 0.45 && (abs(l) < 0.35 || s > scow.leads + 0.1), `${set} at ${t}: ${[s, l]}`); }
+    levers(d, 1, -1, -1, 1);
+    until(d, () => d.leads[0] < x - 1 && !touches(d, d.stood).length, 60);
+  }
+});
+await check("the hands take the way off her, and leave her where she stops", () => {
+  const d = alone(driver());
+  d.lie(-440, -25);
+  d.act("fast");
+  Object.assign(d, { vx: 0.35, vy: 0.3 });
+  d.act("fast");
+  const at = [d.x, d.y], t = until(d, () => d.rests, 40);
+  assert(t < 25 && hypot(d.x - at[0], d.y - at[1]) < 3, `${t} s, ${hypot(d.x - at[0], d.y - at[1])} m`);
+  const now = [d.x, d.y];
+  for (let i = 0; i < 1200; i++) d.step(0.05);
+  assert(hypot(d.x - now[0], d.y - now[1]) < 0.3);
 });
 await check("a pile on the hook stays at the boom when the scow leaves it", () => {
   const d = driver();
   for (const id in d.crew) d.crew[id] = false;
-  Object.assign(d, { x: boom.berth[0], y: boom.berth[1], load: 5 });
+  d.lie(...boom.berth);
+  d.load = 5;
   d.ctl.fast = 0;
-  d.y += 2;
+  d.y += 2.5;
   d.step(0.05);
   assert(d.load === 0 && d.slung === 0 && d.news.some(([what]) => what === "slipped"));
 });
@@ -318,7 +380,7 @@ await check("the crew goes on from whatever a visitor leaves behind", () => {
     const d = driver();
     for (let t = 0; t < at; t += 0.05) d.step(0.05);
     for (const id in d.crew) d.crew[id] = false;
-    Object.assign(d.ctl, { friction: 1, dogs: 0, damper: 0, throttle: 1, astern: 1 });
+    Object.assign(d.ctl, { friction: 1, dogs: 0, damper: 0, throttle: 1, pq: 1, sq: 1 });
     for (let t = 0; t < 3; t += 0.05) d.step(0.05);
     for (const id in d.crew) d.crew[id] = true;
     d.ctl.damper = 1;
@@ -498,9 +560,9 @@ await check("the guide also serves whoever is slow, or has some of the crew", ()
     const d = driver({ cold: true }), guide = new Guide(), done = 2;
     for (const id of crewed) d.crew[id] = true;
     let hand = null, holds = null, since = 0, rest = 0, last = "", t = 0;
-    for (; d.done < done && t < 1100; t += 0.05) {
+    for (; d.done < done && t < 1300; t += 0.05) {
       d.step(0.05);
-      for (const [what] of d.take()) assert(!["wreck", "split", "bump", "sill"].includes(what), `${what} at ${t} s, ${lag} s, ${crewed}`);
+      for (const [what, hard] of d.take()) assert(!(what === "bump" && hard > 0.7) && !["wreck", "split", "slips", "sill"].includes(what), `${what} at ${t} s, ${lag} s, ${crewed}`);
       const step = guide.next(d, hand), name = step.part + step.title, want = step.act === "hold" ? step.thing : null;
       assert(parts[step.part] && step.title && !/undefined|NaN/.test([step.title, step.text, step.why, step.live].join()), name);
       assert(!step.thing || thing(step.thing) && (thing(step.thing).kind === "read" || !crewed.includes(thing(step.thing).trade)), `${step.thing} belongs to the crew`);
@@ -564,6 +626,15 @@ await check("a visitor who turns the guide off has everything in their own hands
   assert.deepEqual(seen, [0.25, 0.5, 0.75, 1, 0]);
   guide.pull(thing("throttle"), 0.4);
   near(d.ctl.throttle, 0.4, 1e-9, "or by as much as one pulls");
+  // The lever of a reel has a middle, and stays where it is put. On the bitts nothing comes of it.
+  const reel = thing("pb"), touch = (back) => (guide.use(reel), guide.pull(reel, null, back), guide.use(reel, false), d.ctl.pb);
+  assert(!guide.use(reel) && nodes.cabWord.textContent.includes("bitts"));
+  assert.equal(touch(), 0);
+  hand("fast");
+  assert.deepEqual([touch(), touch(), touch(true), touch(true), touch()], [1, 0, -1, 0, 1]);
+  guide.pull(reel, -0.46); guide.use(reel, false); assert.equal(d.ctl.pb, 0, "near the middle it finds it");
+  guide.pull(reel, -0.3); guide.use(reel, false); near(d.ctl.pb, -0.6, 1e-9, "half off");
+  hand("fast"); assert(d.ctl.fast && d.ctl.pb === 0, "made fast, all of them stop");
   // A man is called by his tag, and goes when one touches what he works.
   hand("tag-fire"); assert(d.crew.fire);
   hand("damper"); assert(!d.crew.fire && nodes.cabWord.textContent.includes("boiler"));
@@ -733,6 +804,6 @@ await check("the words fit the works", () => {
   assert(Object.values(refusals).every((text) => text.endsWith(".")));
   // Every reason that the works give has its words.
   for (const code of ["wrecked", "noFire", "lowGlass", "thinFire", "noWood", "unlit", "laid", "burns", "choked", "oiled", "pileIn", "hammerLow", "noBoom", "underWay", "coming", "slungFull", "enough", "noSteam", "noneSlung", "ringOn", "noPile", "doneWith", "noRoom", "nothingUnder", "castOff", "stands", "over", "notFast", "offStake", "madeFast"]) assert(refusals[code], code);
-  assert(each === 8 && ROOM === 4 && sea.level < -54);
+  assert(each === 6 && ROOM === 4 && sea.level < -54);
 });
 finish("The pile driver");

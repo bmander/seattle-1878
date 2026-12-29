@@ -3,22 +3,23 @@ import { psi } from "../mill/millEngine.js";
 import { foot } from "../mill/millPlan.js";
 import { things } from "./driverControls.js";
 import { DRUM, HoistingEngine, UP, UprightBoiler } from "./driverEngine.js";
-import { BED, boom, deck, each, hammer, inHull, mooring, pile, resistance, scow, stakes, stations } from "./driverPlan.js";
-// The pile driver at work: the scow at the end of its lines, the piles alongside, the hammer in
-// the leads and the ground that a pile goes into. No drawing, no sound, no money and no date.
+import { abroad, LINES, Mooring, reeling, SLIPS, snubbing, touches } from "./mooring.js";
+import { BED, boom, hammer, mooring, pile, resistance, scow, stakes, stations } from "./driverPlan.js";
+// The pile driver at work: the scow on its four lines, which mooring.js reckons, the piles alongside,
+// the hammer in the leads and the ground that a pile goes into. No drawing, no sound, no money and no date.
 // What happens is told through take(). The crew does whatever nobody has taken from it.
-const { abs, hypot, max, min, sign } = Math;
+const { abs, hypot, max, min } = Math;
 const G = 9.81, WEIGHT = hammer.mass * G;
 const LOOSE = 0.78; // the hammer drags its line and the drum behind it, and falls that much slower
 const SPRING = 0.004; // metres that a pile gives under a blow and takes back
 export const ROOM = 4; // piles that hang beside the scow
-const HAULS = ["ahead", "astern", "port", "starboard"];
 // What a pile has to show: the rule of Major Sanders, printed in 1851, and what a contract would add.
 // A safe load is the weight of the hammer times its fall, over eight times the last set.
 export const rule = { tons: 20, fall: 9 * foot, deep: 10 * foot };
 export const bears = (fall, set) => (hammer.pounds * fall) / (8 * max(set, 0.0005)) / 2000;
 const NEAR = 0.45; // metres to which the leads have to stand over the stake
-const REACH = 1.15; // metres from the stake at which the hands still bring her over it
+export const REACH = 1.8; // metres from the stake at which the hands still bring her over it
+const BACK = 1.4; // metres astern of a stake, where the leads are clear of its pile
 const JAM = 1.8; // seconds that the line bears it when the hammer hangs against the block and the engine pulls on
 const FALL = 3.2; // metres that the engineer gives the hammer
 
@@ -31,11 +32,12 @@ export class Driver {
   constructor({ done = 0, slung = 0, cold = false } = {}) {
     this.boiler = new UprightBoiler();
     this.engine = new HoistingEngine();
-    this.ctl = { damper: 1, door: 0, feed: 0, wheel: 0, whistle: 0, main: 1, cocks: 0, throttle: 0.3, friction: 0, dogs: 1, pitch: 0, ahead: 0, astern: 0, port: 0, starboard: 0, fast: 1 };
+    this.ctl = { damper: 1, door: 0, feed: 0, wheel: 0, whistle: 0, main: 1, cocks: 0, throttle: 0.3, friction: 0, dogs: 1, pitch: 0, pq: 0, pb: 0, sb: 0, sq: 0, fast: 1 };
     this.crew = Object.fromEntries(stations.map(({ id }) => [id, true]));
     this.water = -55.6; // the sea, and where the bed is, are set from without
     this.bed = () => BED;
     this.done = done; // piles that stand, and the next one is stakes[done]
+    this.stood = stakes.slice(0, done).map(({ x, y }) => [x, y]); // where they do, which is not always on the stake
     this.slung = slung;
     this.banded = false; // whether the next one alongside has its ring
     this.pile = null; // the one in the leads
@@ -45,6 +47,7 @@ export class Driver {
     this.thrown = this.time = 0; // shovelfuls of coal, and seconds
     this.news = [];
     this.wait = 0;
+    this.moor = new Mooring(done, { x: mooring[0], y: mooring[1] });
     this.berth();
     if (!cold) return;
     this.boiler.cool();
@@ -53,10 +56,18 @@ export class Driver {
     for (const id in this.crew) this.crew[id] = false;
     this.lie(...mooring);
   }
-  lie(x, y) {
-    Object.assign(this, { x, y, vx: 0, vy: 0, anchor: [x, y] });
+  // Made fast at a place, with a heading.
+  lie(x, y, a = 0) {
+    this.moor.lie(this.done, { x, y, a });
+    this.hold = { x, y, a };
+    this.trim = [0, 0, 0];
+    this.lead = null;
+    this.snubs = false;
+    this.belay();
     this.ctl.fast = 1;
   }
+  // Every reel on its pawl.
+  belay() { for (const id of LINES) this.ctl[id] = 0; }
   // At its lines before the next stake, or, once all of them are driven, beside the boom.
   berth() {
     const q = stakes[this.done];
@@ -64,12 +75,12 @@ export class Driver {
   }
   // What a page keeps for a visitor who is soon back: the steam, and where she lies.
   get kept() {
-    const { x, y, boiler: { t, mass, fire, raising }, engine: { wet, cups }, ctl: { damper, main, cocks }, crew } = this;
-    return { x, y, t, mass, fire: { ...fire }, raising, wet, cups: [...cups], damper, main, cocks, crew: { ...crew } };
+    const { x, y, a, boiler: { t, mass, fire, raising }, engine: { wet, cups }, ctl: { damper, main, cocks }, crew } = this;
+    return { x, y, a, t, mass, fire: { ...fire }, raising, wet, cups: [...cups], damper, main, cocks, crew: { ...crew } };
   }
-  recall({ x, y, t, mass, fire = {}, raising, wet, cups = [], damper, main, cocks, crew }) {
-    if (cups.length !== 3 || ![x, y, t, mass, wet, ...cups, ...Object.values(fire).map(Number)].every(Number.isFinite) || this.within(x, y, 1)) return;
-    this.lie(x, y);
+  recall({ x, y, a = 0, t, mass, fire = {}, raising, wet, cups = [], damper, main, cocks, crew }) {
+    if (cups.length !== 3 || ![x, y, a, t, mass, wet, ...cups, ...Object.values(fire).map(Number)].every(Number.isFinite) || touches({ x, y, a }, this.stood).some((q) => q.deep > 0.3)) return;
+    this.lie(x, y, a);
     Object.assign(this.boiler, { t, mass, fire: { ...this.boiler.fire, ...fire }, raising: !!raising });
     Object.assign(this.engine, { wet, cups: [...cups] });
     Object.assign(this.ctl, { damper: +!!damper, main: +!!main, cocks: +!!cocks });
@@ -79,10 +90,11 @@ export class Driver {
   take() { return this.news.splice(0); }
   get stake() { return stakes[this.done] ?? null; }
   get over() { return this.done >= stakes.length; }
-  // How far the leads stand from the stake, east and north.
-  get miss() { const q = this.stake; return q ? [q.x - this.x - scow.leads, q.y - this.y] : [0, 0]; }
+  // Where the leads are, and how far from the stake, east and north.
+  get leads() { return abroad(this, [scow.leads, 0]); }
+  get miss() { const q = this.stake, [x, y] = this.leads; return q ? [q.x - x, q.y - y] : [0, 0]; }
   get onStake() { return !!this.stake && hypot(...this.miss) < NEAR; }
-  get atBoom() { return abs(this.x - boom.berth[0]) < 5 && abs(this.y - boom.berth[1]) < 1.3; }
+  get atBoom() { return abs(this.x - boom.berth[0]) < 6 && abs(this.y - boom.berth[1]) < 1.8 && abs(this.a) < 0.3; }
   get deck() { return this.water + scow.high; }
   get hung() { return this.hammer.held; }
   // The head of the pile in the leads over the deck.
@@ -90,7 +102,7 @@ export class Driver {
   // Where the hammer comes to rest, on the ring if there is one, and whether it is high enough to put that on.
   get seat() { const { pile: q } = this; return q?.stands ? this.head + (q.ring ? 0.04 : 0) : 0.2; }
   get clear() { return this.hammer.z >= this.head + 0.35; }
-  get ground() { const q = this.pile ?? {}; return this.bed(q.x ?? this.x + scow.leads, q.y ?? this.y); }
+  get ground() { const { pile: q, leads: [x, y] } = this; return this.bed(q?.x ?? x, q?.y ?? y); }
   // Whether the engine can be started, and whether it has been.
   get steam() { return this.boiler.pressure > 25 * psi; }
   get runs() { return !!this.ctl.main && this.engine.wet <= DAMP && !this.ctl.cocks; }
@@ -124,23 +136,32 @@ export class Driver {
     if (id === "fast") {
       if (!ctl.fast) {
         ctl.fast = 1;
-        this.anchor = [this.x + 0.5 * this.vx, this.y + 0.5 * this.vy];
-        // Close to the stake the hands haul her in by the last yard, and nearly over it.
+        this.belay();
+        this.snubs = true;
+        this.hold = { x: this.x + 0.5 * this.vx, y: this.y + 0.5 * this.vy, a: 0.3 * this.a };
+        const [bx, by] = boom.berth;
+        if (this.atBoom) Object.assign(this.hold, { x: clamp(this.hold.x, bx - 5, bx + 5), y: 0.5 * (this.hold.y + by) });
+        // Close to the stake the hands haul her in by the last two yards, and nearly over it.
         const [e, n] = this.miss;
-        if (this.slung && !q && hypot(e, n) < REACH) this.anchor = [this.x + 0.8 * e, this.y + 0.8 * n];
+        if (this.slung && !q && hypot(e, n) < REACH) {
+          const { a } = this.hold, [x, y] = abroad({ x: 0, y: 0, a }, [scow.leads, 0]), [u, v] = this.leads;
+          this.hold = { x: u + 0.8 * e - x, y: v + 0.8 * n - y, a };
+        }
+        this.trim = [...this.lead?.trim ?? [0, 0, 0]];
         this.tell("fast");
         return true;
       }
       if (q && !q.passed && !q.split) return "pileIn";
       if (!this.hung) return "hammerLow";
       ctl.fast = 0;
+      this.lead = null;
       this.pile = null;
       this.tell("loose");
       return true;
     }
     if (id === "take") {
       if (!this.atBoom) return "noBoom";
-      if (hypot(this.vx, this.vy) > 0.15) return "underWay";
+      if (this.moor.pace > 0.15) return "underWay";
       if (this.load > 0) return "coming";
       if (this.slung >= ROOM) return "slungFull";
       if (this.slung + this.done >= stakes.length) return "enough";
@@ -189,9 +210,12 @@ export class Driver {
     return null;
   }
   // Why nothing comes of holding this lever, or null.
-  bars(id) { return this.wrecked ? "wrecked" : id === "pitch" ? this.barred : HAULS.includes(id) && this.ctl.fast ? "madeFast" : null; }
-  get hauling() { return HAULS.some((id) => this.ctl[id]); }
-  // The share of its pace at which the engine can haul on the winch heads.
+  bars(id) { return this.wrecked ? "wrecked" : id === "pitch" ? this.barred : LINES.includes(id) && this.ctl.fast ? "madeFast" : null; }
+  get hauling() { return LINES.some((id) => this.ctl[id]); }
+  // Whether she is made fast so that the hands bring the leads over the stake, and whether she lies still there.
+  get bound() { const { hold: h, stake: q } = this, [x, y] = abroad(h, [scow.leads, 0]); return !!this.ctl.fast && !!q && hypot(q.x - x, q.y - y) < 0.8 * NEAR; }
+  get rests() { const { hold: h } = this; return !!this.ctl.fast && this.moor.pace < 0.06 && hypot(h.x - this.x, h.y - this.y) < 0.1; }
+  // The share of its pace at which the engine turns the winch and the reels.
   get pulls() { return this.wrecked ? 0 : clamp(this.engine.turns / 2.2); }
   mend() {
     if (this.wrecked === "plug") this.boiler.reset(60 * psi);
@@ -202,6 +226,7 @@ export class Driver {
   }
   wreck(what) {
     this.wrecked = what;
+    this.belay();
     for (const id of HOLDS) this.ctl[id] = 0;
     this.tell("wreck", what);
   }
@@ -289,7 +314,9 @@ export class Driver {
     } else if (q.good >= 2) {
       q.passed = true;
       this.done++;
+      this.stood.push([q.x, q.y]);
       this.tell("passed", q);
+      if (this.stake && this.moor.lead(this.done)) this.tell("led");
     }
   }
   // The pile line: up from the water, upright under the hammer, and down to the ground.
@@ -305,9 +332,9 @@ export class Driver {
     let pull = this.load > 0 ? 3500 : 0;
     if (ctl.pitch && !this.barred) {
       if (!q) {
-        const { i, x, y } = this.stake;
+        const { i, x, y } = this.stake, [e, n] = this.leads;
         // It stands where the leads are, and not where the stake is.
-        this.pile = { i, x: this.x + scow.leads, y: this.y, aim: [x, y], up: 0, d: 0, stands: false, ring: this.banded, blows: 0, hurt: 0, good: 0, set: null, fall: 0, passed: false, split: false };
+        this.pile = { i, x: e, y: n, aim: [x, y], up: 0, d: 0, stands: false, ring: this.banded, blows: 0, hurt: 0, good: 0, set: null, fall: 0, passed: false, split: false };
         this.slung--;
         this.banded = false;
         this.tell("pitch");
@@ -326,42 +353,26 @@ export class Driver {
     }
     return pull;
   }
-  // Four lines go out from the corners of the scow, and two winch heads haul on them.
+  // The four lines, and what they do to her. Returns how hard the reels pull at the engine.
   haul(dt) {
-    const { ctl } = this;
-    if (ctl.fast) {
-      const [a, b] = this.anchor;
-      this.vx += (2.2 * (a - this.x) - 2.6 * this.vx) * dt;
-      this.vy += (2.2 * (b - this.y) - 2.6 * this.vy) * dt;
-      return this.move(dt);
-    }
-    const steam = this.pulls, force = 0.035 + 0.12 * steam;
-    const e = ctl.ahead - ctl.astern, n = ctl.port - ctl.starboard, way = max(1, hypot(e, n));
+    const { ctl, moor, pulls, hold, trim } = this;
+    let load = 0;
+    // Made fast, the hands take in and pay out until she lies where she has to, with all four taut.
+    // Before that they snub her: a line that pulls hard slips round the bitts, and that takes the way off her.
+    if (ctl.fast && this.snubs && moor.pace < 0.1) { this.snubs = false; if (!this.bound) Object.assign(hold, { x: this.x, y: this.y }); }
+    if (ctl.fast && !this.snubs) ["x", "y", "a"].forEach((k, i) => { trim[i] = clamp(trim[i] + (hold[k] - this[k]) * dt * 0.3, ...(i < 2 ? [-3, 3] : [-0.3, 0.3])); });
+    const reel = (id, q, dt) => {
+      if (ctl.fast && this.snubs) return snubbing(q, dt);
+      if (ctl.fast) return clamp(this.length(id, hold, trim) - q.out, q.pull > 15000 ? 0 : -0.3 * dt, 0.3 * dt);
+      if (ctl[id] > 0) load += ctl[id] * pulls * (500 + 0.5 * q.pull);
+      if (q.pull > SLIPS && !q.slips) this.tell("slips", id);
+      q.slips = q.pull > (q.slips ? 0.7 : 1) * SLIPS;
+      return reeling(ctl[id], q, pulls, dt);
+    };
     // The tide sets a little along the shore, and turns.
-    const set = 0.022 * Math.sin(this.time / 70);
-    this.vx += ((force * e) / way - 0.19 * this.vx) * dt;
-    this.vy += ((force * n) / way - 0.19 * (this.vy - set)) * dt;
-    this.move(dt);
-    return e || n ? 2600 * steam : 0;
-  }
-  // The scow goes on unless something stands there. With the pile just driven still between the leads it
-  // can only go where it comes away from that, which is astern.
-  move(dt) {
-    for (const [axis, v] of [["x", "vx"], ["y", "vy"]]) {
-      const to = this[axis] + this[v] * dt, at = this.within(...(axis === "x" ? [to, this.y] : [this.x, to]));
-      if (!at || at < this.within(this.x, this.y)) { this[axis] = to; continue; }
-      if (abs(this[v]) > 0.12) this.tell("bump", abs(this[v]));
-      this[v] *= -0.2;
-      this.anchor = [this.x, this.y];
-    }
-    return 0;
-  }
-  // How far the scow at (x, y) would reach into what stands there, in metres, all of it together.
-  within(x, y, spare = +!!this.pile?.passed) {
-    let deep = max(0, x + scow.long / 2 + 0.4 - deck.x[0]) + max(0, y + scow.wide / 2 - 3) + max(0, boom.berth[1] - 0.2 - y) + max(0, -456 - x);
-    // One that has passed and stands in the leads is not in the way.
-    for (let i = this.done - 1 - spare; i >= 0; i--) deep += inHull(stakes[i].x, stakes[i].y, x, y, pile.butt);
-    return deep;
+    const met = moor.step(dt, reel, 0.06 * Math.sin(this.time / 70), this.stood);
+    if (met) this.tell("bump", met);
+    return min(load, 11000);
   }
 
   // --- The crew. ---
@@ -420,33 +431,41 @@ export class Driver {
         else if (!this.wait && h.z <= seat + 0.12 && abs(h.v) < 0.3 && engine.turns > 0.9) ctl.friction = 1;
       } else if (!h.held && !this.driving) ctl.friction = 0;
     }
-    if (crew.lines) this.warp();
+    if (crew.lines) this.warp(dt);
   }
   // Where she goes next: to the boom for so many piles, to the next stake, or nowhere. to is where her
   // middle has to come to by way of what lies between, and berth where that ends. room is how far to
-  // the side of its row she may be when she goes in.
-  course(most = ROOM, room = 0.2) {
-    const { pile: q } = this, wants = !this.over && (this.atBoom ? this.slung < min(most, stakes.length - this.done) : !this.slung);
+  // the side of the stake she may be when she goes ahead to it. At the end of each way she heads east.
+  course(most = ROOM, room = 0.5) {
+    const { pile: q, x, y, leads: [u, v] } = this, wants = !this.over && (this.atBoom ? this.slung < min(most, stakes.length - this.done) : !this.slung);
     if (this.over && !q) return null;
-    const at = wants || this.over ? "boom" : "stake", berth = at === "boom" ? boom.berth : [this.stake.x - scow.leads, this.stake.y];
+    const at = wants || this.over ? "boom" : "stake", next = this.stake, last = stakes[this.done - 1];
+    // Astern of the bent that is being driven there is nothing in the way.
+    const clear = (next ?? last).x - scow.leads - BACK;
+    const berth = at === "boom" ? [clamp(clear, boom.berth[0] - 4, boom.berth[0]), boom.berth[1]] : [next.x - scow.leads, next.y], off = hypot(berth[0] - x, berth[1] - y);
     let to = berth;
-    // Into the row from its open end.
-    if (at === "stake" && abs(this.y - berth[1]) >= room) to = [min(berth[0], stakes[max(0, this.done - 1)].x - scow.leads) - 1.2, berth[1]];
-    // Not across the piles of this row, but round them.
-    if (at === "stake" && this.done % each && this.x > to[0] + 0.6 && abs(this.y - berth[1]) >= room) to = [to[0], this.y];
-    // Back out of the leads before going to the side.
-    const last = stakes[this.done - 1];
-    if (last && this.x >= last.x - scow.leads - 0.8 && abs(this.y - last.y) <= 0.7 && hypot(berth[0] - this.x, berth[1] - this.y) > 0.3) to = [last.x - scow.leads - 1.4, this.y];
-    return { at, to, berth, wants, off: hypot(berth[0] - this.x, berth[1] - this.y) };
+    if (last && u > last.x - BACK + 0.4 && abs(v - last.y) <= 0.8 && off > 0.3) to = [last.x - scow.leads - BACK, y]; // out of the leads first
+    else if (at === "stake" && abs(y - berth[1]) >= room) to = x > clear + 0.6 ? [clear, y] : [clear, berth[1]];
+    else if (at === "boom" && berth[0] > clear && y - berth[1] > 2) to = [clear, berth[1] + 1];
+    return { at, to, berth, wants, off };
   }
-  // How to pull so as to come to rest there: ahead and to port, each from -1 to 1.
-  helm([x, y]) {
-    const steer = (left, v) => { const want = sign(left) * min(0.55, Math.sqrt(0.16 * abs(left))); return abs(left) < 0.08 && abs(v) < 0.06 ? 0 : clamp((want - v) * 9, -1, 1); };
-    return [steer(x - this.x, this.vx), steer(y - this.y, this.vy)];
+  // How much of a line has to be out for her to come to a place and rest there. trim is how much farther
+  // than that place it takes to get her there. No line runs out for that, and so she does not go past it.
+  length(id, { x, y, a }, [e, n, turn]) { return min(this.moor.want(id, { x, y, a }), this.moor.want(id, { x: x + e, y: y + n, a: a + turn })); }
+  // The levers, so as to bring her there and to rest, heading east. The foreman has a place in his eye that
+  // goes ahead of her, and has every line as long as it would be from there.
+  steer([x, y], dt) {
+    const { moor, ctl } = this, at = (this.lead ??= { x: this.x, y: this.y, a: 0, trim: [0, 0, 0] }), e = x - at.x, n = y - at.y, left = hypot(e, n), { trim } = at;
+    if (left > 0.01 && hypot(at.x - this.x, at.y - this.y) < 1.5) { const k = min(1, (min(0.55, 0.45 * left + 0.04) * dt) / left); at.x += e * k; at.y += n * k; }
+    // What is still wanting at the end he takes in by feel.
+    const near = left < 0.3 ? 0.25 * dt : 0;
+    trim[0] = clamp(trim[0] + (x - this.x) * near, -3, 3);
+    trim[1] = clamp(trim[1] + (y - this.y) * near, -1, 1);
+    for (const id of LINES) { const more = moor.lines[id].out - this.length(id, at, trim); ctl[id] = more > 0.03 ? min(1, 3 * more) : more < -0.03 ? -1 : 0; }
   }
   // What the foreman does with the lines and the piles.
-  warp() {
-    const { ctl, pile: q } = this, stop = () => { for (const id of HAULS) ctl[id] = 0; };
+  warp(dt) {
+    const { ctl, pile: q } = this, stop = () => this.belay();
     ctl.pitch = 0;
     if (q && !q.passed && !q.split) {
       stop();
@@ -462,22 +481,22 @@ export class Driver {
       if (way.off < 0.8 && this.atBoom) {
         stop();
         if (!ctl.fast) this.act("fast");
-        else if (hypot(this.vx, this.vy) < 0.1 && way.wants) this.act("take");
+        else if (this.moor.pace < 0.1 && way.wants) this.act("take");
         return;
       }
-    } else if (way.off < 0.16 && hypot(this.vx, this.vy) < 0.12) {
+    } else if (ctl.fast ? this.bound : way.off < 0.35 && this.moor.pace < 0.2) {
       stop();
       if (!ctl.fast) return void this.act("fast");
       // One who has been left to it with a pile in the leads that is done lets go of that first.
-      if (!q) { ctl.pitch = +(this.engine.turns > 0.4 && !this.barred); return; }
+      if (!q) { ctl.pitch = +(this.engine.turns > 0.4 && this.rests && !this.barred); return; }
     }
     if (ctl.fast) { if (this.act("fast") !== true) stop(); return; }
-    const [e, n] = this.helm(way.to);
-    Object.assign(ctl, { ahead: max(0, e), astern: max(0, -e), port: max(0, n), starboard: max(0, -n) });
+    this.steer(way.to, dt);
   }
   // All that a visitor held or took goes back to the crew.
   // Nothing is left in anybody's hands, and nothing hangs loose.
   stow() {
+    this.belay();
     for (const id of HOLDS) this.ctl[id] = 0;
     if (this.wrecked) this.mend();
     // Nobody leaves a ton of iron hanging on a lever.
@@ -487,3 +506,5 @@ export class Driver {
     this.ctl.dogs = +h.held;
   }
 }
+// Where she lies and how she moves is told of the scow, and kept with her lines.
+for (const k of ["x", "y", "a", "vx", "vy"]) Object.defineProperty(Driver.prototype, k, { get() { return this.moor[k]; }, set(v) { this.moor[k] = v; } });

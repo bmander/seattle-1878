@@ -10,13 +10,13 @@ The scow lies at her mooring, away from the boom and from the stake, and her boi
 
 1. **Raise steam.** Turn the wheel of the feed pump until the glass is half full. Open the damper, lay split wood, light it, and put coal on it.
 2. **Start the engine.** Fill three oil cups. Open the drain cocks, the stop valve and a quarter of the throttle, and shut the cocks when they blow dry.
-3. **Take on piles.** Cast off, and haul the scow to the boom with the lines. Four piles hang alongside at the most. An iron ring goes on the butt.
-4. **Find the stake.** A red flag marks it. Make fast within a yard of it, and the hands haul the scow in the rest of the way.
+3. **Take on piles.** Cast off, and bring the scow to the boom with the four lines at her corners. Four piles hang alongside at the most. An iron ring goes on the butt.
+4. **Find the stake.** A red flag marks it. Make fast within two yards of it, and the hands bring the scow in the rest of the way.
 5. **Pitch the pile.** The pile line hoists it by the butt into the leads, and it goes down to the ground.
 6. **Drive.** The friction lever lifts the hammer. Let go, and it falls. After two good blows in a row the pile is accepted.
-7. **On to the next.** Hang the hammer in the dogs, cast off, and haul astern until the leads are clear.
+7. **On to the next.** Hang the hammer in the dogs, cast off, and go astern until the leads are clear.
 
-Two hands are always aboard. They take the lines, go aloft and hook the piles. A fireman, an engineer and a foreman come when one turns their tags on the board at the shelter, and each does his work without being told. Whoever touches what one of them works takes it over from him. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, water in the cylinder takes its head off, or the hammer line parts at the head block. All of it goes on the account.
+Two hands are always aboard. They take the turns on the bitts, go aloft and hook the piles. A fireman, an engineer and a foreman come when one turns their tags on the board at the shelter, and each does his work without being told. Whoever touches what one of them works takes it over from him. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, water in the cylinder takes its head off, or the hammer line parts at the head block. All of it goes on the account.
 
 **Raising steam takes about two hours**, as long as the clock of the town says, which goes at its own pace. Cold water comes to the boil after an hour and a half, and sixty pounds follow twenty minutes later. The fire wants coal every half hour or so. The two hours are **our estimate**: we found no source for a small upright boiler. They come out of the heat of the coal, the water and the iron, and of a fire that hardly draws under a cold stack.
 
@@ -24,14 +24,31 @@ Two hands are always aboard. They take the lines, go aloft and hook the piles. A
 
 The work stands still while nobody is aboard. Whoever comes back within thirty minutes finds the boiler as it was.
 
+## The four lines
+
+Nothing steers the scow. She weighs ninety tons, floats free, and hangs on four lines, one from every corner to a cask that rides over an anchor. `mooring.js` works out what each of them does to her.
+
+- **A line only pulls.** It gives a little, like a rope, and its pull grows with every inch that it is stretched. One that is longer than its way hangs slack and does nothing.
+- **It pulls at its corner.** So a single line turns her as well as it draws her. To go straight one heaves two in, lets the other two run, and holds one now and then.
+- **It goes round the hull** when its cask lies on the other side, and not through it.
+- **Each has its reel.** The lever forward heaves in, up to about half a metre a second with steam, and the reel stalls at 26,000 newtons, some 5,800 pounds. The lever back lets run, but only what something draws off. In the middle a pawl holds, up to 42,000 newtons, and then it slips.
+- **She carries her way.** The water slows her, less ahead than to the side, and the tide sets her a little. She turns, too. Whoever stops too late runs into a pile, the wharf or the boom.
+- **The bitts stop all four at once.** The two hands check her with turns round the posts, and then they work the lines by hand until she lies still. Within two yards of the stake they bring her over it.
+
+One sees all of it. A line that pulls comes up out of the water and stands straight, a slack one hangs down in it, the reels turn, the casks lean, and the picture turns with the scow. When a hand is on a lever, its line lights up. Away from the eye the lines are drawn thicker than they are, or nobody would see them.
+
+The foreman has the same four levers and the same lines, and no other way to move her.
+
+The bents stand across the wharf, and each is farther out than the last. So what is driven always lies ahead of the scow, and her lines stay clear of it. After each bent the skiff shifts the anchors of the two bow lines.
+
 ## Hands
 
-Point at a thing, and a word tells what it is and what it does. Click a valve, hold a line or a lever, drag the throttle. What one takes up, like the shovel or the oil can, goes along until it is used. While one hand holds something, moving the pointer turns the view, so one can haul and watch the bow. The space bar works what one looks at. A click on a thing out of reach walks there.
+Point at a thing, and a word tells what it is and what it does. Click a valve, hold a lever, drag the throttle. The levers of the reels stay where one puts them: drag them, or click to heave in, click with Shift to let run, and click again to hold. What one takes up, like the shovel or the oil can, goes along until it is used. While one hand holds something, moving the pointer turns the view, so one can lift the hammer and watch it rise. The space bar works what one looks at. A click on a thing out of reach walks there.
 
 | Key | |
 |---|---|
 | W, A, S, D | walk |
-| Space | work what one looks at |
+| Space | work what one looks at, with Shift backward for a reel |
 | G | guide on or off |
 | T | go to what comes next |
 | U, P | the book, the account |
@@ -40,7 +57,7 @@ Point at a thing, and a word tells what it is and what it does. Click a valve, h
 
 ## The guide
 
-It is on at first. A card says what to do next, why, and how far it has come. While steam comes up the magnifier with the hours glows. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hauls, the arrow points to the frame, and while one hoists, to the mark.
+It is on at first. A card says what to do next, why, and how far it has come. While steam comes up the magnifier with the hours glows. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hoists, the arrow points to the mark. For the lines it names one lever at a time and what to do with it, and it tells early when to stop her.
 
 The guide reads the state of the machine at every moment and keeps no list of steps done. So it also finds the way back when something went wrong or was done out of order, and it leaves out what the crew does. Without the guide the foreman’s book in the shelter teaches the whole work.
 
@@ -59,12 +76,15 @@ W, A, S and D lead about on the deck, and so does a double-click or a double tap
 | Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
 | Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
 | A hand wheel on the feed pump, one lever for the drain cocks, a cord from the dogs to the engineer | **Supposed**, so that one person can work them |
-| The mooring, the pin rail with its coloured pins, the board with the tags, the clock | **Invented** |
-| The ring put on while the pile hangs alongside, and two hands who haul the scow the last yard | **Invented**, to make the work easier |
+| Four lines to anchors, by which a scow is shifted and held | **Supposed**, as the usual way to do it |
+| A reel at every corner that the engine drives, the rail with the four levers and its board, the coloured casks | **Invented**, so that one person can work all four |
+| The pull, the weight and the stretch of the lines, and what the water does to the scow | **Our estimate** |
+| The mooring, the board with the tags, the clock | **Invented** |
+| The ring put on while the pile hangs alongside, and two hands who bring the scow in the last two yards | **Invented**, to make the work easier |
 | Braces, stays, scarfs, rungs and the board at the head | **Supposed** |
 | Shelter, coal bin, casks, grindstone, tool chest, bilge pump, spare anchor, skiff | **Invented**, from what such work needs |
 
-The model has about 178,000 triangles. Nails, bolts and small tools, a third of them, show only within 70 metres. `driverModel.js` makes it in twenty-four parts while the eye rests, each in a few hundredths of a second, and it shows when it is whole. Whoever goes aboard sooner waits for the rest.
+The model has about 200,000 triangles. Nails, bolts and small tools, a third of them, show only within 70 metres. `driverModel.js` makes it in twenty-five parts while the eye rests, each in a few hundredths of a second, and it shows when it is whole. Whoever goes aboard sooner waits for the rest.
 
 ## Money
 
@@ -86,7 +106,7 @@ The visitor has the job from the owner of the wharf at a price for each pile, an
 | Line, oil, tallow, caulking | $2.33 a day | **Our estimate.** With the wear it makes $5, and a scow with its driver was rented for $5 or $6 a day [8]. |
 | A new hammer line, cylinder head, plug | $9, $12, $15 | **Invented.** |
 
-A full crew costs $12.75 a day. In a day it drives about seventeen piles, and a pile then leaves some $2.30. Whoever does the work of a man saves his wages, and whoever is slow pays for everybody’s time.
+A full crew costs $12.75 a day. In a day it drives about thirteen piles, and a pile then leaves some $1.90. Whoever does the work of a man saves his wages, and whoever is slow pays for everybody’s time.
 
 **Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. While steam comes up the fire has all its time, and coal counts for what it is, about a hundred pounds. The clock does not run before there is steam, and it stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
 
@@ -98,7 +118,7 @@ A pile that costs more than it brings leaves a debt. The next ones pay it off be
 |---|---|---|
 | Hammer | 2,000 lb | **Known** as a size: the North Pacific Iron Works in Seattle cast one in 1880 [9]. |
 | Lift | a drum with a friction, about ten feet | **Known** as a kind of machine. On this scow it is supposed. |
-| Piles a day | 12 by the calendar, about 17 by the crew | **Known**: 15 to 20 in gravel, more in mud [1]. |
+| Piles a day | 12 by the calendar, about 13 by the crew | A little under what is **known**: 15 to 20 in gravel, more in mud [1]. Here the scow goes to the boom for every four. |
 | Blows for a pile | 30 to 45 | **Worked out.** At Duluth it took 50 to 150 [8]. |
 | When a pile will do | 20 tons by the last blow, twice, from nine feet or more, and ten feet in the ground | The rule is **known**: Major Sanders, 1851 [1]. The 20 tons and the two blows are supposed. |
 | How the ground holds | mud over firmer ground, a little different for each pile | **Our estimate.** There is no boring. |
@@ -109,7 +129,7 @@ Each blow gives its energy to the ground, less what stays in the pile and in its
 
 ## Place and time
 
-The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The scene lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: six rows of eight. No work is done on a Sunday. When a row is full it gets its cap.
+The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The scene lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: eight bents of six. No work is done on a Sunday. When a bent is full it gets its cap.
 
 The scow lies there from the spring of 1878 until the wharf of the record takes its place. It is not in the photographs, and it does not appear while one of them is shown. Going aboard moves the date to the day of the next pile.
 
@@ -120,7 +140,8 @@ The scow lies there from the spring of 1878 until the wharf of the record takes 
 | | |
 |---|---|
 | `src/piledriver/driverDates.js`, `driverPlan.js` | Where and when, all sizes, the stakes and the ground |
-| `driverEngine.js`, `driverWorks.js` | The boiler, the engine, the lines, the hammer and the crew. No drawing |
+| `mooring.js` | The scow on her four lines. No drawing |
+| `driverEngine.js`, `driverWorks.js` | The boiler, the engine, the hammer and the crew. No drawing |
 | `account.js` | Prices and the account |
 | `driverControls.js`, `driverWords.js`, `driverBook.js`, `driverSources.js` | Everything one can take hold of, what is said, the two books |
 | `driverGuide.js` | What comes next |

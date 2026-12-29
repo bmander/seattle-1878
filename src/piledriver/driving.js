@@ -21,6 +21,7 @@ import { Guide, parts, STAKE } from "./driverGuide.js";
 import { driverModel } from "./driverModel.js";
 import { afloat, DAY, driven, SEEN, START } from "./driverDates.js";
 import { BED, deck, each, EYE, inHull, pile, scow, stakes, stations } from "./driverPlan.js";
+import { lines, local } from "./mooring.js";
 import { driverSounds } from "./driverSound.js";
 import { driverSteam } from "./driverSteam.js";
 import { called, inches, refusals, state, warning, wrecks } from "./driverWords.js";
@@ -240,7 +241,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (model) model.carry(hand, model.eye(seat, EYE), pose.yaw, pose.pitch);
   }
   // Lets go of what somebody holds, or only of what belongs to one trade.
-  const drop = (trade) => { for (const q of things) if (q.kind === "hold" && (!trade || q.trade === trade)) works.ctl[q.id] = 0; };
+  const drop = (trade) => { if (trade === "lines") works.belay(); for (const q of things) if (q.kind === "hold" && (!trade || q.trade === trade)) works.ctl[q.id] = 0; };
   const station = (trade) => stations.find((s) => s.id === trade);
   // Whoever touches a thing has the trade that it belongs to, and its man is not paid any more.
   function touch({ trade, kind }) {
@@ -268,13 +269,17 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       ctl[id] = +press;
       return true;
     }
-    if (!press) return true;
+    if (!press) {
+      // A lever with a middle finds it by itself.
+      if (kind === "slide" && q.range[0] < 0 && abs(ctl[id]) < 0.15) ctl[id] = 0;
+      return true;
+    }
     touch(q);
     if (kind === "read") { say(`${q.name}: ${reading(q)}.`, 3); return true; }
     if (kind === "carry") { carry(hand === id ? null : id); click(0.5); return true; }
     if (kind === "put") return put(id, no);
     if (hand && kind !== "press") carry(null);
-    if (kind === "slide") return true;
+    if (kind === "slide") { const why = works.bars(id); return why ? no(why) : true; }
     if (id === "skiff") return leave(), true;
     if (id === "book") return book(), true;
     if (id === "account") return paper(), true;
@@ -303,11 +308,13 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     click(0.6);
     say(on ? `The ${crew} comes aboard and takes ${name}, for ${money(rates.day[trade])} a day.` : `The ${crew} goes ashore. ${name[0].toUpperCase() + name.slice(1)}: that is you now.`, 6);
   }
-  // A slide goes by a share of its way, or without one by a notch, and from the last notch it is shut.
-  function pull(q, more) {
+  // A slide goes by a share of its way, or without one by a notch, and from the last notch it is shut. One
+  // that has a middle goes back to it from either end, and from there forward, or backward with Shift.
+  function pull(q, more, back = false) {
     const { ctl } = works, was = ctl[q.id], [a, b] = q.range;
+    if (works.bars(q.id)) return;
     idle = 0;
-    ctl[q.id] = more === null ? (was > b - 0.01 ? a : (Math.floor(was / q.notch + 1e-6) + 1) * q.notch) : clamp(was + more * (b - a), a, b);
+    ctl[q.id] = more === null && a < 0 ? (was ? 0 : back ? a : b) : more === null ? (was > b - 0.01 ? a : (Math.floor(was / q.notch + 1e-6) + 1) * q.notch) : clamp(was + more * (b - a), a, b);
     if (more === null || round(ctl[q.id] * 8) !== round(was * 8)) click(0.5);
     api.invalidate();
   }
@@ -328,7 +335,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       if (!near) return [now, "Click, and you walk there."];
       if (hand === q.id) return ["in your hand", "Click to put it back."];
       if (q.kind === "put" && hand && thing(hand).to.includes(q.id)) return [now, hand === "match" ? "Light the fire." : hand === "oil" ? "Fill it." : hand === "ring" ? "Put the ring on." : "Put it in."];
-      return [now, q.does + (q.kind === "hold" && !q.does.startsWith("Hold") ? " Hold it." : q.kind === "slide" ? " Pull it up or down, or click for the next notch." : "")];
+      return [now, q.does + (q.kind === "hold" && !q.does.startsWith("Hold") ? " Hold it." : q.kind !== "slide" ? "" : q.range[0] < 0 ? (works.ctl[q.id] ? " Click, and it holds." : " Drag it forward or back. A click heaves in, and a click with Shift lets run.") : " Pull it up or down, or click for the next notch.")];
     },
   });
   // The space bar is a hand as well: on what one looks at, or on what the guide shows if that is in reach.
@@ -344,7 +351,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     const shown = wanted(), q = grips.at ?? (shown && close(shown) ? shown : null);
     if (e.repeat || spaced || grips.holding || !q) return true;
     use(q, true);
-    if (q.kind === "slide") pull(q, null);
+    if (q.kind === "slide") pull(q, null, e.shiftKey);
     if (aboard && q.kind === "hold") spaced = q;
     return true;
   }
@@ -402,6 +409,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       }
       if (what === "slung" && !works.crew.lines) say(`${detail} of ${ROOM} hang alongside.`, 3);
       if (what === "slipped") say("The pile has slipped off the hook. Take it on again at the boom, and lie still meanwhile.", 6);
+      if (what === "slips" && !works.crew.lines) say(`The ${lines[detail].name} slips on its reel. That is more than it holds.`, 4);
       if (what === "bump") say("She has touched something. Gently!", 4);
       if (what === "sill") say("The hammer came down on nothing but the frame. Keep it in the dogs until a pile stands under it.", 6);
       if (what === "split") { account.lose(); say(`The head has split${detail.ring ? ". The falls were too high for it" : ", for want of a ring"}. That pile is lost, and it is on your account.`, 9); }
@@ -416,7 +424,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (pay) inventory.trade({ pay, did: "piles" });
     keep();
     const test = `${q.blows} blows, and the last drove it ${inches(q.set)} of an inch`.replace(" 0 of an inch", " not at all");
-    say(`Pile ${heads.length} will do: ${test}. ${pay ? `${money(pay)} go into your purse.` : left > 0 ? `Its ${money(left)} go to what you owed.` : `It has cost ${money(-left)} more than it brought, and you owe ${money(account.owed)}.`}${owed && pay ? " What you owed is paid." : ""}${heads.length % each ? "" : heads.length === stakes.length ? " That was the last one." : " This row is full, and the carpenters cap it."}`, 10);
+    say(`Pile ${heads.length} will do: ${test}. ${pay ? `${money(pay)} go into your purse.` : left > 0 ? `Its ${money(left)} go to what you owed.` : `It has cost ${money(-left)} more than it brought, and you owe ${money(account.owed)}.`}${owed && pay ? " What you owed is paid." : ""}${heads.length % each ? "" : heads.length === stakes.length ? " That was the last one." : " This bent is full, and the carpenters cap it. The skiff shifts your two bow lines."}`, 10);
     toDay();
     api.changed();
   }
@@ -446,10 +454,10 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   function draw() {
     // The last one is drawn in the leads until the scow has cast off from it.
     const count = standing(), next = stakes[count];
-    model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, next && !inHull(next.x, next.y, works.x, works.y) ? next : null); // a stake under the scow does not show on deck
+    model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, next && !inHull(...local(works, [next.x, next.y]), 0, 0) ? next : null, works.stood); // a stake under the scow does not show on deck
     model.raft(max(0, stakes.length - heads.length - works.slung - +!!(works.pile && !works.pile.passed)), sea.level, clock);
     model.hour(when.hour);
-    model.show(works, reducedMotion.matches ? 0 : clock, aboard ? 0 : distance());
+    model.show(works, reducedMotion.matches ? 0 : clock, aboard ? 0 : distance(), viewer.camera.position);
     for (const name in voices.places) model.spot({ hammer: "head", engine: "drum", stack: "stack", deck: "plug" }[name], voices.places[name]);
     // The blow comes from where the hammer is, and not from the block above it.
     voices.places.hammer.y = works.deck + works.hammer.z;
@@ -478,7 +486,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       if (!aboard) return null;
       const far = !works.wrecked && grips.far({ origin: new T.Vector3(o.x, o.y, o.z), direction: new T.Vector3(d.x, d.y, d.z) });
       if (far) { lead(far); return null; }
-      const k = d.y < 0 ? (works.deck - o.y) / d.y : -1, s = o.x + k * d.x - works.x, l = -(o.z + k * d.z) - works.y;
+      const k = d.y < 0 ? (works.deck - o.y) / d.y : -1, [s, l] = local(works, [o.x + k * d.x, -(o.z + k * d.z)]);
       return k > 0 && abs(s) < A && abs(l) < B ? [s, l] : null;
     },
     travel: (spot) => travel(spot),

@@ -1,10 +1,12 @@
+import { LINES, lines } from "./mooring.js";
 // Everything that a hand can work on the pile driver. There is no panel: the scow, the guide, the
 // book and the tests all read this list. at is where one stands for a thing, and trade the man who
 // has it until a visitor takes it from him. Values live in Driver.ctl under the id.
 //
 //   hold    works for as long as the hand is on it, and the eye may look elsewhere meanwhile
 //   switch  one way and back again
-//   slide   is pulled, or goes on by a notch with every click
+//   slide   is pulled, or goes on by a notch with every click. One whose range goes below nothing has a middle, and stays
+//           there, before or behind it
 //   press   does something once
 //   carry   goes along in the hand. to names where it is wanted
 //   put     is a place for what one carries
@@ -28,15 +30,12 @@ export const things = [
   { id: "cup2", trade: "engine", kind: "put", name: "Oil cup of the drum shaft", at: [0.45, 1.55], does: "Keeps the bearing from seizing." },
   { id: "main", trade: "engine", kind: "switch", name: "Stop valve", at: [-2.1, -1.35], does: "Lets steam from the boiler to the engine.", states: ["shut", "open"] },
   { id: "cocks", trade: "engine", kind: "switch", name: "Drain cocks", at: [-1.75, 1.45], does: "Let the water out of the cylinders. Open them before the engine starts, and shut them when they blow dry.", states: ["shut", "open"] },
-  { id: "throttle", trade: "engine", kind: "slide", name: "Throttle", at: [-1.1, 1.5], range: [0, 1], notch: 0.25, does: "Steam to the cylinders. The engine turns the drum and the winch heads." },
+  { id: "throttle", trade: "engine", kind: "slide", name: "Throttle", at: [-1.1, 1.5], range: [0, 1], notch: 0.25, does: "Steam to the cylinders. The engine turns the drum, the winch heads and the reels." },
   { id: "dogs", trade: "engine", kind: "switch", name: "Cord to the hammer dogs", at: [-0.65, 1.6], does: "Works two iron pins high in the leads. Set, they catch the hammer as it comes back. Drawn, they let it go.", states: ["drawn", "set"] },
   { id: "friction", trade: "engine", kind: "hold", name: "Friction lever", at: [-0.45, 1.6], does: "Hold it, and the drum winds the hammer up. Let go, and the hammer falls." },
   // The lines and the piles.
-  { id: "fast", trade: "lines", kind: "switch", name: "Bitts", at: [5.6, 2.35], does: "Turns of the lines hold the scow where she lies. Take them off, and she is free to move.", states: ["cast off", "made fast"] },
-  { id: "port", trade: "lines", kind: "hold", name: "Port line", at: [5.2, 1.6], does: "Haul, and the scow goes to the left, north along the shore." },
-  { id: "ahead", trade: "lines", kind: "hold", name: "Bow line", at: [5.2, 1.6], does: "Haul, and the scow goes ahead, toward the town." },
-  { id: "astern", trade: "lines", kind: "hold", name: "Stern line", at: [5.2, 1.6], does: "Haul, and the scow goes astern, out into the bay." },
-  { id: "starboard", trade: "lines", kind: "hold", name: "Starboard line", at: [5.2, 1.6], does: "Haul, and the scow goes to the right, south along the shore." },
+  { id: "fast", trade: "lines", kind: "switch", name: "Bitts", at: [5.6, 2.35], does: "Turns of the lines hold the scow where she lies. Take them off, and she hangs on the four reels.", states: ["cast off", "made fast"] },
+  ...LINES.map((id) => ({ id, trade: "lines", kind: "slide", range: [-1, 1], notch: 1, name: `Reel of the ${lines[id].name}`, at: [5.2, 1.6], does: "Forward it heaves the line in. Back it lets the line run out. In the middle it holds." })),
   { id: "take", trade: "lines", kind: "press", name: "Pile in the boom", at: [3.2, -2.5], reach: 3.9, does: "Hook it, and the winch hangs it alongside. There is room for four." },
   { id: "ring", trade: "lines", kind: "carry", to: ["butt", "ladder"], name: "Pile rings", at: [5.72, -2.28], does: "An iron ring goes on the butt of every pile, or the hammer splits it." },
   { id: "butt", trade: "lines", kind: "put", name: "Butt of the next pile", at: [6.35, -2.25], reach: 4, does: "This end will be the head. The ring goes on here." },
