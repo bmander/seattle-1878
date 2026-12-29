@@ -362,6 +362,6 @@ def shore(t, n):
         strand(t)
         landing(t)
     x, y, d, w, _ = lot(n)
-    t.footprints.append([x, y, d, w, 0])
+    t.footprints.extend(lots(n))
     t.block(x, y, d, w)
     shed(n).draw(t)
