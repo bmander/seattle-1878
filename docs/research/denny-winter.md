@@ -66,6 +66,7 @@ Each house stands on its plan on the map of 1888 or 1884. A pixel on a wall of t
 | VG0046 | House at Pike and Sixth | UN0106 | the south and east sides, and the start |
 | VG0047 | House at 1418 Sixth | UN0254, S1230 | all but the west gable, and the start |
 | VG0048 | Stable behind 1425 Sixth | UN0079 | the south and east sides, and the start |
+| VG0049 | 1512 Fifth | DE0777, S1209 | the porch, the south and east sides, and the start |
 
 The start of most of them is a guess too. Neither photograph has an earlier one of the same ground beside it, except the plates of Watkins of 1882, which show 418 Pike, 1510 and 1516 Fifth and the cottage on the alley.
 
@@ -93,8 +94,14 @@ CN has brush and no house on the block between Fourth and Fifth north of the all
 
 The fences on Pike, Fourth and the alleys, the rail fence before CB, the brush and the poles stand where a photograph has them. The trees on the slope before CN are different: their upper edge is measured, the single trees are not.
 
+Sixth north of Pike was not a street yet in CB. Pale walks run through grass there, and Pine east of Fifth has a board fence and brush on its line. The street of the map of 1888 begins in 1887.3 in the scene. The little barn on the lane (VG0014) now stands 3.7 m farther east, where the edges of its roof and walls fit CB.
+
 ## Open
 
+- CN may be older than 1886. The work on U found that CN and U fit one homography to 0.6 px, so CN looks like the left plate of the same panorama, of about 1884.8. This has not been checked here. The dates that rest on CN would move with it, among them the ends of S1202, S1219 and S1220.
+- CB shows closed dark brush before the houses, pale broad stumps, cart tracks at both lower corners and dark trees at its left edge. The scene has open brush, dark thin stumps, no tracks and few trees there.
+- The low house south of Pine (PK0296) shows its roof in CB, with the eave near -21.3. The ground of the scene lies only 1 m lower there, so it has no model of its own yet.
+- A thin gap in the ground can still be seen from CB at Sixth and Pike.
 - The two photographs have no exact date. CN was taken between 1885.2 and 1887.2 and CB between 1884.6 and 1887.85.
 - The North School (VG0036, S691) stands on Third and Pine until the 1890s, but CN has only dark growth where its roof should be. Its lot is now at -11.5, the highest that lets the growth hide it, and its west end stands against the hill. The maps print lower figures at the corner, but Pine and Third were cut down there about 1889. Neither its height nor its look comes from CN.
 - The barn UN0096 is not in CN. The grey boards at its place are a high fence farther away.

@@ -221,8 +221,8 @@ register("denny-winter-1614-fifth", house((h) => {
 // The little barn on the lane. Upright boards. The west half is a shed open to the yard.
 register("denny-winter-lane-barn", house((h) => {
   const { kit, part, posts } = h, raw = kit.facade({ on: "boards", paint: "grey", trim: "weathered", bays: 0, foot: "boards" });
-  kit.body([part(133.6, 484.3, 139.4, 492.4, -25.85, -22.55, { ridge: "in", over: 0.3, trim: "weathered", storeys: 1 })], { dress: () => raw });
-  dark(h, [133.6, 492.4], [133.6, 484.3], 1.1, 2.6, -28.3, -26.3); dark(h, [133.6, 492.4], [133.6, 484.3], 4, 6.4, -28.3, -26.2);
+  kit.body([part(137.1, 484.3, 143.3, 492.4, -25.85, -22.35, { ridge: "in", over: 0.3, trim: "weathered", storeys: 1 })], { dress: () => raw });
+  dark(h, [137.1, 492.4], [137.1, 484.3], 1.5, 2.1, -28.3, -26.3); dark(h, [137.1, 492.4], [137.1, 484.3], 4.2, 7, -28.3, -26.2);
 }));
 
 // A house of the table in denny-winter-table.js. The numbers there are places in the scene and

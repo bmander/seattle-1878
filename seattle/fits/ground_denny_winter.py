@@ -47,7 +47,7 @@ DOOR = [[178, 457, -26.35], [184, 457, -26.35], [184, 466, -26.35], [178, 466, -
 EAST = [[86, 200, -13.2], [86, 230, -14.9], [86, 260, -16.3], [99, 267, -15.2], [107, 267, -15.1], [117, 255, -15.2], [104, 255, -15.3], [104, 240, -15], [113, 241, -14.4], [98, 231, -14.4], [107, 231, -13.6], [104, 200, -11.5],
         [135, 261, -16.9], [143, 261, -17], [129, 240, -14.7], [150, 240, -15.8], [125, 215, -12.8], [163, 219, -15.4], [163, 195, -14.2], [181, 200, -14.9], [181, 230, -15.8], [181, 260, -16.9], [181, 285, -17.8],
         [199, 257, -17.3], [208, 257, -16.8], [198, 236.6, -15.5], [207, 236.6, -15.1], [205, 270, -17], [166, 262, -17.1], [200, 290, -17.6], [150, 285, -18.1]]
-OUTLINE = [-24, 192, 76, 192, 90, 184, 174, 184, 220, 215, 222, 285, 205, 330, 189, 345, 189, 470, 157, 474, 157, 560, 120, 612, 84, 646, 66, 692, 20, 692, 20, 600, 12, 545, 22, 462, 5, 452, -24, 452]
+OUTLINE = [-24, 192, 76, 192, 90, 184, 174, 184, 220, 215, 222, 285, 222, 314, 190, 314, 190, 470, 157, 474, 157, 560, 120, 612, 84, 646, 66, 692, 20, 692, 20, 600, 12, 545, 22, 462, 5, 452, -24, 452]
 
 
 
@@ -113,6 +113,11 @@ def things():
     yield thing('N-denny-winter-418', 'White boards before 418 Pike', 'A low white fence runs from the house to Pike in CN.', kind='fence', style='low boards', line=[[42.4, 323.6], [38.6, 341]])
     yield thing('N-denny-winter-316', 'Pickets behind 316 Pike', 'White pickets north of the house in CN.', kind='fence', style='pickets', line=[[-51.6, 342.6], [-66.5, 342.6]])
     yield thing('P-denny-winter-pike', 'Poles on Pike', 'Two thin dark poles on the south side of Pike in CN. How far apart the next ones stood is not known.', kind='pole line', line=[[14, 302.6], [-12.4, 302.4]], high=[9.5, 9.5])
+    for i, (line, wide) in enumerate((([[180, 432], [180.4, 380], [180.8, 309]], .9), ([[168.4, 436], [167.6, 398]], 1.6), ([[187, 394], [190, 340], [193, 309]], .9)), 1):
+        yield thing(f'R-denny-winter-walk-{i}', 'Walk on Sixth', 'A pale strip of boards or bare earth in the grass of Sixth north of Pike, in CB.', kind='street', photo='CB', guessed='the surface, the ends and the years', start=1884.4, end=1887.3, line=line, width=wide, surface='path', walks=[0, 0])
+    yield thing('N-denny-winter-pine', 'Board fence on Pine', 'Grey boards behind the little barn and the white house, in CB.', kind='fence', photo='CB', style='boards', line=[[139, 447.5], [166, 447]])
+    yield thing('G-denny-winter-brush-lots', 'Brush west of Sixth', 'CB has it dark and high between the fence on Pine and the stable at the alley of Pike.', 'shrub', 'CB', at=scatter([118, 385, 160, 440], 3.8, (1.6, 3.4), 11))
+    yield thing('G-denny-winter-trees-sixth', 'Dark trees at Sixth and Pine', 'A dark mass at the left edge of CB, higher than the roof of the little barn.', 'tree', 'CB', guessed='the kind and the place of each tree, and the years', at=[[173, 446, 7.5, 5], [177, 440, 8, 5.5], [172, 455, 7, 5], [182, 447, 8.5, 6], [186, 438, 7.5, 5], [179, 453, 6.5, 4.5], [190, 446, 8, 5.5]])
     yield thing('G-denny-winter-brush-fourth', 'Brush between Fourth and Fifth', 'CN has dark brush and no house here.', 'shrub', at=scatter([2, 372, 26, 430], 3.6, (1.2, 3), 1)+scatter([26, 376, 76, 430], 4.2, (.8, 2.2), 2))
     yield thing('G-denny-winter-brush-pine', 'Brush at Fourth and Pine', 'CN looks over dark brush and young firs in front of the houses on Third and Fourth.', 'shrub', at=scatter([-74, 415, -24, 429], 4.4, (1.2, 2.6), 3)+scatter([-100, 472, -30, 500], 5, (1.8, 4), 8))
     yield thing('G-denny-winter-brush-barn', 'Brush before the barn', 'CB looks over it from its rail fence to the barn and the white house.', 'shrub', 'CB', at=scatter([44, 560, 84, 620], 3.4, (.7, 1.4), 4)+scatter([36, 482, 62, 548], 3.2, (1.8, 3.2), 5)+scatter([84, 510, 128, 560], 3.4, (.7, 1.4), 6))
@@ -143,9 +148,9 @@ def main():
                 evidence=dict(place='map', height='photograph'), why='The feet of eleven houses are measured in CN and CB, and the maps of 1884 to 1893 print the height of the corners. The ground between them is a guess.',
                 sources=['photograph CN', 'photograph CB', 'Sanborn 1888', 'docs/research/denny-winter.md'], # Before the streets of the maps, which then lie on this ground.
                 guessed='the start, and the ground between the houses')
-    school = dict(yard, id='Y-denny-winter-school', name='Lots round the North School', outline=LOTS, spots=SCHOOL, sources=['photograph CN', 'Sanborn 1888', 'docs/research/denny-winter.md'],
-                  evidence=dict(place='map', height='photograph'), why='In CN only brush is seen where the roof of the school would stand on the old terrain, so its lot lay at -11.5 or lower. The lot of the engine house beside it was levelled at -10 later, and the maps print the height of Fourth and Pine.',
-                  guessed='the start, and the ground between the corners')
+    school = dict(yard, id='Y-denny-winter-school', name='Lots round the North School', outline=LOTS, spots=SCHOOL, gone=[1893.5, 1903.4], end=1898, sources=['photograph CN', 'photograph CY', 'Sanborn 1888', 'docs/research/denny-winter.md'],
+                  evidence=dict(place='map', height='photograph'), why='In CN only brush is seen where the roof of the school would stand on the old terrain, so its lot lay at -11.5 or lower. The lot of the engine house beside it was levelled at -10 later, and the maps print the height of Fourth and Pine. It ends with the school, before Third was cut.',
+                  guessed='the start, the end, and the ground between the corners')
     # The lot of the engine house of 1889.9 lies on it, and the yard that is first in the files counts. So
     # this one stands in yards.json, after that lot.
     shared = DATA/'later/ground/yards.json'
