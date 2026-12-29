@@ -43,6 +43,10 @@ QA0258 is on the sheet of 1893 and a garden lies in its place in JD, so it went 
 
 The sides that no picture shows, the colours, the year in which each of the XD buildings was built, and what stands behind the awnings in JH. The front window of the grocery is read from the shape under the awning.
 
+## Two large houses taken again from the sheet
+
+The records of the Denny mansion (QA0350) and of the Sarah B. Yesler (QA0451) stood 6 and 3 degrees askew to the sheet of 1893, and the hotel was 8 m too short. Both plans are now read again from the sheet. QA0348 is gone: it was the porch of the mansion, traced as a house of two storeys. The towers, the round bays and the roofs follow later photographs. The heights of the mansion are a guess. The eaves of the hotel, 10.9 m, come from a rough camera of a print of about 1955. Neither house has a model of its own yet.
+
 ## What is open
 
 * Between the edge of the sheet of 1893 and y 2194 no picture shows the trestle. It is a straight line there.
