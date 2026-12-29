@@ -82,11 +82,17 @@ register("marion-long-shed", (kit, record, plan) => {
 // What lay on the dock between the two sheds. at the middle of the record is the tallest pile.
 register("marion-lumber", (kit) => {
   onDeck(kit);
-  const piles = [[0, 0, 6, 2.6], [-0.6, 3.6, 6.4, 2.1], [0.8, -3.8, 6, 2.4], [1.2, -7.6, 5.6, 2.2], [-6.4, 1.4, 5, 1.9], [-6.2, 5.4, 5.4, 1.6], [0.6, 8.6, 6, 1.3], [3.4, 12.4, 3.4, 1.5], [-5, 11.6, 5, 1.2]];
+  const piles = [[-5, -12, 6, 2.05], [1.4, -12, 6, 1.9], [7.2, -12.2, 4.8, 1.5], [-5, -6, 6, 2.1], [1.5, -6, 6, 1.8], [-5, 0, 6.4, 2], [1.6, 0.2, 5.4, 1.6], [-5, 6.4, 5, 1.5], [0.8, 7, 5, 1.3]];
   for (const [u, v, long, high] of piles) {
     lumber(kit, [u, v], { long, wide: 2.6, high });
     if (u || v) kit.solid(u - long / 2, v - 1.3, u + long / 2, v + 1.3);
   }
+  // Loose pale planks lie over the nearest piles and slope to the south.
+  for (let i = 0; i < 9; i++) kit.beam([-8 + i * 1.1, -13 + kit.between(-0.6, 0.6), 2.2 - i * 0.05], [-2.4 + i * 1.1, -12.6 + kit.between(-1, 1), 2.12 - i * 0.09], 0.3, 0.07, pale);
+  // A heap of shingles at the south-west corner, behind a pale beam.
+  kit.box([15, -13, 0], [19.9, -9, 0.35], "roof/weathered", { under: true });
+  kit.hip([15, -13, 19.9, -9], 0.35, 1.1, { over: 0, skin: "roof/weathered", trim: "weathered" });
+  kit.box([15, -13.7, 0], [19.9, -13.3, 0.36], "plain/cream", { under: true });
 });
 
 // The flag of the United States on a pole, out to the south-east. top is the head of the hoist.

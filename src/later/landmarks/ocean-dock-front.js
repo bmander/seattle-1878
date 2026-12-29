@@ -436,3 +436,15 @@ register("od-clayton-block", (kit, record) => {
   for (const u of [l[0], (l[0] + r[0]) / 2, r[0]]) kit.beam([u, v + 0.1, z(-30)], [u, v + 1.6, high - 0.3], 0.1, 0.1, old);
   painted(kit, "COLUMBIA", [l[0] + Math.sign(r[0] - l[0]) * 0.4, v - 0.02], [r[0] - Math.sign(r[0] - l[0]) * 0.4, v - 0.02], z(-30.4), 0.85, { ink: "black" });
 });
+
+// The shop on the south corner of Front and Columbia. Its dark back stands high over the shore,
+// with a white board on it.
+register("od-columbia-corner", (kit, record) => {
+  const [wide, deep] = record.size, w = wide / 2, d = deep / 2, rect = [-w, -d, w, d], [a, b, c, e] = corners(rect), high = record.wall, rise = record.rise, at = place(kit), wood = bare(kit, "pile"), back = kit.ox - d;
+  shopFront(kit, a, b, high + rise * 0.8, { paint: "tan", storeys: 1, bays: 2 });
+  kit.wall(b, c, high, wood), kit.wall(c, e, high, wood, { gable: rise }), kit.wall(e, a, high, wood);
+  kit.gable(rect, high, rise, { along: "v", over: 0.15, ends: [-0.1, 0.2], skin: "roof/shingle", trim: "pile" });
+  const p = kit.onWall(flat(at(back, 0, 0)), flat(at(back, -1, 0)));
+  kit.bar(p, 419.75, 421.55, -46.9 - kit.oz, -45.5 - kit.oz, 0.1, "plain/white");
+  westWindows(kit, at, back, [[-422.6, -423.5, -46.95, -45.8, { blind: 0.8 }]]);
+});
