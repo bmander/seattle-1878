@@ -1,0 +1,3 @@
+[
+{"id": "VD0001", "name": "Tower with a hoist", "kind": "shed", "at": [-466.8, 300.1], "size": [5.0, 6.5], "turn": 270, "storeys": 2, "roof": "gable", "model": "hillside", "built": [1893.5, 1894.4], "start": 1893.8, "gone": [1894.4, null], "maps": [], "evidence": {"place": "photograph", "size": "photograph", "shape": "photograph"}, "about": "A tall shed of rough boards with a covered hoist at the top, behind the packing house.", "why": "Photograph DD shows it between the packing house and the London House. The map of 1893 leaves the place open, so it is later. Its place in depth, halfway between the two, is a guess.", "sources": ["photograph DD"], "guessed": ["start"], "floor": -52.6, "wall": 7.2, "rise": 2.5, "ridge": "in"}
+]
