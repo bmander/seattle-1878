@@ -17,6 +17,8 @@ Two homes follow one photograph each at the University of Washington, whose came
 
 The plate of IE is also at MOHAI, with more of its left and upper edge. So the print on Dorpat's site is cropped, and the middle of the lens is not the middle of the print.
 
+The scene ends on 1 July 1903. IF is of 21 August, seven weeks later, and is shown on the last day of the scene. The month of IE is not known.
+
 ## The cameras
 
 `python3 -m seattle.fits.fit_fremont_1903` solves both. The marks of IE are the school, whose heights are known, and corners of houses on the atlas of 1908 and the sheet of 1893.
