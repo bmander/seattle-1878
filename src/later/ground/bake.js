@@ -11,8 +11,8 @@ const CLEARED = 45; // metres around a building or a street
 const SHOPS = new Set(["store", "block", "hotel", "warehouse", "factory"]);
 const HOMES = new Set(["dwelling", "tenement", "boarding"]);
 // The numbers that pack.js explains.
-export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7, "low pickets": 8 };
-export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14, street: 15 };
+export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7, "low pickets": 8, hedge: 9 };
+export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14, street: 15, stone: 16, grass: 20, fern: 21, bramble: 22, weeds: 23 };
 const { floor, ceil, max, min, hypot, round, abs, cos, sin, PI } = Math;
 
 export function read(folder) {
@@ -45,6 +45,24 @@ const chance = (a, b, c = 0) => {
 function reach(x, y, [a, b], [c, d]) {
   const u = c - a, v = d - b, t = max(0, min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
   return hypot(x - a - t * u, y - b - t * v);
+}
+
+// What a record of the kind "wild" strews over its outline: in `per` for each sort how many stand on
+// 100 square metres, and from what height to what. They stand in clumps, and none of them is a
+// plant that a picture shows.
+export function strewn({ outline, per }) {
+  const xs = outline.filter((_, i) => i % 2 === 0), ys = outline.filter((_, i) => i % 2), all = [];
+  const [l, b, r, t] = [min(...xs), min(...ys), max(...xs), max(...ys)];
+  for (const [sort, [many, from, to]] of Object.entries(per)) {
+    const kind = PLANTS[sort], n = round(((r - l) * (t - b) * many) / 100), luck = (i, k) => chance(l + i * 0.7131, b + kind * 3.17, k);
+    let middle;
+    for (let i = 0; i < n; i++) {
+      if (i % 7 === 0) middle = [l + (r - l) * luck(i, 1), b + (t - b) * luck(i, 2)];
+      const turn = 2 * PI * luck(i, 3), far = 3.4 * luck(i, 4), x = middle[0] + cos(turn) * far, y = middle[1] + sin(turn) * far;
+      if (within(outline, x, y)) all.push([kind, x, y, from + (to - from) * luck(i, 5) ** 1.5]);
+    }
+  }
+  return all;
 }
 
 export function bake(records, buildings) {
@@ -157,6 +175,11 @@ export function bake(records, buildings) {
     if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
     else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end]);
   }
+  // Those of open ground leave room for the houses and the paths of their time.
+  for (const r of records) if (r.kind === "wild") {
+    const [start, end] = span(r);
+    for (const [kind, x, y, tall] of strewn(r)) if (free(x, y, -0.2, start, end)) yards.push([kind, x, y, tall, 0, start, end]);
+  }
   // Trees and shrubs that one shows, [x, y, height] each.
   for (const r of records) if (r.kind === "growth") {
     const [start, end] = span(r);
@@ -191,9 +214,9 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface unpaved paved walks crossings level bank lots spots fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint wires".split(" ");
+  const keep = "id kind name line width surface unpaved paved walks crossings level bank lots spots worn gravel fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot arms ledge base posts paint wires".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
-  const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
+  const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare", "wild"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
   yards.forEach(([kind, x, y, a, b, start, end], i) => {
     const o = i * YARD;

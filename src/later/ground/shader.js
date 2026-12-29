@@ -7,6 +7,7 @@ import { grass } from "../../grass.js";
 import { light as hours } from "../../daylight.js";
 import { air, dusk } from "../../horizon.js";
 import { cardGLSL } from "../../season.js";
+import { HERBS } from "../../herbs.js";
 import { ROOTS, SEA, tide, tideGLSL } from "../../tide.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
@@ -31,6 +32,8 @@ const vec4 AWAY=vec4(2.,2.,2.,1.);
 vec4 place(vec3 p,float lift){
  vec4 v=viewMatrix*vec4(p,1.);
  vec4 q=projectionMatrix*v;
+ // Not for the maps of the shadows, or the ground would lie in its own shade.
+ if(projectionMatrix[3][3]>.5)return q;
  float d=length(v.xyz),k=.0045*smoothstep(12.,420.,d)+lift*smoothstep(4.,60.,d);
  vec4 r=projectionMatrix*vec4(v.xyz*(1.-k),1.);
  q.z=r.z/(1.-k);
@@ -136,13 +139,18 @@ vec3 earth(vec2 p,float hw,float grit,float worn){
  soil*=1.+.5*smoothstep(45.,190.,length(vec3(at.x,at.z,-at.y)-cameraPosition));
  return mix(verge,soil,road);
 }
+// Gravel that was carted here: paler where it is new, brown where the earth comes through.
+vec3 gravelled(vec2 p,float grit){
+ float wide=noise(p*.17+4.),mid=noise(p*.71+9.);
+ return mix(vec3(.054,.046,.038),vec3(.075,.07,.063),smoothstep(.25,.75,.6*wide+.4*mid))*(.72+.14*grit+.34*mid);
+}
 void main(){
  vec3 v=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at;
  if(at.z<tideline)discard;
  float depth=length(v);
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int k=int(kind.x+.5),u=int(kind.y+.5);
- float seed=floor(kind.w+.5),grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),hw=kind.y/16.;
+ float seed=floor(kind.w+.5),grit=noise((at.xy+vec2(.352,1.12)*at.z)*4.),hw=kind.y/16.,foot=footprint(at.xy);
  vec3 col=vec3(.02);
  vec3 wood=vec3(.046,.037,.033);
  if(k==${M.plank}){
@@ -162,15 +170,32 @@ void main(){
   // No grass at the sides where there are shops.
   col=earth(st,kind.z>.5?hw+3.:min(hw-.3,hw>7.?5.2:3.4),grit,hw>7.?1.:.5);
   if(k==${M.gravel})col=mix(col,vec3(.046,.042,.041)*(.5+.5*grit+.4*noise(at.xy*9.)),.7);
-  float fine=noise(at.xy*18.7)+.56*noise(at.xy*39.8);
-  col*=1.+(1.-smoothstep(8.,27.,depth))*(fine-.78)*.57;
+  // A street of pale gravel, with the wheel tracks in it.
+  if(kind.z>1.5){
+   // Three ways across it, and the wheels keep to none of them for long.
+   float y=st.y+1.6*noise(vec2(st.x*.045,3.))+.5*noise(vec2(st.x*.19,8.))-1.05,way=min(abs(abs(y+3.6)-.74),min(abs(abs(y-.2)-.74),abs(abs(y-4.1)-.74)));
+   float rut=(1.-smoothstep(.07,.34+.5*fwidth(st.y),way))*smoothstep(.25,.7,noise(vec2(st.x*.11,floor(y/3.8+.45)*7.+2.)));
+   col=gravelled(at.xy,grit)*(1.-.36*rut)*(1.+.16*smoothstep(.5,1.6,way));
+  }
+  // The grass beside the tracks has blades of its own.
+  float on=1.-smoothstep(hw-2.,hw+1.,abs(st.y)+1.5*noise(at.xy*.7));
+  col*=mix(vec3(1.),grains(at.xy,foot),kind.z>1.5?1.:max(.35,on));
  }else if(k==${M.path}){
   col=earth(st,max(.6,hw-.5),grit,.2);
  }else if(k==${M.brick}){
   col=bricks(st,grit);
  }else if(k==${M.fill}){
-  float bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1);
-  col=mix(grass(unevenness(),grit),vec3(.041,.036,.034)*(.5+.6*grit)*(.6+.5*grit),bare);
+  // Near by one sees the tufts at the edge of a bare place.
+  float near=close(foot),bare=smoothstep(.4,.7,noise(at.xy*.09)+.3*noise(at.xy*.7)-.1+near*.5*(noise(at.xy*5.7)-.55)),soil=mix(grit,.5,.7*near);
+  // Where a yard is trodden it is fine gravel, with grass left in patches at the edge.
+  float feet=clamp(kind.z/255.,0.,1.),trodden=smoothstep(.12,.62,feet+.5*(noise(at.xy*.83)+.4*noise(at.xy*3.7)-.7)*(1.-.5*feet));
+  // A yard with trodden ways has green ground at its rim, where it meets the open land.
+  if(feet>0.)bare*=.35;
+  bare*=1.-clamp(kind.y/160.,0.,1.);
+  col=mix(grass(unevenness(),grit),vec3(.041,.036,.034)*(.5+.6*soil)*(.6+.5*soil)*grains(at.xy,foot),bare);
+  if(feet>0.){
+   col=mix(col,gravelled(at.xy,grit)*grains(at.xy,foot),trodden);
+  }
  }else if(k==${M.ballast}){
   float stones=mix(noise(at.xy*21.),.5,smoothstep(20.,70.,depth));
   col=vec3(.034,.031,.031)*(.45+.6*stones+.5*grit)*(.5+.5*n.z);
@@ -193,6 +218,9 @@ void main(){
   }
   vec3 ray=reflect(-v/depth,vec3(0.,0.,1.));
   col=mix(col,vec3(.05,.062,.092)*(.5+1.2*pow(1.-ray.z,2.))*(.8+.4*grit),rail);
+ }else if(k==${M.side}&&kind.z>1.5){
+  // The edge of a street of gravel is gravel too.
+  col=gravelled(at.xy,grit);
  }else if(k==${M.side}){
   col=lit(vec3(.34,.3,.28),n,grit)*(.62+.35*noise(vec2(st.x*.9,seed))+.3*noise(st*vec2(3.,40.)))*(1.-.5*smoothstep(.1,.45,st.y));
  }else if(k==${M.wall}&&u==1){
@@ -276,6 +304,15 @@ void main(){
  if(k==${P.glass})col=vec3(.2,.3,.3);
  if(k==${P.white})col=vec3(.8,.78,.75);
  if(k==${P.stone})col=vec3(.6,.58,.54);
+ if(k==${P.hedge}){
+  // Small leaves, each at its own angle to the light. From afar they run into one.
+  vec2 q=vec2(at.x+at.y*.83,at.z+(at.x-at.y)*.31),wide=fwidth(q);
+  float small=mix(noise(q*23.)*.6+noise(q*51.)*.4,.5,smoothstep(.02,.09,max(wide.x,wide.y))),clump=noise(q*3.1);
+  col=lit(vec3(.115,.135,.085),normalize(n+vec3(0.,0.,.35)),grit)*(.25+1.25*small*small+.45*clump);
+  bare=true;
+  gl_FragColor=seen(col,n);
+  return;
+ }
  col=lit(col,n,grit)*(.6+.45*fibre+.3*(tint-.5));
  if(k==${P.pile}){
   // Weed and barnacles up to the tide.
@@ -309,6 +346,7 @@ void main(){
 }`;
 // Fruit trees and shrubs, a card each that turns to the eye, from the atlas of the town.
 const leafVertex = `
+float herbWide(int k){return ${HERBS.map(([, wide], i) => `k==${i + 1}?${wide.toFixed(2)}:`).join("")}1.;}
 attribute vec4 root;
 attribute vec2 sort;
 attribute vec2 life;
@@ -316,6 +354,7 @@ varying vec3 at;
 varying vec2 uv2;
 varying float tint;
 varying float fir;
+varying float herb;
 varying vec2 plant;
 ${place}
 void main(){
@@ -323,30 +362,65 @@ void main(){
  bool told=sort.x>9.5;
  float kind=told?floor(sort.x)-10.:sort.x,crown=told?fract(sort.x)*40.:0.;
  // The lower boughs of a garden tree.
- bool skirt=kind>4.5;
+ bool skirt=kind>4.5&&kind<6.5,maple=kind>5.5&&kind<6.5;
  if(skirt)kind=1.;
+ // A card of herbs.js, or 0. Each sort there has two plants.
+ herb=kind>9.5?(kind-10.)*2.+1.+step(.5,sort.y):0.;
  fir=kind>1.5?1.:0.;
  // The calendar that it keeps in season.js: of the shrubs, or by its height of the fruit trees.
- plant=vec2(kind>.5&&!skirt?3.:root.w<6.5?1.:fract(root.x*.37)<.4?2.:0.,fract(abs(root.x*3.71+root.y*1.93)));
+ plant=vec2(maple?0.:kind>.5&&!skirt?3.:root.w<6.5?1.:fract(root.x*.37)<.4?2.:0.,fract(abs(root.x*3.71+root.y*1.93)));
  vec2 v=normalize(vec2(cameraPosition.x,-cameraPosition.z)-root.xy+vec2(.0001));
  float grown=told?1.:mix(.45,1.,smoothstep(0.,6.,today-life.x)),h=root.w*grown;
  float wide=crown>.1?crown:h*(kind>1.5?.36+.2*sort.y:kind>.5?1.25:.82);
+ if(herb>.5){
+  // Beyond a stone's throw the colour of the ground stands for them.
+  h*=1.-smoothstep(70.,95.,length(vec3(root.x,root.z,-root.y)-cameraPosition)+20.*fract(sort.y*17.));
+  wide=crown>.1?crown:h*herbWide(int(herb+.5));
+  fir=0.;
+ }
  at=root.xyz+vec3(-v.y,v.x,0.)*position.x*wide;
  at.z+=position.y*h;
  uv2=vec2((floor(sort.y*8.)+position.x+.5)*.125,kind>.5&&kind<1.5?.27+position.y*.73:position.y);
+ if(herb>.5)uv2=vec2((herb-1.+position.x+.5)*.125,position.y);
  tint=sort.y;
  gl_Position=place(vec3(at.x,at.z,-at.y),0.);
- if(today<life.x||today>=life.y)gl_Position=AWAY;
+ if(today<life.x||today>=life.y||h<.02)gl_Position=AWAY;
 }`;
 const leafFragment = `
 varying vec2 uv2;
 varying float tint;
 varying float fir;
+varying float herb;
 varying vec2 plant;
 ${light}${cardGLSL}
+// Long grass follows the drought, and the others the calendar of the brush. The bracken and the
+// weeds die down, which leaves them brown.
+vec3 herbColour(int k,vec4 show,float grit){
+ float own=fract(tint*7.),clump=noise(at.xy*.96),petal=clamp((show.r-show.b)*3.,0.,1.),high=uv2.y;
+ vec3 green=k<3?mix(vec3(.034,.046,.024),vec3(.07,.07,.036),own*.6+.4*high)*sward(own)
+  :k<5?mix(vec3(.022,.04,.022),vec3(.043,.053,.024),own)
+  :k<7?mix(vec3(.018,.032,.024),vec3(.036,.044,.022),own)
+  :mix(vec3(.03,.043,.024),vec3(.055,.056,.028),own);
+ if(k>2){
+  vec4 time=phase(3,plant.y);
+  // Sword fern, blackberry and salal keep their leaves, a little duller in winter.
+  if(k==3||k==5||k==6)green*=mix(vec3(.78,.74,.8),vec3(1.),clamp(time.x-.6*time.y,0.,1.));
+  else green=leafColour(green,3,plant.y,time,clump);
+  if(k==4||k>6)green=mix(vec3(.05,.034,.021),green,smoothstep(.4,.95,time.x));
+ }
+ vec3 col=green*(.22+1.5*pow(show.r,1.6))*(.5+.35*grit+.3*clump)*(.42+.72*high);
+ return mix(col,vec3(.17,.17,.18)*(.6+.4*grit),petal);
+}
 void main(){
  int kind=int(plant.x+.5);
  float spray=1.;
+ if(herb>.5){
+  vec4 show=herbAt(uv2);
+  if(show.a<.4)discard;
+  bare=true;
+  gl_FragColor=seen(herbColour(int(herb+.5),show,noise(at.xy*4.+at.z*3.)),vec3(0.,0.,1.));
+  return;
+ }
  vec4 leaves,time=vec4(1.,0.,0.,0.);
  if(fir>.5)leaves=firAt(uv2);
  else{time=phase(kind,plant.y);spray=cardLeaf(uv2,time,plant.y,leaves);}

@@ -9,7 +9,8 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import { DEEP, dig, felled, lift, patch, patched, PATCH, TRENCH, trenched } from "../src/clearing.js";
 import { base, SEA } from "../src/later/ground/base.js";
-import { pack } from "../src/later/ground/bake.js";
+import { pack, strewn } from "../src/later/ground/bake.js";
+import { span } from "../src/time.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
 import { ENDS } from "../src/later/ground/living.js";
 import { build, squares } from "../src/later/ground/mesh.js";
@@ -166,14 +167,23 @@ for (const record of records) if (record.stairs) {
     return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
   }, false);
   const written = sample ? [] : fs.readdirSync(folder).filter((f) => /^(yards.*|pike-hill)\.json$/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(folder + f))), wanted = written.filter((r) => r.kind === "fence");
-  if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
+  // What a rule strews is packed too, but for what would stand in a house or on a path.
+  let loose = 0;
+  for (const r of written) if (r.kind === "wild") {
+    const all = strewn(r), [start] = span(r), rough = (x, y) => Math.round(x * 4) + "," + Math.round(y * 4), known = new Set(all.map(([kind, x, y]) => kind + "," + rough(x, y)));
+    const kept = yards.filter(([kind, x, y, , , from]) => Math.abs(from - start) < 0.01 && known.has(kind + "," + rough(x, y))).length;
+    assert(kept > 0.5 * all.length && kept <= all.length, `${kept} of ${all.length} plants of ${r.id}`);
+    assert(all.every(([, x, y]) => inside(r.outline, x, y)), "A plant outside of " + r.id);
+    loose += kept;
+  }
+  if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, loose + written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
   for (const r of written) if (r.kind === "bare") for (const [kind, x, y, , , start] of yards) assert(kind > 3 || start >= (r.end ?? Infinity) || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
-  assert(!records.some((r) => ["fence", "plants", "bare"].includes(r.kind)), "Fences and plants stay out of the plan");
+  assert(!records.some((r) => ["fence", "plants", "bare", "wild"].includes(r.kind)), "Fences and plants stay out of the plan");
   // Every sort of plant and fence can be drawn, also those that no record uses yet.
-  const each = [...squares(plan, { yards: [4, 5, 6, 7, 8, 10, 11, 12, 13, 14].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
+  const each = [...squares(plan, { yards: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
   const { leaves, posts } = build(each, plan);
-  assert(leaves.count >= 4 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
+  assert(leaves.count >= 12 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
     year = start + 0.02;
     if (Math.abs(plan.earth(u, v, year) - world.height(u, v)) > 0.1) fault("fence", `${u}, ${v}`);

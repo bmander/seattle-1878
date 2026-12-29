@@ -9,6 +9,8 @@ import { light, lightGLSL } from "./daylight.js";
 import { moon, moonGLSL } from "./moon.js";
 import { lakeAt, lakes } from "./lakes.js";
 import { KINDS, SHEET, cardGLSL } from "./season.js";
+import { herbs } from "./herbs.js";
+import { lawn } from "./grass.js";
 import { meanSkyGLSL } from "./meanSky.js";
 import { sunTrail, sunTrailGLSL } from "./sunTrail.js";
 import { bedOf, unpack as unpackBed } from "./flats/bed.js";
@@ -150,16 +152,18 @@ uniform sampler2D outskirts;
 uniform vec4 reach;
 ${cut}
 `;
-const tame = openedGLSL + `
+const tame = openedGLSL + lawn + `
 // The grass of grass.js as the relief shows it, before the mist.
 vec3 turf(vec2 at,float light){
   float patches=noise(at*.31)+.48*noise(at*1.41)-.74;
   float straw=smoothstep(.2,.94,noise(at*vec2(3.7,1.54))*.46+.54*noise(at*.83)+patches*.3);
+  float foot=footprint(at);
+  straw=mix(straw,.3+.4*straw,.8*close(foot));
   // The colours here are those of the screen, and nothing greys them later as dried() does
   // in the town.
   vec3 now=sward(straw);
   if(season.y>0.)now=mix(vec3(dot(now,vec3(.3,.6,.1))),now,.4);
-  return mix(vec3(.016,.038,.042),vec3(.168,.17,.125),straw)*(.8+.5*light)*pow(now,vec3(1./2.4));
+  return mix(vec3(.016,.038,.042),vec3(.168,.17,.125),straw)*(.8+.5*light)*pow(now*blades(at,foot),vec3(1./2.4));
 }
 // The light of clearLight() on a colour of the relief, which is one of the screen and still
 // goes through the mist. The town and the land around it then brighten together.
@@ -177,7 +181,7 @@ vec3 settled(vec3 col,vec3 p,float h,float light,float tuftAt){
   float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
   // Undergrowth between the trees and on the bluff, like the ground of the town.
   float rim=min(min(st.x,1.-st.x),1.-st.y);
-  vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light)*pow(thicket(tuft),vec3(1./2.4));
+  vec3 scrub=mix(vec3(.046,.052,.036),vec3(.112,.113,.07),tuft)*(.8+.5*light)*pow(thicket(tuft)*blades(at,footprint(at)),vec3(1./2.4));
   // Between the trees the turf of the town goes on past its edge and fades out.
   float past=max(max(at.x-155.,at.y-700.),max(-944.-at.y,-325.-at.x));
   vec3 grass=turf(at,light);
@@ -197,7 +201,7 @@ vec3 tame(vec3 col,vec3 p,float h,float light,float tuftAt){
   vec2 years=since(at+14.*(vec2(noise(at*.11),noise(at.yx*.11+7.))-.5));
   if(max(years.x,years.y)<0.||h<1.)return col;
   float tuft=tuftAt*.6+noise(at*.83)*.4,shade=.8+.5*light;
-  vec3 slash=mix(vec3(.082,.074,.068),vec3(.176,.156,.138),tuft)*shade;
+  vec3 slash=mix(vec3(.082,.074,.068),vec3(.176,.156,.138),tuft)*shade*pow(grains(at,footprint(at)),vec3(1./2.4));
   vec3 open=mix(slash,turf(at,light),smoothstep(1.,6.,years.x+3.*(tuft-.5)));
   col=mix(col,lifted(open),.9*smoothstep(0.,.3,years.x));
   float far=smoothstep(1300.,1750.,length(p-cameraPosition));
@@ -373,7 +377,7 @@ function firs(g) {
 function* sheet() {
   const c = document.createElement("canvas"), g = c.getContext("2d");
   [c.width, c.height] = SHEET.size;
-  for (const [name, draw] of Object.entries({ boughs: () => crowns(g, true), leaves: () => crowns(g, false), firs: () => firs(g) })) {
+  for (const [name, draw] of Object.entries({ boughs: () => crowns(g, true), leaves: () => crowns(g, false), firs: () => firs(g), herbs: () => herbs(g) })) {
     const [x, y, wide, high, scale] = SHEET[name];
     g.save();
     // The trunks begin below the edge.
