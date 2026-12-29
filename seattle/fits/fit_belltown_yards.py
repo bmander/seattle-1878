@@ -54,14 +54,14 @@ def place(e, s):
 SPOTS = [
     (-26, 90, -13.1), (-16, 91, -12.7), (-20, 91, -12.9), (-14.5, 80, -12.4), (-14.5, 70, -12.2), (-27, 97, -13.3), (-15, 100, -12.6), (-16, 110, -12), (-36, 100, -14), (-30, 108, -13), (-24, 84, -13.1),
     (-41, 83, -14.6), (-48, 82, -15), (-44, 98, -14.6), (-48, 98, -15.2), (-48, 108, -15.3), (-48, 117, -15), (-38, 116, -13.6), (-23, 116, -12.2), (-30, 72, -14), (-42, 70, -15.2),
-    (-14.2, 141, -10.4), (-16, 139, -11.2), (-20, 139, -11.4), (-25, 138, -12), (-30, 138, -12.3), (-36, 138, -12.6), (-46, 138, -14.5), (-13.3, 155, -8.2), (-15, 152, -8.9), (-21, 152, -9.8),
+    (-14.2, 141, -10.4), (-16, 139, -11.2), (-18, 135, -11.8), (-22.5, 135, -11.9), (-27.8, 136, -11.8), (-36, 138, -12.6), (-46, 138, -14.5), (-13.3, 155, -8.2), (-15, 152, -8.9), (-21, 152, -9.8),
     (-25, 147, -11.3), (-30, 145, -12), (-46, 152, -15), (-15, 166, -9.2), (-25, 166, -11.8), (-40, 166, -14.8),
     # The fill of Virginia west of Front: its edge to the north, its middle, and the rail fence to the south.
-    (-13.5, 135, -9.0), (-16.2, 135, -9.1), (-19, 134.5, -9.4), (-22.7, 135, -9.5), (-25.1, 135, -9.75), (-29, 133, -11.2), (-32.2, 133, -11.5), (-36, 132, -12.1), (-44, 131, -13.6), (-52, 128, -15.4),
-    (-13.4, 126, -9.8), (-20, 126, -10.2), (-24, 125, -10.6), (-30, 125, -11.5), (-37, 125, -12.7), (-46, 124, -14.1),
+    (-13.8, 130, -9.7), (-17.5, 130, -9.8), (-20.5, 130, -9.95), (-24.6, 130, -10.15), (-27.8, 130, -10.5), (-30.3, 131, -11.4), (-34, 131, -11.8), (-44, 131, -13.5), (-52, 128, -15.3),
+    (-13.6, 124, -10.2), (-24, 124, -10.8), (-34, 124, -12.2), (-46, 124, -14.1),
     (-13.6, 118, -10.7), (-19.6, 118, -11), (-24, 118, -11.4), (-31.5, 118, -12.2), (-38.5, 118, -13.4), (-48, 118, -14.9),
     # The foot of the fill, the hollow before it and the two mounds of earth beside the walk.
-    (-24, 138.5, -11.7), (-28.3, 139, -11.9), (-32, 137, -12.7), (-17, 145, -10.7), (-15.4, 147, -9.7), (-17, 150, -9.8), (-20, 151.5, -10), (-23, 143, -11.6), (-30, 143, -12), (-22, 149.5, -11), (-28, 149, -12),
+    (-17, 145, -10.7), (-15.4, 147, -9.7), (-17, 150, -9.8), (-20, 151.5, -10), (-23, 143, -11.6), (-30, 143, -12), (-22, 149.5, -11), (-28, 149, -12),
 ]
 
 
@@ -71,12 +71,13 @@ def rows():
     def add(id, name, kind, why, guessed=None, **more):
         out.append({'id': id, 'name': name, 'kind': kind} | more | {k: v for k, v in SEEN.items() if k not in more} | {'why': why} | ({'guessed': guessed} if guessed else {}))
     lots = dict(gone=[1893.5, None])
-    ring = [(-12.4, 60), (-12.4, 172), (-30, 178), (-54, 172), (-60, 140), (-60, 80), (-50, 60), (-30, 56)]
+    # Its east side lies under the street, for the fade must not reach the walk.
+    ring = [(-3, 56), (-3, 182), (-30, 184), (-54, 176), (-60, 140), (-60, 80), (-50, 60), (-30, 52)]
     add('Y-belltown-1884', 'Lots at Front and Virginia', 'yard', 'The ground of 1878 lies up to six metres too low here. The spots are the feet of the houses, fences and stumps in photograph BU, and the rough fill of Virginia Street west of Front. The foot of 1725 Front agrees with the view from the shore of 1881. '
         'Nothing tells of filling outside the streets, so the ground keeps this height.', 'the ground between the spots, what lies behind the camera, and the date', outline=[a for e, s in ring for a in place(e, s)], fade=9, step=2,
         spots=[[*place(e, s), z] for e, s, z in SPOTS], **lots)
     del out[-1]['end']
-    bare = [(-12.4, -40), (-12.4, 176), (-75, 176), (-85, 60), (-90, -40)]
+    bare = [(-12.4, -66), (-12.4, 176), (-75, 176), (-90, 60), (-90, -66)]
     add('O-belltown-1884', 'The bluff west of Front Street in photograph BU', 'bare', 'BU looks over this ground, and no firs stand on it. What grew here is given one by one.', 'the end', outline=[a for e, s in bare for a in place(e, s)])
 
     def fence(id, name, style, line, why, guessed):

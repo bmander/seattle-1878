@@ -44,6 +44,9 @@
 
 **Belltown in the autumn of 1882**, from Blanchard to Battery about Front, is measured in Watkins’ plate BE. The camera, the hour and ten heights come from it, and it tells which stores and houses of the map of 1884 were not built yet. [Its page](research/belltown-1882.md) has the table, the shadows and the guesses.
 
+**Front Street at Virginia about 1884** is measured in BU: the new fill and the walk on it, the three gabled houses from 1719 to 1725 Front, the barns and closets behind them and the plank house below Stewart. `src/later/landmarks/belltown-1884.js` has the models and `data/later/ground/yards-belltown-1884.json` the ground. [Its page](research/belltown-1884.md) has the camera, the shadows that give the season and the hour, and the guesses.
+**Pike Street toward the University, about 1883**, is measured in BZ, with CI, CO and CP as a check. `src/later/landmarks/central-school-views.js` has models of ten buildings: two houses on Second, the meat market on Union, three houses on Third, three sheds and huts, and the long house at Seventh and Seneca. `seattle/fits/fit_central_school.py` tests the camera on the map of 1884. [Its page](research/central-school-views.md) has the heights, the fences, the guesses and what is still open, and also what was changed in the view BY from the Central School.
+
 **Pike to Howell, east of Terry**, is measured in BF of about 1892. 59 buildings have their heights from it, and `src/later/landmarks/pike-terry-1892.js` has models of ten, the five homes at Pike and Terry among them. [Its page](research/pike-terry-1892.md) has the camera, the table and the guesses.
 
 **The smaller houses east of the Denny Hotel** have their shapes from CT, BF and BG of about 1892. 67 of them stand with the eaves, roofs, windows and doors that the photographs show on the sides in sight, by `src/later/landmarks/denny-hotel-east-*.js`. The same file set has the plank wall on Terry that says READ THE PRESS, and 22 houses and stores about Fourth and Pike from GM of about 1890. [Its page](research/denny-hotel-east.md) has the tables, and names the houses that cannot be told apart.
@@ -63,6 +66,8 @@
 **Grant Street on the tide flats** is fitted to three views from Beacon Hill, EU of about 1890, EV of about 1898 and EW of 1900. [Its page](research/grant-street.md) has the cameras, 17 measured houses, the shore and what is still open. `seattle/fits/fit_grant_street.py` solves them, and `src/later/landmarks/grant-street.js` has the models.
 
 **The row of views from Beacon Hill** is EX of about 1890 and Wilse’s EY, EZ, FA and FB of about 1898, solved with EU and EV. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
+
+**Twelfth Avenue South and the slope below it** are fitted to EX, FA and GA, a print of about 1887 from the same hill, solved together. [Their page](research/twelfth-avenue-south.md) has the cameras, the houses and what is open. `seattle/fits/fit_twelfth_avenue_south.py` solves them, `house_feet` in `data/grades.json` lowers the slope of Beacon Hill east of the avenue, and `src/later/landmarks/twelfth-avenue-south.js` has the models.
 
 **The south flats** have five views of 1896 to about 1903, FC to FG, with the Bay View Brewery from the hill, the elevator by the bay and Spokane Avenue. FC to FF are weaker than most, and [their page](research/south-flats.md) says how weak. `seattle/fits/fit_south_flats.py` and `fit_tide_flats_1896.py` solve them.
 

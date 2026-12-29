@@ -2,7 +2,7 @@
 // on every screen and lies as the lens of the walk sees it, and a bar that knows all files.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { downloads } from "../src/entry/downloads.js";
 import { HIGH, LETTER, WIDE } from "../src/entry/size.js";
 import { skyAt } from "../src/entry/sky.js";
@@ -13,7 +13,9 @@ import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../sr
 import { threshold } from "../src/places.js";
 import { GROWN, REBUILT, START, START_HOUR } from "../src/years.js";
 import { whole } from "../src/survey/controls.js";
-import { lean } from "../src/survey/lean.mjs";
+import { laterMarks, lean } from "../src/survey/lean.mjs";
+import { fill } from "../src/survey/marks.js";
+import { views } from "../src/survey/controls.js";
 
 const html = readFileSync("dist/index.html", "utf8"), read = (file) => JSON.parse(readFileSync(file, "utf8"));
 // The walk begins at the camera of the photograph and on its date, or the town would jump.
@@ -86,6 +88,19 @@ assert(first.find(([file]) => file === "viewer.js")[1] < 800e3, "The viewer star
 for (const q of JSON.parse(readFileSync("data/later/photographs.json", "utf8")).photos) {
   const got = whole(JSON.parse(JSON.stringify(lean(q))));
   got.marks.forEach((m, i) => assert(Math.hypot(m.fit[0] - q.marks[i].fit[0], m.fit[1] - q.marks[i].fit[1]) < 5e-5 && Math.abs(m.err - q.marks[i].err) < 0.05, `The page finds mark ${m.i} of ${q.letter} where it is`));
+}
+// The marks of the later photographs come in a file of their own, and are then the same as in the records.
+{
+  const file = JSON.parse(gunzipSync(readFileSync("dist/survey/marks.gz"))), later = views.filter((q) => q.later), bare = later.map((q) => ({ ...q, marks: [], rms: NaN }));
+  assert.deepEqual(file, JSON.parse(JSON.stringify(laterMarks(views))), "The build has written the marks as they are now");
+  fill(file, bare);
+  bare.forEach((q, i) => {
+    assert(q.rms === later[i].rms && q.marks.length === later[i].marks.length && q.marks.length, q.letter + " gets its marks");
+    q.marks.forEach((m, k) => assert(m.id === later[i].marks[k].id && Math.hypot(m.fit[0] - later[i].marks[k].fit[0], m.fit[1] - later[i].marks[k].fit[1]) < 5e-5, m.id));
+  });
+  const early = new Set(views.filter((q) => !q.later).flatMap((q) => q.marks.map((m) => m.id))), only = later.flatMap((q) => q.marks).filter((m) => m.id.length > 6 && !early.has(m.id));
+  const text = ["viewer.js", ...start].map(code).join("");
+  assert(only.length > 100 && !only.some((m) => text.includes(`"${m.id}"`)), "The viewer starts without them");
 }
 for (const [file, size] of rows) {
   assert(existsSync("dist/" + file), file + " is there");

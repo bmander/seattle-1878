@@ -18,6 +18,8 @@
 "sign:city-market": {"name": "Lettering of the City Market", "start": 1872, "end": 1877, "why": "AM and AI show the letters and the bull. M, of 1877 or later, shows the same board bare. The day is a guess. It comes with the shop, S1070."},
 "sign:waddell": {"name": "Board of Waddell and Miles", "start": 1877, "why": "M, of 1877 or later, shows the board on the edge of the roof. AM and AI have none there. The day is a guess.", "end": 1879.7},
 "sign:waddell-high": {"name": "Board of Waddell and Miles, above", "start": 1879.7, "end": 1882.7, "why": "N, and O of January 1880, show the name above STOVES and none on the edge of the roof. The day is a guess."},
+"walk@-311,-576": {"name": "Walk at Front and James", "end": 1886.5, "why": "The planks of 1878 ran round the garden of the Yeslers. DV and DW have a straight walk before the new stores, D-ms-front-south. The day is a guess."},
+"walk@-313,-584": {"name": "Walk at Front and James", "end": 1886.5, "why": "The planks of 1878 ran round the garden of the Yeslers. DV and DW have a straight walk before the new stores, D-ms-front-south. The day is a guess."},
 "walk:mill-shops": {"name": "Walk before the shops on Mill Street", "start": 1870, "end": 1882.7, "why": "D shows it. It comes and goes with the shops."},
 "cover:mill": {"name": "Cover over the walk on Mill Street", "start": 1876, "end": 1889.43, "why": "D, of about 1874, looks along this walk and shows no posts. E, of January 1878, and K have the cover. The start is a guess."},
 "poles": {"name": "Telegraph poles", "start": 1864.8, "why": "The telegraph reached Seattle in October 1864."},
@@ -62,5 +64,12 @@
 "fence@-253,-515": {"name": "Fence on Cherry Street", "end": 1879.83, "why": "It stood where the shops west of Second and Cherry came, which the map of 1884 shows. The day is that of the first of them, a guess."},
 "fence@-232,-521": {"name": "Fence on Second Street", "end": 1879.83, "why": "It stood on the ground of the house at Second and Cherry, which the map of 1884 shows. The day is a guess."},
 "tree@-206,-298": {"name": "Street tree", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no tree there. The day is that of the first building work, a guess."},
-"yard@-206,-298": {"name": "Yard plant", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no plant like it there. The day is that of the first building work, a guess."}
+"yard@-206,-298": {"name": "Yard plant", "end": 1880.8, "why": "It grew where the bank and the wall of the Stetson and Post Block came. EF and EG show no plant like it there. The day is that of the first building work, a guess."},
+"fence@-274,324": {"name": "Boards north of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-269,340": {"name": "Fence of the yard north of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-221,268": {"name": "Boards on the west side of Second", "start": 1872.2, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-255,260": {"name": "Boards on the lane south of Pike", "start": 1875.97, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"fence@-261,257": {"name": "Boards on the lane south of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, looks over this ground and has none of these boards. The day they went is a guess."},
+"walk@-258,322": {"name": "Plank walk on the north side of Pike", "start": 1874.78, "end": 1883.3, "why": "BZ, of about 1883, has churned earth here and no planks. The day they went is a guess."},
+"walk@-258,305": {"name": "Plank walk on the south side of Pike", "start": 1875, "end": 1883.3, "why": "BZ, of about 1883, has a wider walk here at another height, R-pike-1. The day it came is a guess."}
 }

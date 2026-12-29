@@ -1,5 +1,6 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
+import { loadMarks } from "./marks.js";
 import { pixelsOf } from "./pointing.js";
 import { loadPrecision, quality } from "../precision/load.js";
 import { edges, pathOf } from "./silhouette.js";
@@ -393,6 +394,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     }
   }
   // The line about the measurements of the photograph or of a mark.
+  let marked = photos.every((photo) => photo.marks.length);
   function measured(p) {
     const local = q.credit || q.library;
     if (p) return (local ? "Local fit" : p.modeled ? "Modeled feature" : "Reference only")+" · "+p.err.toFixed(1)+" px error";
@@ -400,6 +402,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     if (wharfSite) return wharfSite.id+" · "+wharfSite.name+" · estimated"+
       (wharfSite.ridgePicks ? " · "+wharfSite.ridgePicks[q.letter][3] : "")+
       (wharfSite.id==="S485" ? " · "+stacy[q.letter].status : "");
+    if (!q.marks.length) return "";
     if (local) return q.marks.length+" local picks · "+q.rms.toFixed(q.credit ? 1 : 2)+" px RMS";
     if (q.localFit) return "30 local image picks · 1 Viewfinder anchor";
     return q.marks.length+" measurements · "+q.rms.toFixed(2)+" px RMS";
@@ -479,6 +482,27 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     if (split && SUBJECTS[named]?.label) $("mix").value=50;
     crop(...framing(framed));
   }
+  // The marks of the photograph on the scan and in the list.
+  function pinned() {
+    $("pins").replaceChildren();
+    $("feature").replaceChildren(new Option("Inspect a landmark…", ""));
+    for (const [k, p] of q.marks.entries()) {
+      const el = document.createElement("span");
+      el.dataset.idx = k;
+      el.innerHTML = "<i></i><b></b>";
+      $("pins").append(el);
+    }
+    for (const p of [...q.marks].sort(
+      (a, b) => Number(b.modeled) - Number(a.modeled) || a.name.localeCompare(b.name),
+    )) {
+      const related = photos
+        .filter((t) => t !== q && t.marks.some((m) => m.id === p.id))
+        .map((t) => t.letter);
+      $("feature").add(
+        new Option(p.name + (related.length ? "  ·  " + related.join(" ") : ""), p.id),
+      );
+    }
+  }
   function open(i, id = null, fly = false, match = null, site = building) {
     spot = match;
     if (spot && active) details(false);
@@ -495,6 +519,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     active = true;
     idx = (i + photos.length) % photos.length;
     q = photos[idx];
+    const photo = q;
     // Follow the building through the photographs that show it.
     building = spot ? null : site;
     subject = building && shows(building, idx) ? building : null;
@@ -541,30 +566,26 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("coords").textContent =
       q.lat.toFixed(6) + "°, " + q.lng.toFixed(6) + "°  ·  " + q.alt.toFixed(1) + " m";
     $("lens").textContent = q.fov.toFixed(1) + "° horizontal field of view";
-    $("pins").replaceChildren();
-    $("feature").replaceChildren(new Option("Inspect a landmark…", ""));
-    for (const [k, p] of q.marks.entries()) {
-      const el = document.createElement("span");
-      el.dataset.idx = k;
-      el.innerHTML = "<i></i><b></b>";
-      $("pins").append(el);
-    }
-    for (const p of [...q.marks].sort(
-      (a, b) => Number(b.modeled) - Number(a.modeled) || a.name.localeCompare(b.name),
-    )) {
-      const related = photos
-        .filter((t) => t !== q && t.marks.some((m) => m.id === p.id))
-        .map((t) => t.letter);
-      $("feature").add(
-        new Option(p.name + (related.length ? "  ·  " + related.join(" ") : ""), p.id),
-      );
-    }
+    pinned();
     $("matches").textContent = "Show controls";
     for (const [n, btn] of [...$("shots").children].entries())
       btn.setAttribute("aria-pressed", n === idx);
     const keep = $("pinsOn").checked;
     inspect(id);
     if (!id && keep) $("pins").hidden = !($("pinsOn").checked = true);
+    // Those of the later photographs come after the first of them is open, see marks.js.
+    if (!marked) loadMarks().then(() => {
+      marked = true;
+      if (!active || photos[idx] !== photo) return;
+      pinned();
+      if (id && !selected && q.marks.some((m) => m.id === id)) inspect(id);
+      else {
+        const p = q.marks.find((m) => m.id === selected);
+        $("feature").value = selected || "";
+        $("metric").textContent = measured(p);
+        crop(left + 0.5 / scale, top + 0.5 / scale, scale);
+      }
+    }, (error) => console.error(error));
     resize();
     show(q,fly);
     desk.follow(building, { i: idx, photo: q });

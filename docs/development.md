@@ -126,6 +126,8 @@ Use **Run workflow** on `main` to republish without a new commit. Check [revisio
 
 ## The maps of quality
 
+The marks of the photographs after 1878 are not in the viewer. `src/survey/marks.js` fetches them from `survey/marks.gz` when somebody opens a photograph or a control point on the map. So a new camera may have as many marks as it needs.
+
 `src/precision/` works out [how precise and how detailed the scene is](precision.md) in the build and writes `dist/survey/precision.gz` (0.19 MB), which loads when somebody opens the dialog about the walk, the details of a photograph, or the control points or a photograph on the map, and `dist/survey/quality.gz` (0.29 MB) with every building, for the dialog alone. `network.mjs` solves the control points, `cameras.mjs` works out how well each camera is placed, `buildings.mjs` gives each building its error, `parts.mjs` takes the models apart and `detail.mjs` counts what was made for each building, `map.mjs` the squares, `ratings.mjs` the photographs, and `panel.js` shows them. New marks, photographs and records need no list. The numbers that cannot be measured are in `data/precision.json`. Taking the models apart takes about ten seconds, and the build keeps the answer in `build/parts/` until a model or a record changes. `npm run precision` says what to work on next, and `node test/check-precision.mjs` checks all of it.
 
 ## Photographs page

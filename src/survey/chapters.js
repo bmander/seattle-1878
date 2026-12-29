@@ -9,12 +9,15 @@ export const titles = {
   "denny-hill-south": "Looking south from Denny Hill",
   "hill-houses": "House studies on the hill",
   "front-and-stewart": "Front and Stewart",
+  "belltown-1882": "Belltown from the hill at Lenora, autumn 1882",
+  "belltown-1884": "Front Street at Virginia, about 1884",
   "stewart-124": "Who lived at 124 Stewart?",
   "pike-coal-wharf": "The coal wharf at Pike Street",
   "denny-residence": "The Denny residence near Union",
   "beach-below-front": "The beach below Front Street",
   "union-street": "Union Street north of the university",
   "campus-gardens": "Gardens and houses between campus and the bay",
+  "central-school-views": "Pike Street toward the university, about 1883",
   "campus-cottage": "The campus cottage in AB",
   "horton-home": "The home of Dexter Horton, about 1888",
   "third-avenue-school": "Third Avenue schoolhouse",
@@ -68,6 +71,7 @@ export const titles = {
   "sammis-studio": "Inside the gallery of Sammis, 1864",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
+  "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
 };
@@ -102,6 +106,7 @@ export function chapters(site) {
   if (id === "S000") add("third-avenue-school");
   if (id === "S377") add("campus-cottage");
   if (id === "S371") add("horton-home");
+  if (["S285", "S286", "S849"].includes(id)) add("central-school-views");
   if (id === "S141") add("occidental-hotel");
   if (["S104","S105","S382","S500","S509","S510","S511"].includes(id)) add("mill-street");
   if (id === "S143") add("occidental-livery");

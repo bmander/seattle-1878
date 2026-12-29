@@ -10,16 +10,16 @@ The pictures do not carry dates that can be trusted, but things in them do.
 |---|---|---|
 | EB | the first horse car, and an open lot west of the corner building | autumn of 1884 |
 | ED | deep snow, the bank corner across from the hotel | January 1885 |
-| DU | a board of the Daily Times, which began on May 3, 1886. No rail on the walk. The lot still open | late 1886 |
-| DV | bills for I. W. Baird's Minstrels. No rail. The lot still open. A bare tree | winter of 1886 to 1887 |
-| DW | bills for Nellie Boyd in Passion's Slave. The rail | March 1887 |
+| DU | a board of the Daily Times, which began on May 3, 1886. The sign of F. C. Young on the rail. The lot still open | late 1886 |
+| DV | bills for I. W. Baird's Minstrels. The board of the Daily Times and the sign of Young, as in DU. No new front beside Yesler Hall. A bare tree | winter of 1886 to 1887 |
+| DW | bills for Nellie Boyd in Passion's Slave. The board and the sign are gone. The new front beside Yesler Hall | March 1887 |
 | DX | barrels and a heap of earth in the street before the open lot | summer of 1887 |
 | DY | the Miles store on that lot | end of 1887 |
 | EA | the store, its steps and signs. The hotel being made longer | early 1888 |
 | DZ | the Korn Building at South Second | June 1889 |
 
 * **DW is the only one with a day.** [The Post-Intelligencer of March 20, 1887](https://www.loc.gov/resource/sn83045611/1887-03-20/ed-1/?sp=8) has Nellie Boyd at Frye's Opera House from March 23 to 25, with Passion's Slave on the first evening.
-* **DV is open.** Baird's company is in the paper on May 21, 1885, on June 9, 1887, and on March 1, 1888. The first is early for the three stores in the picture. The other two are after DW, and DV has no rail yet. So there may have been a visit that was not found.
+* **DV is open.** Baird's company is in the paper on May 21, 1885, on June 9, 1887, and on March 1, 1888. The first is before the Daily Times, whose board hangs in the picture. The other two are after DW, which has a front beside Yesler Hall that DV does not have yet. So there may have been a visit that was not found.
 * **DX is open.** A bill on the pole begins with MONDAY. The rest was not read.
 
 ## The cameras
@@ -44,7 +44,7 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **The low house with the bills, XA0009, and the drug store, XA0008.** Both are in EA only.
 * **The bank corner, XA0007.** Two floors of wood with a cut corner, a deep cornice on brackets, two urns and a tall sign on the roof. In DX the words UNION TICKET OFFICE are over the corner door, and the lawyers Peterson and Faden have the window above.
 * **The frame block, XA0011.** ED has a light front of two floors beside it, with one cornice over some 20 m. It stands on the ground of 17 Mill Street.
-* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it.
+* **The Occidental Grocery, XA0012.** The model is that of 1880. It was moved to the later line of the street with its neighbours, for no later picture shows it. The camera of DW stands 2.4 m over the floor of its balcony, and the picture was probably taken from there. So its front is set behind that camera.
 * **The furniture store, XA0013.** The map has it clad in iron, and EA has FURN on a sign over the walk.
 * **The Korn Building, XA0010.** Three floors of brick at the corner of South Second, with a cut corner and a porch. DZ was taken on the day before the fire, from the corner across.
 
@@ -61,6 +61,11 @@ The error is the root of the mean square. To test the fit, each house was left o
 * **604 and 606, XA0002 and XA0003.** A plain front with the board of a dress maker, and a front with a cornice in two steps.
 * **608 and 610, XA0004.** Low shops of 1878 with new fronts under one roof over the walk.
 * **The Masonic Hall, XA0005.** The hall of 1878 with a false front, two cornices and a pediment.
+* **The walk of the bank corner, XA0017.** A pole with six arms, a clock on an arm, the sign of a piano store, that of Booth & Briscoe, searchers of records, a white lamp and a booth. DU and DV have a board of the Daily Times too. The clock and the board meet within 3 pixels in DU, DV and DW. The first letter of Booth is hidden and is a guess.
+* **The poles of Front Street, V-ms-front.** The second and the third stand within a pixel of their places in DU, DV and DW.
+* **Front Street 612 to 616, XA0015.** One stepped front of boards on the shops of 1878, S506 to S508. DV and DW both have it. Its ends and its step are within 3 pixels of the edges of those shops.
+* **The new front of Yesler Hall, XA0016.** DW has it and DV does not, so it was built in the winter of 1886 to 1887. Its width and the side to Cherry Street are guesses.
+* **Front Street 56 to 60, LK0010 to LK0012.** Drawn anew: a cove with ribs under a slope of tin, narrow windows in groups, and a small gable on no. 59. DW, DY and EC put the fronts 1 to 3.5 m farther west than the maps and the side walls 1 to 2.6 m farther north. CC has the back of the row 3 m farther north too. CO and CP have the back walls on the line of the map.
 * **The curb, XA0006.** A dark pole, a pale one with five arms, a third with arms both ways, a lamp on a base of brick, a ramp, and a tree cut back to two stems.
 
 ## What is guessed
@@ -74,4 +79,6 @@ The error is the root of the mean square. To test the fit, each house was left o
 
 * The two corners of the hotel that lie farther up Mill Street are 4 to 7 pixels off in DX and EA. Both cameras want the hotel shorter there.
 * DU, EB and EC were not solved again.
-* Front Street north of the Masonic Hall follows the maps.
+* **Front Street 61 to 66, LK0013 to LK0016**, should move with 56 to 60. DW and DY have the gable of the Safe Deposit Building at (-332.2, -486.0), and the south side of the bay window of no. 63 at (-332.1, -479.5). The scene has them 3 to 4 m farther east and south. Number 61 has its new south wall and front line. Its north wall and the others stand by the map, for they belong to another part of the work.
+* Front Street beyond Cherry follows the maps.
+* **Mill and Commercial.** S105, the corner of 1878, ended in 1889 in the scene. EA has a low drug store there and the map of 1888 has other houses, so it ends in 1886.4 now. The day is a guess.
