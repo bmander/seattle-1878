@@ -34,7 +34,7 @@
 
 **The City Hall, called the Katzenjammer Castle,** is fitted to six photographs, EO of 1882 to ET of about 1902. `seattle/fits/fit_city_hall.py` solves them together with the sizes, and `src/later/landmarks/city-hall.js` has the court house of 1882 and what the city built against it, in three states. [Its page](research/city-hall.md) has the measurements, the dates and the guesses.
 
-**Newell's mill in South Seattle** is fitted to EK of about 1902. `seattle/fits/fit_newell.py` solves the camera and the heights, and `src/later/landmarks/newell-mill.js` has the mill, its sheds and its planing mill. [Its page](research/newell-mill.md) has the measurements, the date and the guesses.
+**Newell's mill in South Seattle** is fitted to EK of about 1902. `seattle/fits/fit_newell.py` solves the camera and the heights, and `src/later/landmarks/newell-mill.js` has the mill, its sheds and its planing mill. `fit_south_seattle_mill.py` reads the lumber of the yard. [Its page](research/newell-mill.md) has the measurements, the date and the guesses.
 
 **The Bay View Brewery** and the trestle of the South Canal are fitted to EL, EM, EN and FC of about 1900 to 1902. `seattle/fits/fit_bay_view.py` solves the cameras together, `src/later/landmarks/bay-view.js` has the models, and `seattle/fits/bay_view_ground.py` writes the yard and the hill into `data/later/ground/yards-south-seattle.json`. The walls and heights of the brewery are measured. The shape of the hill away from the two cameras on it is a guess. [Its page](research/bay-view-brewery.md) has the measurements and the guesses.
 
@@ -58,7 +58,7 @@
 
 **The row of views from Beacon Hill** is EX of about 1890 and Wilse’s EY, EZ, FA and FB of about 1898, solved with EU and EV. [Their page](research/beacon-frames.md) has the cameras and the cottages of Twelfth Avenue South. `seattle/fits/fit_beacon_frames.py` solves them.
 
-**The south flats** have five views of 1896 to about 1903, FC to FG, with the Bay View Brewery from the hill, the elevator by the bay and Spokane Avenue. FC to FF are weaker than most, and [their page](research/south-flats.md) says how weak. `seattle/fits/fit_south_flats.py` and `fit_tide_flats_1896.py` solve them.
+**The south flats** have five views of 1896 to about 1903, FC to FG, with the Bay View Brewery from the hill, the elevator by the bay and Spokane Avenue. FC to FE are weaker than most, FF holds its lens and direction but not its place along Grant Street, and [their page](research/south-flats.md) says how weak. `seattle/fits/fit_south_flats.py` and `fit_tide_flats_1896.py` solve them.
 
 **The Russell** at Third and Cherry is fitted to a photograph of its front of 1901, and its cornice to a view of July 1889. [Its page](research/russell.md) has the measurements. `seattle/fits/fit_russell.py` solves the camera and the front, and `src/later/landmarks/russell.js` has the model.
 
