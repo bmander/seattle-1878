@@ -413,11 +413,15 @@ def harbour():
             q = [[mid[0]+half*np.cos(w), mid[1]+half*np.sin(w)] for w in t]
             p.plane([[*q[0], MADE-.5], [*q[1], MADE-.5], [*q[1], MADE+high], [*q[0], MADE+high]], 'boards/brown')
             p.plane([[*q[0], MADE+high], [*q[1], MADE+high], [*mid[:2], MADE+high+1.2]], 'tarroof/tar')
+        for v in (157.7, 160.8, 163.9):
+            for k in range(9):
+                u = 71.7+k*1.65
+                p.plane([at_east(fd, *a, -649.8) for a in ((u, v+.65), (u+1.15, v+.65), (u+1.15, v-.65), (u, v-.65))], 'plain/white')
         for v, thick in ((152, .7), (160.5, 2.5), (166, 3)):
             p.beam(at_east(fd, 86, v, -650), at_east(fd, 100 if v == 152 else 95.5, v, -650), 3 if v > 155 else .6, thick, 'plain/brown')
         p.beam(at_east(fd, 100, 151.5, -650), at_east(fd, 100, 158, -650), .5, .5, 'plain/brown')
         return p.at
-    lone('XB0232', 'Tank beside the tall dark building', SEEN_1901, 'A round dark tank stands at the north side of XB0249 in FD, with a beam between the two.', 'start, that it is round, and what it was', ['photograph FD'], tank)
+    lone('XB0232', 'Tank and rows of lights of the tall dark building', SEEN_1901, 'A round dark tank stands at the north side of XB0249 in FD, with a beam between the two. Three rows of pale squares cross the front of XB0249.', 'start, that the tank is round, what it was, and that the squares are windows, nine in a row', ['photograph FD'], tank)
 
     def chute(p):
         p.at = np.array([*scene(-100, -2038), MADE])
@@ -463,7 +467,7 @@ def harbour():
     def heaps(p):
         p.at = np.array([*scene(-330, -2330), MADE])
         for u, v, wide in ((84, 179, 3), (89, 178.5, 3), (95, 178, 2.5), (105, 178.5, 5), (110.5, 178, 3), (116, 179, 4), (121, 178.5, 3), (127, 179.5, 5), (134, 180, 5), (143, 180.5, 5), (156, 181, 6), (165, 181, 7), (170, 180.5, 5), (184, 181.5, 7), (193, 181, 3), (204, 182.5, 8)):
-            p.beam(fd.on(u-wide/2, v+1, MADE)+[0, 0, .8], fd.on(u+wide/2, v+1, MADE)+[0, 0, .8], 3, 1.8, 'plain/canvas')
+            p.beam(fd.on(u-wide/2, v+1, MADE)+[0, 0, .8], fd.on(u+wide/2, v+1, MADE)+[0, 0, .8], 3, 1.8, 'plain/white')
         return p.at
     lone('XB0267', 'Pale heaps on the made land', SEEN_1901, 'A row of pale heaps lies on the bare land in FD.', 'start, the depth of the heaps, and what they are', ['photograph FD'], heaps)
 
