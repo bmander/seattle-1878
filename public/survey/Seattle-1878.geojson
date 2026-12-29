@@ -767,6 +767,30 @@
         47.60391303
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33439135,
+        47.60390336
+       ],
+       [
+        -122.33436892,
+        47.60391303
+       ],
+       [
+        -122.33441287,
+        47.60395968
+       ],
+       [
+        -122.3344353,
+        47.60395001
+       ],
+       [
+        -122.33439135,
+        47.60390336
+       ]
+      ]
      ]
     ]
    },
@@ -777,7 +801,7 @@
     "stage": "control",
     "control_ids": "UWTQNUPEIKKIS",
     "views": "F S AH AJ AL AZ",
-    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain. The foot of the wall and the steps to the door are hidden by trees. The steps are a guess.",
+    "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. S and F show a lower part across the front under a dark lean-to roof, white, with one window. Its south end, the door and the foot of the wall are hidden by trees. The junction at the rear is uncertain.",
     "source": ""
    }
   },
@@ -1163,24 +1187,24 @@
      [
       [
        [
-        -122.33510457,
-        47.60375846
+        -122.33512707,
+        47.60374988
        ],
        [
-        -122.33498118,
-        47.60381162
+        -122.33503341,
+        47.60379023
        ],
        [
-        -122.33503626,
-        47.60387009
+        -122.33508558,
+        47.6038456
        ],
        [
-        -122.33515965,
-        47.60381693
+        -122.33517923,
+        47.60380525
        ],
        [
-        -122.33510457,
-        47.60375846
+        -122.33512707,
+        47.60374988
        ]
       ]
      ]
@@ -1193,7 +1217,7 @@
     "stage": "control",
     "control_ids": "J2PLBFEMYRFBU",
     "views": "F G S",
-    "notes": "G and S show the gable reaching over a deep porch that turns along the south wall, with a gangway from the plank walk over the low lot. Point 327 is the tip of the gable. S gives the floor. The depth of the house is an estimate.",
+    "notes": "G and S show a gable with two tall windows, a porch before it with a deep white board at its edge, and the porch turning along the south wall. Point 327 is the tip of the gable. S gives the floor, the posts and the end of the ridge. The door and the gangway from the plank walk are guesses.",
     "source": ""
    }
   },
@@ -1206,24 +1230,24 @@
      [
       [
        [
-        -122.33500511,
-        47.60365441
+        -122.33502339,
+        47.60364653
        ],
        [
-        -122.3349119,
-        47.60369457
+        -122.33496058,
+        47.6036736
        ],
        [
-        -122.33495177,
-        47.6037369
+        -122.33500045,
+        47.60371592
        ],
        [
-        -122.33504498,
-        47.60369674
+        -122.33506327,
+        47.60368886
        ],
        [
-        -122.33500511,
-        47.60365441
+        -122.33502339,
+        47.60364653
        ]
       ]
      ]
@@ -1236,7 +1260,7 @@
     "stage": "control",
     "control_ids": "EOKUSYSLQNH66",
     "views": "F G S",
-    "notes": "The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.",
+    "notes": "The narrow attic sash sits above a shallow full-width porch. S and F show two windows and a door at the right behind it. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326. S shows the ridge end about 6 m behind the front.",
     "source": ""
    }
   },
@@ -8257,24 +8281,24 @@
      [
       [
        [
-        -122.33481676,
-        47.59866826
+        -122.3348113,
+        47.59866866
        ],
        [
-        -122.33474893,
-        47.59866826
+        -122.33475172,
+        47.59866866
        ],
        [
-        -122.33474893,
-        47.59873751
+        -122.33475172,
+        47.59873549
        ],
        [
-        -122.33481676,
-        47.59873751
+        -122.3348113,
+        47.59873549
        ],
        [
-        -122.33481676,
-        47.59866826
+        -122.3348113,
+        47.59866866
        ]
       ]
      ]
@@ -8287,7 +8311,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL AQ",
-    "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated from the ground about it.",
+    "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated.",
     "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
    }
   },
@@ -8300,24 +8324,24 @@
      [
       [
        [
-        -122.33460729,
-        47.59881081
+        -122.33460968,
+        47.59880924
        ],
        [
-        -122.33460729,
-        47.59876404
+        -122.33460968,
+        47.59876166
        ],
        [
-        -122.33454213,
-        47.59876404
+        -122.33454239,
+        47.59876166
        ],
        [
-        -122.33454213,
-        47.59881081
+        -122.33454239,
+        47.59880924
        ],
        [
-        -122.33460729,
-        47.59881081
+        -122.33460968,
+        47.59880924
        ]
       ]
      ],
@@ -8354,7 +8378,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL AQ",
-    "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. It is known only from these two views, of about 1881 and 1883, so it may be a few years newer than 1878.",
+    "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. The foot of its south wall is at 1143 in AL, height -50.2. It is a small outbuilding known only from these views of 1881 and 1883. The print of 1878 does not draw it.",
     "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU"
    }
   },
@@ -8410,24 +8434,24 @@
      [
       [
        [
-        -122.33402345,
-        47.59853739
+        -122.33401394,
+        47.59853573
        ],
        [
-        -122.33399286,
-        47.59853739
+        -122.33398135,
+        47.59853573
        ],
        [
-        -122.33399286,
-        47.59856077
+        -122.33398135,
+        47.59856154
        ],
        [
-        -122.33402345,
-        47.59856077
+        -122.33401394,
+        47.59856154
        ],
        [
-        -122.33402345,
-        47.59853739
+        -122.33401394,
+        47.59853573
        ]
       ]
      ]
@@ -8440,7 +8464,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880, so it may be newer than 1878.",
+    "notes": "Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8453,24 +8477,24 @@
      [
       [
        [
-        -122.33404348,
-        47.59853759
+        -122.33405053,
+        47.59853911
        ],
        [
-        -122.3340382,
-        47.59860901
+        -122.33404563,
+        47.59860549
        ],
        [
-        -122.33420158,
-        47.59861454
+        -122.33419958,
+        47.59861069
        ],
        [
-        -122.33420686,
-        47.59854312
+        -122.33420448,
+        47.59854431
        ],
        [
-        -122.33404348,
-        47.59853759
+        -122.33405053,
+        47.59853911
        ]
       ]
      ]
@@ -8483,7 +8507,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there.",
+    "notes": "The dark board building at the left of AS. Two narrow troughs of boards lie on its shingles, and a tall stovepipe stands near the far end. Two tall windows face the street along King. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8496,24 +8520,24 @@
      [
       [
        [
-        -122.33394232,
-        47.59852435
+        -122.33391812,
+        47.59852304
        ],
        [
-        -122.33392237,
-        47.59852435
-       ],
-       [
-        -122.33392237,
-        47.59853784
+        -122.33391812,
+        47.59853249
        ],
        [
         -122.33394232,
-        47.59853784
+        47.59853249
        ],
        [
         -122.33394232,
-        47.59852435
+        47.59852304
+       ],
+       [
+        -122.33391812,
+        47.59852304
        ]
       ]
      ]
@@ -8625,24 +8649,24 @@
      [
       [
        [
-        -122.33455144,
-        47.59932969
+        -122.33448533,
+        47.59937475
        ],
        [
-        -122.33446765,
-        47.59932969
+        -122.33445421,
+        47.59937475
        ],
        [
-        -122.33446765,
-        47.59940794
+        -122.33445421,
+        47.59941793
        ],
        [
-        -122.33455144,
-        47.59940794
+        -122.33448533,
+        47.59941793
        ],
        [
-        -122.33455144,
-        47.59932969
+        -122.33448533,
+        47.59937475
        ]
       ]
      ]
@@ -8655,7 +8679,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL",
-    "notes": "Low dark south face across Jackson in AL. Position estimated to the west of the Peiser sightline.",
+    "notes": "A small board shed with a pale roof that falls west, behind the Felker House in AL. Its foot gives the place, to about 5 metres along the line of sight.",
     "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW"
    }
   },
@@ -8711,24 +8735,24 @@
      [
       [
        [
-        -122.33292607,
-        47.59846126
+        -122.33291966,
+        47.59846105
        ],
        [
-        -122.33292385,
-        47.59839472
+        -122.33291746,
+        47.59839505
        ],
        [
-        -122.33260736,
-        47.59839954
+        -122.33260301,
+        47.59839984
        ],
        [
-        -122.33260958,
-        47.59846608
+        -122.3326052,
+        47.59846584
        ],
        [
-        -122.33292607,
-        47.59846126
+        -122.33291966,
+        47.59846105
        ]
       ]
      ]
@@ -8754,24 +8778,24 @@
      [
       [
        [
-        -122.3321981,
-        47.59828735
+        -122.33219809,
+        47.59828726
        ],
        [
         -122.33236301,
-        47.59828735
+        47.59828726
        ],
        [
         -122.33236301,
-        47.59799054
+        47.59799045
        ],
        [
-        -122.3321981,
-        47.59799054
+        -122.33219809,
+        47.59799045
        ],
        [
-        -122.3321981,
-        47.59828735
+        -122.33219809,
+        47.59828726
        ]
       ]
      ]
@@ -8784,7 +8808,7 @@
     "stage": "control",
     "control_ids": "4I6GZQHEPUJ5G",
     "views": "AQ AS AT AU",
-    "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end, which is left out. The print does not draw it, so it shows only with the photographs of 1880 and later.",
+    "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 draws open water south of the track here, and W, of 1877 to 1879, sees only trees in this direction. It therefore shows only with the photographs of 1880 and later.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8797,24 +8821,24 @@
      [
       [
        [
-        -122.33272608,
-        47.59822754
+        -122.33283308,
+        47.59828159
        ],
        [
-        -122.33272608,
-        47.5982824
+        -122.33283308,
+        47.59822744
        ],
        [
-        -122.33283248,
-        47.5982824
+        -122.33272655,
+        47.59822744
        ],
        [
-        -122.33283248,
-        47.59822754
+        -122.33272655,
+        47.59828159
        ],
        [
-        -122.33272608,
-        47.59822754
+        -122.33283308,
+        47.59828159
        ]
       ]
      ]
@@ -8827,7 +8851,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The board shed right of the tracks in AS, on the lumber deck. The print does not draw it, so it shows only with the photographs of 1880 and later.",
+    "notes": "The board shed right of the tracks in AS of October 1880, on the lumber deck. The print of 1878 draws no building beside the track here, so it shows only with the photographs of 1880 and later.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -8840,24 +8864,24 @@
      [
       [
        [
-        -122.33265826,
-        47.59817357
+        -122.33273692,
+        47.59821207
        ],
        [
-        -122.33265826,
-        47.59821045
+        -122.33273692,
+        47.59817375
        ],
        [
-        -122.33273805,
-        47.59821045
+        -122.33265726,
+        47.59817375
        ],
        [
-        -122.33273805,
-        47.59817357
+        -122.33265726,
+        47.59821207
        ],
        [
-        -122.33265826,
-        47.59817357
+        -122.33273692,
+        47.59821207
        ]
       ]
      ]
@@ -8870,7 +8894,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "The small white building behind the board shed in AS. Its use is inferred. The print does not draw it, so it shows only with the photographs of 1880 and later.",
+    "notes": "The small white building behind the board shed in AS of October 1880. Its use is inferred. The print of 1878 does not draw it, so it shows only with the photographs of 1880 and later.",
     "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ"
    }
   },
@@ -10850,7 +10874,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S AZ",
-    "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side. The steps to the west door are a guess. The fence hides its foot.",
+    "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. S gives the front: a window and a door in one white frame, a window, and the open end of a side porch under the longer slope of the roof. The south wall behind the porch is a guess, and so are the steps to the west door, whose foot the fence hides.",
     "source": ""
    }
   },
@@ -10863,24 +10887,24 @@
      [
       [
        [
-        -122.33549519,
-        47.60327525
+        -122.3354605,
+        47.60330789
        ],
        [
-        -122.33542789,
-        47.60330424
+        -122.33541788,
+        47.60332626
        ],
        [
-        -122.33544933,
-        47.603327
+        -122.33543682,
+        47.60334636
        ],
        [
-        -122.33551663,
-        47.60329801
+        -122.33547944,
+        47.603328
        ],
        [
-        -122.33549519,
-        47.60327525
+        -122.3354605,
+        47.60330789
        ]
       ]
      ]
@@ -10888,12 +10912,12 @@
    },
    "properties": {
     "id": "S478",
-    "name": "Low shed at the waterline",
+    "name": "Cabin on a float below the log wall",
     "district": "Peterson waterfront",
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "The smallest shed stands lower and further out than its neighbours. The water hides its foundation.",
+    "notes": "The smallest of the row stands on a float. F shows it at high tide with the water at its sill, S at low tide on the beach. It has upright boards and a roof of a few loose planks. No opening shows. Its depth and its back are inferred.",
     "source": ""
    }
   },
@@ -10906,24 +10930,24 @@
      [
       [
        [
-        -122.33541775,
-        47.60324325
+        -122.33542147,
+        47.60324762
        ],
        [
-        -122.33532801,
-        47.60328192
+        -122.33535809,
+        47.60327493
        ],
        [
-        -122.33536017,
-        47.60331605
+        -122.33538453,
+        47.60330299
        ],
        [
-        -122.3354499,
-        47.60327739
+        -122.3354479,
+        47.60327569
        ],
        [
-        -122.33541775,
-        47.60324325
+        -122.33542147,
+        47.60324762
        ]
       ]
      ]
@@ -10936,7 +10960,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.",
+    "notes": "A shed of upright boards on piles, in F and S. A white square under the ridge, a pale patch and a white door at the right show in both. The back is inferred.",
     "source": ""
    }
   },
@@ -10949,24 +10973,24 @@
      [
       [
        [
-        -122.33533754,
-        47.60322507
+        -122.33534734,
+        47.6032271
        ],
        [
-        -122.33525903,
-        47.6032589
+        -122.33529574,
+        47.60324933
        ],
        [
-        -122.33529261,
-        47.60329455
+        -122.33533004,
+        47.60328574
        ],
        [
-        -122.33537113,
-        47.60326072
+        -122.33538164,
+        47.60326351
        ],
        [
-        -122.33533754,
-        47.60322507
+        -122.33534734,
+        47.6032271
        ]
       ]
      ]
@@ -10979,7 +11003,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.",
+    "notes": "Its roof runs along the shore between two gables, in F and S. A rail, two dark openings and a pale door show in the front, and a white cloth lies on the roof. A narrow boarded lean-to stands at its north end.",
     "source": ""
    }
   },
@@ -10992,24 +11016,24 @@
      [
       [
        [
-        -122.33535618,
-        47.60316116
+        -122.33534835,
+        47.60315293
        ],
        [
-        -122.33527767,
-        47.60319499
+        -122.33530012,
+        47.60317371
        ],
        [
-        -122.33530625,
-        47.60322533
+        -122.33533513,
+        47.60321088
        ],
        [
-        -122.33538476,
-        47.6031915
+        -122.33538336,
+        47.6031901
        ],
        [
-        -122.33535618,
-        47.60316116
+        -122.33534835,
+        47.60315293
        ]
       ]
      ]
@@ -11022,7 +11046,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.",
+    "notes": "Only the rake reaches the edge of F. S supplies the rest: a gable of upright boards with one window of six panes and no door. A low lean-to fills the gap to the next gable.",
     "source": ""
    }
   },
@@ -11156,7 +11180,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "P S AD AI AJ AM",
-    "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. Peterson shows the plank walk climbing across Second beside the pickets. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
+    "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts and retaining boards from the two 1886 prints. S has a plain white board at the edge of the porch roof in place of their railing, and tight boards in place of their pickets. Peterson shows the plank walk climbing across Second beside the fence. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
     "source": ""
    }
   },
@@ -15054,7 +15078,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S AI AL",
-    "notes": "A long low house with a shingled roof, a white band of wall above the porch, and a closed room at the north end of the porch. The posts are clear in June 1878. Views from three directions agree on its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Rear walls. Height of the ground under the porch.",
+    "notes": "A long low house with a shingled roof, a white band of wall above the porch, and a closed room at the north end of the porch. The posts are clear in June 1878, with white boards between them up to the height of a rail. Views from three directions agree on its place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors. Rear walls. Height of the ground under the porch.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15231,7 +15255,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S T AL",
-    "notes": "Four photographs, one of June 1878, show a white gable toward the bay and a long shingled roof running south behind it, with chimneys along the ridge. Trees hide the lower walls. A dwelling of this plan stands here on the 1884 map, and Glover draws a house with cross gables and a porch. One window stands in the west gable. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Lower walls. Back. Openings behind the trees.",
+    "notes": "Four photographs, one of June 1878, show a white gable toward the bay and a long shingled roof running south behind it, with three pale chimneys along the ridge. Trees hide the lower walls. A dwelling of this plan stands here on the 1884 map, and Glover draws a house with cross gables and a porch. One window stands in the west gable. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Lower walls. Back. Openings behind the trees.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15402,24 +15426,24 @@
      [
       [
        [
-        -122.33470043,
-        47.60382682
+        -122.33470108,
+        47.60381747
        ],
        [
-        -122.33466827,
-        47.60379268
+        -122.33467321,
+        47.60378788
        ],
        [
-        -122.33464135,
-        47.60380428
+        -122.33463956,
+        47.60380238
        ],
        [
-        -122.33467351,
-        47.60383841
+        -122.33466743,
+        47.60383197
        ],
        [
-        -122.33470043,
-        47.60382682
+        -122.33470108,
+        47.60381747
        ]
       ]
      ]
@@ -15432,7 +15456,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "Both wharf views, one of June 1878, show a tall building of upright boards with its gable to the bay. A lower gabled front of the same boards stands against it. Its lower part is hidden by the cottages on Front Street. Evidence: place from the 1878 print, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Depth. Lower part. Back.",
+    "notes": "Both wharf views, one of June 1878, show a tall building of upright boards with its gable to the bay. A lower gabled front of the same boards stands against it, with a pale roof and a patch of pale boards under its eave. No window or door shows. Its lower part is hidden by the cottages on Front Street. Evidence: place from the 1878 print, size from the photograph, shape from the photograph. Guessed: Exact distance up the slope. Depth. Lower part. Back. What the pale boards on the lower front are.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -15728,6 +15752,30 @@
         47.60371797
        ]
       ]
+     ],
+     [
+      [
+       [
+        -122.33449722,
+        47.60373414
+       ],
+       [
+        -122.33448221,
+        47.60371821
+       ],
+       [
+        -122.33444969,
+        47.60373222
+       ],
+       [
+        -122.33446469,
+        47.60374815
+       ],
+       [
+        -122.33449722,
+        47.60373414
+       ]
+      ]
      ]
     ]
    },
@@ -15738,7 +15786,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A low shed of rough boards with a dark doorway stands at the edge of the terrace beside the white cottage in Peterson’s S, of 1878. Glover does not draw it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
+    "notes": "Low sheds of rough boards with two dark doorways stand at the edge of the terrace beside the white cottage in Peterson’s S, of 1878. Glover does not draw it. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth.",
     "source": ""
    }
   },
@@ -26061,24 +26109,24 @@
      [
       [
        [
-        -122.33508148,
-        47.60406895
+        -122.33510241,
+        47.6040962
        ],
        [
-        -122.33504718,
-        47.60403254
+        -122.33505239,
+        47.6040431
        ],
        [
-        -122.33498886,
-        47.60405767
+        -122.3350008,
+        47.60406533
        ],
        [
-        -122.33502316,
-        47.60409408
+        -122.33505082,
+        47.60411843
        ],
        [
-        -122.33508148,
-        47.60406895
+        -122.33510241,
+        47.6040962
        ]
       ]
      ]
@@ -26090,8 +26138,8 @@
     "district": "Front Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "F",
-    "notes": "A dark boarded outbuilding with a gable shows just right of the first cottage south of Marion in Peterson’s view of June 1878. Glover draws a small two-part building there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Back.",
+    "views": "F S",
+    "notes": "A dark boarded outbuilding with a gable shows just right of the first cottage south of Marion in Peterson’s view of June 1878. S shows its long dark roof running north behind the cottages, with the gable at the south end. Glover draws a small two-part building there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -26134,7 +26182,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F S",
-    "notes": "A long low house under a dark roof, with a post at its north corner and fruit trees in front, stands behind the Front Street cottages in two of Peterson’s wharf views. A boarded skirt carries it over the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. South end. Position of the door.",
+    "notes": "A long low house under a dark roof, with a post at its north corner and fruit trees in front, stands behind the Front Street cottages in two of Peterson’s wharf views. A boarded skirt carries it over the slope. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. South end. Position of the door. Depth of the small porch at the north end.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27301,7 +27349,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A broad white gable with two pairs of tall windows and doors stands behind the shops on Front in Peterson’s S. That view is the right end of his panorama of 1878. The use of the building is not known. The three openings are set where S shows them. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Use. Back.",
+    "notes": "A broad white gable with tall windows under one long heading at the left and an entrance under another at the right stands behind the shops on Front in Peterson’s S. That view is the right end of his panorama of 1878. The use of the building is not known. The openings are set where S shows them. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Use. Back.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27368,7 +27416,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "Number 15 on Glover’s key. A narrow building with a bell tower faces Columbia between Front and Second, and the square top of the tower stands above the Elephant Store in Peterson’s S. The 1884 plan shows the brick station built near here in 1883, so the length of this earlier building is read from Glover alone. Evidence: place from the photograph, size from the 1878 print, shape from the photograph. Guessed: Length. Width. Distance from Second. Doors. Height of the engine room.",
+    "notes": "Number 15 on Glover’s key. A narrow building with a bell tower faces Columbia between Front and Second, and the square top of the tower stands above the Elephant Store in Peterson’s S. Its roof is pale. Below it the tower is dark and open, and lower down it is boarded. The 1884 plan shows the brick station built near here in 1883, so the length of this earlier building is read from Glover alone. Evidence: place from the photograph, size from the 1878 print, shape from the photograph. Guessed: Length. Width. Distance from Second. Doors. Height of the engine room.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27411,7 +27459,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A small white gable shows between the clock shop and the hall in Peterson’s S. It matches the nearer of two small houses that Glover draws on Second south of the engine house. The 1884 plan has two joined parts there. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Depth. Openings.",
+    "notes": "A small white gable over a dark porch roof shows between the clock shop and the hall in Peterson’s S. It matches the nearer of two small houses that Glover draws on Second south of the engine house. The 1884 plan has two joined parts there. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Depth. Openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27808,7 +27856,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AL",
-    "notes": "A white house with a steep gable toward the bay, a long roof and a porch beside it stands above Third. Two photographs of 1880 or later show it well. Glover draws it in 1878, and the 1884 plan has its outline. In S, of the summer of 1878, only a pale strip shows above the roof of S499 at this place, with dark trees in it. The long roof of the later views should be clear there, so the house may have been lower then. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings behind the porch. Back. Height in 1878.",
+    "notes": "A white house with a steep gable toward the bay, a long roof and a porch beside it stands above Third. Two photographs of 1880 or later show it well. Glover draws it in 1878, and the 1884 plan has its outline. In S, of the summer of 1878, only a pale strip shows above the roof of S499 at this place, with dark trees in it. The long roof of the later views should be clear there, so the house is drawn .9 m lower than in the later views, with its ridge at the pale strip. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Openings behind the porch. Back. Height in 1878.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -27894,7 +27942,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S T AL",
-    "notes": "A narrow white house of two storeys stands on a boarded base in S and T. Glover draws the same tall gable. The west front has one narrow window in each storey and no door. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
+    "notes": "A narrow white house of two storeys stands on a boarded base in S and T. Glover draws the same tall gable. The boarded base is dark and has a small window at the left. The west front has one narrow window in each storey and no door. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth. Door.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -28959,24 +29007,24 @@
      [
       [
        [
-        -122.33534468,
-        47.60315146
+        -122.33534082,
+        47.60315574
        ],
        [
-        -122.33532038,
-        47.60312567
+        -122.33531546,
+        47.60312881
        ],
        [
-        -122.33524187,
-        47.6031595
+        -122.33524816,
+        47.6031578
        ],
        [
-        -122.33526616,
-        47.60318529
+        -122.33527352,
+        47.60318473
        ],
        [
-        -122.33534468,
-        47.60315146
+        -122.33534082,
+        47.60315574
        ]
       ]
      ]
@@ -29002,24 +29050,24 @@
      [
       [
        [
-        -122.3352902,
-        47.60313548
+        -122.33528948,
+        47.60313472
        ],
        [
-        -122.33525161,
-        47.60309451
+        -122.33525447,
+        47.60309755
        ],
        [
-        -122.33519329,
-        47.60311964
+        -122.33519614,
+        47.60312268
        ],
        [
-        -122.33523187,
-        47.60316061
+        -122.33523116,
+        47.60315985
        ],
        [
-        -122.3352902,
-        47.60313548
+        -122.33528948,
+        47.60313472
        ]
       ]
      ]
@@ -29045,24 +29093,24 @@
      [
       [
        [
-        -122.33525018,
-        47.603093
+        -122.33525161,
+        47.60309451
        ],
        [
-        -122.33520588,
-        47.60304597
+        -122.33520659,
+        47.60304672
        ],
        [
-        -122.33514755,
-        47.60307109
+        -122.33514827,
+        47.60307185
        ],
        [
-        -122.33519186,
-        47.60311813
+        -122.33519329,
+        47.60311964
        ],
        [
-        -122.33525018,
-        47.603093
+        -122.33525161,
+        47.60309451
        ]
       ]
      ]
@@ -29088,24 +29136,24 @@
      [
       [
        [
-        -122.33516311,
-        47.60314118
+        -122.33516454,
+        47.60314269
        ],
        [
-        -122.33509308,
-        47.60306684
+        -122.33509379,
+        47.60306759
        ],
        [
-        -122.33503027,
-        47.6030939
+        -122.33503098,
+        47.60309466
        ],
        [
-        -122.3351003,
-        47.60316824
+        -122.33510172,
+        47.60316976
        ],
        [
-        -122.33516311,
-        47.60314118
+        -122.33516454,
+        47.60314269
        ]
       ]
      ]
@@ -29131,24 +29179,24 @@
      [
       [
        [
-        -122.3353783,
-        47.60295782
+        -122.3353782,
+        47.60296106
        ],
        [
-        -122.33529827,
-        47.60287286
+        -122.33529459,
+        47.60287231
        ],
        [
-        -122.33523097,
-        47.60290185
+        -122.33522729,
+        47.6029013
        ],
        [
-        -122.335311,
-        47.60298681
+        -122.3353109,
+        47.60299005
        ],
        [
-        -122.3353783,
-        47.60295782
+        -122.3353782,
+        47.60296106
        ]
       ]
      ]
@@ -29161,7 +29209,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "S",
-    "notes": "A shingled roof on posts shelters boats or timber north of the white wharf shed in Peterson’s S. Glover draws the low building at the end of the wharf. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. What it sheltered. Piles.",
+    "notes": "A roof of planks on posts shelters a boat north of the white wharf shed in Peterson’s S. Low boards close the south end up to about 2 m. Glover draws the low building at the end of the wharf. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Posts at the back and under the ridge. Piles.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -29174,24 +29222,24 @@
      [
       [
        [
-        -122.33521813,
-        47.60279114
+        -122.33521885,
+        47.6027919
        ],
        [
-        -122.33510597,
-        47.60283946
+        -122.33510668,
+        47.60284022
        ],
        [
-        -122.33513169,
-        47.60286677
+        -122.33513384,
+        47.60286905
        ],
        [
-        -122.33524386,
-        47.60281845
+        -122.335246,
+        47.60282072
        ],
        [
-        -122.33521813,
-        47.60279114
+        -122.33521885,
+        47.6027919
        ]
       ]
      ]
@@ -42520,24 +42568,24 @@
      [
       [
        [
-        -122.33611871,
-        47.60159364
+        -122.33610662,
+        47.60159353
        ],
        [
-        -122.33618787,
-        47.60159364
+        -122.33616381,
+        47.60159353
        ],
        [
-        -122.33618787,
-        47.60147311
+        -122.33616381,
+        47.60147301
        ],
        [
-        -122.33611871,
-        47.60147311
+        -122.33610662,
+        47.60147301
        ],
        [
-        -122.33611871,
-        47.60159364
+        -122.33610662,
+        47.60159353
        ]
       ]
      ]
@@ -42549,8 +42597,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A gabled building on the south side of the wharf. Glover draws it in 1878, some of these with two storeys, and the map of 1884 gives this outline. A photograph from Denny Hill, of 1877 to 1879, shows nothing here taller than one storey, so the model follows that. The fire of July 1879 burned this side of the wharf. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "AC",
+    "notes": "A small gabled building of plain boards on the south side of the wharf. AC, of about 1881, shows its south gable with a door and a window, 4.3 m wide, and its blank east wall. Glover draws a building here in 1878, and the map of 1884 gives the place and the depth. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. North and west sides.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42802,24 +42850,24 @@
      [
       [
        [
-        -122.33718005,
-        47.60112143
+        -122.33693061,
+        47.60110572
        ],
        [
-        -122.33718005,
-        47.60097302
+        -122.33693061,
+        47.60095732
        ],
        [
-        -122.33701247,
-        47.60097302
+        -122.33676303,
+        47.60095732
        ],
        [
-        -122.33701247,
-        47.60112143
+        -122.33676303,
+        47.60110572
        ],
        [
-        -122.33718005,
-        47.60112143
+        -122.33693061,
+        47.60110572
        ]
       ]
      ]
@@ -42831,8 +42879,8 @@
     "district": "Yesler's wharf",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A shed with a wide flat-arched door at the end of the wharf south of Yesler's. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T AC",
+    "notes": "A big shed of upright boards under a hipped roof stands on the wharf south of Yesler’s, before the end of the long shed. Two photographs of 1880 and 1881 show its south end, one from the bay and one from the south. They put it 19 m nearer the shore than the map of 1884, whose size fits. Glover draws a shed with a wide flat-arched door here in 1878. Evidence: place from the photograph, size from the 1884 map, shape from the photograph. Guessed: Doors and windows. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42918,7 +42966,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "T AC",
-    "notes": "A gabled barn stands on the north side of the south wharf, its door to the water. Two photographs from the south place it and show one storey under a steep roof. Glover gives it two storeys in 1878. The door stands south of the middle of the west gable. The southern view shows one small window in the south wall and a lean-to at its east end. The lean-to is left out, because no earlier view has it. By 1880 ballast lay heaped on the wharf beside the barn, and the heap is left out for the same reason. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear openings.",
+    "notes": "A gabled barn stands on the north side of the south wharf, its door to the water. Two photographs from the south place it and show one storey under a steep roof. Glover gives it two storeys in 1878. The door stands south of the middle of the west gable. Both show two small windows in the south wall. The lean-to at its east end and the ballast beside it came later and have records of their own. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -42960,8 +43008,8 @@
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AC",
-    "notes": "A gabled shed of upright boards stands at the edge of the south wharf, a little askew. A photograph taken between 1878 and 1883 shows it, and Glover draws it in 1878. Its south wall and east gable are blank. The western view of about 1880 does not show it: the wharf was bare here then. So the shed of the southern view may be a second one on this place. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Doors.",
+    "views": "",
+    "notes": "Glover draws a gabled shed at the edge of the south wharf in 1878. The wharf was bare here in the view from the bay of about 1880. A photograph of about 1881 shows a shed of upright boards on the same place, a little askew, with a blank south wall and east gable. The model gives the older shed the same form. Evidence: place from the 1878 print, size from a guess, shape from the 1878 print. Guessed: Exact place and size. Boards. Depth. Doors.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -43132,7 +43180,7 @@
     "district": "Main and South Second",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
+    "views": "T",
     "notes": "A low row behind the shops, its windows to the water. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
@@ -43171,12 +43219,12 @@
    },
    "properties": {
     "id": "S1553",
-    "name": "Two-storey building on the wharf",
+    "name": "Building on the wharf at Washington Street",
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A narrow two-storey building on the wharf at the foot of Washington Street. Its place comes from the map of 1884 and its size from Glover's view of 1878. Evidence: place from the 1884 map, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
+    "notes": "A narrow building on the wharf at the foot of Washington Street. Its place comes from the map of 1884. Glover draws two storeys in 1878, but the photograph from the bay of about 1880 shows nothing here above the roof of the long shed before it, so the model has one. Evidence: place from the 1884 map, size from the 1884 map, shape from a guess. Guessed: Exact size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -43189,24 +43237,24 @@
      [
       [
        [
-        -122.33508762,
-        47.60060908
+        -122.33508105,
+        47.60060942
        ],
        [
-        -122.33508762,
-        47.60055061
+        -122.33508105,
+        47.60054556
        ],
        [
-        -122.33490275,
-        47.60055061
+        -122.33489353,
+        47.60054556
        ],
        [
-        -122.33490275,
-        47.60060908
+        -122.33489353,
+        47.60060942
        ],
        [
-        -122.33508762,
-        47.60060908
+        -122.33508105,
+        47.60060942
        ]
       ]
      ]
@@ -43328,8 +43376,8 @@
     "district": "Wharves below Commercial Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A house with rooms under the roof and a side wing stands behind Commercial Street, toward the wharf. Glover draws it in 1878, and the map of 1884 gives a building of this outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the 1878 print. Guessed: Heights. Doors and windows.",
+    "views": "T",
+    "notes": "A white house of one storey stands over the bank behind Commercial Street. T, of about 1880, shows its flat-topped front to the bay on a platform, with a pair of pale doors between two windows. T is stretched at this edge, so the place and the width are those of the map of 1884. Glover draws rooms under a gabled roof here in 1878. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Height within half a metre. Side wing. North, east and south sides. Depth of the platform.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -47940,7 +47988,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL",
-    "notes": "A low gabled board house on Commercial Street with a painted front of one narrow window. A photograph from the coal wharf railway shows its west gable, south wall and roof. Glover draws it in 1878, and the map of 1884 gives a longer outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Doors and windows behind the front.",
+    "notes": "A low gabled house on Commercial Street with a white front of one narrow window, high up, and dark boards on its south side. A photograph from the coal wharf railway shows its west gable, south wall and roof, and a slim chimney near the middle. Glover draws it in 1878, and the map of 1884 gives a longer outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. Openings on the north and east.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48499,7 +48547,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AL",
-    "notes": "A tall gabled house of dark boards stands above the open yard at Jackson Street, with a white west gable and three windows in it. A photograph from King Street shows it, and the size and heights follow that picture. Watkins shows the same white gable in 1882 from another side, and the two pictures agree on its peak. Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Front. Division of the storeys.",
+    "notes": "A tall gabled house of dark boards stands above the open yard at Jackson Street. Its west gable is white. Three narrow windows in it have white blinds, and a small dark opening is beside them. A photograph from King Street shows it, with a slim chimney near the middle of the ridge, and the size and heights follow that picture. Watkins shows the same white gable in 1882 from another side, and the two pictures agree on its peak. Glover draws it in 1878. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Front. Division of the storeys. Windows behind the trees.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -48555,24 +48603,24 @@
      [
       [
        [
-        -122.33446433,
-        47.5993343
+        -122.33444059,
+        47.59933429
        ],
        [
-        -122.33440448,
-        47.5993343
+        -122.33440202,
+        47.59933429
        ],
        [
-        -122.33440448,
-        47.59936758
+        -122.33440202,
+        47.59936757
        ],
        [
-        -122.33446433,
-        47.59936758
+        -122.33444059,
+        47.59936757
        ],
        [
-        -122.33446433,
-        47.5993343
+        -122.33444059,
+        47.59933429
        ]
       ]
      ]
@@ -48584,8 +48632,8 @@
     "district": "Jackson Street",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A low addition west of the corner house. It is known only from Glover's view of 1878. AP shows an open yard here, but it is dated only to about 1880. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "views": "AL",
+    "notes": "A low addition west of the corner house. Glover draws it in 1878. A photograph from King Street of about 1881 shows a white west wall under a low eave here, beside the trees. The rest is hidden. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49488,7 +49536,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "A tiny hut with a gable roof stands at the end of a board fence near King Street. The photograph of the railroad yard of October 1880 shows it and gives its place. Glover draws a very small shed here in 1878, and the map of 1884 has a small building about 7 metres north. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door.",
+    "notes": "A tiny white hut with a pale gable roof stands at the end of a board fence near King Street. The photograph of the railroad yard of October 1880 shows it and gives its place. Its west front is blank. Glover draws a very small shed here in 1878, and the map of 1884 has a small building about 7 metres north. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door, on a side that the picture does not show.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49526,23 +49574,23 @@
       [
        [
         -122.33345822,
-        47.59882247
+        47.59880988
        ],
        [
         -122.33345822,
         47.5987811
        ],
        [
-        -122.33339172,
+        -122.33340236,
         47.5987811
        ],
        [
-        -122.33339172,
-        47.59882247
+        -122.33340236,
+        47.59880988
        ],
        [
         -122.33345822,
-        47.59882247
+        47.59880988
        ]
       ]
      ]
@@ -49555,7 +49603,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "A narrow white house of two storeys stands between Commercial Street and the tide flats. The photograph of the railroad yard of October 1880 shows its west gable, with two windows below and one above, and a chimney. A low wing with a hip roof stands on its north side. The size and height come from that photograph. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Side wing. Rear openings.",
+    "notes": "A narrow white house of one storey and a half stands between Commercial Street and the tide flats. The photograph of the railroad yard of October 1880 shows its west gable, with two windows below and one above and no door, a pale shingle roof, a slim pipe at the ridge and two windows in the south wall. A low wing with a dark gable roof stands on its north side. The size and height come from that photograph. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Door. Depth of the side wing. Rear openings.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -49813,7 +49861,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "",
-    "notes": "A gabled warehouse stands on the southernmost wharf, where Glover draws a schooner at the edge. It is known only from Glover's view of 1878. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
+    "notes": "A gabled warehouse stands on the southernmost wharf, where Glover draws a schooner at the edge. It is known only from Glover's view of 1878. A photograph of October 1880 looks over this place and shows logs on the flats and an open shed with chimneys, but no such warehouse. It is therefore hidden in the photographs of 1880 and later. Evidence: place from the 1878 print, size from the 1878 print, shape from the 1878 print. Guessed: Exact place and size. Heights. Doors and windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -51599,11 +51647,11 @@
        ],
        [
         -122.33272341,
-        47.59890163
+        47.59889623
        ],
        [
         -122.33260371,
-        47.59890163
+        47.59889623
        ],
        [
         -122.33260371,
@@ -51624,7 +51672,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "AS",
-    "notes": "A large board barn with a gable to the south, a louvred cupola and a wide door in its west wall. A photograph of the railroad yard of October 1880 shows it behind the white house, and the map of 1884 gives its lot. Glover's view of 1878 draws a garden here, and W, of 1877 to 1879, shows only trees. It therefore shows only with the photographs of 1880 and later. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth along the line of sight. North end.",
+    "notes": "A large barn of upright boards with a gable to the south, a louvred cupola with a roof of its own and a wide sliding door in its west wall. A photograph of the railroad yard of October 1880 shows it behind the white house, and the map of 1884 gives its lot. A lower part with a pale roof leans against the south gable. Glover's view of 1878 draws a garden here, and W, of 1877 to 1879, shows only trees. It therefore shows only with the photographs of 1880 and later. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Depth along the line of sight. North end. Width of the part on the south side, behind a tree.",
     "source": ""
    }
   },

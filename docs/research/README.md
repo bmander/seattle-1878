@@ -175,3 +175,4 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Fremont, Edgewater, Latona and Brooklyn, a second look](fremont-latona.md)
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
 - [After the fire · Second Avenue in 1889 and the hillside above Columbia Street in 1890](after-the-fire.md)
+- [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)

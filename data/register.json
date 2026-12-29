@@ -381,13 +381,20 @@
    }
   ],
   "views": [],
-  "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain. The foot of the wall and the steps to the door are hidden by trees. The steps are a guess.",
+  "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. S and F show a lower part across the front under a dark lean-to roof, white, with one window. Its south end, the door and the foot of the wall are hidden by trees. The junction at the rear is uncertain.",
   "parts": [
    [
     -240.61737,
     -369.65887,
     5.02,
     5.5,
+    0
+   ],
+   [
+    -244.12737,
+    -369.33387,
+    2,
+    6.15,
     0
    ]
   ],
@@ -638,13 +645,13 @@
    }
   ],
   "views": [],
-  "notes": "G and S show the gable reaching over a deep porch that turns along the south wall, with a gangway from the plank walk over the low lot. Point 327 is the tip of the gable. S gives the floor. The depth of the house is an estimate.",
+  "notes": "G and S show a gable with two tall windows, a porch before it with a deep white board at its edge, and the porch turning along the south wall. Point 327 is the tip of the gable. S gives the floor, the posts and the end of the ridge. The door and the gangway from the plank walk are guesses.",
   "parts": [
    [
-    -293.5121,
-    -353.32826,
-    11,
-    7.70829,
+    -296.7771,
+    -353.42826,
+    8.35,
+    7.3,
     0
    ]
   ],
@@ -663,12 +670,12 @@
    }
   ],
   "views": [],
-  "notes": "The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.",
+  "notes": "The narrow attic sash sits above a shallow full-width porch. S and F show two windows and a door at the right behind it. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326. S shows the ridge end about 6 m behind the front.",
   "parts": [
    [
-    -294.76584,
+    -297.75084,
     -368.1672,
-    8.31,
+    5.6,
     5.58,
     0
    ]
@@ -4980,10 +4987,10 @@
   "mesh": "town",
   "parts": [
    [
-    -580.62042,
-    -844.24108,
-    5.1,
-    7.7,
+    -580.584,
+    -844.371,
+    4.48,
+    7.43,
     -0.56723
    ]
   ],
@@ -4994,7 +5001,7 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated from the ground about it."
+  "notes": "Low gabled board shed at the foot of AL. Both side eaves are visible there, and the west side in AQ. Floor estimated."
  },
  {
   "id": "S409",
@@ -5004,10 +5011,10 @@
   "mesh": "town",
   "parts": [
    [
-    -562.37073,
-    -844.72194,
-    5.2,
-    4.9,
+    -562.573,
+    -844.854,
+    5.29,
+    5.06,
     -2.13803
    ],
    [
@@ -5025,7 +5032,7 @@
   ],
   "walk": "yards",
   "source": "https://viewfinder.bmander.com/world?sta=2Z7FHBCWTFGNS&focus=HH7ZPXYJ63YPU",
-  "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. It is known only from these two views, of about 1881 and 1883, so it may be a few years newer than 1878."
+  "notes": "Small gabled shed west of the white house in AL, with a lower annex on its west end. The gable also shows in AQ. The foot of its south wall is at 1143 in AL, height -50.2. It is a small outbuilding known only from these views of 1881 and 1883. The print of 1878 does not draw it."
  },
  {
   "id": "S410",
@@ -5058,10 +5065,10 @@
   "mesh": "town",
   "parts": [
    [
-    -540.6807,
-    -889.96078,
-    2.3,
-    2.6,
+    -540.041,
+    -890.427,
+    2.45,
+    2.87,
     -0.56723
    ]
   ],
@@ -5071,7 +5078,7 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880, so it may be newer than 1878."
+  "notes": "Small shed with a gable to the south, behind the board shop in AS. It is known only from this view of October 1880."
  },
  {
   "id": "S413",
@@ -5081,11 +5088,11 @@
   "mesh": "town",
   "parts": [
    [
-    -546.32196,
-    -882.80982,
-    7.95,
-    12.3,
-    0.95356
+    -546.552,
+    -882.817,
+    7.39,
+    11.59,
+    0.95365
    ]
   ],
   "controls": [],
@@ -5094,7 +5101,7 @@
   ],
   "walk": "king",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The dark board building at the left of AS. The roof has two strips of skylight and a stovepipe. Two tall windows face the pier. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there."
+  "notes": "The dark board building at the left of AS. Two narrow troughs of boards lie on its shingles, and a tall stovepipe stands near the far end. Two tall windows face the street along King. Glover draws a gabled barn here with a wide door toward Commercial. AS sees only a part of the west gable, and it is blank there."
  },
  {
   "id": "S414",
@@ -5104,11 +5111,11 @@
   "mesh": "town",
   "parts": [
    [
-    -536.94796,
-    -894.71017,
-    1.5,
-    1.5,
-    -0.56723
+    -537.012,
+    -895.108,
+    1.05,
+    1.82,
+    1.00356
    ]
   ],
   "controls": [],
@@ -5173,10 +5180,10 @@
   "mesh": "town",
   "parts": [
    [
-    -523.50707,
-    -792.83788,
-    6.3,
-    8.7,
+    -519.341,
+    -791.864,
+    2.34,
+    4.8,
     -0.56723
    ]
   ],
@@ -5186,7 +5193,7 @@
   ],
   "walk": "jackson",
   "source": "https://viewfinder.bmander.com/world?sta=PPAPZ5OGVTJZW&focus=UWHWCJAZ3FGOW",
-  "notes": "Low dark south face across Jackson in AL. Position estimated to the west of the Peiser sightline."
+  "notes": "A small board shed with a pale roof that falls west, behind the Felker House in AL. Its foot gives the place, to about 5 metres along the line of sight."
  },
  {
   "id": "S418",
@@ -5219,10 +5226,10 @@
   "mesh": "town",
   "parts": [
    [
-    -469.0442,
-    -951.24395,
-    7.4,
-    23.80307,
+    -468.7,
+    -951.457,
+    7.34,
+    23.65,
     -2.11551
    ]
   ],
@@ -5255,8 +5262,8 @@
   "mesh": "town",
   "parts": [
    [
-    -455.62501,
-    -998.21464,
+    -455.63,
+    -998.223,
     12.4,
     33,
     2.57436
@@ -5277,7 +5284,7 @@
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end, which is left out. The print does not draw it, so it shows only with the photographs of 1880 and later."
+  "notes": "Long board shed with a row of windows and a vent on the ridge. The north end agrees in AQ and AS, the south end in AQ and AT. AQ and AT also show a second, higher shed at the south end. It is left out, because no view before 1880 has it. The print of 1878 draws open water south of the track here, and W, of 1877 to 1879, sees only trees in this direction. It therefore shows only with the photographs of 1880 and later."
  },
  {
   "id": "S421",
@@ -5287,11 +5294,11 @@
   "mesh": "town",
   "parts": [
    [
-    -480.32102,
-    -967.18616,
-    6.1,
-    8,
-    1.00356
+    -480.382,
+    -967.207,
+    6.02,
+    8.01,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5300,7 +5307,7 @@
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The board shed right of the tracks in AS, on the lumber deck. The print does not draw it, so it shows only with the photographs of 1880 and later."
+  "notes": "The board shed right of the tracks in AS of October 1880, on the lumber deck. The print of 1878 draws no building beside the track here, so it shows only with the photographs of 1880 and later."
  },
  {
   "id": "S422",
@@ -5310,11 +5317,11 @@
   "mesh": "town",
   "parts": [
    [
-    -478.93743,
-    -976.36743,
-    4.1,
-    6,
-    1.00356
+    -478.816,
+    -976.326,
+    4.26,
+    5.99,
+    -2.13803
    ]
   ],
   "controls": [],
@@ -5323,7 +5330,7 @@
   ],
   "walk": "depot",
   "source": "https://viewfinder.bmander.com/world?sta=HRA2VXYOKV3UO&focus=V77IRSUT5SIQQ",
-  "notes": "The small white building behind the board shed in AS. Its use is inferred. The print does not draw it, so it shows only with the photographs of 1880 and later."
+  "notes": "The small white building behind the board shed in AS of October 1880. Its use is inferred. The print of 1878 does not draw it, so it shows only with the photographs of 1880 and later."
  },
  {
   "id": "S423",
@@ -6330,7 +6337,7 @@
     0
    ]
   ],
-  "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side. The steps to the west door are a guess. The fence hides its foot.",
+  "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. S gives the front: a window and a door in one white frame, a window, and the open end of a side porch under the longer slope of the roof. The south wall behind the porch is a guess, and so are the steps to the west door, whose foot the fence hides.",
   "mesh": "town",
   "views": [
    "S",
@@ -6350,26 +6357,26 @@
   "id": "S478",
   "stage": "estimate",
   "controls": [],
-  "name": "Low shed at the waterline",
+  "name": "Cabin on a float below the log wall",
   "district": "Peterson waterfront",
   "parts": [
    [
-    -349.65,
-    -385.21173,
-    6,
-    3,
+    -346.6,
+    -383.727,
+    3.8,
+    2.65,
     0
    ]
   ],
-  "notes": "The smallest shed stands lower and further out than its neighbours. The water hides its foundation.",
+  "notes": "The smallest of the row stands on a float. F shows it at high tide with the water at its sill, S at low tide on the beach. It has upright boards and a roof of a few loose planks. No opening shows. Its depth and its back are inferred.",
   "mesh": "town",
   "views": [
    "F",
    "S"
   ],
   "detailF": [
-   1383,
-   571
+   1379,
+   583
   ]
  },
  {
@@ -6380,22 +6387,22 @@
   "district": "Peterson waterfront",
   "parts": [
    [
-    -345.65,
-    -390.5907,
-    8,
-    4.5,
+    -346.8,
+    -390.431,
+    5.65,
+    3.7,
     0
    ]
   ],
-  "notes": "A bright square under the ridge and the open piles beneath the floor recur in S. The depth and working platform are inferred.",
+  "notes": "A shed of upright boards on piles, in F and S. A white square under the ridge, a pale patch and a white door at the right show in both. The back is inferred.",
   "mesh": "town",
   "views": [
    "F",
    "S"
   ],
   "detailF": [
-   1462,
-   540
+   1461,
+   539
   ]
  },
  {
@@ -6406,22 +6413,22 @@
   "district": "Peterson waterfront",
   "parts": [
    [
-    -342.15,
-    -395.436,
-    7,
-    4.7,
+    -343.85,
+    -394.8,
+    4.6,
+    4.8,
     0
    ]
   ],
-  "notes": "A short side roof fills the gap between the taller gable and the row continuing south in S. The shared deck is conjectural.",
+  "notes": "Its roof runs along the shore between two gables, in F and S. A rail, two dark openings and a pale door show in the front, and a white cloth lies on the roof. A narrow boarded lean-to stands at its north end.",
   "mesh": "town",
   "views": [
    "F",
    "S"
   ],
   "detailF": [
-   1547,
-   552
+   1541.75,
+   550.59
   ]
  },
  {
@@ -6432,14 +6439,14 @@
   "district": "Peterson waterfront",
   "parts": [
    [
-    -347.15,
-    -401.0259,
-    7,
-    4,
+    -348.495,
+    -401.664,
+    4.3,
+    4.9,
     0
    ]
   ],
-  "notes": "Only the rake reaches the edge of F. S supplies the rest of the front and its height relative to the northern shed. S shows one window of six panes in it and no door.",
+  "notes": "Only the rake reaches the edge of F. S supplies the rest: a gable of upright boards with one window of six panes and no door. A low lean-to fills the gap to the next gable.",
   "mesh": "town",
   "views": [
    "F",
@@ -6505,7 +6512,7 @@
     0
    ]
   ],
-  "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. Peterson shows the plank walk climbing across Second beside the pickets. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
+  "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts and retaining boards from the two 1886 prints. S has a plain white board at the edge of the porch roof in place of their railing, and tight boards in place of their pickets. Peterson shows the plank walk climbing across Second beside the fence. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
   "views": [
    "S",
    "AD",

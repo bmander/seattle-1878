@@ -81,6 +81,8 @@
 
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
 
+**The southern wharves about 1880** have the livery stable on piles, the boarded shed, the ballast, the pile driver and the frames of new piles that T and AC show. [Its page](research/waterfront-1878.md) has the measurements. Places and sizes come from the two pictures with their old cameras. The days, the far sides and what the pile driver stands on are guesses, and the ship and the steamers of AC are still open. `src/later/landmarks/waterfront-1880.js` has the models.
+
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 
 `data/chronology/seen.json` lists which dated buildings stand in a photograph, are not there yet or are gone. `python3 -m seattle.photo_dates` gives the bounds that follow, `python3 -m seattle.photo_dates check` finds contradictions, and `python3 -m seattle.photo_dates open AV` lists the buildings in the frame of AV that are still undecided.

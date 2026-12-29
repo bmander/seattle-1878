@@ -54,5 +54,7 @@ def gables(t,marion_indices):
    footprints.append([x+.35+d/2,y,d,fit['halfWidth']*2-.76,0])
    t.spend(4,5,5)
    continue
-  # The wall stands behind a deep porch, front_street.py. S gives the floor.
-  house(x+2.32+(d-2)/2,y,fit['halfWidth']*2-.76,d-2,'W',1,color=1,custom=(-47.4,z,fit['drop']-.16))
+  # hillside_1878.py draws S069. The first lot stays in the list until the trees stand.
+  lot=(x+2.32+(d-2)/2,y),fit['halfWidth']*2-.76,d-2
+  footprints.append([*lot[0],lot[2],lot[1],0])
+  t.retired(house,*lot[0],*lot[1:],'W',1,color=1,custom=(-47.4,z,fit['drop']-.16))
