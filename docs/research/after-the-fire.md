@@ -37,10 +37,11 @@ Walls whose plane the map gives were measured point by point: eaves, ridges, win
 * **The old house at Second and Cherry had moved.** On the map of 1888 it stands 4 m behind the line of the street. In CV and HM a house with the same kind of hipped roof stands at the street, over shops, on the plan of 1893. That it is the same house is likely, not proven. A second hipped house stands at 616 to 618. Whether that is the dwelling that made room for the Dodge Block is open.
 * **713 Third still stood.** The place of a white gabled house was worked out from CV and HM alone, and it fell within a metre of the plan of 713 Third on the map of 1888. It is the gabled house of 1878 (S429), by then with two floors over a basement (`VQ0017`). The low wing that the map has on its west side does not show. A small shop with a false front stood on the alley beside it, on neither map (`VQ0018`). Its place may be 2 m off.
 * **Eight tents.** The feet of the great tents in CV lie on the line of the lots on Second. Their floors fall from 33.1 m below the datum north of Marion to 40.0 m south of Columbia, evenly, as a street does. They stood on platforms over the lots below the street, whose posts and braces CV shows. `VQ0010` to `VQ0016` and `LK0051`.
-* **Not yet there.** The Shorey Block and the works behind the Seattle Block are not in CV, so they are later than the summer of 1889.
+* **Not yet there.** The works behind the Seattle Block are not in CV, so they are later than the summer of 1889.
+* **The Shorey Block went up within weeks.** In HM only the hill and the sky are where it would rise. CV of the same summer has a building with a flat roof there, behind 713 Third. Its two walls, 12 and 18 m long, and its cornice, 16.3 m below the datum, are those of the Shorey Block in CX and on the map of 1893. So some weeks lie between HM and CV.
 * **Gone.** The house with the porch south of the Boston Block (S1034) is gone in HM, and a tent stands there in CV.
 
-Open: at the Kilgen Block the walk in CV lies about 1.5 m below the street of the scene, which rises to the south there. Open too: a dark building of two floors with a flat top at 1120 to 1225 pixels from the left of CV, above the tents, has not been matched to the maps.
+Open: at the Kilgen Block the walk in CV lies about 1.5 m below the street of the scene, which rises to the south there.
 
 ## What is guessed
 
