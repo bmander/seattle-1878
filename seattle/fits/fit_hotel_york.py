@@ -1,18 +1,23 @@
 """The camera of GF, the Hotel York at Front and Pike from the street, and the heights of its two fronts.
 
     python3 -m seattle.fits.fit_hotel_york            the camera, the heights and the errors
+    python3 -m seattle.fits.fit_hotel_york --write [scan]    the same, and the entry of GF in data/later/photographs.json
 
 The scan is the copy of 1300 x 1589 pixels on Paul Dorpat's page. The four upright edges come from the
 wall of the building on the map of 1893. How much of the corner is cut off, and the heights of the
 string course, the cornice and the eaves above the walk, come out of the fit. The upright edges
 hardly run together, though the camera looks up. So the lens was raised, as it was for buildings, and the
 height at which it points comes out of the fit too."""
+import json
 import sys
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares
 
-from seattle.free_camera import project, spread
+from seattle.fits.fit_waterfront_cabins import scan
+from seattle.free_camera import entry, project, spread
+from seattle.paths import DATA
 
 SIZE = 1300, 1589
 WEST, EAST, SOUTH, NORTH = -343.25, -318.35, 324.57, 342.87
@@ -23,6 +28,10 @@ SEEN = [
     ('west', 'cornice', 81, 687), ('left', 'cornice', 529.5, 370), ('right', 'cornice', 714, 366), ('north', 'cornice', 1183, 580),
     ('left', 'eaves', 532, 130), ('right', 'eaves', 699, 125), ('left', 'walk', 530, 1297), ('right', 'walk', 717, 1294),
 ]
+
+WORDS = dict(title='Pike Street and Front · the Hotel York', dated='1903', library='Lawton Gowey · from Paul Dorpat',
+             notes='The Hotel York stood at the northwest corner of Pike Street and First Avenue, the Front Street of 1893. It opened in 1890 as the Ripley, and Alfred Palmer owned it. The architects were Towle and Wilcox. '
+                   'Two wagons of the Empire Laundry stand before it. The digging of the railroad tunnel cracked its foundations in 1903, and it came down the year after. The model has both fronts from this picture, so it fits by itself. The signs and awnings of 1903 are left out.')
 
 
 def edges(cut):
@@ -59,6 +68,20 @@ def main():
     for (edge, line, *_), (u, v) in zip(SEEN, off):
         print(f'{edge:6s} {line:8s} {u:6.1f} {v:6.1f}')
     print('error in pixels', round(float(np.sqrt((off**2).sum(1).mean())), 1))
+    if '--write' not in sys.argv:
+        return
+    word = {'west': 'west end', 'left': 'corner, west edge', 'right': 'corner, east edge', 'north': 'north end'}
+    picks = {f'Hotel York, {line}, {word[edge]}': (at, (u, v)) for (edge, line, u, v), at in zip(SEEN, places(p))}
+    row = entry('GF', p, picks, SIZE, 'https://pauldorpat.com/2014/11/15/seattle-now-then-the-hotel-york/', -4550, centre=middle(p), **WORDS)
+    row['size'] = list(SIZE)
+    path = DATA/'later/photographs.json'
+    lines = [q for q in path.read_text().split('\n') if '"letter": "GF"' not in q]
+    k = max(i for i, q in enumerate(lines) if q.startswith('  {"letter"'))
+    lines[k] = lines[k].rstrip(',')+','
+    lines.insert(k+1, '  '+json.dumps(row, ensure_ascii=False))
+    path.write_text('\n'.join(lines))
+    for name in [a for a in sys.argv[1:] if a != '--write']:
+        scan('GF', Path(name))
 
 
 if __name__ == '__main__':

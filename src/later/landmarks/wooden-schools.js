@@ -12,7 +12,8 @@
 // Museum of History and Industry. Each picture shows two sides. The others are guesses,
 // and so are all colours.
 import { register } from "./index.js";
-import { corners, gableTimbers, onto, raised, roundSteps, timbers, volume } from "./public-parts.js";
+import { opening } from "./church-parts.js";
+import { corners, onto, raised, roundSteps, volume } from "./public-parts.js";
 
 const every = 3.9;
 const wood = (kit, more) => kit.facade({ on: "clapboard", paint: "tan", trim: "cream", storeys: 2, first: 4.3, window: "schoolpair", corners: true, belts: true, foot: "brick", lit: 0.1, ...more });
@@ -115,63 +116,110 @@ register("mercer-school", (raw) => raised(raw, 1.4, [1.6, -18], [[-13.5, -9.3], 
   kit.steps([2, 28.5], [0, 1], { wide: 2.4, skin: "plank" });
 }));
 
-register("columbia-school", (raw) => raised(raw, 1, [0, -19], [[-14, -10], [13.3, -10], [13.3, 9.7], [-14, 9.7]], (kit) => {
-  const first = 4.2, eave = 8.4, trim = "brown", line = "plain/brown", low = { ...wood(kit, { paint: "cream", trim, storeys: 1, first: 0, window: "triple", belts: false }), every: 5 };
-  const upper = { ...wood(kit, { on: "plain", paint: "cream", trim, storeys: 1, first: 0, window: "triple", belts: false, corners: false }), every: 5 }, none = { ...low, every: 0, bays: 0 };
-  const main = [-14, -10, 13.3, 9.7], front = [-7.3, -14.7, 6.8, -10], back = [-5.3, 9.7, 4.6, 13.6], path = corners(main);
-  const out = (r) => [r[0] - 0.35, r[1] - 0.35, r[2] + 0.35, r[3] + 0.35];
-  // The lower floor of clapboards, the upper one timbered and hanging over a little.
-  volume(kit, main, 0, first, low);
-  volume(kit, out(main), first, eave, upper, { roof: "none" });
-  kit.gable(out(main), eave, 5.4, { along: "u", over: 0.8, skin: "roof/shingle", trim });
-  for (const u of [main[0] - 0.35, main[2] + 0.35]) {
-    const a = u < 0 ? [u, main[3] + 0.35] : [u, main[1] - 0.35], b = u < 0 ? [u, main[1] - 0.35] : [u, main[3] + 0.35];
-    kit.wall(a, b, 0.02, { ...upper, every: 0, bays: 0 }, { from: eave, foot: 0, gable: 5.4 });
-    gableTimbers(kit, a, b, eave, 5.4, { every: 1.1 });
-    // A smaller gable set out from the end wall.
-    const f = u < 0 ? [u - 1.1, -6, u, 0.4] : [u, -6, u + 1.1, 0.4], c = u < 0 ? [f[0], f[3]] : [f[2], f[1]], d = u < 0 ? [f[0], f[1]] : [f[2], f[3]];
-    volume(kit, f, first, eave, { [u < 0 ? "left" : "right"]: { ...upper, every: 0, bays: 1 }, all: { ...upper, every: 0, bays: 0 } });
-    kit.wall(c, d, 0.02, { ...upper, every: 0, bays: 0 }, { from: eave, foot: 0, gable: 3.3 });
-    kit.gable([Math.min(f[0], u < 0 ? f[0] : u - 5), f[1], Math.max(f[2], u < 0 ? u + 5 : f[2]), f[3]], eave, 3.3, { along: "u", over: 0.45, ends: u < 0 ? [0.5, 0] : [0, 0.5], trim });
-    gableTimbers(kit, c, d, eave, 3.3, { every: 0.9 });
+// Columbia School, measured in photograph JK (seattle/fits/fit_capitol_hill.py): the south and the
+// east side with their windows, belts, eaves and ridges. The other two sides repeat them and are guesses.
+register("columbia-school", (raw) => raised(raw, 1, [0, -19], [[-13.8, -10], [13.4, -10], [13.4, 9.7], [-13.8, 9.7]], (kit) => {
+  const belt = 4.45, trim = "white", line = "plain/white", j = 0.42, low = { ...wood(kit, { paint: "cream", trim, storeys: 1, first: 0, belts: false }), bays: 0 };
+  const upper = { ...wood(kit, { on: "shingles", paint: "weathered", trim, storeys: 1, first: 0, belts: false, corners: false }), bays: 0 };
+  const main = [-13.76, -10, 13.41, 9.71], bay = [-7.07, -14.5, 6.67, -10], back = [-5.3, 9.7, 4.6, 13.6], out = (r) => [r[0] - j, r[1] - j, r[2] + j, r[3] + j];
+  // `n` windows beside each other in one frame, from x0 to x1 along the wall.
+  const row = (a, b, x0, x1, y0, y1, n) => {
+    const w = (x1 - x0) / n, p = kit.onWall(a, b);
+    for (let i = 0; i < n; i++) opening(kit, a, b, { x: x0 + (i + 0.5) * w, y: y0, w: w - 0.2, h: y1 - y0, trim, ring: 0.1, bars: [1, 2] });
+    kit.fine(() => kit.bar(p, x0 - 0.15, x1 + 0.15, y0 - 0.16, y0 - 0.02, 0.12, line));
+  };
+  // Posts, the belt with its braces at the corners, and the board under the eaves.
+  const frame = (a, b, top, posts) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b);
+    kit.fine(() => {
+      for (const [y, h] of [[belt - 0.02, 0.24], [belt + 0.92, 0.12], [top - 0.3, 0.3]]) kit.bar(p, 0, l, y, y + h, 0.06, line);
+      for (const x of [0.1, ...posts, l - 0.1]) kit.bar(p, x - 0.08, x + 0.08, belt, top, 0.05, line, { top: false, under: false });
+      const n = Math.max(1, Math.round(l / 1.1));
+      for (let i = 1; i < n; i++) kit.bar(p, (i * l) / n - 0.05, (i * l) / n + 0.05, belt + 0.2, belt + 0.95, 0.045, line, { top: false, under: false });
+      if (l > 5) for (const [x0, x1] of [[0.1, 1.15], [l - 0.1, l - 1.15]]) kit.beam(p(x0, belt + 1.9, 0.03), p(x1, belt + 0.2, 0.03), 0.05, 0.14, line, { ends: false });
+    });
+  };
+  // A gable set out on small corbels, with posts and a row of low lights.
+  const peak = (a, b, z, rise, [y0, y1], half) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b);
+    kit.wall(a, b, 0.02, upper, { from: z, foot: 0, gable: rise });
+    row(a, b, l / 2 - half, l / 2 + half, y0, y1, 3);
+    kit.fine(() => {
+      kit.bar(p, 0, l, z - 0.12, z + 0.16, 0.24, line);
+      for (let i = 0.35; i < l - 0.2; i += 0.62) kit.bar(p, i, i + 0.16, z - 0.36, z - 0.12, 0.2, line);
+      for (let i = 1; i < 12; i++) {
+        const x = (l * i) / 12, top = rise * (1 - Math.abs((2 * x) / l - 1)) + z - 0.35;
+        for (const [q0, q1] of [[z + 0.16, y0 - 0.16], [y1 + 0.12, top]]) if (q1 > q0 + 0.15) kit.bar(p, x - 0.06, x + 0.06, q0, Math.min(q1, top), 0.05, line, { top: false, under: false });
+      }
+      kit.bar(p, l / 2 - half - 0.15, l / 2 + half + 0.15, y1, y1 + 0.14, 0.07, line);
+      kit.finial([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z + rise, 0.8, trim);
+    });
+  };
+  const eave = 9.06, rise = 4.36, mid = -0.15, o = out(main), [A, B, C, D] = corners(o), [a, b, c, d] = corners(main);
+  // The main block: two long roofs side by side, each with a gable to the east and to the west.
+  for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) kit.wall(p, q, belt, low);
+  for (const [p, q] of [[A, B], [B, C], [C, D], [D, A]]) kit.wall(p, q, eave - belt, upper, { from: belt, foot: 0 });
+  for (const [f, g] of [[o[1], mid], [mid, o[3]]]) {
+    kit.gable([o[0], f, o[2], g], eave, rise, { along: "u", over: 0.84, ends: [0.84, 0.84], skin: "roof/shingle", trim, deep: 0.26 });
+    peak([o[2], f], [o[2], g], eave, rise, [10.15, 11.35], 1.65);
+    peak([o[0], g], [o[0], f], eave, rise, [10.15, 11.35], 1.65);
   }
-  const o = corners(out(main));
-  o.forEach((a, i) => {
-    const b = o[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    timbers(kit, a, b, 0, l, first, first + 0.95, { every: 0.95, brace: false });
-    timbers(kit, a, b, 0, l, first + 0.95, eave, { every: l / Math.round(l / 5), brace: false });
-  });
-  // The wing to the front with two gables beside each other, the wing at the back.
-  for (const [r, s, gables] of [[front, -1, [[-7.65, -0.4], [-0.1, 7.15]]], [back, 1, [[-5.65, 4.95]]]]) {
-    volume(kit, r, 0, first, { all: { ...low, every: 0, bays: 1, window: "sash" }, front: { ...low, every: 0, bays: 0 }, back: { ...low, every: 0, bays: 3, window: "sash", ground: "door", door: 1 } });
-    const q = [r[0] - 0.35, s < 0 ? r[1] - 0.35 : r[1], r[2] + 0.35, s < 0 ? r[3] : r[3] + 0.35], [y, z] = s < 0 ? [q[1], q[3] + 5] : [q[3], q[1] - 5];
-    volume(kit, q, first, eave, { all: { ...upper, every: 0, bays: 1, window: "sash" }, [s < 0 ? "front" : "back"]: { ...upper, every: 0, bays: s < 0 ? 4 : 2, window: "pair" }, [s < 0 ? "back" : "front"]: null });
-    for (const [x0, x1] of gables) {
-      const a = s < 0 ? [x0, y] : [x1, y], b = s < 0 ? [x1, y] : [x0, y];
-      kit.wall(a, b, 0.02, { ...upper, every: 0, bays: 0 }, { from: eave, foot: 0, gable: (x1 - x0) * 0.46 });
-      kit.gable([x0, Math.min(y, z), x1, Math.max(y, z)], eave, (x1 - x0) * 0.46, { along: "v", over: 0.45, ends: s < 0 ? [0.55, 0] : [0, 0.55], trim });
-      gableTimbers(kit, a, b, eave, (x1 - x0) * 0.46, { every: 0.9 });
-      timbers(kit, a, b, 0, x1 - x0, first, first + 0.95, { every: 0.95, brace: false });
-      timbers(kit, a, b, 0, x1 - x0, first + 0.95, eave, { every: (x1 - x0) / 2, brace: false });
-      kit.fine(() => kit.finial([(x0 + x1) / 2, y], eave + (x1 - x0) * 0.46, 1.1, trim));
+  for (const [p, q, P, Q] of [[b, c, B, C], [d, a, D, A]]) {
+    const spots = [[1.4, 4.5], [5.9, 9], [11.6, 14.8], [16.1, 19]];
+    for (const [x0, x1] of spots) { row(p, q, x0, x1, 0.9, 3.35, 4); row(P, Q, x0 + j, x1 + j, 5.55, 8.1, 4); }
+    frame(P, Q, eave, [0.95, 5.2, 9.9, 10.9, 15.6]);
+  }
+  row(a, b, 21.8, 25.8, 0.88, 3.6, 4);
+  row(A, B, 21.95 + j, 25.95 + j, 5.4, 8.05, 4);
+  row(A, B, 2.2, 3.6, 6.2, 8.05, 1);
+  opening(kit, a, b, { x: 5.8, y: 2, w: 1, h: 0.95, trim, ring: 0.12, bars: [1, 1] });
+  frame(A, B, eave, [21.5 + j, 26.9]);
+  for (const [x0, x1] of [[1.4, 5.4], [21.8, 25.8]]) { row(c, d, x0, x1, 0.88, 3.6, 4); row(C, D, x0 + j, x1 + j, 5.4, 8.05, 4); }
+  frame(C, D, eave, [1, 6.2, 21.4]);
+  // The wings: to the front under two gables, behind under one.
+  const wing = (r, s, z, gables, steep, lights) => {
+    const q = out(r), y = s < 0 ? q[1] : q[3], way = (x0, x1) => (s < 0 ? [[x0, y], [x1, y]] : [[x1, y], [x0, y]]);
+    q[s < 0 ? 3 : 1] = r[s < 0 ? 3 : 1];
+    const lo = corners(r), hi = corners(q), front = s < 0 ? 0 : 2;
+    for (const i of [front, 1, 3]) {
+      kit.wall(lo[i], lo[(i + 1) % 4], belt, low);
+      kit.wall(hi[i], hi[(i + 1) % 4], z - belt, upper, { from: belt, foot: 0 });
+      if (i !== front) { frame(hi[i], hi[(i + 1) % 4], z, [2.2]); row(hi[i], hi[(i + 1) % 4], 2.5, 3.9, 5.5, 7.4, 2); opening(kit, lo[i], lo[(i + 1) % 4], { x: i === 1 ? 3.6 : r[3] - r[1] - 3.6, y: 0.75, w: 0.55, h: 1.5, trim, ring: 0.12, bars: [1, 1] }); }
     }
-  }
-  for (const u of [-14.35, 13.65]) kit.fine(() => kit.finial([u, -0.15], eave + 5.4, 1.1, trim));
-  kit.chimney([-2, 1.5], eave + 4, eave + 7.4, { wide: 1.4, deep: 0.8, skin: "brick/brick" });
-  // The gabled porch, screened with posts, and the broad steps round it.
-  const p = [-3.6, -17.5, 3.2, -14.7], hi = 3.1, mid = -0.2;
+    for (const [x0, x1] of gables) {
+      const h = ((x1 - x0) / 2) * steep, deep = s < 0 ? [q[1], q[3] + 6] : [q[1] - 6, q[3]];
+      kit.gable([x0, deep[0], x1, deep[1]], z, h, { along: "v", over: 0.8, ends: s < 0 ? [0.84, 0] : [0, 0.84], skin: "roof/shingle", trim, deep: 0.26 });
+      peak(...way(x0, x1), z, h, [8.6, 9.35], 1.55);
+    }
+    frame(hi[front], hi[(front + 1) % 4], z, lights.flatMap(([x0, x1]) => [x0 - 0.2, x1 + 0.2]));
+    for (const [x0, x1] of lights) row(hi[front], hi[(front + 1) % 4], x0, x1, 5.5, 7.4, 2);
+    return lo;
+  };
+  const [e, f] = wing(bay, -1, 8.25, [[-7.49, -0.25], [-0.25, 7.09]], 0.88, [[1.35, 3.35], [6.35, 8.35], [11.1, 13.2]]);
+  for (const y of [0.72, 2.98]) opening(kit, e, f, { x: 12.8, y, w: 0.85, h: 0.95, trim, ring: 0.12, bars: [1, 1] });
+  const [, , g, h] = wing(back, 1, 8.25, [[-5.72, 5.02]], 0.72, [[2, 4], [6.6, 8.6]]);
+  kit.fine(() => kit.bar(kit.onWall(g, h), 3.7, 6.2, 0, 2.6, 0.05, "plain/barn"));
+  kit.chimney([1.1, -4.8], eave + 3.6, eave + 6.1, { wide: 0.5, deep: 0.5, skin: "plain/iron" });
+  // The gabled porch between posts, with a fan of boards in its gable, and the broad steps round it.
+  const p = [-4.45, -17.3, 3.15, -14.5], hi = 2.85, m = (p[0] + p[2]) / 2, top = 2.35;
   kit.solid(...p);
-  kit.walls(corners(p), 0.02, none);
+  kit.walls(corners(p), 0.02, low);
   kit.flat(corners(p), 0.03, "deck/plank");
-  kit.gable(p, hi, 1.9, { along: "v", over: 0.6, ends: [0.5, 0], trim });
-  kit.plane([[p[0], p[1], hi], [p[2], p[1], hi], [mid, p[1], hi + 1.9]], "plain/cream");
-  gableTimbers(kit, [p[0], p[1]], [p[2], p[1]], hi, 1.9, { every: 0.8 });
-  for (const u of [p[0] + 0.15, p[0] + 1.9, p[2] - 1.9, p[2] - 0.15]) kit.post([u, p[1] + 0.15], 0, hi, 0.24, trim);
+  kit.gable(p, hi + 0.35, top, { along: "v", over: 0.6, ends: [0.5, 0], trim, deep: 0.24 });
+  kit.plane([[p[0], p[1], hi + 0.35], [p[2], p[1], hi + 0.35], [m, p[1], hi + 0.35 + top]], "shingles/weathered");
+  kit.beam([p[0], p[1] + 0.1, hi + 0.2], [p[2], p[1] + 0.1, hi + 0.2], 0.24, 0.34, line);
+  for (const u of [p[0] + 0.15, p[2] - 0.15]) kit.beam([u, p[1], hi + 0.2], [u, p[3], hi + 0.2], 0.2, 0.34, line);
+  for (const u of [p[0] + 0.15, p[0] + 0.75, p[0] + 1.9, p[2] - 1.9, p[2] - 0.75, p[2] - 0.15]) kit.post([u, p[1] + 0.15], 0, hi, 0.2, trim);
   kit.fine(() => {
-    for (const [x0, x1] of [[p[0], p[0] + 1.9], [p[2] - 1.9, p[2]]]) kit.screen([x0, p[1] + 0.15, 0], [x1, p[1] + 0.15, 0], 1.1, "braces", trim);
-    kit.bar(kit.onWall([front[0], front[1]], [front[2], front[1]]), 6.1, 8.1, 0, 2.6, 0.04, "plain/barn");
+    for (let i = 1; i < 10; i++) {
+      const t = (i * Math.PI) / 10, c = Math.cos(t), s = Math.sin(t), r = Math.min(top / (s + Math.abs(c) * (top / 3.8)) - 0.35, 2);
+      kit.beam([m + 0.5 * c, p[1] - 0.05, hi + 0.45 + 0.3 * s], [m + r * c, p[1] - 0.05, hi + 0.45 + r * s], 0.12, 0.07, line, { ends: false });
+    }
+    for (const v of [p[1] + 0.9, p[1] + 1.8]) for (const u of [p[0] + 0.15, p[2] - 0.15]) kit.post([u, v], 0, hi, 0.16, trim);
+    kit.bar(kit.onWall(e, f), 5.6, 7.6, 0, 2.6, 0.04, "plain/barn");
+    kit.finial([m, p[1]], hi + 0.35 + top, 0.7, trim);
   });
-  kit.steps([mid, p[1]], [0, -1], { wide: 7.6, skin: "plank" });
+  kit.steps([m, p[1]], [0, -1], { wide: 7.6, skin: "plank" });
   kit.steps([0, back[3]], [0, 1], { wide: 4.4, skin: "plank" });
 }));
 

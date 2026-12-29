@@ -11,7 +11,7 @@
 // docs/research/beacon-railway.md has the numbers.
 import { register } from "./index.js";
 import { mass } from "../mass.js";
-import { gap, hall, lumber, pipe } from "./works-parts.js";
+import { gap, hall, lumber, pipe, slider } from "./works-parts.js";
 import { door, opening, sides } from "./church-parts.js";
 
 const { min, max, hypot, round, cos, sin, PI } = Math;
@@ -86,14 +86,14 @@ register("railway-mill-1882", (kit) => {
 // Logs, rafts and booms afloat, in the frame of the scene moved to the record.
 function floats(kit, record, chance) {
   const [X, Y] = record.at, sea = SEA - record.floor;
-  const log = (p, q, r, z, skin) => {
-    const l = hypot(q[0] - p[0], q[1] - p[1]) || 1, s = [(p[1] - q[1]) / l, (q[0] - p[0]) / l], n = 7;
+  const log = (p, q, r, z, skin, n = 7) => {
+    const l = hypot(q[0] - p[0], q[1] - p[1]) || 1, s = [(p[1] - q[1]) / l, (q[0] - p[0]) / l];
     const ring = (o, k) => Array.from({ length: n }, (_, i) => { const a = PI / 2 + (i * 2 * PI) / n; return [o[0] - X + s[0] * r * k * cos(a), o[1] - Y + s[1] * r * k * cos(a), o[2] + r * k * sin(a)]; });
     const a = ring([...p, z], 1), b = ring([...q, z], 0.84);
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (max(a[i][2], a[j][2]) > sea + 0.02) kit.quad(a[i], b[i], b[j], a[j], skin); }
     kit.fine(() => { kit.plane(a, "plain/tan"); kit.plane(b, "plain/tan"); });
   };
-  const raft = (ring, way, { loose = 0, every = 1.5, long = [8, 17] }) => {
+  const raft = (ring, way, { loose = 0, every = 1.5, long = [8, 17], sides = 7 }) => {
     const across = [-way[1], way[0]], s = ring.map(([x, y]) => x * across[0] + y * across[1]), t = ring.map(([x, y]) => x * way[0] + y * way[1]);
     for (let o = min(...s) + 0.6; o < max(...s); o += every * (0.6 + 0.8 * chance()))
       for (let a = min(...t) + 5 * chance(); a < max(...t); ) {
@@ -101,7 +101,7 @@ function floats(kit, record, chance) {
         const e = [way[0] * cos(turn) - way[1] * sin(turn), way[1] * cos(turn) + way[0] * sin(turn)], m = [(a + l / 2) * way[0] + o * across[0], (a + l / 2) * way[1] + o * across[1]];
         const [p, q] = [-1, 1].map((k) => [m[0] + (e[0] * l * k) / 2, m[1] + (e[1] * l * k) / 2]);
         // One that lies across the others rests on top of them.
-        if (within(ring, ...p) && within(ring, ...q)) log(p, q, r, sea + r * 0.3 + (Math.abs(turn) > loose * 0.7 ? 0.45 : 0), chance() < 0.82 ? "log/weathered" : "log/brown");
+        if (within(ring, ...p) && within(ring, ...q)) log(p, q, r, sea + r * 0.3 + (Math.abs(turn) > loose * 0.7 ? 0.45 : 0), chance() < 0.82 ? "log/weathered" : "log/brown", sides);
         a += l + 0.3 + 2 * chance();
       }
   };
@@ -334,7 +334,7 @@ register("railway-cove-1884", (kit, record) => {
     const p = side[i], l = hypot(q[0] - p[0], q[1] - p[1]), n = round(l / 2.4), o = [((q[1] - p[1]) / l) * 1.6, (-(q[0] - p[0]) / l) * 1.6];
     kit.quad([p[0] + o[0] - X, p[1] + o[1] - Y, sea - 4], [q[0] + o[0] - X, q[1] + o[1] - Y, sea - 4], [q[0] + o[0] - X, q[1] + o[1] - Y, under], [p[0] + o[0] - X, p[1] + o[1] - Y, under], "boards/brown");
     kit.quad([q[0] + o[0] - X, q[1] + o[1] - Y, sea - 4], [p[0] + o[0] - X, p[1] + o[1] - Y, sea - 4], [p[0] + o[0] - X, p[1] + o[1] - Y, under], [q[0] + o[0] - X, q[1] + o[1] - Y, under], "boards/brown");
-    for (let k = 0; k < n; k++) kit.post([p[0] + ((q[0] - p[0]) * (k + 0.5)) / n - X, p[1] + ((q[1] - p[1]) * (k + 0.5)) / n - Y], sea - 4, under, 0.34, "timber/pile");
+    kit.fine(() => { for (let k = 0; k < n; k++) kit.post([p[0] + ((q[0] - p[0]) * (k + 0.5)) / n - X, p[1] + ((q[1] - p[1]) * (k + 0.5)) / n - Y], sea - 4, under, 0.34, "timber/pile"); });
   });
   way([[-578, -1150], [-562, -1122], [-551.5, -1089], [-528, -1060]], 2.4, -52, 1.9, false);
   way([[-715, -1128], [-655, -1078], [-632, -1060]], 3, -52, 4.6, true);
@@ -346,8 +346,8 @@ register("railway-cove-1884", (kit, record) => {
     boom([[-468.8, -1440.6], [-474.5, -1415.7], [-468.8, -1404.3], [-451.5, -1396.1], [-433.2, -1391.2], [-435.6, -1409.5], [-429.6, -1441.6], [-442.9, -1447.9], [-453.2, -1459.4], [-468.8, -1440.6]]);
     boom([[-413.5, -1448.4], [-404.7, -1434.4], [-380.8, -1429.8]]);
     for (const o of [0, 0.8, 1.6]) boom([[-362.2 + o, -1583.3 + o], [-356 + o, -1567 + o], [-354.5 + o, -1549.6 + o], [-341.8 + o, -1550.9 + o], [-327.5, -1554.4 + o]]);
-    raft([[-398.9, -1131.9], [-374.1, -1109.3], [-374.1, -1074.3], [-397.8, -1059], [-416.2, -1069.4], [-441.1, -1079.1]], [0.74, 0.67], { loose: 0.8, every: 1.7 });
-    raft([[-690, -1040], [-640, -1010], [-600, -990], [-545, -1052], [-566, -1090], [-585, -1100], [-640, -1068]], [0.6, -0.8], { loose: 0.9, every: 1.3 });
+    raft([[-398.9, -1131.9], [-374.1, -1109.3], [-374.1, -1074.3], [-397.8, -1059], [-416.2, -1069.4], [-441.1, -1079.1]], [0.74, 0.67], { loose: 0.8, every: 2, sides: 5 });
+    raft([[-690, -1040], [-640, -1010], [-600, -990], [-545, -1052], [-566, -1090], [-585, -1100], [-640, -1068]], [0.6, -0.8], { loose: 0.9, every: 1.7, sides: 5 });
   });
   // A hut on a float beside the narrow trestle.
   kit.at({ at: [-383 - X, -1207 - Y], z: 0, turn: -36 }, () => {

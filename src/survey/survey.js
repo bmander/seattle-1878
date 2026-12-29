@@ -402,7 +402,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     if (wharfSite) return wharfSite.id+" · "+wharfSite.name+" · estimated"+
       (wharfSite.ridgePicks ? " · "+wharfSite.ridgePicks[q.letter][3] : "")+
       (wharfSite.id==="S485" ? " · "+stacy[q.letter].status : "");
-    if (!q.marks.length) return "";
+    if (!q.marks.length) return marked ? "Camera solved on its own page · no marks" : "";
     if (local) return q.marks.length+" local picks · "+q.rms.toFixed(q.credit ? 1 : 2)+" px RMS";
     if (q.localFit) return "30 local image picks · 1 Viewfinder anchor";
     return q.marks.length+" measurements · "+q.rms.toFixed(2)+" px RMS";

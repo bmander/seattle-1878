@@ -6,7 +6,8 @@
 SCAN is the print of the University of Washington, 4000 pixels wide.
 
 The front of the Boston Block has its place from the map of 1893 and its cornice from CX. Three far points
-come from the survey of other photographs. The survey has a knob of the spire, not its tip, so only its place across counts. One unknown is the depth of the house: the map of 1893 gives it
+come from the survey of other photographs. The survey has a knob of the spire, not its tip, so only its place across counts. The walk before the house falls to the south
+and is no mark. The house at 622 Second is held back as a check: its place comes from CV and the map of 1893. One unknown is the depth of the house: the map of 1893 gives it
 30.8 m and CX of late 1890 agrees, but here its south wall ends much sooner.
 """
 import json
@@ -27,7 +28,6 @@ W, NORTH, SOUTH, EAVE = -205.8, -422.55, -459.25, FLOOR+19.6
 # East, north and up in metres, or a depth D behind the front. Pixels on a scan 2464 wide.
 SEEN = {
     'Boston Block, south west corner, cornice': ((W, SOUTH, EAVE), (1258, 273)),
-    'Boston Block, south west corner, walk': ((W, SOUTH, FLOOR), (1257, 691)),
     'Boston Block, north west corner': ((W, NORTH, FLOOR+18), (887, 381)),
     'Boston Block, cornice at Columbia': ((W-.55, NORTH+.55, EAVE), (876, 359)),
     'Boston Block, end of the south wall': (('D', SOUTH, N), (1489, N)),
@@ -36,9 +36,10 @@ SEEN = {
     'Spire of the Methodist church': ((-109.247, -332.278, N), (1277, N)),
     'Middle tower of the hospital': ((92.667, -182.258, 34.404), (1700, 356)),
     'North tower of the hospital': ((92.728, -170.084, 24.167), (1650, 429)),
+    '622 Second, eave at the north west': ((-207.2, -515.2, -34.2), (2170, 483)),
 }
-HELD = {'North tower of the hospital'}
-GUESS = [-300, -585, -44, .93, .02, 0, 3300, 15]
+HELD = {'North tower of the hospital', '622 Second, eave at the north west'}
+GUESS = [-310, -598, -48, .93, .03, 0, 3500, 15]
 
 
 def misses(p):

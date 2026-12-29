@@ -1,20 +1,23 @@
 """The camera of DD, the hillside from the bay, and the houses that it measures.
 
     python3 -m seattle.fits.fit_waterfront_cabins            the camera and its errors
-    python3 -m seattle.fits.fit_waterfront_cabins --write    the same, and the camera of DD in data/later/photographs.json
+    python3 -m seattle.fits.fit_waterfront_cabins --write [plate]    the same, and the cameras of DD and GE in data/later/photographs.json
 
 The scan is Ron Edge's numbered copy, 10000 x 3960 pixels, see fit_kikisoblu.py. Upright edges of
 buildings come from the Sanborn map of 1893, heights from the printed levels of West Street and of
 Railroad Avenue. The print is not centred: the middle of the lens lies beyond its right edge, so it is
-the left part of a wider plate. Edges marked as checks are not in the fit."""
+the left part of a wider plate. That plate is GE, a copy of 1400 x 530 pixels on Paul Dorpat's page. The part
+of it that DD shows was found by laying one over the other, with a correlation of 0.97, so GE has the camera
+of DD. With a picture of the plate --write also makes its scan. Edges marked as checks are not in the fit."""
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares
 
 from seattle.free_camera import axes, entry, project
-from seattle.paths import DATA
+from seattle.paths import DATA, PUBLIC
 
 SIZE = 10000, 3960
 # Name, x and y on the map of 1893, pixel across and down where the edge was read, and whether the fit uses it.
@@ -37,6 +40,12 @@ DECK = [(1030, 2125), (2100, 2195), (3050, 2270), (3500, 2292), (4000, 2325), (5
 STREET = [265, 312, 440, 477], [-46.2, -41.59, -33.97, -31.86]
 # Railroad Avenue is 6 feet above the datum: the foot of the fish market, and the ends of the ties.
 LEVELS = [('foot of the fish market', (-494.7, 352, -53.1), 5400, 3372, 10), ('ties of the railroad', (-535, 325, -53.1), 6900, 3422, 10), ('ties of the railroad, north', (-546, 370, -53.1), 4600, 3405, 40)]
+
+# GE: its size, and where DD lies on it: pixels of GE for the width of DD, and the corner of DD.
+PLATE, LIES = (1400, 530), (582.49, 3.71, 130.76)
+WHOLE = dict(title='From the bay · Pike Street and the wharves', dated='about 1897', library='Ron Edge · from Paul Dorpat',
+             notes='The whole plate of which DD is the left part. The hillside of cabins is at the left. The block with a corner tower and big letters is the London House on West Street, below the end of Pike. '
+                   'At the right are the wharves toward Union Street. The camera is that of DD, which was solved from the left part alone, so what lies at the right tests it. Paul Dorpat dates it about 1897. The town of the scene is best known from the map of 1893.')
 
 
 def middle(p):
@@ -85,6 +94,27 @@ def solve():
     return t.x
 
 
+def whole(p, picks):
+    """The entry of GE, with the marks of DD."""
+    k, x, y = LIES
+    q = [*p[:6], p[6]*k/SIZE[0]]
+    lens = (x+(.5+p[7])*k)/PLATE[0], (y+SIZE[1]/2*k/SIZE[0])/PLATE[1]
+    marks = {n: (at, (x+u*k/SIZE[0], y+v*k/SIZE[0])) for n, (at, (u, v)) in picks.items()}
+    row = entry('GE', q, marks, PLATE, 'https://pauldorpat.com/2015/05/23/seattle-now-then-the-louch-grocery-on-first-avenue/', -4500, centre=lens, **WHOLE)
+    row['size'], row['near'] = list(PLATE), 60
+    return row
+
+
+def scan(letter, file):
+    """The scan and its small copy."""
+    from PIL import Image
+    with Image.open(file) as im:
+        im = im.convert('RGB')
+        im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=90, optimize=True)
+        im.thumbnail((248, 170))
+        im.save(PUBLIC/f'survey/thumb/{letter}.jpg', quality=78)
+
+
 def main():
     p = solve()
     print('camera', np.round(p[:3], 1), '±', np.round(solve.spread[:3], 1), 'middle of the lens at', round((.5+p[7])*SIZE[0]), 'focal length', round(p[6]))
@@ -102,9 +132,16 @@ def main():
     k = next(i for i, s in enumerate(lines) if '"letter": "DD"' in s)
     old = json.loads(lines[k].rstrip(','))
     row = entry('DD', p, picks, SIZE, old['source'], -401, centre=middle(p), title=old['title'], dated=old['dated'], library=old['library'], notes=old['notes'])
-    row['size'] = old['size']
+    row['size'], row['near'] = old['size'], 60    # nothing nearer is looked at, which keeps far walls from flickering
     lines[k] = '  '+json.dumps(row, ensure_ascii=False)+(',' if lines[k].endswith(',') else '')
+    plate = whole(p, picks)
+    lines = [q for q in lines if '"letter": "GE"' not in q]
+    k = max(i for i, q in enumerate(lines) if q.startswith('  {"letter"'))
+    lines[k] = lines[k].rstrip(',')+','
+    lines.insert(k+1, '  '+json.dumps(plate, ensure_ascii=False))
     path.write_text('\n'.join(lines))
+    for name in [a for a in sys.argv[1:] if a != '--write']:
+        scan('GE', Path(name))
 
 
 if __name__ == '__main__':
