@@ -79,9 +79,10 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   in DR, thickets and weeds in DT, and the lawn of the Campbell house in HD.
 - `yards-marion-terry-1891.json`: fences, firs, poles and open lots about Marion, Terry and Columbia, read from
   photographs DR and DS. The walks are in `streets.json`, the board fences in `fences.json`.
+- `yards-denny-hotel-east.json`: Terry above Pike, the lots under its plank wall, the lawn of the mansion on Ninth and the
+  firs along the skyline of First Hill and Capitol Hill, read from photograph CT.
 - `yards-central-school.json`: the lots and the walk south of Pike at Second, the grove below Third and the trees by the
   University, read from photograph BZ. The fences are in `fences.json`.
-- `yards-denny-hotel-east.json`: Terry above Pike and the lots under its plank wall, read from photograph CT.
 - `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
 - `yards-waterfront-cabins.json`: brush, trees and poles on the hillside between Pike and Stewart in photograph DD.
   `python3 -m seattle.fits.fit_waterfront_cabins_ground <scan> --write` makes the whole file and three fences in `fences.json`.

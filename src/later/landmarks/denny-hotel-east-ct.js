@@ -17,9 +17,13 @@ const MORE = {
   DE0823: { door: "black" },
   // The laundry shows only its long roof and a dark wall under it.
   DE0859: { on: "boards", over: 0.3 },
+  // A long shed with a light roof and white doors.
+  UN0315: { on: "boards", over: 0.3 },
   DE0714: { porch: "stick" },
   DE0826: { porch: "stick" },
   DE0730: { porch: "stick" },
+  // A long white wall without a window that can be told.
+  DE0772: { blank: ["back"] },
 };
 register("hotel-east-de0550", measured(data.DE0550, MORE.DE0550));
 register("hotel-east-de0551", measured(data.DE0551, MORE.DE0551));
@@ -48,3 +52,11 @@ register("hotel-east-de0823", measured(data.DE0823, MORE.DE0823));
 register("hotel-east-de0826", measured(data.DE0826, MORE.DE0826));
 register("hotel-east-de0836", measured(data.DE0836, MORE.DE0836));
 register("hotel-east-de0859", measured(data.DE0859, MORE.DE0859));
+register("hotel-east-un0315", measured(data.UN0315, MORE.UN0315));
+register("hotel-east-un0316", measured(data.UN0316, MORE.UN0316));
+register("hotel-east-un0435", measured(data.UN0435, MORE.UN0435));
+register("hotel-east-un0628", measured(data.UN0628, MORE.UN0628));
+register("hotel-east-un0653", measured(data.UN0653, MORE.UN0653));
+register("hotel-east-de0769", measured(data.DE0769, MORE.DE0769));
+register("hotel-east-de0770", measured(data.DE0770, MORE.DE0770));
+register("hotel-east-de0772", measured(data.DE0772, MORE.DE0772));
