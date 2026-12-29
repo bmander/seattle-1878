@@ -167,3 +167,21 @@ register("fremont-trestle-works", (kit, record, plan) => {
   kit.bar(p, W - 0.1, W + 1, 0, 2.3, 0.03, "plain/black");
   kit.fine(() => kit.bar(p, 0, 2 * W, EAVE - 0.1, EAVE + 0.1, 0.05, "plain/weathered"));
 });
+
+// Slabs and edgings from the saws, thrown on a heap beside the lumber wharf, as photograph DK of
+// 1892 has it. Its outline against the mill is measured. Its back and which slab lies where are made up.
+register("fremont-slab-heap", (kit, record, plan) => {
+  const W = plan.q.w / 2, D = plan.q.d / 2, N = 12, M = 6;
+  // Its height along the heap, from the west to the east.
+  const crest = [0.6, 3.4, 5.3, 5.6, 5.3, 5, 4.9, 4.6, 4.1, 3.3, 2.3, 1.2, 0.3];
+  let seed = 11;
+  const chance = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const at = (i, j) => { const k = (2 * j) / M - 1; return [-W + (2 * W * i) / N, D * k, -1 + (crest[i] + 1) * (1 - k * k) ** 0.8 * (j % M ? 0.94 + 0.12 * chance() : 1)]; };
+  const net = Array.from({ length: N + 1 }, (_, i) => Array.from({ length: M + 1 }, (_, j) => at(i, j)));
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) kit.quad(net[i][j], net[i + 1][j], net[i + 1][j + 1], net[i][j + 1], "boards/weathered");
+  for (let k = 0; k < 90; k++) {
+    const i = Math.floor(chance() * (N - 1)), j = 1 + Math.floor(chance() * (M - 1)), [x, y, z] = net[i][j], a = (chance() - 0.5) * 2.4, l = 1.5 + 2 * chance(), t = (chance() - 0.5) * 1.2;
+    kit.beam([x - l * Math.cos(a), y - l * Math.sin(a), z + 0.12 - t * 0.5], [x + l * Math.cos(a), y + l * Math.sin(a), z + 0.12 + t * 0.5], 0.28, 0.1, chance() < 0.4 ? "plain/tan" : "boards/weathered");
+  }
+  kit.solid(-W + 3, -D + 2, W - 6, D - 2);
+});

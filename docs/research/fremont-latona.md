@@ -17,9 +17,9 @@ Paul Dorpat has a scan of DH of 1,300 pixels on [his site](https://pauldorpat.co
 | | Marks | Error, px of 900 | Held back | Their error |
 |---|---|---|---|---|
 | DH | 34 | 2.9, worst 7.5 | 6 | 5.3, worst 9.8 |
-| DI | | 2.9 | | |
-| DJ | | 1.9 | | |
-| DK | | 2.1 | | |
+| DI | 15 | 2.9 | | |
+| DJ | 14 | 1.9 | | |
+| DK | 13 | 2.1 | | |
 
 ## The bank that is gone
 
@@ -34,6 +34,8 @@ The camera of DH comes out 15 m above the ground of today. If it is tied to that
 - **Eleven records of Koch's** are out. DH shows open ground or firs at their places. He draws a house beyond the outlet that is a stretch of road in the sharper scan.
 - **The mill** has no dry kiln, no brick stack and no burner in DH and in DK of 1892. They are on the map of 1893 or in Koch's view, and come at the end of 1892 now, with the wharf of the kiln.
 - **A large building on the shore road** is new. DJ shows its long roof at the left edge. The slant of its ridge and its eave gives the distance, good to about 30 m.
+- **The shore by the trestle** runs 15 m farther west than in the atlas of 1908, for DJ looks down into water. The works beyond the trestle, the long shed and a boathouse stand behind the poles as in DJ.
+- **What DK shows across the lake.** The hose cart house is a plain gable, the store at the east end of the row has two storeys, and a heap of slabs hides the lower half of the planing mill. The logs before the camera lie side by side, square to the line of sight. They were strewn at random before.
 - **DI is of 1890 at the latest.** The ground of the opera house is open in it, and Koch draws the house at the end of 1890.
 - **Between the houses** there are a rail fence, a board fence, brush, five dead trunks, the firs on the hill, the thicket and the path beside the trestle, and three telegraph poles, all read from DH and DJ.
 
@@ -41,4 +43,5 @@ The camera of DH comes out 15 m above the ground of today. If it is tied to that
 
 - A house on the hill is placed where the line of sight to its foot meets the ground of the scene. The slope is gentle, so the distance is good to about 15 m.
 - What the smoke hides in DH, east of the store with the lodge hall, is from the map alone.
-- The use of the large building in DJ is not known.
+- The use of the large building in DJ is not known, nor that of the works and the boathouse there.
+- The leaning poles that hold up the telegraph poles in DJ, and the freight cars behind the mill in DH, are not in the scene.

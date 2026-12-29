@@ -176,7 +176,7 @@ PATH = [(1462, 3962), (1455, 3975), (1447, 3994), (1438.5, 4022), (1425, 4045), 
 CUT = [((1446, 3966), -40), ((1438, 3986), -39), ((1427, 4015), -40.5), ((1412, 4037), -42), ((1392, 4063), -43), ((1373, 4085), -44.5), ((1436, 3962), -35.5), ((1428, 3983), -34), ((1417, 4008), -36), ((1403, 4030), -37.5),
        ((1384, 4055), -39.5), ((1364, 4000), -25), ((1400, 3990), -30.5), ((1355, 4050), -36), ((1313, 3925), -1), ((1467, 3950), -47.5), ((1450.5, 3985), -48), ((1443, 4008), -48), ((1432, 4034), -48), ((1415, 4059), -48), ((1395, 4084), -48.3)]
 FLAT = [((1470, 3950), -49.2), ((1467, 3967), -49.2), ((1477, 3946), -51.2), ((1476, 3964), -51.2), ((1460, 3981), -49.2), ((1469, 3980), -51), ((1453, 4000), -49.4), ((1460, 4000), -51), ((1444, 4022), -49.8), ((1450, 4021), -51), ((1431, 4048), -50), ((1420, 4060), -50.8),
-        ((1410, 4070), -50.4), ((1401, 4080), -50.8), ((1484, 3950), -53.4), ((1492, 3948), -53.8), ((1497, 3930), -53.8), ((1488, 3939), -53.4), ((1485, 3930), -53), ((1477, 3932), -50.8), ((1499, 3912), -53.6), ((1489, 3914), -53), ((1480, 3906), -50.8), ((1503, 3892), -53.2), ((1493, 3892), -51.5)]
+        ((1410, 4070), -50.4), ((1401, 4080), -50.8), ((1484, 3950), -54.2), ((1491, 3948), -56.5), ((1489, 3957), -56.5), ((1482, 3967), -55), ((1497, 3930), -56.5), ((1488, 3939), -55.8), ((1485, 3930), -54), ((1477, 3932), -50.8), ((1499, 3912), -56), ((1489, 3914), -54.3), ((1480, 3906), -50.8), ((1503, 3892), -55.5), ((1493, 3892), -51.5)]
 SHORE = [((x, y), -52.6) for x, y in ((1360, 4176), (1360, 4204), (1361, 4231))]
 
 
@@ -333,6 +333,14 @@ STORES = {
 HALL = dict(name='Large building on the shore road', kind='warehouse', at=[1344, 4177.5], size=[35, 14], turn=73, storeys=2, wall=9.5, rise=7.5, roof='gable', ridge='across', paint='weathered', floor=-48.5, built=[1891.95, 1893.5], start=1892.6,
             gone=[1893.5, None], guessed='start, its use, its lower floors and its west side', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'912'],
             why='A long light roof over dark walls at the left edge of photograph DJ of 1893, behind the long shed. DH of about 1891 has only a small building there. The slant of its ridge and its eave gives the way it lies and the distance, good to about 30 m.')
+# What DK of 1892 shows from the lake: a plain gable, the store as tall as its neighbours, and slabs before the mill.
+LAKE = {
+    'NS0440': dict(kind='shed', wall=2.4, rise=2.7, paint='brown', why='A plain dark gable beside the depot in photograph DK of 1892, with nothing on its ridge. The photograph gives its height.'),
+    'NS0470': dict(storeys=2, wall=8.2, roof='hip', rise=1.7, paint='cream', why='DH of about 1891 shows its ground without it. In photograph DK of 1892 it stands above the lumber with two storeys, a cornice in front and a low roof, 10 m high. The map of 1893 has a storey and a half.'),
+}
+HEAP = dict(name='Heap of slabs before the mill', kind='shed', model='fremont-slab-heap', at=[1509, 4401], size=[36, 11], turn=51, storeys=1, floor=-52.65, built=[1891.95, 1892.97], start=1892.2, end=1892.8, gone=[1892.5, 1893.5],
+            guessed='start, end, its back and which slab lies where', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'961'],
+            why='A grey heap with pale slabs on it hides the lower half of the planing mill in photograph DK of 1892. DH of about 1891 and the map of 1893 have none. Its height fits a place on the shore, good to about 15 m.')
 HUT = dict(name='Small white shed behind the mill', kind='shed', at=[1532.7, 4460.3], size=[2, 2], turn=290, storeys=1, wall=3.1, rise=0.8, roof='gable', ridge='across', paint='white', built=[1888.3, 1890.95], start=1890.5, gone=[1893.5, None],
            guessed='start and its use', evidence=dict(place='photograph', size='photograph', shape='photograph'), read=1, sources=[old.UW+'1422'],
            why='Narrow and tall, white with a light roof, on the open ground between the mill and the row of stores in photograph DH of about 1891. Fremont was platted in May 1888. Good to about 5 m.')
@@ -441,6 +449,13 @@ def houses(cams):
     for i in KOCH:
         index[i]['x'] = 'drawn by Koch in 1891, but photograph DH of about 1891 shows open ground or firs at its place'
     index['NS1130'].update(end=1892.5)
+    for i, q in LAKE.items():
+        index[i].update(q)
+        index[i]['evidence'] = dict(index[i]['evidence'], shape='photograph')
+    if 'VX0011' not in index:
+        index['VX0011'] = dict(id='VX0011')
+        rows.append(index['VX0011'])
+    index['VX0011'].update(HEAP)
     if 'VX0008' not in index:
         index['VX0008'] = dict(id='VX0008')
         rows.append(index['VX0008'])
