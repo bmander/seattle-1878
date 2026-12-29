@@ -263,3 +263,99 @@ export function photograph(name, wake = () => {}) {
   image.src = `tower/${name}.jpg`;
   return texture;
 }
+
+// Smaller repeat tiles for the four other houses. Keep the paper and the
+// border on a common ground. The tower retains its original furnishings.
+export function householdDrawing(name, scheme) {
+  const { field, trim, carpet: ground, flower: bloom, leaf: mid, motif } = scheme;
+  const gold = "#dbb56c",
+    light = "#e5cc9e",
+    deep = "#29232b";
+  if (["carpet", "runner", "rug"].includes(name)) {
+    const runner = name === "runner",
+      swap = name === "rug";
+    return carpet(
+      runner ? 256 : 768,
+      runner ? 256 : swap ? 896 : 768,
+      { field: swap ? trim : ground, line: deep, deep: swap ? ground : trim, gold, rose: bloom, leafy: mid },
+      { edge: runner ? 0.17 : 0.09 + motif * 0.018, strip: runner },
+    );
+  }
+  const paper = { ground: name.startsWith("hall") ? scheme.hall : field, mid, dark: trim, light, bloom, heart: gold };
+  if (name.endsWith("Border")) return border(paper);
+  if (!["hall", "parlour"].includes(name)) return null;
+  return tile(512, 512, (c, w, h) => {
+    c.fillStyle = paper.ground;
+    c.fillRect(0, 0, w, h);
+    const half = 256;
+    over(c, w, h, () => {
+      for (const [x, y] of [
+        [0, 0],
+        [half, half],
+      ]) {
+        c.save();
+        c.translate(x, y);
+        if (motif === 0) {
+          // Interlocking diamonds, with rosettes in the lattice.
+          for (const s of [-1, 1])
+            stem(
+              c,
+              [
+                [0, -half],
+                [s * 128, -166],
+                [s * 128, -90],
+                [s * half, 0],
+              ],
+              mid,
+              6,
+            );
+          for (const s of [-1, 1]) for (const t of [-1, 1]) leaf(c, s * 18, t * 20, 118, 25, Math.atan2(t, s), mid, light);
+          flower(c, 0, 0, 45, 8, [bloom, light, gold]);
+        } else if (motif === 1) {
+          // Vertical stripes and a small fleur-de-lis.
+          for (const dx of [-128, -116, 116, 128]) {
+            c.fillStyle = mid;
+            c.fillRect(dx, -128, dx % 128 ? 3 : 6, 256);
+          }
+          for (const s of [-1, 1]) leaf(c, 0, 24, 65, 23, s * 1.03 - Math.PI / 2, mid, gold);
+          leaf(c, 0, 28, 105, 29, -Math.PI / 2, mid, light);
+          flower(c, 0, 18, 22, 5, [bloom, gold]);
+        } else if (motif === 2) {
+          // Sprays of daisies on light wallpaper.
+          stem(
+            c,
+            [
+              [-88, 150],
+              [-18, 76],
+              [4, -28],
+              [62, -132],
+            ],
+            mid,
+            5,
+          );
+          for (const s of [-1, 1]) {
+            leaf(c, -18, 42, 103, 32, -Math.PI / 2 + s * 0.97, mid, light);
+            flower(c, s * 47, -63, 41, 10, [s < 0 ? bloom : light, gold]);
+          }
+        } else {
+          // A fan with paired scrolling stems.
+          for (const s of [-1, 1])
+            stem(
+              c,
+              [
+                [0, 0],
+                [s * 142, -64],
+                [s * 100, -200],
+                [s * half, -half],
+              ],
+              mid,
+              9,
+            );
+          for (let j = -3; j <= 3; j++) leaf(c, 0, 60, 138, 23, -Math.PI / 2 + j * 0.32, j % 2 ? mid : bloom, gold);
+          flower(c, 0, 60, 24, 6, [gold, trim]);
+        }
+        c.restore();
+      }
+    });
+  });
+}

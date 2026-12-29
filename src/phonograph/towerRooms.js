@@ -1,7 +1,8 @@
+import { backDoor, crossDoor, largeDoors, rooms, service, thickness } from "./residencePlan.js";
 import { plate } from "../machinery/workshop.js";
 import { chance } from "../power/powerWalls.js";
-import { balustrade, door, frame, leaf, lining, newel, piece, plaster, side, toned, WOOD, without } from "../hotel/hotelWood.js";
-import { bracketed, clockHands, cradle, crate, cushion, dial, drawers, dressForm, framed, hatBox, hats, mirror, oilLamp, set, spyglass, vase, wheel } from "./furnish.js";
+import { balustrade, frame, leaf, lining, newel, piece, plaster, side, toned, WOOD, without } from "../hotel/hotelWood.js";
+import { bracketed, clockHands, cradle, crate, cushion, dial, drawers, framed, hatBox, hats, mirror, oilLamp, set, spyglass, vase, wheel } from "./furnish.js";
 import { boarded, corners, curtains, deck, flight, fronted, pane, papered, sash, skirting, spandrel } from "./joinery.js";
 import { sheets } from "./surfaces.js";
 import { arch, attic, bellAt, bench, boards, chest, flights, front, gate, hall, hatch, hatStand, high, lamps, landing, levels, oculus, parlour, rows, telescope, tower, upper, windows } from "./towerPlan.js";
@@ -19,9 +20,9 @@ export function buildHouse(kit) {
   const b = lining(), g = lining(), sheet = sheets(kit), [x0, x1] = hall.x, [y0, y1] = hall.y, top = upper.high, U = levels.upper;
   const W = side([x0, y0], [x1, y0]), S = side([x1, y0], [x1, y1]), E = side([x1, y1], [x0, y1]), N = side([x0, y1], [x0, y0]), long = y1 - y0, broad = x1 - x0;
   const dress = (wall, x, z, cuts, more) => papered(b, sheet, wall.put, x, z, cuts, more);
-  const gx = gate.x.map((x) => x - x0), over = [gate.head + 0.1, gate.head + 0.5], open = parlour.door.map((y) => y - y0), shut_ = [5.3, 6.15], rear = [0.62, 1.42], head = parlour.head;
+  const gx = gate.x.map((x) => x - x0), over = [gate.head + 0.1, gate.head + 0.5], open = parlour.door.map((y) => y - y0), back = backDoor.map(y=>y-y0), rear = service.map(x=>x1-x).reverse(), head = parlour.head;
   dress(W, [0, broad], [0, hall.high], [[gx[0] - 0.02, gx[1] + 0.02, 0, over[1]]]);
-  dress(S, [0, long], [0, hall.high], [open, shut_].map((q) => [...q, 0, head]));
+  dress(S, [0, long], [0, hall.high], [open, back].map((q) => [...q, 0, head]));
   dress(E, [0, broad], [0, hall.high], [[...rear, 0, 2.2]]);
   // The wall beside the stairs goes on through the well: the paper without a border, and boards
   // that climb with the steps.
@@ -37,8 +38,8 @@ export function buildHouse(kit) {
   for (const x of [[0, y1 - first.to], [y1 - second.from, long]]) dress(N, x, [U, top], []);
   // Doors: that of the parlour stands open, see parlour.js.
   toned(b, 0.7, () => frame(b, S.put, open, [0, head], 0.12, true, false, 0.1));
-  door(b, S.put, shut_, [0, head], { leaves: 1, tone: 0.7, casing: 0.12 });
-  door(b, E.put, rear, [0, 2.2], { leaves: 1, tone: 0.7, casing: 0.12 });
+  frame(b, S.put, back, [0, head], 0.1, true, false, thickness);
+  frame(b, E.put, rear, [0, 2.2], 0.1, true, false, thickness);
 
   // The front door, both leaves open, and the light over it.
   toned(b, 0.8, () => {
@@ -61,17 +62,17 @@ export function buildHouse(kit) {
   deck(b, [x0, x1, front, y0], 0.005, { deep: 0.04, along: "x" });
   boards.upper.forEach((r) => deck(b, r, U, { deep: U - hall.high }));
   // The wall goes on up past the floor of the attic.
-  toned(b, 0.95, () => plaster(b, N.put, [y1 - second.to - 0.02, y1 + 2.42], [top, levels.attic], [], "plaster"));
-  toned(b, 0.95, () => { for (const [a, c, e, f] of without([x0, x1, y0, y1], [[...second.side, -2.4, second.to]])) b.face("plaster", [a, e, top], [a, f, top], [c, f, top], [c, e, top]); });
+  toned(b, 0.95, () => plaster(b, N.put, [y1 - second.to - 0.02, y1 - 0.25], [top, levels.attic], [], "plaster"));
+  toned(b, 0.95, () => { for (const [a, c, e, f] of without([x0, x1, y0, y1], [[...second.side, 0.27, second.to]])) b.face("plaster", [a, e, top], [a, f, top], [c, f, top], [c, e, top]); });
   // The edges of both wells.
   const lip = (x, y, z) => toned(b, 0.85, () => b.box("cream", x, y, z));
-  lip([first.side[1] - 0.02, first.side[1]], [-1, first.to], [hall.high, U - 0.03]);
+  lip([first.side[1] - 0.02, first.side[1]], [-0.62, first.to], [hall.high, U - 0.03]);
   lip([first.side[0], first.side[1]], [first.to - 0.02, first.to], [hall.high, U - 0.03]);
 
   // The stairs, with a carpet and a post at the foot of each.
   flight(b, first, { sheet }), flight(b, second, { sheet });
   const ws = first.side[1] - first.side[0], under = (x, y, z) => [first.side[1] + 0.006 + y, first.from + x, z];
-  spandrel(b, first, ws + 0.005, 0), spandrel(b, second, ws + 0.005, U, 1);
+  spandrel(b, first, ws + 0.005, 0);
   // A cupboard under them.
   toned(b, 0.66, () => { leaf(b, (x, d, z) => under(3.95 + x, 0.008 + d * 0.8, z), 0.68, [0.12, 1.92], { rows: [0.42, 0.58], knob: 0.6 }); frame(b, under, [3.95, 4.63], [0.12, 1.92], 0.09, false, false, 0.01); });
   dress(side([x1, first.to + 0.02], [x0, first.to + 0.02]), [broad - ws, broad], [0, hall.high], []);
@@ -82,20 +83,33 @@ export function buildHouse(kit) {
   // The rail of the first flight ends where the ceiling comes down to it.
   rail([e, first.from, first.rise], [e, first.from + 9 * first.tread, 10 * first.rise], { high: 0.84 });
   rail([e, second.from, U + second.rise], [e, second.from + 10 * second.tread, U + 11 * second.rise], { high: 0.84 });
-  rail([e, second.to - 0.3, U], [e, first.to, U], { high: 0.86 });
-  post(e, first.to, U);
 
-  // The landing: a window over the porch, and three doors.
-  const { x: lx, half, z: lz } = windows.landing, wx = [lx - half - x0, lx + half - x0], rooms = [[1.2, 2.0], [4.2, 5.0]];
+  // The landing returns under the head of the second flight.
+  post(e, first.to, U);
+  rail([e, second.from + 10 * second.tread, U + 11 * second.rise], [e, second.to, second.top], {high:0.84});
+
+  // The small chamber has the window over the porch. Both large rooms open off the landing.
+  const { x: lx, half, z: lz } = windows.landing, wx = [lx - half - x0, lx + half - x0], openings = largeDoors.map(run => run.map(y=>y-y0));
   dress(W, [0, broad], [U, top], [[...wx, ...lz]]);
   sash(kit, b, W.put, wx, lz, { bars: 1 });
   curtains(b, sheet, W.put, wx, lz, { drapes: "moss", floor: U + 0.02, y: 0.085 });
-  dress(S, [0, long], [U, top], rooms.map((q) => [...q, U, 6.2]));
-  for (const q of rooms) door(b, S.put, q, [U, 6.2], { leaves: 1, tone: 0.7, casing: 0.12 });
-  dress(E, [0, broad], [U, top], [[0.62, 1.42, U, 6.2]]);
-  door(b, E.put, [0.62, 1.42], [U, 6.2], { leaves: 1, tone: 0.7, casing: 0.12 });
+  dress(S, [0, long], [U, top], openings.map((q) => [...q, U, 6.2]));
+  for (const q of openings) frame(b, S.put, q, [U, 6.2], 0.1, true, false, thickness);
+  const bathWindow = [0.34,1.12,4.98,6.36];
+  dress(E, [0, broad], [U, top], [bathWindow]);
+  sash(kit,b,E.put,bathWindow.slice(0,2),bathWindow.slice(2));
+  sky(kit,E.put,bathWindow.slice(0,2),bathWindow.slice(2));
+  // The small bedroom is over the entrance. The bathroom sits at the
+  // opposite end. Both borrow the original landing walls and floor.
+  for (const [y, dir] of [[rooms.small[3],1], [rooms.bath[2],-1]]) {
+    for (const [depth,sign] of [[0,-dir],[dir*thickness,dir]]) {
+      const put = (x,d,z) => [x, y+depth+sign*d, z];
+      papered(b,sheet,put,[x0,x1],[U,top],[[...crossDoor,U,6.2]]);
+      frame(b,put,crossDoor,[U,6.2],0.082,true,false,depth ? 0.01 : thickness);
+    }
+  }
   // Runners of carpet.
-  for (const [y, z] of [[[-4.95, 2.85], 0.006], [[-4.7, 2.95], U + 0.006]]) sheet.face("runner", [[-2.13, y[0], z], [-1.51, y[0], z], [-1.51, y[1], z], [-2.13, y[1], z]], [[0, 0], [0.62, 0], [0.62, y[1] - y[0]], [0, y[1] - y[0]]]);
+  for (const [y, z] of [[[-4.95, 5.83], 0.006], [[-1.65, 3.48], U + 0.006]]) sheet.face("runner", [[-2.13, y[0], z], [-1.51, y[0], z], [-1.51, y[1], z], [-2.13, y[1], z]], [[0, 0], [0.62, 0], [0.62, y[1] - y[0]], [0, y[1] - y[0]]]);
 
   // --- What stands and hangs there. ---
   hats(kit, b, g, set([x1 - 0.13 - 0.004, (hatStand[2] + hatStand[3]) / 2, 0], 1));
@@ -122,7 +136,7 @@ export function buildHouse(kit) {
   return { show: () => tell(when.hour) };
 }
 // The evening over the front door, where the shell of the house has a painted light.
-function sky(kit, put, [x0, x1], [z0, z1], y = -0.075) {
+export function sky(kit, put, [x0, x1], [z0, z1], y = -0.075) {
   const o = put(0, 0, 0), r = put(1, 0, 0).map((v, i) => v - o[i]);
   kit.hang(plate(kit.sky, put((x0 + x1) / 2, y, (z0 + z1) / 2), r, [0, 0, 1], x1 - x0, z1 - z0));
 }
@@ -146,10 +160,10 @@ export function buildAttic(kit) {
   // The rail round the stairs.
   const e = second.side[1] + 0.03, rail = (p, q) => balustrade(b, p, q, { tone: 0.62, foot: 0.07, high: 0.9 });
   newel(b, [e, second.to - 0.06], z, z + 1.05, 0.05, 0.62, 0.045);
-  newel(b, [e, -2.42], z, z + 1.05, 0.05, 0.62, 0.045);
-  rail([e, second.to - 0.1, z], [e, -2.38, z]);
-  rail([e, -2.42, z], [x0, -2.42, z]);
-  toned(b, 0.6, () => { b.box("cream", [second.side[1], second.side[1] + 0.02], [-2.4, second.to], [upper.high, z - 0.03]); b.box("cream", second.side, [-2.42, -2.4], [upper.high, z - 0.03]); });
+  newel(b, [e, 0.25], z, z + 1.05, 0.05, 0.62, 0.045);
+  rail([e, second.to - 0.1, z], [e, 0.29, z]);
+  rail([e, 0.25, z], [x0, 0.25, z]);
+  toned(b, 0.6, () => { b.box("cream", [second.side[1], second.side[1] + 0.02], [0.27, second.to], [upper.high, z - 0.03]); b.box("cream", second.side, [0.25, 0.27], [upper.high, z - 0.03]); });
 
   // --- What a house puts under its roof. ---
   // The chimney of the parlour comes through, in rough brick.
@@ -167,12 +181,12 @@ export function buildAttic(kit) {
       for (const s of [-1, 1]) b.pipe("leather", [put(s * (w / 2 + 0.003), -0.1, h * 0.45), put(s * (w / 2 + 0.03), -0.05, h * 0.42), put(s * (w / 2 + 0.03), 0.05, h * 0.42), put(s * (w / 2 + 0.003), 0.1, h * 0.45)], 0.009, { bend: 0.03, n: 6 });
     });
   };
-  const at = (x, y, turn = 3, h = 0) => { const put = set([x, y, z + h], turn), k = 0.08 * (chance(x, y) - 0.5), c = Math.cos(k), s = Math.sin(k); return (u, v, w) => put(u * c - v * s, u * s + v * c, w); };
+  const at = (x, y, turn = 3, h = 0) => { const put = set([x, y > 2 ? y + 2.14 : y, z + h], turn), k = 0.08 * (chance(x, y) - 0.5), c = Math.cos(k), s = Math.sin(k); return (u, v, w) => put(u * c - v * s, u * s + v * c, w); };
   trunk(at(2.72, 2.55), 0.95, 0.52, 0.66, "leather"), trunk(at(2.7, 2.62, 3, 0.665), 0.62, 0.36, 0.33, "claret");
   crate(kit, b, at(1.45, 2.6), 0.86, 0.5, 0.52, ["STETSON & POST", "SEATTLE, W. T."]), crate(kit, b, at(1.32, 2.66, 3, 0.525), 0.56, 0.36, 0.36, ["CRACKERS"], { tone: 0.95 });
   crate(kit, b, at(-0.25, 2.66), 0.7, 0.52, 0.46, ["SAN FRANCISCO", "THIS SIDE UP"], { tone: 0.62 });
   hatBox(b, at(-0.35, 2.66, 3, 0.47), [0, 0], 0, 0.17, 0.2, "slate"), hatBox(b, at(-0.33, 2.67, 3, 0.68), [0, 0], 0, 0.14, 0.15, "wine");
-  cradle(b, at(-1.45, 2.65)), wheel(b, at(-2.75, 2.72)), dressForm(b, at(-0.45, -3.05, 0));
+  cradle(b, at(-1.45, 2.65)), wheel(b, at(-2.75, 2.72));
   // A carpet that somebody has rolled up, and pictures that nobody hangs up again.
   toned(b, 0.9, () => { b.turned("claret", [3.08, -2.6, z + 0.14], [3.08, -0.45, z + 0.14], [[0, 0], [0, 0.125], [0.02, 0.135], [0.98, 0.135], [1, 0.125], [1, 0]], 20); for (const r of [0.1, 0.07, 0.04]) b.ring("cream", [3.08, -0.447, z + 0.14], [0, 1, 0], r, 0.003, 18, 4); for (const y of [-2.1, -0.9]) b.ring("rope", [3.08, y, z + 0.14], [0, 1, 0], 0.137, 0.008, 20, 5); });
   for (const [i, h] of [[0, 0.75], [1, 0.6], [2, 0.45]]) { const lean = (x, o, u) => [2.9 - i * 0.05 - o - 0.0 + u * 0.09, -0.82 + x, z + u]; for (const q of [[[-0.3, -0.25], [0, h]], [[0.25, 0.3], [0, h]], [[-0.25, 0.25], [0, 0.05]], [[-0.25, 0.25], [h - 0.05, h]]]) piece(b, i % 2 ? "gilt" : "walnut", lean, q[0], [0, 0.025], q[1]); piece(b, "drab", lean, [-0.26, 0.26], [0, 0.006], [0.03, h - 0.03]); }

@@ -72,7 +72,7 @@ The scale and the place come from the maps of 1888 and 1893. The distance from t
 
 Heights are above the ground floor, which lies at -28.0 m of the scene. That is good to about 0.3 m.
 
-* **The row.** Five houses, each 6.86 m wide. The middle of each door is 1.37 m from the north wall of its house, the middle of each bay 4.62 m.
+* **The row.** The photographic fit yields five houses, each 6.86 m wide. The walk uses the 23-foot interval in the 1880 description and retains the position of the middle door and tower. In the fit, the middle of each door is 1.37 m from the north wall of its house, the middle of each bay 4.62 m.
 * **The bays.** Four, of two storeys, 2.8 m wide at the wall and 1.9 m in front, 1.14 m deep. Their two tin roofs have their lips at 3.7 and 6.9 m.
 * **The roof.** Hollow at the foot and steep above. It goes from 8.0 to 10.05 m and leans in by 0.57 m. The iron cresting has a post every 3.43 m. A round dormer, 2.7 m wide, stands over each bay, with its top at 9.6 m.
 * **The tower.** In the middle house, in place of a bay, 3.1 m wide. Its eave is at 11.95 m and the flat top of its bell at 15.3 m.
@@ -102,6 +102,39 @@ Heights are above the ground floor, which lies at -28.0 m of the scene. That is 
 
 Second Street lies about a metre lower in the scene of the 1880s than in the photographs. The wall and the last steps of the stairs go down to the street of the scene, so they are higher and steeper than they were. With the shops the street fits to 0.3 m. The five shops share one level, up to 0.4 m off the walk at its ends.
 
+## Inside the row
+
+[“Block of Residences,” Daily Intelligencer, July 28, 1880, page 3, column 2](https://www.loc.gov/resource/sn83045610/1880-07-28/ed-1/?sp=3) gives the intended frontage as 115 feet, divided into five houses, “all partitioned into rooms alike.” The dimensions below are clear rectangles, with the window bays projecting beyond them. A [rental advertisement for the south corner house, April 30, 1886, page 2](https://www.loc.gov/resource/sn83045611/1886-04-30/ed-1/?sp=2) confirms gas, hot and cold water, and an upstairs bath there.
+
+| Room in each house | 1880 design | Placement in the walk |
+| --- | --- | --- |
+| Two parlors | 14 × 18 feet each | Front and back, with a sliding door and a pair of corner grates |
+| Dining room and kitchen | 12 × 14 feet each | In that order in a single-story rear wing |
+| Two large bedrooms | 14 × 15½ and 14 × 14 feet | Larger one toward the street, cupboards between |
+| Small bedroom | 7½ × 11 feet | Over the entry |
+| Bathroom | 7½ feet square | Behind the stairs |
+| Attic | Could be divided into two or three bedrooms | Left undivided for storage |
+
+The article precedes completion. It specifies sound insulation of sawdust, but gives no wall thickness. We allow six inches for each wall and partition, including a wall on each side of a house division. Across the front these widths leave a 7½-foot hall beside a 14-foot parlor. Two parlors plus three walls give a main depth of 37½ feet. The wing adds 29 feet. The model keeps the west wall in place and takes up the added depth at the back. It keeps the bay depth and tower outline of the photographic fit.
+
+The article gives no stair location, exact door placements, furniture inventory or use for the tower. The cupboards, shared fireplace stack, carpets, kitchen range, bathtub and lamps are interpretations. The walk retains that residential arrangement after the shops appear. The 1893 uses of the building may have involved alterations that we cannot place. The newspaper does not establish a cellar for each house.
+
+## Five households, 1881–84
+
+The houses have the same room sizes. Their contents bring together accounts from several years. The numbers run north to south and are only a guide to the reconstruction. No inventory establishes the colors, art or furniture. The walk keeps these arrangements in later years, even when the occupants would have changed.
+
+| House | Evidence for the household and its position | What to look for in the model |
+| --- | --- | --- |
+| 01 · Frauenthal | [Dorpat’s account of the 1884 directory](https://pauldorpat.com/2015/02/21/seattle-now-then-the-stetson-and-post-block/) names the dry-goods merchants Jacob and Joseph Frauenthal. [Mrs. S. Frauenthal received callers in the block](https://www.loc.gov/resource/sn83045611/1883-01-01/ed-1/?sp=8). The north house is assigned by elimination and is the least certain. | Cloth samples, rolls, spools and visiting cards. The back table has a swatch book and measuring tape. The dress form is in the attic. |
+| 02 · Burke | The same directory places Thomas Burke in the block. Dorpat tentatively identifies the woman on the steps in photograph EH as Caroline Burke. Both the identification and the assignment of this door are uncertain. | A lawyer’s shelved volumes, file drawers, inkstand and correspondence. Four document boxes are stored upstairs. The profession suggests the objects. Burke had his office elsewhere. |
+| 03 · Ferry | [The September 1880 report](https://www.loc.gov/resource/sn83045610/1880-09-29/ed-1/?sp=3) puts the Ferrys in the middle residence **by intention**. [“Moving In”](https://www.loc.gov/resource/sn83045610/1881-07-31/ed-1/?sp=3) reports their carpets laid. [Mrs. Ferry and her daughter received visitors](https://www.loc.gov/resource/sn83045611/1883-01-01/ed-1/?sp=8) on New Year’s Day in 1883. | A carpeted reception room with an organ, cards, flowers and an album. The organ, tower furnishings and phonograph are conjectural. |
+| 04 · Stetson | [Edith E. Ewing advertised lessons at Mrs. Stetson’s](https://www.loc.gov/resource/sn83045611/1883-10-23/ed-1/?sp=2). [An April 1884 account](https://www.loc.gov/resource/sn83045611/1884-04-02/ed-1/?sp=2) describes the Stetson home as adjoining the Posts’. This places it here if the Posts were still at the south end. | A teaching easel, brush jar, palette and a still life set out for drawing. The studio’s room is unknown. The landscape is an original illustration for the model. |
+| 05 · Post | [The July 1881 notice](https://www.loc.gov/resource/sn83045610/1881-07-31/ed-1/?sp=3) places the Post family in the south house. This is the firmest identification. [The south house was advertised for rent in 1886](https://www.loc.gov/resource/sn83045611/1886-04-30/ed-1/?sp=2). | A miniature timber frame, wood samples and a rolled drawing recall John Post’s work in the lumber business. |
+
+Click one of the household objects to read a short note in the walk. Click either panel of the sliding doors to open or close both leaves. The brass pulls remain visible. Each pair operates separately, and a walker in the opening causes the closing panels to slide back.
+
 ## The way up
 
-One can walk in at the open door of the house with the tower and climb to a little room under its bell. **Nothing is known of the inside.** The rooms, the stairs, the papers, the furniture and the lamps are ours, fitted into the measured shell. The room holds a phonograph such as one could buy in the year of the scene, which is a guess too: see [Play the phonograph](../phonograph.md). From outside the model differs from the photographs in three things. The door stands open, the round lights in the roof show a lamp, and curtains of ours hang in the windows of the parlour, the landing and the tower room, which are real openings.
+Before the shops, take any of the five stairways from Second. After the shops, climb from Marion to the terrace. The five entrance doors stand open. Sliding doors connect the front and back parlors. Both the hall and back parlor lead to the dining room. The yard doors are shut.
+
+Only the middle attic leads to the tower. The ladder goes up to a little room under its bell where we have placed a [phonograph](../phonograph.md). The street windows of the bays and the over-door sashes look out at the town. The rear and court lights use the painted sky of the transom. The model shares the architecture and a baked shadow volume between the five houses. Each house has its own wall papers, fabrics and personal effects. The lighting follows the door opening, although the shared shadow volume omits the moving panels and personal effects.

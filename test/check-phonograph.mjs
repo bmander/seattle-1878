@@ -1,3 +1,4 @@
+import { offsetAt, offsets, pitch, rooms, wing, rear, service, serving, kitchenDoor, sliding, thickness } from "../src/phonograph/residencePlan.js";
 // Tests of the way up to the little room in the tower of the Stetson and Post Block: on foot
 // from Second by the long stair of 1881, and from Marion over the terrace of the shops, the
 // model, and the two phonographs with what there is to play on them.
@@ -38,16 +39,34 @@ function reach([x, y, z], box) {
   return queue.map(([i, j, h]) => [i * G, j * G, h - FLOOR]);
 }
 const gap = (list, [x, y, z]) => list.reduce((least, [a, b, c]) => (abs(c - z) < 0.2 ? min(least, hypot(a - x, b - y)) : least), 99);
+// Verify clear sizes against the proposed rooms, independent of the furniture
+// and of the geometry of the projecting window bays.
+const schedule = {front:[14,18],back:[14,18],dining:[12,14],kitchen:[12,14],main:[14,15.5],second:[14,14],small:[7.5,11],bath:[7.5,7.5]};
+assert(abs(5*pitch-115*.3048)<1e-8);
+for(const [name,[width,depth]] of Object.entries(schedule)) {
+  const [a,b,c,d]=rooms[name];
+  assert(abs(b-a-width*.3048)<1e-8 && abs(d-c-depth*.3048)<1e-8, name);
+}
 const places = {
+  "back parlour":[1.1,1.34,0],"dining room":[-.37,6.77,0], kitchen:[-.59,11.4,0],
+  "front chamber":[.12,-2.7,4],"back chamber":[.1,3.33,4],"small chamber":[-1.89,-3,4], bath:[-2.01,4.28,4],
   hall: [-1.8, 0, 0], "back of the hall": [-1.8, 2.8, 0], "landing at the back": [-2.8, 2.6, levels.upper], "window over the door": [-2.2, -4.7, levels.upper],
-  "head of the attic stairs": [-2.8, 1.6, levels.attic], attic: [0, 0, levels.attic], "way into the tower": [X(1), Y(1.4), levels.attic], "windows of the tower": [X(-0.1), Y(-0.75), levels.attic], parlour: [0, -2, 0], "bay window": [X(0.9), Y(-0.8), 0], "before the fire": [2.3, -2.6, 0], "beside the organ": [1.1, -1.5, 0],
+  "head of the attic stairs": [-2.8, 3.94, levels.attic], attic: [0, 0, levels.attic], "way into the tower": [X(1), Y(1.4), levels.attic], "windows of the tower": [X(-0.1), Y(-0.75), levels.attic], parlour: [0, -2, 0], "bay window": [X(0.9), Y(-0.8), 0], "before the fire": [2.1, -0.94, 0], "beside the organ": [2.19, -1.58, 0],
   "corner of the tower stairs": [X(-1.1), Y(1.1), flights.third.top], gallery: [X(0.9), Y(1.1), levels.gallery], "north end of the gallery": [X(-1.1), Y(-0.9), levels.gallery],
   "west light of the bell": [X(0), Y(-0.4), levels.bell], machine: stand.at,
 };
-for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6, 4, -17, 4]], [1892, "Marion Street", [17.7, 4], [-6, 21, -11, 6]], [1903.4, "Marion Street", [17.7, 4], [-6, 21, -11, 6]]]) {
+for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-18, 18, -17, 15]], [1892, "Marion Street", [18.05, 4], [-18, 21, -11, 15]], [1903.4, "Marion Street", [18.05, 4], [-18, 21, -11, 15]]]) {
   date.now = year;
   const height = streets.height(...outside(...from)), list = reach([...from, height], box);
   for (const [name, p] of Object.entries(places)) assert(gap(list, p) < 0.25, `${year}: no way on foot to the ${name}, only to ${gap(list, p).toFixed(2)} m`);
+  const homes = offsets.map(dx => list.filter(([x])=>offsetAt(x)===dx));
+  offsets.forEach((dx,i)=>{
+    for (const key of ["hall","parlour","back parlour","dining room","kitchen","front chamber","back chamber","small chamber","bath","attic"]) {
+      const [x,y,z]=places[key];
+      assert(gap(homes[i],[x+dx,y,z])<.25,year+" house "+(i+1)+" "+key);
+    }
+    if(dx) assert(!homes[i].some(([x,y,z])=>z>levels.attic+.1),"Only one tower");
+  });
   let least = 9;
   for (const [x, y, z] of list) {
     const [p, q] = [x - tower.mid[0], y - tower.mid[1]];
@@ -58,10 +77,18 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
       least = min(least, a - abs(p), b - abs(q));
       assert(z < levels.bell + 0.05);
     }
-    else if (x > hall.x[1] && z < 1) assert(x < parlour.x[0] ? y > parlour.door[0] && y < parlour.door[1] : y < parlour.y[0] ? x > bay.x[0] && x < bay.x[1] && y > bay.y[0] : x < parlour.x[1] && y < parlour.y[1], `Out of the parlour at ${[x, y, z]}`);
-    else if (y < front + 0.1 && z < levels.attic - 0.1) assert(x > gate.x[0] && x < gate.x[1], `In the front wall at ${[x, y, z]}`);
-    else if (z < levels.attic - 0.1) assert(x > hall.x[0] && x < hall.x[1] && y < hall.y[1], `Out of the hall at ${[x, y, z]}`);
-    else assert(abs(p) < tower.p && abs(q) < tower.q + 0.2 || x > attic.x[0] && x < attic.x[1] && y > attic.y[0] - 0.2 && y < attic.y[1], `Out of the attic at ${[x, y, z]}`);
+    else {
+      const u=x-offsetAt(x), between=([a,b],t)=>t>a&&t<b;
+      assert(abs(u)<pitch/2-.05, "In a party wall");
+      if (z>=levels.attic-.1) assert(abs(p)<tower.p && abs(q)<tower.q+.2 || between(attic.x,u)&&y>attic.y[0]-.2&&y<attic.y[1],"Out of the attic");
+      else if (y<front+.1) assert(between(bay.x,u)&&y>bay.y[0] || between(gate.x,u)&&z<1,"In front wall");
+      else if (y>rear) {
+        assert(z<.1 && u>wing[0] && u<wing[1] && y<wing[3],"Out of rear wing");
+        if (y<wing[2]) assert([service,serving].some(r=>between(r,u)));
+        if (y>rooms.dining[3] && y<rooms.kitchen[2]) assert(between(kitchenDoor,u));
+      }
+      else if(z<1 && u>parlour.x[0] && y>rooms.front[3] && y<rooms.back[2]) assert(between(sliding,u),"In the sliding partition");
+    }
   }
   assert(least > 0.05, `The head is ${least.toFixed(2)} m from the roof`);
   const inner = list.filter(([x, y, z]) => within(...outside(x, y), FLOOR + z)).length;
@@ -106,11 +133,69 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
     model.show(machine, 1, 0.1, there);
     assert.deepEqual([...hold()].sort(), ["needle", "turn", ...more, ...there.map((_, i) => `record-${i + 1}`)].sort(), `What a hand finds in ${year}`);
   }
+  // Pick real panels from either parlor, then walk the same cached cell
+  // with the doors open, partly shut and shut. Each house moves alone.
+  const { centre, track, travel } = await import("../src/phonograph/slidingDoors.js");
+  const { doors } = model,
+    walker = { z: FLOOR };
+  const roomsOnly = towerFloors(walker, () => 1883, doors).extend({ height: () => FLOOR - 5, valid: () => false, clear: () => false });
+  const across = (x) => roomsOnly.clear(...outside(x, track - 0.37), ...outside(x, track + 0.37));
+  const themes = [],
+    papers = new Set();
+  model.group.traverse((o) => {
+    if (o.userData.family) themes.push(o.userData.family);
+    if (o.name === "Parlour, parlour") papers.add(o.material.uniforms.drawn.value);
+  });
+  assert.deepEqual(themes.sort(), ["Burke", "Ferry", "Frauenthal", "Post", "Stetson"]);
+  assert.equal(papers.size, 5);
+  assert(!doors.toggle(model.group));
+  for (const [i, pair] of doors.pairs.entries()) {
+    const x = centre + pair.offset;
+    assert.equal(pair.leaves.length, 2);
+    assert(across(x));
+    const hit = (side, from) => {
+      const point = (u, y) => new T.Vector3(u, 1.17, -y).applyMatrix4(model.group.matrixWorld);
+      const start = point(x, track + from * 1.2),
+        end = point(x + side * (pair.gap.value + 0.099), track);
+      const ray = new T.Raycaster(start, end.sub(start).normalize(), 0, 2);
+      const hits = [];
+      model.parts.neighbours.focus(x);
+      model.group.traverseVisible((o) => {
+        if (o.isMesh && o.material.depthWrite) o.raycast(ray, hits);
+      });
+      const first = hits.sort((a, b) => a.distance - b.distance)[0]?.object;
+      assert.equal(first?.userData.house, i, first?.name);
+      assert.equal(first.userData.slide, side);
+      assert(doors.toggle(first));
+    };
+    hit(-1, -1);
+    assert(doors.step(0.36, x, track - 1, 0));
+    assert(Math.abs(pair.gap.value - travel / 2) < 0.001);
+    assert(across(x) && !across(x + 0.39));
+    doors.step(0.4, x, track - 1, 0);
+    assert(!across(x));
+    for (const other of doors.pairs) if (other !== pair) assert(across(centre + other.offset));
+    hit(1, 1);
+    doors.step(0.01, x, track + 1, 0, true);
+    assert(across(x));
+    // Reverse a partial close, including automatic reopening for a walker.
+    hit(1, -1);
+    doors.step(0.23, x, track - 1, 0);
+    doors.step(1, x, track, 0);
+    assert.equal(pair.gap.value, travel);
+    assert(!doors.step(0.1, x, track, 0));
+  }
+  model.parts.neighbours.focus(null);
+  console.log("Verified all five interiors and the sliding doors from both sides");
+  const geometry = new Set();
   const box = new T.Box3(), to = new T.Matrix4().copy(model.group.matrixWorld).invert(), v = new T.Vector3();
   model.group.traverse((o) => {
     if (!o.isMesh || o.geometry.type === "BoxGeometry") return;
     const { position } = o.geometry.attributes;
-    faces += position.count / 3;
+    // Repeated houses share buffers. Count each geometry against the
+    // original memory budget once, but check containment in every house.
+    if (!geometry.has(o.geometry)) faces += position.count / 3;
+    geometry.add(o.geometry);
     for (let i = 0; i < position.count; i++) {
       v.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld).applyMatrix4(to);
       assert(Number.isFinite(v.x + v.y + v.z), `${o.name} has a hole in its numbers`);
@@ -119,7 +204,13 @@ for (const [year, name, from, box] of [[1885, "Second Street", [-2.06, -16], [-6
       const [x, y, z] = [v.x, -v.z, v.y], [a, b] = [abs(x - tower.mid[0]), abs(y - tower.mid[1])];
       if (z > 12.4 && z < 14.9) { const [c, d] = bellAt(z); assert(a < c + 0.24 && b < d + 0.24, `${o.name} through the bell at ${[x, y, z].map((n) => n.toFixed(2))}`); }
       else if (z > 10) assert(a < 1.57 && b < 1.53 || z > 12, `${o.name} through the tower at ${[x, y, z].map((n) => n.toFixed(2))}`);
-      else assert(x > -3.43 && x < 3.43 && (y > front - 0.03 || a < 1.57 && b < 1.53), `${o.name} through a wall at ${[x, y, z].map((n) => n.toFixed(2))}`);
+      else {
+        const u=x-offsetAt(x);
+        assert(abs(u)<pitch/2+.001 && y<wing[3]+thickness && y>front-1.15,
+          o.name+" through a wall at "+[x,y,z]);
+        if (y>rear+thickness) assert(u>wing[0]-thickness && u<wing[1]+thickness && z<2.76,o.name+" outside the wing");
+        if (y<front-.03) assert(u>-.45 && u<2.7,o.name+" outside the bay");
+      }
     }
   });
   console.log(`${round(faces / 1000)} thousand triangles in ${steps} steps`);

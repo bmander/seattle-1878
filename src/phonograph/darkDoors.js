@@ -1,3 +1,4 @@
+import { offsets } from "./residencePlan.js";
 // What there is of the way up the tower of the Stetson and Post Block from far off. The rest is
 // in listening.js, which only comes when somebody walks up to the house, see later/doors.js.
 import * as T from "three";
@@ -32,11 +33,15 @@ export function covers(scene) {
     group.add(mesh);
   };
   const [a, b] = gate.x, eye = new T.CircleGeometry(oculus.r + 0.03, 16);
-  add(new T.PlaneGeometry(b - a + 0.1, gate.head + 0.1), (a + b) / 2, front + 0.06, gate.head / 2, false, glass);
+  for (const offset of offsets) add(new T.PlaneGeometry(b - a + 0.1, gate.head + 0.1), (a + b) / 2 + offset, front + 0.06, gate.head / 2, false, glass);
   for (const s of [-1, 1]) { add(eye, tower.mid[0], tower.mid[1] + s * 1.06, oculus.z); add(eye, tower.mid[0] + s * 1.11, tower.mid[1], oculus.z, true); }
   const window = (q, v) => add(new T.PlaneGeometry(2 * q.half, q.z[1] - q.z[0]), q.x, v + 0.02, (q.z[0] + q.z[1]) / 2, false, glass);
   for (const q of [...windows.parlour, ...windows.tower]) window(q, bay.y[0] - 0.1);
-  window(windows.landing, front);
+  for (const offset of offsets) {
+    window({ ...windows.landing, x: windows.landing.x + offset }, front);
+    if (offset) add(new T.PlaneGeometry(2.78, 6.85), offset + 1.19, front+0.01,3.45,false,glass);
+    else for (const q of windows.parlour) window({ ...q, z:[4.52,6.26] }, bay.y[0] - 0.1);
+  }
   add(new T.CircleGeometry(windows.eye.r, 16), windows.eye.x, bay.y[0] - 0.08, windows.eye.z, false, glass);
   group.name = "Dark lights of the tower";
   group.position.set(x, FLOOR, -y);

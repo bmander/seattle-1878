@@ -68,6 +68,17 @@ const paints = {
 const names = Object.keys(paints), number = Object.fromEntries(names.map((name, i) => [name, i]));
 const palette = names.map((name) => new T.Vector4(...paints[name][0], paints[name][1] + 2 * (paints[name][2] ?? 0)));
 
+// Change selected finishes without duplicating vertex buffers or altering
+// the gloss and material flags stored in the fourth component.
+export function finishes(colours) {
+  const local = palette.slice();
+  for (const [name, rgb] of Object.entries(colours)) {
+    const i = number[name];
+    local[i] = new T.Vector4(...rgb, palette[i].w);
+  }
+  return local;
+}
+
 const { min, max, cos, sin, abs, hypot, round, PI } = Math;
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

@@ -102,8 +102,8 @@ export function corners(b, put, c, z, r, a, h, y, from = 0) {
 export function curtains(b, sheet, put, [x0, x1], [z0, z1], { lace = 0.5, drapes = null, y = 0.035, floor: low = z0, over = 0.14 } = {}) {
   const c = (x0 + x1) / 2, top = z1 + 0.06;
   if (lace) for (const s of [-1, 1]) {
-    const [a, d] = s < 0 ? [x0 + 0.01, c + 0.03] : [c - 0.03, x1 - 0.01], rows = hanging(a, d, z1 - 0.04, z0 + 0.02, { folds: 5, deep: 0.012, rows: 10, n: 40, side: s, wide: (t) => 1 - lace * Math.sin(Math.min(1, t * 1.15) * 2.2) ** 2 * 0.9 });
-    sheet.skin("lace", rows.map((row) => row.map(([x, o, z]) => put(x, -0.012 + o, z))), (i, j) => [j * 0.014, -i * 0.19 * (z1 - z0) / 2]);
+    const [a, d] = s < 0 ? [x0 + 0.01, c + 0.03] : [c - 0.03, x1 - 0.01], rows = hanging(a, d, z1 - 0.04, z0 + 0.02, { folds: 5, deep: 0.012, rows: 8, n: 30, side: s, wide: (t) => 1 - lace * Math.sin(Math.min(1, t * 1.15) * 2.2) ** 2 * 0.9 });
+    sheet.skin("lace", rows.map((row) => row.map(([x, o, z]) => put(x, -0.012 + o, z))), (i, j) => [j * (0.56 / 30), -i * (1.9 / 8) * (z1 - z0) / 2]);
   }
   if (!drapes) return;
   const [a, d] = [x0 - over, x1 + over], pole = (x) => put(x, y + 0.05, top + 0.06);
