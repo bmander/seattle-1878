@@ -83,7 +83,7 @@ export function chapters(site) {
   const result = [];
   const add = (...names) => result.push(...names);
   if (site.record) return ["glover-print"];
-  if (/^(MT00(06|08|09)|YT0248|CT000\d)$/.test(id)) add("water-tower");
+  if (/^(MT00(06|08|09|10)|YT0(248|442|729)|CT000\d|FH0(171|179|305|332|435|476|483|484|493|496|498|509|525)|LC0016|VT0002)$/.test(id)) add("water-tower");
   if (district === "Front & James" || id === "S202") add("block-28");
   if (id === "S218") add("little-white-church");
   if (id === "S306") add("good-help");

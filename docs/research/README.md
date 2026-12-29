@@ -146,7 +146,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Yesler mansion, its garden and the hill behind it, about 1893](yesler-mansion.md)
 - [From Seventh and Jefferson down to Third, 1885 and 1888](yesler-terrace-1888.md)
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
-- [The houses seen from the water tower, 1887 to 1895](water-tower.md)
+- [The houses seen from the water tower, 1885 to 1895](water-tower.md)
 - [The Yesler-Leary Building](yesler-leary.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
