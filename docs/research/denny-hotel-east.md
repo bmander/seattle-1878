@@ -16,7 +16,7 @@ They are those of the pages above and were not changed. The scans of all three a
 
 | | corners in the fit | middle error | worst |
 |---|---|---|---|
-| CT | 44 | 0.8 px | 6.3 px |
+| CT | 47 | 0.8 px | 6.3 px |
 | BF | 57 | 0.8 px | 8.3 px |
 
 In BF the corners held back have a middle error of 2.8 px. In CT, with every house left at its place on
@@ -68,6 +68,9 @@ in pixels of the scan, after the fit.
 | DE0823 | Dwelling, 622 Pike | -16.4 | -10.8 | -8.7 | 0.4 |
 | DE0804 | Dwelling | -16.3 | -13.7 | -11.6 | 0.4 |
 | DE0766 | Dwelling, 1123 Pine | 16.8 | 23.1 | 25.3 | 0.4 |
+| DE0769 | Dwelling behind 1123 Pine | 18.8 | 23.1 | 24.7 | 0.6 |
+| DE0770 | Cottage on the top of the hill | 24.2 | 27.7 | 29.8 | 0.3 |
+| DE0772 | Long house on the alley | 14.9 | 18.8 | 20.0 | 0.7 |
 | DE0716 | Dwelling | -8.1 | -1.0 | 0.9 | 0.3 |
 | DE0737 | Free Methodist Church, 912 Pine | -10.8 | -1.5 | 1.1 | 0.2 |
 | DE0859 | Chinese laundry | -21.3 | -18.9 | -17.2 | 1.3 |
@@ -189,6 +192,24 @@ Tenth and University it prints 165. That is far below all around it, and is take
 With these six in `data/grades.json` the ground is 24.5 m at the tank house and 24.0 at 1312 Tenth (UN0435). CT has the foot of
 the first at 24.3, and the second had been raised by a guess to 24.2. The feet of 1020 and 1108 Seneca (UN0628, UN0653) lie 1
 to 2 m under a straight line between the corners, so they are rows of their own.
+
+## The hill at Pine and Minor
+
+CT shows 1123 Pine on the edge of a dark bank with Pine in a cut below it. In the model it stood on 8 m of boards, and the
+houses behind it lay 8 to 15 m too low. The map prints 210 feet at the crossing. The two walks of Pine in CT climb in one
+straight line from 4.3 m at Boren to 14.3 m past Minor, which makes 223 feet there. The 170 feet printed at Boren are 3 m
+too low in BF in the same way, so neither is used. 1526 Boren stands in both pictures and fits both within a pixel, so the heights
+of CT hold on this hill.
+
+| foot in CT | elevation |
+|---|---|
+| 1123 Pine | 15.1 |
+| gabled house behind it (DE0769) | 18.7 |
+| cottage on the top (DE0770) | 24.1 |
+| long house on the alley (DE0772) | 14.9 |
+
+The three houses behind were by rule and are now measured. Two small sheds that CT shows on the alley are not on the map
+and are left out.
 
 ## A picture by Haynes
 
