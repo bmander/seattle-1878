@@ -7,11 +7,12 @@ import "./kit/page.mjs";
 import { coins, inventory } from "../src/inventory.js";
 import { psi } from "../src/mill/millEngine.js";
 import { Account, HOURS, PACE, rates, SHARE, TON, wage, wearing } from "../src/piledriver/account.js";
+import { A, B, S, stroll, UP, within } from "../src/piledriver/driverDeck.js";
 import { controls, controlsAt } from "../src/piledriver/driverControls.js";
 import { SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
 import { afloat, DAILY, driven, END, START } from "../src/piledriver/driverDates.js";
-import { boom, CAP, deck, each, hammer, LEVEL, pan, pile, resistance, scow, stakes, stations } from "../src/piledriver/driverPlan.js";
+import { boom, CAP, deck, each, EYE, hammer, LEVEL, pan, pile, resistance, scow, stakes, stations } from "../src/piledriver/driverPlan.js";
 import { DriverVoice, blows, outputs, quiet } from "../src/piledriver/driverVoice.js";
 import { heard } from "../src/piledriver/driverSound.js";
 import { advice, inches, readings, refusals, wrecks } from "../src/piledriver/driverWords.js";
@@ -22,7 +23,7 @@ import { town1878 } from "./town1878.mjs";
 import waterfront from "../data/later/ground/waterfront.json" with { type: "json" };
 import { check, finish, near } from "./kit/check.mjs";
 
-const { abs, hypot, max, min } = Math;
+const { abs, hypot, max, min, round } = Math;
 const { town } = town1878();
 const bed = (x, y) => town.outland.bed(x, y);
 // Lets time go by until something is so, and tells how long it took.
@@ -376,6 +377,46 @@ await check("a pile driven by hand, from the boom to the purse", () => {
   // It is still there on the next visit.
   assert.equal(visitor().place.works.done, 1);
 });
+await check("on the deck everything stands clear of the places, and one gets to all of it", () => {
+  // From the lines, step by step in a grid, as far as one gets.
+  const cell = 0.15, key = ([s, l]) => `${round(s / cell)},${round(l / cell)}`, seen = new Map(), todo = [stations[2].at];
+  while (todo.length) {
+    const at = todo.pop();
+    if (seen.has(key(at))) continue;
+    seen.set(key(at), at);
+    assert(within(...at) < 0.005 && abs(at[0]) < A && abs(at[1]) < B, `one stands in something at ${at}`);
+    for (const [f, r] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) todo.push(stroll(at, [f, r], 0, cell / 2));
+  }
+  const near = ([s, l], far) => [...seen.values()].some(([a, b]) => hypot(a - s, b - l) < far);
+  for (const { id, at } of stations) { assert.equal(within(...at), 0, id); assert(near(at, 0.2), `no way to ${id}`); }
+  for (const [what, at, far] of [["the shelter", [-5.9, 1.2], 0.2], ["the starboard bow", [6, -1.6], 0.3], ["the port bow", [6, 1.6], 0.3], ["the stern", [-6.3, -0.5], 0.4], ["the hatch", [3.9, 1.2], 0.2], ["the coal", [-4.8, -1.8], 0.5]]) assert(near(at, far), `no way to ${what}`);
+  assert(!near([UP.s, 0], 0.5) && !near([0, 0], 0.4) && !near([S, 0], 0.3), "somebody walks through the boiler, the engine or the leads");
+});
+await check("a visitor walks about, and the levers come and go with the places", () => {
+  const { place, pose, go, key } = visitor(), d = place.works, name = () => nodes.cab.children[0].children[0].textContent;
+  place.show("piledriver"); go(0.2);
+  const at = () => [pose.x - d.x, pose.y - d.y], to = (s, l) => { for (let i = 0; i < 400 && hypot(s - at()[0], l - at()[1]) > 0.1; i++) { pose.yaw = Math.atan2(l - at()[1], s - at()[0]); place.walk(1, 0, 0.02); go(0.05); } return hypot(s - at()[0], l - at()[1]) < 0.15; };
+  assert.equal(name(), "Lines and leads");
+  assert(to(2, 0.9) && name() === "On deck", name());
+  assert(to(-0.5, 1.5) && name() === "Hoisting engine", name());
+  key(" "); go(0.1); d.ctl.throttle = 0; // or the hammer goes up to the block meanwhile
+  assert(d.ctl.friction && !d.crew.engine);
+  assert(to(-3, 1.4) && !d.ctl.friction, "one walks away with a lever in one's hand");
+  assert(to(-4.4, 1.1) && to(-4.4, -0.45) && to(-2.6, -1.8) && name() === "Boiler", name());
+  assert(abs(pose.z + 1.67 - d.deck - EYE) < 0.1);
+  key("k"); assert(!d.crew.fire && !place.key({ key: "arrowup", target: {} }, true), "the arrows walk where they work no lever");
+  // Somebody points at the deck, and walks there. Overboard is no way.
+  const from = { x: pose.x, y: pose.z + 1.67, z: -pose.y }, aim = (s, l) => place.spot({ origin: from, direction: { x: d.x + s - from.x, y: d.deck - from.y, z: -(d.y + l) - from.z } });
+  assert.equal(aim(0, -5), null);
+  const goal = aim(1.6, -1.4);
+  assert(hypot(goal[0] - 1.6, goal[1] + 1.4) < 0.1);
+  place.travel(goal); place.step(0.0005, 1e6); go(6); // a very short picture stops nobody
+  assert(hypot(at()[0] - 1.6, at()[1] + 1.4) < 0.15, at().join());
+  place.travel([0.5, 0]); go(6); // into the engine, and no farther than it
+  assert(within(...at()) < 0.01);
+  nodes.aboard.onclick();
+  assert(!place.aboard);
+});
 await check("nobody pays for a rest, and the work stands still without a visitor", () => {
   const { place, go, tap } = visitor(), d = place.works;
   place.show("piledriver");
@@ -393,6 +434,9 @@ await check("it goes with its years", () => {
   assert(afloat(1878.33) && afloat(1882.4) && !afloat(1877) && !afloat(END));
   const { place, go } = visitor();
   when.set(1878.65);
+  go(0.3);
+  assert(!place.model.group.visible, "it does not show in pieces");
+  while (place.model.grow());
   go(0.3);
   assert(place.model.group.visible);
   assert.equal(place.model.parts.standing.count, 1);
@@ -414,7 +458,7 @@ await check("the words fit the works", () => {
     d.step(0.05);
     if (i % 5) continue;
     for (const id of at) d.crew[id] = false;
-    for (const id of at) { const text = advice(d, id); assert(typeof text === "string" && !/undefined|NaN/.test(text), text); said.add(text); for (const [name, value] of readings(d, id)) assert(name && !/undefined|NaN/.test(String(value)), name); }
+    for (const id of [...at, "deck"]) { const text = advice(d, id); assert(typeof text === "string" && !/undefined|NaN/.test(text), text); said.add(text); for (const [name, value] of readings(d, id)) assert(name && !/undefined|NaN/.test(String(value)), name); }
   }
   assert(said.size > 12, [...said].join("\n"));
   assert(Object.values(refusals).every((text) => text.endsWith(".") || text.endsWith(")")));

@@ -1,7 +1,7 @@
 import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { felling, lives } from "./lives.js";
-import { opened, openedGLSL } from "./first/woods.js";
+import { lone, opened, openedGLSL } from "./first/woods.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
@@ -554,6 +554,7 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
             const wood = grows(xx,yy) <= (Math.abs(xx*7.31+yy*3.77) % 1);
             // Where the outskirts are open the forest stood until the first years of the town.
             if (wood) felling.until(xx, yy, opened(xx, yy));
+            else if (lone(xx, yy)) felling.until(xx, yy, lone(xx, yy));
             {
               const root=base - 56.6 - (d*d)/14700000;
               const crown=hillSkyline(city.outskirts?.skyline,xx,yy,wharfSkyline(city.peterson,xx,yy,root+height));

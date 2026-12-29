@@ -56,6 +56,7 @@ them and the ground.
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
 | `data/later/records/landmarks-1852.json` | the first houses of the settlers, 1852 to 1855 |
 | `data/later/records/landmarks-1856.json` | the houses of the Coast Survey of 1854 and of Phelps’s plan of 1856 that nothing else holds, Yesler’s first mill and the two block houses. [first-ground.md](research/first-ground.md) says how they were placed |
+| `data/later/records/landmarks-bay-1854.json` | the six lone houses that the Coast Survey of 1854 draws at Duwamish Head, Pigeon Point and the mouth of the Duwamish. [first-ground.md](research/first-ground.md#around-the-bay) says how they were placed |
 | `data/later/records/landmarks-alki.json` | Alki Point: the winter of 1851, the town, the farm and the first summer houses, and the draw of 1902 on Spokane Avenue. [alki.md](research/alki.md) says what each rests on |
 | `data/alki.json` | the high-water line, the marsh and the creek of Alki Point, and the open ground along its beach |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
