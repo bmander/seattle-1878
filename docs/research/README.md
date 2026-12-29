@@ -154,6 +154,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Bay View Brewery and the trestle of the South Canal](bay-view-brewery.md)
 - [Grant Street · the cottages on the tide flats](grant-street.md)
 - [Beacon Hill · the row of views by Wilse](beacon-frames.md)
+- [The gas cove and the houses under Beacon Hill](gas-cove.md)
 - [The south flats, 1896 to 1903](south-flats.md)
 - [The Russell at Third and Cherry](russell.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
