@@ -83,7 +83,7 @@
  "S1203": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888. The map of 1884 does not reach it.", "sources": ["Sanborn 1888"]},
  "S1204": {"gone": [1893.5, null], "why": "On the map of 1893 with much the same outline.", "sources": ["Sanborn 1893"]},
  "S1207": {"gone": [1890.95, 1893.5], "why": "On the map of 1888. The Ranke Building took its place, which Koch does not draw.", "sources": ["Sanborn 1888", "Sanborn 1893", "Koch's view"]},
- "S1718": {"gone": [1878.42, 1888.27], "why": "Not on the map of 1888. The map of 1884 does not reach it.", "sources": ["Sanborn 1888"]},
+ "S1718": {"gone": [1880.0, 1888.27], "why": "Not on the map of 1888. The map of 1884 does not reach it. It still stands in BB, taken in 1880 or later.", "sources": ["Sanborn 1888", "photograph BB"]},
  "S1719": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S1734": {"gone": [1878.42, 1884.6], "why": "Not on the map of 1884.", "sources": ["Sanborn 1884"]},
  "S1786": {"gone": [1884.6, 1888.27], "why": "On the map of 1884. The map of 1888 has another building or none there.", "sources": ["Sanborn 1884", "Sanborn 1888"]},

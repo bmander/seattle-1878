@@ -13,6 +13,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Front and Stewart](front-and-stewart.md)
 - [Who lived at 124 Stewart?](stewart-124.md)
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
+- [Pike Street, its wharf and the houses up to the university, 1878 to 1881](pike-valley-1878.md)
 - [Inside the Hotel Denny](hotel-denny.md)
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 - [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
