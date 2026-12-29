@@ -4,7 +4,7 @@ import { drawing, engineMaterial, plate, shop } from "../machinery/workshop.js";
 import { pile, stations } from "./driverPlan.js";
 import { rates } from "./account.js";
 import { money } from "../inventory.js";
-import { BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR, LEVERS, RAIL, RINGS, TALLY, WOOD } from "./driverDeck.js";
+import { BELL, BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR,  RINGS, TALLY, WOOD } from "./driverDeck.js";
 // The things on the deck that a hand takes hold of, beside the levers of the engine and the fittings
 // of the boiler, and what one carries from one place to another. Each is a drawing by itself, so that
 // it can light up, move or go. Points are in the frame of the scow, and what is carried has its own,
@@ -49,44 +49,16 @@ export const toggle = () => at(CORD, (b) => {
   b.ball("red", [s, l, z + 0.05], 0.022, 8);
 });
 
-// The rail with the levers of the four reels, and the rods that go aft from them to the shaft of the winch.
-export function leverRail(b) {
-  const { s, l: [l0, l1], z } = RAIL;
-  b.shade = 0.9;
-  b.block("oak", [s - 0.05, s + 0.05], [l0, l1], [z - 0.04, z + 0.04], 0.012);
-  for (const l of [l0 + 0.06, l1 - 0.06]) b.block("oak", [s - 0.045, s + 0.045], [l - 0.045, l + 0.045], [0, z - 0.04], 0.01).block("oak", [s - 0.14, s + 0.14], [l - 0.06, l + 0.06], [0, 0.05], 0.01);
-  Object.values(LEVERS).forEach((l, i) => {
-    for (const k of both) b.block("cast", [s - 0.045, s + 0.045], [l + k * 0.024 - 0.006, l + k * 0.024 + 0.006], [z + 0.03, z + 0.1], 0.004);
-    b.pipe("worn", [[s, l, z - 0.02], [s, l, 0.07], [2.6, 1.05 + 0.13 * i, 0.05], [DR.s + 0.35, 0.92 - 0.05 * i, 0.12], [DR.s + 0.12, 0.88 - 0.055 * i, DR.z - 0.02]], 0.009, { bend: 0.09, n: 5 });
-  });
-}
-// Red to port and green to starboard, like the casks over the anchors. Those of the quarters have a white band.
-const side = (id) => (id[0] === "p" ? "red" : "green"), astern = (id) => id[1] === "q";
-export const PIVOT = RAIL.z + 0.075;
-export const reelLever = (id) => at([RAIL.s, LEVERS[id], PIVOT], (b) => {
-  const { s } = RAIL, l = LEVERS[id], z = PIVOT;
-  b.rod("worn", [s, l - 0.034, z], [s, l + 0.034, z], 0.009, 0.009, 8).rod("worn", [s, l, z], [s, l, z + 0.27], 0.012, 0.01, 9);
-  b.turned("ash", [s, l, z + 0.2], [s, l, z + 0.36], [[0, 0.012], [0.12, 0.019], [0.5, 0.021], [0.88, 0.018], [1, 0.01]], 14, 1);
-  b.ball(side(id), [s, l, z + 0.375], 0.027, 10);
-  if (astern(id)) b.turned("white", [s, l, z + 0.29], [s, l, z + 0.33], [[0, 0.0212], [1, 0.0205]], 14);
+// The bell for the hands, on a post at the bow, with a cord to strike it by.
+export const bellPost = (b) => { const [s, l, z] = BELL; b.shade = 0.9; b.block("oak", [s - 0.05, s + 0.05], [l - 0.05, l + 0.05], [0, z + 0.12], 0.012).block("oak", [s - 0.15, s + 0.15], [l - 0.15, l + 0.15], [0, 0.05], 0.01).pipe("cast", [[s - 0.04, l, z + 0.06], [s - 0.2, l, z + 0.08], [s - 0.2, l, z]], 0.013, { bend: 0.05, n: 6 }); };
+export const bell = () => at([BELL[0] - 0.2, BELL[1], BELL[2]], (b) => {
+  const [s0, l, z] = BELL, s = s0 - 0.2;
+  b.turned("brass", [s, l, z - 0.2], [s, l, z], [[0, 0.092], [0.05, 0.095], [0.1, 0.085], [0.35, 0.064], [0.75, 0.054], [0.93, 0.042], [1, 0.015]], 24, 1);
+  b.rod("cast", [s, l, z - 0.06], [s, l, z - 0.21], 0.007, 0.007, 6).ball("cast", [s, l, z - 0.21], 0.022, 10);
+  b.rod("rope", [s, l, z - 0.23], [s, l, z - 0.46], 0.008, 0.008, 6).ball("rope", [s, l, z - 0.47], 0.02, 8);
 });
 const lettered = (metal, wide, high, draw) => engineMaterial({ ...metal.uniforms, lift: { value: 0 } }, drawing(wide, high, draw));
 const written = (c, text, x, y, size, color = "#1c1712") => { c.font = `600 ${size}px Georgia, serif`; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x, y); };
-// Below the levers, a little tilted: the scow from above under every lever, with the line that it works.
-export function railBoard(metal) {
-  const { s, l: [l0, l1], z } = RAIL, W = 1050, H = 210;
-  const map = lettered(metal, W, H, (c) => {
-    c.fillStyle = "#d9cba6"; c.fillRect(0, 0, W, H);
-    for (const [id, text] of [["pq", "QUARTER"], ["pb", "BOW"], ["sb", "BOW"], ["sq", "QUARTER"]]) {
-      const x = ((l1 - LEVERS[id]) / (l1 - l0)) * W, k = id[0] === "p" ? -1 : 1, q = id[1] === "q" ? 1 : -1, y = 72, wide = 21, long = 46;
-      c.strokeStyle = "#1c1712"; c.lineWidth = 5; c.strokeRect(x - wide, y - long, 2 * wide, 2 * long);
-      c.fillStyle = "#1c1712"; c.fillRect(x - 7, y - long - 9, 14, 9);
-      c.strokeStyle = k < 0 ? "#a3271d" : "#1f6a3a"; c.lineWidth = 9; c.beginPath(); c.moveTo(x + k * wide, y + q * long * 0.9); c.lineTo(x + k * 78, y + q * (long + 15)); c.stroke();
-      written(c, k < 0 ? "PORT" : "STARB’D", x, 156, 34); written(c, text, x, 190, 34);
-    }
-  });
-  return plate(map, [s - 0.125, (l0 + l1) / 2, z - 0.05], [0, -1, 0], [0.62, 0, 0.785], l1 - l0, 0.21);
-}
 // The end of the pile line, as it comes off the winch head to starboard, with an eye to hold it by.
 export const lineEnd = () => at([DR.s, -0.79, DR.z], (b) => {
   b.pipe("rope", [[DR.s, -0.8, DR.z + 0.13], [DR.s - 0.16, -0.95, DR.z + 0.12], [DR.s - 0.3, -1.12, 0.5], [DR.s - 0.28, -1.2, 0.1], [DR.s - 0.05, -1.28, 0.02], [DR.s + 0.28, -1.22, 0.02], [DR.s + 0.3, -1.42, 0.02], [DR.s - 0.1, -1.46, 0.02]], 0.016, { bend: 0.1, n: 6 });

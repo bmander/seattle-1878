@@ -269,17 +269,14 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       ctl[id] = +press;
       return true;
     }
-    if (!press) {
-      // A lever with a middle finds it by itself.
-      if (kind === "slide" && q.range[0] < 0 && abs(ctl[id]) < 0.15) ctl[id] = 0;
-      return true;
-    }
+    if (!press) return true;
     touch(q);
     if (kind === "read") { say(`${q.name}: ${reading(q)}.`, 3); return true; }
     if (kind === "carry") { carry(hand === id ? null : id); click(0.5); return true; }
     if (kind === "put") return put(id, no);
     if (hand && kind !== "press") carry(null);
-    if (kind === "slide") { const why = works.bars(id); return why ? no(why) : true; }
+    if (kind === "slide") return true;
+    if (kind === "call") { const why = works.bars(id); return why ? no(why) : true; }
     if (id === "skiff") return leave(), true;
     if (id === "book") return book(), true;
     if (id === "account") return paper(), true;
@@ -308,13 +305,20 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     click(0.6);
     say(on ? `The ${crew} comes aboard and takes ${name}, for ${money(rates.day[trade])} a day.` : `The ${crew} goes ashore. ${name[0].toUpperCase() + name.slice(1)}: that is you now.`, 6);
   }
-  // A slide goes by a share of its way, or without one by a notch, and from the last notch it is shut. One
-  // that has a middle goes back to it from either end, and from there forward, or backward with Shift.
-  function pull(q, more, back = false) {
-    const { ctl } = works, was = ctl[q.id], [a, b] = q.range;
+  // A slide goes by a share of its way, or without one by a notch, and from the last notch it is shut. A
+  // call goes to the hands: to haul or, with Shift, to slack off, and then to hold. A finger has no Shift, and goes round all three.
+  function pull(q, more, back = false, finger = false) {
+    const { ctl } = works, was = ctl[q.id];
     if (works.bars(q.id)) return;
     idle = 0;
-    ctl[q.id] = more === null && a < 0 ? (was ? 0 : back ? a : b) : more === null ? (was > b - 0.01 ? a : (Math.floor(was / q.notch + 1e-6) + 1) * q.notch) : clamp(was + more * (b - a), a, b);
+    if (q.kind === "call") {
+      ctl[q.id] = finger ? (was > 0 ? -1 : was < 0 ? 0 : 1) : back ? (was < 0 ? 0 : -1) : was ? 0 : 1;
+      say(`${lines[q.id].name.replace(/^./, (x) => x.toUpperCase())}: ${ctl[q.id] > 0 ? "haul away" : ctl[q.id] ? "slack off" : "hold"}!`, 1.6);
+      click(0.4);
+      return void api.invalidate();
+    }
+    const [a, b] = q.range;
+    ctl[q.id] = more === null ? (was > b - 0.01 ? a : (Math.floor(was / q.notch + 1e-6) + 1) * q.notch) : clamp(was + more * (b - a), a, b);
     if (more === null || round(ctl[q.id] * 8) !== round(was * 8)) click(0.5);
     api.invalidate();
   }
@@ -335,7 +339,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       if (!near) return [now, "Click, and you walk there."];
       if (hand === q.id) return ["in your hand", "Click to put it back."];
       if (q.kind === "put" && hand && thing(hand).to.includes(q.id)) return [now, hand === "match" ? "Light the fire." : hand === "oil" ? "Fill it." : hand === "ring" ? "Put the ring on." : "Put it in."];
-      return [now, q.does + (q.kind === "hold" && !q.does.startsWith("Hold") ? " Hold it." : q.kind !== "slide" ? "" : q.range[0] < 0 ? (works.ctl[q.id] ? " Click, and it holds." : " Drag it forward or back. A click heaves in, and a click with Shift lets run.") : " Pull it up or down, or click for the next notch.")];
+      return [now, q.does + (q.kind === "hold" && !q.does.startsWith("Hold") ? " Hold it." : q.kind === "call" ? (works.ctl[q.id] ? " Click: hold it." : " Click: haul. Click with Shift: slack it off.") : q.kind !== "slide" ? "" : " Pull it up or down, or click for the next notch.")];
     },
   });
   // The space bar is a hand as well: on what one looks at, or on what the guide shows if that is in reach.
@@ -351,7 +355,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     const shown = wanted(), q = grips.at ?? (shown && close(shown) ? shown : null);
     if (e.repeat || spaced || grips.holding || !q) return true;
     use(q, true);
-    if (q.kind === "slide") pull(q, null, e.shiftKey);
+    if (q.kind === "slide" || q.kind === "call") pull(q, null, e.shiftKey);
     if (aboard && q.kind === "hold") spaced = q;
     return true;
   }
@@ -365,7 +369,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   // The thing that is wanted, if there is one to take hold of or to look at.
   const wanted = () => (guiding.on && step?.thing ? find(step.thing) : null);
   const goal = () => { const q = wanted(); return q && (step.act !== "wait" || q.kind === "read") ? q : null; };
-  const away = (q) => hypot(q.at[0] - seat[0], q.at[1] - seat[1]) > 0.9 || !close(q);
+  const away = (q) => q.kind === "call" ? !close(q) : hypot(q.at[0] - seat[0], q.at[1] - seat[1]) > 0.9 || !close(q);
   const card = guideCard({ parts, tools: [["Book", "U", () => book()], ["Account", "P", () => paper()]], go: () => lead(goal()) });
   function advise() {
     step = guiding.on ? guide.next(works, hand) : null;
@@ -409,7 +413,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       }
       if (what === "slung" && !works.crew.lines) say(`${detail} of ${ROOM} hang alongside.`, 3);
       if (what === "slipped") say("The pile has slipped off the hook. Take it on again at the boom, and lie still meanwhile.", 6);
-      if (what === "slips" && !works.crew.lines) say(`The ${lines[detail].name} slips on its reel. That is more than it holds.`, 4);
+      if (what === "slips" && !works.crew.lines) say(`The ${lines[detail].name} slips round its bitts. That is more than they hold.`, 4);
       if (what === "bump") say("She has touched something. Gently!", 4);
       if (what === "sill") say("The hammer came down on nothing but the frame. Keep it in the dogs until a pile stands under it.", 6);
       if (what === "split") { account.lose(); say(`The head has split${detail.ring ? ". The falls were too high for it" : ", for want of a ring"}. That pile is lost, and it is on your account.`, 9); }

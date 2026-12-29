@@ -29,26 +29,29 @@ The work stands still while nobody is aboard. Whoever comes back within thirty m
 Nothing steers the scow. She weighs ninety tons, floats free, and hangs on four lines, one from every corner to a cask that rides over an anchor. `mooring.js` works out what each of them does to her.
 
 - **A line only pulls.** It gives a little, like a rope, and its pull grows with every inch that it is stretched. One that is longer than its way hangs slack and does nothing.
-- **It pulls at its corner.** So a single line turns her as well as it draws her. To go straight one heaves two in, lets the other two run, and holds one now and then.
+- **It pulls at its corner.** So a single line turns her as well as it draws her. To go straight one hauls two in, slacks the other two off, and holds one now and then.
 - **It goes round the hull** when its cask lies on the other side, and not through it.
-- **Each has its reel.** The lever forward heaves in, up to about half a metre a second with steam, and the reel stalls at 26,000 newtons, some 5,800 pounds. The lever back lets run, but only what something draws off. In the middle a pawl holds, up to 42,000 newtons, and then it slips.
+- **Hands pull it.** Two men are aboard, the visitor makes the third, and no steam has any part in it. Each can put about 600 newtons, 135 pounds, on a line, and hauls the slower the more he pulls. A turn round the bitts keeps what is won. The two men share the lines that they are told to haul.
+- **The bitts hold it.** Turns round the two posts hold up to 15,000 newtons, and then they slip. With the turns slacked off a line runs, but only as far as something draws it.
 - **She carries her way.** The water slows her, less ahead than to the side, and the tide sets her a little. She turns, too. Whoever stops too late runs into a pile, the wharf or the boom.
-- **The bitts stop all four at once.** The two hands check her with turns round the posts, and then they work the lines by hand until she lies still. Within two yards of the stake they bring her over it.
+- **The bell stops her.** At one stroke the two men check all four lines round the bitts, and then they work them until she lies still. Within two yards of the stake they bring her over it.
 
-One sees all of it. A line that pulls comes up out of the water and stands straight, a slack one hangs down in it, the reels turn, the casks lean, and the picture turns with the scow. When a hand is on a lever, its line lights up. Away from the eye the lines are drawn thicker than they are, or nobody would see them.
+One sees all of it. A line that pulls comes up out of the water and stands straight, a slack one hangs down in it, the casks lean, and the picture turns with the scow. When one points at the bitts, their line lights up. Away from the eye the lines are drawn thicker than they are, or nobody would see them.
 
-The foreman has the same four levers and the same lines, and no other way to move her.
+From the boom to a stake it is some thirty metres, and with three at the lines that takes about two minutes. To the next stake it is one.
+
+The foreman uses the same lines in the same way. He lends a hand himself, so with him it is three as well.
 
 The bents stand across the wharf, and each is farther out than the last. So what is driven always lies ahead of the scow, and her lines stay clear of it. After each bent the skiff shifts the anchors of the two bow lines.
 
 ## Hands
 
-Point at a thing, and a word tells what it is and what it does. Click a valve, hold a lever, drag the throttle. The levers of the reels stay where one puts them: drag them, or click to heave in, click with Shift to let run, and click again to hold. What one takes up, like the shovel or the oil can, goes along until it is used. While one hand holds something, moving the pointer turns the view, so one can lift the hammer and watch it rise. The space bar works what one looks at. A click on a thing out of reach walks there.
+Point at a thing, and a word tells what it is and what it does. Click a valve, hold a lever, drag the throttle. For a line one calls out to the hands, from anywhere on the deck: click its bitts to haul, click with Shift to slack off, and click again to hold. A finger goes round all three. Hold the line itself, and one hauls as well. What one takes up, like the shovel or the oil can, goes along until it is used. While one hand holds something, moving the pointer turns the view, so one can lift the hammer and watch it rise. The space bar works what one looks at. A click on a thing out of reach walks there.
 
 | Key | |
 |---|---|
 | W, A, S, D | walk |
-| Space | work what one looks at, with Shift backward for a reel |
+| Space | work what one looks at, with Shift to slack off a line |
 | G | guide on or off |
 | T | go to what comes next |
 | U, P | the book, the account |
@@ -57,7 +60,7 @@ Point at a thing, and a word tells what it is and what it does. Click a valve, h
 
 ## The guide
 
-It is on at first. A card says what to do next, why, and how far it has come. While steam comes up the magnifier with the hours glows. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hoists, the arrow points to the mark. For the lines it names one lever at a time and what to do with it, and it tells early when to stop her.
+It is on at first. A card says what to do next, why, and how far it has come. While steam comes up the magnifier with the hours glows. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hoists, the arrow points to the mark. For the lines it says one word for the hands at a time, or which line to take hold of, and it tells early when to stop her.
 
 The guide reads the state of the machine at every moment and keeps no list of steps done. So it also finds the way back when something went wrong or was done out of order, and it leaves out what the crew does. Without the guide the foreman’s book in the shelter teaches the whole work.
 
@@ -76,9 +79,9 @@ W, A, S and D lead about on the deck, and so does a double-click or a double tap
 | Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
 | Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
 | A hand wheel on the feed pump, one lever for the drain cocks, a cord from the dogs to the engineer | **Supposed**, so that one person can work them |
-| Four lines to anchors, by which a scow is shifted and held | **Supposed**, as the usual way to do it |
-| A reel at every corner that the engine drives, the rail with the four levers and its board, the coloured casks | **Invented**, so that one person can work all four |
-| The pull, the weight and the stretch of the lines, and what the water does to the scow | **Our estimate** |
+| Four lines to anchors by which a scow is shifted, and hands that haul on them | **Supposed.** We found no account of it. For a long way a crew may have taken a line to the winch head. |
+| The bell, the coloured bands on the bitts and the casks | **Invented** |
+| What a man pulls, the pull, the weight and the stretch of the lines, and what the water does to the scow | **Our estimate** |
 | The mooring, the board with the tags, the clock | **Invented** |
 | The ring put on while the pile hangs alongside, and two hands who bring the scow in the last two yards | **Invented**, to make the work easier |
 | Braces, stays, scarfs, rungs and the board at the head | **Supposed** |
@@ -106,9 +109,9 @@ The visitor has the job from the owner of the wharf at a price for each pile, an
 | Line, oil, tallow, caulking | $2.33 a day | **Our estimate.** With the wear it makes $5, and a scow with its driver was rented for $5 or $6 a day [8]. |
 | A new hammer line, cylinder head, plug | $9, $12, $15 | **Invented.** |
 
-A full crew costs $12.75 a day. In a day it drives about thirteen piles, and a pile then leaves some $1.90. Whoever does the work of a man saves his wages, and whoever is slow pays for everybody’s time.
+A full crew costs $12.75 a day. In a day it drives about fourteen piles, and a pile then leaves some $2.05. Whoever does the work of a man saves his wages, and whoever is slow pays for everybody’s time.
 
-**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. While steam comes up the fire has all its time, and coal counts for what it is, about a hundred pounds. The clock does not run before there is steam, and it stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
+**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for eight in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. While steam comes up the fire has all its time, and coal counts for what it is, about a hundred pounds. The clock does not run before there is steam, and it stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
 
 A pile that costs more than it brings leaves a debt. The next ones pay it off before anything goes into the purse. What is in the purse is never taken.
 
@@ -118,7 +121,7 @@ A pile that costs more than it brings leaves a debt. The next ones pay it off be
 |---|---|---|
 | Hammer | 2,000 lb | **Known** as a size: the North Pacific Iron Works in Seattle cast one in 1880 [9]. |
 | Lift | a drum with a friction, about ten feet | **Known** as a kind of machine. On this scow it is supposed. |
-| Piles a day | 12 by the calendar, about 13 by the crew | A little under what is **known**: 15 to 20 in gravel, more in mud [1]. Here the scow goes to the boom for every four. |
+| Piles a day | 12 by the calendar, about 14 by the crew | A little under what is **known**: 15 to 20 in gravel, more in mud [1]. Here the scow goes to the boom for every four. |
 | Blows for a pile | 30 to 45 | **Worked out.** At Duluth it took 50 to 150 [8]. |
 | When a pile will do | 20 tons by the last blow, twice, from nine feet or more, and ten feet in the ground | The rule is **known**: Major Sanders, 1851 [1]. The 20 tons and the two blows are supposed. |
 | How the ground holds | mud over firmer ground, a little different for each pile | **Our estimate.** There is no boring. |

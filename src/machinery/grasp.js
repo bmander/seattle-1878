@@ -12,7 +12,7 @@ const LOOKS = 26; // metres as far as one can point at a thing that is out of re
 // model() gives { grabs, blocks }, or null while nobody can work there. grabs are boxes by the name of their
 // thing, with userData.light(on), if it lights up under the hand, and blocks hide what is behind them. find(id) gives the thing, or
 // nothing if there is no use for it just now. use(thing, press) works it, pull(thing, more) moves a
-// slide by a share of its way, or by a notch without one, and with Shift backward, look(dx, dy) turns the head, and tell(thing) gives [state, what a click does].
+// slide by a share of its way, or by a notch without one, and gives a call, with Shift the other one, look(dx, dy) turns the head, and tell(thing) gives [state, what a click does].
 export function grasp({ viewer, canvas, model, find, use, pull, look, tell, invalidate }) {
   const ray = new T.Raycaster();
   let hover = null, lit = null, held = null, last = null, told = "", size = [0, 0];
@@ -81,7 +81,7 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
       if (!model()) return;
       use(thing, false);
       // A slide that is only touched goes on by one notch.
-      if (thing.kind === "slide" && type === "pointerup" && way < 5) pull(thing, null, e.shiftKey);
+      if ((thing.kind === "slide" || thing.kind === "call") && type === "pointerup" && way < 5) pull(thing, null, e.shiftKey, e.pointerType === "touch");
       if (e.pointerType === "touch") { last = null; show(null); }
     }, true);
   canvas.addEventListener("pointerleave", () => { if (model() && !held) { last = null; show(null); } });

@@ -5,13 +5,14 @@ import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/wo
 import { chance, clamp } from "../maths.js";
 import { three } from "../mill/millParts.js";
 import { COCK, DAMPER, DOOR, FEED, fireDoor, fittings, GAUGE, GLASS, laid, MATCHES, matches, piping, PULL as CORD_END, pumpWheel, shell, stack, valveWheel, VALVE as LIFTS, WHISTLE, whistlePull } from "./driverBoiler.js";
-import { A, B, BENCH, BIN, bitts, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, HEAD, HORN, HUT, LEVERS, LIFT, MAIN, PULL, RAIL, REEL, RINGS, S, UP, VALVE_AT, WOOD } from "./driverDeck.js";
+import { A, B, BELL, BENCH, BIN, bitts, bittsOf, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, HEAD, HEAPS, HORN, HUT, LIFT, MAIN, PULL, RINGS, S, standBy, UP, VALVE_AT, WOOD } from "./driverDeck.js";
 import { VALVE } from "./driverEngine.js";
-import { bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, leverRail, lineEnd, PIVOT, railBoard, reelLever, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
+import { bell, bellPost, bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, lineEnd, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
 import { coal, hut, tools, water as barrels } from "./driverGear.js";
 import { crankShaft, crosshead, cylinders, drum as loose, frame, lever, levers, mainShaft, ROD, rod, SLIDE, valveRod, valveStem } from "./driverHoist.js";
-import { bittShape, buoy, deck, hull, lines, reel, skiff, turns } from "./driverHull.js";
+import { bittShape, buoy, deck, hull, lines, skiff, tail, turns } from "./driverHull.js";
 import { falls, leads, monkey, SLING, sling, trunk } from "./driverLeads.js";
+import { tug } from "./driverControls.js";
 import { leading, LINES } from "./mooring.js";
 import { boom, CAP, each, hammer, pile, scow, SPAN, stakes } from "./driverPlan.js";
 import { bending } from "./pitching.js";
@@ -31,8 +32,8 @@ const spots = { stack: [UP.s, 0, 5.3], valve: LIFTS, whistle: WHISTLE, drum: [DR
 const strand = (r = 0.019) => { const b = shop(); b.open = 8; b.rod("rope", [0, 0, 0], [0, 0, -1], r, r, 6, 0); return b; };
 const drawn = (draw, open = 8, at) => { const b = shop(at); b.open = open; draw(b); return b; };
 
-const BITS = 14, HEAVY = 9; // pieces of a line that hangs, and newtons that a metre of it weighs
-const SEEN = 0.036; // how much thicker a line is drawn for every metre, so that one sees it from afar
+const BITS = 14, HEAVY = 4; // pieces of a line that hangs, and newtons that a metre of it weighs
+const SEEN = 0.05; // how much thicker a line is drawn for every metre, so that one sees it from afar
 
 export function driverModel(scene) {
   const metal = carMaterial(), hot = engineMaterial({ ...metal.uniforms, lift: { value: 1 } });
@@ -76,12 +77,12 @@ export function driverModel(scene) {
 
   let crank, shaft, drum, rods, slides, ram, line, lift, dogs, friction, throttle, swing, hand, water, fire;
   let standing, float, first, inLeads, slung, hook, band, banded, butt, slings, frameLogs, flag, caps;
-  let clock = [], door, wood, hearth, wheel, cock, main, cocks, cord, handles, lit = null, reels, warps, casks, loops, board, flame;
+  let clock = [], door, wood, hearth, wheel, cock, main, cocks, cord, lit = null, ringer, own, warps, casks, loops, board, flame;
   const homes = {}, hands = {}; // what is gone from its place while one has it, and how things look in a hand
   const ease = (node, axis, to) => { node.rotation[axis] += (to - node.rotation[axis]) * 0.3; };
   const jobs = [
     () => part(hull), () => part(deck), () => part(lines), () => part(leads, 8), () => part(falls, 8), () => part(shell), () => { part(stack, 8); const boat = put(drawn((b) => skiff(b, b), 8)); grab("skiff", boat, SKIFF, [2, 1.3, 0.8]); },
-    () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); leverRail(b); }), () => { part(coal); part(barrels); }, () => part(hut, 6), () => part(tools),
+    () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); bellPost(b); }), () => { part(coal); part(barrels); }, () => part(hut, 6), () => part(tools),
     // Shafts. The drum turns with the hammer line, the rest with the engine.
     () => { crank = axle(CR, null, crankShaft()); shaft = axle(DR, null, mainShaft()); },
     () => {
@@ -150,18 +151,18 @@ export function driverModel(scene) {
     },
     // For the lines, the piles, and in the shelter.
     () => {
-      handles = Object.fromEntries(LINES.map((id) => {
-        const mesh = put(reelLever(id), fine);
-        grab(id, mesh, [RAIL.s, LEVERS[id], PIVOT + 0.24], [0.26, 0.17, 0.44]);
-        // With its lever the line lights up, and one sees which it is.
-        const { userData } = grabs.at(-1), { light } = userData;
-        userData.light = (on) => { light(on); lit = on ? id : null; };
-        return [id, mesh];
-      }));
-      fine.add(railBoard(metal));
-      reels = Object.fromEntries(LINES.map((id) => [id, put(reel(bitts.find((q) => q.s === (id[1] === "b" ? 1 : -1) && q.l === (id[0] === "p" ? 1 : -1))))]));
-      loops = put(turns());
-      for (const one of bitts) { const [s, l] = one.at; grab("fast", scowGroup, [s, l, 0.35], [0.95, 0.4, 0.75], loops, ghost(bittShape(one).mesh(metal).geometry, [0, 0, 0])); }
+      loops = {};
+      for (const id of LINES) {
+        const one = bittsOf(id), [x, l] = one.at, [u, v] = HEAPS[id];
+        loops[id] = put(turns(one));
+        // With what one points at the line lights up, and one sees which it is.
+        const grabbed = (name, ...where) => { grab(name, scowGroup, ...where); const { userData } = grabs.at(-1), { light } = userData; userData.light = (on) => { light(on); lit = on ? id : null; }; };
+        grabbed(id, [x, l, 0.4], [1.05, 0.5, 0.85], loops[id], ghost(bittShape(one).mesh(metal).geometry, [0, 0, 0]));
+        const heap = put(tail(one, HEAPS[id]));
+        grabbed(tug(id), [u, v, 0.14], [0.62, 0.62, 0.34], heap);
+      }
+      grab("fast", ringer = put(bell(), fine), [BELL[0] - 0.2, BELL[1], BELL[2] - 0.2], [0.36, 0.36, 0.62]);
+      own = put(strand(0.017));
       grab("ring", put(ringPile(), fine), [...RINGS, 0.2], [0.5, 0.45, 0.45]);
       grab("ladder", scowGroup, [S - 0.62, 0, 1.6], [0.2, 0.9, 1.9]);
       grab("book", put(bookOn("green", 1.35), fine), [BENCH[0], 1.35, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
@@ -177,7 +178,7 @@ export function driverModel(scene) {
     },
     // The lines from the corners on, and the casks where they end.
     () => {
-      const one = strand(0.023).mesh(metal, "piledriver").geometry;
+      const one = strand(0.016).mesh(metal, "piledriver").geometry;
       warps = Object.fromEntries(LINES.map((id) => [id, many(one, BITS + 6)]));
       casks = Object.fromEntries(LINES.map((id) => [id, put(buoy(id[0] === "p" ? "red" : "green", id[1] === "q"), ware)]));
     },
@@ -281,7 +282,7 @@ export function driverModel(scene) {
     mesh.material = lit === id ? hot : metal;
   }
   const headOf = three(HEAD), liftFrom = three(LIFT), caught = three(SLING), hung = three([S - 0.1, -0.86, 2.2]), eye = new T.Vector3(), foot = new T.Vector3();
-  let told = "";
+  let told = "", belled = null, struck = -9; // whether she was fast when one last saw her, and when the bell was struck
   return {
     group, scow: scowGroup, grabs, blocks,
     parts,
@@ -385,12 +386,16 @@ export function driverModel(scene) {
       ease(main, "z", ctl.main ? 7 : 0);
       ease(cocks, "z", ctl.cocks ? -0.45 : 0.3);
       cord.position.y += (CORD[2] - (ctl.dogs ? 0 : 0.16) - cord.position.y) * 0.3;
+      // The turns are on the bitts of every line that holds. One's own hands lift a line off the deck.
+      own.visible = false;
       for (const id of LINES) {
-        ease(handles[id], "z", -0.5 * ctl[id]);
-        reels[id].rotation.x = d.moor.lines[id].out / REEL.r;
+        loops[id].visible = !!ctl.fast || !ctl[id] && !ctl[tug(id)];
+        if (ctl[tug(id)]) { const [s, l] = bittsOf(id).at, [u, v] = standBy(id); own.visible = true; rope(own, foot.copy(three([s, l, 0.4])), to.copy(three([u, v, 1.02]))); }
         warp(id, d, clock);
       }
-      loops.visible = !!ctl.fast;
+      if (belled !== ctl.fast) { if (belled !== null) struck = clock; belled = ctl.fast; }
+      const since = clock - struck;
+      ringer.rotation.z = since < 3 ? 0.4 * sin(since * 11) * Math.exp(-1.6 * since) : 0;
       for (const [id, { on, off }] of Object.entries(board.tags)) { on.visible = d.crew[id]; off.visible = !d.crew[id]; }
       friction.rotation.z = ctl.friction ? 0.42 : -0.12;
       throttle.rotation.z = 0.5 - ctl.throttle;

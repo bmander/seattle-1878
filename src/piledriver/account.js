@@ -5,8 +5,8 @@ const { max, round } = Math;
 
 export const HOURS = 10; // that a crew worked in a day
 // Nobody wants to stand on a scow for ten hours. The hammer falls about as often as it did, but all
-// that lies between two piles goes quicker here, and so a minute aboard counts for ten.
-export const PACE = 10;
+// that lies between two piles goes quicker here, and so a minute aboard counts for eight.
+export const PACE = 8;
 export const TON = 907; // kg, two thousand pounds
 // The fire is livelier here than one that has the whole day. So a shovelful counts for as many as make
 // a day of the crew come to the half ton that John Trautwine gives for such a machine.

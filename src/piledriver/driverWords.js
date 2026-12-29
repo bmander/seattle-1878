@@ -1,5 +1,6 @@
 import { psi } from "../mill/millEngine.js";
 import { foot, inch } from "../mill/millPlan.js";
+import { tug } from "./driverControls.js";
 import { hammer } from "./driverPlan.js";
 import { LINES, lines, SLIPS } from "./mooring.js";
 import { ROOM, rule } from "./driverWorks.js";
@@ -42,7 +43,7 @@ export const refusals = {
   stands: "This one stands on the ground already. Now the hammer.",
   over: "Every pile of this job is driven.",
   noneSlung: "There is no pile alongside. They lie in the boom, off the starboard side.",
-  madeFast: "The turns on the bitts hold the lines. Cast off there first.",
+  madeFast: "All four lines are fast. Strike the bell first, and the hands stand by.",
   notFast: "Make the scow fast first, or the pile stands where it likes.",
   offStake: "The leads do not stand over the stake. Bring her to the red flag.",
   noCan: "Oil goes in here. The can is on the shelf in the shelter.",
@@ -65,9 +66,10 @@ export function state(d, id) {
   if (id === "throttle") return ctl.throttle < 0.02 ? "shut" : `${round(ctl.throttle * 100)}%`;
   if (id === "cocks" && ctl.cocks && ctl.main) return engine.wet > 0.05 ? "open, blowing water" : "open, blowing dry";
   if (id.startsWith("cup")) { const x = engine.cups[+id[3]]; return x < 0.15 ? "dry" : x < 0.6 ? "half full" : "full"; }
-  if (LINES.includes(id)) {
-    const { out, pull } = d.moor.lines[id], pounds = round(pull / 4.448 / 100) * 100, way = ctl[id];
-    return `${ctl.fast ? "fast" : way > 0 ? "heaves in" : way < 0 ? "runs out" : "holds"}, ${feet(out)} feet out, ${pounds < 100 ? "slack" : `${pounds.toLocaleString("en-US")} pounds on it`}`;
+  const line = LINES.find((q) => q === id || tug(q) === id);
+  if (line) {
+    const { out, pull } = d.moor.lines[line], pounds = round(pull / 4.448 / 10) * 10, way = d.men(line) || ctl[line];
+    return `${ctl.fast ? "fast" : way > 0 ? "hauled in" : way < 0 ? "let run" : "held"}, ${feet(out)} feet out, ${pounds < 10 ? "slack" : `${pounds.toLocaleString("en-US")} pounds on it`}`;
   }
   if (id === "take" || id === "butt") return `${d.slung} of ${ROOM} alongside`;
   return null;
@@ -80,7 +82,7 @@ export function warning(d) {
   if (engine.knock > 0.2) return "She is knocking! There is water in the cylinders. Shut the throttle, or open the cocks!";
   if (engine.oil < 0.08 && engine.turns > 0.4) return "She squeals. The oil cups are dry.";
   const tight = LINES.find((id) => d.moor.lines[id].pull > 0.75 * SLIPS);
-  if (tight) return `The ${lines[tight].name} sings! Let it run!`;
+  if (tight) return `The ${lines[tight].name} sings! Slack it off!`;
   if (q && !q.passed && !q.split && q.hurt > 0.75) return "The head is broomed badly. Shorter falls, or it splits.";
   return "";
 }

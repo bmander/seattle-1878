@@ -3,7 +3,7 @@ import { A, B, bitts, S } from "./driverDeck.js";
 import { boom, deck, pile, stakes } from "./driverPlan.js";
 // The scow as a body on the water, and the four lines that move her. She has a place, a heading and
 // her way, and nothing pushes her but what pulls or stands against her: the lines, the water, the
-// tide, and whatever she touches. A line can only pull. It runs from a reel at its corner over the
+// tide, and whatever she touches. A line can only pull. It runs from the bitts at its corner over the
 // rail, round the hull if it has to, and on to where it is made fast. It stretches a little, and what
 // counts is how much of it is out. No drawing, no steam and no crew.
 const { abs, cos, hypot, max, min, sign, sin, sqrt } = Math;
@@ -12,9 +12,9 @@ const EA = 500000; // newtons for a line stretched to twice its length, if it co
 const LEAST = 4; // metres that always stay out
 const WOOD = 1.6e6, SOFT = 1.6e5; // newtons for a metre into a pile or a wall, and for a metre a second
 const KNOCK = 0.2; // metres a second from which a touch is a knock
-export const TIGHT = 1200; // newtons with which the hands leave a line when they make fast
+export const TIGHT = 600; // newtons with which the hands leave a line when they make fast
 
-// The lines by their corners, in the order of their levers, from the left.
+// The lines by their corners, to the right all the way round.
 const corner = (s, l, name) => ({ s, l, at: [s * bitts[0].at[0], l * B], name });
 export const lines = {
   pq: corner(-1, 1, "port quarter line"), pb: corner(1, 1, "port bow line"),
@@ -60,28 +60,31 @@ export function leading(id, pose, to) {
   return p.long < q.long ? p : q;
 }
 
-// --- The reels. ---
-// One at each corner, driven off the engine by a shaft. A lever forward puts it in gear and heaves in.
-// A lever back lets the brake off, and the line runs out as far as something pulls at it. In the middle
-// the pawl holds.
-const HEAVE = 0.5, HANDS = 0.06; // metres a second at full steam with nothing on the line, and by the crank
-export const STALL = 26000; // newtons that bring a reel to a stand by steam
-const WEAK = 3000; // and by hand
-export const SLIPS = 42000; // newtons that no pawl bears
-const DRAG = 120, BRAKE = 22000; // what a free reel takes to turn, and what the brake holds beyond that before it comes off
-const RUNS = 3000; // newtons more for a metre a second
-// How fast a line runs out under more than a reel holds. strain is what it would pull if nothing gave way,
+// --- The hands on them. ---
+// At every corner a line comes in between two horns and round a pair of posts, the bitts. Whoever hauls
+// walks away with it, hand over hand, and a turn round the post keeps what is won. Turns that are left
+// on the posts hold it, and slack ones let it run as far as something pulls at it.
+export const STRONG = 600; // newtons, 135 pounds, that one of them can put on a line without moving
+const HASTE = 0.7; // metres a second at which a slack line comes in
+export const SLIPS = 15000; // newtons that make a line slip round its posts
+const SNUB = 4000; // and when they check her with fewer turns
+const DRAG = 80, RUNS = 3000; // what a line takes that is let run, and newtons more for a metre a second of one that slips
+// How fast a line goes out under more than its turns hold. strain is what it would pull if nothing gave way, or less than
+// nothing where she comes on faster than that,
 // and gives how much of that every metre a second takes off, so both are of the same moment.
-const runs = ({ pull, strain = pull, gives = 0 }, holds) => min(2, max(0, strain - holds) / (RUNS + gives));
-// Metres that go out in dt, less than nothing for what comes in. lever from -1 to 1, steam from 0 to 1.
-export function reeling(lever, q, steam, dt) {
-  const slips = runs(q, SLIPS);
-  if (lever > 0) return (slips - lever * max(HEAVE * steam * clamp(1 - q.pull / STALL), HANDS * clamp(1 - q.pull / WEAK))) * dt;
-  return (lever < 0 ? max(slips, runs(q, DRAG + BRAKE * (1 + lever))) : slips) * dt;
+const runs = ({ pull, strain = pull, gives = 0 }, holds, more = RUNS) => min(2, max(0, strain - holds) / (more + gives));
+// Metres a second at which so many of them win some of it, against all that comes on it by that.
+export function wins(men, { pull, strain = pull, gives = 0, slack = 0 }) {
+  const force = men * STRONG;
+  return slack > 0.02 ? HASTE : force > strain ? (HASTE * (force - strain)) / (force + HASTE * gives) : 0;
 }
-// The same when the hands have a line round the bitts and check her with it: it slips under a strain, and they take in what is slack.
-const SNUB = 9000;
-export const snubbing = (q, dt) => runs(q, SNUB) * dt || (q.pull < TIGHT / 2 ? -0.3 * dt : 0);
+// Metres that go out in dt, less than nothing for what comes in. way is 1 to haul, 0 to hold and -1 to let
+// run, and less than 1 to haul with less haste. men is how many haul.
+export const working = (way, q, men, dt) => (way > 0 && men > 0 && !runs(q, SLIPS) ? -min(1, way) * wins(men, q) : way < 0 ? runs(q, DRAG, 200) : runs(q, SLIPS)) * dt;
+// The same when they check her: a line slips round the posts under a strain, and they take in what is slack.
+export const snubbing = (q, men, dt) => (runs(q, SNUB) || -min(0.3, wins(men, q))) * dt;
+// And when they work it to a length that it has to have.
+export const trimming = (q, long, men, dt) => runs(q, SNUB) * dt || clamp(long - q.out, -wins(men, q) * dt, 0.3 * dt);
 
 // --- What she touches. ---
 const box = [-A, 7.2, -B, B], jaws = [1, -1].map((l) => [6.7, S + 0.18, min(l * 0.29, l * 0.53), max(l * 0.29, l * 0.53)]);
@@ -149,9 +152,9 @@ export class Mooring {
   // How much of it would be out if she lay there, with the lines tight.
   want(id, pose) { return max(LEAST, this.leads(id, pose) / (1 + TIGHT / EA)); }
   get pace() { return hypot(this.vx, this.vy) + 5 * abs(this.w); }
-  // One step. reel(id, line, dt) gives the metres that go out over the rail in that time, less than
+  // One step. work(id, line, dt) gives the metres that go out over the rail in that time, less than
   // nothing for what comes in. set is how the tide goes, north. Gives how fast she met something, or 0.
-  step(dt, reel, set = 0, piles = []) {
+  step(dt, work, set = 0, piles = []) {
     if (!(dt > 0)) return 0;
     const c = cos(this.a), s = sin(this.a);
     let fs = 0, fl = 0, m = 0, met = 0;
@@ -159,23 +162,24 @@ export class Mooring {
     for (const id of LINES) {
       const q = this.lines[id], { path, long: now } = leading(id, this, q.to), k = EA / max(LEAST, q.out);
       // What is let out or taken in changes the pull at once. A little of it goes to heat in the fibres.
-      const c = 0.5 * sqrt(k * MASS), pulls = (out, grows) => (now > out ? clamp(k * (now - out) + c * clamp(grows, -1, 1), 0, 60000) : 0);
-      q.strain = pulls(q.out, (now - q.long) / dt);
+      const c = 0.5 * sqrt(k * MASS), strains = (out, grows) => (now > out ? k * (now - out) + c * clamp(grows, -1, 1) : 0);
+      q.slack = q.out - now;
+      q.strain = strains(q.out, (now - q.long) / dt);
       q.gives = c + k * dt;
-      const goes = reel(id, q, dt), out = max(LEAST, q.out + goes);
+      const goes = work(id, q, dt), out = max(LEAST, q.out + goes);
       const was = q.long;
       q.out = out;
       q.long = now;
-      q.pull = pulls(out, (now - was - goes) / dt);
+      q.pull = clamp(strains(out, (now - was - goes) / dt), 0, 60000);
       if (!q.pull) continue;
       const [p, t] = path.slice(-2), far = hypot(t[0] - p[0], t[1] - p[1]) || 1;
       push(p, [(t[0] - p[0]) / far, (t[1] - p[1]) / far], q.pull);
     }
     // The water, by the way that she makes through it: she goes easier ahead than to the side.
     const vs = c * this.vx + s * (this.vy - set), vl = c * (this.vy - set) - s * this.vx;
-    fs -= (2500 * abs(vs) + 3000) * vs;
-    fl -= (5500 * abs(vl) + 5000) * vl;
-    m -= (4.7e5 * abs(this.w) + 3.2e5) * this.w;
+    fs -= (3200 * abs(vs) + 300) * vs;
+    fl -= (9000 * abs(vl) + 500) * vl;
+    m -= (7.7e5 * abs(this.w) + 5e4) * this.w;
     const ways = [c * this.vx + s * this.vy, c * this.vy - s * this.vx];
     for (const { at, deep, way } of touches(this, piles)) {
       const v = (ways[0] - this.w * at[1]) * way[0] + (ways[1] + this.w * at[0]) * way[1];
