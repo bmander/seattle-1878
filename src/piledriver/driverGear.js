@@ -1,6 +1,6 @@
 import { randomSeries } from "../evening.js";
 import { chance } from "../maths.js";
-import { barrel, both, bucket, chain, coat, coil, hat, lantern, oilCan, pail, pin, shelf, spanner, spike, stick, tin, wad, wedge } from "../machinery/things.js";
+import { barrel, both, bucket, chain, coat, coil, hat, lantern, oilCan, pail, pin, shelf, spanner, spike, stick, tin, wedge } from "../machinery/things.js";
 import { nuts } from "../mill/millParts.js";
 import { planks } from "../mill/millTools.js";
 import { B, BIN, BUTTS, CHEST, COIL, HUT, KEDGE, PAIL, STONE } from "./driverDeck.js";
@@ -26,11 +26,6 @@ export function coal(b, f) {
   const random = randomSeries(1878);
   for (let i = 0; i < 520; i++) { const s = s0 + 0.1 + 0.8 * random(), l = l0 + 0.1 + 1.62 * random(); (i % 2 ? f : b).lump("coal", [s, l, high(s, l) + random() * 0.02], 0.022 + 0.06 * random() ** 2, random); }
   for (let i = 0; i < 60; i++) f.lump("coal", [s1 + 0.05 + 0.5 * random() ** 2, mid + 1.1 * (random() - 0.5), 0.014], 0.01 + random() * 0.026, random);
-  // The shovel, its blade under the coal, and its grip at the height of a hand.
-  b.shade = 1;
-  const foot = [s1 - 0.28, mid + 0.42, 0.44], grip = [s1 + 0.28, mid + 0.62, 1.12];
-  b.rod("ash", foot, grip, 0.018, 0.016, 9).rod("ash", [grip[0], grip[1] - 0.065, grip[2] + 0.02], [grip[0], grip[1] + 0.065, grip[2] + 0.02], 0.016, 0.016, 8);
-  stick(b, "worn", [foot[0] + 0.06, foot[1] + 0.02, foot[2] + 0.08], [foot[0] - 0.24, foot[1] - 0.09, foot[2] - 0.02], 0.24, 0.006, [0, 0, 1]);
   // A slice bar and a rake for the fire lie along the bin.
   for (const [i, l] of [l1 + 0.1, l1 + 0.16].entries()) f.rod("iron", [s0 + 0.05, l, 0.02], [s1 + 0.42, l + 0.05, 0.02], 0.011, 0.011, 6).box("iron", i ? [s1 + 0.41, s1 + 0.43] : [s1 + 0.42, s1 + 0.58], i ? [l - 0.05, l + 0.15] : [l + 0.02, l + 0.08], [0.008, i ? 0.07 : 0.018]);
 }
@@ -80,7 +75,7 @@ export function hut(b, f) {
   // On one side a shelf with oil and tallow, and a lantern. On the other the saw and spanners.
   const port = (x, y, z) => [x, l1 - 0.011 - y, z], star = (x, y, z) => [x, l0 + 0.011 + y, z];
   shelf(f, port, s0 + 0.12, s1 - 0.2, 1.32, 0.2);
-  oilCan(f, [s0 + 0.35, l1 - 0.12, 1.32], 1, -1.9); oilCan(f, [s0 + 0.62, l1 - 0.11, 1.32], 0.8, -1.2, "brass");
+  oilCan(f, [s0 + 0.62, l1 - 0.11, 1.32], 0.8, -1.2, "brass");
   tin(f, [s0 + 0.84, l1 - 0.12, 1.32], 0.06, 0.19); f.turned("oak", [s0 + 1.04, l1 - 0.12, 1.32], [s0 + 1.04, l1 - 0.12, 1.46], [[0, 0.06], [0.5, 0.068], [1, 0.06]], 12, 1);
   lantern(f, port, s1 - 0.16, 1.86);
   for (const [i, long] of [0.42, 0.34, 0.26].entries()) spanner(f, star, s1 - 0.2 - 0.16 * i, 1.55, long, 0.02);
@@ -88,8 +83,6 @@ export function hut(b, f) {
   // The dinner pails, a cup, and what somebody has left on the bench.
   pail(f, [s0 + 0.22, 1.86, 0.46], 0.078, 0.14, 0.4); pail(f, [s0 + 0.26, 0.6, 0.46], 0.07, 0.13, 1.2);
   f.turned("tin", [s0 + 0.24, 1.5, 0.46], [s0 + 0.24, 1.5, 0.54], [[0, 0.036], [1, 0.042], [1, 0.039], [0.1, 0.034], [0.1, 0]], 14);
-  f.shade = 0.9; wad(f, "duck", [s0 + 0.24, 1.16, 0.46], 0.1, 5, 0.4);
-  f.box("linen", [s0 + 0.12, s0 + 0.36], [0.8, 0.98], [0.46, 0.468]);
 
   // Outside, toward the boiler, the long saw for the heads of the piles, and an axe.
   const out = (x, y, z) => [x, l0 - 0.024 - y, z], teeth = [];
@@ -119,8 +112,7 @@ export function tools(b, f) {
   for (const [i, l] of [0.09, 0.19, 0.31].entries()) f.rod("ash", [s0 + 0.14, l0 + l, 0.1 + 0.03 * i], [s1 - 0.08, l0 + l - 0.03, 0.16 + 0.03 * i], 0.016, 0.014, 8).block("worn", [s1 - 0.17, s1 - 0.09], [l0 + l - 0.09, l0 + l + 0.05], [0.13 + 0.03 * i, 0.18 + 0.03 * i], 0.008);
   for (let i = 0; i < 26; i++) { const s = s0 + 0.5 + 0.34 * chance(i, 80), l = l0 + 0.08 + 0.28 * chance(i, 81), w = 6.28 * chance(i, 82); f.rod("rust", [s, l, 0.04 + 0.03 * chance(i, 83)], [s + 0.11 * cos(w) * 0.5, l + 0.11 * sin(w), 0.05 + 0.03 * chance(i, 84)], 0.006, 0.005, 5); }
 
-  // Rings for the heads of the piles, one on the other, with the maul that drives them leaning on the chest.
-  for (const i of [0, 1, 2, 3]) { const p = [3.55 + 0.06 * (i % 3), 2.45 - 0.03 * i, 0.034 + i * 0.066]; b.shade = 0.9 + 0.1 * i; b.turned("rust", [p[0], p[1], p[2] - 0.032], [p[0] + 0.004 * i, p[1], p[2] + 0.032], [[0, 0.182], [0, 0.202], [1, 0.202], [1, 0.182], [0, 0.182]], 26); }
+  // The maul that drives the rings leans on the chest.
   b.shade = 0.9;
   b.rod("ash", [s1 + 0.17, l0 + 0.06, 0.12], [s1 + 0.02, l0 + 0.16, 0.92], 0.019, 0.016, 9);
   b.turned("oak", [s1 + 0.16, l0 - 0.08, 0.1], [s1 + 0.18, l0 + 0.2, 0.1], [[0, 0.085], [0.12, 0.095], [0.5, 0.09], [0.88, 0.095], [1, 0.085]], 16, 1);

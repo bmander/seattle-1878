@@ -1,0 +1,189 @@
+/* The guide to a machine that has no panel: a card, and an arrow at the edge of the picture. */
+#guide {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(350px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #0f161fe0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+#guide:has(.step[hidden]) {
+  width: auto;
+  padding: 8px;
+}
+#guide .parts {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 9px;
+  padding: 0;
+  list-style: none;
+}
+#guide .parts li {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff26;
+}
+#guide .parts .done {
+  background: #ffd69780;
+}
+#guide .parts .now {
+  background: var(--gold);
+}
+#guide small {
+  display: block;
+  color: #adb8be;
+  font-size: 11.5px;
+}
+#guide strong {
+  display: block;
+  color: var(--gold);
+  font: 21px/1.2 display, Georgia;
+}
+#guide p {
+  margin: 6px 0 0;
+}
+#guide .why {
+  color: #b9c2c8;
+}
+#guide .live {
+  color: #fff0d6;
+  font-variant-numeric: tabular-nums;
+}
+#guide button {
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  touch-action: manipulation;
+}
+#guide .take {
+  margin-top: 10px;
+  background: var(--gold);
+  color: #17202a;
+  border-color: transparent;
+}
+#guide .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#guide .step:not([hidden]) + .row {
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+#guideEdge {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 7px;
+  border-radius: 24px;
+  background: #0d141cd0;
+  transform: translate(-50%, -50%);
+  color: var(--gold);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#guideEdge.left {
+  transform: translate(-24px, -50%);
+}
+#guideEdge.right {
+  flex-direction: row-reverse;
+  padding: 5px 7px 5px 12px;
+  transform: translate(calc(24px - 100%), -50%);
+}
+#guideEdge i {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: var(--gold);
+  clip-path: polygon(50% 4%, 94% 90%, 50% 68%, 6% 90%);
+}
+main:has(#guide:not([hidden])) #aboard {
+  left: auto;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: none;
+}
+#timeline.wanted #strip {
+  animation: wanted 1.6s ease-in-out infinite;
+}
+@keyframes wanted {
+  50% {
+    box-shadow: 0 0 0 5px #ffd69766, 0 0 26px #ffd697;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #timeline.wanted #strip {
+    animation: none;
+    box-shadow: 0 0 0 5px #ffd69766;
+  }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  .timed footer {
+    left: 380px;
+    right: 160px;
+    width: auto;
+    transform: none;
+  }
+}
+.photo #guide,
+.photo #guideEdge {
+  display: none;
+}
+@media (max-width: 860px) {
+  #guide {
+    left: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    font-size: 13px;
+  }
+  #guide strong {
+    font-size: 18px;
+  }
+  #guide button {
+    min-height: 38px;
+  }
+  #guide kbd {
+    display: none;
+  }
+  #guide .why {
+    display: none;
+  }
+  /* The way ashore stands above the card. */
+  main:has(#guide:not([hidden])) #aboard {
+    bottom: calc(var(--foot, 169px) + 10px);
+    right: 8px;
+  }
+  /* The glass is below the card, and only while the hours are of use. */
+  .timed:not(.hastening) footer,
+  .timed #trip {
+    display: none;
+  }
+  .timed footer {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+  }
+  .timed.hastening #guide {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 58px);
+  }
+}
+@media (max-height: 520px) {
+  #guide {
+    width: min(320px, 50vw);
+  }
+  #guide .why {
+    display: none;
+  }
+}

@@ -33,10 +33,12 @@ kbd {
   color: #17202a;
   background: var(--gold);
 }
-#aboard kbd {
+#aboard kbd,
+#guide .take kbd {
   border-color: #17202a66;
 }
 #aboard kbd,
+#guide kbd,
 #cab kbd,
 #cabTip kbd {
   padding: 1px 5px;
@@ -45,7 +47,7 @@ kbd {
   opacity: 0.8;
 }
 main:has(#cab:not([hidden])) footer,
-.aboard footer,
+.aboard:not(.timed) footer,
 .aboard #spotPhotos,
 .aboard #map,
 .photo #cab,

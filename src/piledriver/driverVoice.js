@@ -8,9 +8,9 @@ const { abs, exp, max, min, sin, tanh } = Math;
 
 export const outputs = ["hammer", "engine", "stack", "deck"];
 // What the voice has to know. turns are those of the engine a second, beat how hard it works,
-// steam 1 at full pressure, pop 1 while the valve lifts, pump its strokes a second, haul 1 while the
+// steam 1 at full pressure, pop 1 while the valve lifts, pump its strokes a second, spit 1 while the drain cocks blow, haul 1 while the
 // winch heads pull, and run how fast the hammer moves in the leads, metres a second.
-export const quiet = () => ({ turns: 0, beat: 0, steam: 0, pop: 0, whistle: 0, pump: 0, haul: 0, run: 0 });
+export const quiet = () => ({ turns: 0, beat: 0, steam: 0, pop: 0, whistle: 0, pump: 0, spit: 0, haul: 0, run: 0 });
 export const blows = ["blow", "clang", "sill", "catch", "ring", "wood", "shovel", "splash", "bump", "lever", "part", "burst"];
 
 export class DriverVoice extends Source {
@@ -31,6 +31,7 @@ export class DriverVoice extends Source {
     this.rods = new Ring(rate, [[240, 0.03, 1], [530, 0.02, 0.6]]);
     this.pipe = [new Band(rate, 150, 0.9), new Band(rate, 620, 0.7), new Band(rate, 2600, 0.6)];
     this.valve = [new Band(rate, 1900, 0.6), new Band(rate, 5200, 0.7)];
+    this.cock = new Band(rate, 3300, 0.6);
     this.wood = new Ring(rate, [[310, 0.03, 1], [690, 0.02, 0.7], [1240, 0.01, 0.4]]);
     this.grit = new Band(rate, 2700, 0.8);
     this.water = [new Band(rate, 480, 0.8), new Band(rate, 1900, 0.8)];
@@ -87,7 +88,9 @@ export class DriverVoice extends Source {
         if (crossed(16)) this.gear.hit((0.07 + 0.14 * now.beat) * (0.5 + 0.5 * quick) * (0.75 + 0.25 * white));
         if (crossed(4)) { this.rods.hit(0.16 * quick * (0.8 + 0.2 * white)); this.chuff = 0.25 + 0.95 * now.beat; }
       }
-      engine[i] = tanh(this.gear.run() * 0.8 + this.rods.run() * 0.7 + pink * 0.03 * min(1, now.turns));
+      // Water and steam out of the cocks, in time with the pistons.
+      const hiss = now.spit > 0.01 ? this.cock.run(white) * now.spit * (0.22 + 0.3 * abs(sin(this.theta * TAU))) : 0;
+      engine[i] = tanh(this.gear.run() * 0.8 + this.rods.run() * 0.7 + pink * 0.03 * min(1, now.turns) + hiss);
 
       // --- The stack: four beats to a turn, the valve and the whistle. ---
       const c = this.chuff * (0.3 + 0.7 * now.steam);

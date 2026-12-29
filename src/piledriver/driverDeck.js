@@ -25,6 +25,19 @@ export const KEDGE = [4.6, -1.95]; // a spare anchor
 export const COIL = [0.9, -2.05]; // a new line, coiled down
 export const STONE = [-2.3, 2.5]; // the grindstone
 export const BRACE = { s: 1.7, l: 2.45, up: [S - 0.5, 0.42, scow.tall - 2.2] }; // the long braces, and where they end
+// What one works with, beside the engine and the boiler.
+export const WOOD = { s: [-4.25, -3.5], l: [-2.95, -2.55] }; // split wood, by the rail over against the fire door
+export const MAIN = [-2.45, -0.43, 1.42]; // the wheel of the stop valve
+export const COCKS = [-1.82, 0.78, 0.3]; // the pivot of the lever for the drain cocks
+export const CORD = [-0.65, 0.8, 1.62]; // the toggle at the end of the cord to the dogs, and the post that it hangs from
+export const CORD_POST = [-0.65, 0.93];
+export const RAIL = { s: 5.95, l: [1.1, 2.15], z: 0.94 }; // the pin rail for the hauling lines
+export const PINS = { port: 2.0, ahead: 1.75, astern: 1.5, starboard: 1.25 };
+export const RINGS = [5.45, -2.72];
+export const BENCH = [HUT.s[0] + 0.25, 0.46]; // the bench in the shelter, where the books lie
+export const TALLY = { s: [-6.12, -5.45], l: HUT.l[0] - 0.03, z: [1.45, 1.95] }; // who is on the payroll
+export const CLOCK = [-6.45, HUT.l[0] - 0.03, 1.7]; // on the same wall, by the stern
+export const CAN = [HUT.s[1] - 0.42, HUT.l[1] - 0.13, 1.32];
 export const bitts = [1, -1].flatMap((s) => [1, -1].map((l) => ({ s, l, at: [s * (A - 0.7), l * (B - 0.42)] })));
 
 // --- What is in the way. ---
@@ -41,6 +54,7 @@ export const solids = [
   [KEDGE[0] - 0.55, KEDGE[0] + 0.55, KEDGE[1] - 0.3, KEDGE[1] + 0.3], [STONE[0] - 0.33, STONE[0] + 0.33, STONE[1] - 0.2, STONE[1] + 0.2],
   [FOOT[0] - 0.24, FOOT[0] + 0.24, -0.15, 0.15],
   ...both.flatMap((l) => [[S - 0.68, A + 0.3, min(l * 0.29, l * 0.53), max(l * 0.29, l * 0.53)]]),
+  [...WOOD.s, ...WOOD.l], [RAIL.s - 0.05, RAIL.s + 0.05, ...RAIL.l], post(CORD_POST, 0.035), post(RINGS, 0.2),
   ...bitts.map(({ at: [s, l] }) => [s - 0.4, s + 0.4, l - 0.1, l + 0.1]),
   ...BUTTS.map((at) => post(at, 0.36)), post(PAIL, 0.14), post(PUMP, 0.13), post(COIL, 0.36),
   post(PULL.slice(0, 2), 0.05), post(VALVE_AT.slice(0, 2), 0.05), post(FALL.slice(0, 2), 0.1),
@@ -79,4 +93,41 @@ export function stroll(seat, [f, r], a, dt) {
   const n = ceil(hypot(ds, dl) / 0.08);
   for (let i = 0; i < n; i++) seat = onward(seat, ds / n, dl / n);
   return seat;
+}
+
+// The way on the deck from one spot to another round all that stands there, as a list of spots, or
+// null. It goes over a grid, and leaves out what a straight line does as well.
+const GRID = 0.18, across = Math.floor((B - EDGE) / GRID), along = Math.floor((A - EDGE) / GRID), wide = 2 * across + 1;
+let free = null;
+const spotAt = (k) => [(Math.floor(k / wide) - along) * GRID, ((k % wide) - across) * GRID];
+const clear = (a, b) => { const n = ceil(hypot(b[0] - a[0], b[1] - a[1]) / 0.07); for (let i = 0; i <= n; i++) if (within(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n) > 0.004) return false; return true; };
+export function way(from, to) {
+  if (clear(from, to)) return [to];
+  const count = (2 * along + 1) * wide;
+  free ??= Uint8Array.from({ length: count }, (_, k) => +(within(...spotAt(k)) < 0.004));
+  const close = (at) => { let best = -1, least = Infinity; for (let k = 0; k < count; k++) if (free[k]) { const [s, l] = spotAt(k), d = hypot(s - at[0], l - at[1]); if (d < least) { least = d; best = k; } } return best; };
+  // Backward from the goal, so that the way reads from where one stands.
+  const start = close(from), end = close(to), cost = new Float64Array(count).fill(Infinity), next = new Int32Array(count).fill(-1), todo = [end];
+  cost[end] = 0;
+  while (todo.length) {
+    const k = todo.shift(), i = Math.floor(k / wide), j = k % wide;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
+      const n = k + a * wide + b, far = cost[k] + hypot(a, b);
+      if (i + a < 0 || i + a > 2 * along || j + b < 0 || j + b >= wide || !free[n] || far >= cost[n] - 1e-9) continue;
+      cost[n] = far; next[n] = k; todo.push(n);
+    }
+  }
+  if (cost[start] === Infinity) return null;
+  const spots = [];
+  for (let k = start; k >= 0; k = next[k]) spots.push(spotAt(k));
+  if (within(...to) < 0.005) spots.push(to);
+  const out = [];
+  let here = from;
+  for (let i = 0; i < spots.length;) {
+    let j = i;
+    while (j + 1 < spots.length && clear(here, spots[j + 1])) j++;
+    out.push(here = spots[j]);
+    i = j + 1;
+  }
+  return out;
 }

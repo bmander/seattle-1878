@@ -5,7 +5,7 @@
 // The rule and the glass are each pulled by themselves, and what one takes hold of stays under the
 // finger: years on the rule, hours in the glass. With shift the rule is geared down, so that one
 // can choose a week. The glass always enlarges as much, so on a pull of the rule the days rush by
-// under it.
+// under it. With shift the glass itself enlarges more, until a minute takes a pixel.
 import { skyOf } from "./daylight.js";
 import { clamp, mix } from "./maths.js";
 import { heightAt, moonAt } from "./sun.js";
@@ -16,8 +16,10 @@ import { RULE, go as journey, notch } from "./timeline.js";
 const HOUR = 1 / 24, QUARTER = HOUR / 4;
 // How many pixels one pulls the rule for a day while shift is down. A week takes seven times that.
 const FINE = 1;
+// How many pixels a day takes in the glass while shift is down: one for every minute.
+export const CLOSE = 1440;
 // How many pixels one has to pull for a day: unit in the glass, and on the rule pixels for a year.
-export const geared = ({ hours, fine }, unit, pixels) => hours ? unit : fine ? FINE : pixels / YEAR;
+export const geared = ({ hours, fine }, unit, pixels) => hours ? fine ? CLOSE : unit : fine ? FINE : pixels / YEAR;
 // A pull that ends in motion runs on, and dies away over so many seconds down to so many pixels a second.
 const COAST = 0.42, CREEP = 20;
 // Days from picture to picture that the glass shows at most, and over how much of a day they blur at most.
@@ -64,40 +66,50 @@ export function ribbon(rule) {
   // A pull: grip says what it has hold of, turn the days that the next frame has to go, and speed the pixels a second.
   let held = null, pulling = false, grip = { hours: false, fine: false }, turn = 0, speed = 0, wheel = 0, spare = 0, mine = 0;
   let flow = 0, phase = 0, tint = null, was = when.at, at = when.at, told = "", wide = 0, high = 0, dots = 1, unit = 104, rim = 34;
+  // Whether shift is down with the pointer over the glass, how close the glass is from 0 to 1, and the pixels of a day by that.
+  let over = false, shift = false, near = 0, span = unit;
 
-  // One strip from noon to noon, so that no night is cut in two. While the years run past, their
-  // weather would flash. Then the days are fair, and those of half a month share one.
-  function tile(day, fair = false) {
-    const key = fair ? "fair" + floor(day / 15) : day;
+  // A strip of sky so many pixels wide. draw(c, w, h, step) fills it, and it is kept for a while.
+  function strips(key, width, grain, draw) {
     let t = tiles.get(key);
     if (t) return t;
     if (tiles.size > 60) tiles.delete(tiles.keys().next().value);
     t = document.createElement("canvas");
-    t.width = round(unit * dots);
+    t.width = round(width * dots);
     t.height = round(high * dots);
-    const c = t.getContext("2d"), w = t.width, h = t.height, step = max(1, round(dots));
-    for (let x = 0; x < w; x += step) {
-      const q = skyOf(clamp(day + 0.5 + (x + step / 2) / w, 0, last), false, fair ? 9 : 0), sky = c.createLinearGradient(0, 0, 0, h);
-      const cloudy = mix(q.high, q.white, q.puff * 0.35);
-      sky.addColorStop(0, css(q.top));
-      sky.addColorStop(0.5, css(cloudy));
-      sky.addColorStop(1, css(mix(q.low, q.glow, 0.75)));
-      c.fillStyle = sky;
-      c.fillRect(x, 0, step, h);
-      const chance = abs(sin(day * 127.1 + x * 311.7) * 43758.5453) % 1;
-      if (q.stars > 0.35 && chance < 0.3) {
-        c.fillStyle = `rgba(255,250,235,${q.stars * (0.35 + 2 * chance)})`;
-        c.fillRect(x, ((chance * 97) % 1) * h * 0.72, dots, dots);
-      }
-    }
-    // Rain falls in fine lines, and snow in dots.
-    if (!fair) for (let x = 0; x < w; x += 3 * step) {
-      const { rain, snow } = weatherAt(clamp(day + 0.5 + x / w, 0, last)), chance = abs(sin(day * 53.7 + x * 97.3) * 43758.5453) % 1;
-      if (rain < 0.05 || chance > 0.35 + rain) continue;
-      const y = ((chance * 61) % 1) * h * 0.6;
-      c.fillStyle = `rgba(240,246,255,${snow > 0.5 ? 0.85 : 0.5})`;
-      if (snow > 0.5) c.fillRect(x, y, 1.6 * dots, 1.6 * dots);
-      else c.fillRect(x, y, max(1, 0.7 * dots), h * (0.14 + 0.2 * rain));
+    draw(t.getContext("2d"), t.width, t.height, max(1, round(grain * dots)));
+    tiles.set(key, t);
+    return t;
+  }
+  const speck = (seed, x) => abs(sin(seed + x) * 43758.5453) % 1;
+  // The sky of one hour from top to bottom, with a star now and then.
+  function column(c, x, step, h, q, chance, most, deep) {
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, css(q.top));
+    sky.addColorStop(0.5, css(mix(q.high, q.white, q.puff * 0.35)));
+    sky.addColorStop(1, css(mix(q.low, q.glow, 0.75)));
+    c.fillStyle = sky;
+    c.fillRect(x, 0, step, h);
+    if (q.stars <= 0.35 || chance >= most) return;
+    c.fillStyle = `rgba(255,250,235,${q.stars * (0.35 + 2 * chance)})`;
+    c.fillRect(x, ((chance * 97) % 1) * h * deep, dots, dots);
+  }
+  // Rain falls in fine lines, and snow in dots.
+  function falls(c, x, h, { rain, snow }, chance, strong) {
+    const y = ((chance * 61) % 1) * h * 0.6;
+    c.fillStyle = `rgba(240,246,255,${snow > 0.5 ? 0.85 : strong})`;
+    if (snow > 0.5) c.fillRect(x, y, 1.6 * dots, 1.6 * dots);
+    else c.fillRect(x, y, max(1, 0.7 * dots), h * (0.14 + 0.2 * rain));
+  }
+  // From noon to noon, so that no night is cut in two. While the years run past, their weather
+  // would flash. Then the days are fair, and those of half a month share one.
+  const tile = (day, fair = false) => strips(fair ? "fair" + floor(day / 15) : day, unit, 1, (c, w, h, step) => {
+    for (let x = 0; x < w; x += step)
+      column(c, x, step, h, skyOf(clamp(day + 0.5 + (x + step / 2) / w, 0, last), false, fair ? 9 : 0), speck(day * 127.1, x * 311.7), 0.3, 0.72);
+    if (fair) return;
+    for (let x = 0; x < w; x += 3 * step) {
+      const air = weatherAt(clamp(day + 0.5 + x / w, 0, last)), chance = speck(day * 53.7, x * 97.3);
+      if (air.rain >= 0.05 && chance <= 0.35 + air.rain) falls(c, x, h, air, chance, 0.5);
     }
     // The moon where it stands highest in the dark, with its phase.
     let best = null;
@@ -105,10 +117,17 @@ export function ribbon(rule) {
       const at = day + 0.5 + u, m = moonAt(at, (at - floor(at)) * 24);
       if (heightAt(at) < -5 && m.alt > (best?.alt ?? 6)) best = { ...m, u };
     }
-    if (!fair && best && best.lit > 0.03) moon(c, best.u * w, h * 0.33, 4.4 * dots, best);
-    tiles.set(key, t);
-    return t;
-  }
+    if (best && best.lit > 0.03) moon(c, best.u * w, h * 0.33, 4.4 * dots, best);
+  });
+  // The same sky from close by, a strip for every two hours.
+  const PART = 1 / 12;
+  const close = (k) => strips("near" + k, PART * CLOSE, 2, (c, w, h, step) => {
+    for (let x = 0; x < w; x += step) {
+      const at = clamp((k + (x + step / 2) / w) * PART, 0, last), air = weatherAt(at), chance = speck(k * 127.1, x * 311.7);
+      column(c, x, step, h, skyOf(at), chance, 0.2, 0.6);
+      if (air.rain >= 0.05 && chance <= 0.3 + 0.7 * air.rain) falls(c, x, h, air, chance, 0.4);
+    }
+  });
   function moon(c, x, y, r, { lit, waxing }) {
     const side = waxing ? 1 : -1, bulge = r * (1 - 2 * lit);
     c.fillStyle = "rgba(190,200,225,.22)";
@@ -136,7 +155,7 @@ export function ribbon(rule) {
   }
 
   function paint() {
-    const mid = wide / 2, lens = glass({ half: mid, rim, unit, pixels: rule.pixels }), { flat } = lens;
+    const unit = span, mid = wide / 2, lens = glass({ half: mid, rim, unit, pixels: rule.pixels }), { flat } = lens;
     // Days that go by between two pictures. What is faster than the eye runs together, as on a
     // photograph, or the nights would flash. A faint trace of them still rushes by.
     const run = abs(flow) / 60, blur = still() && run > 0.05 ? 1 : min((run / SWIFT) ** 2, BLUR);
@@ -157,6 +176,12 @@ export function ribbon(rule) {
       // Each picture on top of the others so that all count the same.
       pen.globalAlpha = 1 / (i + 1);
       for (let d = floor(day0 - 0.9); d <= floor(day1 - 0.1); d++) if (rush || (d + 1.5 > first && d + 0.5 < last)) pen.drawImage(tile(rush ? MARCH : d, rush), x(d + 0.5 + aside), 0, unit + 0.7, high);
+    }
+    if (near && !rush) {
+      pen.globalAlpha = near;
+      // No more of them than there will be when the glass has come close.
+      const reach = flat / CLOSE;
+      for (let k = floor((seen - reach) / PART); k <= floor((seen + reach) / PART); k++) if (k * PART < last && (k + 1) * PART > first) pen.drawImage(close(k), x(k * PART), 0, PART * unit + 0.7, high);
     }
     pen.globalAlpha = 1;
     // Before and after the rule there is nothing. Its ends stand still while the days rush by.
@@ -179,22 +204,29 @@ export function ribbon(rule) {
       pen.stroke();
     }
     // The notches go by the same measure as those of the rule: the further apart, the longer.
-    for (const [long, most] of [[HOUR, SWIFT], [0.25, SWIFT], [1, 0.4]]) {
-      if (long * unit < 4 && long === HOUR) continue;
+    for (const [long, most] of [[HOUR / 12, SWIFT], [QUARTER, SWIFT], [HOUR, SWIFT], [0.25, SWIFT], [1, 0.4]]) {
+      if (long * unit < 4 && long <= HOUR) continue;
       pen.fillStyle = `rgba(255,255,255,${0.8 * max(slow(most), long === 1 && !still() ? 0.25 : 0)})`;
       for (let k = Math.ceil(max(first, day0) / long); k * long <= min(last, day1); k++) pen.fillRect(x(k * long) - 0.5, 0, 1, notch(long * unit));
     }
     pen.font = "11px ui, system-ui";
     pen.textAlign = "center";
-    pen.fillStyle = `rgba(21,34,53,${slow(SWIFT)})`;
-    if (slow(SWIFT)) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
+    pen.fillStyle = `rgba(21,34,53,${slow(SWIFT) * (1 - near)})`;
+    if (slow(SWIFT) && near < 1) for (let d = max(first, floor(day0)); d <= min(floor(last), day1); d++) {
       const name = weekday(d).split(" ").slice(0, unit > 90 ? 3 : 2).join(" ");
       if (abs(x(d + 0.5) - mid) + pen.measureText(name).width / 2 < flat + 6) pen.fillText(name, x(d + 0.5), high - 6);
+    }
+    // From close by the hours have their names, dark by day and light by night.
+    if (near) for (let k = Math.ceil(max(first, day0) / HOUR); k * HOUR <= min(last, day1); k++) {
+      const t = k * HOUR, name = oclock(((k % 24) + 24) % 24).replace(":00", "");
+      if (abs(x(t) - mid) + pen.measureText(name).width / 2 > flat + 6) continue;
+      pen.fillStyle = `rgba(${heightAt(t) > -3 ? "21,34,53" : "236,240,250"},${near * slow(SWIFT)})`;
+      pen.fillText(name, x(t), high - 6);
     }
     // The rim, where the glass bends days, months and years together until they meet the rule.
     // By the dots of the screen, or seams would show between them.
     const dot = 1 / dots, right = round((mid + flat) * dots) / dots, left = round((mid - flat) * dots) / dots;
-    for (let k = 0; k < rim + dot; k += dot) {
+    for (let k = 0; rim && k < rim + dot; k += dot) {
       const t = k / rim, away = lens.day(flat + k + dot / 2);
       fill(tint.map((c, i) => mix(c, RULE.wood[i], t * t)), clamp(t * 4));
       if (at + away < last) pen.fillRect(right + k, 0, dot, high);
@@ -223,15 +255,18 @@ export function ribbon(rule) {
   }
   function measure() {
     const [w, h] = [strip.clientWidth, strip.clientHeight], d = min(3, window.devicePixelRatio || 1);
-    if (!w || (w === wide && h === high && d === dots)) return;
+    // Aboard there is no rule of the years, and then the glass has no rim that leads to it.
+    const ruled = $("years").clientWidth > 0;
+    if (!w || (w === wide && h === high && d === dots && ruled === rim > 0)) return;
     [wide, high, dots, unit, rim] = [w, h, d, ...(w < 300 ? [82, 22] : [104, 34])];
+    if (!ruled) rim = 0;
     strip.width = round(wide * dots);
     strip.height = round(high * dots);
     tiles.clear();
     told = "";
   }
   function show() {
-    const key = [at.toFixed(4), floor(when.hour * 60 + 1e-6), flow && [flow, phase]].join();
+    const key = [at.toFixed(5), span, floor(when.hour * 60 + 1e-6), flow && [flow, phase]].join();
     if (key === told || !wide) return;
     told = key;
     paint();
@@ -273,7 +308,8 @@ export function ribbon(rule) {
     // Geared down, the glass shows the very day that is chosen.
     at = clamp(when.at + (grip.fine ? 0 : spare), first, last);
   }
-  const away = () => !!(box.closest("[hidden]") || document.querySelector("main.photo, main.aboard, #cab:not([hidden])"));
+  const barred = "main.aboard:not(.timed)"; // aboard of what goes by its own time
+  const away = () => !!(box.closest("[hidden]") || document.querySelector(`main.photo, ${barred}, #cab:not([hidden])`));
   function begin(hours, fine) {
     stop();
     grip = { hours, fine };
@@ -291,6 +327,13 @@ export function ribbon(rule) {
     if (by && by.at !== when.goal) journey(by.at);
     mine = when.moves;
   }
+  // Shift over the glass shows at once what a pull will do.
+  const keyed = (e) => { if (e.key === "Shift") shift = e.type === "keydown"; };
+  window.addEventListener("keydown", keyed);
+  window.addEventListener("keyup", keyed);
+  window.addEventListener("blur", () => { shift = false; });
+  strip.onpointerenter = (e) => { over = e.pointerType === "mouse"; shift = e.shiftKey; };
+  strip.onpointerleave = () => { over = false; };
   strip.setAttribute("aria-valuemin", first);
   strip.setAttribute("aria-valuemax", floor(last));
 
@@ -336,7 +379,7 @@ export function ribbon(rule) {
   window.addEventListener("pointercancel", release);
   // A place under the glass is an hour, and one on the rule or at the rim a year.
   function press(clientX, inside) {
-    const r = box.getBoundingClientRect(), x = clientX - r.left - r.width / 2, lens = glass({ half: wide / 2, rim, unit, pixels: rule.pixels });
+    const r = box.getBoundingClientRect(), x = clientX - r.left - r.width / 2, lens = glass({ half: wide / 2, rim, unit: span, pixels: rule.pixels });
     if (inside && abs(x) <= lens.flat + 4) return go(when.at + lens.day(x), true);
     const year = when.goal + (inside ? lens.day(x) / YEAR : x / rule.pixels);
     journey((rule.beside(year, 9) ?? { at: year }).at);
@@ -371,7 +414,7 @@ export function ribbon(rule) {
     // , and . go back and on by an hour, with shift by a day.
     key(e) {
       const way = { Comma: -1, Period: 1 }[e.code] ?? { ",": -1, "<": -1, ".": 1, ">": 1 }[e.key];
-      if (!way) return false;
+      if (!way || document.querySelector(barred)) return false;
       by(way * (e.shiftKey ? 1 : HOUR));
       return true;
     },
@@ -410,6 +453,10 @@ export function ribbon(rule) {
       if (!wide) return;
       // Two pictures can have the same time.
       dt = clamp(dt, 1e-3, 0.1);
+      const goal = +(held || pulling ? grip.hours && grip.fine : over && shift);
+      near = still() ? goal : near + (goal - near) * (1 - exp(-dt / 0.06));
+      if (abs(goal - near) < 0.004) near = goal;
+      span = unit * (CLOSE / unit) ** near;
       if (!pulling) {
         // On the way to a date that was set otherwise. The hours are there at once.
         const away = when.at - at;

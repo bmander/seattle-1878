@@ -1,7 +1,8 @@
 import { chance } from "../maths.js";
 import { stick } from "../machinery/things.js";
 import { flange, globe, handWheel, nuts, roundOf } from "../mill/millParts.js";
-import { A, B, both, BUTTS, CY, UP } from "./driverDeck.js";
+import { shop } from "../machinery/workshop.js";
+import { A, B, both, BUTTS, CY, MAIN, UP } from "./driverDeck.js";
 // The upright boiler with its fittings, its stack, and the small pump that feeds it. b is what one
 // sees from afar, f what only shows from nearby.
 const { cos, PI, sin } = Math;
@@ -10,6 +11,10 @@ export const VALVE = [s + 0.2, 0.2, top + 0.3], WHISTLE = [s - 0.2, 0.15, top + 
 export const GAUGE = [s - 0.1, -r - 0.066, 1.98], GLASS = [s + 0.36, -0.48, 1.42]; // the dial, and the foot of the glass
 export const FEED = [s + 0.74, -0.82]; // the pump
 export const DAMPER = { s: s - 0.05, z: 3.25, pull: [s + 0.24, -0.45, 1.95] };
+export const DOOR = [s + 0.25, -r - 0.125, 0.82]; // the hinge of the fire door
+export const COCK = [FEED[0], FEED[1], 1.34]; // the little wheel that lets steam to the pump
+export const MATCHES = [s - 0.45, -0.29, 1.395];
+export const PULL = [s - 0.36, -0.44, 1.45]; // the grip on the cord of the whistle
 const STACK = [2.9, 5.1];
 const round = (w, q, z) => [s + q * cos(w), q * sin(w), z]; // on a circle about the boiler, from the bow to port
 // Something flat upon the shell, from one angle to another.
@@ -49,15 +54,11 @@ export function shell(b, f) {
 }
 
 export function fittings(b, f) {
-  // The fire door looks to the starboard side: a frame, the door on two hinges, a latch, and a slide for air.
+  // The fire door looks to the starboard side. This is its frame. The door itself is fireDoor().
   const face = -r - 0.09, door = face - 0.035;
   b.shade = 0.9;
   b.cut("cast", "l", [face, -r + 0.14], [[s - 0.27, 0.58], [s + 0.27, 0.58], [s + 0.27, 0.96], [s + 0.16, 1.05], [s - 0.16, 1.05], [s - 0.27, 0.96]], { bevel: 0.01 });
-  b.cut("cast", "l", [door, face], [[s - 0.21, 0.64], [s + 0.21, 0.64], [s + 0.21, 0.92], [s + 0.13, 0.99], [s - 0.13, 0.99], [s - 0.21, 0.92]], { bevel: 0.012 });
-  b.moulding("cast", "l", door, -1, [[s - 0.17, 0.68], [s + 0.17, 0.68], [s + 0.17, 0.9], [s - 0.17, 0.9]], 0.018, 0.01);
-  for (const z of [0.72, 0.9]) b.block("iron", [s - 0.1, s + 0.24], [door - 0.012, door], [z - 0.02, z + 0.02], 0.004).rod("iron", [s + 0.25, door - 0.005, z - 0.04], [s + 0.25, door - 0.005, z + 0.04], 0.016, 0.016, 8);
-  b.pipe("worn", [[s - 0.17, door, 0.76], [s - 0.17, door - 0.07, 0.78], [s - 0.17, door - 0.07, 0.88], [s - 0.17, door, 0.9]], 0.011, { bend: 0.03, n: 8 });
-  f.studs("iron", [0.78, 0.84].flatMap((z) => [-0.06, 0, 0.06].map((x) => [s + x + 0.03, door, z])), [0, -1, 0], 0.014, 0.3);
+  for (const z of [0.72, 0.9]) b.rod("iron", [DOOR[0], door - 0.005, z - 0.04], [DOOR[0], door - 0.005, z + 0.04], 0.016, 0.016, 8);
   // The ash pit, with the bars over it, the pan pulled out a little, and what lies in it.
   b.block("soot", [s - 0.2, s + 0.2], [-r - 0.1, -r + 0.1], [0.14, 0.34], 0.01);
   b.shade = 0.7;
@@ -84,7 +85,7 @@ export function fittings(b, f) {
   b.turned("brass", [ws, wl, top + 0.1], [ws, wl, top + 0.33], [[0, 0.035], [0.1, 0.035], [0.12, 0.018], [0.6, 0.018], [0.75, 0.03], [0.85, 0.046], [1, 0.046]], 16, 3);
   b.turned("brass", [ws, wl, top + 0.355], [ws, wl, top + 0.56], [[0, 0.04], [0, 0.046], [0.82, 0.046], [0.94, 0.03], [0.95, 0.012], [1, 0.01]], 18, 1).rod("worn", [ws, wl, top + 0.33], [ws, wl, top + 0.36], 0.008, 0.008, 6);
   b.pipe("worn", [[ws, wl, top + 0.24], [ws - 0.12, wl - 0.02, top + 0.25], [ws - 0.2, wl - 0.04, top + 0.21]], 0.007, { bend: 0.03, n: 5 });
-  f.pipe("rope", [[ws - 0.2, wl - 0.04, top + 0.21], [ws - 0.34, -0.2, top - 0.3], [ws - 0.36, -0.42, 1.75], [ws - 0.36, -0.44, 1.5]], 0.005, { bend: 0.1, n: 4 }).rod("walnut", [ws - 0.36, -0.44, 1.4], [ws - 0.36, -0.44, 1.5], 0.014, 0.01, 8);
+  f.pipe("rope", [[ws - 0.2, wl - 0.04, top + 0.21], [ws - 0.14, -0.2, top - 0.3], [PULL[0], -0.42, 1.75], [PULL[0], PULL[1], 1.5]], 0.005, { bend: 0.1, n: 4 });
 
   // The glass between its two cocks, with rods to guard it and a drain, and three cocks to try the water by.
   const [gs, gl, gz] = GLASS;
@@ -139,10 +140,9 @@ export function piping(b, f) {
   b.pipe("copper", [[...p, top + 0.12], [...p, top + 0.6], [...q, top + 0.6], [...q, 1.0], [end, -0.15, 1.0], [end, 0, 1.0]], 0.036, { bend: 0.12, n: 14 });
   flange(b, "cast", [...p, top + 0.2], [0, 0, 1], 0.036);
   flange(b, "cast", [...q, 1.9], [0, 0, 1], 0.036);
-  globe(b, [(p[0] + q[0]) / 2, p[1], top + 0.6], [1, 0, 0], [0, 0, 1], 0.036, 0.26);
-  handWheel(b, "castRed", [(p[0] + q[0]) / 2, p[1], top + 0.87], [0, 0, 1], 0.085, 5);
+  globe(b, [q[0], q[1], MAIN[2]], [0, 0, 1], [0, -1, 0], 0.036, 0.29);
   // Rags wound about the upright, that nobody burns a hand.
-  for (let i = 0; i < 22; i++) { b.shade = 0.7 + 0.4 * chance(i, 51); b.turned("duck", [...q, 1.12 + i * 0.03], [...q, 1.155 + i * 0.03], [[0, 0.046], [0.5, 0.053], [1, 0.047]], 12); }
+  for (let i = 15; i < 25; i++) { b.shade = 0.7 + 0.4 * chance(i, 51); b.turned("duck", [...q, 1.12 + i * 0.03], [...q, 1.155 + i * 0.03], [[0, 0.046], [0.5, 0.053], [1, 0.047]], 12); }
   // The exhaust goes back into the stack, to make the fire draw.
   b.shade = 1;
   const x = CY.s[0] - 0.25;
@@ -158,13 +158,49 @@ export function piping(b, f) {
   nuts(f, roundOf(f, [ps, pl, 0.97], [0, 0, 1], 0.078, 6), [0, 0, 1], 0.011);
   for (const k of both) b.rod("worn", [ps + k * 0.075, pl, 0.42], [ps + k * 0.075, pl, 0.7], 0.01, 0.01, 7);
   b.rod("steel", [ps, pl, 0.42], [ps, pl, 0.7], 0.012, 0.012, 8).block("worn", [ps - 0.03, ps + 0.03], [pl - 0.03, pl + 0.03], [0.53, 0.59], 0.005);
-  b.ring("castGreen", [ps, pl - 0.16, 0.56], [0, 1, 0], 0.17, 0.018, 30, 8);
-  for (let i = 0; i < 4; i++) { const w = 0.4 + (i * PI) / 2; b.rod("castGreen", [ps, pl - 0.16, 0.56], [ps + 0.16 * cos(w), pl - 0.16, 0.56 + 0.16 * sin(w)], 0.012, 0.01, 6, 0); }
   b.rod("worn", [ps, pl - 0.19, 0.56], [ps, pl, 0.56], 0.014, 0.014, 8);
   // Its pipes: water in from the cask and on into the boiler over a check valve, and steam from above.
   b.pipe("copper", [[ps, pl + 0.08, 0.25], [s + 0.6, -0.5, 0.25], [s + 0.42, -0.34, 0.6]], 0.016, { bend: 0.08 });
   f.turned("brass", [s + 0.6, -0.5, 0.25], [s + 0.6, -0.5, 0.34], [[0, 0.03], [0.5, 0.034], [0.8, 0.02], [1, 0.02]], 10, 1);
   const [cs, cl] = BUTTS[0], low = 0.03, x0 = ps + 0.06;
   b.pipe("iron", [[x0, pl + 0.06, 0.2], [x0, pl + 0.24, 0.2], [x0, pl + 0.24, low], [x0, cl - 0.62, low], [cs, cl - 0.62, low], [cs, cl - 0.4, low], [cs, cl - 0.4, 1.03], [cs, cl - 0.16, 1.03], [cs, cl - 0.16, 0.5]], 0.02, { bend: 0.07 });
-  b.pipe("copper", [[ps, pl, 0.97], [ps, pl, 1.2], [s + 0.44, -0.36, 1.2]], 0.011, { bend: 0.06 });
+  b.pipe("copper", [[ps, pl, 0.97], [ps, pl, 1.2], [s + 0.44, -0.36, 1.2]], 0.011, { bend: 0.06 }).turned("brass", [ps, pl, 1.14], [ps, pl, 1.26], [[0, 0.018], [0.3, 0.03], [0.7, 0.03], [1, 0.014]], 12, 1).rod("steel", [ps, pl, 1.25], [ps, pl, 1.36], 0.007, 0.007, 7);
+}
+
+// --- What a hand moves, each about its own pivot. ---
+// The fire door with its straps, a latch, and a slide for air.
+export function fireDoor() {
+  const b = shop(DOOR), face = -r - 0.09, door = face - 0.035;
+  b.open = 7;
+  b.shade = 0.9;
+  b.cut("cast", "l", [door, face], [[s - 0.21, 0.64], [s + 0.21, 0.64], [s + 0.21, 0.92], [s + 0.13, 0.99], [s - 0.13, 0.99], [s - 0.21, 0.92]], { bevel: 0.012 });
+  b.moulding("cast", "l", door, -1, [[s - 0.17, 0.68], [s + 0.17, 0.68], [s + 0.17, 0.9], [s - 0.17, 0.9]], 0.018, 0.01);
+  for (const z of [0.72, 0.9]) b.block("iron", [s - 0.1, s + 0.24], [door - 0.012, door], [z - 0.02, z + 0.02], 0.004);
+  b.pipe("worn", [[s - 0.17, door, 0.76], [s - 0.17, door - 0.07, 0.78], [s - 0.17, door - 0.07, 0.88], [s - 0.17, door, 0.9]], 0.011, { bend: 0.03, n: 8 });
+  return b.studs("iron", [0.78, 0.84].flatMap((z) => [-0.06, 0, 0.06].map((x) => [s + x + 0.03, door, z])), [0, -1, 0], 0.014, 0.3);
+}
+// Split wood on the bars, seen through the open door.
+export function laid() {
+  const b = shop();
+  b.open = 5;
+  for (let i = 0; i < 7; i++) { b.shade = 0.8 + 0.4 * chance(i, 6); b.rod(i % 3 ? "split" : "bark", [s - 0.17 + 0.05 * i, -r - 0.096, 0.66 + 0.02 * (i % 2)], [s - 0.11 + 0.035 * i, -r - 0.096, 0.8 + 0.05 * chance(i, 7)], 0.013, 0.011, 6); }
+  return b;
+}
+export function pumpWheel() {
+  const [ps, pl] = FEED, b = shop([ps, pl - 0.16, 0.56]);
+  b.open = 7;
+  b.ring("castGreen", [ps, pl - 0.16, 0.56], [0, 1, 0], 0.17, 0.018, 30, 8);
+  for (let i = 0; i < 4; i++) { const w = 0.4 + (i * PI) / 2; b.rod("castGreen", [ps, pl - 0.16, 0.56], [ps + 0.16 * cos(w), pl - 0.16, 0.56 + 0.16 * sin(w)], 0.012, 0.01, 6, 0); }
+  // A handle on the rim, for when there is no steam.
+  return b.rod("worn", [ps + 0.15, pl - 0.17, 0.62], [ps + 0.15, pl - 0.21, 0.62], 0.01, 0.01, 7).turned("walnut", [ps + 0.15, pl - 0.21, 0.62], [ps + 0.15, pl - 0.32, 0.62], [[0, 0.014], [0.3, 0.02], [0.8, 0.02], [1, 0.013]], 10, 1);
+}
+export const valveWheel = (at, axis, size) => { const b = shop(at); b.open = 7; handWheel(b, "castRed", at, axis, size, 5); return b; };
+export const whistlePull = () => { const b = shop(PULL); b.open = 7; return b.turned("walnut", [PULL[0], PULL[1], 1.38], [PULL[0], PULL[1], 1.51], [[0, 0.01], [0.2, 0.021], [0.7, 0.021], [1, 0.01]], 10, 1); };
+// A tin of matches on the shelf by the kettle.
+export function matches() {
+  const [a, l, z] = MATCHES, b = shop(MATCHES);
+  b.open = 7;
+  b.block("red", [a - 0.045, a + 0.045], [l - 0.028, l + 0.028], [z, z + 0.045], 0.004).box("cream", [a - 0.03, a + 0.03], [l - 0.0285, l - 0.028], [z + 0.01, z + 0.036]);
+  for (let i = 0; i < 4; i++) b.rod("ash", [a - 0.025 + 0.016 * i, l + 0.01, z + 0.03], [a - 0.03 + 0.02 * i, l + 0.006 * i, z + 0.075], 0.0022, 0.0022, 4).ball("red", [a - 0.03 + 0.02 * i, l + 0.006 * i, z + 0.076], 0.004, 5);
+  return b;
 }

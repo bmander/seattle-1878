@@ -1,5 +1,6 @@
 import { chance } from "../maths.js";
 import { coil, stick } from "../machinery/things.js";
+import { shop } from "../machinery/workshop.js";
 import { nuts } from "../mill/millParts.js";
 import { A, B, bitts, both, HATCH, PUMP, UP } from "./driverDeck.js";
 import { scow } from "./driverPlan.js";
@@ -92,6 +93,25 @@ export function deck(b, f) {
   b.ring("rust", [h1 - 0.12, (k0 + k1) / 2 + 0.05, 0.034], [0, 0, 1], 0.055, 0.008, 14, 5);
 }
 
+// Turns in a figure of eight round both posts, one over the other.
+function eight(b, x, y, i) {
+  b.shade = 0.75 + 0.3 * chance(i, x);
+  const z = 0.12 + i * 0.045, r = 0.108, n = 24;
+  b.pipe("rope", Array.from({ length: n }, (_, j) => { const w = (j * 2 * PI) / n; return [x + (0.22 + r) * cos(w), y + 0.125 * sin(2 * w), z + 0.012 * cos(w)]; }), 0.02, { bend: 0, n: 6, closed: true });
+}
+export function turns(round = bitts) {
+  const b = shop();
+  b.open = 7;
+  for (const { at: [x, y] } of round) for (let i = 1; i < 5; i++) eight(b, x, y, i);
+  return b;
+}
+// The outline of one pair of posts with the turns on it.
+export function bittShape(one) {
+  const b = turns([one]), [x, y] = one.at;
+  for (const d of both) b.rod("oak", [x + d * 0.22, y, 0], [x + d * 0.22, y, 0.64], 0.093, 0.093, 14);
+  return b;
+}
+
 export function lines(b, f) {
   for (const { s, l, at: [x, y] } of bitts) {
     // Two posts through the deck with a bar across, caps of iron, and a few turns of the line.
@@ -103,12 +123,8 @@ export function lines(b, f) {
       f.studs("rust", [[-0.11, -0.11], [0.11, -0.11], [0.11, 0.11], [-0.11, 0.11]].map(([u, v]) => [x + d * 0.22 + u, y + v, 0.03]), [0, 0, 1], 0.013, 0.5);
     }
     b.turned("oak", [x - 0.42, y, 0.42], [x + 0.42, y, 0.42], [[0, 0.04], [0.08, 0.05], [0.92, 0.05], [1, 0.04]], 10, 1);
-    // Turns in a figure of eight round both posts, one over the other.
-    for (let i = 0; i < 5; i++) {
-      b.shade = 0.75 + 0.3 * chance(i, x);
-      const z = 0.12 + i * 0.045, r = 0.108, n = 24;
-      b.pipe("rope", Array.from({ length: n }, (_, j) => { const w = (j * 2 * PI) / n; return [x + (0.22 + r) * cos(w), y + 0.125 * sin(2 * w), z + 0.012 * cos(w)]; }), 0.02, { bend: 0, n: 6, closed: true });
-    }
+    // One turn stays on them, whether she lies fast or not. The others are turns().
+    eight(b, x, y, 0);
     b.shade = 0.9;
     // It goes out between two horns of iron on the rail, and down to its anchor.
     const from = [x + s * 0.3, y + l * 0.1, 0.24], out = [x + s * 3.4, y + l * 8.2, WATER - 0.6], k = (l * B - from[1]) / (out[1] - from[1]), c = from[0] + k * (out[0] - from[0]);

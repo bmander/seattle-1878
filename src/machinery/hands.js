@@ -104,24 +104,37 @@ export function notches(work) {
   };
 }
 
+// What every hand on the page needs, see hands() here and grasp.js. Where it is: under the cursor, or in
+// Game Mode in the middle.
+export const pointed = (e) => crosshair() ?? [e.clientX, e.clientY];
+export const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
+// Sends a ray from the eye through it.
+const spot = new T.Vector2();
+export function cast(ray, e, canvas, camera) {
+  const r = canvas.getBoundingClientRect(), [x, y] = pointed(e);
+  ray.setFromCamera(spot.set((2 * (x - r.left)) / r.width - 1, 1 - (2 * (y - r.top)) / r.height), camera);
+  return ray;
+}
+// Of things close together in depth, the smaller one is meant.
+const bulk = ({ object: { geometry: { parameters: p } } }) => p.width * p.height * p.depth;
+export const meant = (hits) => hits.filter((h) => h.distance < hits[0].distance + 0.3).sort((a, b) => bulk(a) - bulk(b))[0];
+// The word beside it, of a size [w, h], stays on the page.
+export function putTip(tip, x, y, [w, h]) {
+  tip.style.left = clamp(x, 8, innerWidth - w - 8) + "px";
+  tip.style.top = clamp(y, 8, innerHeight - h - 8) + "px";
+}
+
 // Hands on the things themselves: point, press, pull. model() tells what is within
 // reach just now, {grabs, hot}, or null when nobody stands at the controls.
 // point, if it is there, is told the name of what the hand has come to, or null.
 export function hands({ viewer, canvas, model, control, work, pull, invalidate, point, far = 2.6 }) {
-  const ray = new T.Raycaster(), spot = new T.Vector2();
+  const ray = new T.Raycaster();
   let drag = null, hover = null, own = null, tipSize = [0, 0];
-  // Where the hand is on the page: under the cursor, or in Game Mode in the middle.
-  const place = (e) => crosshair() ?? [e.clientX, e.clientY];
   function reachFor(e) {
-    const r = canvas.getBoundingClientRect(), [x, y] = place(e);
-    spot.set((2 * (x - r.left)) / r.width - 1, 1 - (2 * (y - r.top)) / r.height);
-    ray.setFromCamera(spot, viewer.camera);
+    cast(ray, e, canvas, viewer.camera);
     ray.near = 0;
     ray.far = far;
-    const hits = ray.intersectObjects(model().grabs, false);
-    // Of things close together in depth, the smaller one is meant.
-    const size = ({ object: { geometry: { parameters: p } } }) => p.width * p.height * p.depth;
-    return hits.filter((h) => h.distance < hits[0].distance + 0.3).sort((a, b) => size(a) - size(b))[0]?.object ?? null;
+    return meant(ray.intersectObjects(model().grabs, false))?.object ?? null;
   }
   function tipFor(grab, e) {
     const tip = $("cabTip"), other = hover !== grab;
@@ -144,11 +157,9 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
       tip.replaceChildren(make("b", { textContent: c.name }), ...(c.keys.length ? [" ", make("kbd", { textContent: c.keys.join(" ") })] : []), make("span", { textContent: ["slide", "dial"].includes(c.kind) ? " drag" : "" }), make("small", { textContent: c.does }));
       tipSize = [tip.offsetWidth, tip.offsetHeight];
     }
-    const [w, h] = tipSize, [x, y] = place(e);
-    tip.style.left = clamp(x + 16, 8, innerWidth - w - 8) + "px";
-    tip.style.top = clamp(y - h - 14, 8, innerHeight - h - 8) + "px";
+    const [x, y] = pointed(e);
+    putTip(tip, x + 16, y - tipSize[1] - 14, tipSize);
   }
-  const mine = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
   const pulled = (c) => c.kind === "slide" || c.kind === "dial";
   canvas.addEventListener("pointerdown", (e) => {
     if (!model() || e.button) return;
