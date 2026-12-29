@@ -62,6 +62,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The slope from Mill to Spring in Watkins 5211](mill-to-spring.md)
 - [The foot of Marion](foot-of-marion.md)
 - [The docks between Marion and Columbia in 1886](marion-docks.md)
+- [The backs of Front Street in CD and CF](ocean-dock-front.md)
 
 ## Marion to Cherry
 
