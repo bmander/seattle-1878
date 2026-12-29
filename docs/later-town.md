@@ -66,7 +66,7 @@
 
 **Ballard** has the two mills of Stimson from DG and the Sanborn map, and Salmon Bay with its trestles from the canal survey of 1895. [Its page](research/ballard.md) has the sources, the measurements and the guesses.
 
-**Seventh Street down to Fifth** in the summer of 1891 is fitted to DA and CZ, both taken from the court house. [Its page](research/court-house-hill.md) has the measurements, the guesses and what is still open. `seattle/fits/fit_court_house_hill.py` solves the camera of DA, `src/later/landmarks/court-house-hill.js` has the models, and `yards-court-house-hill.json` the bank below the walk of Seventh, its fence and poles.
+**Seventh Street down to Fifth** in the summer of 1891 is fitted to DA and CZ, both taken from the court house. [Its page](research/court-house-hill.md) has the measurements, the guesses and what is still open. `seattle/fits/fit_court_house_hill.py` solves the camera of DA, `src/later/landmarks/court-house-hill.js` has the models, and `yards-court-house-hill.json` the bank below the walk of Seventh, its poles and trees. The fence above the street is in `fences.json`. The plan of Seventh north of Columbia is still some 2.5 m from where DA has it.
 
 These pictures also corrected some dates: the horse car stable, the Columbia Street commission house, the railroad storehouse, Ocean Dock and City Dock, the Methodist church, some houses on Beacon Hill, and the firs on First Hill and Denny Hill. The burnt bank of Dexter Horton is drawn from two of them.
 
