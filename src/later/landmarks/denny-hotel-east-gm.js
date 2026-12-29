@@ -6,8 +6,11 @@ import { SHINGLE, course, long, measured, shop } from "./denny-hotel-east-parts.
 
 // A board under the cornice of a flat roof.
 const crown = (kit, { wall, m, t }) => { for (const s of ["front", "left", "back", "right"]) course(kit, wall(s), m.high - 0.35, 0.35, 0.18, t); };
-// Two small gables over the galleries of the double house on Fourth, and the wall behind them.
+// The white posts and rails of the galleries on Fourth, and the two small gables over them.
 function gables(kit, { m, t }) {
+  const edge = kit.onWall([m.l + 0.1, m.f - 2.2], [m.r - 0.1, m.f - 2.2]), wide = m.r - m.l - 0.2;
+  for (const x of [0.02, 0.2, 0.4, 0.6, 0.8, 0.98]) kit.bar(edge, x * wide - 0.09, x * wide + 0.09, 0, m.high, 0.18, t);
+  kit.bar(edge, 0, wide, m.high * 0.5 + 0.75, m.high * 0.5 + 0.9, 0.1, t);
   for (const at of [0.21, 0.79]) {
     const x = m.l + (m.r - m.l) * at, w = 2.1, f = m.f - 2.45, z = m.high - 0.15, top = z + 2.1;
     kit.plane([[x - w, f, z], [x + w, f, z], [x, f, top]], t);
