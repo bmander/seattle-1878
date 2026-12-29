@@ -2,7 +2,7 @@ import { chance } from "../maths.js";
 import { chain, stick } from "../machinery/things.js";
 import { shop } from "../machinery/workshop.js";
 import { nuts } from "../mill/millParts.js";
-import { A, B, both, BRACE, DR, FALL, FOOT, HEAD, LIFT, S } from "./driverDeck.js";
+import { A, B, both, BRACE, CORD, CORD_POST, DR, FALL, FOOT, HEAD, LIFT, S } from "./driverDeck.js";
 import { hammer, pile, scow } from "./driverPlan.js";
 // The leads: two timbers between which the hammer runs, their braces and stays, the blocks at the
 // head and at the foot, the hammer itself, and a pile. In b is what one sees from afar, in f what
@@ -134,9 +134,14 @@ export function falls(b, f) {
   b.rod("rope", [FALL[0], FALL[1], FALL[2] - 0.08], [DR.s, -0.78, DR.z - 0.125], 0.016, 0.016, 6, 0);
   tackle(b, FALL, 0.11);
   b.ring("rust", [FALL[0], FALL[1], 0.03], [1, 0, 0], 0.05, 0.013, 14, 6);
-  // Cords to the pins of the dogs come down the back post to a cleat, at the height of a hand.
-  for (const l of both) f.pipe("rope", [[S - 0.05, l * 0.66, hammer.dogs - 0.05], [S - 0.4, l * 0.56, hammer.dogs - 0.1], [S - 0.4, 0.56, hammer.dogs - 0.7], [S - 0.5, 0.52, 1.35]], 0.006, { bend: 0.03, n: 4 });
-  f.block("cast", [S - 0.53, S - 0.47], [0.49, 0.53], [1.2, 1.4], 0.006).rod("cast", [S - 0.5, 0.53, 1.18], [S - 0.5, 0.53, 1.42], 0.012, 0.012, 7);
+  // Cords to the pins of the dogs come down behind the leads, over a block, and aft to the engineer.
+  for (const l of both) f.pipe("rope", [[S - 0.05, l * 0.66, hammer.dogs - 0.05], [S - 0.4, l * 0.56, hammer.dogs - 0.1], [S - 0.4, 0.56, hammer.dogs - 0.7], [S - 0.48, 0.58, 2.75]], 0.006, { bend: 0.03, n: 4 });
+  tackle(b, [S - 0.48, 0.6, 2.7], 0.05);
+  const [cs, cl] = CORD, [ps, pl] = CORD_POST;
+  b.rod("rope", [S - 0.53, 0.6, 2.66], [cs, cl, 2.2], 0.007, 0.007, 5, 0);
+  // The post by the engine, with an arm for the cord.
+  b.block("cast", [ps - 0.07, ps + 0.07], [pl - 0.07, pl + 0.07], [0, 0.02], 0.004).turned("iron", [ps, pl, 0], [ps, pl, 2.26], [[0, 0.03], [0.02, 0.022], [0.98, 0.018], [1, 0.026]], 10, 1);
+  b.rod("iron", [ps, pl, 2.2], [cs, cl - 0.02, 2.23], 0.011, 0.011, 7).ring("iron", [cs, cl, 2.2], [1, 0, 0], 0.022, 0.006, 12, 5);
 }
 
 // The hammer: a block of cast iron, with lips that run on both sides of the leads.

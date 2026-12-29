@@ -17,10 +17,12 @@ export const heard = {
   caught: () => [["catch", 0.8, 0]], dogs: () => [["catch", 0.4, 0]],
   ring: () => [0, 0.34, 0.66, 0.96].map((t) => ["ring", 1, t]),
   coal: () => [["shovel", 0.8, 0], ["shovel", 0.5, 0.75], ["lever", 0.5, 1.1]],
+  wood: () => [["wood", 0.9, 0], ["wood", 0.6, 0.22], ["wood", 0.7, 0.4]], match: () => [["shovel", 0.22, 0]],
+  oil: () => [["lever", 0.35, 0], ["splash", 0.08, 0.15]], up: () => [["lever", 0.5, 0]], dry: () => [["lever", 0.6, 0]],
   hook: () => [["splash", 0.5, 0.2], ["wood", 0.4, 0.3]], slung: () => [["bump", 0.6, 0], ["splash", 0.6, 0.1]],
   pitch: () => [["splash", 0.7, 0], ["lever", 0.6, 0]], stands: () => [["splash", 0.8, 0], ["ring", 0.4, 0.1]],
   split: () => [["part", 1, 0]], bump: (v) => [["bump", clamp(0.4 + v), 0]], fast: () => [["lever", 1, 0]], loose: () => [["lever", 1, 0], ["splash", 0.3, 0.4]],
-  wreck: (what) => (what === "line" ? [["part", 1.2, 0], ["sill", 1, 1.5]] : [["burst", 1.3, 0]]),
+  wreck: (what) => (what === "line" ? [["part", 1.2, 0], ["sill", 1, 1.5]] : what === "head" ? [["part", 1.3, 0], ["clang", 1, 0.05], ["burst", 0.5, 0.05]] : [["burst", 1.3, 0]]),
 };
 
 // getField gives { ctx, mix, camera }, or null while nothing can be heard.
@@ -49,7 +51,7 @@ export function driverSounds(getField = () => null) {
       if (voice.away > PATIENCE) return release();
       const { engine, boiler, ctl } = d ?? {};
       Object.assign(state, d && dt > 0 ? {
-        turns: engine.turns, beat: engine.beat, steam: clamp(boiler.pressure / 550), pop: +boiler.popped, whistle: boiler.whistle, pump: boiler.pumping,
+        turns: engine.turns, beat: engine.beat, steam: clamp(boiler.pressure / 550), pop: +boiler.popped, whistle: boiler.whistle, pump: boiler.pumping, spit: engine.spit,
         haul: +!!(!ctl.fast && d.hauling || ctl.pitch), run: d.hammer.v,
       } : quiet());
       voice.place(places, camera);

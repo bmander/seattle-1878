@@ -925,10 +925,10 @@ async function init() {
   telling = dateline();
   // What stands above the footer asks for its height. The panel of some controls takes its place.
   const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {
-    const foot = [$("cab"), footer].find((q) => q.offsetHeight);
+    const foot = [$("cab"), $("guide"), footer].find((q) => q.offsetHeight);
     if (foot) document.querySelector("main").style.setProperty("--foot", innerHeight - foot.getBoundingClientRect().top + "px");
   });
-  for (const foot of [footer, $("cab")]) feet.observe(foot);
+  for (const foot of [footer, $("cab"), $("guide")]) feet.observe(foot);
   years = timeline({ photos, cameras: city.cameras, position: () => pose });
   hours = ribbon(years);
   wire();

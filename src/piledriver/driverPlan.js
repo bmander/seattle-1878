@@ -28,6 +28,8 @@ export const stakes = Array.from({ length: BENTS * each }, (_, i) => {
 });
 // Where the piles lie in their boom, and where the scow has to lie to take one on.
 export const boom = { x: [-441, -423.5], y: [-49.5, -40.4], berth: [-431, -36.9] };
+// Where the scow lies when the work begins: out in the bay, clear of the stakes and of the boom.
+export const mooring = [-445.5, -23];
 // What stands already: the deck of 1878, which the new wharf goes on from.
 export const deck = { x: [-407, -362], y: [-28, -0.5], z: -52.7, edge: [-406, -14] };
 
@@ -41,11 +43,12 @@ export function resistance(d, i) {
   return 3 + skin + 24 * min(1, d) + 470 * smooth(pan(i) - 0.9, pan(i) + 0.2, d) + 260 * max(0, d - pan(i) - 0.2);
 }
 
-// Where one stands on the deck, and where one looks from there.
+// The three trades aboard. Somebody of the crew has each, or the visitor. Where one stands for it
+// is a matter of the things that belong to it, see driverControls.js.
 export const stations = [
-  { id: "fire", name: "Boiler", crew: "fireman", at: [-2.1, -1.75], look: [2.5, -0.1] },
-  { id: "engine", name: "Hoisting engine", crew: "engineer", at: [-0.55, 1.5], look: [-0.2, 0.42] },
-  { id: "lines", name: "Lines and leads", crew: "foreman", at: [5.3, 2.05], look: [-0.8, 0.05] },
+  { id: "fire", name: "Boiler", crew: "fireman" },
+  { id: "engine", name: "Hoisting engine", crew: "engineer" },
+  { id: "lines", name: "Lines and piles", crew: "foreman" },
 ];
 export const EYE = 1.62;
 

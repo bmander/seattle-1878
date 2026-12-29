@@ -19,7 +19,7 @@ export const rates = {
   plant: 400000, // what the scow has cost with everything on it
   years: 10, days: 150, // it lasts so many years, and works on so many days of each
   upkeep: 233, // a day, for line, tallow, oil and caulking
-  line: 900, plug: 1500, // a new hammer line, and a new plug with a day of a boilermaker
+  line: 900, plug: 1500, head: 1200, // a new hammer line, a new plug with a day of a boilermaker, and a new cylinder head
 };
 // What the machine loses in value on a day of work.
 export const wearing = rates.plant / (rates.years * rates.days);
