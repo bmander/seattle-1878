@@ -13,6 +13,7 @@ const levers = (id) => table(["Lever", "Key", "What it does"], controls[id].map(
 const pages = () => bind([
   ["title", "Title page", `<div class="titlepage"><p class="company">The Pile Driver</p><hr><p class="rules">The foreman’s book</p><p>how to take on piles, find the stake,</p><p>keep steam, and drive until the ground holds</p><hr></div>
     <p>The crew is at work when you come aboard. <strong>Take a place, touch a lever, and it is yours.</strong> The man who had it steps back, and his wages stay with you. ${kbd("Y")} gives the place back. ${kbd("X")} takes all three.</p>
+    <p>Walk about on the deck with ${kbd("W", "A", "S", "D")}, or double-click a spot on it. The levers come to hand when you are near, and you let go of them when you walk on. ${kbd("1", "2", "3")} take you straight to a place.</p>
     <!--contents-->`],
   ["pile", "To drive a pile", steps([
     `<strong>Take on piles.</strong> Cast off ${kbd("B")} and haul to the boom, off the starboard side. Come to a stop, make fast ${kbd("B")}, and hook a pile ${kbd("L")}. Four hang alongside at the most.`,
@@ -24,6 +25,16 @@ const pages = () => bind([
   ["places", "The three places", `<ol class="legend places">${stations.map((s, i) => `<li value="${i + 1}"><span class="n">${i + 1}</span> ${s.name}</li>`).join("")}</ol>
     <p>One boiler gives the steam for everything. One engine turns both the drum of the hammer and the winch heads for the lines. Without steam you haul by hand, and that is slow.</p>
     <h4>Lines and leads</h4>${levers("lines")}`],
+  ["scow", "About the deck", `<p>From the stern to the bow:</p>${table(["Look for", "What it is for"], [
+    ["The shelter", "A bench out of the rain, coats, oil and tallow. The long saw for split heads hangs outside."],
+    ["The coal bin", "Half a ton, enough for a day."],
+    ["Two casks", "Fresh water for the boiler. A pipe runs from the open one to the feed pump."],
+    ["The grindstone", "For axes and adzes. The butts of the piles are cut square."],
+    ["The winch heads", "The two spools on the ends of the drum shaft. The pile line takes three turns round the one to starboard."],
+    ["Pike poles", "To steer the logs in the boom. The third pole has a mark at every foot, for the depth."],
+    ["The bilge pump", "A bored log. Every scow leaks a little."],
+    ["Rings and a maul", "The rings go on the heads of the piles."],
+    ["The rungs", "The way up to the head block, for whoever has to grease it. That is not you."]])}`],
   ["fire", "The boiler", `<p>An upright boiler, with its fire below and tubes over it. The valve lifts at ninety pounds.</p>${levers("fire")}
     <ul><li>A little coal often is better than a heap.</li><li>Pump while the hammer rests, because cold water takes steam.</li><li>Never let the water out of the glass. When it falls below the tubes, the soft plug melts and puts out the fire. That costs ${money(rates.plug)}.</li></ul>`],
   ["engine", "The hoisting engine", `${levers("engine")}
