@@ -22,6 +22,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-fremont-1902.json`: stumps, trunks, firs and thickets on the logged slope of Queen Anne Hill, the firs on the sky line
   behind Fremont and the brush below it, read from photographs FH and FI. `python3 -m seattle.fits.fit_fremont_slopes --write`
   makes the whole file. The clearings `C-1902-…` in `cleared.json` go with it.
+- `yards-after-the-fire-ruins.json`: the burnt lots, cellars and wharves of June and July 1889, bare earth and burnt planks, from
+  photographs BN, CV, EE, HK and HL. `docs/research/after-the-fire-ruins.md` has the evidence.
 - `cleared.json`: how the forest went back. Besides `cleared` it has the kinds `forest`, `park`,
   `cemetery`, `orchard` and `water`. A `forest` still stood in December 1890, and its `gone` is
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
