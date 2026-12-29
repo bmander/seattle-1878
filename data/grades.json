@@ -351,13 +351,20 @@
    [-54, -1560, 41], [-138, -1507, 10], [-94, -1625, 21], [-21, -1692, 35], [30, -1613, 66], [110, -1664, 112], [258, -1651, 180],
    [-17, -1140, 50], [65, -1192, 100], [148, -1246, 140], [18, -1270, 80], [98, -1324, 130], [180, -1377, 150], [-32, -1349, 60], [49, -1401, 90]]},
  "house_feet": {
-  "note": "[x, y, elevation] at the corners of four houses whose walls CG and CH show down to the ground: the gabled house by the camera, the small house below it, the house on Plummer Street and the old church. Between the printed grades the first surface was 1 to 2.5 m too high here. The fall across each house is a guess. The last six are the feet of the row on Twelfth Avenue South in EX and FA, where the ground was 2 to 4 m too low.",
+  "note": "[x, y, elevation] at the corners of four houses whose walls CG and CH show down to the ground: the gabled house by the camera, the small house below it, the house on Plummer Street and the old church. Between the printed grades the first surface was 1 to 2.5 m too high here. The fall across each house is a guess. The next six are the feet of the row on Twelfth Avenue South in EX and FA, where the ground was 2 to 4 m too low. The rows after them are from the same two views and GA in their later fit, see docs/research/twelfth-avenue-south.md. First the corners of the shed VC0001 and of the double house BE0366, east of the avenue, where the ground was 3 to 8 m too high and hid their feet from the cameras. Then the plank walk of the avenue in FA, the feet of BE0175, BE0201, BE0311, BE0314, BE0328 and BE0320, those of BE0254, BE0186, BE0189, BE0169, BE0187 and BE0178, and the ground 1.7 m below the cameras of EX, FA and GA. The next four are guesses that keep the slope below the lines of sight of FA. The last ten hold the crest behind the cameras at the height that it had before these rows.",
   "points": [
    [105.3, -2001.2, 6.41], [112.8, -2005.9, 6.79], [121.3, -1992.6, 7.21], [113.8, -1987.9, 6.84],
    [46.2, -1830.1, -23.3], [52.3, -1834.0, -22.69], [56.0, -1828.3, -22.33], [49.9, -1824.4, -22.94],
    [65.2, -1880.5, -14.71], [71.9, -1884.8, -13.94], [77.6, -1875.9, -13.7], [70.9, -1871.6, -14.47],
    [97.6, -1420.7, -22.93], [104.6, -1425.2, -22.36], [111.0, -1415.1, -21.49], [104.0, -1410.6, -22.06],
-   [-10.6, -2012.8, -13.4], [-20.3, -2007.5, -14.3], [-5.8, -2006.5, -13.1], [3.7, -1990.9, -14.0], [9.6, -1978.7, -14.8], [17.1, -1968.7, -15.2]]}
+   [-10.6, -2012.8, -13.4], [-20.3, -2007.5, -14.3], [-5.8, -2006.5, -13.1], [3.7, -1990.9, -14.0], [9.6, -1978.7, -14.8], [17.1, -1968.7, -15.2],
+   [17.1, -2027.7, -9.9], [21.3, -2021.2, -9.9], [20.3, -2029.8, -9.3], [24.5, -2023.3, -9.3], [4.2, -2049.1, -11.8], [9.7, -2040.5, -11.8], [9.7, -2052.5, -11.2], [15.2, -2043.9, -11.2],
+   [-26.6, -2042.6, -14.7], [-19.5, -2031.6, -14.6], [-12.1, -2019.9, -14.2], [-6.3, -2010.8, -14.4], [4.2, -1994.4, -14.9], [18.6, -1971.8, -15.5], [31.2, -1952, -16.1],
+   [2.7, -1681.9, -41.2], [35.6, -1759.4, -28], [-5, -1991, -14.3], [-14, -2007, -13.8], [54.1, -2007, -4.8], [43.4, -1927.6, -15],
+   [153.9, -1826.8, 2], [172.9, -1839, 2.4], [55.5, -1701.9, -25.2], [64.8, -1712.3, -23.3], [-3.2, -1732.5, -41.2], [35, -1706.9, -31.4], [29.4, -1691.7, -33.7],
+   [32.4, -2155.7, 30.8], [-37.5, -2266.4, 27.7], [92.8, -2112, 29.5],
+   [-10, -2135, -1], [-20, -2090, -6.5], [-23, -2198, 14.5], [0, -2092, -5.5],
+   [140, -2160, 41.2], [100, -2170, 41.4], [70, -2190, 38.6], [180, -2200, 41.3], [140, -2220, 43.8], [90, -2230, 40.9], [40, -2230, 35.3], [100, -2290, 39.4], [200, -2270, 40.9], [0, -2290, 32.3]]}
 },
 "jefferson": {
   "note": "Between Third and Fifth from James to Mill, town.py. Rows are [x, y, elevation]. The first estimate had a false ridge here, 12 m above the 80 ft printed at Fourth and Jefferson in 1888. T shows the courthouse and the gable of S1329 on the lower slope. The levels are the printed heights, the Mill readings of good_help.py and the foot of the courthouse in T. Along James the last three keep the ground under the Baptist church and the Terry home, which the photographs fix 4 to 6 m above the heights printed there. Fifth and James has the 130 ft of 1888. The 146 ft of 1893 came after the gulch was filled.",
