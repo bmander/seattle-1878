@@ -211,6 +211,20 @@ of CT hold on this hill.
 The three houses behind were by rule and are now measured. Two small sheds that CT shows on the alley are not on the map
 and are left out.
 
+## The printed corners, and the ground between Eighth and Terry
+
+All 34 heights that the map of 1893 prints in this part were compared with the sheets. Three had been misread. The map has
+157 feet at Eighth and Pine, not 151, 148 at Ninth and Pine, not 168, and 145 at Olive and Minor, not 125. The 168 had
+made a step of 3 to 5 m along Ninth.
+
+With 148 the lots between Ninth and Terry fell 8 m below Pine, since the ground of today has the pit of a bus station
+there. The map marks an incline where the alley leaves Pine and a basement under the church at 912 Pine, so there was a drop, but a
+smaller one. It is set to 3 m, a guess.
+
+Between Eighth and Ninth the lots stood above both streets. CT shows the foot of 1612 Eighth at -4.9, of a white gabled
+shed at -5.5 and of 816 Pine at -4.9, with the walk of Eighth at -10. The map draws the steps up to the houses. A light board
+fence runs along the lots.
+
 ## A picture by Haynes
 
 Photograph GM is a view from beside the place of the Hotel Denny over Fourth and Pike to First Hill. The
