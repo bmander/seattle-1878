@@ -30,12 +30,13 @@ const windows = (kit, a, b, trim, list, more = {}) => {
   for (const [x, y, w, h, own] of list) opening(kit, a, b, { x, y, w, h, trim, sash: "tan", ring: 0.17, out: 0.07, bars: [2, 2], hood: 0.12, lit: 0.3, ...more, ...own });
 };
 
-// The top of the hall and of its tower: a wide flat eave, a low roof of tin, and a cresting of wood like battlements.
-function crown(kit, [x0, y0, x1, y1], z, over, rise, trim, white) {
+// The top of the hall and of its tower: a wide flat eave, a roof, and a cresting of wood like battlements. That of the tower is low
+// and of tin, that of the hall a dark hip whose ridge ET has 2.6 m above the eave.
+function crown(kit, [x0, y0, x1, y1], z, over, rise, trim, white, roof = { skin: "tinroof/tin", deck: 0.6 }) {
   const path = corners([x0 - over, y0 - over, x1 + over, y1 + over]);
   kit.flat(path.slice().reverse(), z, "plain/" + trim);
   kit.band(path, z, z + 0.32, 0.02, "plain/" + trim);
-  kit.hip([x0, y0, x1, y1], z + 0.32, rise, { over, skin: "tinroof/tin", trim, deck: 0.6 });
+  kit.hip([x0, y0, x1, y1], z + 0.32, rise, { over, trim, ...roof });
   kit.band(corners([x0, y0, x1, y1]), z - 0.55, z, 0.06, "plain/" + trim);
   kit.fine(() => {
     const o = over - 0.22, top = corners([x0 - o, y0 - o, x1 + o, y1 + o]), skin = "plain/" + white;
@@ -66,6 +67,13 @@ function sunburst(kit, p, x, y, r, from, to, trim) {
   });
 }
 
+// A round flue at a place of the roof, with a flat disc at each of the heights of the list.
+function vent(kit, at, foot, discs, r, wide, skin) {
+  const row = [[r, foot]];
+  for (const z of discs) row.push([r, z - 0.16], [wide, z - 0.1], [wide, z - 0.03], [r, z]);
+  kit.lathe(at, [...row, [0, discs.at(-1)]], { sides: 10, skin });
+}
+
 function house(kit, { deep, trim, north, back }) {
   const wall = all(kit, { trim }), low = all(kit, { trim, on: "boards", corners: false }), [l, f, r, b] = TOWER;
   const front = [[0, 0], [WIDE, 0]], side = [[0, deep], [0, 0]], south = [[WIDE, 0], [WIDE, deep]], rear = [[WIDE, deep], [0, deep]];
@@ -80,7 +88,7 @@ function house(kit, { deep, trim, north, back }) {
   windows(kit, ...side, trim, north.filter(Array.isArray).map(([v, ...q]) => [deep - v, ...q]));
   windows(kit, ...south, trim, [3.1, 8.2, 12, 15.1, 18.1, ...(back ? [23, 26, 29.3] : [])].map((v) => [v, 5.2, 0.95, 2.65]));
   windows(kit, ...rear, trim, back ? [1.5, 3.9, 5.9, 7, 8.7, 9.8, 11.4].flatMap((u, i) => [[u, 5.2, 0.85, 2.4], ...(i % 2 && i !== 3 ? [] : [[u, 0.9, 0.85, 2.1]])]) : [2, 6.2, 10.4].flatMap((u) => [[u, 5.2, 0.95, 2.6], [u, 0.9, 0.95, 2.1]]));
-  crown(kit, [0, 0, WIDE, deep], EAVE, 0.73, 0.8, trim, "white");
+  crown(kit, [0, 0, WIDE, deep], EAVE, 0.73, 2.64, trim, "white", { skin: "roof/shingle" });
 
   // The tower stands on the posts of the porch, with an arched window and a round louvre above.
   volume(kit, TOWER, 3.6, TOP, wall);
@@ -99,7 +107,8 @@ function house(kit, { deep, trim, north, back }) {
   });
   // The door behind the porch, with a light at each side.
   windows(kit, ...front, trim, [[5.95, 0.05, 0.62, 2.75, { bars: [1, 3], sill: false, hood: 0 }], [6.6, 0.05, 0.62, 2.75, { bars: [1, 3], sill: false, hood: 0 }], [5, 0.6, 0.5, 2.2], [7.5, 0.6, 0.5, 2.2]]);
-  for (const v of [8, 18.5]) kit.chimney([2.5, v], EAVE + 0.6, 12.9, { wide: 0.7, deep: 0.7 });
+  // A vent of tin with two discs on the ridge, measured in ER and ET.
+  vent(kit, [5.85, 7.47], 11.6, [12.5, 12.9], 0.26, 0.42, "tinroof/tin");
 }
 
 // The porch and the stairs of 1882, under the tower and no wider than it.
@@ -127,8 +136,8 @@ function openStairs(kit) {
 }
 
 // The wide porch of the City Hall, and stairs behind a wall of boards that slopes down with them.
-function boardedStairs(kit) {
-  const l = 3.97, r = 8.48, f = -2.82, trim = "brown", boards = all(kit, { on: "boards", corners: false, trim: "white" }), p = onto(kit, [0, f], [16, f]);
+function boardedStairs(kit, trim) {
+  const l = 3.97, r = 8.48, f = -2.82, boards = all(kit, { on: "boards", corners: false, trim: "white" }), p = onto(kit, [0, f], [16, f]);
   kit.solid(-1.4, f, 14, 0);
   kit.box([l, f, -0.16], [r, 0, 0.02], "deck/plank", { under: true });
   kit.wall([l, f], [r, f], 0.72, boards, { from: 0.02, foot: -5.4, relief: false });
@@ -202,7 +211,11 @@ function gallery(kit, end) {
 }
 
 function annex(kit) {
-  const trim = "brown", wall = all(kit), F = [[0, 0], [STABLE, 0]], S = [[STABLE, 0], [STABLE, 15.2]], p = onto(kit, ...F);
+  let trim, wall;
+  const paint = (t) => (trim = t, wall = all(kit, { trim: t }));
+  // The frames and boards are dark until ES, and light in ET.
+  const eras = (from, draw) => { for (const [a, b, t] of [[from, BOXES, "brown"], [BOXES, EVER, "white"]]) kit.during(a, b, () => { paint(t); draw(); }); };
+  const F = [[0, 0], [STABLE, 0]], S = [[STABLE, 0], [STABLE, 15.2]], p = onto(kit, ...F);
   const list = (rows, more) => windows(kit, ...F, trim, rows, more);
   const door = (u) => list([[u, 0.05, 0.95, 2.6, { bars: [2, 3], sill: false }]]);
   const top = (path, z) => { kit.band(path, z - 0.42, z - 0.12, 0.05, "plain/" + trim, { closed: false }); kit.band(path, z - 0.12, z, 0.3, "plain/" + trim, { closed: false }); };
@@ -212,17 +225,21 @@ function annex(kit) {
     kit.wall([to, 0], [to, yard], high, { ...wall, corners: false }, { from: 0, foot: -5.4 });
     kit.wall([to, yard], [from, yard], high, { ...wall, corners: false });
   };
-  body(WIDE, PASSAGE, CORNICE);
-  kit.flat(corners([WIDE, 0, PASSAGE, yard]), CORNICE - 0.35, "tarroof/tar");
-  kit.bar(p, 13.6, 16.3, -5.2, -0.5, 0.02, "plain/black");
-  kit.fine(() => {
-    for (const u of [13.5, 16.25]) kit.bar(p, u, u + 0.16, -5.2, -0.34, 0.08, "plain/" + trim);
-    kit.bar(p, 13.5, 16.41, -0.5, -0.32, 0.08, "plain/" + trim);
-    for (const i of [0, 1, 2]) kit.box([13.8, -1.2 + i * 0.35, -4.9], [16.2, 0, -4.35 + i * 0.17], "deck/plank");
+  eras(0, () => {
+    body(WIDE, PASSAGE, CORNICE);
+    kit.flat(corners([WIDE, 0, PASSAGE, yard]), CORNICE - 0.35, "tarroof/tar");
+    kit.bar(p, 13.6, 16.3, -5.2, -0.5, 0.02, "plain/black");
+    kit.fine(() => {
+      for (const u of [13.5, 16.25]) kit.bar(p, u, u + 0.16, -5.2, -0.34, 0.08, "plain/" + trim);
+      kit.bar(p, 13.5, 16.41, -0.5, -0.32, 0.08, "plain/" + trim);
+      for (const i of [0, 1, 2]) kit.box([13.8, -1.2 + i * 0.35, -4.9], [16.2, 0, -4.35 + i * 0.17], "deck/plank");
+    });
+    list([[15.4, 0.82, 1, 2]]);
+    door(13.36);
   });
-  list([[15.4, 0.82, 1, 2]]);
-  door(13.36);
-  sunburst(kit, onto(kit, [WIDE + 0.03, -0.02], [STABLE, -0.02]), 0, CORNICE, 1.1, 0, Math.PI / 2, trim);
+  paint("brown");
+  // The quarter of a sun over the passage is in ER and no more in ET.
+  kit.during(0, BOXES, () => sunburst(kit, onto(kit, [WIDE + 0.03, -0.02], [STABLE, -0.02]), 0, CORNICE, 1.1, 0, Math.PI / 2, trim));
 
   // The stable of the police patrol, with a wagon door that slides or folds back.
   const wagon = (l, r, high, leaves) => {
@@ -257,15 +274,17 @@ function annex(kit) {
   });
   kit.during(CLOTH, LOFT, () => kit.fine(() => kit.lean([WIDE - 0.1, -1.05, 16.5, 0], 2.95, 3.55, { up: "back", over: 0, skin: "canvas/canvas", trim: "canvas" })));
   // The floor over the stable, its long awning of iron, and the gallery that reaches it now.
-  kit.during(LOFT, EVER, () => {
+  eras(LOFT, () => {
     box(CORNICE);
     kit.flat(corners([WIDE + 3.9, 0, STABLE, 15.2]), CORNICE - 0.35, "tarroof/tar");
     top([[WIDE, 0], [STABLE, 0], [STABLE, 15.2]], CORNICE);
     list([[17.26, 1.05, 0.9, 1.75], [21.24, 1.05, 0.9, 1.75], [22.9, 1.05, 0.9, 1.75], [25.65, 1.05, 0.95, 1.75], [18.15, -3.2, 0.95, 1.65], [25.72, -3.75, 0.95, 2.1]]);
     door(19.58);
     windows(kit, ...S, trim, [1.75, 6.9, 8.4, 10.3, 11.85].map((v) => [v, 1.15, 0.8, 1.95]));
-    wagon(20.31, 23.54, -1.5, [[20.35, 21.9], [21.95, 23.5]]);
-    kit.lean([20.1, -0.55, 25.1, 0], -1.35, -1, { up: "back", over: 0, skin: "corrugated/tin", trim });
+    kit.during(0, BOXES, () => wagon(20.31, 23.54, -1.5, [[20.35, 21.9], [21.95, 23.5]]));
+    // In ET the two leaves are pushed aside.
+    kit.during(BOXES, EVER, () => wagon(20.2, 23.2, -1.5, [[18.4, 20.15], [23.25, 25.05]]));
+    kit.lean([18.3, -0.55, 25.1, 0], -1.35, -1, { up: "back", over: 0, skin: "corrugated/tin", trim });
     sunburst(kit, p, 22.03, -0.31, 1, 0, Math.PI, trim);
     kit.lean([WIDE + 0.1, -1.6, STABLE + 0.35, 0], 2.62, 3.55, { up: "back", over: 0, skin: "corrugated/grey", trim: "weathered" });
     kit.fine(() => { for (const u of [14.4, 16.4, 18.6, 20.4, 22.1, 24.3, 27.5]) kit.beam([u, 0, 1.75], [u, -1.45, 2.62], 0.07, 0.07, "plain/" + trim); });
@@ -290,14 +309,21 @@ function annex(kit) {
   });
 }
 
-// A striped awning of cloth over a window whose middle lies x metres along the wall.
+// An awning of cloth, let down over a window whose middle lies x metres along the wall, with flaps that hang at both sides.
 function awning(kit, a, b, x, w, y) {
-  const p = kit.onWall(a, b), n = Math.max(4, Math.round(w / 0.24)), at = (i, z, o) => p(x - w / 2 + (w * i) / n, z, o);
-  for (let i = 0; i < n; i++) {
-    const skin = "canvas/" + (i % 2 ? "maroon" : "canvas");
-    kit.quad(at(i, y - 0.75, 0.75), at(i + 1, y - 0.75, 0.75), at(i + 1, y + 0.1, 0.03), at(i, y + 0.1, 0.03), skin);
-    kit.quad(at(i, y - 0.95, 0.75), at(i + 1, y - 0.95, 0.75), at(i + 1, y - 0.75, 0.75), at(i, y - 0.75, 0.75), skin);
-  }
+  const p = kit.onWall(a, b), l = x - w / 2, r = x + w / 2, skin = "plain/canvas";
+  kit.quad(p(l, y - 0.5, 0.55), p(r, y - 0.5, 0.55), p(r, y + 0.1, 0.03), p(l, y + 0.1, 0.03), skin);
+  kit.fine(() => {
+    for (const [u, s] of [[l, 1], [r, -1]]) {
+      const flap = [p(u, y + 0.1, 0.04), p(u, y - 0.5, 0.55), p(u + s * 0.05, y - 1.5, 0.22), p(u + s * 0.12, y - 1.1, 0.06)];
+      kit.plane(flap, skin); kit.plane(flap.slice().reverse(), skin);
+    }
+    const n = Math.max(2, Math.round(w / 0.4));
+    for (let i = 0; i < n; i++) {
+      const u = l + (w * i) / n, v = l + (w * (i + 1)) / n, hang = i % 2 ? 0.28 : 0.16;
+      for (const q of [[p(u, y - 0.5 - hang, 0.55), p(v, y - 0.5 - 0.44 + hang, 0.55), p(v, y - 0.5, 0.55), p(u, y - 0.5, 0.55)]]) { kit.quad(...q, skin); kit.quad(...q.reverse(), skin); }
+    }
+  });
 }
 
 // Behind the yard: the rooms over the back of the passage, the vaults and the steam heater, both of brick.
@@ -314,8 +340,8 @@ function rear(kit) {
 }
 
 // The police station with the jail behind it, under one low hipped roof. Its floor lies 2.5 m below that of the hall.
-function police(kit) {
-  const trim = "brown", floor = -2.5, eave = 1.35, wall = all(kit), l = 27.5, r = 37.8, f = 14.5, b = 34.6, jail = 18.9;
+function police(kit, trim) {
+  const floor = -2.5, eave = 1.35, wall = all(kit, { trim }), l = 27.5, r = 37.8, f = 14.5, b = 34.6, jail = 18.9;
   const under = all(kit, { on: "boards", corners: false }), F = [[l, f], [r, f]], S = [[r, f], [r, b]];
   volume(kit, [l, f, r, b], floor, eave, { all: wall, left: null });
   volume(kit, [jail, 17.6, l, b], floor, eave, { all: wall, right: null });
@@ -457,13 +483,20 @@ register("county-court-house-1888", hall(DEEP, (kit) => {
 register("city-hall", hall(DEEP, (kit) => {
   // A double door to Jefferson Street at the back, and three windows in the basement.
   const upper = [6.1, 20.4, 26].map((v) => [v, 5.2, 0.95, 2.65]), basement = [1.35, 3.55, 6.3].map((v) => [v, -2.55, 0.9, 2.1]);
-  house(kit, { deep: DEEP, trim: "brown", back: true, north: [3.1, 8.2, 12, 15.1, 18.1, 23, 29.6, ...upper, ...basement, [6.1, 0.88, 0.95, 2.25], [20.2, 0.88, 0.95, 2.25], [26, 0.3, 1.9, 2.85, { bars: [4, 3], sill: false }]] });
-  kit.chimney([11.2, 7], EAVE + 0.6, 11.8);
-  kit.fine(() => { for (const [u, z] of [[7.8, 11.9], [9.4, 12.4]]) kit.lathe([u, 4], [[0.2, EAVE + 0.6], [0.2, z - 0.7], [0.36, z - 0.6], [0.36, z - 0.35], [0.45, z - 0.25], [0, z]], { sides: 10, skin: "tinroof/tin" }); });
+  // The frames and boards are darker than the walls in EP and ES, and light in ET.
+  for (const [from, to, trim] of [[0, BOXES, "brown"], [BOXES, EVER, "white"]]) kit.during(from, to, () => house(kit, { deep: DEEP, trim, back: true, north: [3.1, 8.2, 12, 15.1, 18.1, 23, 29.6, ...upper, ...basement, [6.1, 0.88, 0.95, 2.25], [20.2, 0.88, 0.95, 2.25], [26, 0.3, 1.9, 2.85, { bars: [4, 3], sill: false }]] }));
+  // The flues of ER and EP, and the two dark ones of ET on the ridge.
+  kit.during(0, BOXES, () => {
+    kit.box([5.95, 9.65, 11.4], [6.45, 10.15, 13.5], "brick/darkbrick");
+    vent(kit, [6.2, 9.9], 13.5, [14.05], 0.3, 0.45, "tinroof/iron");
+    kit.box([11.45, 6.32, EAVE], [11.95, 6.82, 11.2], "brick/darkbrick");
+    kit.box([11.36, 6.23, 11.2], [12.04, 6.91, 11.5], "brick/darkbrick", { under: true });
+  });
+  kit.during(BOXES, EVER, () => { for (const [v, z] of [[11.9, 13.05], [14.6, 13.4]]) vent(kit, [6.2, v], 11.6, [z], 0.27, 0.42, "tinroof/iron"); });
   kit.cylinder([6.6, -0.1], TOP + 0.6, 18.5, 0.08, 0.04, { sides: 6, skin: "plain/white" });
-  boardedStairs(kit);
+  for (const [from, to, trim] of [[0, BOXES, "brown"], [BOXES, EVER, "white"]]) kit.during(from, to, () => boardedStairs(kit, trim));
   kit.during(NORTH, EVER, () => northPorch(kit));
   annex(kit);
   rear(kit);
-  police(kit);
+  for (const [from, to, trim] of [[0, BOXES, "brown"], [BOXES, EVER, "white"]]) kit.during(from, to, () => police(kit, trim));
 }));

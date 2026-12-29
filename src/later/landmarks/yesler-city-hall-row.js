@@ -102,8 +102,8 @@ register("ych-fourth-tenement", (kit, record, plan) => {
   const wall = (bays) => kit.facade({ on: "clapboard", paint: "white", trim: "white", bays, storeys: 3, first: 4.3, foot: "boards" }), grey = kit.facade({ on: "clapboard", paint: "weathered", trim: "white", bays: 0, foot: "boards" });
   const A = [-W, D], B = [-W, -D], l = 2 * D;
   kit.wall(A, B, eave - 4.35, kit.facade({ on: "clapboard", paint: "white", trim: "white", bays: 0 }), { from: 4.35, foot: 0 }); kit.wall(A, B, 4.35, kit.facade({ on: "boards", paint: "brown", trim: "white", bays: 5, ground: "shop", storeys: 1, foot: "boards" }));
-  kit.wall(B, [W, -D], eave, wall(5)); kit.wall([W, -D], [W, D], low, wall(5)); kit.wall([W, D], A, low, grey, { top: [[0, low], [2 * W, top]] });
-  kit.wall(B, [W, -D], low - eave, grey, { from: eave, foot: 0, top: [[0, top - eave], [2 * W, low - eave]] });
+  kit.wall(B, [W, -D], eave, wall(5)); kit.wall([W, -D], [W, D], low, wall(5)); kit.wall([W, D], A, low, grey, { top: [[2 * W, top], [0, low]] });
+  kit.wall(B, [W, -D], low - eave, grey, { from: eave, foot: 0, top: [[2 * W, low - eave], [0, top - eave]] });
   kit.plane([[-W, -D, top], [W, -D, low], [W, D, low], [-W, D, top]], tar);
   // The strip of shingles, as deep as the galleries, which goes round the corner to Yesler.
   const p = kit.onWall(A, B), z = 10.75;
@@ -188,7 +188,7 @@ register("ych-clifton", (kit, record, plan) => {
 register("ych-general-arthur", (kit, record, plan) => {
   const W = plan.q.w / 2, D = plan.q.d / 2, H = record.wall, A = [W, -D], B = [W, D], tall = 0.65, back = H - 0.55;
   const wall = (bays, more) => kit.facade({ on: "clapboard", paint: "buff", trim: "white", bays, storeys: 2, foot: "boards", ...more });
-  kit.wall([-W, -D], A, H, wall(5, { on: "clapboard", ground: "shop" })); kit.wall(A, B, H, wall(0), { top: [[0, H], [2 * D, back]] }); kit.wall(B, [-W, D], back, wall(6)); kit.wall([-W, D], [-W, -D], back, wall(4), { top: [[0, back], [2 * D, H]] });
+  kit.wall([-W, -D], A, H, wall(5, { on: "clapboard", ground: "shop" })); kit.wall(A, B, H, wall(0), { top: [[2 * D, back], [0, H]] }); kit.wall(B, [-W, D], back, wall(6)); kit.wall([-W, D], [-W, -D], back, wall(4), { top: [[2 * D, H], [0, back]] });
   kit.plane([[-W, -D, H - 0.25], [W, -D, H - 0.25], [W, D, back - 0.2], [-W, D, back - 0.2]], tar);
   const p = kit.onWall(A, B);
   // The front stands higher and turns the corner for a few metres.
@@ -203,36 +203,67 @@ register("ych-general-arthur", (kit, record, plan) => {
   for (const x of [0.35, 0.7]) kit.bay([-W + x * 2 * W, -D], "front", { wide: 2.4, out: 0.75, high: H - 0.15, storeys: 2, facade: wall(1), skin: "roof/shingle", trim: "white" });
 });
 
-// The German House, 315 Jefferson. ES of 1900 looks along its front: a dark false front with a heavy cornice over a bay window, a shop below.
-// Its roof falls to the back, which EP and ET have. Only the west side is seen whole.
+// The German House, 315 Jefferson, a dark front with two square bays under one skirt of shingles, measured in GY from Third. The board that
+// sells meals stands on its roof: ES and GY have three of its corners within 0.2 m of each other. The roof falls to the west and to the back.
 register("ych-german-house", (kit, record, plan) => {
-  const W = plan.q.w / 2, D = plan.q.d / 2, top = 9.5, z0 = 8.4, z1 = 6.35, side = 2.2;
+  const W = plan.q.w / 2, D = plan.q.d / 2, l = 2 * W, d = 2 * D, A = [-W, -D], B = [W, -D], p = kit.onWall(A, B), z = { fw: 8.7, fe: 10.1, bw: 6.7, be: 7.7 };
   const wall = (bays) => kit.facade({ on: "clapboard", paint: "weathered", trim: "weathered", bays, storeys: 2, foot: "boards" }), front = kit.facade({ on: "clapboard", paint: "brown", trim: "buff", bays: 0, foot: "boards" });
-  const A = [-W, -D], B = [W, -D], l = 2 * W, d = 2 * D, p = kit.onWall(A, B);
-  kit.wall(A, B, 4.1, kit.facade({ on: "boards", paint: "brown", trim: "buff", bays: 3, ground: "shop", storeys: 1, foot: "boards" })); kit.wall(A, B, top - 4.1, front, { from: 4.1, foot: 0 });
-  kit.wall(B, [W, D], z0, wall(0), { top: [[0, z0], [d, z1]] }); kit.wall([W, D], [-W, D], z1, wall(3)); kit.wall([-W, D], A, z0, wall(0), { top: [[0, z1], [d, z0]] });
-  kit.plane([[-W, -D, z0], [W, -D, z0], [W, D, z1], [-W, D, z1]], "tinroof/tin");
-  for (const u of [-W, W]) { const s = [[u, -D, z0 - 0.2], [u, -D + side, z0 - 0.3], [u, -D + side, top - 0.2], [u, -D, top]]; both(kit, s, "clapboard/weathered"); }
-  kit.plane([[W, -D + 0.02, z0], [-W, -D + 0.02, z0], [-W, -D + 0.02, top], [W, -D + 0.02, top]], "boards/weathered");
-  for (const [y0, y1, o] of [[8.5, 8.75, 0.75], [8.2, 8.5, 0.5], [top - 0.2, top + 0.05, 0.25], [4.0, 4.3, 0.3]]) kit.bar(p, -0.05, l + 0.05, y0, y1, o, brown);
-  kit.fine(() => { for (const x of [0.1, l - 0.35]) { kit.bar(p, x, x + 0.25, 7.6, 8.4, 0.45, "plain/buff"); kit.bar(p, x, x + 0.25, 0, 7.6, 0.08, "plain/buff"); } for (let i = 1; i < 12; i++) kit.bar(p, (i * l) / 12 - 0.06, (i * l) / 12 + 0.06, 7.95, 8.25, 0.3, "plain/buff"); });
-  // The bay window: glass on its three sides over a panelled foot.
-  const c = l - 2.5, h = 1.45, out = 0.95, q = [p(c - h, 0, 0), p(c - h + 0.5, 0, out), p(c + h - 0.5, 0, out), p(c + h, 0, 0)].map((e) => e.slice(0, 2)), glazed = kit.facade({ on: "boards", paint: "buff", trim: "buff", bays: 0, foot: "boards" });
-  for (let i = 0; i < 3; i++) { kit.wall(q[i], q[i + 1], 3.0, glazed, { from: 4.5, foot: 0 }); const w = far(q[i], q[i + 1]); for (let j = 0; j < (i === 1 ? 2 : 1); j++) sash(kit, q[i], q[i + 1], i === 1 ? w * (0.27 + 0.46 * j) : w / 2, 5.35, 0.72, 1.7, { trim: "buff", ring: 0.06 }); }
-  kit.plane([...q].reverse().map((e) => [...e, 4.5]), "boards/brown"); kit.plane(q.map((e) => [...e, 7.52]), "tinroof/iron"); kit.bar(p, c - h - 0.1, c + h + 0.1, 7.4, 7.62, out + 0.1, brown);
-  for (const x of [1.3, 2.9]) sash(kit, A, B, x, 5.1, 0.85, 2.0, { trim: "buff" });
+  kit.wall(A, B, 3.8, kit.facade({ on: "boards", paint: "brown", trim: "buff", bays: 4, ground: "shop", storeys: 1, foot: "boards" }));
+  kit.wall(A, B, z.fw - 3.8, front, { from: 3.8, foot: 0, top: [[l, z.fw - 3.8], [0, z.fe - 3.8]] });
+  kit.wall(B, [W, D], z.fw, wall(0), { top: [[d, z.bw], [0, z.fw]] }); kit.wall([W, D], [-W, D], z.bw, wall(3), { top: [[l, z.be], [0, z.bw]] }); kit.wall([-W, D], A, z.fe, wall(0), { top: [[d, z.fe], [0, z.be]] });
+  kit.plane([[-W - 0.1, -D - 0.1, z.fe], [W + 0.2, -D - 0.1, z.fw], [W + 0.2, D + 0.2, z.bw]], "tinroof/tin"); kit.plane([[-W - 0.1, -D - 0.1, z.fe], [W + 0.2, D + 0.2, z.bw], [-W - 0.1, D + 0.2, z.be]], "tinroof/tin");
+  kit.bar(p, 0, l, 3.7, 3.95, 0.2, brown);
+  // The bays: two windows to the street and one at each side, over a panelled foot.
+  const out = 0.9, half = 1.1, sheet = "roof/shingle", glazed = kit.facade({ on: "boards", paint: "buff", trim: "buff", bays: 0 });
+  for (const c of [4.6, 9.4]) {
+    const q = [p(c - half, 0, 0), p(c - half, 0, out), p(c + half, 0, out), p(c + half, 0, 0)].map((e) => e.slice(0, 2));
+    for (let i = 0; i < 3; i++) { kit.wall(q[i], q[i + 1], 3.6, glazed, { from: 3.85, foot: 0 }); for (const x of i === 1 ? [0.6, 1.6] : [0.45]) sash(kit, q[i], q[i + 1], x, 4.7, i === 1 ? 0.72 : 0.62, 2.15, { trim: "buff" }); }
+    kit.plane([...q].reverse().map((e) => [...e, 3.85]), "boards/brown");
+    kit.fine(() => { kit.bar(p, c - half - 0.05, c + half + 0.05, 4.5, 4.62, out + 0.08, brown); for (const x of [-0.5, 0.5]) kit.bar(p, c + x - 0.35, c + x + 0.35, 4, 4.4, out + 0.03, brown); });
+  }
+  // The skirt goes out over each bay and back between them.
+  const near = 0.35, over = 1.3, edge = [[-0.1, near], [3.2, near], [3.2, over], [6, over], [6, near], [8, near], [8, over], [10.8, over], [10.8, near], [l + 0.1, near]];
+  for (const [x0, x1, o] of [[-0.05, 3.2, near], [3.2, 6, over], [6, 8, near], [8, 10.8, over], [10.8, l, near]]) {
+    const low = o === over ? 7.5 : 8.35;
+    both(kit, [p(x0, low, o), p(x1, low, o), p(x1, 8.7, 0.02), p(x0, 8.7, 0.02)], sheet); kit.bar(p, x0, x1, low - 0.18, low, o, brown);
+    if (o === over) for (const x of [x0, x1]) both(kit, [p(x, low, 0.02), p(x, low, o), p(x, 8.7, 0.02)], sheet);
+  }
+  kit.fine(() => { for (let i = 1; i < edge.length; i++) kit.beam(p(edge[i - 1][0], edge[i - 1][1] === near && edge[i][1] === near ? 8.3 : 7.45, edge[i - 1][1]), p(edge[i][0], edge[i - 1][1] === near && edge[i][1] === near ? 8.3 : 7.45, edge[i][1]), 0.12, 0.14, brown); });
+  // The board stands on posts and looks down the street.
+  const E = [-W + 3.4, -D + 1.75], F = [-W + 3.4, -D - 0.1];
+  kit.plane([[E[0], F[1], 9.95], [E[0], E[1], 9.95], [E[0], E[1], 11.1], [E[0], F[1], 11.1]], black); kit.plane([[E[0], E[1], 9.95], [E[0], F[1], 9.95], [E[0], F[1], 11.1], [E[0], E[1], 11.1]], "boards/weathered");
+  kit.fine(() => {
+    for (const v of [F[1] + 0.1, E[1] - 0.1]) kit.post([E[0] - 0.08, v], 9, 11.05, 0.1, "weathered");
+    kit.letters("TABLE BOARD", F, E, 10.6, 0.36, { ink: "white", font: 0, out: 0.03 }); kit.letters("MEALS 15c", F, E, 10.08, 0.38, { ink: "white", font: 0, out: 0.03 });
+  });
 });
 
-// 317 Jefferson, between the German House and Turner Hall, a light house of two floors behind a false front. EP has its gable to the west over the City Hall.
+// 317 Jefferson, between the German House and Turner Hall, a light house of two floors with a small gable in the middle of its cornice. The
+// front is measured in GY. ET has the same line over the roof of the German House, and the west wall below it dark.
 register("ych-jefferson-317", (kit, record, plan) => {
-  const W = plan.q.w / 2, D = plan.q.d / 2, H = record.wall, rise = record.rise, wall = (bays) => kit.facade({ on: "clapboard", paint: "white", trim: "white", bays, storeys: 2, foot: "boards" });
-  const A = [-W, -D], B = [W, -D], l = 2 * W, p = kit.onWall(A, B), top = 9.7;
-  kit.wall(A, B, 3.9, kit.facade({ on: "boards", paint: "white", trim: "white", bays: 3, ground: "shop", storeys: 1, foot: "boards" })); kit.wall(A, B, H - 3.9, wall(0), { from: 3.9, foot: 0 });
-  kit.wall(B, [W, D], H, wall(0), { gable: rise }); kit.wall([W, D], [-W, D], H, wall(3)); kit.wall([-W, D], A, H, wall(0), { gable: rise });
-  kit.gable([-W, -D, W, D], H, rise, { along: "u", over: 0.25, ends: [0.05, 0.05], skin: "roof/shingle", trim: "white" });
-  // The false front sweeps up from its ends.
-  const shape = [[0, H - 0.1], [l, H - 0.1], [l, H + 0.5], [l - 0.5, H + 0.8], [l - 0.9, H + 1.3], [l - 1.0, top], [1.0, top], [0.9, H + 1.3], [0.5, H + 0.8], [0, H + 0.5]];
-  kit.plane(shape.map(([x, y]) => p(x, y, 0.05)), "clapboard/white"); kit.plane(shape.map(([x, y]) => p(x, y, -0.15)).reverse(), "boards/weathered");
-  kit.bar(p, 0.9, l - 0.9, top - 0.15, top + 0.05, 0.2, white); kit.bar(p, 0, l, 3.8, 4.1, 0.35, white);
-  for (const x of [1.2, 3.1, 5.4, 7.3]) sash(kit, A, B, x, 4.75, 0.8, 2.0);
+  const W = plan.q.w / 2, D = plan.q.d / 2, l = 2 * W, d = 2 * D, A = [-W, -D], B = [W, -D], p = kit.onWall(A, B), top = 8.2, back = 7.2, peak = 9.5, g0 = 1.4, g1 = 6.1, m = (g0 + g1) / 2;
+  const light = kit.facade({ on: "clapboard", paint: "white", trim: "white", bays: 0, foot: "boards" }), dark = (bays) => kit.facade({ on: "clapboard", paint: "weathered", trim: "weathered", bays, storeys: 2, foot: "boards" });
+  kit.wall(A, B, top, light);
+  kit.wall(B, [W, D], top, dark(0), { top: [[d, back], [0, top]] }); kit.wall([W, D], [-W, D], back, dark(3)); kit.wall([-W, D], A, top, dark(0), { top: [[d, top], [0, back]] });
+  kit.plane([[-W - 0.1, -D, top], [W + 0.1, -D, top], [W + 0.1, D + 0.2, back], [-W - 0.1, D + 0.2, back]], "tarroof/tar");
+  // The gable is a piece of roof 0.8 m deep. The cornice runs on level at both sides of it.
+  kit.plane([p(g0, top, 0), p(g1, top, 0), p(m, peak, 0)], "clapboard/white"); kit.plane([p(g1, top, -0.4), p(g0, top, -0.4), p(m, peak, -0.4)], "boards/weathered");
+  for (const [x, s] of [[g0 - 0.1, -1], [g1 + 0.1, 1]]) {
+    const q = [p(x, top - 0.02, 0.4), p(m, peak + 0.05, 0.4), p(m, peak + 0.05, -0.45), p(x, top - 0.02, -0.45)]; kit.plane(s < 0 ? q.reverse() : q, "roof/shingle"); kit.plane((s < 0 ? q : [...q].reverse()).map(([u, v, z]) => [u, v, z - 0.1]), brown);
+    kit.beam(p(x, top - 0.1, 0.38), p(m, peak - 0.03, 0.38), 0.08, 0.2, white);
+  }
+  for (const [x0, x1] of [[-0.05, g0], [g1, l + 0.05]]) kit.bar(p, x0, x1, top - 0.22, top + 0.03, 0.4, white);
+  for (const x of [1.35, 4.8, 8.2]) sash(kit, A, B, x, 4.5, 0.85, 1.98, { trim: "brown" });
+  kit.bar(p, 0, l, 3.6, 3.85, 0.3, white);
+  // The shop: a door, a window, the way up to the lodgings with a blind and a gate, and a second window over the basement.
+  kit.bar(p, 0.2, 1.25, 0.05, 3.4, 0.03, brown); kit.bar(p, 1.6, 4.05, 0.95, 3.45, 0.03, black); kit.bar(p, 4.4, 6.4, -0.1, 3.45, 0.02, black); kit.bar(p, 6.95, 8.75, 0.95, 3.45, 0.03, black);
+  kit.fine(() => {
+    for (const [x, w] of [[0.02, 0.18], [1.3, 0.25], [4.08, 0.28], [6.45, 0.45], [8.72, 0.18]]) kit.bar(p, x, x + w, 0, 3.6, 0.08, white);
+    kit.bar(p, 0.2, 1.25, 2.5, 2.6, 0.06, white); kit.bar(p, 1.6, 4.05, 0.7, 0.95, 0.1, white); kit.bar(p, 6.95, 8.75, 0.7, 0.95, 0.1, white);
+    for (const [x0, x1] of [[1.6, 4.05], [6.95, 8.75]]) { kit.bar(p, x0, x1, 2.55, 2.62, 0.05, brown); kit.bar(p, (x0 + x1) / 2 - 0.03, (x0 + x1) / 2 + 0.03, 0.95, 3.45, 0.05, brown); }
+    kit.bar(p, 4.95, 6.1, 0.85, 2.35, 0.05, white); kit.bar(p, 4.4, 6.3, 0, 0.12, 0.06, brown); for (let x = 4.45; x < 6.3; x += 0.2) kit.bar(p, x, x + 0.05, 0, 0.75, 0.06, brown);
+    kit.bar(p, 7.9, 8.7, -0.75, -0.3, 0.04, black);
+    kit.bar(p, 3.4, 6.5, 2.85, 3.55, 0.5, black); const q = (x) => p(x, 0, 0.5).slice(0, 2);
+    kit.letters("LODGING", q(3.55), q(6.35), 3.2, 0.28, { ink: "white", font: 0, out: 0.03 }); kit.letters("15 25 50c", q(3.75), q(6.15), 2.9, 0.22, { ink: "white", font: 0, out: 0.03 });
+  });
 });

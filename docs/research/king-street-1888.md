@@ -116,7 +116,7 @@ Heights are metres of the scene, in which high tide is at -54.65. At this distan
 | 704 Ninth, FH0534 | 39.8 | 44.9 | 48.7 | Two gables |
 | 611 Ninth, YT0044 | 38.0 | 43.6 | 46.1 | Dark, against the sky |
 
-The mansion, Turner Hall and the court house have models of their own. The rest are fields of the records. Turner Hall had stood 2.5 m too high, because Jefferson Street ran in one slope from Third to Fifth. The map of April 1888 prints 80 feet at Fourth, which is -30.6, and the street now has that height there. The court house stands on its floor of -31.0 whatever the street does. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
+The mansion, Turner Hall and the court house have models of their own. The rest are fields of the records. Turner Hall had stood 2.5 m too high, because Jefferson Street ran in one slope from Third to Fifth. The map of April 1888 prints 80 feet at Fourth, which is -30.6. That of 1905 prints 90, which is -27.6, and GY of about 1900 agrees with it, so the street has that height now. The hall keeps its own floor of -29.2, half a storey below the street at its east end. The court house stands on its floor of -31.0 whatever the street does. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
 
 **Seen, but not measurable:**
 

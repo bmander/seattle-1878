@@ -70,7 +70,11 @@ place is good to about 15 m along the line of sight.
 **The police station** was measured again on its own. The south end of its front is in EP and ET at once, and the two lines of sight pass 0.3 m from each other at the floor. The wall
 stands 0.6 m farther north and the front 0.8 m nearer to the street than before. ET has what was new about 1902: the arch of the porch moved 0.9 m north, before a second gable that belongs to the roof
 and carries the flag. The edge of the porch, the boards under it and a wing of two parts follow Yesler Way. The dormer has a hipped roof of tin and a ladder below it. The room on
-the ridge is 8.9 wide and 4 deep. The chimney of EP is gone. In ET the street at the wing lies about 1 m higher than in the scene.
+the ridge is 8.9 wide and 4 deep. The chimney of EP is gone. The frames and boards of the whole building, dark in EP and ES, are light in ET.
+The roof of the hall is a dark hip in ET. Its ridge lies 2.6 m above the eave and not 0.8 m, and the slope of that roof beside the tower in EP agrees.
+A vent of tin with two discs stands on the ridge in ER and ET, 0.1 m apart by the two. ER and EP have a tall flue behind it and another at the south wall. In ET both are gone and two dark ones stand farther back.
+The quarter of a sun over the passage is in ER and not in ET. Before the stable stand two poles, and a third leans over
+the walk of Yesler. In ET the street at the wing lies about 1 m higher than in the scene.
 
 The cameras of EP and ER have since been solved again with corners of the town, in `seattle/fits/fit_yesler_city_hall.py`. This fit still uses both pictures for
 the sizes of the hall, but no longer writes their cameras.
