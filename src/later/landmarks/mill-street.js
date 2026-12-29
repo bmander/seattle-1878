@@ -1070,3 +1070,11 @@ register("mill-street-timbers", (kit, record) => {
   const [u, v, z] = g(-301.5, -615.1);
   kit.beam([u - 0.4, v - 0.2, z + 0.55], [u + 0.4, v + 0.2, z + 0.55], 0.5, 0.5, "boards/weathered");
 });
+
+// Roofs over the walk at Front and Cherry, from the outlines of the maps.
+register("mill-street-cherry-shelters", (kit, record) => {
+  const { at, up } = scene(record);
+  shelter(kit, at(-308.2, -498.4), at(-308.2, -483), up(-45.6), { out: 3, posts: [0.3, 5.2, 10.2, 15.1] });
+  shelter(kit, at(-302, -496), at(-308.2, -496), up(-45.6), { out: 2.6, posts: [0.3, 5.9] });
+  shelter(kit, at(-332, -505), at(-332, -512.4), up(-45.4), { out: 3.2, posts: [0.3, 3.7, 7.1] });
+});
