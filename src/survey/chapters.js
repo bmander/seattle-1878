@@ -84,7 +84,6 @@ export const titles = {
   "water-tower": "The houses seen from the water tower",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
   "gas-cove": "The gas cove and the houses under Beacon Hill",
-  "fremont-1903": "Fremont and Edgewater in 1903",
   "glover-print": "The rest of the town · Glover’s print of 1878",
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
   "waterfront-cabins": "The hillside from the bay, and the Hotel York",
