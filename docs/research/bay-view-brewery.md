@@ -1,16 +1,21 @@
 # The Bay View Brewery and the trestle of the South Canal, about 1901 and 1902
 
-Notes on photographs EL, EM and EN.
+Notes on photographs EL, EM and EN, and on the brewery in FC.
 
 | | | size | looks |
 |---|---|---|---|
 | EL | [UW curtis/137](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/137), 1901 | 768 x 713 | north-west from Beacon Hill over the brewery |
 | EM | [UW curtis/167](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/167), about 1902 | 768 x 627 | north along the flats from above Grant Street |
 | EN | [MOHAI SHS12871](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6962), about 1900 | 700 x 468 | south from Grant Street, with a beer wagon |
+| FC | [UW seattle/956](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/956), about 1902 | see [the south flats](south-flats.md) | north over the brewery from the hill |
 
-`seattle/fits/fit_bay_view.py` solves the three cameras together with one set of heights. `src/later/landmarks/bay-view.js` draws
-the brewery, the house across the road and the trestle. The records are `BV0001` to `BV0012`, the ground is
-`data/later/ground/yards-south-seattle.json`.
+A fifth picture is a witness and is not in the survey: [MOHAI 1983.10.10091](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/5434),
+by Webster and Stevens, about 1915. It shows the front to the street. It helps with walls and windows that had not changed. The brew
+house had a floor more by then, so its top is not taken from there.
+
+`seattle/fits/fit_bay_view.py` solves the five cameras together with one set of walls and heights. `seattle/fits/bay_view_ground.py`
+writes the ground. `src/later/landmarks/bay-view.js` draws the brewery, the house on the hill, the saloon across the road, the yard and the
+trestle. The records are `BV0001` to `BV0012` and `XB0002` to `XB0004`, the ground is `data/later/ground/yards-south-seattle.json`.
 
 ## The place
 
@@ -38,38 +43,48 @@ the museum has a [picture of the bottling room](https://digitalcollections.lib.w
 
 ## The cameras
 
-| | place | lens | marks | middle | worst |
-|---|---|---|---|---|---|
-| EL | x -1107.6, y -3711.4, 47 m above the road | 43.8° | 37 | 1.2 px | 5.0 px |
-| EM | x -1141.1, y -3569.5, 19.6 m above the road | 37.3° | 19 | 1.5 px | 4.6 px |
-| EN | x -997.2, y -3385.2, 1.1 m above the road | 29.9° | 36 | 0.9 px | 8.8 px |
+| | place | marks | middle |
+|---|---|---|---|
+| EL | x -1103.0, y -3702.3, 47 m above the road | 22 | 1.5 px |
+| EM | x -1139.1, y -3561.3, 20 m above the road | 13 | 0.6 px |
+| EN | x -1006.4, y -3396.1, 1.3 m above the road | 20 | 1.3 px |
+| FC | x -1179.4, y -3855.7, 44 m above the road | 10 | 1.0 px |
+| witness | in front of the brewery | 16 | 1.0 px |
 
-EN looks over Stevens Street, which the sheet has planked and 80 feet wide from Grant Street to the track. The rail before the
-wagon comes out within a metre of the north side of the street, 17 m from the camera. No mark was set there, so it is a check of the plan and the camera.
-
-EL stands about 37 m above the ground of the scene. The scene takes its hill from the present one, which was cut down here since.
-EM stands on the line of the flume, so it was probably taken from it.
+FC is still loose along its line of sight, by some 34 m. EM stands on the line of the flume, so it was probably taken from it.
 
 ## Heights
 
-Metres above the planks of Grant Street, good to about a metre.
+Metres above the planks of Grant Street. Those of the brewery are good to about 0.4 m.
 
 | | |
 |---|---|
-| engine house, malt kiln, malt house | 15.4, 20.6, 14.8 |
-| hat of the ventilator on the kiln | 32.1 |
-| box of the lift on the malt house | 27.1 |
-| brew house, high cellars, fermenting cellars | 18.4, 31.5, 24.3 |
-| brick chimney | 34.2. The map has 100 feet, from a foot 5 m above the road |
-| grain elevator, eaves and heads | 10.0 and 14.6 |
-| saloon on Grant Street | 8.6 to 9.4 |
-| trestle, lower deck and upper caps | 8 and 16.4 |
+| boiler house, its foot | 10.8, 4.1 |
+| elevator, the wall at the road and the heads | about 10 and 14.6 |
+| open shed on the flats, eave and ridge | 6.1 and 8.7 |
+| shed beside the wagon, eave and ridge | 3.6 and 6.8 |
+| trestle, caps and lower deck, 52 m west of the road | 14.6 and 6.1, falling 27 and 33 mm in the metre to the north |
+| poles along the west rail of the road | 12 to 13 |
+| house on the hill, floor, roof of the veranda, eave | 25, 29.6, 34.8 |
+
+The house on the hill is on the map of 1904 with round bays at its two western corners and a veranda on all sides. Its width in EN
+and on the map agree to about a fifth.
 
 ## The ground
 
-The present ground is lower at the road and higher at the hill. The map of 1904 marks the foot of a bank between the track and the
-brewery. The model has a level strip for the tracks and a terrace about 5 m higher. In EN a car stands on the siding, 3.7 m up. The
-main track now runs between the elevator and the malt house. Before, it went through the place of the malt house.
+The map of 1904 marks the foot of a bank between the track and the brewery. The feet of the walls in EL, EN and the witness give the
+yard: it falls evenly from 4.1 m at the boiler house to the road in the north. The siding follows it.
+
+The hill to the south is gone. EL was taken 47 m above the road and FC 44 m, where the present ground is some 10 and 17 m high. The model
+raises the hill under both cameras and keeps it below their lines of sight. It has two states. The first is that of EL. The second starts late in
+1901, when water had run over the hill, for FC looks through the place where the hill stood in EL. Only the two places and the sight lines
+are known. The shape between and behind them is a guess.
+
+North of the bulkhead sand lies on the flats in EM, and mud along the trestle. In FC bare flats reach far to the west and north. FC does
+not tell what was filled from what the tide had left dry.
+
+`BE0465`, a small house of Koch's view, ends in 1899, for EL has brush on its place. `TF0922`, a long white building of the same view, is
+moved to the strip beside the road, for the hill stood where it was.
 
 Two red buildings of Koch's view on the flats, `TF0914` and `TF0915`, are not in EM and go in 1898, which is a guess.
 
@@ -79,6 +94,7 @@ Two red buildings of Koch's view on the flats, `TF0914` and `TF0915`, are not in
 - the racking room and wash house north of the brew house, which have their plan from the map of 1904
 - the front of the saloon to the street and the lettering on it
 - the legs of the flume, how it came down the hill, and the year in which the trestle went
+- how far off the second flume in FC stood. It is taken to run level
+- the back of the house on the hill, of the cordwood and of the shed in the yard, and the cottage at the left edge of EN
+- where each tree and bush stands. The tops follow the edges in EL and FC
 - the colours. The pictures have none, and the map says only brick, iron and wood
-
-The bare sand north of a bulkhead in EM is not in the model.

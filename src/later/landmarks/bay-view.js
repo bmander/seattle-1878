@@ -575,3 +575,25 @@ register("bay-view-yard", (kit, record) => {
   kit.walls([booth[2], booth[3], booth[0]].slice(), z + 2.3, f, { closed: false });
   gabled(kit, booth, z + 2.3, 0.75, { over: 0.5, skin: "roof/weathered", f });
 });
+
+register("bay-view-washed", (kit, record) => {
+  // What lay on the hill south of the brewery after the giants had washed it, read in FC: a flume on bents, logs and a white boulder.
+  const at = place(kit, record), g = (x, y) => kit.ground(...at(x, y)), line = [[64.3, -46.5], [71, -53.5], [79, -63], [88, -75], [97, -86]], top = (i) => at.z(17.4 + i * 0.12);
+  line.slice(1).forEach(([x, y], i) => {
+    const [a, b] = line[i], p = at(a, b), q = at(x, y);
+    kit.beam([...p, top(i)], [...q, top(i + 1)], 1.1, 0.12, "deck/plank");
+    const l = long(p, q), n = [(-(q[1] - p[1]) / l) * 0.55, ((q[0] - p[0]) / l) * 0.55];
+    for (const s of [1, -1]) kit.beam([p[0] + n[0] * s, p[1] + n[1] * s, top(i) + 0.35], [q[0] + n[0] * s, q[1] + n[1] * s, top(i + 1) + 0.35], 0.08, 0.7, "plain/white");
+    const many = Math.max(2, Math.round(l / 3.4));
+    for (let k = 0; k < many; k++) {
+      const t = k / many, u = a + (x - a) * t, v = b + (y - b) * t, z = top(i + t) - 0.1, low = g(u, v), [m, o] = at(u, v);
+      if (z - low < 0.4) continue;
+      for (const s of [1, -1]) kit.beam([m + n[0] * s * 2.2, o + n[1] * s * 2.2, low - 0.3], [m + n[0] * s, o + n[1] * s, z], 0.18, 0.18, "timber/weathered");
+      kit.fine(() => kit.beam([m + n[0] * 1.8, o + n[1] * 1.8, low + (z - low) * 0.35], [m - n[0] * 1.5, o - n[1] * 1.5, low + (z - low) * 0.6], 0.06, 0.18, "timber/weathered"));
+    }
+  });
+  for (const [a, b, r] of [[[103.5, -284.2], [102.6, -271.3], 0.3], [[101.2, -258.2], [105.6, -275.2], 0.28], [[55.3, -79.5], [62, -92], 0.35], [[93.7, -230.5], [88.2, -192.6], 0.3], [[98.4, -290.8], [100.3, -292.6], 0.22], [[104, -297.3], [105.5, -299.6], 0.12], [[105.8, -297.8], [106.7, -298.6], 0.1]])
+    kit.beam([...at(...a), g(...a) + r * 0.8], [...at(...b), g(...b) + r * 0.8], r * 1.8, r * 1.8, "timber/weathered");
+  const c = at(107.5, -297.7), z = g(107.5, -297.7);
+  kit.lathe(c, [[0.26, z - 0.1], [0.34, z + 0.1], [0.27, z + 0.26], [0.05, z + 0.34]], { sides: 7, skin: "plain/white" });
+});

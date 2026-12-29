@@ -26,11 +26,11 @@ Five photographs show the flats south of the town, where the scene had little bu
 
 **These are weaker than the other fits of the scene, and the small pixel errors do not say so.** There are few marks for each camera, and most of those of FD, FE and FF are solved from the same pictures. The errors of the places say how much they can move. They come from these assumptions:
 
-* FC takes the buildings of the brewery where `fit_bay_view.py` has them, and none moves. The court house and the far shore, taken 3000 m off, hold the lens. The place is loose along the line of sight, by some 45 m. Without the court house the eye moves by 70 m, and the dome is missed by 30 px.
+* FC is now solved in `fit_bay_view.py` together with EL, EM and EN, on ten marks with a middle of 1.0 px. The place is loose along the line of sight, by some 34 m. See [the brewery](bay-view-brewery.md).
 * FD and FE stand on the hill of the model, and share the elevator and Duwamish Head.
 * FF has Grant Street, Spokane Avenue and the usual 4.9 m between bents of piles.
 
-The hill south of the brewery is 20 to 38 m too low in the model under FC and FF. Its heights are those of today, after the cut of the canal, the streets and the freeway. So these cameras hang in the air.
+The hill south of the brewery has the heights of today away from the brewery, after the cut of the canal, the streets and the freeway. Under FC and EL the model now raises it. Under FF it does not, so that camera hangs in the air.
 
 **FG is the best of the five.** `python3 -m seattle.fits.fit_tide_flats_1896` solves it by itself, from the court house, the spire of the academy and four corners of the freight depot. Half of the six marks lie within 1.1 px, and the worst is 2.6 px off. The eye comes out at -707, -1204 and -50.3, on the fill and near the height of a man above it. Any corner of the depot can be left out, and is then hit within 3.5 px. The spire carries the lens. Without it the eye moves by 34 m, and the spire is missed by 27 px.
 
@@ -51,5 +51,5 @@ The hill south of the brewery is 20 to 38 m too low in the model under FC and FF
 
 * FD sees over the brow of the hill, and in the scene the brow and three houses from Koch stand before the lower half of it. The place of the camera is not good enough to say which of the two is wrong.
 * The land that the dredges had made by 1901 behind the elevator, with its mills and sheds, in FD.
-* The sand of the South Canal, which covers the flats in FC. The scene has water there.
+* How much of the bare flats in FC was filled by the South Canal, and how much the tide had left dry.
 * The ground of the hill south of the brewery.

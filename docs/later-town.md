@@ -36,7 +36,7 @@
 
 **Newell's mill in South Seattle** is fitted to EK of about 1902. `seattle/fits/fit_newell.py` solves the camera and the heights, and `src/later/landmarks/newell-mill.js` has the mill, its sheds and its planing mill. [Its page](research/newell-mill.md) has the measurements, the date and the guesses.
 
-**The Bay View Brewery** and the trestle of the South Canal are fitted to EL, EM and EN of about 1900 to 1902. `seattle/fits/fit_bay_view.py` solves the three cameras together, `src/later/landmarks/bay-view.js` has the models and `data/later/ground/yards-south-seattle.json` the terrace under them. [Its page](research/bay-view-brewery.md) has the measurements and the guesses.
+**The Bay View Brewery** and the trestle of the South Canal are fitted to EL, EM, EN and FC of about 1900 to 1902. `seattle/fits/fit_bay_view.py` solves the cameras together, `src/later/landmarks/bay-view.js` has the models, and `seattle/fits/bay_view_ground.py` writes the yard and the hill into `data/later/ground/yards-south-seattle.json`. The walls and heights of the brewery are measured. The shape of the hill away from the two cameras on it is a guess. [Its page](research/bay-view-brewery.md) has the measurements and the guesses.
 
 **The hollow below the Denny Hotel**, from Sixth to Ninth between Pike and Olive, is measured in CT of about 1892. 45 houses have their heights from it, and `src/later/landmarks/denny-swale-1892.js` has models of sixteen, the Seattle Steam Candy Company and the First Unitarian Church among them. [Its page](research/denny-swale-1892.md) has the camera, the table and the guesses.
 
