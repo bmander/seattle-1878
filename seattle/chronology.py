@@ -462,6 +462,12 @@ def apply(info):
         thing['life'] = [start, None if end is None or END <= end < 1895 else end]
     foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if (row[0] not in ('Stump', 'Log', 'Snag') or shown(*row[1:3]))
                and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
+    # The viewer knows a tree by its spot, so what stands on one spot falls together.
+    spot = lambda i: tuple(info['foliage'][i][1:3])
+    first = {}
+    for i, when in foliage:
+        first[spot(i)] = min(when, first.get(spot(i), when))
+    foliage = [[i, first[spot(i)]] for i, _ in foliage]
     raw = gzip.decompress((PUBLIC/'grounds.bin').read_bytes())
     trees = json.loads(raw[:raw.index(b'\n')])['trees']
     campus = [[t[1], t[2], when] for t in trees if (when := felled(*t[1:3]))]
