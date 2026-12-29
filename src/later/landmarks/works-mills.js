@@ -267,7 +267,6 @@ register("yesler-mill-1884", (kit, record, plan) => {
   const { w, d } = plan.q, f = mill(kit, { foot: "boards", first: 3.9 }), v = d / 2 - 5.6;
   const m = hall(kit, { at: [0, v], size: [w, 11.2], high: 8.3, rise: 3.6, along: "u", facade: { ...f, bays: 12 }, end: { ...f, bays: 3, attic: 2 }, over: 0.6 });
   const low = { ...f, storeys: 1, first: 3.9 }, wing = hall(kit, { at: [-w / 2 + 7, -d / 2 + 4], size: [14, 8.2], high: 3.9, rise: 2.1, facade: { ...low, bays: 4 }, side: { ...low, bays: 2 }, skip: ["back"] });
-  leanTo(kit, [-w / 2 + 15.5, v - 5.6], [-w / 2 + 31, v - 5.6], { out: 7, high: 5.4, low: 3.2, facade: { ...f, bays: 4 } });
   // CA of 1882 has the stack before the south wall, slender and little higher than the ridge, and no roof
   // before the west half of that wall above 6 m.
   pipe(kit, [7.7, -2], 3.6, 13.6, { wide: 0.75, guys: 4, low: 3.8 });
@@ -284,7 +283,11 @@ register("mechanics-mill", (kit, record, plan) => {
   // Iron on studding, sashes and doors made on two floors, an inclined way to the upper one.
   onDeck(kit);
   const { w, d } = plan.q, f = mill(kit, { on: "corrugated", paint: "tin", trim: "weathered", window: "cottage", foot: "boards", first: 4.2 });
-  const m = hall(kit, { size: [w, d], high: 7.8, rise: 4, along: "u", facade: { ...f, bays: 8 }, end: { ...f, bays: 4, attic: 2 }, skin: "tarroof/tin", over: 0.45 });
+  const m = hall(kit, { size: [w, d], high: 8.4, rise: 4.6, along: "u", facade: { ...f, bays: 8 }, end: { ...f, bays: 4, attic: 2 }, skin: "tarroof/tin", over: 0.45 });
+  // The gable over the head of the incline, which CQ shows above the roof of the Ocean Dock.
+  const g = w * 0.12, y0 = -d / 2 - 0.12, y1 = -d / 2 + 6.2;
+  kit.plane([[g - 7, y0, 8.3], [g + 7, y0, 8.3], [g, y0, 11.3]], "corrugated/tin");
+  for (const s of [-1, 1]) kit.plane([[g + s * 7.4, y0 - 0.4, 8.2], [g, y0 - 0.4, 11.45], [g, y1, 11.45], [g + s * 7.4, y0 + 0.4, 8.2]], "tarroof/tin");
   const back = hall(kit, { at: [-w / 2 + 4, d / 2 + 4], size: [12, 8], high: 3.8, rise: 1.8, along: "u", facade: { ...f, storeys: 1, first: 3.8, bays: 3 }, skip: ["front"], skin: "tarroof/tin" });
   pipe(kit, [-w / 2 + 1, d / 2 + 4], back.top - 0.3, 20, { wide: 1.1, guys: 5, low: 3.8 });
   slider(kit, m.path[0], m.path[1], 6, { wide: 3, high: 3.4, skin: "weathered" });

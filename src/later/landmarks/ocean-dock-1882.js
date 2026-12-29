@@ -7,6 +7,11 @@ import { register } from "./index.js";
 import { corners } from "../build.js";
 import { onDeck, slider } from "./works-parts.js";
 
+// Heads of piles stand still, and their feet stay at the water at every tide. The water near the eye is clear, and
+// one would see a pile go on below it.
+const SEA = -54.65;
+export const wading = (kit, draw) => kit.afloat(draw, (z) => (z < SEA + 0.15 - kit.oz ? 1 : 0));
+
 const old = (kit) => kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards", corners: false, lit: 0 });
 
 register("cps-shed-1882", (kit, record, plan) => {
@@ -72,10 +77,10 @@ register("cps-works-1882", (kit) => {
       }
     }
   });
-  const pale = "timber/canvas", grey = "timber/weathered", foot = -4.65;
+  const pale = "timber/canvas", grey = "timber/weathered";
   const beam = (p, q, z = -0.2, wide = 0.3, skin = grey) => kit.beam([...p, z], [...q, z], wide, 0.36, skin);
   // Piles belong to the fine parts: the shell is drawn before the water, which would not cover them.
-  const pile = ([u, v], top = -0.35, r = 0.17, skin = pale) => kit.fine(() => kit.beam([u + 0.1 * (kit.rand() - 0.5), v, foot], [u, v, top], 2 * r, 2 * r, skin));
+  const pile = ([u, v], top = -0.35, r = 0.17, skin = pale) => kit.fine(() => wading(kit, () => kit.beam([u + 0.1 * (kit.rand() - 0.5), v, SEA - kit.oz], [u, v, top], 2 * r, 2 * r, skin)));
   // The west side: a cap on its piles, joists from the cap to the planks, five tall fenders.
   beam([WEST, NORTH - 0.6], [WEST, -34], -0.52, 0.34, pale);
   for (const v of PILES_W) pile([WEST, v]);

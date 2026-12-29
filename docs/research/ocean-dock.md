@@ -1,6 +1,6 @@
 # The Ocean Dock, the City Dock and the wharves of 1882 and 1888 · BW, CQ and CA
 
-Compare [BW](http://127.0.0.1:3000/?photo=BW), [CQ](http://127.0.0.1:3000/?photo=CQ) and [CA](http://127.0.0.1:3000/?photo=CA). BW and CQ show the docks of the Columbia & Puget Sound railroad in the spring of 1888, a year before they burned. CA shows the same water in the late summer of 1882, with the City Dock being built in front and the old wharves with their sheds behind. CW, of 1890, has a page of its own, `new-docks-1890.md`.
+Compare [BW](http://127.0.0.1:3000/?photo=BW), [CQ](http://127.0.0.1:3000/?photo=CQ) and [CA](http://127.0.0.1:3000/?photo=CA). CQ, of 1887, and BW, of the spring of 1888, show the docks of the Columbia & Puget Sound railroad before they burned in June 1889. CA shows the same water in the late summer of 1882, with the City Dock being built in front and the old wharves with their sheds behind. CW, of 1890, has a page of its own, `new-docks-1890.md`.
 
 ## The cameras
 
@@ -39,6 +39,19 @@ BS, by the same photographer from the same wharf, was solved from other points a
 
 The names on the roofs, the doors to the west, the outer piles one by one, the freight cars, the rails, the fences round the pool in the yard and the vessels are read in the two pictures. The ship in the slip is 70 m long.
 
+## Behind the docks in CQ
+
+| What | Size |
+|---|---|
+| Mechanics Mill, LW0060 | ridge 13 m over the deck, and a gable 14 m wide over the head of the incline |
+| Commercial Mill No. 2, CO0214 | ridge 10 m |
+| Commercial Mills, CO0203 | ridge no higher than 10 m. Steam hides its middle. |
+| Baxter's hay warehouse, CO0805, and the one beside it, CO0804 | eaves 5.9 m and ridge 11 m; ridge 8.5 m |
+| Seattle Feed Mills, CO0007 | eaves 4 m, ridge 6.3 m, with the gable to the west |
+| Young Men's Christian Association, CO0019 | white, cornice at −32.8, five windows over three to the south, two verandahs under two gables at the back |
+
+A pixel of CQ is 23 to 48 cm at these distances.
+
 ## What was measured in CA
 
 | What | Size |
@@ -49,10 +62,16 @@ The names on the roofs, the doors to the west, the outer piles one by one, the f
 | Shed behind them, VR0011 | its west side only |
 | City Dock being built, VR0013 | planks 18 m wide and 66 m long, open joists for 4 m along the west side, beams on piles to the east, pile drivers 11 to 15 m high |
 
+| Yesler & Co.'s mill, LW0059 | eaves 8.0 m, ridge 11.8 m, one slender stack before its south wall |
+| Seattle Boiler Works, CO0602 | a square front of two floors, 6.0 m, beside a wall of boards 6.9 m high |
+| Hide store, CO0606 | the same wall of boards goes on, with a white corner of 5.6 m |
+| Machine shop, CO0610, and sash factory, CO0615 | 5.5 m with a level top; eaves 4.0 m and ridge 6.1 m |
+
 The deck of the old wharves comes out at −52.8, and that of Yesler's wharf in BW and CQ about a metre below the −51.6 of the scene.
 
 ## Dates
 
+- CQ is of 1887. The Clayton Block shows both its sides, where the store of Toklas and Singerman, with 1887 on its front, would hide it. The two iron warehouses at the foot of Columbia Street, CO0393 and CO0398, would hide the long shed at Marion Street, and it is in full view. The Excelsior Works, CO0065, and the house at 1109 Front, PK0878, would stand before the Y.M.C.A. and the cracker factory. All five are on the map of April 1888. The scene has them from the end of 1887, which is a guess within these bounds.
 - The old wharf south of Yesler's still stood in the late summer of 1882, with other sheds than in 1880. The scene keeps it to the spring of 1883. That month is a guess.
 - The warehouse of 1878, S1545, is gone in CA. The one that the map of 1884 has at its place is a new record, VR0012.
 - The shed at the foot of Main Street, S1557, is gone in CA.

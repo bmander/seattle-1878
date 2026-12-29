@@ -61,7 +61,11 @@ function gabled(kit, plan, { high, rise, over, eaves, door, wide, tall, shut, pa
 }
 
 register("colman-hay-warehouse", (kit, record, plan) => {
-  const { w } = plan.q, it = gabled(kit, plan, { high: record.wall, rise: record.rise, over: 0.45, eaves: 0.27, door: 0, wide: 3.6, tall: 3.5, shut: true });
+  // CF shows two plain leaves in the west gable, not quite shut at the north end.
+  const { w } = plan.q, it = gabled(kit, plan, { high: record.wall, rise: record.rise, over: 0.45, eaves: 0.27, door: 0, wide: 3.5, tall: 3.5 });
+  const p = kit.onWall(it.path[0], it.path[1]), m = w / 2;
+  for (const [l, r] of [[m - 1.42, m + 0.16], [m + 0.19, m + 1.78]]) kit.bar(p, l, r, 0, 3.48, 0.07, "boards/weathered");
+  kit.bar(p, m - 1.75, m + 1.8, 3.5, 3.6, 0.12, "plain/black");
   slider(kit, it.path[2], it.path[3], w / 2, { wide: 3.6, high: 3.5, skin: "weathered" });
 });
 
@@ -82,17 +86,20 @@ register("marion-long-shed", (kit, record, plan) => {
 // What lay on the dock between the two sheds. at the middle of the record is the tallest pile.
 register("marion-lumber", (kit) => {
   onDeck(kit);
-  const piles = [[-5, -12, 6, 2.05], [1.4, -12, 6, 1.9], [7.2, -12.2, 4.8, 1.5], [-5, -6, 6, 2.1], [1.5, -6, 6, 1.8], [-5, 0, 6.4, 2], [1.6, 0.2, 5.4, 1.6], [-5, 6.4, 5, 1.5], [0.8, 7, 5, 1.3]];
+  const piles = [[-5, -12, 6, 2.4], [1.4, -12, 6, 2.3], [7.2, -12.2, 4.8, 1.6], [-5, -6, 6, 2.1], [1.5, -6, 6, 1.8], [-5, 0, 6.4, 2], [1.6, 0.2, 5.4, 1.6], [-5, 6.4, 5, 1.5], [0.8, 7, 5, 1.3]];
   for (const [u, v, long, high] of piles) {
     lumber(kit, [u, v], { long, wide: 2.6, high });
     if (u || v) kit.solid(u - long / 2, v - 1.3, u + long / 2, v + 1.3);
   }
-  // Loose pale planks lie over the nearest piles and slope to the south.
-  for (let i = 0; i < 9; i++) kit.beam([-8 + i * 1.1, -13 + kit.between(-0.6, 0.6), 2.2 - i * 0.05], [-2.4 + i * 1.1, -12.6 + kit.between(-1, 1), 2.12 - i * 0.09], 0.3, 0.07, pale);
-  // A heap of shingles at the south-west corner, behind a pale beam.
-  kit.box([15, -13, 0], [19.9, -9, 0.35], "roof/weathered", { under: true });
-  kit.hip([15, -13, 19.9, -9], 0.35, 1.1, { over: 0, skin: "roof/weathered", trim: "weathered" });
-  kit.box([15, -13.7, 0], [19.9, -13.3, 0.36], "plain/cream", { under: true });
+  // Loose planks lie askew over the nearest piles and slope to the south, the first of them pale.
+  for (let i = 0; i < 9; i++) kit.beam([-8 + i * 1.1, -13 + kit.between(-0.6, 0.6), 2.6 - i * 0.05], [-2.4 + i * 1.1, -12.6 + kit.between(-1, 1), 2.5 - i * 0.09], 0.3, 0.07, pale);
+  kit.fine(() => { for (let i = 0; i < 16; i++) { const u = -8 + i * 1.05, z = i < 12 ? 2.45 : 1.75; kit.beam([u, -13.2 + kit.between(-0.5, 0.5), z + kit.between(-0.15, 0.2)], [u + kit.between(1.5, 4), -12 + kit.between(-1.2, 1.4), z + kit.between(-0.1, 0.45)], 0.24, 0.06, old); } });
+  // A low dark heap behind a pale beam before the open door of the next shed, and a crate east of it.
+  const q = corners([12.6, -13, 19.6, -9]), t = corners([14.2, -12.4, 18.6, -9.8]);
+  q.forEach((c, i) => kit.quad([...c, 0], [...q[(i + 1) % 4], 0], [...t[(i + 1) % 4], 1.35], [...t[i], 1.35], "timber/pile"));
+  kit.quad(...t.map((c) => [...c, 1.35]), "timber/pile");
+  kit.box([14.4, -13.7, 0], [19.9, -13.3, 0.3], "plain/cream", { under: true });
+  kit.box([20.6, -12.6, 0], [22.5, -11, 1.25], "boards/weathered", { under: true });
 });
 
 // The flag of the United States on a pole, out to the south-east. top is the head of the hoist.
@@ -378,16 +385,37 @@ register("columbia-landing-float", swims((kit, record, plan) => {
   });
 }));
 
-// The tall piles that kept ships off the dock before the hay warehouse. They stand 0.9 m above
-// the planks. at gives each as metres east and north of the first.
+// The tall piles that kept ships off the dock before the hay warehouse, each measured in CF with its
+// lean: metres north at the head and at the water, and the height of the head. All of it goes
+// under the water, so it is drawn with the fine parts, which the water covers.
+const WEST = [[-326.65, -326.45, -50.8], [-327.0, -327.1, -50.7], [-327.5, -327.6, -50.9], [-329.15, -328.85, -50.75], [-329.45, -329.35, -50.7], [-331.8, -331.4, -50.7], [-336.55, -336.45, -50.7], [-338.35, -338.45, -50.75], [-339.0, -338.7, -50.85], [-340.5, -340.05, -51.35], [-340.85, -340.65, -50.75], [-342.25, -342.0, -50.85], [-342.85, -342.7, -50.5], [-343.25, -343.3, -50.45]];
+// The same on the south side, metres east.
+const SOUTH = [[-486.4, -486.4, -50.75], [-483.9, -483.9, -50.6], [-480.7, -480.7, -50.7], [-477.5, -477.4, -50.55], [-474.5, -474.5, -50.7], [-471.5, -471.5, -50.8], [-468.3, -468.15, -50.75], [-467.7, -467.5, -50.75], [-464.8, -464.55, -50.65], [-461.3, -461.25, -50.9], [-455.7, -455.4, -50.7], [-455.1, -455.0, -50.7], [-452.5, -452.4, -50.8]];
 register("marion-fenders", (kit) => {
-  const sea = water(kit), west = [326.9, 327.6, 329.3, 329.9, 331.8, 333.4, 336.5, 338.4, 338.9, 340.6, 342.3, 343.1], south = [486.4, 483.9, 480.7, 477.5, 474.5, 471.4, 467.9, 465];
-  const x = kit.ox, y = kit.oy;
-  const stand = (u, v, k) => kit.cylinder([u, v], sea, (k % 3 ? 0.9 : 1.05) + (k % 2) * 0.08, 0.2, 0.17, { sides: 7, skin: old });
-  west.forEach((v, k) => stand(-488.25 - x, -v - y, k));
-  south.forEach((u, k) => stand(-u - x, -343.75 - y, k));
-  // A beam behind them on the west, with a step in it where the bay shows below the planks.
-  kit.fine(() => { for (const z of [-0.35, -1.6]) kit.beam([-488.15 - x, -326 - y, z], [-488.15 - x, -343.6 - y, z], 0.16, 0.26, old); });
+  onDeck(kit);
+  const sea = water(kit) - 0.02, X = -488.25 - kit.ox, Y = -343.75 - kit.oy, at = (y) => y - kit.oy, up = (z) => z - kit.oz, e = (x) => x - kit.ox;
+  kit.fine(() => wading(kit, () => {
+    WEST.forEach(([top, foot, z], i) => kit.beam([X, at(foot), sea], [X, at(top), up(z)], 0.36 - 0.05 * (i % 3), 0.34, old));
+    SOUTH.forEach(([top, foot, z], i) => kit.beam([e(foot), Y, sea], [e(top), Y, up(z)], 0.38 - 0.05 * (i % 3), 0.34, old));
+    // The beam at the edge of the planks, one below it, and those along the south side.
+    kit.beam([X + 0.3, at(-326), up(-51.75)], [X + 0.3, at(-343.6), up(-51.75)], 0.18, 0.46, old);
+    for (const z of [-51.55, -52.2]) kit.beam([X + 0.2, Y + 0.25, up(z)], [e(-451), Y + 0.25, up(z)], 0.16, 0.26, old);
+    // A landing near the water in the bay before the door: two posts, a ledge, and a slope that goes up behind it.
+    for (const y of [-333.3, -335.9]) kit.beam([X + 0.1, at(y), up(-54.3)], [X + 0.1, at(y), up(-51.7)], 0.2, 0.2, old);
+    kit.beam([X, at(-331.7), up(-54.28)], [X, at(-336.2), up(-54.28)], 0.5, 0.35, old);
+    const p = [[X + 0.3, at(-333.3), up(-54)], [X + 0.3, at(-335.9), up(-52.85)], [X + 2.6, at(-335.9), up(-52.85)], [X + 2.6, at(-333.3), up(-54)]];
+    kit.quad(...p, "deck/weathered"); kit.quad(...p.slice().reverse(), "deck/weathered");
+    kit.quad([X + 0.3, at(-335.9), up(-54.1)], [X + 0.3, at(-333.3), up(-54.1)], [X + 0.3, at(-333.3), up(-54)], [X + 0.3, at(-335.9), up(-52.85)], "boards/weathered");
+    // A white pole north of the warehouse.
+    kit.beam([e(-480), at(-320.6), 0.02], [e(-480), at(-320.6), up(-49.2)], 0.22, 0.22, "plain/white");
+  }));
+  // A pale heap on the planks south of the door. What it was cannot be told.
+  const heap = (l, f, r, b, h, d, skin) => {
+    const q = corners([l, f, r, b]), t = corners([l + d, f + d, r - d, b - d]);
+    q.forEach((c, i) => kit.quad([...c, 0], [...q[(i + 1) % 4], 0], [...t[(i + 1) % 4], h], [...t[i], h], skin));
+    kit.quad(...t.map((c) => [...c, h]), skin);
+  };
+  heap(X + 0.5, at(-343.2), X + 2.9, at(-337.3), 1.1, 0.55, "coal/canvas");
 });
 
 register("columbia-hull", (kit, record, plan) => {

@@ -25,7 +25,7 @@ register("cps-boiler-works", (kit, record, plan) => {
     kit.bar(p, at - wide / 2 - 0.14, at + wide / 2 + 0.14, sill - 0.14, sill + high + 0.14, 0.06, "plain/white");
     kit.quad(p(at - wide / 2, sill, 0.07), p(at + wide / 2, sill, 0.07), p(at + wide / 2, sill + high, 0.07), p(at - wide / 2, sill + high, 0.07), "plain/black");
   };
-  kit.fine(() => { window(1.3, 3.7, 0.85, 1.4), window(3.8, 3.7, 0.85, 1.4), window(1.2, 0.8, 1.2, 1.3), window(4.1, 0.05, 1, 2.1); });
+  for (const place of [[1.3, 3.7, 0.85, 1.4], [3.8, 3.7, 0.85, 1.4], [1.2, 0.8, 1.2, 1.3], [4.1, 0.05, 1, 2.1]]) window(...place);
   // The tall wall of boards.
   const wall = [[s, -d / 2], [s + 4.8, -d / 2], [s + 4.8, x], [s, x]];
   wall.forEach((a, i) => kit.wall(a, wall[(i + 1) % 4], 6.9, boards(kit, { storeys: 1, first: 6.9 })));
