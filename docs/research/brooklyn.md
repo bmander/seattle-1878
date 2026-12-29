@@ -2,7 +2,7 @@
 
 [Brooklyn from Denny Hall, DL](http://127.0.0.1:3000/?photo=DL) · [The Latona Bridge, DM](http://127.0.0.1:3000/?photo=DM)
 
-James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay that he had cleared that year. Latona, to the west of it, was platted in October 1889, and Ravenna lay up the railway to the north-east. The Latona Bridge tied them to the town in 1891, and the electric cars came over it in 1892. The university moved here in 1895 and gave the district its later name. The timeline ends in 1893, before that.
+James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay that he had cleared that year. Latona, to the west of it, was platted in October 1889, and Ravenna lay up the railway to the north-east. The Latona Bridge tied them to the town in 1891, and the electric cars came over it in 1892. The university moved here in 1895 and gave the district its later name. The timeline runs to the summer of 1903.
 
 ## The photographs
 
@@ -10,7 +10,7 @@ James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay
 |---|---|---|
 | [View from the belfry of Denny Hall](https://pauldorpat.com/2013/06/29/seattle-now-then-the-latona-bridge/), DL. Another print is [UW seattle 1369](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1369) | about 1896 | the places of 41 houses in Brooklyn, one by the bridge, the bridge, the poles of the car line |
 | [The Latona Bridge](https://pauldorpat.com/2013/06/29/seattle-now-then-the-latona-bridge/), DM, lent to Paul Dorpat by Ron Edge | before July 1891 | the bridge, the house beside it, firs and stumps |
-| [The bridge with electric cars](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/451) and [from the side](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/3464) | about 1892 and 1895 | the piles and the trusses |
+| The same picture in the library of the university, [seattle 451](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/451), and at MOHAI, [3464](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/3464) | before July 1891 | nothing more. Both are smaller prints of DM and not views of their own |
 | [Latona School and a class](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/965), and [the school in 1900](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/7046) | about 1891, 1900 | the front, the porches, the lantern |
 | [Ravenna](https://digitalcollections.lib.washington.edu/digital/collection/warner/id/317) by Warner | between 1891 and 1895 | the curve of the railway, the station, the flour mill, the Seattle Female College |
 | [Wreck of a train near Latona](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1636) | 20 August 1894 | the railway at the edge of the water |
@@ -22,31 +22,33 @@ Later pictures were looked at for comparison and not used: the panoramas of [190
 
 ## The two cameras
 
-`python3 -m seattle.fits.fit_brooklyn` solves both.
+`python3 -m seattle.fits.fit_brooklyn_1908` solves both at once, with one bridge for the two pictures and with [Baist's atlas of 1908](https://storage.googleapis.com/seatimemap/1908/19/84012/182995.png). `fit_brooklyn.py` has the marks on the shores and the first solutions.
 
 | | DL, from Denny Hall | DM, the bridge |
 |---|---|---|
-| Camera, x, y, z | 4653.2, 3698.2, 28.2 | 3495.6, 4059.4, −32.2 |
-| Good to | 7 m, height 2 m | 7 m across, 21 m along the view |
-| Field of view | 29.4° | 42.2° |
-| Held by | the shores of Portage Bay and Lake Union, the skyline of Queen Anne Hill, Duwamish Head, the fence on Fifteenth Avenue, the place of the belfry | the bridge, the ground of the scene below the camera |
-| Error at 900 px wide | 3.1 px | 1.5 px |
+| Camera, x, y, z | 4648.8, 3706.2, 27.1 | 3459.7, 4118.3, −25.5 |
+| Good to | 4 m, height 1 m | 13 m across, 45 m along the view, height 5 m |
+| Field of view | 29.3° | 37.6° |
+| Held by | the shores, the skyline of Queen Anne Hill, the place of the belfry, three houses of the atlas, the span of the bridge | the bridge, the hotel in the atlas, the ground of the scene |
+| Error at 900 px wide | 2.9 px, before 3.1 | 1.2 px, before 1.5 |
 
-The first camera of DL had a field of 39.5°. It rested on the near shore, the bridge and the fence, and fitted them to 1.4 px, but Queen Anne Hill came out some 26 px too low, the far shore of Lake Union 14 px too low and the point of the later gas works 37 px off to the side. Its mistake was at the south end of the bridge: the trestle runs on over the land there, and the place where it begins was taken for the shore. The water ends 40 px farther right.
+The atlas is tied to the ground at 26 crossings. In Brooklyn its avenues lean by 2.6° against those of today, up to 10 m, and that was taken out before a house was read off.
 
-The camera now rests on what is far away and has not moved. The skyline of the hill fits to 2 px with trees of 4 m on it, the far shores to 3 px. The point of the gas works is still 13 px off. The shore there was filled for the works, so that may be the shore and not the camera. The span of the bridge was not used and tests the solution. It comes out 35 m long, and 37 m in DM. The first camera made it 44.
+Three houses of DL are tied to it: the white farmhouse, the Italianate house and the large hipped house on Brooklyn Avenue. Each was left out in turn, and the camera from the rest puts its corners 1 to 8 px from the picture, where 1 px is about 25 cm. Only the far corner of the hipped house is worse, by 16 px. The atlas draws that house deeper than DL shows it. The match of the other houses was tried and is no better than chance, so they keep the places of their lines of sight.
 
-The height of the camera rests on the fence. Without it the far view allows 26 to 40 m, with a field between 28.6° and 32°, and Queen Anne Hill stays in its place.
+Not used for the camera: the fence on Fifteenth Avenue, which comes out 1 to 4 px off. The point of the later gas works has almost no weight and is now 3 px off. It was 13.
 
-`python3 -m seattle.fits.fit_brooklyn houses` sets the houses on the ground along their lines of sight. With the new camera they are a fifth smaller than before and stand 15 to 80 m from their first places, and three at the shore 140 to 190 m. Sixteen of them are moved along the line of sight, out of a street or off the water, most by less than 20 m. NS1225 beside the bridge stays where it was, since it goes with the bridge.
+`fit_brooklyn_1908 houses` sets the houses on the ground, `bridge` writes the bridge and the hotel, and `yards` the fences, paths and trees. The three houses in the atlas are good to 4 m, the others to 10 m near the camera and 20 m at the shore. Some are moved along their line of sight, out of a street or off the water. NS1225 beside the bridge was not measured again.
 
 ## The bridge
 
-Koch draws it in December 1890, and [it was dedicated on 1 July 1891](https://www.historylink.org/File/20389). It ran 256 m from shore to shore, on the line of the present Sixth Avenue Northeast. DM gives a deck 11 to 12 m wide with trusses 5.8 m high above it. The span is 35 m long in DL and 37 m in DM, and the scene has 44. The deck climbs from 6 m above the lake in the north to 11.8 m at the south end of the span, and falls again to the shore.
+Koch draws it in December 1890, and [it was dedicated on 1 July 1891](https://www.historylink.org/File/20389). The atlas gives its direction and north end. DL gives the place of the span, which begins 50 m from the south shore and is 37 m long. The deck is about 14 m wide between its rails and the trusses are 6.8 m high, in five panels. Two dark towers of piles stand under the ends of the span in DL. DM does not show them clearly, and they may be later.
 
-The bridge of the scene is still the one of the first camera of DL, and so is the camera of DM. In DL the span now stands some 80 px too far right. It should begin about 48 m from the south shore and not 107, with its deck about 8 m above the lake. DM can be solved that way too, and fits better, but then the north shore at the bridge lies some 60 m south of that of the scene, and the house beside the bridge with it. The two pictures alone do not settle that shore.
+The height of the deck is a choice between two readings. The first solution had 11 to 12 m over the lake. It rested on two marks in DM, taken for the water at the piles under the span. With them DL has the deck 3 to 5 px lower than DM. Without them the two agree to 1.5 px, both errors fall, and the deck stands 8.5 to 8.9 m over the lake. The marks are now taken for the lower ends of reflections. A pile does change its tone higher up in DM, but some 18 px of 2000 lower than the new solution has the water, so this is likely and not proved.
 
-Beside its north end stood a house of two storeys, about 22 by 8 m, its north side bare boards and its west side white. Koch has a large building there too. That it was a hotel is a guess. Its line is that of Clough Street, now Fifth Avenue Northeast, and DM shows rough ground there, so the street stops at the railway in the scene.
+The hotel tests the camera of DM. The atlas draws a long house called Hotel beside the head of the bridge. DM by itself puts the middle of the house 1.5 m from it, 25 by 8.4 m and turned by the same angle to 1°. The atlas had a small weight in the solution, so the test is not quite free. The house is a hotel by the atlas of 1908. That it was one from the start is a guess. Clough Street, now Fifth Avenue Northeast, stops at the railway in the scene, since DM shows rough ground in its line.
+
+The hill south of the bridge does not fit DM: as high as the scene has it, it is up to 27 px of 2000 off. Three of the firs measured there would stand in the lake and were left out.
 
 ## The streets
 
@@ -66,28 +68,39 @@ The names of Brooklyn are from [HistoryLink](https://www.historylink.org/File/33
 
 | Record | Building | From the pictures | Guessed |
 |---|---|---|---|
-| NS1002 | House at the bridge | place, size, north and west sides, sheds, privy | that it was a hotel, the south and east sides |
+| NS1002 | Hotel at the bridge | size, north and west sides, sheds, privy. The place is from the atlas | that it was a hotel from the start, the south and east sides |
 | NS1211 | Trusses of the bridge | all but the thickness of the timbers | |
 | NS1212 | Latona School | front, porches, lantern | the side of the street, the back, the month it opened |
 | NS1213 | Seattle Female College | the place and the large gables | size and plan |
 | NS1214 | Water tower at Brooklyn Avenue and 47th | none, the crossing is from HistoryLink | how it looked |
-| NS1215 | White farmhouse, Brooklyn | place, size, north-east side | the sides away from the camera |
-| NS1216 | Italianate house beside it | place, size, dormers | the same |
+| NS1215 | White farmhouse, Brooklyn | size, heights, the low wing before it, the shed, windows. The place is from the atlas | the sides away from the camera |
+| NS1216 | Italianate house beside it | size, dormers. The place is from the atlas | the same |
+| NS1230 | Large hipped house | size, heights, porch, north wing. The place is from the atlas | the same |
+| NS1220, NS1221 | Two stores with flat tops | place, size, tones, upper windows, awning | the shop fronts, the back |
+| NS1226, NS1235 | House with a tall gable, cottage with three windows | place, size, the east side | the other sides |
+| VX0200, VX0201 | Building with a blank wall, a small dwelling, both at the shore | place, rough size | what they were |
+| VX0202 | First Congregational Church, 4125 Brooklyn Avenue | [the photograph](https://pauldorpat.com/2014/07/12/seattle-now-then-a-brooklyn-home-taken-for-the-cleaners/): two gables, tower, belfry. Place and plan are from the atlas | the year, the north and west sides |
+| VX0203 | House at 45th Street and Brooklyn Avenue | [the photograph of 1898](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3761): east and south sides. Place and size are from the atlas | the colour, the other sides, the year |
 | NS1012, NS1217 to NS1255 | Other houses of DL | place, rough size, roof | everything else |
 | NS0604 | Ravenna station | roof and platform | the place, good to 40 m |
 | NS0605 | Ravenna flour mill | front and east side | the place, good to 50 m, and the wing |
 
-The six models are in `src/later/landmarks/portage-bay.js`, the records in `data/later/records/north-shore.json`. The houses of Latona that only Koch shows were moved between the streets of the plat, up to 24 m from where a plain reading of his print puts them. The houses of Ravenna stand where that reading puts them, which can be 100 to 250 m off out here.
+The models are in `src/later/landmarks/portage-bay.js` and `brooklyn.js`, the records in `data/later/records/north-shore.json`. The houses of Latona that only Koch shows were moved between the streets of the plat, up to 24 m from where a plain reading of his print puts them. The houses of Ravenna stand where that reading puts them, which can be 100 to 250 m off out here.
 
 Koch is the last to show most of Latona and Ravenna. Nothing shows that these houses went, and DL has many there, so they stay to the end of the timeline.
 
-DL is three years later than the timeline. Few houses were built after the panic of 1893, so nearly all that it shows are in the scene, each with a start drawn by chance between 1891 and 1893. How many of them were there by then is not known.
+DL is of about 1896. Few houses were built after the panic of 1893, so each has a start drawn by chance in the years before it. How many of them were there by 1893 is not known.
+
+DL also gives the fence of two rails on Fifteenth Avenue, a pale fence of boards, the path and the boardwalk up to Denny Hall, the firs and stumps on the slope and the trees at the shore. The four firs nearest to the camera have their feet hidden, so how far away they stand is a guess. NS0992 in Latona, which only Koch shows, was moved 27 m, since DM has open ground where it stood.
 
 ## Left out and open
 
-- The place of the span and the north shore at the bridge, see above.
-- The fence along Fifteenth Avenue in DL. It may be that of the campus and so later than 1894.
-- The first Congregational chapel of Brooklyn, at 4125 Brooklyn Avenue. When it was built is not certain.
+- The height of the bridge over the lake, see above.
+- Buildings at the north end of the bridge in DL, too small to measure.
+- The poles in DL. Six were measured, 4 to 7 m high, but not set. Which line they belong to is not known.
+- The boat houses, the wood piles and the track beside 41st Street in DL.
+- [Brooklyn Avenue about 1905](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3692) and [Latona and Brooklyn in 1902](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/214) were looked at. Neither has a camera here.
+- When the Congregational church was built. The congregation dates from 1890.
 - Lincoln Avenue, now Northeast 42nd Street, in Latona. The plat has it, but Koch shows only one street that way.
 - The electric cars do not run yet. The line has tracks, poles and wires, but [its way out of the town](street-railways.md) needs a better route first.
-- The hill of the campus is as empty as in Koch. What stood there before 1894 is not known here.
+- The hill of the campus before 1894. What stood there is not known here.
