@@ -60,6 +60,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the brush, trees, fences and poles, read from photographs BG and BD.
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
+- `yards-south-seattle-mill.json`: the poles, the trestles over the flats and the narrow trestle at Spokane Avenue, read from
+  photograph FF. `python3 -m seattle.fits.fit_south_seattle_flats --write` makes the whole file.
 - `yards-grant-street.json`: bare piles, a narrow trestle, planks and the deck of the south row, read from
   photographs EU, EV and EW. Also the railroad beside Spokane Avenue, from FF.
 - `yards-alki.json`: the pier, the field, the orchard and the stumps of Alki Point. Its roads and Spokane Avenue are in `streets.json`.

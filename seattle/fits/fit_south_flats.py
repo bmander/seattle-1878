@@ -62,12 +62,16 @@ AVENUE, AVENUE_MAP, FAR_SHORE = ((300, 270), (325, 262.5), (348, 255.5)), ((-146
 # Two rows of single piles in the water, by their feet. Each has equal steps, and the way of the avenues on the map of 1908.
 NEAR_ROW, FAR_ROW, ROW_WAY = ((389, 280), (423, 280), (459, 280), (496, 280), (531, 280), (570, 280), (605, 280), (644, 280)), tuple((u, 250) for u in (430, 452, 474, 497, 521, 545, 569, 595, 620, 644, 668)), 58.3
 BENT, WATER, TRESTLE = 4.877, -54.65, -50.9
+# The map of 1908 lies some 20 m too far north here. Its blocks by Newell's mill show it, beside those of 1893 on which the mill stands.
+AVENUE_MAP = tuple((x-10.5, y-17) for x, y in AVENUE_MAP)
 # On the map of 1908 and seen in FF, but not in the fit: a place, and the pixel. None where only one way can be read.
 LEFT_OUT = {
-    'Box works, west corner': ((-1865.2, -3673.5, TRESTLE), (285, None)), 'Box works, north corner': ((-1822.3, -3643.1, TRESTLE), (385, None)),
-    'Railroad, where it leaves the avenue': ((-1900, -3530, TRESTLE), (422, 232)), 'Trestle over the flats, from the box works to the south': ((-2060, -3570, TRESTLE), (None, 221)),
+    'Seattle Box Company, south corner of its last shed': ((-1809.8, -3704.6, WATER), (287, 244)), 'Northern Pacific, left': ((-2022, -3551, TRESTLE), (None, 226.8)),
+    'Northern Pacific, right': ((-1887.8, -3337.1, TRESTLE), (None, 225)), 'First Avenue South, left': ((-2302.2, -3628.3, TRESTLE), (None, 220)),
+    'First Avenue South, right': ((-2027.8, -3219.2, TRESTLE), (None, 219.3)), 'Railroad, where it leaves the avenue': ((-1900, -3530, TRESTLE), (422, 232)),
     'Railroad, where it bends to the avenue': ((-1538.5, -3784.3, TRESTLE), (335, 280)), 'Railroad, where it meets Grant Street': ((-1400.8, -3809.7, TRESTLE), (632, 350)),
 }
+LEFT_OUT = {k: ((x-10.5, y-17, z), seen) for k, ((x, y, z), seen) in LEFT_OUT.items()}
 GROUPS = dict(harbour=('FD', 'FE'))
 GUESS = dict(FD=(-50, -2650, 45, 2.45, -.08, 0, 1420),
              FE=(-82, -2588, 37.5, 2.26, .02, 0, 1052))
@@ -176,7 +180,7 @@ def avenue():
         e += [[(level(q, u, q[10], wide)-v) for u, v in RAIL], [(level(q, u, -51.545, wide)-v)/1.2 for u, v in EDGE_FAR], [(level(q, u, -51.9, -wide)-v)/2 for u, v in EDGE_NEAR]]
         e += [[beside(q, p)/4 for p in AVENUE], [(seen(q, [FAR_SHORE[0]])[0][1]-FAR_SHORE[1])/2.5, q[5]/.02, (q[6]-890)/200, (q[10]+50.45)/.2]]
         return np.concatenate(e)
-    found = least_squares(misses, [-1255, -3860, -20, 2.80, -.095, -.02, 790, 7, 2.6, -42, -50.4, 14.6, -631, -3998, -452, -4000], x_scale=[20, 20, 5, .05, .03, .02, 50, 5, .2, 5, .3, .3, 10, 10, 10, 10], loss='soft_l1', max_nfev=300)
+    found = least_squares(misses, [-1270, -3880, -20, 2.80, -.095, -.02, 790, 27, 2.6, -22, -50.4, 14.6, -631, -3998, -452, -4000], x_scale=[20, 20, 5, .05, .03, .02, 50, 5, .2, 5, .3, .3, 10, 10, 10, 10], loss='soft_l1', max_nfev=300)
     q = found.x
     posts, bents = places(q)
     # Both numbers of a mark are wanted for the desk. The height of a post and of a pile is read off the line it stands on.

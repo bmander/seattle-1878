@@ -9,6 +9,7 @@
 // are turned to it, so u is x and v is y less the place of the record.
 import { register } from "./index.js";
 import lumber from "../../../data/south-seattle-mill.json" with { type: "json" };
+import flats from "../../../data/south-seattle-flats.json" with { type: "json" };
 
 const YARD = -0.64;
 const { tones } = lumber;
@@ -73,4 +74,60 @@ register("newell-rack", (kit) => {
     const p = strip.map(([x, y]) => [x - 67, y - 5, YARD + 0.05]), n = p.length / 2;
     for (let i = 1; i < n; i++) kit.quad(p[i - 1], p[n + i - 1], p[n + i], p[i], "tarroof/plank");
   }
+});
+
+// The flats at Spokane Avenue in photograph FF. data/south-seattle-flats.json is written by
+// seattle/fits/fit_south_seattle_flats.py. The records are not turned, and their floor is the water.
+const { water } = flats;
+
+// Bare piles, a little thinner at the top. Each leans a hand's breadth or so, which is a guess.
+function bare(kit, rows, cx, cy, thick = 0.42) {
+  for (const name of rows) for (const [x, y, top] of flats.piles[name]) {
+    const u = x - cx, v = y - cy, h = top - water, lean = [(kit.rand() - 0.5) * 0.05 * h, (kit.rand() - 0.5) * 0.05 * h];
+    kit.beam([u, v, -2.5], [u + lean[0], v + lean[1], h], thick, thick, "timber/pile");
+  }
+}
+register("spokane-piles", (kit) => {
+  const [cx, cy] = [-1650, -3700], { foot, top, arms } = flats.pole;
+  bare(kit, ["near row", "far row", "left of the avenue", "behind the narrow trestle", "on the near shore"], cx, cy);
+  kit.beam([foot[0] - cx, foot[1] - cy, -1], [foot[0] - cx, foot[1] - cy, top - water], 0.3, 0.3, "timber/pile");
+  for (const [a, b] of arms) kit.beam([a[0] - cx, a[1] - cy, a[2] - water], [b[0] - cx, b[1] - cy, b[2] - water], 0.12, 0.14, "timber/pile");
+});
+
+// The end of a broken wharf: planks at the edge, ragged piles standing over what is left of it.
+register("spokane-wharf", (kit) => {
+  const [cx, cy] = [-1445, -3720], { edge, back, stubs, corner } = flats.wharf, at = ([x, y]) => [x - cx, y - cy];
+  bare(kit, ["by the broken wharf"], cx, cy, 0.5);
+  const z = edge[0][2] - water, line = edge.map(at), step = ([x, y], k) => [x + back[0] * k, y + back[1] * k];
+  kit.beam([...at(corner), -2.5], [...at(corner), corner[2] - water], 1.3, 1.3, "timber/pile");
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(long / 1.6));
+    kit.quad([...a, z], [...b, z], [...step(b, 2.4), z], [...step(a, 2.4), z], "deck/plank");
+    kit.beam([...a, z - 0.35], [...b, z - 0.35], 0.35, 0.6, "timber/pile");
+    for (let k = 0; k < n; k++) for (const row of [0.2, 3, 6]) {
+      const p = step([a[0] + ((b[0] - a[0]) * (k + 0.5)) / n, a[1] + ((b[1] - a[1]) * (k + 0.5)) / n], row);
+      kit.beam([...p, -2.5], [...p, row > 1 ? z - 0.2 - kit.rand() * 1.6 : z - 0.5], 0.4, 0.4, "timber/pile");
+    }
+  }
+  for (const [x, y, top] of stubs) kit.beam([...at([x, y]), -2.5], [...at([x, y]), top - water], 0.42, 0.42, "timber/pile");
+});
+
+// The box works, with the plan of 1908. FF has it dark against the light and shows how high its south end is, no more.
+register("seattle-box-works", (kit) => {
+  const deck = 0.35, wall = "boards/weathered", roof = "roof/weathered";
+  const part = ([a, b, c, d], high, rise, along) => {
+    const q = [[a, b], [c, b], [c, d], [a, d]];
+    kit.piles(q, 0, { thick: 0.34, every: 4 });
+    kit.flat(q, 0.02, "deck/plank");
+    q.forEach((p, i) => { const n = q[(i + 1) % 4]; kit.quad([...p, 0], [...n, 0], [...n, high], [...p, high], wall); });
+    const m = along === "u" ? [[a, (b + d) / 2], [c, (b + d) / 2]] : [[(a + c) / 2, b], [(a + c) / 2, d]];
+    if (along === "u") kit.plane([[a, d, high], [a, b, high], [...m[0], high + rise]], wall), kit.plane([[c, b, high], [c, d, high], [...m[1], high + rise]], wall);
+    else kit.plane([[a, b, high], [c, b, high], [...m[0], high + rise]], wall), kit.plane([[c, d, high], [a, d, high], [...m[1], high + rise]], wall);
+    kit.gable([a, b, c, d], high, rise, { along, over: 0.4, skin: roof, trim: "weathered" });
+    kit.solid(a, b, c, d);
+  };
+  part([-13.8, 4.5, 20, 26.4], 5.2 + deck, 3.4, "u");
+  part([-32.5, -12, -24, 18.7], 3.6 + deck, 1.6, "v");
+  part([-33, -22.3, 5.6, -12.2], 3.6 + deck, 1.9, "u");
+  part([12, -19.1, 28.9, -8.1], 2.5 + deck, 1.4, "u");
 });
