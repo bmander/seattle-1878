@@ -21,6 +21,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The houses east of the Denny Hotel, about 1892](denny-hotel-east.md)
 - [The Seattle Cemetery, 1864 to 1884](seattle-cemetery.md)
 - [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
+- [Pike and Pine from Denny Hill, winter of 1886](denny-winter.md)
 
 ## The university and Union Street
 
