@@ -27,6 +27,13 @@ from random import Random
 from seattle.kit import kinds
 
 PLANK = 48   # weathered wood with its grain, in the tone of each face
+SLOPES = {      # the ends of the eave and of the ridge, from the left, on each slope of a roof
+    'lean': [('left front', 'right front', 'right back', 'left back')],
+    'gable': [('left eave front', 'left eave back', 'ridge back', 'ridge front'), ('right eave back', 'right eave front', 'ridge front', 'ridge back')],
+    'hip': [('left eave front', 'right eave front', 'ridge front', 'ridge front'), ('right eave front', 'right eave back', 'ridge back', 'ridge front'),
+            ('right eave back', 'left eave back', 'ridge back', 'ridge back'), ('left eave back', 'left eave front', 'ridge front', 'ridge back')],
+    'hip across': [('left eave front', 'right eave front', 'ridge back', 'ridge front'), ('right eave front', 'right eave back', 'ridge back', 'ridge back'),
+                   ('right eave back', 'left eave back', 'ridge front', 'ridge back'), ('left eave back', 'left eave front', 'ridge front', 'ridge front')]}
 HEIGHTS = ('z', 'eave', 'ridge', 'top', 'foot', 'sill', 'front', 'back', 'base')
 
 
@@ -202,10 +209,11 @@ def dressed(row, made, floor):
                                                     wide=q.get('wide', .35), tone=q.get('tone '+name.strip() if name else 'tone', q.get('tone', [13, 23])), seed=seed+len(made))
         roof = made.get(name+'roof', {})
         tone = q.get(('roof '+name).strip(), q.get('roof'))
-        if tone and roof.get('kind') in ('gable', 'lean'):
+        if tone and roof.get('kind') in SLOPES:
             p = kinds[roof['kind']].points(roof)
-            slopes = [('left front', 'right front', 'right back', 'left back')] if roof['kind'] == 'lean' else \
-                [('left eave front', 'left eave back', 'ridge back', 'ridge front'), ('right eave back', 'right eave front', 'ridge front', 'ridge back')]
+            slopes = SLOPES[roof['kind']]
+            if roof['kind'] == 'hip' and p['ridge front'][0] != p['ridge back'][0]:
+                slopes = SLOPES['hip across']
             for i, names in enumerate(slopes):
                 made[f'{name}courses {i+1}'] = dict(kind='courses', on=roof.get('on', [0, 0, 0]), slope=[list(p[k]) for k in names], tone=tone, high=q.get('course', .42), seed=seed+i)
     for name, piece in q.get('add', {}).items():

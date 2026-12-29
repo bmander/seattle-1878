@@ -341,11 +341,13 @@ def settle(key, row, made, frame, ground):
     for name, piece in made.items():
         if piece['kind'] != 'windows' or 'lantern' in name:
             continue
-        part = name[:name.index(' ', 5)+1] if name.startswith('wing') else ''
+        # An opening of the record stands in the wall that it names.
+        wall = row['openings'][int(name[8:])-1]['side'] if name.startswith('opening ') else name
+        part = wall[:wall.index(' ', 5)+1] if wall.startswith('wing') else ''
         body, roof = made[part+'body'], made.get(part+'roof', {})
         across = row.get('ridge', 'in') == 'across' if not part else row['wings'][int(part.split()[1])-1].get('ridge', 'in') == 'across'
         w, d = [q[1]-q[0] for q in (body['x'], body['y'])]
-        side = 'right' in name or 'left' in name or across and 'attic' in name
+        side = 'right' in wall or 'left' in wall or across and 'attic' in wall
         span, end = d if side else w, body['z'][1]
         gable = roof.get('kind') == 'gable' and (side == across) and not roof.get('hip')
         if front == 'shop' and 'front' in made and not part and 'front sash' in name:

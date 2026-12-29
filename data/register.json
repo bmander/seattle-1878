@@ -381,13 +381,20 @@
    }
   ],
   "views": [],
-  "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. The junction at the rear is uncertain. The foot of the wall and the steps to the door are hidden by trees. The steps are a guess.",
+  "notes": "Follow the small dark attic window above the trees in F and S. Point 248 links this gable to the white house in AZ and the long views along Commercial. The main roof is distinct from the steeper peaks to its right. F shows no chimney and a dark porch or hedge under the gable. S and F show a lower part across the front under a dark lean-to roof, white, with one window. Its south end, the door and the foot of the wall are hidden by trees. The junction at the rear is uncertain.",
   "parts": [
    [
     -240.61737,
     -369.65887,
     5.02,
     5.5,
+    0
+   ],
+   [
+    -244.12737,
+    -369.33387,
+    2,
+    6.15,
     0
    ]
   ],
@@ -638,13 +645,13 @@
    }
   ],
   "views": [],
-  "notes": "G and S show the gable reaching over a deep porch that turns along the south wall, with a gangway from the plank walk over the low lot. Point 327 is the tip of the gable. S gives the floor. The depth of the house is an estimate.",
+  "notes": "G and S show a gable with two tall windows, a porch before it with a deep white board at its edge, and the porch turning along the south wall. Point 327 is the tip of the gable. S gives the floor, the posts and the end of the ridge. The door and the gangway from the plank walk are guesses.",
   "parts": [
    [
-    -293.5121,
-    -353.32826,
-    11,
-    7.70829,
+    -296.7771,
+    -353.42826,
+    8.35,
+    7.3,
     0
    ]
   ],
@@ -663,12 +670,12 @@
    }
   ],
   "views": [],
-  "notes": "The narrow attic sash sits above a shallow full-width porch. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326.",
+  "notes": "The narrow attic sash sits above a shallow full-width porch. S and F show two windows and a door at the right behind it. G looks along the side of the roof and separates its ridge from the cottage next door. The peak is Viewfinder point 326. S shows the ridge end about 6 m behind the front.",
   "parts": [
    [
-    -294.76584,
+    -297.75084,
     -368.1672,
-    8.31,
+    5.6,
     5.58,
     0
    ]
@@ -6330,7 +6337,7 @@
     0
    ]
   ],
-  "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. The window pattern differs. This model follows the later openings and leaves the gallery open along the side. The steps to the west door are a guess. The fence hides its foot.",
+  "notes": "The shallow rake, light trim and open south gallery in AZ make a good match for the corner house in F and S. S gives the front: a window and a door in one white frame, a window, and the open end of a side porch under the longer slope of the roof. The south wall behind the porch is a guess, and so are the steps to the west door, whose foot the fence hides.",
   "mesh": "town",
   "views": [
    "S",
@@ -6519,7 +6526,7 @@
     0
    ]
   ],
-  "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts, railing above the veranda, pointed fence and retaining boards from the two 1886 prints. Peterson shows the plank walk climbing across Second beside the pickets. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
+  "notes": "The narrow attic opening faces Second. AD shows a broader gable facing Columbia above the same veranda, suggesting the house was here before 1878. An inscription on Peiser’s 1886 parade photograph names M. V. B. Stacy and credits J. T. Jordan as builder. The 1884–85 directory confirms the northeast corner. Stacy was listed at the Occidental Hotel in 1879. The model borrows the paired posts and retaining boards from the two 1886 prints. S has a plain white board at the edge of the porch roof in place of their railing, and tight boards in place of their pickets. Peterson shows the plank walk climbing across Second beside the fence. The yard follows Columbia uphill beneath a level veranda. The slope, gate, back fence and kitchen wing are estimates. The 1878 occupant and the date of the trim remain unknown.",
   "views": [
    "S",
    "AD",
