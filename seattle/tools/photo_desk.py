@@ -16,6 +16,7 @@ Pieces are given by left, top, right and bottom in the pixels of the scan (BY ha
 elevations of the scene. The camera is the one with the corrections of data/cameras.json.
 """
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -28,7 +29,7 @@ from seattle import later, photo_dates
 from seattle.paths import DATA, PUBLIC
 from seattle.viewfinder import sizes
 
-HOST = 'http://127.0.0.1:3111'
+HOST = f"http://127.0.0.1:{int(os.environ.get('DESK', 3110))+1}"
 
 
 def ask(**q):

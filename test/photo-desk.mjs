@@ -1,6 +1,7 @@
 // Keeps the page of a photograph open and hands out pictures of the model, for
 // seattle/tools/photo_desk.py. Run `npm run build` first.
 //   node test/photo-desk.mjs          listens at 127.0.0.1:3111 and serves dist at 3110
+//   DESK=3120 node test/photo-desk.mjs     at 3121 and 3120, for a second worktree. Set DESK for the Python as well
 // After another build: curl 127.0.0.1:3111/reload
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
@@ -9,6 +10,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
+const port = Number(process.env.DESK ?? 3110);
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const kinds = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml" };
 createServer(async (ask, answer) => {
@@ -19,7 +21,7 @@ createServer(async (ask, answer) => {
   } catch {
     answer.writeHead(404).end();
   }
-}).listen(3110, "127.0.0.1");
+}).listen(port, "127.0.0.1");
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let page, letter;
@@ -29,7 +31,7 @@ async function open(next) {
   // The page draws while it builds. A small one leaves more time for the building.
   page = await browser.newPage({ viewport: { width: 210, height: 96 } });
   page.on("pageerror", (e) => console.log("error", e.message));
-  await page.goto(`http://127.0.0.1:3110/?debug=1&intro=0&ccd=0&photo=${letter}`);
+  await page.goto(`http://127.0.0.1:${port}/?debug=1&intro=0&ccd=0&photo=${letter}`);
   await page.waitForFunction(() => window.study && study.viewer.later, null, { timeout: 120000, polling: 300 });
   // The later town is built in slices. A picture before the last one lacks houses.
   await page.evaluate(() => study.viewer.later.ready.then(() => {}));
@@ -78,4 +80,4 @@ createServer(async (ask, answer) => {
       answer.writeHead(500).end(String(e.stack));
     }
   });
-}).listen(3111, "127.0.0.1", () => console.log("The photo desk is open at 127.0.0.1:3111"));
+}).listen(port + 1, "127.0.0.1", () => console.log("The photo desk is open at 127.0.0.1:" + (port + 1)));

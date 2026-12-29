@@ -10,8 +10,10 @@ import {
   statSync,
   writeFileSync as write,
 } from "node:fs";
+import { availableParallelism } from "node:os";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { Worker } from "node:worker_threads";
 import { gunzipSync, gzip, gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { marked } from "marked";
@@ -41,6 +43,11 @@ import { geojson, listed, packed as packPrecision, precision } from "./src/preci
 import { SHARE, social } from "./src/brand/social.mjs";
 import { copyright } from "./src/pages/copyright.mjs";
 import { offline } from "./src/offline/bake.mjs";
+
+// `npm run build -- quick` is for looking at a change of a building: it takes the photographs, the
+// models and the quality of the last whole build as they were. Publish and test a whole one only.
+const quick = process.argv.includes("quick");
+const latest = (folder) => existsSync(folder) ? readdirSync(folder).filter((f) => /^[0-9a-f]{16}\.(gz|json)$/.test(f)).map((f) => folder + "/" + f).sort((a, b) => age(b) - age(a))[0]?.replace(/\.\w+$/, "") : undefined;
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
 const baked = "public/coast/index.gz", placed = "public/coast/maps.json";
@@ -226,17 +233,18 @@ write(dir + LAND_FILE, first);
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/survey/sightings.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(JSON.stringify(later.records)).update(ground);
   for (const file of [...TOWN_FILES, "coast/base.bin", "distance/ranges.gz"]) key.update(read("public/" + file));
-  const name = "build/sightings/" + key.digest("hex").slice(0, 16);
+  const last = quick && latest("build/sightings"), name = last || "build/sightings/" + key.digest("hex").slice(0, 16);
   if (!existsSync(name + ".gz")) {
     console.log("Finding the buildings in every photograph…");
     mkdir(name, { recursive: true });
     write(name + ".mjs", text);
-    const { sightings } = await import(pathToFileURL(name + ".mjs"));
-    // Other threads pack one photograph while the next is drawn.
-    const packing = [], keep = (file, data) => packing.push(promisify(gzip)(data, { level: 9 }).then((small) => write(`${name}/${file}.gz`, small)));
-    const list = await sightings(later.records, new Uint8Array(gunzipSync(ground)), keep);
-    await Promise.all(packing);
-    write(name + ".gz", gzipSync(JSON.stringify(list), { level: 9 }));
+    // Each thread lays out the town for itself and draws its share of the photographs.
+    const parts = Math.max(1, Math.min(4, availableParallelism())), { list } = await import(pathToFileURL(name + ".mjs"));
+    const found = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => {
+      const thread = new Worker("./src/survey/lookout.mjs", { workerData: { name, records: later.records, ground: new Uint8Array(gunzipSync(ground)), share: [part, parts] } });
+      thread.on("message", done).on("error", fail).on("exit", (code) => code && fail(Error("A thread that draws the photographs ended with " + code)));
+    })));
+    write(name + ".gz", gzipSync(JSON.stringify(list(found.flat())), { level: 9 }));
   }
   copy(name + ".gz", dir + "survey/sightings.gz");
   cpSync(name, dir + "survey/seen", { recursive: true });
@@ -252,7 +260,7 @@ let made;
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/precision/parts.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
   const key = createHash("sha256").update(text).update(JSON.stringify(later.records));
   for (const file of [...TOWN_FILES, ...readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f), "../data/glover/ground_yards.json", "../data/fences.json", "../data/fences_south.json"]) key.update(read("public/" + file));
-  const name = "build/parts/" + key.digest("hex").slice(0, 16);
+  const last = quick && latest("build/parts"), name = last || "build/parts/" + key.digest("hex").slice(0, 16);
   if (!existsSync(name + ".json")) {
     mkdir("build/parts", { recursive: true });
     write(name + ".mjs", text);
