@@ -1,0 +1,3 @@
+[
+{"id": "VL0001", "name": "Barn of 704 Ninth", "kind": "shed", "at": [498.15, -500.65], "size": [3.9, 8.3], "turn": 0, "storeys": 1, "roof": "gable", "ridge": "in", "floor": 39.55, "wall": 3.3, "rise": 1.35, "paint": "white", "trim": "white", "model": "tower-cherry-barn", "built": [1878.42, 1888.27], "gone": [1893.5, null], "evidence": {"place": "map", "size": "map", "shape": "photograph"}, "maps": [1888, 1893], "read": 1, "sources": ["photograph DP", "Sanborn 1888", "Sanborn 1893"], "why": "The outhouse behind 704 on both maps, of one and a half storeys in 1888. In DP it has a white gable to Cherry over a door of two leaves, and its wall runs along the fence.", "guessed": "the north and east sides"}
+]
