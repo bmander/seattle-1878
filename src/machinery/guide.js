@@ -81,12 +81,11 @@ export function guideMarks(scene) {
   const sides = Array.from({ length: 4 }, () => both(new T.BoxGeometry(1, 0.06, 1)));
   scene.add(group);
   const away = new T.Vector3();
-  let key = "";
   return {
     group,
-    hide() { group.visible = false; key = ""; },
+    hide() { group.visible = false; },
     // Points in the world: thing to take hold of, floor to stand on, high for the bar with its turn
-    // about the upright, frame [x, z, long, wide, y], and beyond a place far off. Tells if anything moves.
+    // about the upright, frame [x, z, long, wide, y], and beyond a place far off.
     show({ thing, floor, high, turn = 0, frame, beyond }, clock, eye) {
       group.visible = true;
       const bob = 0.035 * sin(clock * 4);
@@ -109,12 +108,9 @@ export function guideMarks(scene) {
         if (!frame) return;
         const [x, z, long, wide, y] = frame, across = i > 1, s = i % 2 ? 1 : -1;
         side.position.set(x + (across ? (s * long) / 2 : 0), y, z + (across ? 0 : (s * wide) / 2));
-        side.scale.set(across ? 0.14 : long, 1, across ? wide : 0.14);
+        side.scale.set(across ? 0.26 : long, 1, across ? wide : 0.26);
       });
       group.updateMatrixWorld(true);
-      const was = key;
-      key = [thing, floor, high, beyond].map((p) => p && p.toArray().map((x) => x.toFixed(2)).join()).join("|") + (frame ?? "");
-      return !!thing || !!beyond || was !== key;
     },
   };
 }
@@ -210,7 +206,10 @@ export function guideEdge() {
       if (!way) { if (shown !== null) box.hidden = true; shown = null; return; }
       if (shown === null) { box.replaceChildren(arrow, name); box.hidden = false; }
       if (shown !== text) name.textContent = shown = text;
-      const x = (innerWidth / 2) * (1 + way.u), y = (innerHeight / 2) * (1 - way.v);
+      let x = (innerWidth / 2) * (1 + way.u), y = (innerHeight / 2) * (1 - way.v);
+      // Not on top of the card.
+      const card = $("guide").getBoundingClientRect?.();
+      if (card?.height && y > card.top - 30 && x < card.right + 30) { if (way.u < -0.99 || card.right > 0.6 * innerWidth) y = card.top - 32; else x = card.right + 70; }
       box.style.left = clamp(x, 34, innerWidth - 34) + "px";
       box.style.top = clamp(y, 34, innerHeight - 34) + "px";
       box.className = way.u > 0.99 ? "right" : way.u < -0.99 ? "left" : "";

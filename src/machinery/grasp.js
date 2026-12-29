@@ -83,6 +83,8 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
       if (held.thing.kind === "slide") pull(held.thing, -dy / 190);
       else if (locked) look(-dx, -dy);
       else if (held.way > 6) look(dx, dy);
+      // Whoever looks elsewhere has read what it is.
+      if (held.thing.kind !== "slide" && held.way > 6) $("cabTip").hidden = true;
       Object.assign(held, { x: e.clientX, y: e.clientY });
     } else if (!held && !e.buttons && e.pointerType !== "touch") show(at(last = e), e);
   }, true);
@@ -105,7 +107,7 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
     // What is under the hand, if it is in reach.
     get at() { return hover?.near ? hover.thing : null; },
     // The things move under a hand that rests, and so does whoever walks.
-    step() { if (!held && last && model()) show(at(last), last); else if (held && lit) show(hover, last); },
+    step() { if (!held && last && model()) show(at(last), last); else if (held?.thing.kind === "slide") show(hover, last); },
     // What somebody points at on this ray and cannot reach.
     far({ origin, direction }) {
       if (!model()) return null;

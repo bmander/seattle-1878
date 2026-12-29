@@ -1,22 +1,49 @@
 # The pile driver
 
-Off the end of the lumber wharf at Seneca Street lies a scow with a steam pile driver. One can go aboard, take any of its three places, and drive the 48 piles of the next piece of the wharf. Every pile that will do is paid for at once. The price, less all that it cost, goes into the inventory.
+Off the end of the lumber wharf at Seneca Street lies a scow with a steam pile driver. One can go aboard, raise steam in a cold boiler, move the scow, and drive the 48 piles of the next piece of the wharf. There is no panel. One takes hold of the things themselves. Every pile that will do is paid for at once. The price, less all that it cost, goes into the inventory.
 
 `?station=piledriver` leads straight to it. On foot one goes to the end of the wharf and presses E.
 
 ## The work
 
-1. **Take on piles.** They float in a boom to starboard. Four hang alongside at the most.
-2. **Find the stake.** Lines to anchors and to the wharf move the scow. A red flag marks the stake.
-3. **Pitch the pile.** The pile line hoists it by the butt into the leads, and it goes down to the ground. An iron ring goes on its head.
-4. **Keep steam.** One boiler with coal, water, a damper and a valve, and one engine that turns the drum of the hammer and the winch heads.
-5. **Drive.** The friction lever lifts the hammer. Let go, and it falls. After two good blows in a row the pile is accepted.
+The scow lies at her mooring, away from the boom and from the stake, and her boiler is cold.
 
-The crew works at every place that the visitor leaves alone. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, or the hammer line parts at the head block. All of it goes on the account.
+1. **Raise steam.** Turn the wheel of the feed pump until the glass is half full. Open the damper, lay split wood, light it, and put coal on it.
+2. **Start the engine.** Fill three oil cups. Open the drain cocks, the stop valve and a quarter of the throttle, and shut the cocks when they blow dry.
+3. **Take on piles.** Cast off, and haul the scow to the boom with the lines. Four piles hang alongside at the most. An iron ring goes on the butt.
+4. **Find the stake.** A red flag marks it. Make fast within a yard of it, and the hands haul the scow in the rest of the way.
+5. **Pitch the pile.** The pile line hoists it by the butt into the leads, and it goes down to the ground.
+6. **Drive.** The friction lever lifts the hammer. Let go, and it falls. After two good blows in a row the pile is accepted.
+7. **On to the next.** Hang the hammer in the dogs, cast off, and haul astern until the leads are clear.
+
+Two hands are always aboard. They take the lines, go aloft and hook the piles. A fireman, an engineer and a foreman come when one turns their tags on the board at the shelter, and each does his work without being told. Whoever touches what one of them works takes it over from him. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, water in the cylinder takes its head off, or the hammer line parts at the head block. All of it goes on the account.
+
+A boiler of this size takes two or three hours to raise steam. Here it takes about a minute and a half. Whoever comes back within thirty minutes finds it warm.
+
+## Hands
+
+Point at a thing, and a word tells what it is and what it does. Click a valve, hold a line or a lever, drag the throttle. What one takes up, like the shovel or the oil can, goes along until it is used. While one hand holds something, moving the pointer turns the view, so one can haul and watch the bow. The space bar works what one looks at. A click on a thing out of reach walks there.
+
+| Key | |
+|---|---|
+| W, A, S, D | walk |
+| Space | work what one looks at |
+| G | guide on or off |
+| T | go to what comes next |
+| U, P | the book, the account |
+| E | go ashore |
+
+## The guide
+
+It is on at first. A card says what to do next, why, and how far it has come. A gold line runs round the thing that is wanted, and shows through whatever stands before it. When that thing is out of view, an arrow at the edge of the picture points to it and names it. A ring on the deck shows where to stand. A frame on the water shows where the scow has to lie, and a mark on the leads how high to lift the hammer. While one hauls, the arrow points to the frame, and while one hoists, to the mark.
+
+The guide reads the state of the machine at every moment and keeps no list of steps done. So it also finds the way back when something went wrong or was done out of order, and it leaves out what the crew does. Without the guide the foreman’s book in the shelter teaches the whole work.
+
+`src/machinery/grasp.js` has the hands and `src/machinery/guide.js` the card and the marks. Neither knows anything of pile drivers, so that other machines can be worked in the same way. A place gives them its list of things, the shapes to draw the line round, and a function that tells the next step.
 
 ## About the deck
 
-W, A, S and D lead about on the deck, and so does a double-click or a double tap on a spot of it. The panel is that of the place at hand, as in the sawmill. Farther off it only says how the work stands. Whoever walks away from a place lets go of its levers. The keys 1 to 3 still lead straight to a place. Nobody falls overboard, and the rungs of the leads are not for the visitor.
+W, A, S and D lead about on the deck, and so does a double-click or a double tap on a spot of it. Whoever walks away from a thing lets go of it. Nobody falls overboard, and the rungs of the leads are not for the visitor.
 
 `driverDeck.js` says where everything stands. The drawings and the way for the feet both read it, so that nobody walks through a cask. `solids` lists what is in the way. What reaches no higher than a knee, like the lines over the deck, one steps over.
 
@@ -26,10 +53,13 @@ W, A, S and D lead about on the deck, and so does a double-click or a double tap
 | Its size, 46 by 20 feet, and leads of 58 feet | **Our estimate**, for piles of 50 feet |
 | Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
 | Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
+| A hand wheel on the feed pump, one lever for the drain cocks, a cord from the dogs to the engineer | **Supposed**, so that one person can work them |
+| The mooring, the pin rail with its coloured pins, the board with the tags | **Invented** |
+| The ring put on while the pile hangs alongside, and two hands who haul the scow the last yard | **Invented**, to make the work easier |
 | Braces, stays, scarfs, rungs and the board at the head | **Supposed** |
 | Shelter, coal bin, casks, grindstone, tool chest, bilge pump, spare anchor, skiff | **Invented**, from what such work needs |
 
-The model has about 166,000 triangles. Nails, bolts and small tools, a third of them, show only within 70 metres. `driverModel.js` makes it in twenty parts while the eye rests, each in a few hundredths of a second, and it shows when it is whole. Whoever goes aboard sooner waits for the rest.
+The model has about 178,000 triangles. Nails, bolts and small tools, a third of them, show only within 70 metres. `driverModel.js` makes it in twenty-four parts while the eye rests, each in a few hundredths of a second, and it shows when it is whole. Whoever goes aboard sooner waits for the rest.
 
 ## Money
 
@@ -49,11 +79,11 @@ The visitor has the job from the owner of the wharf at a price for each pile, an
 | Its life | 10 years of 150 days | **Our guess.** No source gives one. |
 | Wear | $2.67 a day | **Worked out** from the two lines above. |
 | Line, oil, tallow, caulking | $2.33 a day | **Our estimate.** With the wear it makes $5, and a scow with its driver was rented for $5 or $6 a day [8]. |
-| A new hammer line, a new plug | $9, $15 | **Invented.** |
+| A new hammer line, cylinder head, plug | $9, $12, $15 | **Invented.** |
 
-A full crew costs $12.75 a day. In a day it drives about seventeen piles, and a pile then leaves some $2.30. Whoever takes a place saves the wages of its man, and whoever is slow pays for everybody’s time.
+A full crew costs $12.75 a day. In a day it drives about seventeen piles, and a pile then leaves some $2.30. Whoever does the work of a man saves his wages, and whoever is slow pays for everybody’s time.
 
-**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. The clock stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
+**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. The clock does not run before there is steam, and it stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
 
 A pile that costs more than it brings leaves a debt. The next ones pay it off before anything goes into the purse. What is in the purse is never taken.
 
@@ -87,14 +117,16 @@ The scow lies there from the spring of 1878 until the wharf of the record takes 
 | `src/piledriver/driverDates.js`, `driverPlan.js` | Where and when, all sizes, the stakes and the ground |
 | `driverEngine.js`, `driverWorks.js` | The boiler, the engine, the lines, the hammer and the crew. No drawing |
 | `account.js` | Prices and the account |
-| `driverControls.js`, `driverWords.js`, `driverBook.js`, `driverSources.js` | Levers, advice, the two books |
+| `driverControls.js`, `driverWords.js`, `driverBook.js`, `driverSources.js` | Everything one can take hold of, what is said, the two books |
+| `driverGuide.js` | What comes next |
 | `driverDeck.js` | Where everything stands on the deck, and how one walks between it |
-| `driverHull.js`, `driverLeads.js`, `driverBoiler.js`, `driverHoist.js`, `driverGear.js` | The drawings: the scow and the skiff, the leads with hammer and piles, the boiler, the engine, and what lies about |
+| `driverHull.js`, `driverLeads.js`, `driverBoiler.js`, `driverHoist.js`, `driverGear.js`, `driverFixtures.js` | The drawings: the scow and the skiff, the leads with hammer and piles, the boiler, the engine, what lies about, and what was added for the hands |
 | `driverModel.js`, `pitching.js`, `driverSteam.js` | Puts the drawings together and moves them |
 | `driverVoice.js`, `driverSound.js` | What one hears. All of it is computed |
 | `driving.js` | The visitor aboard |
+| `src/machinery/grasp.js`, `guide.js`, `guide.css` | Hands and guide, for any machine |
 
-The heads of the driven piles, the piles alongside and the account are kept in the browser under `sea1878.piles.v1`. `node test/all.mjs piledriver` runs the checks.
+The heads of the driven piles, the piles alongside and the account are kept in the browser under `sea1878.piles.v1`, and whether the guide is on under `sea1878.guide.v1`. `node test/all.mjs piledriver` runs the checks.
 
 ## Sources
 

@@ -1623,7 +1623,7 @@ main.photo #activeFits{display:none}
   pointer-events: none;
 }
 #load[hidden],
-main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden])) #load {
+main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden]), #guide:not([hidden])) #load {
   display: none;
 }
 .waiting #load {

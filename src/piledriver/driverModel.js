@@ -108,7 +108,7 @@ export function driverModel(scene) {
       scowGroup.add(plate(engineMaterial(metal.uniforms, dial(VALVE)), GAUGE, [1, 0, 0], [0, 0, 1], 0.24, 0.24), fire);
       const middle = ([a, c]) => (a + c) / 2, wide = ([a, c]) => c - a, still = scowGroup;
       homes.coal = put(shovelIn());
-      const face = ghost(new T.CylinderGeometry(0.125, 0.125, 0.05, 32).rotateX(PI / 2), [ds, dl, dz]);
+      const face = ghost(new T.CylinderGeometry(0.135, 0.135, 0.09, 32).rotateX(PI / 2), [ds, dl + 0.04, dz]);
       for (const g of [["coal", homes.coal, [middle(BIN.s), middle(BIN.l), 0.5], [wide(BIN.s) - 0.09, wide(BIN.l) - 0.07, 1]], ["damper", swing, DAMPER.pull, [0.16, 0.14, 0.4]], ["gauge", still, [ds, -UP.r - 0.03, dz], [0.28, 0.1, 0.28], null, face], ["glass", still, [GLASS[0], GLASS[1], GLASS[2] + 0.18], [0.1, 0.12, 0.46]],
         ["throttle", throttle, [VALVE_AT[0], VALVE_AT[1], VALVE_AT[2] + 0.3], [0.2, 0.16, 0.7]], ["friction", friction, [PULL[0], PULL[1], PULL[2] + 0.6], [0.2, 0.16, 1.2]]]) grab(...g);
     },
@@ -170,9 +170,8 @@ export function driverModel(scene) {
     // In a hand.
     () => {
       for (const [id, draw] of Object.entries(carried)) { hands[id] = put(draw(), hold); hands[id].visible = false; }
-      flame = new T.Mesh(new T.PlaneGeometry(0.02, 0.045), glowMaterial([1, 0.62, 0.2], 3));
+      flame = new T.Mesh(new T.LatheGeometry([[0.001, -0.014], [0.006, -0.009], [0.0075, 0], [0.004, 0.014], [0.0005, 0.03]].map(([x, y]) => new T.Vector2(x, y)), 10), glowMaterial([1, 0.62, 0.2], 1.7));
       flame.position.copy(three(FLAME));
-      flame.rotation.y = -PI / 2;
       hands.match.add(flame);
     },
     // Piles. Those one stands beside are drawn with more care than those that lie far off.

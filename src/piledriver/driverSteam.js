@@ -30,7 +30,7 @@ export function driverSteam() {
     if (engine.spit > 0.02) for (let i = 0; i < 4; i++) {
       model.spot("cock" + i, point);
       const side = i < 2 ? -1 : 1, force = engine.spit;
-      for (let n = due(m.cocks, i, 9 * force, dt); n > 0; n--) up(either() * 0.5, side * (1.6 + 1.6 * random()) * force, 0.1, 0.04, 0.3 + 0.35 * force, 0.9, 0.55, 0.5, 2.6);
+      for (let n = due(m.cocks, i, 16 * force, dt); n > 0; n--) up(either() * 0.5, side * (1.6 + 1.6 * random()) * force, 0.1, 0.05, 0.4 + 0.45 * force, 1.3, 0.7, 0.6, 2.4);
     }
     if (boiler.popped) {
       model.spot("valve", point);

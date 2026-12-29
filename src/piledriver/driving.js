@@ -106,7 +106,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     api.zoom(0.8);
     guide.reset();
     card.open();
-    say(works.over ? "Every pile of this job is driven." : works.boiler.raising ? `The skiff sets you down on the scow. The boiler is cold, and only two hands for the lines are aboard.` : `Back aboard. ${heads.length} of ${stakes.length} piles stand.`, 9);
+    say(works.over ? "Every pile of this job is driven." : works.boiler.raising ? "A cold boiler, and nobody aboard but two hands for the lines." : `Back aboard. ${heads.length} of ${stakes.length} piles stand.`, 9);
     api.changed();
   }
   function leave(quiet = false) {
@@ -297,7 +297,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       if (!near) return [now, "Click, and you walk there."];
       if (hand === q.id) return ["in your hand", "Click to put it back."];
       if (q.kind === "put" && hand && thing(hand).to.includes(q.id)) return [now, hand === "match" ? "Light the fire." : hand === "oil" ? "Fill it." : hand === "ring" ? "Put the ring on." : "Put it in."];
-      return [now, q.does + (q.kind === "hold" ? " Hold it." : q.kind === "slide" ? " Pull it up or down, or click for the next notch." : "")];
+      return [now, q.does + (q.kind === "hold" && !q.does.startsWith("Hold") ? " Hold it." : q.kind === "slide" ? " Pull it up or down, or click for the next notch." : "")];
     },
   });
   // The space bar is a hand as well: on what one looks at, or on what the guide shows if that is in reach.
@@ -335,6 +335,11 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   const goal = () => { const q = guiding.on && step?.thing ? find(step.thing) : null; return q && (step.act !== "wait" || q.kind === "read") ? q : null; };
   const away = (q) => hypot(q.at[0] - seat[0], q.at[1] - seat[1]) > 0.9 || !close(q);
   const card = guideCard({ parts, tools: [["Book", "U", () => book()], ["Account", "P", () => paper()]], go: () => lead(goal()) });
+  function advise() {
+    step = guiding.on ? guide.next(works, hand) : null;
+    const q = goal();
+    card.show(hidden() ? null : step, q && away(q));
+  }
   const unmark = () => { marks.hide(); outline.show([]); edge.show(null); };
   const hidden = () => !!pose.photo || !!document.querySelector(".hud")?.hidden;
   function mark() {
@@ -435,7 +440,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     get account() { return account; },
     release: () => aboard && letGo(),
     // For the console and the tests.
-    guide: { get step() { return step; }, get hand() { return hand; }, get seat() { return seat; }, get there() { return !trail.length; }, use, pull, lead, goal, close },
+    guide: { get step() { return step; }, get hand() { return hand; }, get seat() { return seat; }, get there() { return !trail.length; }, use, pull, lead, goal, close, advise },
     has: (id) => id === "piledriver",
     show(id) {
       if (id !== "piledriver") return;
@@ -445,7 +450,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     // Where a ray from the eye meets the deck, and the way there.
     spot({ origin: o, direction: d }) {
       if (!aboard) return null;
-      const far = grips.far({ origin: new T.Vector3(o.x, o.y, o.z), direction: new T.Vector3(d.x, d.y, d.z) });
+      const far = !works.wrecked && grips.far({ origin: new T.Vector3(o.x, o.y, o.z), direction: new T.Vector3(d.x, d.y, d.z) });
       if (far) { lead(far); return null; }
       const k = d.y < 0 ? (works.deck - o.y) / d.y : -1, s = o.x + k * d.x - works.x, l = -(o.z + k * d.z) - works.y;
       return k > 0 && abs(s) < A && abs(l) < B ? [s, l] : null;
@@ -494,12 +499,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
         const loud = aboard && !works.wrecked && warning(works);
         if (loud) say(loud, 1.2);
         word();
-        if (aboard) {
-          step = guiding.on ? guide.next(works, hand) : null;
-          const q = goal();
-          card.show(hidden() ? null : step, q && away(q));
-        }
-        if (aboard) { calls.make("Go ashore", () => leave(), true); if (clock % 10 < 0.2) keep(); } else calls.make(atEdge() ? `Row out to the pile driver` : "", () => board(), true);
+        if (aboard) { advise(); calls.make("Go ashore", () => leave(), true); if (clock % 10 < 0.2) keep(); } else calls.make(atEdge() ? `Row out to the pile driver` : "", () => board(), true);
       }
       voices.update(aboard ? works : null, dt);
       return moved;

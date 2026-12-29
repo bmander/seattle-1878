@@ -172,7 +172,7 @@ export class Guide {
     if (ctl.dogs) return { part: DRIVE, thing: "dogs", act: "press", title: h.held ? "Drop the hammer on it" : "Draw the dogs", text: "Pull the cord, and the dogs let the hammer go.", why: h.held ? "Mind your fingers. It is a ton of iron." : "Set as they are, they would catch it on its way down." };
     const power = this.power(d, DRIVE, "For the hammer.");
     if (power) return power;
-    const high = min(d.seat + LIFT, hammer.top - 0.45), live = q.blows ? `Blow ${q.blows}: ${inches(q.set)} in down, ${feet(q.d)} in the ground` : null, part = DRIVE, thing = "friction";
+    const high = min(d.seat + LIFT, hammer.top - 0.45), up = h.z - d.seat, live = up > 0.3 ? `${feet(up)} over the pile` : q.blows ? `Blow ${q.blows}: ${inches(q.set)} in down, ${feet(q.d)} in the ground` : null, part = DRIVE, thing = "friction";
     const over = q.blows > 11 && q.blows < 16 ? "Had enough of it? Turn the tag of the engineer at the shelter, and he goes on for three dollars a day." : q.good ? "It hardly moves. One more like that, and it will do." : q.blows > 2 ? "It will do when two blows in a row hardly move it." : "The engine never stops. The lever only takes hold of the drum.";
     // From where one lets go until it rests on the pile. A blow makes it jump a little.
     this.down = ctl.friction ? h.z >= high : h.z > d.seat + (this.down ? 0.12 : 0.6);
