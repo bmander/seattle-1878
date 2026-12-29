@@ -24,7 +24,7 @@ function signs(meta, g) {
     const painted = [
       "SADDLERY & HARNESS", "S. BAXTER & CO.", "PIONEER DRUG STORE",
       "SPRING-BEDS.",
-      "SASH & DOOR FACTORY", "SEATTLE BAKERY & GROCERY",
+      "SASH & DOOR FACTORY.", "SEATTLE BAKERY & GROCERY",
       "S T O V E S", "WADDELL & MILES", "CITY           MARKET",
       "ELEPHANT STORE", "GROCERIES", "HARDWARE", "BOOTS & SHOES", "BATHS",
       "BRUNSWICK HOTEL",
@@ -56,6 +56,30 @@ function signs(meta, g) {
       ctx.fillText("OCCIDENTAL",512,112,900);
       ctx.fillText("GROCERY.",512,226,700);
       ctx.restore();
+    } else if (title === "SASH & DOOR FACTORY.") {
+      // AT shows a bare board that tall narrow letters with thick stems nearly fill.
+      ctx.fillStyle = "#e5dabc";
+      ctx.fillRect(0, 0, 1024, 128);
+      ctx.fillStyle = ctx.strokeStyle = "#39261a";
+      ctx.font = "bold 100px Rockwell,'Roboto Slab','Courier New',monospace";
+      ctx.lineWidth = 7;
+      ctx.lineJoin = "miter";
+      let x = 20;
+      for (const [word, wide] of [["SASH", 208], ["&", 58], ["DOOR", 212], ["FACTORY.", 412]]) {
+        const each = wide / word.length;
+        for (const letter of word) {
+          const { width, actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = ctx.measureText(letter);
+          const dot = letter === ".";
+          ctx.save();
+          ctx.translate(x, 116);
+          ctx.scale((each * .86) / width, dot ? 1 : 104 / (up + down));
+          ctx.strokeText(letter, 0, dot ? 0 : -down);
+          ctx.fillText(letter, 0, dot ? 0 : -down);
+          ctx.restore();
+          x += each;
+        }
+        x += 30;
+      }
     } else ctx.fillText(title, 512, 97, 958);
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
