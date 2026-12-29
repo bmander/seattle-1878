@@ -105,7 +105,7 @@ export function pages(spec, route) {
       ["The brake does not hold her", "The wheels are locked, and she slides.", `Ease it, ${kbd("V")}, and wind on again.`],
     ], "trouble")],
     ["sources", "What we know, and what we supposed", `
-      <p class="modern">This page is written today. The book itself was made for this walk. We found no rule book of the Seattle Street Railway.</p>
+      <p class="modern">This page is written today. The book itself was made for this site. We found no rule book of the Seattle Street Railway.</p>
       <h4>From sources</h4>
       <p>The line opened on 23 September 1884 on Second Street, from the foot of the hill to Pike Street, says ${link("https://www.historylink.org/File/2691", "HistoryLink")}. Frank Osgood built it. Electric cars took its place in the spring of 1889. We read this in extracts.</p>
       <p>A photograph of the autumn of 1884 shows car No. 4 with two light horses side by side, and the driver on the front platform with the lines in hand. Another shows the open car No. 5 and the closed car No. 4, each with two horses, before the stable. No pole can be seen between the horses.</p>
@@ -114,6 +114,6 @@ export function pages(spec, route) {
       <p>The places of the turnouts are guesses. One photograph shows a car beside the rails that run on, below Pike Street, and four cars on one track had to pass somewhere. We do not know how the cars turned at the ends of the line. Here the horses are led round.</p>
       <p>The weight of the car and of the horses, their pace and their pull, the crank of the brake, the gong, the lamp and the rule book are common practice of the time, or our estimate. The horses get their breath back sooner here than in life.</p>
       <h4>Worked out</h4>
-      <p>Speeds and distances in this book hold for the car of this walk. They come from running it, not from history.</p>`],
+      <p>Speeds and distances in this book hold for the car of this site. They come from running it, not from history.</p>`],
   ]);
 }

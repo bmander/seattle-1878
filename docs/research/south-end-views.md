@@ -13,7 +13,7 @@ Both views are later than the print of 1878. They correct only houses that the p
 
 * Watkins shows the backs of the shops on the west side of Commercial. S1667 and S1671 end where the map of 1884 ends them. The ridge of the long row S1658 is 1.6 m higher than the model had it.
 * Peiser shows S1600, S1619 and the lot of S1589. S1600 is shorter than its lot, and S1601 fills the rest. The front of S1619 is lower.
-* Peiser also shows S150 with four upper windows on South Second, as in P. Its eave stands at −48.1 m. The lower street of the walk puts it at −48.3 m. The street at its foot was then about 1.4 m higher than the lower street, so it had been filled in part by 1884.
+* Peiser also shows S150 with four upper windows on South Second, as in P. Its eave stands at −48.1 m. The lower street of the scene puts it at −48.3 m. The street at its foot was then about 1.4 m higher than the lower street, so it had been filled in part by 1884.
 * The ridge of the stable S438 lies where Peiser shows it. Its corners on the map took part in the fit of his camera.
 
 Some later buildings are not in the model. Watkins shows a hipped house with five windows on the ground of S1672 and S1673. Peiser shows the Oriental House, the New Arlington House, a theatre on South Third and two-storey houses south of Main.

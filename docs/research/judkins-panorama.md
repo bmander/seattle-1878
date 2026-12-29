@@ -10,7 +10,7 @@ Frye's Opera House stood at Front and Marion. The map of 1884 calls it incomplet
 
 The rails on Second Avenue give the other bound. The horsecars [began to run on 23 September 1884](https://www.historylink.org/File/2691), and the stable of the line stands at Second and Pike.
 
-So CO and U were taken between late September and the end of November 1884. The walk opens them at the start of November. The day is a guess.
+So CO and U were taken between late September and the end of November 1884. The scene opens them at the start of November. The day is a guess.
 
 Other pictures move with them. AA has a horsecar but no stable, so it is of the first weeks of the line. CK shows a pointed frame where the dome came, so it is a little later than CO. The Swedish church in U was up three months before its dedication of 22 February 1885.
 
@@ -42,7 +42,7 @@ The houses below were moved, given other heights or given other years. Heights a
 | PK0924, PK0925 | Rough houses near Pike Street | on neither map |
 | S807, S808, S846 | Houses in the foreground | moved to their roofs |
 
-Many houses of 1878 had left the walk early, because the lines of a later map lie a few metres off their measured place. Where CO shows such a house, it stays.
+Many houses of 1878 had left the scene early, because the lines of a later map lie a few metres off their measured place. Where CO shows such a house, it stays.
 
 ## What is open
 

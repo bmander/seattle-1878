@@ -19,6 +19,7 @@ import { camera, sites as fitSites, newDraft, validateDraft } from "./src/survey
 import { refit } from "./src/survey/fitSolver.js";
 import { pointTrips } from "./src/peninsula.js";
 import { projectPoint } from "./src/survey/photoGeometry.js";
+import { leanPhotographs } from "./src/survey/lean.mjs";
 import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
@@ -37,6 +38,7 @@ import { LETTER } from "./src/entry/size.js";
 import { skies } from "./src/entry/skies.mjs";
 import { photographs } from "./src/photographs/bundle.mjs";
 import { SHARE, social } from "./src/brand/social.mjs";
+import { copyright } from "./src/pages/copyright.mjs";
 import { offline } from "./src/offline/bake.mjs";
 
 // The baked town is not in the repository, so it can be missing, or older than what it is made of.
@@ -77,7 +79,7 @@ for (const [font, weight, file] of [
 const license = ["three", "leaflet", "fflate", "@fontsource/manrope", "@fontsource/source-serif-4"]
   .map((k) => k + "\n" + read("node_modules/" + k + "/LICENSE", "utf8"))
   .join("\n\n");
-write(dir + "licenses.txt", license);
+write(dir + "licenses.txt", "seattle-time-machine\n" + read("LICENSE", "utf8") + "\n\n" + license);
 const result = await build({
   // The viewer and its crew, see src/crew.js. They share the pieces that both need.
   entryPoints: { viewer: "src/main.js", crew: "src/crew/worker.js" },
@@ -92,7 +94,7 @@ const result = await build({
   metafile: true,
   target: "es2020",
   minify: true,
-  plugins: [landmarks],
+  plugins: [landmarks, leanPhotographs],
 });
 // What only some views need is in files of its own, in code/. The page fetches the later town
 // with its years, and the mill and the other houses with somebody near them.
@@ -110,8 +112,8 @@ const viewerFiles = wholeOf("src/main.js"), without = (entry) => wholeOf(entry).
 // The address of the viewer has a version, so a piece that asked for it would start a second one.
 if (Object.values(pieces).some(({ imports }) => imports.some(({ path }) => [dir + "viewer.js", dir + "crew.js"].includes(path)))) throw Error("A piece of the viewer imports viewer.js or crew.js.");
 const zipped = (files) => files.reduce((sum, file) => sum + gzipSync(read(dir + file)).length, 0);
-// The sounds of the engines, of the exchange, of the mill and of the power house run in a thread of their own.
-const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"], ["streetcars/horseVoice", "horse-voice"]];
+// The sounds of the engines, of the exchange, of the mill, of the pile driver and of the power house run in a thread of their own.
+const voices = [["engines/engineVoice", "engine-voice"], ["exchange/exchangeVoice", "exchange-voice"], ["house/houseVoice", "house-voice"], ["mill/millVoice", "mill-voice"], ["piledriver/driverVoice", "driver-voice"], ["power/powerVoice", "power-voice"], ["streetcars/cableVoice", "cable-voice"], ["streetcars/electricVoice", "electric-voice"], ["streetcars/horseVoice", "horse-voice"]];
 for (const [entry, file] of voices.filter(([entry]) => existsSync(`src/${entry}.js`)))
   await build({ entryPoints: [`src/${entry}.js`], bundle: true, minify: true, format: "iife", target: "es2020", outfile: dir + file + ".js" });
 const html = read("src/index.html", "utf8").replace(
@@ -159,6 +161,7 @@ for (const folder of ["books", "sound", "coast", "survey", "distance", "tower"])
   for (const file of [...files, GONE_FILE, "coast/index.gz"]) copy(`${name}/${file}`, dir + file);
 }
 cpSync("data/later/fleet.json", dir + "later/fleet.json");
+cpSync("data/later/ferries.json", dir + "later/ferries.json");
 // The street cars, and the tracks that their lines are strung from.
 cpSync("data/later/streetcars.json", dir + "later/streetcars.json");
 cpSync("data/later/ground/carlines.json", dir + "later/carlines.json");
@@ -247,6 +250,8 @@ write(dir + "photographs.html", read("src/photographs.html", "utf8")
   .replace("/*CSS*/", () => read("src/photographs/style.css", "utf8"))
   .replaceAll("/*DATA*/", () => versioned("survey/photographs.gz"))
   .replace("/*APP*/", () => versioned("photographs.js")));
+// Who owns what, see docs/copyright.md.
+write(dir + "copyright.html", copyright(read("docs/copyright.md", "utf8"), read("src/pages/copyright.html", "utf8"), town.cameras));
 
 // The entry: a script within the page, which shows a photo and starts the downloads. Its bar goes by
 // the sizes of the files, so those have to be there by now. Each comes with the year from which it

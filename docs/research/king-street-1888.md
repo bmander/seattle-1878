@@ -53,13 +53,13 @@ Two marks were left out, with the reason in `data/later/captions.json`: 22 is th
 
 The four walls behind the cars are good to half a metre in place and 0.2 m in height.
 
-**The cars.** The numbers on the inner track are 8486, 11996, 7088 and 8665, with a stock car among them and one car whose number is hidden. The car at the hoist reads 8483. 6466 was read before; the scan has 8486. Car 11996 comes out 10.3 m long. At the left edge stand a coach and a box car on the siding of the depot, and the end of a coach on the track to Ocean Dock. The siding was missing in the walk, and the map of 1888 has it.
+**The cars.** The numbers on the inner track are 8486, 11996, 7088 and 8665, with a stock car among them and one car whose number is hidden. The car at the hoist reads 8483. 6466 was read before; the scan has 8486. Car 11996 comes out 10.3 m long. At the left edge stand a coach and a box car on the siding of the depot, and the end of a coach on the track to Ocean Dock. The siding was missing in the scene, and the map of 1888 has it.
 
 **The signs.** ST ELMO HOTEL on the front, ST. ELMO HOTEL fading on the side, NEW ENGLAND HOTEL, SAN FRANCISCO STORE and DRY GOODS on the back of the Marshall Block, REAL ESTATE at the stable, and on the backs of Front Street HARDWARE CO., THE ARCADE, W. P. BOYD & CO. and DRUGS, A. B. STEWART & CO.
 
 ## The brick blocks
 
-**The Occidental Hotel** ends at column 1107. The east corner it had in 1884 falls on 1111, and that of the enlarged hotel on 1224. So it had not yet been carried on to Second Street. The map of April 1888 has the longer form. The walk had it from the middle of 1887, and now has it from early 1888. Its three groups of windows, the eight chimneys and the few dormers of the south front follow CC, and so do the cornice at -32.0 and the top of the mansard at -27.0.
+**The Occidental Hotel** ends at column 1107. The east corner it had in 1884 falls on 1111, and that of the enlarged hotel on 1224. So it had not yet been carried on to Second Street. The map of April 1888 has the longer form. The scene had it from the middle of 1887, and now has it from early 1888. Its three groups of windows, the eight chimneys and the few dormers of the south front follow CC, and so do the cornice at -32.0 and the top of the mansard at -27.0.
 
 This rests on the date of CC, the winter of 1887 to 1888. An older date for CC would move the hotel back with it, but the scaffold on the Methodist spire speaks against one.
 
@@ -71,7 +71,7 @@ This rests on the date of CC, the winter of 1887 to 1888. An older date for CC w
 
 The heights on Front Street now agree with the 40 and 56 feet of the map.
 
-**The Yesler-Leary Building and the store of Miles** beside it are measured from eleven near photographs in [another chapter](yesler-leary.md), and the walk follows that. CC sees a bare wall over the roof of the store and seems to have that roof lower, at most 12.5 m over the street. EA, from near, has three full storeys and a cornice at 15 m. The near picture is followed, and what CC has there is open.
+**The Yesler-Leary Building and the store of Miles** beside it are measured from eleven near photographs in [another chapter](yesler-leary.md), and the scene follows that. CC sees a bare wall over the roof of the store and seems to have that roof lower, at most 12.5 m over the street. EA, from near, has three full storeys and a cornice at 15 m. The near picture is followed, and what CC has there is open.
 
 **From 1878.** The Brunswick Hotel, S127, once Squire's Opera House, fits as it was measured from photographs of 1880: its crown is at -38.0 there and at -38.1 here. Its hipped roof with a long lantern on top was not known before. The New England House, S398, had grown back to the alley and has a record of its own from 1883. The San Francisco Hotel, S384, is lower in CC than the model of 1878 and also has its later record from 1883.
 
@@ -81,7 +81,7 @@ The heights on Front Street now agree with the 40 and 56 feet of the map.
 
 ## The hillside south of James
 
-From Third Street up to the skyline, columns 1060 to 1750 of the scan, 277 buildings of the walk stood or may have stood in the winter of 1887 to 1888. 29 of them CM has measured, and they were only used for the camera. The other 248 fall into three groups.
+From Third Street up to the skyline, columns 1060 to 1750 of the scan, 277 buildings of the scene stood or may have stood in the winter of 1887 to 1888. 29 of them CM has measured, and they were only used for the camera. The other 248 fall into three groups.
 
 | | Buildings |
 |---|---|
@@ -91,7 +91,7 @@ From Third Street up to the skyline, columns 1060 to 1750 of the scan, 277 build
 
 Of the 203, buildings in front cover 100 and the hill itself 60. Another 40 should show by their place on the map, but the scan has only trees, haze or a pale spot there. These are mostly sheds and houses near the crest: FH0387, FH0390, FH0391, FH0501, FH0510, FH0519, FH0520, FH0522, FH0558, FH0573, FH0579, FH0582, PS0578, YT0005, YT0006, YT0031, YT0052, YT0053, YT0102, YT0104, YT0107, YT0109, YT0114, YT0117, YT0126, YT0141, YT0143, YT0161, YT0169, YT0171, YT0172, YT0176, YT0201, YT0204, YT0205, YT0212, YT0229, YT0231, YT0233, YT0354. The last three are missing from the picture altogether.
 
-Heights are metres of the walk, in which high tide is at -54.65. At this distance a pixel is 0.25 to 0.4 m, so they are good to about half a metre.
+Heights are metres of the scene, in which high tide is at -54.65. At this distance a pixel is 0.25 to 0.4 m, so they are good to about half a metre.
 
 | Building | Ground or floor | Eave | Ridge or top | What CC shows |
 |---|---|---|---|---|
@@ -145,13 +145,13 @@ The mansion, Turner Hall and the court house have models of their own. The rest 
 - **A car behind the stock car**, with ...BRAKE FREIGHT on it, stands on a second track that no map shows. It is left out.
 - **Board of Trade and the stores on James Street** are hidden behind the roofs in front.
 - The board with WARNER'S SAFE... and the railing at the far left are not modelled.
-- **The painted sign of the Marshall Block** is on its back in the walk from 1882. CA shows the wall still bare in that year, and no source tells when it was painted.
+- **The painted sign of the Marshall Block** is on its back in the scene from 1882. CA shows the wall still bare in that year, and no source tells when it was painted.
 - **The camera of CA** and the Marshall Block, as told above.
 - **616 Fifth**, whose ridge CC has 1.7 m higher than CM, and 414 James and the tenements YT0123, which CC has lower than CZ.
 - **The houses at the right edge** below Jefferson. The print has faded there.
-- The hill has more trees in the walk than in CC, and they cover some of its houses.
-- Poles stand along Commercial Street in the walk. CC has fewer, and smaller ones.
+- The hill has more trees in the scene than in CC, and they cover some of its houses.
+- Poles stand along Commercial Street in the scene. CC has fewer, and smaller ones.
 
 ## Other pictures
 
-Not in the walk, and worth adding: [the same wharf by Peiser](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/2893), with the same hoist, and [the New England Hotel](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6050) from the street.
+Not in the scene, and worth adding: [the same wharf by Peiser](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/2893), with the same hoist, and [the New England Hotel](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6050) from the street.

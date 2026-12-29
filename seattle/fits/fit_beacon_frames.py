@@ -1,13 +1,13 @@
-"""The cameras of Wilse's row of pictures from Beacon Hill, EO, EP, EQ and ER beside EL, and of EN, the right half of EK.
+"""The cameras of Wilse's row of pictures from Beacon Hill, EY, EZ, FA and FB beside EV, and of EX, the right half of EU.
 
     python3 -m seattle.fits.fit_beacon_frames                    prints the cameras, the points and the errors
     python3 -m seattle.fits.fit_beacon_frames --write [FOLDER]   puts them into data/later/photographs.json too,
-                                                                 and with EN.jpg to ER.jpg in FOLDER their scans
+                                                                 and with EX.jpg to FB.jpg in FOLDER their scans
 
-Run it after fit_grant_street, which gives EK and EL and the cottages of Grant Street. This one keeps the
+Run it after fit_grant_street, which gives EU and EV and the cottages of Grant Street. This one keeps the
 cottages and solves both cameras again, for here they are tied to the far shore and to the town as well.
 
-EK and EN are the two halves of one panorama in a file of Paul Dorpat, so they share the place and the lens.
+EU and EX are the two halves of one panorama in a file of Paul Dorpat, so they share the place and the lens.
 Wilse numbered his negatives 641 to 646. All but 643 agree on one place, and so they share it.
 A point has its place from an earlier fit, or from the corner of a house on the maps of 1888 and 1893 with a
 height left nearly free, or it is solved from the pictures alone. The marks in CHECK never enter the fit.
@@ -25,12 +25,12 @@ from seattle.free_camera import axes, entry, project, spread
 from seattle.paths import DATA, PUBLIC
 from seattle.tools import later_photographs
 
-SIZE = dict(EK=(1300, 857), EN=(754, 371), EL=(700, 545), EO=(768, 565), EP=(640, 540), EQ=(640, 522), ER=(700, 538))
-# EN is cut from the panorama, like EK. Its lens looked at the row of the strip where that of EK did.
-CENTRE = dict(EN=(.5, (857/2-156.9)/1.7337/371))
-# The strip shows EK at this share of its scan: 1543 points of both, half of them within 0.4 px.
+SIZE = dict(EU=(1300, 857), EX=(754, 371), EV=(700, 545), EY=(768, 565), EZ=(640, 540), FA=(640, 522), FB=(700, 538))
+# EX is cut from the panorama, like EU. Its lens looked at the row of the strip where that of EU did.
+CENTRE = dict(EX=(.5, (857/2-156.9)/1.7337/371))
+# The strip shows EU at this share of its scan: 1543 points of both, half of them within 0.4 px.
 STRIP = 1.7328
-PLACES = (('EK', 'EN'), ('EO', 'EQ', 'ER', 'EL'))
+PLACES = (('EU', 'EX'), ('EY', 'FA', 'FB', 'EV'))
 # Places from earlier fits, and what they are good for in metres.
 KNOWN = {
     'Hotel Denny, front tower': ((-114.455, 598.863, 52.933), 1.5),
@@ -78,58 +78,58 @@ LOOSE = {
 }
 # What the marks say, in pixels of the scans. A mark without a height binds the direction only.
 PICKS = dict(
-    EK={'Duwamish Head': (120, 262.7), 'Bluffs at Magnolia': (1150, 252.5), 'Foundry, ridge, south end': (736, 607), 'Foundry, eave, south east': (755, 642), 'Foundry, eave, south west': (717, 621),
+    EU={'Duwamish Head': (120, 262.7), 'Bluffs at Magnolia': (1150, 252.5), 'Foundry, ridge, south end': (736, 607), 'Foundry, eave, south east': (755, 642), 'Foundry, eave, south west': (717, 621),
         'Transfer barn, eave, south west': (892, 451), 'Transfer barn, ridge, south end': (932, 441), 'Transfer barn, eave, south east': (965, 455), 'Transfer barn, eave, north east': (996, 421),
         'Freight depot, ridge, south end': (1015, 364), 'Freight depot, eave, south east': (1037, 373)},
-    EN={'Academy, tip of the spire': (440.3, 42), 'Academy, west end of the roof': (433.6, 69), 'JA0591, foot, south west': (510.7, 93),
+    EX={'Academy, tip of the spire': (440.3, 42), 'Academy, west end of the roof': (433.6, 69), 'JA0591, foot, south west': (510.7, 93),
         'JA0591, foot, south east': (522, 93.2), 'JA0600, foot, south west': (565, 97), 'JA0600, foot, north east': (577.7, 97), 'BE0324, eave, north east': (191, 281),
         'Fifth cottage, eave, north east': (143.4, 291.7)},
-    EO={'Court house, tip of the dome': (608, 148.3), 'Central School, north tower': (522.2, 166.4), 'Foundry, eave, north east': (263.3, 293.3), 'Foundry, west lantern': (225.6, 285),
+    EY={'Court house, tip of the dome': (608, 148.3), 'Central School, north tower': (522.2, 166.4), 'Foundry, eave, north east': (263.3, 293.3), 'Foundry, west lantern': (225.6, 285),
         'Foundry, middle lantern': (241.1, 282.2), 'Foundry, east lantern': (255, 280.3), 'Plant B, tall stack': (315.8, 217), 'Plant B, second stack': (303.3, 226.7),
         'Freight depot, ridge, south end': (181.1, 216.1), 'Freight depot, eave, south east': (191.7, 219.2), 'Bluffs at Magnolia': (168, 174.4), 'First cottage, eave, south west': (468.6, 282.2),
         'First cottage, eave, south east': (500, 282.5), 'First cottage, foot, south east': (499.4, 295), 'First cottage, foot, south west': (473.3, 291.4)},
-    EP={'Duwamish Head': (205.5, 221), 'Bluffs at Magnolia': (488, 215), 'Foundry, ridge, south end': (421, 311.5), 'Foundry, eave, south east': (427, 320.4), 'Foundry, eave, north east': (467.6, 318.2),
+    EZ={'Duwamish Head': (205.5, 221), 'Bluffs at Magnolia': (488, 215), 'Foundry, ridge, south end': (421, 311.5), 'Foundry, eave, south east': (427, 320.4), 'Foundry, eave, north east': (467.6, 318.2),
         'Foundry, west lantern': (437.8, 309.5), 'Foundry, middle lantern': (450, 308.2), 'Foundry, east lantern': (461.3, 306.9), 'Plant B, tall stack': (544.5, 254.5), 'Plant B, second stack': (533.6, 259),
         'Freight depot, ridge, south end': (465.5, 248.7), 'Freight depot, eave, south east': (473, 251.5), 'First cottage, eave, south west': (585.5, 340), 'First cottage, eave, south east': (617.6, 346.7),
         'First cottage, foot, south east': (617.3, 357.6), 'First cottage, foot, south west': (589.1, 349.1), 'First cottage, hip, west end': (596.4, 333.6), 'First cottage, hip, east end': (614.5, 334.9),
         'S4, ridge, west end': (174.5, 321.6), 'S3, ridge, west end': (184.8, 319.5), 'S1, ridge, west end': (205, 317.5), 'TF0563, ridge, west end': (241, 310.6), 'TF0536, ridge, west end': (257, 308.3),
         'TF0533, ridge, west end': (265.5, 306.7)},
-    EQ={'Court house, tip of the dome': (263.6, 193.6), 'Central School, north tower': (116.4, 214.8), 'Providence Hospital, central tower': (29.1, 225), 'Rainier Hotel, peak of the turret': (53.4, 228.4),
+    FA={'Court house, tip of the dome': (263.6, 193.6), 'Central School, north tower': (116.4, 214.8), 'Providence Hospital, central tower': (29.1, 225), 'Rainier Hotel, peak of the turret': (53.4, 228.4),
         'First cottage, eave, south west': (18.2, 430.7), 'First cottage, eave, south east': (76.1, 431.1), 'First cottage, foot, south east': (74.5, 450.5), 'First cottage, foot, south west': (24.5, 447.7),
         'First cottage, hip, west end': (37.5, 410), 'First cottage, hip, east end': (67, 413.6), 'Second cottage, eave, south east': (96.3, 425.6), 'Fourth cottage, eave, south east': (131.3, 418.4),
         'JA0570, eave, south west': (188.2, None), 'JA0570, eave, south east': (204.8, None), 'Academy, west end of the roof': (197.3, None), 'Academy, east end of the roof': (218, None)},
-    ER={'Hotel Denny, front tower': (492, 152), 'Providence Hospital, central tower': (625.2, 163), 'Rainier Hotel, peak of the turret': (651.6, 166), 'Pioneer Building, tip of the pyramid': (312, 191.7),
+    FB={'Hotel Denny, front tower': (492, 152), 'Providence Hospital, central tower': (625.2, 163), 'Rainier Hotel, peak of the turret': (651.6, 166), 'Pioneer Building, tip of the pyramid': (312, 191.7),
         'Bluffs at Magnolia': (18.5, 161.3), 'Foundry, ridge, south end': (87.5, 397), 'Foundry, eave, south east': (109.5, 416), 'Foundry, eave, north east': (199, 402), 'Foundry, eave, south west': (69, 407),
         'Foundry, west lantern': (121.4, 383.1), 'Foundry, middle lantern': (151, 379.3), 'Foundry, east lantern': (179.3, 375.4), 'Plant B, tall stack': (300.4, 252), 'Plant B, second stack': (274, 267.4),
         'Freight depot, ridge, south end': (42.7, 244), 'Freight depot, eave, south east': (61.3, 253), 'First cottage, eave, south west': (606.7, 392.7), 'First cottage, eave, south east': (672.7, 397.6),
         'First cottage, foot, south east': (672.4, 419.5), 'First cottage, foot, south west': (616, 410.2), 'First cottage, hip, west end': (636.4, 374.9), 'First cottage, hip, east end': (663.3, 378.2)},
 )
-CHECK = {('EK', 'Transfer barn, eave, north east'), ('EK', 'Freight depot, eave, south east'), ('EN', 'JA0600, foot, north east'), ('EO', 'First cottage, foot, south west'),
-         ('EO', 'Plant B, second stack'), ('EO', 'Foundry, middle lantern'), ('EP', 'TF0533, ridge, west end'), ('ER', 'First cottage, eave, south west'), ('EQ', 'Rainier Hotel, peak of the turret'),
-         ('EQ', 'Academy, east end of the roof'), ('ER', 'Pioneer Building, tip of the pyramid'), ('ER', 'Foundry, eave, north east'), ('ER', 'First cottage, foot, south west')}
+CHECK = {('EU', 'Transfer barn, eave, north east'), ('EU', 'Freight depot, eave, south east'), ('EX', 'JA0600, foot, north east'), ('EY', 'First cottage, foot, south west'),
+         ('EY', 'Plant B, second stack'), ('EY', 'Foundry, middle lantern'), ('EZ', 'TF0533, ridge, west end'), ('FB', 'First cottage, eave, south west'), ('FA', 'Rainier Hotel, peak of the turret'),
+         ('FA', 'Academy, east end of the roof'), ('FB', 'Pioneer Building, tip of the pyramid'), ('FB', 'Foundry, eave, north east'), ('FB', 'First cottage, foot, south west')}
 # Far or blurred things count for less.
 BLUR = {'Central School, north tower': 2, 'Hotel Denny, front tower': 1.5, 'Bluffs at Magnolia': 4, 'Duwamish Head': 3, 'Pioneer Building, tip of the pyramid': 1.5}
-GUESS = dict(EK=(41, -2166, 38, 2.22, -.116, 0, 1798), EN=(41, -2166, 38, 1.5, -.116, 0, 1037), EL=(-40, -2268, 31, 2.36, -.084, -.02, 1225), EO=(-40, -2268, 31, 1.63, -.16, .01, 700),
-             EP=(18, -2208, 38, 2.27, -.117, -.015, 491), EQ=(-40, -2268, 31, 1.28, -.02, .034, 1260), ER=(-40, -2268, 31, 1.7, -.077, .027, 1410))
+GUESS = dict(EU=(41, -2166, 38, 2.22, -.116, 0, 1798), EX=(41, -2166, 38, 1.5, -.116, 0, 1037), EV=(-40, -2268, 31, 2.36, -.084, -.02, 1225), EY=(-40, -2268, 31, 1.63, -.16, .01, 700),
+             EZ=(18, -2208, 38, 2.27, -.117, -.015, 491), FA=(-40, -2268, 31, 1.28, -.02, .034, 1260), FB=(-40, -2268, 31, 1.7, -.077, .027, 1410))
 UW = 'https://digitalcollections.lib.washington.edu/digital/collection/'
-SOURCE = dict(EN='https://pauldorpat.com/archivepage/seattle-now-then-piners-point-and-plummers-bay/', EO=UW+'seattle/id/2677', EP=UW+'imlsmohai/id/1585', EQ=UW+'imlsmohai/id/2776', ER=UW+'imlsmohai/id/9523')
-FIRST = dict(EN=-2801, EO=-2901, EP=-3001, EQ=-3101, ER=-3201)
+SOURCE = dict(EX='https://pauldorpat.com/archivepage/seattle-now-then-piners-point-and-plummers-bay/', EY=UW+'seattle/id/2677', EZ=UW+'imlsmohai/id/1585', FA=UW+'imlsmohai/id/2776', FB=UW+'imlsmohai/id/9523')
+FIRST = dict(EX=-3801, EY=-3901, EZ=-4001, FA=-4101, FB=-4201)
 WORDS = dict(
-    EN=dict(title='Beacon Hill · Twelfth Avenue and the south slope of the town', dated='about 1890', library='from Paul Dorpat',
-            notes='The right half of a panorama. EK is its left half, from the same tripod. In front stands the row of cottages under hipped roofs on Twelfth Avenue South, each with a bay window and a '
+    EX=dict(title='Beacon Hill · Twelfth Avenue and the south slope of the town', dated='about 1890', library='from Paul Dorpat',
+            notes='The right half of a panorama. EU is its left half, from the same tripod. In front stands the row of cottages under hipped roofs on Twelfth Avenue South, each with a bay window and a '
                   'porch. The Academy of the Holy Names rises behind with its spire. No court house stands on First Hill yet, so the picture is not later than 1890. The photographer is not known.'),
-    EO=dict(title='Beacon Hill · the town and the tide flats, Wilse 641', dated='about 1898', library='Anders Wilse 641, University of Washington Libraries, PH Coll 285.83',
+    EY=dict(title='Beacon Hill · the town and the tide flats, Wilse 641', dated='about 1898', library='Anders Wilse 641, University of Washington Libraries, PH Coll 285.83',
             notes='Anders Wilse set up his tripod on the brow of the hill and turned it from the town to the flats. This is the widest of the pictures, from the water to the court house on First Hill. The '
                   'foundry stands beside the bay in front, with three lanterns on its ridge. The two stacks of the electric plant smoke behind it.'),
-    EP=dict(title='Beacon Hill · the south end and Grant Street, Wilse 643', dated='about 1898', library='Anders Wilse 643, MOHAI 1983.10.6049.4',
+    EZ=dict(title='Beacon Hill · the south end and Grant Street, Wilse 643', dated='about 1898', library='Anders Wilse 643, MOHAI 1983.10.6049.4',
             notes='Wilse went about eighty metres along the hill for this one. The whole of the bay is in it, with Grant Street, the rows of cottages on piles, the ruin of the sawmill on the spit and '
                   'the shed of the foundry. The two plank walks below are Eleventh and Twelfth avenues.'),
-    EQ=dict(title='Beacon Hill · First Hill and Jackson Street, Wilse 644', dated='about 1898', library='Anders Wilse 644, MOHAI SHS1789',
-            notes='The court house stands on First Hill, and the Academy of the Holy Names below it. In front, at the left, is the row of cottages under hipped roofs that EN shows some eight years earlier. '
+    FA=dict(title='Beacon Hill · First Hill and Jackson Street, Wilse 644', dated='about 1898', library='Anders Wilse 644, MOHAI SHS1789',
+            notes='The court house stands on First Hill, and the Academy of the Holy Names below it. In front, at the left, is the row of cottages under hipped roofs that EX shows some eight years earlier. '
                   'Half of the slope is still open ground.'),
-    ER=dict(title='Beacon Hill · the gas cove and downtown, Wilse 645', dated='about 1898', library='Anders Wilse 645, MOHAI SHS462',
+    FB=dict(title='Beacon Hill · the gas cove and downtown, Wilse 645', dated='about 1898', library='Anders Wilse 645, MOHAI SHS462',
             notes='Downtown stands behind the cove of the gas works, with the Hotel Denny on its hill. The foundry is in front, and the cabins of the beach follow the track behind it. The great barn of the '
-                  'transfer company, which EK has beside the track, is gone. The marks were read on a sharper copy of the middle of this picture that Paul Dorpat shows.'),
+                  'transfer company, which EU has beside the track, is gone. The marks were read on a sharper copy of the middle of this picture that Paul Dorpat shows.'),
 )
 
 
@@ -146,12 +146,12 @@ def points():
     out |= {k: (corner(records[i], x, y, z), (s, s, 2 if 'JA0' in i else 5)) for k, (i, x, y, z, s) in MAPPED.items()} | LOOSE
     picks = {k: dict(v) for k, v in PICKS.items()}
     # The cottages of Grant Street, as fit_grant_street has them.
-    cottages = {q['letter']: q for q in later_photographs.stored() if q['letter'] in ('EK', 'EL', 'EM')}
+    cottages = {q['letter']: q for q in later_photographs.stored() if q['letter'] in ('EU', 'EV', 'EW')}
     for k, q in cottages.items():
         for m in q['marks']:
-            if m['name'] not in PICKS['EK']:
+            if m['name'] not in PICKS['EU']:
                 out[m['name']] = (m['xyz'], (.4,)*3)
-                if k != 'EM':
+                if k != 'EW':
                     picks.setdefault(k, {})[m['name']] = tuple(np.multiply(m['obs'], SIZE[k]))
     if 'S3, ridge, west end' not in out:
         shift = np.subtract(out['S1, ridge, west end'][0], out['S1, ridge, east end'][0])
@@ -190,7 +190,7 @@ def solve():
 
     def misses(q):
         eyes, at = split(q)
-        out = [((at-start)/free).ravel(), [p[5]/.02 for p in eyes.values()], [(eyes['EN'][6]*STRIP-eyes['EK'][6])/3]]
+        out = [((at-start)/free).ravel(), [p[5]/.02 for p in eyes.values()], [(eyes['EX'][6]*STRIP-eyes['EU'][6])/3]]
         for v, marks in in_view.items():
             place = seen(v, eyes[v], at[[i for i, _ in marks]])
             out += [np.array([(u-a)/BLUR.get(names[i], 1), 0 if b is None else (w-b)/BLUR.get(names[i], 1)]) for (u, w), (i, (a, b)) in zip(place, marks)]

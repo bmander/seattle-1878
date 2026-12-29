@@ -69,7 +69,7 @@ Street grades, building depths, storefront text, the earlier shoreline, log raft
 
 ## Reconstruction notes
 
-The new 758.3 m walk heads south from Denny Hill via Second, Pike and Third to the university. The original Three.js walk follows a 999.5 m horizontal path from the Territorial University to the mill wharf. Another walk follows Cherry Street for 294.3 m between Front and Fourth. The scene extends the original university and Horton Blender export. Its geographic reference is the same Sanborn tile service used in [Viewfinder](https://viewfinder.bmander.com/). The map, camera comparisons and walk share one coordinate frame.
+The new 758.3 m walk heads south from Denny Hill via Second, Pike and Third to the university. The original Three.js walk follows a 999.5 m horizontal path from the Territorial University to the mill wharf. Another walk follows Cherry Street for 294.3 m between Front and Fourth. The scene extends the original university and Horton Blender export. Its geographic reference is the same Sanborn tile service used in [Viewfinder](https://viewfinder.bmander.com/). The map, camera comparisons and scene share one coordinate frame.
 
 ## Cartography and dating
 

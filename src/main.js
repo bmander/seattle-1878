@@ -67,7 +67,7 @@ import { timeline } from "./timeline.js";
 import { parseView, streetView, viewHash, viewZoom } from "./viewHash.js";
 import { walkInput } from "./walkInput.js";
 import { sea } from "./tide.js";
-import { tideGauge } from "./tideGauge.js";
+import { SEEN, SITE, afloat } from "./piledriver/driverDates.js";
 import { workplaces } from "./workplaces.js";
 
 const { clamp } = MathUtils;
@@ -77,10 +77,11 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, gauge, diary, telling;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, diary, telling;
 let viewer,
   driver,
   later,
+  ferries = null, // see src/ferries/town.js
   footing,
   city,
   streamer,
@@ -124,9 +125,6 @@ function flyTo(target, animate) {
 }
 function setZoom(value) {
   zoomTarget = zoomed(value);
-  const button = $("walkZoom");
-  button.hidden = zoomTarget === 1;
-  button.textContent = zoomTarget.toFixed(2) + "×  ↺";
 }
 // The height at which one stands. Until the streets and wharves of later years are there, one
 // waits for them above the water and not on the bed of the bay.
@@ -431,7 +429,7 @@ function frame(now) {
   // The mill hauls its logs from high water as long as somebody works there.
   if (sea.step(beat, !!pose.photo || !!workplaces.get("sawmill")?.aboard)) invalidate();
   const relit = turning && !dirty;
-  if (!pose.photo) glass(when.at), gauge(when.at), diary.show(when.at);
+  if (!pose.photo) glass(when.at), diary.show(when.at);
   viewer.calm = false;
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
@@ -456,6 +454,7 @@ function frame(now) {
   if (adapting) invalidate();
   // What one rides moves the eye.
   if (workplaces.step(dt, now)) invalidate();
+  if (!pose.photo && !reducedMotion.matches && ferries?.step(pose)) invalidate();
   if (free && turn) {
     rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
   }
@@ -521,7 +520,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function wire() {
-  $("walkZoom").onclick = () => setZoom(1);
   // A map launch link should stop reopening the map once it has been closed.
   if (params.has("map")) $("atlas").addEventListener("close", () => {
     const url = new URL(location.href);
@@ -603,7 +601,7 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (aboard()) return null;
+      if (aboard()) return workplaces.vehicle.spot?.(aim(viewer, canvas, x, y).ray) ?? null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
       if (workplaces.pick(hit)) return null;
@@ -618,6 +616,8 @@ function wire() {
       return dest;
     },
     travel(dest) {
+      // On the deck of the pile driver one walks there.
+      if (aboard()) return workplaces.vehicle.travel?.(dest);
       if (Math.hypot(dest[0]-pose.x, dest[1]-pose.y) < 0.1) return;
       hop(...dest);
     },
@@ -898,7 +898,6 @@ async function init() {
       zoom(value) {
         setZoom(value);
         pose.zoom = zoomTarget;
-        $("walkZoom").hidden = true;
       },
       stand(at, yaw) {
         if (!at) return visit("wharf");
@@ -912,12 +911,17 @@ async function init() {
     name: "mill", needed: () => milled(when.now) || milled(when.goal),
     load: () => import("./mill/order.js"), make: ({ order }) => order(driver),
   });
+  // The scow off the end of the lumber wharf, with all that can be done on it.
+  workplaces.expect({
+    name: "piledriver", has: (id) => id === "piledriver",
+    needed: () => (afloat(when.now) || afloat(when.goal)) && Math.hypot(pose.x - SITE[0], pose.y - SITE[1]) < SEEN,
+    load: () => import("./piledriver/driving.js"), make: ({ pileDriving }) => ({ piledriver: pileDriving(driver) }),
+  });
   // Another floor may have come under one's feet.
   workplaces.opened = () => (survey(), invalidate());
   for (const q of photos) q.when = city.cameras?.[q.letter];
   glass = weatherGlass();
   diary = weatherPanel();
-  gauge = tideGauge();
   telling = dateline();
   // What stands above the footer asks for its height. The panel of some controls takes its place.
   const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {
@@ -1138,7 +1142,7 @@ async function grow() {
   if (!LATER) return;
   const earth = await import("./later/all.js"), old = terrain.raw;
   // These come while the town is being made.
-  const ships = earth.records(), cars = earth.streetcars().catch((error) => console.warn("No street cars", error));
+  const ships = earth.records(), boats = earth.ferries().catch((error) => console.warn("No ferries", error)), cars = earth.streetcars().catch((error) => console.warn("No street cars", error));
   ships.catch(() => {});
   // The build has made the streets on the low grade of Mill Street, and for no fitted building.
   const phase = millPhase({ ...pose, photo: null }), fitted = Object.keys(city.fitParams).length > 0, ready = phase === LOWER && !fitted;
@@ -1154,6 +1158,8 @@ async function grow() {
   ground.update();
   const town = await earth.createLater({ viewer, city, terrain: old, when, invalidate, laid: ground.laid, under: (x, y, year) => ground.top(x, y, year)?.z ?? (year ? viewer.first.height(x, y, year) : null) });
   const fleet = await earth.createFleet({ viewer, when, invalidate, list: await ships, height: (x, y) => ground.top(x, y)?.z ?? terrain.height(x, y) });
+  const crossings = await boats;
+  if (crossings) ferries = earth.createFerries({ viewer, when, fleet, ...crossings });
   const lines = await cars;
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
   earth.doors(driver).forEach(workplaces.expect);
@@ -1186,5 +1192,5 @@ init().catch((e) => {
   document.querySelector("main").classList.remove("waiting", "building");
   entry?.fail();
   $("loading").hidden = false;
-  $("loading").textContent = "Unable to start the walk. Check WebGL 2 and reload this page.";
+  $("loading").textContent = "Unable to start the scene. Check WebGL 2 and reload this page.";
 });

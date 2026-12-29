@@ -7,7 +7,7 @@ import { town1878 } from "./town1878.mjs";
 import { nearestCorner, region } from "../src/placeName.js";
 import { local, PLAN, scene, SEA, STREAM } from "../src/first/land.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
-import { opened, openedGLSL } from "../src/first/woods.js";
+import { LONE, opened, openedGLSL } from "../src/first/woods.js";
 import { lives } from "../src/lives.js";
 import { events, FIRST, SUMMER, WALK, alive } from "../src/time.js";
 import { json, read } from "./kit/files.mjs";
@@ -111,4 +111,39 @@ assert.ok(works.breastwork.start > BATTLE && works.breastwork.start < 1856.2);
 const ships = json("data/later/fleet.json").fleet.filter((r) => ["V-decatur", "V-brontes"].includes(r.id));
 assert.ok(ships.length === 2 && ships.every((r) => alive(r, BATTLE) && !alive(r, 1859)));
 for (const r of plan) assert.ok(r.why && r.sources.length && r.guessed.length, r.id);
-console.log(`Verified the first ground on ${cells} cells, ${data.trees.length} trees, ${summer.length} houses and sheds of 1851 and ${plan.length} buildings of 1856. The step at the edge is ${edge} cm at most.`);
+// The Coast Survey of 1854 draws 33 buildings. Two of them are of 1878 still, Felker's house and Yesler's home, and one is the cookhouse.
+const SURVEY = 1854.6, drawn = plan.filter((r) => alive(r, SURVEY));
+assert.equal(drawn.length + 3, 33);
+// The neck is empty south of the cookhouse, and nobody has built in Commercial or Main Street.
+const corners = (r) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+  const a = (r.turn * Math.PI) / 180, [u, v] = [(i * r.size[0]) / 2, (j * r.size[1]) / 2];
+  return local(r.at[0] + u * Math.cos(a) - v * Math.sin(a), r.at[1] + u * Math.sin(a) + v * Math.cos(a));
+});
+for (const r of [...drawn, ...old.filter((r) => alive(r, SURVEY))]) for (const [u, v] of corners(r)) {
+  assert.ok(!(v < -50 && v > -95 && u < 40), `${r.id} stands on the neck in 1854`);
+  assert.ok(v > -20 || u < -9 || u > 7.5, `${r.id} stands in Commercial Street`);
+  assert.ok(u < -14 || v > -177.5 || v < -196.5, `${r.id} stands in Main Street`);
+}
+for (const r of plan) {
+  assert.ok(r.id === "FT0023" || first.height(...r.at, r.start) > SEA + 0.4, `${r.id} is wet`);
+  const a = (r.turn * Math.PI) / 180, [c, s] = [Math.cos(a), Math.sin(a)];
+  for (const [x, y, , , end] of data.trees) {
+    const [u, v] = [(x - r.at[0]) * c + (y - r.at[1]) * s, (y - r.at[1]) * c - (x - r.at[0]) * s];
+    assert.ok(Math.abs(u) > r.size[0] / 2 || Math.abs(v) > r.size[1] / 2 || !alive(r, end - 0.05), `${r.id} has a tree in it to ${end}`);
+  }
+}
+// The six lone houses around the bay stand dry, on ground that is nearly level, in clearings of their own.
+const lonely = json("data/later/records/landmarks-bay-1854.json");
+assert.equal(lonely.filter((r) => alive(r, SURVEY)).length, 6);
+for (const r of lonely) {
+  const a = (r.turn * Math.PI) / 180, feet = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+    const [u, v] = [(i * r.size[0]) / 2, (j * r.size[1]) / 2];
+    return town.outland.height(r.at[0] + u * Math.cos(a) - v * Math.sin(a), r.at[1] + u * Math.sin(a) + v * Math.cos(a));
+  });
+  assert.ok(Math.min(...feet) > SEA + 0.4, `${r.id} is wet`);
+  assert.ok(Math.max(...feet) - Math.min(...feet) < 1.6, `${r.id} stands on a slope`);
+  assert.ok(r.why && r.sources.length && r.guessed.length, r.id);
+}
+for (const [x, y, reach, year] of LONE) assert.ok(reach > 20 && lonely.some((r) => r.at[0] === x && r.at[1] === y && year <= r.start && year > r.start - 0.5), `no house in the clearing at ${x}, ${y}`);
+assert.deepEqual(lonely.map((r) => region(spot(r.at), town, SURVEY)), ["Duwamish Head", "Mouth of the Duwamish", "Mouth of the Duwamish", "Pigeon Point", "Mouth of the Duwamish", "Mouth of the Duwamish"]);
+console.log(`Verified the first ground on ${cells} cells, ${data.trees.length} trees, ${summer.length} houses and sheds of 1851, ${drawn.length + 3} buildings of the survey of 1854 and ${plan.length} houses of 1854 to 1856. The step at the edge is ${edge} cm at most.`);

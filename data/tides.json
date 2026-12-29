@@ -3,7 +3,7 @@
  "Amplitudes in metres, phases in degrees at Greenwich. The 33 that are not zero of the 37 that NOAA publishes, by way of the tide database of @neaps/tide-database 0.10.20260924. Public domain."],
 "source": "https://tidesandcurrents.noaa.gov/harcon.html?id=9447130",
 "datums": {
- "about": "Metres above mean lower low water, from the tides of 1983 to 2001. The town of the walk has its high tide, -54.65, at the mean of the higher high waters.",
+ "about": "Metres above mean lower low water, from the tides of 1983 to 2001. The town of the scene has its high tide, -54.65, at the mean of the higher high waters.",
  "high": 3.463,
  "mean": 2.024
 },

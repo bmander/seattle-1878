@@ -1,6 +1,6 @@
 # Pioneer Place | The shops on the north side of Mill Street
 
-A row of one-storey shops ran west from Front Street to Yesler’s mill. Six photographs of about 1871 to 1880 show it, and the walk follows them through the years. In about 1874 [D](http://127.0.0.1:3000/?photo=D) looks along the whole row: the Seattle Bakery and Grocery with canvas blinds, the Pioneer Drug Store of Matthew A. Kelly under a great mortar, a stove shop with a stove on a shelf above its door, the City Market under a pair of antlers, and plainer fronts beyond. By about 1878 the City Market had lost its lettering and Waddell & Miles had their name on the stove shop.
+A row of one-storey shops ran west from Front Street to Yesler’s mill. Six photographs of about 1871 to 1880 show it, and the scene follows them through the years. In about 1874 [D](http://127.0.0.1:3000/?photo=D) looks along the whole row: the Seattle Bakery and Grocery with canvas blinds, the Pioneer Drug Store of Matthew A. Kelly under a great mortar, a stove shop with a stove on a shelf above its door, the City Market under a pair of antlers, and plainer fronts beyond. By about 1878 the City Market had lost its lettering and Waddell & Miles had their name on the stove shop.
 
 ## What the photographs show
 
@@ -36,7 +36,7 @@ The three western sites rest on D alone, so their errors say little about distan
 
 ## Through the years
 
-| What | In the walk | Why |
+| What | In the scene | Why |
 |---|---|---|
 | CITY MARKET and the bull | until 1877 | In AM and AI. The board is bare in M, N and O. |
 | WADDELL & MILES on the edge of the roof | 1877 to 1879.7 | In M. |

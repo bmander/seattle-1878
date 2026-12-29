@@ -21,7 +21,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   open. `cover` is meadow, stumps, orchard or forest. Each `cleared` record is the ground opened
   since the date before. Neighbours overlap a little. Inside the town of 1878 the trees stand in
   yards and stay, unless the record has `felled`. `used` is the part of Denny Park that was open
-  before the walk, when graves lay there, the last clearing of `data/glover/ground_town.json`. No
+  before the first scene, when graves lay there, the last clearing of `data/glover/ground_town.json`. No
   later clearing touches it inside the outline.
 - `corners.json`: `[x, y, z, year, "feet as printed"]` for the circled heights at the crossings.
   z = -55 + feet * 0.3048. Outside the town grid the curve of the earth is taken off as well.
@@ -55,13 +55,15 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-beacon-panorama.json`: fences, trees, stumps, piles in the cove and the narrow trestle, read from
   photographs CG, CH and BX. Their paths are in `streets.json`.
 - `yards-grant-street.json`: bare piles, a narrow trestle, planks and the deck of the south row, read from
-  photographs EK, EL and EM. Also the sand of the South Canal and the
-  railroad beside Spokane Avenue, from ES and EX.
+  photographs EU, EV and EW. Also the railroad beside Spokane Avenue, from FF.
 - `yards-alki.json`: the pier, the field, the orchard and the stumps of Alki Point. Its roads and Spokane Avenue are in `streets.json`.
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
+- `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
+- `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
+  map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
 
 `level` is given where the street of 1893 lies more than 0.6 m from the ground of the model.
 `step` sets how many metres apart the ground of a yard with spots, a bank or a street is drawn. It is

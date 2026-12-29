@@ -9,7 +9,7 @@ house, its walls and its fence, and `seattle/builders/campus.py` puts them into 
 
 ## The date
 
-The library has "probably 1875", and the walk had a guess after 1893. The picture itself says more. At
+The library has "probably 1875", and the scene had a guess after 1893. The picture itself says more. At
 the left stands 1220 Third, with poles, braces and boards over the windows. It is not in CP, of 1885 or
 1886. The Sanborn map of April 1888 has it, with a "temporary shed" behind it. The trees are bare. So the
 winter of 1887 to 1888 is the best guess, and the winter before is possible.
@@ -17,11 +17,11 @@ winter of 1887 to 1888 is the best guess, and the winter before is possible.
 ## The earlier view, EJ
 
 [UW seattle/929](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/929), 768 x 455
-pixels, is photograph EJ of the walk. The library has "probably 1875". The Museum of History & Industry has a fuller
+pixels, is photograph EJ of the scene. The library has "probably 1875". The Museum of History & Industry has a fuller
 print of the same plate, [SHS2169](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/7140),
 by Theodore Peiser and "ca. 1885". Peiser [came to Washington in 1883](https://archiveswest.orbiscascade.org/ark:80444/xv94680),
 so 1875 is too early. The ground of 1220 Third has fruit trees and the trees are in leaf, so the picture is not
-later than the summer of 1887. The walk opens it in the summer of 1885, which is a guess within those years.
+later than the summer of 1887. The scene opens it in the summer of 1885, which is a guess within those years.
 
 The people agree with that but prove nothing. The smaller girl on the veranda measures about 1.1 m, the height of
 a child of six. The other is between 1.3 and 1.45 m. Horton's daughter Caroline was [born here in February
@@ -105,5 +105,5 @@ The picket fence of the University crosses Seneca in the model. BQ shows it on t
 older campus and stays for now.
 
 Not built: the hydrant at the corner, the guard of boards round the sapling, the people, and the raised piece of walk
-at the top of Seneca. The walk shows every photograph in the leaves of May, so its trees are green where
+at the top of Seneca. The scene shows every photograph in the leaves of May, so its trees are green where
 those of BQ are bare.

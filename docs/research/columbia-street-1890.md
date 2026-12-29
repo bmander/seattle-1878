@@ -19,7 +19,7 @@ Late in 1890, most likely November or early December.
 
 ## What was measured
 
-* **Rainier Hotel.** Its floor is 6 m higher than the ground of the walk had put it. The photograph shows the veranda at the head of a bare bank, so the hotel now has a terrace, `Y-rainier-hotel`. The two tops of the hotel in the survey of the photographs give the same height, and the new outline fits CW and DA, which were not used for it.
+* **Rainier Hotel.** Its floor is 6 m higher than the ground of the scene had put it. The photograph shows the veranda at the head of a bare bank, so the hotel now has a terrace, `Y-rainier-hotel`. The two tops of the hotel in the survey of the photographs give the same height, and the new outline fits CW and DA, which were not used for it.
 * **Central School.** Two tall storeys over a low basement and an attic in the roof. The model had a storey too many. The south tower is as broad as the north one. The outline fits CW and DA here too.
 * **Boston Block.** A tin roof that falls from the edge on Columbia, six chimneys in a row, a skylight with a round ventilator, and a railing of wrought iron in place of a parapet.
 * **Seattle Press, Columbia House, Eureka House, Shorey Block, Atkins Block and the shop of O. Cruse & Son.** Each has a model in `src/later/landmarks/columbia-street.js`, with windows and lettering where the photograph has them.

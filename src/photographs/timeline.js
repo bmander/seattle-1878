@@ -5,7 +5,7 @@ import { FIRE, MAPPED, WALK } from "../years.js";
 import { shot } from "./parts.js";
 import { FROM, LAST_PRINT, TO, share } from "./years.js";
 
-const marks = [[WALK, "The walk"], [FIRE, "Great Fire"]];
+const marks = [[WALK, "First scene"], [FIRE, "Great Fire"]];
 const HEIGHT = 132, BASE = 104, SIDE = 20; // of the strip, in pixels
 const still = matchMedia("(hover: none)");
 

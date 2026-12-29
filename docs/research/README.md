@@ -1,8 +1,8 @@
 # Research by place
 
-What is known of each place, and from what. The walk shows most of these chapters beside a building, up to their first subheading.
+What is known of each place, and from what. The scene shows most of these chapters beside a building, up to their first subheading.
 
-To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js` and say there which sites open it. The build stops if a chapter is missing or links to a page that the site does not have. Write links to the walk as `http://127.0.0.1:3000/…` and links to files as `../../public/…`. Keep an id once it is in use. The heading may change.
+To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js` and say there which sites open it. The build stops if a chapter is missing or links to a page that the site does not have. Write links to the scene as `http://127.0.0.1:3000/…` and links to files as `../../public/…`. Keep an id once it is in use. The heading may change.
 
 ## Denny Hill and the north
 
@@ -124,9 +124,6 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The south end from the coal wharf and the Occidental Hotel](south-end-views.md)
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
 - [Beacon Hill · the panorama of 1885](beacon-panorama.md)
-- [Grant Street · the cottages on the tide flats](grant-street.md)
-- [Beacon Hill · the row of views by Wilse](beacon-frames.md)
-- [The south flats · trestles, the brewery and the South Canal](south-flats.md)
 
 ## The whole town
 
@@ -137,10 +134,11 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 
 ## After 1878
 
-These have no chapter in the walk, which opens them only beside the buildings of 1878.
+These have no chapter in the scene, which opens them only beside the buildings of 1878.
 
 - [The water tower at King Street, 1880 to 1889](king-street-tank.md)
 - [King Street wharf, winter of 1887 to 1888](king-street-1888.md)
+- [The Hill tract, 1889 to 1893](hill-tract.md)
 - [The Central School of 1883](central-school-1883.md)
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
@@ -151,9 +149,16 @@ These have no chapter in the walk, which opens them only beside the buildings of
 - [The Yesler-Leary Building](yesler-leary.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
+- [The court house of 1882, later City Hall](city-hall.md)
+- [Newell's mill in South Seattle](newell-mill.md)
+- [The Bay View Brewery and the trestle of the South Canal](bay-view-brewery.md)
+- [Grant Street · the cottages on the tide flats](grant-street.md)
+- [Beacon Hill · the row of views by Wilse](beacon-frames.md)
+- [The south flats, 1896 to 1903](south-flats.md)
 - [The Russell at Third and Cherry](russell.md)
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [Street railways, 1888 to 1893](street-railways.md)
+- [The boats to West Seattle, 1876 to 1903](west-seattle-ferries.md)
 - [Ballard and Salmon Bay](ballard.md)
 - [Fremont, 1888 to 1893](fremont.md)

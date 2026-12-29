@@ -444,7 +444,7 @@ export function manualPages(spec, line, yard) {
         ["The cars are left behind", `You pulled the pin, ${kbd("Q")}. The couplings do not break by themselves.`, `The brakemen hold the cars. Back up to them at a walk. Above 6 miles an hour you throw her off the rails. Their brakes are still on, so whistle two short.`],
       ], "trouble")}`],
     ["sources", "What we know, and what we supposed", `
-      <p class="modern">This page is written today. The book itself was made for this walk. We do not know the rule books of either company.</p>
+      <p class="modern">This page is written today. The book itself was made for this site. We do not know the rule books of either company.</p>
       <h4>From sources</h4>
       ${book.known}
       <p>One short whistle for <em>down brakes</em> and two for <em>off brakes</em> come from the standard code of the 1870s. ${link("https://mysite.du.edu/~jcalvert/railway/us1875.htm", "J. B. Calvert, American railways in 1875")}. Other signals differed from road to road.</p>
@@ -452,7 +452,7 @@ export function manualPages(spec, line, yard) {
       <h4>Supposed</h4>
       <p>${book.guess} The steam pressure of ${round(spec.pressure / psi)} pounds, the layout of the cab, and the pitch of whistle and bell are estimates for all three engines.</p>
       <h4>Worked out</h4>
-      <p>Speeds, distances and minutes in this book hold for the engine of this walk. They come from running it, not from history. The walk reckons the steam, the fire, the water, the grip of the wheels and the weight of each car. ${book.wet ?? ""}The brakemen here are quicker and more obedient than any that ever lived.</p>`],
+      <p>Speeds, distances and minutes in this book hold for the engine of this site. They come from running it, not from history. The site reckons the steam, the fire, the water, the grip of the wheels and the weight of each car. ${book.wet ?? ""}The brakemen here are quicker and more obedient than any that ever lived.</p>`],
   ];
   return bind(pages);
 }

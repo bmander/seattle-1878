@@ -42,4 +42,11 @@ export function pockets(storage) {
 }
 export const inventory = pockets(() => globalThis.localStorage);
 
+// A sum in the coins of the Pacific coast, the large ones first: half eagles of gold, silver
+// dollars, dimes and cents. Paper money was hardly taken here.
+export const coins = (cents) => [["gold", 500], ["silver", 100], ["dime", 10], ["cent", 1]].map(([kind, worth]) => {
+  const count = Math.floor(cents / worth);
+  cents -= count * worth;
+  return { kind, count };
+}).filter(({ count }) => count);
 export const money = (cents) => cents < 100 ? `${cents} ${cents === 1 ? "cent" : "cents"}` : `$${(cents / 100).toFixed(2)}`;

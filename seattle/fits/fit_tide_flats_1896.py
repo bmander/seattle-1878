@@ -1,4 +1,4 @@
-"""The camera of EY, the left frame of a panorama from the new fill on the tide flats, May 1896.
+"""The camera of FG, the left frame of a panorama from the new fill on the tide flats, May 1896.
 
     python3 -m seattle.fits.fit_tide_flats_1896                    prints the camera and what each mark is worth
     python3 -m seattle.fits.fit_tide_flats_1896 --write [STRIP]    puts it into data/later/photographs.json too, and with
@@ -53,21 +53,21 @@ def solve(names=tuple(MARKS)):
 def main(write=False, strip=None):
     found = solve()
     p = found.x
-    print('EY x y z', p[:3].round(1), '±', spread(found)[:3].round(1), 'yaw tilt roll', p[3:6].round(4), 'lens', round(float(np.degrees(2*np.arctan(SIZE[0]/2/p[6]))), 1))
+    print('FG x y z', p[:3].round(1), '±', spread(found)[:3].round(1), 'yaw tilt roll', p[3:6].round(4), 'lens', round(float(np.degrees(2*np.arctan(SIZE[0]/2/p[6]))), 1))
     for k, (at, px) in MARKS.items():
         q = solve([n for n in MARKS if n != k]).x
         print(f'   {k:34} misses by', (project(p, [at], SIZE, (.5, .5))[0]-px).round(1), ' left out: by', (project(q, [at], SIZE, (.5, .5))[0]-px).round(1), 'and the eye at', q[:3].round(0))
     if write:
         stored = {q['letter']: q for q in later_photographs.stored()}
-        stored['EY'] = entry('EY', p, MARKS, SIZE, 'https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/', -3901, **WORDS) | dict(size=list(SIZE))
-        print('  ', stored['EY']['rms'], 'px at 900 wide')
+        stored['FG'] = entry('FG', p, MARKS, SIZE, 'https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/', -4701, **WORDS) | dict(size=list(SIZE))
+        print('  ', stored['FG']['rms'], 'px at 900 wide')
         if strip:
             with Image.open(strip) as im:
                 assert im.size == (1500, 534), im.size
                 im = im.convert('RGB').crop((0, 0, *SIZE))
-                im.save(PUBLIC/'survey/later/EY.jpg', quality=92, optimize=True)
+                im.save(PUBLIC/'survey/later/FG.jpg', quality=92, optimize=True)
                 im.thumbnail((248, 170))
-                im.save(PUBLIC/'survey/thumb/EY.jpg', quality=78)
+                im.save(PUBLIC/'survey/thumb/FG.jpg', quality=78)
         later_photographs.write(list(stored.values()))
         later_photographs.recaption()
 

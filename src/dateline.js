@@ -1,7 +1,7 @@
 // The time and the date of the walk in words, at the upper left beside the weather. Whoever
 // travels through the hours or the years looks at the lines below, so meanwhile the same
 // words stand above those as well.
-import { MAPPED, dayOf, fullday, oclock, when } from "./time.js";
+import { dayOf, fullday, oclock, when } from "./time.js";
 import { event, passing } from "./timeline.js";
 
 // So many seconds the words stay below once one has arrived.
@@ -15,7 +15,7 @@ export function moment(ahead = false) {
   return {
     time: oclock(when.hour),
     date: year === when.goal ? fullday(when.at) : passing(),
-    about: there ? at.name : year > MAPPED ? "Mostly the town of 1893" : "",
+    about: there ? at.name : "",
   };
 }
 

@@ -2,14 +2,14 @@
 and fog. Run from the project directory. Sources in public/distance/credits.txt.
 
     python3 -m seattle.tools.weather        writes public/distance/weather.gz and diaries.gz
-    python3 -m seattle.tools.weather lend   only the years after LAST, from the file as it is, without downloads
+    python3 -m seattle.tools.weather later  only the years after LAST, added to the file as it is, with two thirds of the downloads
     python3 -m seattle.tools.weather check  tries the method on days whose weather is known
     python3 -m seattle.tools.weather diaries  only public/distance/diaries.gz, what the observers wrote down, as the archive has it
 
 It needs h5py besides requirements.txt, and about 10 GB of downloads, of which it keeps little.
 The diaries alone need neither, only 13 MB.
 
-Nobody wrote down the hours of these years in Seattle. Three things are known:
+Nobody wrote down the hours of these years in Seattle. Four things are known:
 
 * The observer at Olympia noted the rain and the highest and lowest temperature of each day
   from July 1877 on, and the one at Esquimalt across the strait did so from 1872.
@@ -17,6 +17,7 @@ Nobody wrote down the hours of these years in Seattle. Three things are known:
   of barometers alone, for each of these days. It knows nothing of the two diaries, so that
   they can tell how good it is.
 * The airport of Seattle has reported every hour since 1948.
+* From 1894 on an observer in Seattle noted the rain and the highest and lowest temperature.
 
 For each day this looks for the day at the airport that is most like it at the same time of
 the year, by the diary and by the reanalysis. The hours of that day stand in for the lost ones:
@@ -30,9 +31,12 @@ wrote down another, and the day that fits is the third of the 1148 of its season
 Seattle T. S. Phelps wrote that the night before, January 25, 1856, set in heavily overcast and
 misty, and that they fought beneath an overcast and lowering sky.
 
+From 1894 to 1903 the diary is that of Seattle itself. The day became as warm and as cold as the
+observer noted, only a day with rain stands in for one with rain and a dry one for a dry one, and
+it snows on the days with snow in the diary. After a trace of either it is left to the method.
+
 The years from 1851 to 1855 are not worked out. Each is lent whole by the year twelve years
-later, 1863 to 1867, with its weather as it stands in the file. In the same way the years from 1894
-to 1903 are lent by those from 1882 to 1891, though for them the work could be done.
+later, 1863 to 1867, with its weather as it stands in the file.
 
 The file has four tables, one after the other, from midnight of January 1, 1851, Pacific
 standard time. Eight times a day: the share of the sky under cloud in percent, the temperature
@@ -57,7 +61,7 @@ OLYMPIA, ESQUIMALT, SEATTLE, AIRPORT = "USC00456109", "CAN01012700", "USW0002428
 HOURLY = "727930-24233"  # the airport again
 FIRST, LAST = date(1856, 1, 1).toordinal(), date(1893, 12, 31).toordinal()
 LENT, LATER = range(1851, 1856), 12  # years before FIRST, and how many years later the lender is
-LOANED, EARLIER = range(1894, 1904), 12  # years after LAST, and how many years earlier the lender is
+OWN = range(1894, 1904)  # years after LAST, with a diary in Seattle itself
 BOOK = range(1948, 1979)  # the years of the airport that are searched
 THERMOMETERS = range(1894, 1899)  # when Seattle, Olympia and Esquimalt all read theirs
 SEASON = 20  # days before and after
@@ -86,16 +90,19 @@ def ordinals(years):
     return date(years[0], 1, 1).toordinal(), date(years[-1], 12, 31).toordinal()
 
 
-def diary(station, first, last):
+TRACE = 0.1  # what counts as the rain of a day with a trace, in mm. The least that was measured is 0.3
+
+
+def diary(station, first, last, trace=0.0, what=("PRCP", "TMAX", "TMIN")):
     """Rain in mm, highest and lowest temperature by day. NaN where nothing was written down."""
     path = fetch(f"https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/{station}.csv", station + ".csv")
-    days = np.full((last - first + 1, 3), np.nan)
+    days = np.full((last - first + 1, len(what)), np.nan)
     with open(path, newline="") as f:
         for row in csv.reader(f):
-            if row[2] in ("PRCP", "TMAX", "TMIN") and not row[5]:
+            if row[2] in what and not row[5]:
                 k = date(int(row[1][:4]), int(row[1][4:6]), int(row[1][6:])).toordinal() - first
                 if 0 <= k < len(days):
-                    days[k, ("PRCP", "TMAX", "TMIN").index(row[2])] = int(row[3]) / 10
+                    days[k, what.index(row[2])] = trace if row[4] == "T" else int(row[3]) / 10
     return days
 
 
@@ -241,6 +248,19 @@ def match(marks, yday, book, bookday, usable):
     return out
 
 
+def match_own(marks, rain, snow, yday, book, bookday, usable, hours):
+    """The same by a diary in Seattle itself, which tells for certain whether it rained or snowed."""
+    out, wet, warm = np.empty(len(marks), int), hours[:, :, 2] > 0, hours[:, :, 1]
+    rained, top, foot = wet.any(1), warm.max(1), warm.min(1)
+    # For a day with snow one that was wet in a cold hour, and not only near midnight, where joined()
+    # bends the temperature.
+    cold = np.where(wet, warm, np.inf)[:, 2:20].min(1) - foot <= 0.2*(top - foot)
+    white = (snow > TRACE) & (rain > 0)
+    for here, fits in ((rain == 0, ~rained), ((rain == TRACE) & ~white, True), ((rain > TRACE) & ~white, rained), (white, cold)):
+        out[here] = match(marks[here], yday[here], book, bookday, usable & fits)
+    return out
+
+
 def library():
     first, last = ordinals(BOOK)
     hours = airport(BOOK)
@@ -278,26 +298,35 @@ def joined(hours, low, high):
     return np.clip(out, low, high)
 
 
-def snowfall(rain, warm, water):
-    """The hours in which it snows, and what lies on the ground in mm of water."""
-    snows = (rain > 0) & (warm <= 1.5)
+def snowfall(rain, warm, water, noted=None, now=0.0):
+    """The hours in which it snows, and what lies on the ground in mm of water, now of it from the
+    day before. noted is the snow of each day by a diary: with some it snows at least in the
+    coldest hour that is wet, and with none it only rains."""
+    limit = np.full(len(rain), 1.5)
+    if noted is not None:
+        coldest = np.where(rain > 0, warm, np.inf).min(1)
+        limit = np.select([noted > TRACE, noted == 0], [np.maximum(limit, coldest), -np.inf], limit)
+    snows = (rain > 0) & (warm <= limit[:, None])
     fall = np.array([0, 0.15, 0.4, 0.9, 2.2, 5])[rain]
     whole = fall.sum(1, keepdims=True)
     # As much as the diary has, if there is one.
     fall = np.where(np.isfinite(water)[:, None] & (whole > 0), fall*np.nan_to_num(water)[:, None]/np.maximum(whole, 1e-9), fall)
-    lies, now = np.zeros(rain.size), 0.0
+    lies = np.zeros(rain.size)
     for k, (f, s, t) in enumerate(zip(fall.ravel(), snows.ravel(), warm.ravel())):
         now = now + f if s else max(0.0, now - max(0.0, t)*(0.17 + 0.05*f))
         lies[k] = now
     return snows, lies.reshape(rain.shape)
 
 
-def past(first, last, book):
-    """The weather of every hour from one day to another, and what each day rests on."""
+def past(first, last, book, before=None, own=True):
+    """The weather of every hour from one day to another, and what each day rests on. before is the
+    temperature and the snow of the hour before the first. Without own the diary of Seattle is left out."""
     _, hours, marks, bookday, usable = book
     n, world = last - first + 1, air_over(first, last)
     olympia, esquimalt = diary(OLYMPIA, first, last), diary(ESQUIMALT, first, last)
-    source = np.where(np.isfinite(olympia[:, 0]), 1, np.where(np.isfinite(esquimalt[:, 0]), 2, 0))
+    seattle = diary(SEATTLE, first, last, TRACE) if own else np.full((n, 3), np.nan)
+    snow = diary(SEATTLE, first, last, TRACE, ("SNOW",))[:, 0] if own else None
+    source = np.select([np.isfinite(d[:, 0]) for d in (seattle, olympia, esquimalt)], [3, 1, 2], 0)
     yday, pick = season(first, n), np.zeros(n, int)
     for code, days in ((1, olympia), (2, esquimalt), (0, np.full((n, 3), np.nan))):
         here = source == code
@@ -307,13 +336,18 @@ def past(first, last, book):
             for k, fits in ((day - first, fits) for day, fits in ASKED.items() if first <= day <= last):
                 if here[k]:
                     pick[k] = match(told[k:k + 1], yday[k:k + 1], marks, bookday, usable & fits(hours))[0]
+    here = source == 3
+    if here.any():
+        pick[here] = match_own(signs(seattle, world, first)[here], seattle[here, 0], snow[here], yday[here], marks, bookday, usable, hours)
     cloud, warm, rain, fog = np.moveaxis(hours[pick], 2, 0)
-    high, low = warmth(first, last)
+    high, low = np.where(np.isfinite(seattle[:, 1:]).all(1), seattle[:, 1:].T, warmth(first, last))
     top, foot = warm.max(1, keepdims=True), warm.min(1, keepdims=True)
     warm = joined(low[:, None] + (warm - foot)/np.maximum(top - foot, 0.5)*(high - low)[:, None], -25, 38)
+    if before:
+        warm[0, :7] += (before[0] - warm[0, 0])*np.linspace(1, 0, 8)[:7]
     rain = np.rint(rain).astype(int)
-    water = np.where(np.isfinite(olympia[:, 0]), olympia[:, 0], esquimalt[:, 0])
-    snows, lies = snowfall(rain, warm, water)
+    water = np.select([source == 3, np.isfinite(olympia[:, 0])], [seattle[:, 0], olympia[:, 0]], esquimalt[:, 0])
+    snows, lies = snowfall(rain, warm, water, snow, before[1] if before else 0.0)
     return dict(cloud=cloud, warm=warm, rain=rain, fog=fog > 0.5, snows=snows, lies=lies, source=source)
 
 
@@ -327,12 +361,15 @@ def check():
     # By then the observer read the instruments in the morning, and an entry tells of the day before.
     days, world, yday = diary(OLYMPIA, a + 1, b + 1), air_over(a, b), season(a, b - a + 1)
     nothing = np.full(days.shape, np.nan)
+    # The airport's own diary tells how good one in the town is.
+    own = np.column_stack([diary(AIRPORT, a, b, TRACE)[:, 0], seen[:, :, 1].max(1), seen[:, :, 1].min(1)])
     rand = np.random.default_rng(1878)
     ways = {"by the diary and the reanalysis": match(signs(days, world, a), yday, marks, bookday, others),
             "by the diary alone": match(signs(days, np.full(world.shape, np.nan), a), yday, marks, bookday, others),
             "by the reanalysis alone": match(signs(nothing, world, a), yday, marks, bookday, others),
+            "by a diary in Seattle and the reanalysis": match_own(signs(own, world, a), own[:, 0], nothing[:, 0], yday, marks, bookday, others, hours),
             "any day of the season": np.array([rand.choice(np.flatnonzero(others & near(bookday, d))) for d in yday])}
-    ok = np.isfinite(seen[:, 0, 0]) & np.isfinite(days).all(1)
+    ok = np.isfinite(seen[:, 0, 0]) & np.isfinite(days).all(1) & np.isfinite(own).all(1)
     kind = lambda v: np.digitize(v, (.35, .8))
     print(f"{ok.sum()} days of 1950 to 1955, against the airport by day")
     for name, pick in ways.items():
@@ -347,7 +384,7 @@ def check():
     high, low = warmth(a, b, range(1894, 1897))
     print("1897 and 1898, against the thermometers in Seattle, by the rule of the three years before")
     print(f"  highest off by {np.nanmean(np.abs(high - seen[:, 1])):.1f} degrees C, lowest by {np.nanmean(np.abs(low - seen[:, 2])):.1f}")
-    got = past(a, b, book)
+    got = past(a, b, book, own=False)
     wet, real = got["rain"].max(1) >= 3, seen[:, 0] >= 0.5
     print(f"  wet or dry as noted on {(wet == real)[np.isfinite(seen[:, 0])].mean():.0%} of the days")
     # Before any diary only the reanalysis is left. The first diaries tell how good it was by then.
@@ -373,30 +410,37 @@ def lent(tables):
     return out
 
 
-def loaned(tables):
-    """The same with the years after LAST, which earlier ones lend. 1900 had no 29 February."""
-    begin, days = date(LENT[0], 1, 1).toordinal(), []
-    for y in LOANED:
-        for k in range(date(y, 1, 1).toordinal(), date(y, 12, 31).toordinal() + 1):
-            d = date.fromordinal(k)
-            days.append(date(y - EARLIER, d.month, d.day).toordinal() - begin)
-    out = []
-    for k, table in enumerate(tables):
-        rows = table.reshape(LAST - begin + 1, -1)
-        if k == 1:
-            rows = np.cumsum(table, dtype=np.uint8).reshape(rows.shape)
-        rows = np.concatenate([rows, rows[days]]).ravel()
-        out.append(np.diff(rows, prepend=np.uint8(0)) if k == 1 else rows)
-    return out
+def written(got):
+    """The four tables of the file."""
+    three = lambda v: v.reshape(-1, 3).mean(1)
+    def steps(v):
+        v = np.rint(v).astype(int)
+        return np.diff(v, prepend=0).astype(np.uint8)
+    return [np.rint(100*three(got["cloud"])).astype(np.uint8), steps(4*(three(got["warm"]) + 25)),
+            np.rint(np.minimum(255, three(got["lies"]))).astype(np.uint8),
+            (got["rain"] + 8*got["snows"] + 16*got["fog"]).astype(np.uint8).ravel()]
 
 
-def lend():
-    path = PUBLIC/"distance"/"weather.gz"
-    raw = np.frombuffer(gzip.decompress(path.read_bytes()), np.uint8)
+def later(tables, book):
+    """The tables with the years after LAST, which have a diary in Seattle."""
+    level = np.cumsum(tables[1], dtype=np.uint8)[-1]
+    got = past(LAST + 1, ordinals(OWN)[1], book, before=(level/4 - 25, float(tables[2][-1])))
+    more = written(got)
+    more[1][0] = (int(more[1][0]) - int(level)) % 256  # the steps go on
+    print(f"{(got['source'] == 3).sum()} of the {len(got['source'])} days after {date.fromordinal(LAST)} by the diary of Seattle")
+    return [np.concatenate([a, b]) for a, b in zip(tables, more)]
+
+
+def write(tables):
+    data = gzip.compress(b"".join(t.tobytes() for t in tables), 9, mtime=0)
+    (PUBLIC/"distance"/"weather.gz").write_bytes(data)
+    print(f"{len(tables[3])//24} days in {len(data)//1024} KB, by table {[len(gzip.compress(t.tobytes(), 9))//1024 for t in tables]}")
+
+
+def redo_later():
+    raw = np.frombuffer(gzip.decompress((PUBLIC/"distance"/"weather.gz").read_bytes()), np.uint8)
     n, there = LAST - date(LENT[0], 1, 1).toordinal() + 1, len(raw)//48
-    tables = [t.reshape(there, -1)[:n].ravel() for t in np.split(raw, [8*there, 16*there, 24*there])]
-    path.write_bytes(gzip.compress(b"".join(t.tobytes() for t in loaned(tables)), 9, mtime=0))
-    print(f"{there} days before, {len(gzip.decompress(path.read_bytes()))//48} now")
+    write(later([t.reshape(there, -1)[:n].ravel() for t in np.split(raw, [8*there, 16*there, 24*there])], library()))
 
 
 # What is kept of the diaries, by the names of the archive. WT is weather that was seen: fog, smoke or haze, rain, snow.
@@ -408,7 +452,7 @@ def diaries():
     is null, and so is an element that is missing. The numbers are those of the archive: tenths of a
     degree Celsius and of a millimetre, and whole millimetres of snow. An entry with a mark of the
     archive is a list of the number, the mark of the measurement and that of a check it failed."""
-    begin, end = date(LENT[0], 1, 1).toordinal(), date(LOANED[-1], 12, 31).toordinal()
+    begin, end = date(LENT[0], 1, 1).toordinal(), date(OWN[-1], 12, 31).toordinal()
     out = {}
     for name, station in (("Seattle", SEATTLE), ("Olympia", OLYMPIA), ("Esquimalt", ESQUIMALT)):
         path = fetch(f"https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/{station}.csv", station + ".csv")
@@ -428,19 +472,11 @@ def diaries():
 
 
 def bake():
-    got = past(FIRST, LAST, library())
-    three = lambda v: v.reshape(-1, 3).mean(1)
-    def steps(v):
-        v = np.rint(v).astype(int)
-        return np.diff(v, prepend=0).astype(np.uint8)
-    tables = [np.rint(100*three(got["cloud"])).astype(np.uint8), steps(4*(three(got["warm"]) + 25)),
-              np.rint(np.minimum(255, three(got["lies"]))).astype(np.uint8),
-              (got["rain"] + 8*got["snows"] + 16*got["fog"]).astype(np.uint8).ravel()]
-    tables = loaned(lent(tables))
-    data = gzip.compress(b"".join(t.tobytes() for t in tables), 9, mtime=0)
-    (PUBLIC/"distance"/"weather.gz").write_bytes(data)
-    n, source = LAST - FIRST + 1, got["source"]
-    print(f"{n} days in {len(data)//1024} KB, by table {[len(gzip.compress(t.tobytes(), 9))//1024 for t in tables]}. {(source == 1).sum()} by the diary of Olympia, "
+    book = library()
+    got = past(FIRST, LAST, book)
+    write(later(lent(written(got)), book))
+    source = got["source"]
+    print(f"Of the {len(source)} days before, {(source == 1).sum()} by the diary of Olympia, "
           f"{(source == 2).sum()} by that of Esquimalt, {(source == 0).sum()} by the reanalysis alone. {100*got['cloud'][:, 8:18].mean():.0f} % of the sky under cloud by day, "
           f"rain in {(got['rain'] >= 3).mean():.0%} of the hours, {got['warm'].mean():.1f} degrees C")
 
@@ -448,8 +484,8 @@ def bake():
 if __name__ == "__main__":
     if "check" in sys.argv[1:]:
         check()
-    elif "lend" in sys.argv[1:]:
-        lend()
+    elif "later" in sys.argv[1:]:
+        redo_later()
     elif "diaries" in sys.argv[1:]:
         diaries()
     else:

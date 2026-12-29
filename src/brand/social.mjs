@@ -9,7 +9,7 @@ export const HOME = "https://seattletimemachine.com/";
 export const NAME = "Seattle Time Machine";
 export const SHARE = {
   file: "share.jpg", width: 1200, height: 630,
-  alt: "Seattle in August 1885, seen from Denny Hill in the walk: wooden houses along Second Avenue, the bay and Mount Rainier",
+  alt: "Seattle in August 1885, seen from Denny Hill in the scene: wooden houses along Second Avenue, the bay and Mount Rainier",
 };
 
 // Both texts come from the page, where they are HTML already. Only an attribute needs its quotes escaped.

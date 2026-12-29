@@ -1,7 +1,7 @@
 // The rows of cottages on piles along Grant Street, the sawmill on the spit after its end, and
 // the cabins beside the railroad farther south.
 //
-// Measured in EK of about 1890, EL of about 1898 and EM of 1900: the walls, the roofs and the
+// Measured in EU of about 1890, EV of about 1898 and EW of 1900: the walls, the roofs and the
 // eaves, the doors and windows of the west row to the street and to the south, and those of the
 // east row to the hill. seattle/fits/fit_grant_street.py solves the boxes, and
 // docs/research/grant-street.md has the numbers. Places and plans are those of the map of 1893.
@@ -38,14 +38,14 @@ const boards = (kit, record, out = 2.6) => {
   kit.box([-w / 2 - 0.5, v - 0.05, -0.12], [w / 2 + 0.5, v + 0.05, 0.75], "plain/white", { under: true });
 };
 
-// The east row looks to the hill with its back. Bare boards in EK and still dark in EL, white in EM.
+// The east row looks to the hill with its back. Bare boards in EU and still dark in EV, white in EW.
 register("grant-east-cottage", (kit, record) => {
   const openings = [window("back", 0.5), entry("back", 0.17), window("back", 0.8, 0.75, 0.7, 1.2), entry("front", 0.5), window("front", 0.22), window("front", 0.78), window("left", 0.35), window("right", 0.35), window("right", 0.7)];
   kit.during(1850, 1899.3, () => cottage(kit, record, { paint: "weathered", over: 0.12, openings }));
   kit.during(1899.3, 3000, () => cottage(kit, record, { paint: "white", over: 0.12, openings }));
 });
 
-// The west row looks to the street. FRONT has what EK shows of each house.
+// The west row looks to the street. FRONT has what EU shows of each house.
 const FRONT = {
   TF0533: [window("front", 0.27), window("front", 0.58), entry("front", 0.88)],
   TF0536: [entry("front", 0.12), window("front", 0.38), window("front", 0.66)],
@@ -90,7 +90,7 @@ register("grant-store", (kit, record) => {
   door(kit, a, b, { x: l * 0.5, y: 0.05, w: 1.35, h: 2.2, light: 0.35, trim, paint: "brown" });
 });
 
-// The dark low house at the south end of the row in EL and EM.
+// The dark low house at the south end of the row in EV and EW.
 register("grant-low-house", (kit, record) => {
   const [w, d] = record.size, look = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, storeys: 1, corners: true, foot: "boards" });
   onDeck(kit);
@@ -101,7 +101,7 @@ register("grant-low-house", (kit, record) => {
   for (const wall of [right, left]) opening(kit, ...wall, { x: d * 0.5, y: 0.8, w: 0.8, h: 1.3, trim: "weathered", ring: 0.1, bars: [2, 2] });
 });
 
-// What EL and EM show of the sawmill: the long roof on its posts, boards on the upper half of
+// What EV and EW show of the sawmill: the long roof on its posts, boards on the upper half of
 // the south wall toward the water, a lower roof behind, and planks fallen from it.
 register("grant-mill-ruin", (kit, record) => {
   const [w, d] = record.size, l = -w / 2, r = w / 2, f = -d / 2, m = 8, b = d / 2, old = "timber/weathered", rough = "boards/weathered";

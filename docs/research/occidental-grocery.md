@@ -11,7 +11,7 @@ Sammis made the only known photograph of Chief Seattle. It is not certain that h
 
 ## Was Chief Seattle photographed here?
 
-Perhaps not. Sammis made the only known photograph of him. [Dorpat's column on Sammis](https://pauldorpat.com/2011/11/19/seattle-now-then-new-land-north-of-the-columbia/) says that he did the portraits of Chief Seattle and Doc Maynard at another and earlier studio, at the southeast corner of Main and Commercial. The Gazette of 1865 has him back from Olympia with a new gallery over Kellogg's drug store, and a library dates the portrait to 1864. Clarence Bagley wrote in 1931 that Sammis had his gallery on the ground floor of the Conklin House in August 1864, so [that studio](sammis-studio.md) is built in the Felker House. David Buerge and several newspapers put the sitting here, but we found no source of the time that does. The walk says so where it shows DF.
+Perhaps not. Sammis made the only known photograph of him. [Dorpat's column on Sammis](https://pauldorpat.com/2011/11/19/seattle-now-then-new-land-north-of-the-columbia/) says that he did the portraits of Chief Seattle and Doc Maynard at another and earlier studio, at the southeast corner of Main and Commercial. The Gazette of 1865 has him back from Olympia with a new gallery over Kellogg's drug store, and a library dates the portrait to 1864. Clarence Bagley wrote in 1931 that Sammis had his gallery on the ground floor of the Conklin House in August 1864, so [that studio](sammis-studio.md) is built in the Felker House. David Buerge and several newspapers put the sitting here, but we found no source of the time that does. The scene says so where it shows DF.
 
 ## How it was measured
 
@@ -44,8 +44,8 @@ The survey took points 279 and 280 for the corners of the porch. They are on the
 
 - **Across the alley.** DF shows the east half of a gable with a tall window. It may be the low shop S389 that E and K show with a cover over the walk, so LE0014 stands for it until then. The tall front at the right edge of I is No. 17 of the map of 1884, with two floors (LE0016). It followed S389 between E and that map.
 - **Lots 20 to 23.** S387, S388, S098 and S144 moved up to 4 m west and are narrower. Each now has the width of its lot within 40 cm. S387 is still on the map of 1888, so it stands until the fire. The house S1508, known only from Glover's view, went back 2.4 m to clear S098.
-- **S145 is gone from the walk.** The survey placed the window at the left edge of I on a shop in the middle of South Second. With the camera of I in its place that window is on the west wall of the furniture store (S146), below the eave and above the painted letters FU. L looks across that ground and shows the open street.
+- **S145 is gone from the scene.** The survey placed the window at the left edge of I on a shop in the middle of South Second. With the camera of I in its place that window is on the west wall of the furniture store (S146), below the eave and above the painted letters FU. L looks across that ground and shows the open street.
 
 ## What does not fit
 
-The photographs put the foot of the walls near −52.0 m and the walk in front of them at −52.05. The street of the walk is at −51.6 there. The street was not changed, so the floor and the deck are half a metre higher than in the pictures, and the ground floor is that much lower. K has the point on the peak of S098 5.6 px too low.
+The photographs put the foot of the walls near −52.0 m and the walk in front of them at −52.05. The street of the scene is at −51.6 there. The street was not changed, so the floor and the deck are half a metre higher than in the pictures, and the ground floor is that much lower. K has the point on the peak of S098 5.6 px too low.

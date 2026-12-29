@@ -118,7 +118,7 @@ assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 2
 {
   when.set(WALK);
   when.rest();
-  assert.deepEqual(moment(), { time: "7:55 pm", date: "Wed 1 May 1878", about: "The walk" });
+  assert.deepEqual(moment(), { time: "7:55 pm", date: "Wed 1 May 1878", about: "The first scene" });
   when.to(walk + 1.5);
   assert.deepEqual(moment(), { time: "12:00 pm", date: "Thu 2 May 1878", about: "" }, "The walk is over on the next day");
   when.set(WALK);
@@ -128,7 +128,7 @@ assert.deepEqual([0, 4.75, 12, 16.5, 18.2, 19.92].map((h) => called(walk + h / 2
   assert.ok(seen.has("1884") && [...seen].some((date) => /^[A-Z][a-z]+ 1889$/.test(date)), [...seen].join());
   assert.deepEqual([moment().date, moment().about], ["Thu 6 Jun 1889", "Great Fire"]);
   when.set(1901);
-  assert.equal(moment().about, "Mostly the town of 1893");
+  assert.equal(moment().about, "", "A year without an event has only its date");
   when.set(WALK);
   when.rest();
 }

@@ -67,9 +67,6 @@ export const titles = {
   "sammis-studio": "Inside the gallery of Sammis, 1864",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
-  "grant-street": "Grant Street · the cottages on the tide flats",
-  "beacon-frames": "Beacon Hill · the row of views by Wilse",
-  "south-flats": "The south flats · trestles, the brewery and the South Canal",
   "glover-print": "The rest of the town · Glover’s print of 1878",
 };
 

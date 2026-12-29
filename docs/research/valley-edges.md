@@ -14,7 +14,7 @@ same houses. Heights are elevations in metres.
 - CB and BZ are off because of their `lift`. These entries bring them back:
   - BZ: move [0, 0, -1.4]. It then needs `near` 30.
   - CB: move [-1.0363, 2.1172, -3.5318], turn [0.000709, 0.002044, 0.008763],
-    lens 0.008391. The camera is then 2.4 m under the ground of the walk.
+    lens 0.008391. The camera is then 2.4 m under the ground of the scene.
 - CT has a camera of its own from `fit_denny_swale_1892.py`, without a lift.
 - BZ and CB stay as they are on the page for now. The ground
   under them on Denny Hill would have to change first. The entries are for measuring only.
@@ -74,11 +74,11 @@ CN and CB agree on its place.
   north-east corner. It reaches about 4 m farther north-east than its record.
 - The light chimney of 704 Spring is also in CL.
 
-## The ground of the walk
+## The ground of the scene
 
-- South-east corner of Seventh and Spring: 12.7 to 13.1 in BY, 12.9 to 13.3 in the walk.
-- North side of Spring at y -128.3: 11.7 to 12.0 in BY, 12.2 to 12.6 in the walk.
-- Plank walk at x 316 to 321: 11.8 to 11.95 in BY, 12.7 to 12.9 in the walk. It is still too high.
+- South-east corner of Seventh and Spring: 12.7 to 13.1 in BY, 12.9 to 13.3 in the scene.
+- North side of Spring at y -128.3: 11.7 to 12.0 in BY, 12.2 to 12.6 in the scene.
+- Plank walk at x 316 to 321: 11.8 to 11.95 in BY, 12.7 to 12.9 in the scene. It is still too high.
 
 ## 1208 Sixth and the house south of it
 
@@ -101,6 +101,6 @@ and the pale roof in BY may be wrongly named. This is not settled.
 - The log and plank walk at u 1090 to 1230 of BY is not built.
 - The sheds UN0578 and UN0590 stand in plain view where BY shows trees, slash
   and parts of light roofs.
-- 1013 Eighth is still wider in the walk than in CL, although its rear part was
+- 1013 Eighth is still wider in the scene than in CL, although its rear part was
   made narrower.
-- The walk draws three firs near Seventh where CL shows open ground.
+- The scene draws three firs near Seventh where CL shows open ground.

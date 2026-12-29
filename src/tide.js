@@ -12,7 +12,6 @@ export const SEA = -54.65;
 export const ROOTS = -62;
 const { cos, sin, atan2, hypot, abs, floor, exp, max, min } = Math, RAD = Math.PI / 180;
 const { high: HIGH, mean: MEAN } = tables.datums;
-export const FOOT = 0.3048;
 
 // Days since noon of 1 January 2000 in Greenwich. The clocks of the town went by its own sun, and
 // so do those of the walk in every year, see sun.js.
@@ -63,10 +62,6 @@ export function tideAt(at) {
   for (const [tall, pace, start] of all) z += tall * cos((start + pace * (at - from)) * RAD);
   return z;
 }
-// Feet over the mean of the lower low waters, the zero of the tide tables of this coast.
-export const feet = (z) => (z + HIGH) / FOOT;
-// Whether the water rises, by the metres an hour.
-export const pace = (at) => (tideAt(at + 0.01) - tideAt(at - 0.01)) / 0.48;
 
 // The high and low waters between two times: { at, z, high }.
 export function turnsBetween(from, to) {

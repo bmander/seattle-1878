@@ -1,3 +1,5 @@
+import { Quaternion, Vector3 } from "three";
+import { clamp } from "../maths.js";
 // Puts the voices of the machines at their places around the listener. A voice is one audio
 // worklet with several outputs, and each output goes through the air to a place of its own.
 // What a voice has to know, where its outputs stand and how they fall with distance is in
@@ -96,6 +98,32 @@ export class PlacedVoice {
       done?.();
     }, 1200);
   }
+}
+
+// A voice whose outputs stand at places of their own, by their names, in the axes of the scene. One
+// without a place is silent.
+const at = new Vector3(), inverse = new Quaternion();
+export class SpotVoice extends PlacedVoice {
+  constructor({ ctx, mix }, name, outputs, outlets, seed) {
+    super(ctx, name, outputs.length, { seed });
+    this.outputs = outputs;
+    this.open(mix, outlets);
+    for (const { level } of this.chains) level.gain.value = 0;
+  }
+  place(places, camera) {
+    const { ctx, outputs } = this, now = ctx.currentTime;
+    inverse.copy(camera.quaternion).invert();
+    this.chains.forEach(({ outlet, air, gain, aim }, i) => {
+      const spot = places[outputs[i]];
+      if (!spot) return void gain(0, now, 0.1);
+      at.copy(spot).sub(camera.position);
+      const far = at.length();
+      air(airTop(ctx, far), now, 0.04);
+      gain(outlet.level / sqrt(1 + (far / outlet.ref) ** 2), now, 0.04);
+      aim(at, inverse, clamp(1 - far / 0.7), now, 0.04);
+    });
+  }
+  tell(state, dt) { if (this.due(dt)) this.send(state); }
 }
 
 // The file of a worklet, fetched when it is first asked for. sounds and voice are its names

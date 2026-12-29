@@ -351,15 +351,6 @@ footer {
 .dots [aria-current] {
   color: var(--gold);
 }
-#walkZoom {
-  margin-top: 8px;
-  padding: 0 12px;
-  min-height: 32px;
-  color: var(--gold);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
 #note {
   text-align: center;
   font-size: 12px;
@@ -1410,25 +1401,19 @@ main.photo #activeFits{display:none}
 }
 #now {margin-top:11px}
 #trip {margin:0 auto 9px;padding:5px 20px 7px;border-radius:22px}
-#now > b,#trip > b,#weather b,#tide b {font:17px/1.35 display,Georgia;font-variant-numeric:tabular-nums}
+#now > b,#trip > b,#weather b {font:17px/1.35 display,Georgia;font-variant-numeric:tabular-nums}
 #now > span,#trip > span {font-size:13px;font-variant-numeric:tabular-nums}
 #trip > b {font-size:23px}
 #trip > span {font-size:15px}
 #now > small,#trip > small {color:var(--gold);font-size:12px}
 #now > small:empty,#trip > small:empty {display:none}
-#weather,#tide {
-  display:flex;align-items:center;align-self:center;gap:6px;margin-left:2px;padding-left:11px;
-  border-left:1px solid var(--border);pointer-events:auto;cursor:default;
-}
 #weather {
-  gap:6px;min-width:0;min-height:0;padding-right:0;border-width:0 0 0 1px;border-radius:0;background:none;cursor:pointer;
+  display:flex;align-items:center;align-self:center;gap:6px;min-width:0;min-height:0;margin-left:2px;padding-left:11px;padding-right:0;
+  border:1px solid var(--border);border-width:0 0 0 1px;border-radius:0;background:none;pointer-events:auto;cursor:pointer;
 }
 #weather b {border-bottom:1px dotted #ffd69799}
 #weather:hover b,#weather[aria-expanded=true] b {color:var(--gold)}
-#weather svg,#tide svg {width:20px;height:20px;flex:none;color:var(--gold)}
-#tide svg {fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#tide.falling .way {transform:rotate(180deg);transform-origin:12px 7.5px}
-#tide.slack .way {display:none}
+#weather svg {width:20px;height:20px;flex:none;color:var(--gold)}
 @media(max-width:710px),(max-height:520px) {
   #now {margin-top:9px;padding:2px 12px 3px}
   /* What happens on this day has no room here. It shows over the lines. */
@@ -1436,13 +1421,13 @@ main.photo #activeFits{display:none}
 }
 @media(max-width:470px) {
   #now {gap:4px 6px;padding:2px 10px 3px}
-  #now > b,#weather b,#tide b {font-size:14px}
+  #now > b,#weather b {font-size:14px}
   #now > span {font-size:11.5px}
-  #weather,#tide {gap:4px;margin-left:0;padding-left:6px}
-  #weather svg,#tide svg {width:16px;height:16px}
+  #weather {gap:4px;margin-left:0;padding-left:6px}
+  #weather svg {width:16px;height:16px}
 }
 
-/* What was written down about the weather of the day. weatherPanel.js puts it below its sign. */
+/* The weather of the hour and the record of the day. weatherPanel.js puts it below its sign. */
 #weatherPanel {
   position:absolute;z-index:7;left:3.3%;width:min(370px,93.4vw);overflow:auto;
   padding:15px 18px 16px;border-radius:15px;pointer-events:auto;outline:none;
@@ -1451,17 +1436,20 @@ main.photo #activeFits{display:none}
 }
 #weatherPanel h2 {font:22px/1.2 display,Georgia,serif;margin:0 34px 0 0;color:#fff7e9}
 #weatherPanel .shut {position:absolute;top:8px;right:8px;min-width:36px;min-height:36px;border:0;background:none;font-size:20px}
-#weatherPanel h3 {
-  font:11px/1.4 ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin:14px 0 5px;
-}
 #weatherPanel p {margin:6px 0 0;color:#ced2d7}
-#weatherPanel table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#weatherPanel :is(th,td) {padding:4px 8px 4px 0;text-align:left;vertical-align:top;font-weight:normal;border-top:1px solid #fff3dc1c}
-#weatherPanel thead :is(th,td) {border:0;color:#fff7e9}
-#weatherPanel tbody th {color:#bac8d0}
-#weatherPanel :is(th,td) small {display:block;font-size:11px;color:#adb8be}
-#weatherPanel .credit {font-size:12px;margin-top:13px;padding-top:10px;border-top:1px solid var(--border)}
-#weatherPanel .credit a {color:var(--gold)}
+#weatherPanel .origin {margin-top:2px;font-size:12px}
+#weatherPanel .origin b {font-weight:inherit;color:var(--gold)}
+#weatherPanel table {width:100%;margin-top:11px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#weatherPanel :is(th,td) {padding:4px 0 4px 9px;text-align:right;vertical-align:top;font-weight:normal;white-space:nowrap;border-top:1px solid #fff3dc1c}
+#weatherPanel th:first-child {padding-left:0;text-align:left;white-space:normal;color:#bac8d0}
+#weatherPanel thead th {padding-bottom:2px;border:0;font-size:11px;color:#adb8be}
+#weatherPanel th small {font-size:11px;white-space:nowrap;color:#adb8be}
+#weatherPanel th .seen {display:block}
+#weatherPanel .faint {color:#97a3ac}
+#weatherPanel :is(.none,details) {margin-top:11px;padding-top:9px;border-top:1px solid var(--border)}
+#weatherPanel details {font-size:12px}
+#weatherPanel summary {width:max-content;cursor:pointer;color:var(--gold)}
+#weatherPanel details a {color:var(--gold)}
 
 /* Settings open over the view, below the button that holds them. */
 #settingsButton[aria-expanded=true] {color:var(--gold);border-color:var(--gold)}
@@ -1532,6 +1520,7 @@ main.photo #activeFits{display:none}
 #notes summary {cursor:pointer;padding:15px 0 0;color:var(--gold)}
 #notes details p {font-size:13px;margin-top:12px}
 #notes details b {font-weight:normal;color:#fff7e9}
+#notes .rights {font-size:13px;margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
 #notes .keys .touch {display:none}
 @media(pointer:coarse) {
   #notes .keys .touch {display:grid}

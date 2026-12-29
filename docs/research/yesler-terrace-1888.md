@@ -126,14 +126,14 @@ The walls that face away from the camera. All colours but light and dark. The in
 
 ## What is open
 
-* The orchard is in leaf in the walk. In CM it is bare, and the model has no bare trees. They hide the hut and the low roofs behind.
+* The orchard is in leaf in the scene. In CM it is bare, and the model has no bare trees. They hide the hut and the low roofs behind.
 * The wagon on James Street and the small roofs beside the alley north of James are left out.
 * Fifth Street between Cherry and Columbia has the heights printed in 1893, −2.6 at Cherry and −7.2 at Columbia. The yards beside it stand up to 8 m higher in CM, so there is a steep bank. The map of 1888 prints no height on Fifth, and neither picture shows the surface of the street. CX shows a high bank there in late 1890. Whether the street was cut before 1888 stays open.
 * The spire of the Methodist church is drawn finished, without the scaffold of CM.
 * **The house left of the Central School** is FH0122 on Sixth. An earlier version of this chapter called it 605 Spring. That house (UN0731) stands beyond the school.
 * **812 to 814 Third** has two storeys on the map of 1888 and three in 1893. It is two records now, VT0005 until it was raised, about 1889, and FH0185 after that. 816 Third is VT0006 and then FH0027 in the same way. The heights of the older pair are a guess.
 * **CX of late 1890** has a hipped house of two storeys on Columbia. It is 722 Fifth (FH0259). 519 Columbia (FH0258) has one and a half storeys in CM.
-* Marion Street above Fifth stands on a tall wall of boards in the walk, because the street has its heights of 1893. Both pictures have a dark slope of earth there, and no wall. The older height of the street is not known.
+* Marion Street above Fifth stands on a tall wall of boards in the scene, because the street has its heights of 1893. Both pictures have a dark slope of earth there, and no wall. The older height of the street is not known.
 * **Two gables in CE** stand between the house of 511 Seventh and the roof of 603 James. The left one, over a veranda roof, looks like S1397 of 1878, about three metres west of where it is drawn. It was not moved, since its place comes from other pictures.
 * A pale building in CE left of 716 Sixth, at 1218 to 1268 across and 728 to 755 down, is on no map. It is taken for the shed S1346, which stands there on the print of 1878, and it is gone in CM.
 * A white building with a hipped roof in CM, at 1236 to 1288 across and 268 to 286 down, is as wide as a large house beyond Madison. It has no record that fits.

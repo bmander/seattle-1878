@@ -152,6 +152,7 @@ void main(){
   return mesh;
 }
 
+let cloud = null;
 export function engineSteam(scene) {
   const buffer = new T.InstancedInterleavedBuffer(new Float32Array(MOST * WIDE), WIDE).setUsage(T.DynamicDrawUsage);
   const mesh = cards(buffer), out = buffer.array;
@@ -377,8 +378,8 @@ export function engineSteam(scene) {
     mesh.geometry.instanceCount = live;
     mesh.visible = live > 0;
     if (!live) return;
-    // Drawn for the first puff, not for everyone who opens the page.
-    mesh.material.uniforms.billow.value ??= billows();
+    // Drawn once for all the engines, with the first puff, and not for everyone who opens the page.
+    mesh.material.uniforms.billow.value ??= cloud ??= billows();
     range.count = live * WIDE;
     buffer.updateRanges.length = 0;
     buffer.updateRanges.push(range);

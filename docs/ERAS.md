@@ -1,6 +1,6 @@
 # Seattle through time · 1851 to 1903
 
-The walk began as one evening in May 1878. This file is the plan for the rest: everything
+The scene began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
 through the years, and the town that Augustus Koch drew in 1891 is there in full.
 
@@ -20,15 +20,16 @@ A life is four bounds and, if one knows better, two best dates:
     "gone":  [1889.43, 1889.43], still there at the first date, gone at the second
     "start": 1887, "end": 1889.43   best estimate, only when better than the middle of the bounds
 
-`null` is an unknown bound. A building without a second date in `gone` stays to the end of the walk. These are the same four dates that a point has in Viewfinder
+`null` is an unknown bound. A building without a second date in `gone` stays to the end of the timeline. These are the same four dates that a point has in Viewfinder
 (`dates` in source-index.json). A life needs a reason in words, `why`, and a source.
 
 Dates that decide many lives:
 
 | | |
 |---|---|
-| 1851.5 | the walk begins, two months before the scouts of the Denny party |
+| 1851.5 | the timeline begins, two months before the scouts of the Denny party |
 | 1852.8 | the first cabins, and Yesler's choice of ground for the mill |
+| 1854 | the Coast Survey of Duwamish Bay, a block for each building, month unknown |
 | 1856.07 | the Battle of Seattle, 26 January 1856, and the plan of Lieutenant Phelps |
 | 1878.42 | Glover's print and Peterson's panorama, F |
 | 1884.6 | Sanborn map of August 1884, `data/sanborn.json` |
@@ -48,18 +49,20 @@ them and the ground.
 
 | | |
 |---|---|
-| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 155 photographs in `data/chronology/cameras.json` |
+| `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 163 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
 | `data/later/records/landmarks-1852.json` | the first houses of the settlers, 1852 to 1855 |
-| `data/later/records/landmarks-1856.json` | what Phelps’s plan of 1856 shows and nothing else holds: houses, Yesler’s first mill, the two block houses |
+| `data/later/records/landmarks-1856.json` | the houses of the Coast Survey of 1854 and of Phelps’s plan of 1856 that nothing else holds, Yesler’s first mill and the two block houses. [first-ground.md](research/first-ground.md) says how they were placed |
+| `data/later/records/landmarks-bay-1854.json` | the six lone houses that the Coast Survey of 1854 draws at Duwamish Head, Pigeon Point and the mouth of the Duwamish. [first-ground.md](research/first-ground.md#around-the-bay) says how they were placed |
 | `data/later/records/landmarks-alki.json` | Alki Point: the winter of 1851, the town, the farm and the first summer houses, and the draw of 1902 on Spokane Avenue. [alki.md](research/alki.md) says what each rests on |
 | `data/alki.json` | the high-water line, the marsh and the creek of Alki Point, and the open ground along its beach |
 | `data/first/` | the ground of 1856, the forest on the hill, the first wharves and the breastwork. [first-ground.md](research/first-ground.md) says what each rests on |
 | `src/first/` | bakes that ground and draws it until each place was filled or graded |
 | `data/later/records/landmarks-cemeteries.json` | the graves of the Seattle Cemetery, 1864 to 1884, and the county building beside them. [seattle-cemetery.md](research/seattle-cemetery.md) says what is known and what is guessed |
+| `data/later/records/landmarks-south-seattle.json` | the sheds and the planing mill of Newell’s mill, the Bay View Brewery and the trestle of the South Canal, from photographs EK to EN and the Sanborn map of 1904 |
 | `data/later/records/landmarks-docks.json` | the sheds, boathouses and floats between Marion and Columbia Street in 1885 and 1886, which no map shows |
 | `data/later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `data/later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |
@@ -78,7 +81,7 @@ Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sourc
 
 ## After the map of 1893
 
-The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the walk shows the town of 1893 with the few changes that somebody has looked up, and the date says so. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
+The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the scene shows the town of 1893 with the few changes that somebody has looked up. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
 
 ## Reading a photograph
 

@@ -1,15 +1,15 @@
-"""The cameras of EK, EL and EM on Beacon Hill, and the houses on piles along Grant Street.
+"""The cameras of EU, EV and EW on Beacon Hill, and the houses on piles along Grant Street.
 
     python3 -m seattle.fits.fit_grant_street                    prints the cameras, the houses and the errors
     python3 -m seattle.fits.fit_grant_street --write [FOLDER]   puts the three into data/later/photographs.json too,
-                                                                and with EK.jpg, EL.jpg and EM.jpg in FOLDER their scans
+                                                                and with EU.jpg, EV.jpg and EW.jpg in FOLDER their scans
 
 The three pictures were taken years apart from three places on the brow of the hill, and all show the
 two rows of cottages that the Sanborn map of 1893 has on both sides of Grant Street. Everything is
 solved at once: the cameras, and for each house a box with a gable. The place and the sides come from
 the map with an error of their own. Houses built alike share their wall, their rise and their eaves.
-The four cottages S1 to S4 are on no map, for they stand between two sheets. EL and EM alone give them.
-After --write run fit_beacon_frames --write, which ties EK and EL to the far shore and to more of the town.
+The four cottages S1 to S4 are on no map, for they stand between two sheets. EV and EW alone give them.
+After --write run fit_beacon_frames --write, which ties EU and EV to the far shore and to more of the town.
 
 The marks in CHECK never enter the fit. They show what it is worth.
 See docs/research/grant-street.md.
@@ -26,9 +26,9 @@ from seattle.free_camera import axes, entry, spread
 from seattle.paths import DATA, PUBLIC
 from seattle.tools import later_photographs
 
-SIZE = dict(EK=(1300, 857), EL=(700, 545), EM=(768, 607))
+SIZE = dict(EU=(1300, 857), EV=(700, 545), EW=(768, 607))
 # What a mark is good for, in pixels of the scan.
-SURE = dict(EK=1.2, EL=.8, EM=.8)
+SURE = dict(EU=1.2, EV=.8, EW=.8)
 # Rows of houses built alike, from the north to the south: wall, rise and eaves expected.
 ROWS = dict(
     east=(3, 2.2, 'TF0528 TF0532 TF0537 TF0562 TF0566 TF0569 TF0571'.split()),
@@ -40,7 +40,7 @@ ROWS = dict(
 NAMES = [k for row in ROWS.values() for k in row[2]]
 ROW = np.array([i for i, row in enumerate(ROWS.values()) for _ in row[2]])
 # The tip of Duwamish Head, point 27 of Viewfinder, and where it is on each scan. It holds the directions.
-HEAD = np.array([-4075.664, 865.64, -55]), dict(EK=120, EL=198, EM=272)
+HEAD = np.array([-4075.664, 865.64, -55]), dict(EU=120, EV=198, EW=272)
 
 
 # Corners picked on pieces of the scans at four times their size. The first two numbers are the left and
@@ -50,7 +50,7 @@ def piece(left, top, **houses):
 
 
 PICKS = dict(
-    EK=piece(
+    EU=piece(
         0, 540,
         TF0571=dict(rE=(365, 480), rW=(258, 433), oSE=(290, 545), oSW=(175, 505), oNE=(440, 515), fSE=(290, 605)),
         TF0569=dict(rE=(567, 445), rW=(465, 402), oSE=(497, 512), oSW=(385, 468), oNE=(637, 478)),
@@ -65,7 +65,7 @@ PICKS = dict(
         TF0527=dict(rE=(932, 102), oSE=(875, 155), oSW=(775, 130), oNE=(990, 130), fSE=(880, 265)),
         TF0525=dict(rE=(1062, 137), oSE=(1018, 182), oNE=(1110, 165)),
         TF0524=dict(rE=(1192, 113), oSE=(1138, 160), oNE=(1260, 155))),
-    EL=piece(
+    EV=piece(
         300, 330,
         TF0571=dict(rE=(1115, 370), oSE=(1070, 408), oSW=(950, 385), fSE=(1070, 440)),
         TF0569=dict(rE=(1212, 350)), TF0566=dict(rE=(1313, 325)), TF0562=dict(rE=(1408, 312)),
@@ -73,7 +73,7 @@ PICKS = dict(
         TF0536=dict(rE=(992, 222)), TF0533=dict(rE=(1060, 205), oNE=(1095, 232)),
         TF0527=dict(rE=(1170, 155), oSE=(1135, 185), oNE=(1190, 182), oSW=(1047, 178), fSE=(1140, 250)),
         S1=dict(rE=(572, 295), oNE=(595, 315)), S2=dict(rE=(462, 308)), S3=dict(rE=(387, 320)), S4=dict(rE=(300, 345))),
-    EM=piece(
+    EW=piece(
         400, 370,
         TF0571=dict(rE=(1150, 450), oSE=(1118, 487), oNE=(1175, 475), oSW=(1010, 458), fSE=(1118, 515)),
         TF0569=dict(rE=(1235, 437)), TF0566=dict(rE=(1322, 425)), TF0562=dict(rE=(1402, 412)),
@@ -85,13 +85,13 @@ PICKS = dict(
         S2=dict(rE=(538, 375), oNE=(558, 400)), S3=dict(rE=(478, 380), oNE=(500, 405)), S4=dict(rE=(397, 392), oSE=(368, 428), fSE=(372, 458))),
 )
 # These never enter the fit.
-CHECK = {('EK', 'TF0532', 'oSE'), ('EK', 'TF0566', 'rE'), ('EK', 'TF0533', 'oNE'), ('EK', 'TF0524', 'rE'), ('EK', 'TF0571', 'oNE'),
-         ('EL', 'TF0566', 'rE'), ('EL', 'TF0527', 'oNE'), ('EL', 'TF0563', 'oSE'), ('EM', 'TF0569', 'rE'), ('EM', 'TF0527', 'oSE'), ('EM', 'TF0563', 'oNE')}
+CHECK = {('EU', 'TF0532', 'oSE'), ('EU', 'TF0566', 'rE'), ('EU', 'TF0533', 'oNE'), ('EU', 'TF0524', 'rE'), ('EU', 'TF0571', 'oNE'),
+         ('EV', 'TF0566', 'rE'), ('EV', 'TF0527', 'oNE'), ('EV', 'TF0563', 'oSE'), ('EW', 'TF0569', 'rE'), ('EW', 'TF0527', 'oSE'), ('EW', 'TF0563', 'oNE')}
 SOURCE = dict(
-    EK='https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/',
-    EL='https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/5851',
-    EM='https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/537')
-FIRST = dict(EK=-2501, EL=-2601, EM=-2701)
+    EU='https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/',
+    EV='https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/5851',
+    EW='https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/537')
+FIRST = dict(EU=-3501, EV=-3601, EW=-3701)
 
 
 def records():
@@ -170,16 +170,16 @@ def solve():
 
 
 WORDS = dict(
-    EK=dict(title='Beacon Hill · Grant Street and the sawmill on the spit', dated='about 1890', library='from Paul Dorpat',
+    EU=dict(title='Beacon Hill · Grant Street and the sawmill on the spit', dated='about 1890', library='from Paul Dorpat',
             notes='The hill below the brow, the two trestles over the flats and the town behind. Between the trestles, at the left, stand the seven cottages of the east row '
                   'of Grant Street, on piles, and across the street the other houses with their white railings. The sawmill on the spit is at work, with logs in its pond. The '
                   'map of 1893 calls it abandoned, and no wire hangs over Grant Street yet for the cars of 1892. The pattern shop that Koch drew at the end of 1890 is not built. So the picture is older than the 1898 in the name of '
                   'Dorpat’s file. The photographer is not known.'),
-    EL=dict(title='Beacon Hill · Grant Street and the tide flats, Wilse', dated='about 1898', library='Anders Wilse 646, MOHAI 1983.10.6049.2',
+    EV=dict(title='Beacon Hill · Grant Street and the tide flats, Wilse', dated='about 1898', library='Anders Wilse 646, MOHAI 1983.10.6049.2',
             notes='Anders Wilse looked over the flats at low water. The rows of cottages on Grant Street are both there, and five more houses stand to the south of them, '
                   'where the maps of 1893 leave a gap between two sheets. The poles carry the wire of the cars. The sawmill on the spit is a ruin. Bare piles mark lots in '
                   'the water, and the white grain elevator stands on the far side.'),
-    EM=dict(title='Beacon Hill · Grant Street and the tide flats, 1900', dated='1900', library='University of Washington Libraries, UW290',
+    EW=dict(title='Beacon Hill · Grant Street and the tide flats, 1900', dated='1900', library='University of Washington Libraries, UW290',
             notes='Nearly the same view as that of Wilse, two years later and from a little farther up the street. The back of the print says that the trestle in front is now '
                   'Airport Way. The five houses to the south of the old rows are at the left. The photographer is not known.'),
 )

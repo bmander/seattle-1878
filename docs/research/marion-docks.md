@@ -2,7 +2,7 @@
 
 [Moore's panorama, CF](http://127.0.0.1:3000/?photo=CF) · [Budlong's boathouse, CD](http://127.0.0.1:3000/?photo=CD) · [From the King Street wharf, CQ](http://127.0.0.1:3000/?photo=CQ)
 
-George Moore's panorama shows the docks from the water at a time that no map covers. The map of June 1884 has open water here, and that of April 1888 has large iron warehouses. In between stood a hay warehouse, a long shed, Budlong's boathouse, a coal bunker on tall posts and some sheds on floats. Judkins shows the hay warehouse in the [autumn of 1884](judkins-panorama.md). The walk has the others from 1885 or 1886 until the new warehouses came.
+George Moore's panorama shows the docks from the water at a time that no map covers. The map of June 1884 has open water here, and that of April 1888 has large iron warehouses. In between stood a hay warehouse, a long shed, Budlong's boathouse, a coal bunker on tall posts and some sheds on floats. Judkins shows the hay warehouse in the [autumn of 1884](judkins-panorama.md). The scene has the others from 1885 or 1886 until the new warehouses came.
 
 ## The buildings
 
@@ -38,7 +38,7 @@ The smaller sheds are read off with these cameras. Those on the water get their 
 
 ## Which came first
 
-CD has the boathouse open below, with boats between the posts. In CF the lower storey is boarded up. CD has no long shed at Marion Street, and the shops on Front Street show across the ground where CF has the gabled shed and the wall of the coal company. So CD is the older of the two. The walk has it at 1885.9 and CF at 1886.2. The distance between them is a guess.
+CD has the boathouse open below, with boats between the posts. In CF the lower storey is boarded up. CD has no long shed at Marion Street, and the shops on Front Street show across the ground where CF has the gabled shed and the wall of the coal company. So CD is the older of the two. The scene has it at 1885.9 and CF at 1886.2. The distance between them is a guess.
 
 CQ, of 1887 or 1888, still looks past the ground of Knapp, Burrell and Company at the west end of the long shed. Their store is on the map of April 1888. So it was built last, and CQ is not later than that map.
 
@@ -46,8 +46,8 @@ CQ, of 1887 or 1888, still looks past the ground of Knapp, Burrell and Company a
 
 - The long shed became three: the Queen City Boiler Works, a stable and a carpenter.
 - The hay warehouse is drawn with the lines of a hip roof. CF and CQ both show a gable.
-- A boathouse with a gallery, 28 by 11 m over all, lies on a float 80 m west of Budlong's mooring. Budlong's has the same size. The walk takes it for the same house, moved when the warehouses were built. No source says so.
-- The coal bunkers stand 15 m to the north-east with the ridge from north to south. The walk takes them for new ones.
+- A boathouse with a gallery, 28 by 11 m over all, lies on a float 80 m west of Budlong's mooring. Budlong's has the same size. The scene takes it for the same house, moved when the warehouses were built. No source says so.
+- The coal bunkers stand 15 m to the north-east with the ridge from north to south. The scene takes them for new ones.
 
 ## What is guessed
 

@@ -14,7 +14,7 @@ Henry Yesler built a cookhouse of hewn logs for the men of his steam mill in the
 | Engraving after it | [UW Libraries, Curtis collection](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/376) |
 | Building | [PCAD 14066](https://pcad.lib.washington.edu/building/14066/) |
 
-**Date.** Thomas Prosch, who put a print into his album, dates it 1860. The library writes 1866 for the other print. Dorpat calls the picture one of the oldest that survive of any part of Seattle. His good guess is that E. A. Clark took it, who lived in the house beside the cookhouse and died in April 1860. The walk follows him and opens it in 1860. The range is 1858.5 to July 1866, when the cookhouse was gone.
+**Date.** Thomas Prosch, who put a print into his album, dates it 1860. The library writes 1866 for the other print. Dorpat calls the picture one of the oldest that survive of any part of Seattle. His good guess is that E. A. Clark took it, who lived in the house beside the cookhouse and died in April 1860. The scene follows him and opens it in 1860. The range is 1858.5 to July 1866, when the cookhouse was gone.
 
 **Two prints.** They are one exposure. Matched on the building and the people, they agree to 1.3 px of the larger scan. But each has been worked over.
 
@@ -27,10 +27,10 @@ The upper floor is taken to be real. In the sky of the album print a dark line i
 
 ## Where it stood
 
-No map shows the cookhouse and no other photograph in the walk does. The place comes from documents.
+No map shows the cookhouse and no other photograph in the scene does. The place comes from documents.
 
 - C. H. Hanford put it on the west side of Commercial Street, now First Avenue South, on the second lot south of Mill Street, now Yesler Way. Greg Lange confirmed this from the Puget Sound Weekly of December 1866, which has a new building on the spot, and from affidavits of 1889. Both are in Dorpat's article. Prosch writes between Yesler Way and Washington Street, which agrees.
-- Lange also found that it stood first in the line of what became Commercial Street and was moved. The date is not known. The photograph has it in a row with its neighbours, so the walk takes it to be after the move.
+- Lange also found that it stood first in the line of what became Commercial Street and was moved. The date is not known. The photograph has it in a row with its neighbours, so the scene takes it to be after the move.
 - Dorpat had earlier put it at the northwest corner of First and Yesler.
 
 The lots are 60 feet long. From the south side of Mill, 9 m south of the middle of the street, the second lot runs from 27.4 to 45.7 m. Brick walls on the map of 1893 stand within half a metre of the next two lot lines, which is the check on this count.
@@ -38,6 +38,8 @@ The lots are 60 feet long. From the south side of Mill, 9 m south of the middle 
 The cookhouse and Clark's house together measure 17.1 m, and the lot 18.3 m. So the pair fills the lot, and the north wall of the cookhouse is put half a metre inside it. If the lot is right, the place along the street is good to about 2 m.
 
 [AV](http://127.0.0.1:3000/?photo=AV) of 1865 looks this way, but a larger building hides the whole lot. It neither confirms the place nor speaks against it.
+
+The [Coast Survey of 1854](https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854) has a block about 7.5 m square here, 5 m nearer the street. It is good to about 10 m, so it bears out the place but does not say whether the house had been moved by then. It draws neither Clark's house nor the other two, so they come after 1854 in the scene.
 
 ## The camera
 
@@ -53,7 +55,7 @@ The cookhouse and Clark's house together measure 17.1 m, and the lot 18.3 m. So 
 | Depth | 7.0 ± 0.9 m, or 23 feet |
 | Eave and ridge above the ground | 3.8 and 5.9 m |
 
-The camera comes out in the corner of Mill and Commercial, 2.0 m above the ground at the cookhouse. The street rises to Mill, so that it stands 1.3 m above its own ground in the walk. It is about 12 m from the camera of [AE](http://127.0.0.1:3000/?photo=AE), the picture of Yesler's house, which Clark also took.
+The camera comes out in the corner of Mill and Commercial, 2.0 m above the ground at the cookhouse. The street rises to Mill, so that it stands 1.3 m above its own ground in the scene. It is about 12 m from the camera of [AE](http://127.0.0.1:3000/?photo=AE), the picture of Yesler's house, which Clark also took.
 
 Signs that did not go into the fit:
 
@@ -85,4 +87,4 @@ The floors lie at the height of the open street in the model of 1878, which is 0
 - A small roof and a braced fence at the left edge, south of the low house, are not modelled.
 - The day of the move, and what stood on the lot before.
 - The edge of the low house's roof is steeper than a roof square to the street could look.
-- The ground of 1860. The walk has that of 1878, and one still steps up onto its plank walk before the cookhouse although it is not drawn in 1860.
+- The ground of 1860. The scene has that of 1878, and one still steps up onto its plank walk before the cookhouse although it is not drawn in 1860.

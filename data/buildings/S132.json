@@ -18,7 +18,7 @@
   "shops": {"kind": "bays", "piers": {"first": 0.3, "step": "(wide-.6)/5", "count": 6}, "wide": 0.25, "z": ["floor", "floor+3"], "transom": 0.4, "panes": 2, "doors": [2, 4]}
  },
  "footprint": ["house"],
- "guessed": ["The awning in O, under deep snow, and in AN, which stops short of the shop next door. The walk follows N", "Shop openings on the ground floor", "North and rear walls", "Depth, from the far end of the ridge in AN"],
+ "guessed": ["The awning in O, under deep snow, and in AN, which stops short of the shop next door. The scene follows N", "Shop openings on the ground floor", "North and rear walls", "Depth, from the far end of the ridge in AN"],
  "points": {"109": "roof ridge front"},
  "fit": ["AN", "N", "O", "T"],
  "picks": {

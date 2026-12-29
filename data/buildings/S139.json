@@ -23,7 +23,7 @@
   "store board": {"kind": "sign", "on": ["store", 0, -90], "x": ["storein", "storeout"], "z": ["storelow", "storehigh"], "out": 0, "text": "SAN FRANCISCO STORE", "paint": 4, "post": "floor", "walk": false}
  },
  "footprint": ["body"],
- "guessed": ["Depth of 18 m, AV shows at least that much", "Which board hung here in 1878: the walk follows N"],
+ "guessed": ["Depth of 18 m, AV shows at least that much", "Which board hung here in 1878: the scene follows N"],
  "points": {"92": "cornice left outer", "91": "cornice right outer"},
  "fit": ["AN", "AJ", "N", "O"],
  "picks": {

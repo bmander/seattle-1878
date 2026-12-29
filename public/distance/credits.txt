@@ -22,7 +22,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 The weather of every hour, and the clouds that break the tracks of the sun, rest on
 the daily rain and temperature of Olympia (from 1877), Esquimalt (from 1872) and
-Seattle (1894 to 1898) in the Global Historical Climatology Network, and on hourly
+Seattle (from 1894) in the Global Historical Climatology Network, and on hourly
 reports of Seattle-Tacoma Airport from 1948 to 1978 in the Integrated Surface
 Database. Both by NOAA's National Centers for Environmental Information. The hours of
 the most similar later day stand in for the lost ones. They also rest on the NOAA-
@@ -32,8 +32,7 @@ reanalysis was provided by the U.S. Department of Energy, Office of Science, and
 the National Oceanic and Atmospheric Administration Climate Program Office.
 diaries.gz holds the entries of the three diaries as the Global Historical Climatology
 Network has them.
-The weather of 1851 to 1855 is lent by 1863 to 1867, and that of 1894 to 1903 by 1882
-to 1891.
+The weather of 1851 to 1855 is lent by 1863 to 1867.
 The sky over the Battle of Seattle, 26 January 1856, is that of the account by
 T. S. Phelps.
 https://registry.opendata.aws/noaa-ghcn/
@@ -64,3 +63,31 @@ heights there are those of the Terrain Tiles above, at zoom 14, joined to the tr
 seattle/tools/alki.py. The slope of the beach and the depths before it are estimates.
 The flat behind the point and the open ground follow the Coast Survey of 1854, register no. 432:
 https://historicalcharts.noaa.gov/image.php?filename=H00432-00-1854
+
+THE LICENSE OF d3-celestial
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are
+permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of
+conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of
+conditions and the following disclaimer in the documentation and/or other materials
+provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used
+to endorse or promote products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS
+OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
