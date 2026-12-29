@@ -286,14 +286,20 @@ register("terry-madison-house", inWalk((kit, y, record) => {
   kit.veranda([585.4, -220, 587.9, -211.5], { open: { left: true, front: true, back: true }, storeys: 2, steps: "left", gap: -215.8, trim, eave: 3, each: 3, rise: 0.5, foot: "lattice" });
 }));
 
-// A tall pale tower that tapers to a pointed top, beyond the houses on Madison.
+// A tall pale tower beyond the houses on Madison, with a flat top and a small wind wheel.
 register("spring-tower", inWalk((kit, y, record) => {
-  const [x, v] = record.at, wall = kit.facade({ on: "clapboard", paint: record.paint ?? "white", trim: record.trim ?? "white", bays: 0, corners: true, foot: "boards" }), z = y(49.5), a = 2.4, b = 1.4;
-  const at = (s, o, k) => [x + s * k, v + o * k], foot = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, o]) => kit.ground(...at(s, o, a)))) - 0.2, c = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  const [x, v] = record.at, wall = kit.facade({ on: "clapboard", paint: record.paint ?? "white", trim: record.trim ?? "white", bays: 0, corners: true, foot: "boards" }), z = y(49.5), a = 1.35, b = 1.15;
+  const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]], at = (s, o, k) => [x + s * k, v + o * k], foot = Math.min(...c.map(([s, o]) => kit.ground(...at(s, o, a)))) - 0.2;
   for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; kit.quad([...at(...p, a), foot], [...at(...q, a), foot], [...at(...q, b), z], [...at(...p, b), z], wall); }
   kit.solid(x - a, v - a, x + a, v + a);
-  kit.spire([x, v], b * Math.SQRT2, z, 1.9, { sides: 4, over: 0.4, skin: roof, trim: "white", finial: 1.4 });
-  kit.fine(() => { for (const h of [y(41), y(45.2)]) { const k = a - ((a - b) * (h - foot)) / (z - foot); opening(kit, [x - k, v - k], [x + k, v - k], { x: k, y: h, w: 0.8, h: 1.3, trim: "white", bars: [1, 2], ring: 0.1, lit: 0 }); } });
+  kit.box([x - 1.4, v - 1.4, z], [x + 1.4, v + 1.4, z + 0.4], "plain/brown");
+  opening(kit, [x - a, v - a], [x + a, v - a], { x: a, y: y(41.6), w: 0.8, h: 1.5, trim: "white", bars: [1, 2], ring: 0.1, lit: 0 });
+  // The wheel on its mast.
+  kit.fine(() => {
+    const hub = z + 2.9; kit.beam([x, v, z + 0.4], [x, v, hub], 0.14, 0.14, "plain/grey");
+    for (let i = 0; i < 12; i++) { const w = (i * Math.PI) / 6; kit.beam([x, v - 0.25, hub], [x + Math.cos(w) * 0.95, v - 0.25, hub + Math.sin(w) * 0.95], 0.24, 0.04, "plain/grey"); }
+    kit.beam([x, v - 0.25, hub], [x, v + 1.3, hub], 0.08, 0.08, "plain/grey");
+  });
 }));
 
 // The row at 1015 to 1019 Madison from behind, dark but for its white west end. A low kitchen
