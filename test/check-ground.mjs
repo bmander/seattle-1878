@@ -144,7 +144,8 @@ for (const { record, ring } of plan.terraces) {
   if (!record.spots) continue;
   const rim = (x, y) => Math.min(...ring.map(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
   const within = (x, y) => ring.reduce((odd, [a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !odd : odd; }, false);
-  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, 1893) - z)).sort((a, b) => a - b);
+  const day = Math.max(1893, (record.start ?? 0) + 0.01);
+  const inside = record.spots.filter(([x, y]) => within(x, y) && rim(x, y) > (record.walled ? 0 : record.fade) + 0.5), off = inside.map(([x, y, z]) => Math.abs(plan.earth(x, y, day) - z)).sort((a, b) => a - b);
   // A small yard has few spots, but a good part of them must lie clear of its edge.
   assert(inside.length > Math.min(40, record.spots.length / 4) && off[Math.floor(off.length * 0.9)] < 0.5, `${record.id}: ${inside.length} spots, nine tenths within ${off[Math.floor(off.length * 0.9)]?.toFixed(2)} m`);
   console.log(`Verified ${inside.length} spots of ${record.id}, half within ${off[off.length >> 1].toFixed(2)} m and nine tenths within ${off[Math.floor(off.length * 0.9)].toFixed(2)} m.`);
@@ -170,8 +171,8 @@ for (const record of records) if (record.stairs) {
   // What a rule strews is packed too, but for what would stand in a house or on a path.
   let loose = 0;
   for (const r of written) if (r.kind === "wild") {
-    const all = strewn(r), [start] = span(r), rough = (x, y) => Math.round(x * 4) + "," + Math.round(y * 4), known = new Set(all.map(([kind, x, y]) => kind + "," + rough(x, y)));
-    const kept = yards.filter(([kind, x, y, , , from]) => Math.abs(from - start) < 0.01 && known.has(kind + "," + rough(x, y))).length;
+    const all = strewn(r), [start] = span(r), rough = (...at) => at.map((v, i) => Math.round(v * (i < 3 ? [1, 4, 4][i] : 100))).join(), known = new Set(all.map(([kind, x, y, tall]) => rough(kind, x, y, tall)));
+    const kept = yards.filter(([kind, x, y, tall, , from]) => Math.abs(from - start) < 0.01 && known.has(rough(kind, x, y, tall))).length;
     assert(kept > 0.5 * all.length && kept <= all.length, `${kept} of ${all.length} plants of ${r.id}`);
     assert(all.every(([, x, y]) => inside(r.outline, x, y)), "A plant outside of " + r.id);
     loose += kept;

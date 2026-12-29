@@ -694,9 +694,13 @@ export function* steps(square, plan, note) {
       if (kind > 19) leaves.add([x, y, z - 0.03, a], [kind + min(0.99, b / 40), luck], [start, end]);
       // A stone lies deep in the ground.
       if (kind === 16) {
-        const r = (b || a * 1.7) / 2, turn = 6.28 * luck, [u, v] = [cos(turn) * r * 0.55, sin(turn) * r * 0.55];
-        beam([x - u, y - v, z + a * 0.18], [x + u, y + v, z + a * 0.3], r * 1.3, a * 1.1, P.stone, start, end, "near");
-        beam([x + v * 0.7, y - u * 0.7, z + a * 0.1], [x - v * 0.7, y + u * 0.7, z + a * 0.36], r * 1.1, a * 0.9, P.stone, start, end, "near");
+        // Rounds that shrink and lean over one another. A wide one is a heap of earth, or an old root.
+        const r = (b || a * 1.7) / 2, turn = 6.28 * luck, paint = b > 0.4 ? P.stump : P.stone;
+        for (const [wide, from, to, off] of [[0.96, -0.2, 0.42, 0], [0.8, 0.3, 0.7, 0.16], [0.52, 0.6, 1, 0.3]]) {
+          const [u, v] = [cos(turn + off * 9) * r * off, sin(turn + off * 9) * r * off];
+          post(x + u * 1.6, y + v * 1.6, z + a * from, z + a * to, r * wide, paint, start, end, "near", [-u * 0.9, -v * 0.9]);
+          post(x - v - u * 0.8, y + u - v * 0.8, z + a * from, z + a * (to - 0.13), r * wide * 0.72, paint, start, end, "near", [v * 0.6, u * 0.6]);
+        }
       }
       // A garden tree is in leaf down to the grass: a second card without a trunk, a step aside.
       if (kind === 10) leaves.add([x + 0.3, y - 0.3, z + 0.1, a * 0.8], [15 + min(0.99, ((b || a) * 0.92) / 40), chance(y, x)], [start, end]);
