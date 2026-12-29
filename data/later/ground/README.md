@@ -5,7 +5,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `streets.json`: streets that the Sanborn maps of 1884, 1888 and 1893 or Koch's view show open.
   `width` is the distance between the property lines. It is up to a quarter less where a house
   reaches in. `was` names what the record replaces: a street of the 1878 model, or the record
-  of the same street from before the fire.
+  of the same street from before the fire. `paved` is the brick laid on it later, with its own date
+  and sources. `docs/research/street-paving.md` has the evidence.
 - `carlines.json`: horse, cable and electric lines, and the bridge at Fremont. The Latona Bridge is
   three pieces of street in `streets.json`, since wagons used it before the cars.
   `power` names the power house.
