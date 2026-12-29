@@ -19,6 +19,9 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
   photograph FJ and a picture of 1900. The fence and the flagpole are in the model.
 - `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.
+- `yards-fremont-latona.json`: the bank and the lots south-west of the outlet as DH of about 1891 shows them, before the
+  ground was graded, with the fences, the brush and the dead trunks on them, the firs left on the hill of Fremont and the
+  wharf of the dry kiln. `python3 -m seattle.fits.fit_fremont_latona ground` writes the bank, `… houses` the firs.
 - `yards-fremont-1902.json`: stumps, trunks, firs and thickets on the logged slope of Queen Anne Hill, the firs on the sky line
   behind Fremont and the brush below it, read from photographs FH and FI. `python3 -m seattle.fits.fit_fremont_slopes --write`
   makes the whole file. The clearings `C-1902-…` in `cleared.json` go with it.
@@ -41,6 +44,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   photograph CT and the heights printed in 1893.
 - `yards-belltown-1882.json`: the ground about Front and Bell and the slope below the camera, two fences and a rail,
   stumps, burnt trunks and brush, read from photograph BE.
+- `yards-after-the-fire.json`: the bare lots, the brush, the fence and the poles on both sides of Columbia between Third
+  and Fifth late in 1890, read from photograph CX.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
 - `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
@@ -56,6 +61,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   photographs DR and DS. The walks are in `streets.json`, the board fences in `fences.json`.
 - `yards-denny-hotel-east.json`: Terry above Pike and the lots under its plank wall, read from photograph CT.
 - `yards-pike-terry-1892.json`: fences, poles, the fir, the brush and the knoll at Pike and Terry, read from photograph BF.
+- `yards-waterfront-cabins.json`: brush, trees and poles on the hillside between Pike and Stewart in photograph DD.
+  `python3 -m seattle.fits.fit_waterfront_cabins_ground <scan> --write` makes the whole file and three fences in `fences.json`.
 - `yards-horton.json`: the street trees, the firs and the clipped evergreens at the home of Dexter Horton, read from photograph BQ.
 - `yards-denny-east-1892.json`: the hill cut down along Fourth, Fifth and Virginia, the lots by Seventh and Ninth,
   and the brush, trees, fences and poles, read from photographs BG and BD.
@@ -68,8 +75,11 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
 - `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
+- `yards-yesler-city-hall.json`: the poles on Yesler and Third, and the steep walk at Fourth, from photograph EP. The fence beside it is in `fences.json`.
 - `yards-yesler-hill.json`: the bank below 227 Alder, the lots of 415 to 421 Terrace, 402 Fifth and 523 Terrace, two walks down Terrace, and the
   bushes and trees on the slope above Fifth, from photograph EP. The walks are in `streets.json`.
+- `yards-mill-street.json`: the walks, the poles and the bare ground of Mill Street and of Front Street at James,
+  from photographs DU to EA. The foot of James Street is here too, the rest of it in `streets.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.

@@ -4819,7 +4819,7 @@
     "stage": "control",
     "control_ids": "4EBPFSGJZY3NE",
     "views": "U Y",
-    "notes": "",
+    "notes": "The point in U is on the house that UN0027 has as measured there.",
     "source": ""
    }
   },
@@ -4862,7 +4862,7 @@
     "stage": "control",
     "control_ids": "PYD22BQCEIDT4",
     "views": "U Y",
-    "notes": "The feet are not seen. The ground stands above the guessed floor, so the lower windows and the door start at the ground.",
+    "notes": "The feet are not seen. The ground stands above the guessed floor, so the lower windows and the door start at the ground. The point in U is on the house that UN0015 has as measured there.",
     "source": ""
    }
   },
@@ -20706,48 +20706,72 @@
      [
       [
        [
-        -122.33954516,
-        47.61056919
+        -122.33953745,
+        47.61056585
        ],
        [
-        -122.33949368,
-        47.61059137
+        -122.33948888,
+        47.61058678
        ],
        [
-        -122.33956128,
-        47.61066313
+        -122.33953711,
+        47.61063798
        ],
        [
-        -122.33961276,
-        47.61064095
+        -122.33958568,
+        47.61061705
        ],
        [
-        -122.33954516,
-        47.61056919
+        -122.33953745,
+        47.61056585
        ]
       ]
      ],
      [
       [
        [
-        -122.33949204,
-        47.61059315
+        -122.33956696,
+        47.61059483
        ],
        [
-        -122.33944493,
-        47.61061344
+        -122.33949001,
+        47.61062799
        ],
        [
-        -122.33947851,
-        47.6106491
+        -122.33953146,
+        47.61067198
        ],
        [
-        -122.33952562,
-        47.6106288
+        -122.3396084,
+        47.61063883
        ],
        [
-        -122.33949204,
-        47.61059315
+        -122.33956696,
+        47.61059483
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33949741,
+        47.61059483
+       ],
+       [
+        -122.33944469,
+        47.61061754
+       ],
+       [
+        -122.33948542,
+        47.61066078
+       ],
+       [
+        -122.33953814,
+        47.61063807
+       ],
+       [
+        -122.33949741,
+        47.61059483
        ]
       ]
      ]
@@ -20760,7 +20784,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "G Z AC",
-    "notes": "A narrow gable with one window over another and a chimney at the ridge faces Pine in photograph G, with a low wing beside it. The insurance map of 1888 gives the outline and the print of 1878 shows two roofs at right angles. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear windows. Depth.",
+    "notes": "A narrow gable with one window over another faces Pine in photograph G, with a low wing beside it. The wall of the wing is three quarters as high as that of the house there. CP shows the gable behind and the lean roof under it. The map of 1888 gives the outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Windows. Wall of the wing behind.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -20773,72 +20797,48 @@
      [
       [
        [
-        -122.33932474,
-        47.61066245
+        -122.33930881,
+        47.61065785
        ],
        [
-        -122.33926585,
-        47.61068783
+        -122.33925183,
+        47.6106824
        ],
        [
-        -122.3393123,
-        47.61073713
+        -122.3393105,
+        47.61074468
        ],
        [
-        -122.33937118,
-        47.61071176
+        -122.33936748,
+        47.61072013
        ],
        [
-        -122.33932474,
-        47.61066245
+        -122.33930881,
+        47.61065785
        ]
       ]
      ],
      [
       [
        [
-        -122.3393977,
-        47.6107014
+        -122.3392648,
+        47.61069483
        ],
        [
-        -122.33927431,
-        47.61075456
+        -122.33921242,
+        47.6107174
        ],
        [
-        -122.33929861,
-        47.61078035
+        -122.33925115,
+        47.61075852
        ],
        [
-        -122.33942199,
-        47.6107272
+        -122.33930353,
+        47.61073595
        ],
        [
-        -122.3393977,
-        47.6107014
-       ]
-      ]
-     ],
-     [
-      [
-       [
-        -122.33926764,
-        47.61069559
-       ],
-       [
-        -122.33921492,
-        47.6107183
-       ],
-       [
-        -122.33925351,
-        47.61075926
-       ],
-       [
-        -122.33930623,
-        47.61073655
-       ],
-       [
-        -122.33926764,
-        47.61069559
+        -122.3392648,
+        47.61069483
        ]
       ]
      ]
@@ -20851,7 +20851,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "G AC",
-    "notes": "The third of a row of gabled houses on Pine. Photographs G and AC show its white gable, the insurance map of 1888 its outline, and the print of 1878 two roofs at right angles. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Rear rooms. Windows. Depth.",
+    "notes": "The third of a row of gabled houses on Pine. Photographs G and AC show its white gable to the street, CP the one behind with a window in it, and a lower wing on the east. The map of 1888 has the outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth of the wing. Windows of the south side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23192,48 +23192,48 @@
      [
       [
        [
-        -122.33854718,
-        47.6101987
+        -122.3385153,
+        47.61020646
        ],
        [
-        -122.33861149,
-        47.61026697
+        -122.33857576,
+        47.61027063
        ],
        [
-        -122.33874609,
-        47.61020897
+        -122.33867794,
+        47.61022661
        ],
        [
-        -122.33868178,
-        47.6101407
+        -122.33861749,
+        47.61016243
        ],
        [
-        -122.33854718,
-        47.6101987
+        -122.3385153,
+        47.61020646
        ]
       ]
      ],
      [
       [
        [
-        -122.33865636,
-        47.61024764
+        -122.33855787,
+        47.61025232
        ],
        [
-        -122.33868065,
-        47.61027343
+        -122.33858424,
+        47.61028031
        ],
        [
-        -122.33875917,
-        47.6102396
+        -122.33864212,
+        47.61025537
        ],
        [
-        -122.33873488,
-        47.61021381
+        -122.33861575,
+        47.61022738
        ],
        [
-        -122.33865636,
-        47.61024764
+        -122.33855787,
+        47.61025232
        ]
       ]
      ]
@@ -23245,8 +23245,8 @@
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A large shingled house with two gables at right angles stood west of Third in Watkins’s view of 1882. Glover draws a two-storey house of the same form. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Year of building.",
+    "views": "U",
+    "notes": "A large shingled house with two gables at right angles stood west of Third in Watkins’s view of 1882. U and CP show the same house in 1884 from the north, with a tall window in the gable. The plan of 1884 gives its outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. Year of building. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -23259,24 +23259,24 @@
      [
       [
        [
-        -122.3383866,
-        47.61002153
+        -122.33834412,
+        47.61002608
        ],
        [
-        -122.33843805,
-        47.61007615
+        -122.33839343,
+        47.61007842
        ],
        [
-        -122.33858386,
-        47.61001333
+        -122.33849808,
+        47.61003333
        ],
        [
-        -122.33853241,
-        47.60995871
+        -122.33844877,
+        47.60998099
        ],
        [
-        -122.3383866,
-        47.61002153
+        -122.33834412,
+        47.61002608
        ]
       ]
      ]
@@ -23288,8 +23288,8 @@
     "district": "Pike valley",
     "stage": "estimate",
     "control_ids": "",
-    "views": "",
-    "notes": "A white house of one and a half storeys with a steep gable stood west of Third in Watkins’s view of 1882. Glover draws a gabled house with a porch. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. Year of building.",
+    "views": "U",
+    "notes": "A white house of one and a half storeys with a steep gable stood west of Third in Watkins’s view of 1882. Glover draws a gabled house with a porch. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. Year of building. Windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24579,24 +24579,24 @@
      [
       [
        [
-        -122.33738873,
-        47.60977747
+        -122.33738779,
+        47.6097799
        ],
        [
-        -122.33733871,
-        47.60972437
+        -122.33733134,
+        47.60971997
        ],
        [
-        -122.33718841,
-        47.60978912
+        -122.33715378,
+        47.60979647
        ],
        [
-        -122.33723843,
-        47.60984222
+        -122.33721023,
+        47.6098564
        ],
        [
-        -122.33738873,
-        47.60977747
+        -122.33738779,
+        47.6097799
        ]
       ]
      ]
@@ -24608,8 +24608,8 @@
     "district": "Third and Pike",
     "stage": "estimate",
     "control_ids": "",
-    "views": "Y",
-    "notes": "A long low house with a hipped end stood on Pike east of Third. It shows in a view from the hill taken between 1871 and 1884 and in Watkins’s view of 1882. Glover draws a cottage with a cross roof. The 1884 plan gives its outline. Evidence: place from the 1884 map, size from the 1884 map, shape from the photograph. Guessed: Street front. South side.",
+    "views": "U Y",
+    "notes": "A long low house with a hipped end stood on Pike east of Third. It shows in a view from the hill taken between 1871 and 1884 and in Watkins’s view of 1882. Glover draws a cottage with a cross roof. The 1884 plan gives its outline. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North side. Windows.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -24976,48 +24976,48 @@
      [
       [
        [
-        -122.33570901,
-        47.60773722
+        -122.33571524,
+        47.60773128
        ],
        [
-        -122.33566063,
-        47.60768586
+        -122.33566679,
+        47.60767985
        ],
        [
-        -122.33555048,
-        47.60773332
+        -122.33556001,
+        47.60772585
        ],
        [
-        -122.33559886,
-        47.60778467
+        -122.33560846,
+        47.60777729
        ],
        [
-        -122.33570901,
-        47.60773722
+        -122.33571524,
+        47.60773128
        ]
       ]
      ],
      [
       [
        [
-        -122.33559172,
-        47.60777709
+        -122.33560056,
+        47.60776907
        ],
        [
-        -122.33555599,
-        47.60773916
+        -122.3355644,
+        47.60773068
        ],
        [
-        -122.33545134,
-        47.60778425
+        -122.33547063,
+        47.60777108
        ],
        [
-        -122.33548706,
-        47.60782218
+        -122.33550679,
+        47.60780947
        ],
        [
-        -122.33559172,
-        47.60777709
+        -122.33560056,
+        47.60776907
        ]
       ]
      ]
@@ -25029,8 +25029,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "V",
-    "notes": "A white gabled house stood on the east side of Third, south of University Street, in V, a photograph of about 1880, with a low wing behind it. Watkins shows it again in 1882. Glover draws it with porches. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Street front. South side.",
+    "views": "U V",
+    "notes": "A white gabled house stood on the east side of Third, south of University Street, in V, a photograph of about 1880, with a low wing behind it. Watkins shows it again in 1882. Glover draws it with porches. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Street front. South side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -50366,24 +50366,24 @@
      [
       [
        [
-        -122.33521159,
-        47.60757502
+        -122.33521255,
+        47.60757445
        ],
        [
-        -122.33516828,
-        47.60752905
+        -122.33516788,
+        47.60752704
        ],
        [
-        -122.33506386,
-        47.60757404
+        -122.33506693,
+        47.60757053
        ],
        [
-        -122.33510716,
-        47.60762001
+        -122.3351116,
+        47.60761794
        ],
        [
-        -122.33521159,
-        47.60757502
+        -122.33521255,
+        47.60757445
        ]
       ]
      ]
@@ -50395,8 +50395,8 @@
     "district": "Below the campus",
     "stage": "estimate",
     "control_ids": "",
-    "views": "V",
-    "notes": "V, a photograph of about 1880, shows a gabled white house on the slope between Third and the university, behind the house with porches. The 1884 plan has a house there. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: South side. Openings.",
+    "views": "U V",
+    "notes": "V, a photograph of about 1880, shows a gabled white house on the slope between Third and the university, behind the house with porches. The 1884 plan has a house there. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: South side. Openings.",
     "source": ""
    }
   },

@@ -28,7 +28,7 @@ register("ych-hotel-mansfield", (kit, record, plan) => {
     path.forEach((a, i) => course(kit, a, path[(i + 1) % path.length], H + 0.45, H + 0.7, 0.12, "plain/sandstone"));
     kit.box([-1.2, 1, H], [0.6, 4.6, H + 0.9], "glass/slate");
   });
-  kit.cornice([[-W, -D], [W, -D]], H + 0.7, { high: 0.7, out: 0.55, skin: "plain/sandstone", style: "bracket" });
+  kit.cornice([[-W, -D], [W, -D]], H + 0.7, { high: 0.7, out: 0.55, skin: "sandstone", style: "bracket" });
   kit.chimney([0.4, -2.4], H, H + 1.7, { wide: 0.7, deep: 0.7 });
 });
 
@@ -47,7 +47,7 @@ register("ych-pioneer-hotel", (kit, record, plan) => {
   const e = [[m, -D], [W, -D], [W, D + 2.6], [m, D + 2.6]];
   e.forEach((a, i) => kit.wall(a, e[(i + 1) % 4], low, wall(i === 1 ? 5 : i === 3 ? 0 : 4, { storeys: 3, ground: i === 1 ? "door" : "same", door: 2 })));
   kit.flat(e, low, "tarroof/tar");
-  kit.cornice(e, low, { high: 0.35, out: 0.35, skin: "plain/white", style: "plain", closed: true });
+  kit.cornice(e, low, { high: 0.35, out: 0.35, skin: "white", style: "plain", closed: true });
 });
 
 // The First Baptist Church after it was built larger. The front faces Fourth, u runs south. A gable with three lancets under a cross
@@ -125,10 +125,10 @@ function bayHouse(kit, record, plan, { bays, porches, bow, deep = 0 }) {
       const z = k * 3.35;
       kit.box([l, o, z - 0.18], [r, -D, z], "plain/white");
       for (const u of [l + 0.1, r - 0.1]) kit.post([u, o + 0.1], z, z + 3.17, 0.14, "plain/white");
-      if (k) kit.rail([l, o + 0.08], [r, o + 0.08], z, { high: 0.8, pattern: "spindles", skin: "plain/white" });
+      if (k) kit.rail([l, o + 0.08], [r, o + 0.08], z, { high: 0.8, pattern: "spindles", skin: "white" });
       door(kit, ...F, { x: x + W, y: z, w: 0.95, h: 2.15, paint: "brown", light: 0.4 });
     }
-    kit.lean([l - 0.1, o - 0.15, r + 0.1, -D], floors * 3.35 - 0.15, floors * 3.35 + 0.25, { high: "back", skin: "roof/shingle", trim: "white" });
+    kit.lean([l - 0.1, o - 0.15, r + 0.1, -D], floors * 3.35 - 0.15, floors * 3.35 + 0.25, { up: "back", skin: "roof/shingle", trim: "white" });
     kit.steps([x, o], [0, -1], { wide: 1.4, top: -0.05, skin: "plank" });
   }
   kit.chimney([W * 0.35, 0], H + 1, H + rise + 1.1, { wide: 0.6, deep: 0.6 });

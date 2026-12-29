@@ -2,7 +2,7 @@
 
 [DH, about 1891](http://127.0.0.1:3000/?photo=DH) · [DI, about 1890](http://127.0.0.1:3000/?photo=DI) · [DJ, 1893](http://127.0.0.1:3000/?photo=DJ) · [DK, 1892](http://127.0.0.1:3000/?photo=DK)
 
-[The B. F. Day School](b-f-day-school.md) has a page of its own, with the views of 1902.
+[The B. F. Day School](b-f-day-school.md) has a page of its own, with the views of 1902. The cameras and the houses below were done [a second time](fremont-latona.md) with a sharper scan. Where the numbers differ, the later ones count.
 
 Fremont was platted in 1888 at the outlet of Lake Union. The scene had it from two sources. The Sanborn map of 1893 gives the buildings by the lake. Koch's view of 1891 gives the rest, and it is 100 metres off or worse here. No photograph had been used. Four are now fitted, and the shore, the streets, the trestle, the mills and the houses on the hill follow them.
 
@@ -55,5 +55,4 @@ Paul Dorpat writes about [the raising of the street at the lake](https://pauldor
 
 - A house on the hill is placed where the line of sight to its foot meets the ground of the scene. The slope is gentle there, so the distance is good to about 20 m only.
 - Houses that others hide are missing. The colours are from a grey print: white, or not white.
-- The large gabled building at the left edge of DJ is not in the scene. Nothing tells how far away it is.
 - At the west end the woods come further down the hill in DH than in the scene. Their edge there is Koch's.

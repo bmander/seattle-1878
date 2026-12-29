@@ -6,11 +6,11 @@
 
 | | From | What it shows | Year |
 |---|---|---|---|
-| DU | the crossing | the corner, with two boys on the walk | about 1884 |
-| DV | the crossing | the whole building to the star on its vane, by Arthur Churchill Warner | about 1885 |
-| DW | the crossing, 4 m above the street | the corner and Front Street, by Moore | about 1887 |
-| DX | the walk before the Miles store | the bays on Mill Street, by Warner | 1886 or 1887 |
-| DY | across Front Street | the front on Front Street to its north end | about 1886 |
+| DU | the crossing | the corner, with two boys on the walk | 1886 or early 1887 |
+| DV | the crossing | the whole building to the star on its vane, by Arthur Churchill Warner | about 1886 |
+| DW | the crossing, 4 m above the street | the corner and Front Street, by Moore | March 1887 |
+| DX | the walk on the south side of Mill Street | the bays on Mill Street, by Warner | 1887 |
+| DY | across Front Street | the front on Front Street to its north end | 1887 or 1888 |
 | DZ | Mill Street, from the east | the building the day before the fire | June 5, 1889 |
 | EA | the railroad on Mill Street | the Post Building, the Miles store and the tower, by W. F. Boyd | about 1887 |
 | EB | South Second at Mill, from the south-east | the first horse car, by Theodore Peiser | autumn of 1884 |
@@ -23,7 +23,7 @@
 * EA has "the day before the fire" on its back. The east end of the Occidental Hotel still has its scaffolds, so it is not of 1889. Paul Dorpat showed this and has about 1887. CC, of the winter of 1887 to 1888, still has the shorter hotel, so EA is put in early 1888.
 * EC has 1888 lettered on it. The cable cars on Front Street ran from March 1889.
 * ED is of February 1884 in the library and of the winter of 1884 to 1885 in the album. The hotel is finished in it, which favours the album.
-* DU is of 1883 to 1889 in the library. The sign on the wall of the walk is the one of DV, and the building looks new.
+* DU is of 1883 to 1889 in the library. A board of the Daily Times, which began in May 1886, hangs at the curb. [The page of Mill Street](mill-street.md) puts DU, DV, DW, DX and DY in order.
 
 ## The cameras
 
@@ -61,7 +61,7 @@ Heights are above the ground floor, which lies at -50.28 m of the scene.
 * **The shelves.** The one at the sills is at 5.67 m, the belt at 10.13 m, the lip of the main cornice at 15.12 m. It reaches out 0.75 m.
 * **The tower.** The lantern has the plan of the corner bay. Its eave is at 18.2 m, the neck of the spire at 23.4 m, its cap at 24.6 m, the ball at 27.6 m and the star at 29.6 m.
 * **The flagstaff.** It stands behind the middle of the front on Front Street. Three pictures put its top at 26.4 m.
-* **The Miles store.** EA gives its front: six divisions between brick piers, large windows with flat heads below and arches above, a belt at 10.35 m, a cornice from 14.0 to 15.4 m on curved brackets, and a chimney over every division. EA alone would put its west end 2.3 m nearer to the corner than the map does. The map was followed.
+* **The Miles store.** EA gives its front: six divisions between brick piers, large windows with flat heads below and arches above, a belt at 10.35 m, a cornice from 14.0 to 15.4 m on curved brackets, and a chimney over every division. [The page of Mill Street](mill-street.md) has newer measures, with its west end 2.8 m nearer to the corner than on the map.
 * **The Post Building.** Two storeys west of it, with three pairs of narrow round windows over a row of balusters, a cornice at 11 m and a round hood that reaches 12.2 m. Dark letters run round the lower half of the shell under the hood. They may end in BUILDING. The name in the model is that of the maps.
 * **The ruin.** The wall towards the Miles store stood to its full height, 16.2 m at the street and 14.5 m at the back, with six chimneys on it and one more over the street.
 

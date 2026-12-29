@@ -36,6 +36,7 @@ export const titles = {
   "cherry-street": "The Cherry Street ascent",
   "block-28": "From Cherry to the Occidental · block 28",
   "occidental-hotel": "Occidental Hotel",
+  "mill-street": "Mill Street and Front Street before the fire",
   "occidental-livery": "The livery behind the Occidental · S143",
   "yesler-mill-and-wharf": "The mill and Yesler’s wharf",
   "pioneer-place": "Pioneer Place and the commercial district",
@@ -68,6 +69,7 @@ export const titles = {
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
   "glover-print": "The rest of the town · Glover’s print of 1878",
+  "fremont-latona": "Fremont, Edgewater and Latona, a second look",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
@@ -101,6 +103,7 @@ export function chapters(site) {
   if (id === "S377") add("campus-cottage");
   if (id === "S371") add("horton-home");
   if (id === "S141") add("occidental-hotel");
+  if (["S104","S105","S382","S500","S509","S510","S511"].includes(id)) add("mill-street");
   if (id === "S143") add("occidental-livery");
   if (id === "S384") add("san-francisco-hotel");
   if (id === "S138") add("commercial-bank");

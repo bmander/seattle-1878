@@ -294,3 +294,71 @@ register("atf-columbia-409", house(({ kit, Z, P, X, Y, trim, plain, guess, part,
   west(l, -427.6, -4.9, -3.6, 0.8);
   door(kit, P(l + 7, b), P(l, b), { x: 3, y: 0, w: 1, h: 2.1, ...lamp, trim, paint: "brown" });
 }));
+
+// ---- 311 Columbia, behind the Shorey Block. Only the west side of its roof and the porch
+// under it can be seen: a steep dark roof, then the pale roof of the porch and its shade.
+register("atf-columbia-311", house(({ kit, X, Y, Z, P, trim, plain, guess, part, west, stack, lean, deck, posts, shade }) => {
+  const l = -86.25, r = -78.75, f = -441.1, b = -428.15, e = -21.15, base = -23.75;
+  const main = part(l, f, r, b, e, -17.75, { roof: "gable", ridge: "in", storeys: 1, over: 0.45 });
+  kit.body([main], { dress: (s) => (s.side === "left" ? plain : guess(s.side === "right" ? 1 : 2, s.long)) });
+  for (const y of [-431.5, -435.5, -439]) west(l, y, -23.1, -21.6, 0.85);
+  door(kit, P(l, b), P(l, f), { x: 9.3, y: Z(base), w: 0.9, h: 2.05, ...lamp, trim, paint: "brown" });
+  deck(l - 1.8, f + 0.3, l, -433.2, base);
+  lean(l - 2, f + 0.2, l, -433.1, -22.35, -21.55, "right", { skin: "roof/canvas" });
+  posts([f + 0.45, -438.7, -436, -433.4].map((y) => [l - 1.7, y]), base, -22.35);
+  stack(-81.6, -432.5, -19.5, -16.9);
+}));
+
+// ---- Bonney & Stewart, undertakers, 716 Third. Of the shop only the board over its front
+// shows, above the wall of the Boston Block; the first line and the first word of the second
+// are nearly lost. The front under it is a guess.
+register("atf-third-716", house(({ kit, X, Y, Z, P, plain, guess, part, west }) => {
+  const l = -107.1, r = -90.7, f = -443.7, b = -435.7, top = -24.75;
+  const main = part(l, f, r, b, -25.4, -24.9, { roof: "none", storeys: 1 });
+  kit.body([main], { dress: (s) => (s.side === "left" ? plain : guess(1, s.long)) });
+  kit.flat([P(l, f), P(r, f), P(r, b), P(l, b)], Z(-25.4), "tarroof/tar");
+  kit.wall(P(l, b), P(l, f), Z(top) - Z(-25.4), plain, { from: Z(-25.4), foot: 0, relief: false });
+  for (const y of [-437.4, -442]) west(l, y, -28.4, -26.2, 2.3, { bars: [2, 1], lit: 0.5 });
+  door(kit, P(l, b), P(l, f), { x: 4, y: Z(-29.1), w: 1.1, h: 2.5, ...lamp, trim: "white", paint: "brown" });
+  const p = P(l, -439.75), q = P(l, -443.65), sign = { ink: "white", board: "black" };
+  kit.box([X(l) - 0.12, Y(-443.75), Z(top)], [X(l), Y(-439.65), Z(-23.6)], "plain/black", { under: true });
+  kit.letters("BONNEY & STEWART", p, q, Z(-23.98), 0.3, { ...sign, out: 0.16 });
+  kit.letters("O. C. SHOREY & CO.", P(l, -440.5), q, Z(-24.31), 0.3, { ...sign, out: 0.16 });
+  kit.letters("UNDERTAKERS.", p, q, Z(-24.7), 0.36, { ...sign, out: 0.16 });
+}));
+
+// ---- The big tents along Second Avenue in the summer of 1889. Photograph CV gives each its
+// ground: a gable to the west, the long side to the south, and a floor of planks level with
+// Second, on posts and braces where the lot falls away. Canvas on a frame, with a low wall.
+register("atf-tent", (kit, given) => {
+  const record = given.was?.id ? given.was : given, [long, wide] = record.size, u = long / 2, v = wide / 2, wall = record.wall, ridge = wall + record.rise;
+  const canvas = "plain/white", frame = "plain/plank";
+  const sheet = (...q) => { kit.plane(q, canvas); kit.plane([...q].reverse(), canvas); };
+  kit.box([-u - 0.2, -v - 0.2, -0.18], [u + 0.2, v + 0.2, 0], "deck/plank", { under: true });
+  const n = Math.max(2, Math.round(long / 3.2));
+  for (const y of [-v, 0, v]) for (let i = 0; i <= n; i++) {
+    const x = -u + (long * i) / n, g = kit.ground(x, y);
+    if (g > -0.4) continue;
+    kit.post([x, y], g - 0.3, -0.1, 0.18, frame);
+    if (y < 0 && i < n && g < -1.2) kit.fine(() => kit.beam([x, y, g + 0.2], [x + long / n, y, -0.2], 0.08, 0.12, frame));
+  }
+  // The long walls and the slopes, which hang a little between ridge and eaves.
+  for (const s of [-1, 1]) {
+    sheet([-u, s * v, 0], [u, s * v, 0], [u, s * v, wall], [-u, s * v, wall]);
+    const e = v + 0.3, low = wall - 0.1, mid = (wall + ridge) / 2 - 0.12;
+    sheet([-u - 0.15, s * e, low], [u + 0.15, s * e, low], [u + 0.15, s * v * 0.5, mid], [-u - 0.15, s * v * 0.5, mid]);
+    sheet([-u - 0.15, s * v * 0.5, mid], [u + 0.15, s * v * 0.5, mid], [u + 0.15, 0, ridge], [-u - 0.15, 0, ridge]);
+  }
+  // The west end is closed. The end on Second has a wide way in under the gable.
+  sheet([-u, v, 0], [-u, -v, 0], [-u, -v, wall], [-u, 0, ridge - 0.05], [-u, v, wall]);
+  const o = Math.min(1.7, v * 0.4), top = Math.min(wall - 0.1, 2.3);
+  for (const s of [-1, 1]) sheet([u, s * v, 0], [u, s * o, 0], [u, s * o, wall], [u, s * v, wall]);
+  sheet([u, -v, wall], [u, v, wall], [u, 0, ridge - 0.05]);
+  if (wall > top + 0.15) sheet([u, -o, top], [u, o, top], [u, o, wall], [u, -o, wall]);
+  kit.solid(-u, -v, u, v);
+  // Poles inside carry the ridge, ropes hold the eaves.
+  kit.fine(() => {
+    for (let i = 0; i <= 3; i++) kit.post([-u + 0.3 + ((long - 0.6) * i) / 3, 0], 0, ridge - 0.1, 0.12, frame);
+    for (const x of [-u + 0.1, u - 0.1]) kit.post([x, 0], ridge, ridge + 0.5, 0.07, frame);
+  });
+});
