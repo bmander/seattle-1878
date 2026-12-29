@@ -176,6 +176,6 @@
 "JP": {"there": ["XE0008"], "not yet": ["XE0011"], "note": "The water beyond the bandstand is open as far as the wharf."},
 "JS": {"there": ["JA0202", "JA0203", "JA0377", "JA0378", "LH0030", "LH0010", "JA0389", "JA0391", "JA0392", "JA0418"], "note": "South from the court house over the snow."},
 "JT": {"there": ["JA0202", "JA0203", "JA0377", "JA0378", "JA0176", "JA0177", "JA0183", "JA0576"], "note": "The academy has its spire."},
-"JU": {"there": ["JA0576", "JA0894", "JA0361"], "not yet": ["JA0408"], "note": "Open ground lies where 314 South Eleventh stands on the map of 1888."},
-"JX": {"there": ["XF0001", "XF0002", "PS0647", "PS0651", "PS0661", "XF0003", "XF0004", "XF0005", "XF0006", "XF0007", "PS0659", "LW0071"], "not yet": ["PS0663"], "note": "The academy stands on the hill with its spire. The sheds of the sash works lie open where the carpenter shop stands on the map of 1888."}
+"JU": {"there": ["JA0576", "JA0894", "XF0008"], "not yet": ["JA0408", "JA0409", "JA0411", "JA0357"], "note": "Open ground lies where 314 South Eleventh stands on the map of 1888."},
+"JX": {"there": ["XF0001", "XF0002", "PS0643", "PS0644", "PS0647", "PS0651", "PS0661", "XF0003", "XF0004", "XF0005", "XF0006", "XF0007", "PS0659", "LW0071", "BE0102", "BE0125", "JA0520", "JA0545", "JA0328", "JA0335"], "not yet": ["PS0663", "JA0333", "BE0032", "BE0034", "BE0027", "BE0029", "BE0131", "BE0132", "BE0133", "BE0117", "BE0119", "BE0118", "BE0113", "BE0459", "BE0185", "JA0829", "JA0834", "JA0837"], "gone": ["S407", "S409"], "note": "The academy stands on the hill with its spire. The sheds of the sash works lie open where the carpenter shop stands on the map of 1888. The hill east of South Ninth is open from King to Lane but for a few houses."}
 }

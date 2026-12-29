@@ -60,7 +60,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and Fifth late in 1890, read from photograph CX.
 - `yards-court-house.json`: trees of the gardens below the court house, read from photograph CZ, and the
   ground on which it shows no firs. The level lot of the court house and the brow of the hill at Terrace are from CR.
-- `yards-south-of-jackson.json`: the level lot of the Academy of the Holy Names, read from photographs JU and JW.
+- `yards-south-of-jackson.json`: the level lot of the Academy of the Holy Names, read from photographs JU and JW,
+  and two lots below it from JU.
 - `yards-yesler-mansion.json`: the garden of the Yesler mansion with its stone walls, gates, beds and trees, read from
   photograph CR. `python3 -m seattle.fits.fit_yesler_mansion --write` makes the whole file. Its paths are in `streets.json`.
 - `yards-lake-union.json`: fences, poles, firs and shrubs about the south end of Lake Union, read from photographs JC, JD, JF, JG and JH.

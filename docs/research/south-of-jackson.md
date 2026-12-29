@@ -17,12 +17,12 @@ Scene coordinates in metres. The spread is one standard error of the fit.
 
 | Picture | x | y | z | ± | Lens, degrees | Fitted | Held back |
 | --- | ---: | ---: | ---: | --- | ---: | --- | --- |
-| JS | 313.5 | -830.7 | 58.8 | 1.3, 8.1, 2.5 | 30.9 | 25 marks, 1.4 px | 2 marks, 2.6 px |
-| JT | 207.4 | -988.1 | 11.7 | 1.3, 10.9, 1.8 | 32.4 | 13 marks, 0.9 px | |
-| JU | 349.2 | -1331.7 | 15.0 | 16.2, 3.5, 1.0 | 37.4 | 10 marks, 1.7 px | |
-| JV | -286.3 | -1070.7 | 4.2 | 7.4, 6.2, 5.0 | 41.6 | 21 marks, 1.4 px | 2 marks, 1.7 px |
-| JW | 160.5 | -1209.1 | -5.1 | 1.0, 8.7, 0.9 | 27.3 | 14 marks, 1.7 px | 2 marks, 3.6 px |
-| JX | -728.2 | -729.2 | -43.7 | 9.2, 5.7, 1.2 | 37.3 | 14 marks, 1.7 px | 5 marks, 4.0 px |
+| JS | 313.6 | -831.5 | 58.4 | 1.2, 8.1, 2.4 | 31.0 | 25 marks, 1.4 px | 2 marks, 2.8 px |
+| JT | 207.5 | -988.4 | 11.8 | 1.3, 10.9, 1.7 | 32.4 | 13 marks, 1.0 px | |
+| JU | 352.9 | -1334.0 | 15.3 | 10.6, 1.8, 1.0 | 36.4 | 13 marks, 2.3 px | |
+| JV | -284.9 | -1071.9 | 5.4 | 7.3, 6.2, 4.6 | 41.8 | 21 marks, 1.4 px | 2 marks, 1.6 px |
+| JW | 160.3 | -1205.6 | -5.0 | 1.0, 9.3, 0.9 | 26.4 | 14 marks, 1.7 px | 2 marks, 3.5 px |
+| JX | -727.6 | -729.7 | -43.6 | 9.1, 5.6, 1.2 | 37.5 | 14 marks, 1.7 px | 5 marks, 4.0 px |
 
 The marks are corners of buildings on the maps of 1888 and 1893. JS stands in the tower of the court house. The worst mark in JX is the little cabin by the track, which is 10 px narrower there than on the map. Its record now has the width of the picture.
 
@@ -43,12 +43,17 @@ JX looks east from the coal wharf. All heights are scene heights, the planks lie
 | XF0005 | Store, 14 Commercial | -45.1 | |
 | XF0006 | Seamen’s Union, north and south | -45.1, -46.1 | |
 | XF0007 | Locomotive house | -48.2 | -45.8 |
+| PS0643 | Oil tank house | -47.0 | -45.7 |
+| PS0644 | Dwelling, 411 Commercial | -46.2 | -44.1 |
 | PS0647 | Cabin by the track | -48.8 | -47.7 |
+| PS0659 | Lumber shed | -49.2 | -46.7 |
 
 * **The foundry.** Its ridge is 18.2 m long in the picture, as on the map. Three skylights lie near it at 4.5, 9.2 and 14.0 m from the north end. The repair shop has three windows of twelve panes and a plank door.
 * **The oil warehouse.** Horizontal boards and an open door in the west gable. On the map the track cuts off the corner beside it.
 * **The three stores.** White fronts for the water company and for 14 Commercial. The board over the water company has letters too small to read. The front of the Seamen’s Union slopes down to the south.
 * **The locomotive house.** Small windows stand 1.8 m apart along the west side south of the wider north end. Nearer than that a fence and cars hide the wall.
+
+The oil warehouse covers the south end of the house with a gallery (S407) that older pictures show here, so that house now goes in 1885. The locomotive house takes over from S420 in 1882, for JX shows a wider north end. Both days are guesses.
 
 What faces away from the wharf is a guess, and so is every colour except white: a comment beside each part says so.
 
@@ -61,21 +66,28 @@ What faces away from the wharf is a guess, and so is every colour except white: 
 | JA0201 | Dwelling, 208 South Eleventh | 4.2 | 3.6 | cross | JS |
 | JA0202 | Dwelling, 901 Main | 7.6 | 2.4 | hip | JS, JT |
 | JA0203 | Dwelling, 905 Main | 7.7 | 2.4 | hip | JS, JT |
-| JA0361 | Dwelling, 409 South Ninth | 6.8 | 3.6 | gable | JU |
+| XF0008 | Dwelling, 409 South Ninth | 5.2 | 3.6 | gable | JU |
 | JA0377 | Dwelling, 907 Main | 7.6 | 2.4 | hip | JS, JT |
 | JA0389 | Dwelling, 302 South Eleventh | 6.5 | 3 | hip | JS |
 | JA0391 | Dwelling, 1011 Main | 6.2 | 2.5 | hip | JS |
 | JA0392 | Dwelling, 1013 Main | 5.1 | 2.4 | hip | JS |
 | JA0396 | Dwelling, 308 South Eleventh | 6.2 | 2.4 | hip | JS |
 
+**409 South Ninth.** A Gothic cottage: a carved peak on a steep gable, a bay of two storeys with a small roof at each, and a pilaster at each corner. The sides, the back and the porch rail are guesses.
+
 JV shows that the row at 313 to 319 South Ninth, 818 Jackson, and 321, 409 and 413 South Ninth still stood in 1906.
+
+## What did not stand yet
+
+The hill east of South Ninth is open in JX from King to Lane, but for a few houses. Seventeen buildings of the map of 1893 therefore came after it, among them those at 508 and 510 South Twelfth, 1103, 1107 and 1126 Lane and 1229 to 1237 King. The white house at 706 South Eleventh stands. JU shows open ground where the sheds JA0409 and JA0411 and the cottage JA0357 are on the map of 1888.
 
 ## The ground
 
-JS, JU and JW show the streets below Jackson higher than the relief of the model had them. Jackson at South Eleventh and South Twelfth, Weller and Lane now pass through the heights that the map of 1893 prints. The foot of the South School is set at 8.3 m from JS.
+JS, JU and JW show the streets below Jackson higher than the relief of the model had them. Jackson at South Eleventh and South Twelfth, Weller and Lane now pass through the heights that the map of 1893 prints. The foot of the South School is set at 8.3 m from JS. JU shows the lots at 409 South Ninth and north of Jackson at South Ninth 3 to 4 m higher than the relief had them, and `yards-south-of-jackson.json` raises them.
 
 ## Open questions
 
 * The day of JX. The buildings leave it open between the middle of 1885 and April 1888.
+* The white house north of Jackson at South Ninth (JA0894) is about 9.5 m long in JU and 13 m in the model. Its south end lies 4 m too far south.
 * King at South Tenth still lies 3 m too high.
 * Most houses south of Lane are too small in these pictures to measure.
