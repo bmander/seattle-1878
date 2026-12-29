@@ -122,7 +122,7 @@ ROWS = {
 def lean_shed(row):
     """The small shed of AL behind the Felker House: its roof falls west, so it is built of single pieces."""
     (w, d), low, high = row['size'], row['wall'], row['wall']+row['rise']
-    boards = dict(kind='boards', foot=-.3, wide=.24)
+    boards = dict(kind='uprights', foot=-.3, wide=.24)
     at = lambda *q: [list(p) for p in q]
     row['looks']['add'] = {
         'west': boards | dict(on=[0, d, -90], x=[0, d], line=[[0, low], [d, low]], tone=[30, 31]),
