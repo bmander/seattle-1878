@@ -4,6 +4,7 @@ import { footprints, sites1878, stands } from "../footprints.js";
 import { prominent } from "../places.js";
 import { whole } from "../spare.js";
 import { evidence } from "../survey/buildings.js";
+import { about } from "../precision/ratings.mjs";
 import { views } from "../survey/controls.js";
 import { researchFor } from "../survey/research.js";
 import { loadSightings, sightingsOf } from "../survey/sightings.js";
@@ -13,13 +14,14 @@ import { takenFrom } from "./where.js";
 
 const finite = (year) => (Number.isFinite(year) ? +year.toFixed(2) : null);
 
-export function photographs({ city, records, sightings }) {
-  const town = whole(footprints(city, records)), sites = new Map(sites1878(city).map((s) => [s.id, s])), later = new Map(records.map((r) => [r.id, r]));
+export function photographs({ city, records, sightings, ratings }) {
+  const town = whole(footprints(city, records)), sites = new Map(sites1878(city).map((s) => [s.id, s])), later = new Map(records.map((r) => [r.id, r])), rated = new Map(ratings.map((r) => [r.letter, r]));
   const photos = views.map((q) => {
     const when = city.cameras[q.letter];
     return {
       letter: q.letter, j: q.j, title: q.title, date: taken(when), best: when.best, taken: when.taken, why: when.why,
       aspect: +q.aspect.toFixed(4), cam: q.cam.slice(0, 2).map(Math.round), place: takenFrom(q.cam),
+      error: rated.get(q.letter).error, rating: about(rated.get(q.letter)),
     };
   });
   const buildings = [];

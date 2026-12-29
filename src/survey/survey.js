@@ -1,6 +1,7 @@
 import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
 import { pixelsOf } from "./pointing.js";
+import { loadPrecision, quality } from "../precision/load.js";
 import { edges, pathOf } from "./silhouette.js";
 import { GROVE, SUBJECTS, markFraming, siteFraming, siteShown, subjectFraming } from "./framings.js";
 import { listed, when } from "./sightedBy.js";
@@ -112,6 +113,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("detailPanel").hidden=!on;
     $("inspect").setAttribute('aria-expanded',on);
     main.classList.toggle('inspecting',on);
+    rate();
     resize();
   }
   $("inspect").onclick=()=>details($("detailPanel").hidden);
@@ -402,6 +404,20 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     if (q.localFit) return "30 local image picks · 1 Viewfinder anchor";
     return q.marks.length+" measurements · "+q.rms.toFixed(2)+" px RMS";
   }
+  // How closely the scene agrees with the photograph, and how well a chosen mark is solved. The file
+  // of it comes with the details, which few open.
+  let known = null;
+  function rate() {
+    const box = $("rating"), photo = q, mark = photo && photo.marks.find((m) => m.id === selected);
+    if (!photo || $("detailPanel").hidden) return;
+    if (!known) {
+      box.textContent = "";
+      loadPrecision().then((found) => { known = found; rate(); }, (error) => console.error(error));
+      return;
+    }
+    const { short, long } = known.photos[photo.letter] ?? { short: "Not rated", long: "" };
+    box.textContent = mark ? quality(known.pointOf.get(mark.id)) : `${short}. ${long}`;
+  }
   // The part of the photograph to show when no mark is selected.
   function framing(framed) {
     // Aim for about 80 metres across, retaining context on wide panoramas.
@@ -448,6 +464,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("pinsOn").checked = !!p;
     $("pins").hidden = !p;
     $("metric").textContent = measured(p);
+    rate();
     $("connections").replaceChildren();
     if (p) {
       const frame = markFraming(q, p);
