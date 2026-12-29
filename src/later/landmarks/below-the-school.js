@@ -142,13 +142,20 @@ register("madison-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, sout
   posts([[229.95, -213.6], [232.7, -213.6], [235.75, -213.6]], 18.7, 20.8, 0.15);
   door(kit, P(235, -211.8), P(235, -208.9), { x: 1.4, w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
   // The roof over the door of the wing.
-  lean(236.3, -210.3, 240, -208.9, 20.85, 21.35, "back", { skin: "boards/weathered" });
-  posts([[236.4, -210.2], [239.9, -210.2]], 18.2, 20.8);
+  lean(237.4, -210.3, 240, -208.9, 20.85, 21.15, "back", { skin: "boards/weathered" });
+  posts([[237.5, -210.2], [239.9, -210.2]], 18.2, 20.8);
   door(kit, P(236, -208.9), P(240, -208.9), { x: 2.4, w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
   // The summer kitchen at the back, one storey. Its pale roof falls to the alley.
   kit.block({ at: P(229.75, -203.1), size: [6.1, 3.8], high: Z(20.35), rise: 1.1, roof: "lean", up: "right", trim, over: 0.3, skin: "boards/weathered", storeys: 1, facades: { front: guess(1, 4), back: guess(1, 4), left: plain, right: null } });
-  stack(233.2, -206.4, 25.2, 26.45);
-  stack(237.3, -206.4, 25.2, 26.45);
+  stack(232.8, -206.4, 25.2, 26.5, { wide: 0.38, deep: 0.38, skin: "brick/brown" });
+  stack(237.25, -206.4, 25.2, 26.4, { wide: 0.34, deep: 0.34, skin: "brick/brown" });
+  // The drying ground behind the garden gate: two posts with lines, and a crossed post.
+  posts([[241.8, -210.3]], 18.3, 20.25, 0.16);
+  posts([[247.2, -200.3], [249.1, -201.2]], 17.6, 19.05, 0.14);
+  kit.fine(() => {
+    kit.beam([X(240.95), Y(-210.3), Z(20.07)], [X(243.05), Y(-210.3), Z(20.25)], 0.09, 0.09, "plain/weathered");
+    for (const z of [18.95, 18.6]) kit.beam([X(247.2), Y(-200.3), Z(z)], [X(249.1), Y(-201.2), Z(z - 0.08)], 0.025, 0.025, "plain/weathered");
+  });
 }));
 
 // 1005 1/2 Seventh, behind the garden trees. One roof from south to north.
@@ -237,27 +244,27 @@ register("spring-704", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
 // 1104 to 1110 Seventh, two double houses of one builder. Each has two steep dormers over a
 // porch along the whole front. y is the middle of the house.
 register("seventh-double", house(({ kit, X, Y, Z, P, trim, plain, guess, part, west, stack, deck, posts }, record) => {
-  const y = record.at[1], half = 4.2, x0 = 290.4, x1 = 300.6, base = record.floor;
+  const y = record.at[1], half = 4.2, x0 = 291.65, x1 = 298.4, base = record.floor;
   const lift = (z) => z + base - 11.6;
-  kit.body([part(x0, y - half, 297.6, y + half, lift(15.35), lift(17.3), { ridge: "across", storeys: 2, over: 0.4 }), part(297.6, y - half, x1, y + half, lift(15.3), lift(16.8), { ridge: "across", storeys: 1, over: 0.4 })], { dress: (s) => (s.side === "left" ? plain : guess(s.mass.storeys, s.long, 2.7)) });
+  kit.body([part(x0, y - half, 297, y + half, lift(15.35), lift(17.3), { ridge: "across", storeys: 2, over: 0.4 }), part(297, y - half, x1, y + half, lift(15.3), lift(16.85), { ridge: "across", storeys: 1, over: 0.4 })], { dress: (s) => (s.side === "left" ? plain : guess(s.mass.storeys, s.long, 2.7)) });
   for (const s of [-1, 1]) {
-    const c = y + s * 1.9, w = 1.35, f = x0 - 0.75, e = lift(14.95);
+    const c = y + s * 1.9, w = 1.35, f = x0 - 0.75, e = lift(15.15);
     // The gable stands out over the porch roof.
     kit.wall(P(f, c + w), P(f, c - w), e - lift(13.5), plain, { from: Z(lift(13.5)), foot: 0, gable: 1.4 });
     kit.wall(P(x0, c + w), P(f, c + w), e - lift(13.5), plain, { from: Z(lift(13.5)), foot: 0, relief: false });
     kit.wall(P(f, c - w), P(x0, c - w), e - lift(13.5), plain, { from: Z(lift(13.5)), foot: 0, relief: false });
     kit.gable([X(f), Y(c - w), X(x0 + 1.2), Y(c + w)], Z(e), 1.4, { along: "u", over: 0.35, ends: [0.45, 0], trim, skin: SHINGLE });
-    west(f, c, lift(14.05), lift(15.65), 0.8, { bars: [1, 2] });
+    west(f, c, lift(14.4), lift(15.9), 0.8, { bars: [1, 2] });
   }
   // The porch, with the doors of the two dwellings side by side.
-  const px = 288.5, pz = lift(11.55);
+  const px = 289.8, pz = lift(11.55);
   kit.lean([X(px), Y(y - half), X(x0), Y(y + half)], Z(lift(13.4)), Z(lift(13.95)), { up: "right", over: 0.25, trim, skin: SHINGLE });
   deck(px, y - half, x0, y + half, pz);
   posts([-4.1, -2.75, -1.35, 0, 1.35, 2.75, 4.1].map((d) => [px + 0.1, y + d]), pz, lift(13.35));
   for (const d of [-3, 3]) west(x0, y + d, lift(12.1), lift(13.3), 0.8);
   for (const d of [-0.8, 0.8]) door(kit, P(x0, y + d + 1), P(x0, y + d - 1), { x: 1, y: Z(lift(11.6)), w: 0.8, h: 1.8, light: 0, trim, paint: "brown" });
   for (const d of [-0.8, 0.8]) kit.steps(P(px, y + d), [-1, 0], { wide: 1.1, top: Z(pz) - 0.03, skin: "plank", sides: trim });
-  stack(295.4, y, lift(17), lift(17.7), { wide: 0.45, deep: 0.45 });
+  stack(295.3, y, lift(17), lift(17.7), { wide: 0.3, deep: 0.3 });
 }));
 
 // 724 Seneca. A square house of two storeys with a low hipped roof and three chimneys, at the

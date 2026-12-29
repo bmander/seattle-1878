@@ -207,3 +207,89 @@ register("ych-furnished-rooms", (kit, record) => {
     kit.gable(W, high, rise, { along, over: 0.3, skin: roof, trim }); kit.solid(...W);
   }
 });
+
+// 304 Sixth. A white pediment on the slope below the brow, over a porch on two floors, with boards down to the ground.
+register("ych-sixth-304", (kit, record) => {
+  const M = rect(record.size), [l, f, r, b] = M, trim = "white", t = "plain/" + trim, H = record.wall, p = f - 1.8, wall = boards(kit, "white", trim), [F, R, B, L] = sides(...M);
+  for (const e of [F, R, B, L]) kit.wall(...e, H, wall);
+  kit.wall([l - 0.3, p], [r + 0.3, p], 0, wall, { from: H, foot: 0, gable: record.rise });
+  floor(kit, [l - 0.3, p, r + 0.3, f], H, "deck/white");
+  kit.gable([l - 0.3, p, r + 0.3, b], H, record.rise, { along: "v", over: 0.45, skin: roof, trim });
+  sash(kit, [l - 0.3, p], [r + 0.3, p], (r - l) / 2 + 0.3, H + 0.55, 1.5, 1.05, trim, { bars: [2, 2] });
+  for (const z of [0, -3.1]) {
+    floor(kit, [l, p, r, f], z);
+    kit.rail([l, p + 0.08], [r, p + 0.08], z, { high: 0.8, skin: trim });
+  }
+  for (let i = 0; i < 4; i++) kit.post([l + 0.1 + ((r - l - 0.2) * i) / 3, p + 0.1], -3.1, H, 0.16, t);
+  cellar(kit, [l, p], [r, p], kit.facade({ on: "boards", paint: "barn", trim: "barn", bays: 0 }), -3.1);
+  for (const z of [0, -3.1]) { door(kit, ...F, { x: (r - l) / 2, y: z, w: 0.95, h: 2.1, light: 0.3, trim, paint: "brown" }); for (const x of [1.4, r - l - 1.4]) sash(kit, ...F, x, z + 0.6, 0.85, 1.6, trim); }
+  kit.chimney([1, 1.5], H, H + record.rise + 0.9, { wide: 0.55, deep: 0.55 });
+  kit.solid(...M);
+});
+
+// 227 Alder at the edge of the bank. The front is on Alder, so EP sees the long side at the right of u: a low part with a dark
+// opening, then the white wall under a small gable, and a chimney at the end of the ridge.
+register("ych-alder-227", (kit, record) => {
+  const [l, f, r, b] = rect(record.size), trim = "white", H = record.wall, rise = record.rise, wall = boards(kit, "white", trim), [F, R, B, L] = sides(l, f, r, b);
+  kit.wall(...F, H, wall, { gable: rise }); kit.wall(...B, H, wall, { gable: rise }); kit.wall(...L, H, { ...wall, bays: 3 }); kit.wall(...R, H, wall);
+  kit.gable([l, f, r, b], H, rise, { along: "v", over: 0.3, skin: roof, trim });
+  // The cross gable, 2.9 m wide.
+  const g = f + 2.6;
+  kit.wall([r + 0.05, g - 1.45], [r + 0.05, g + 1.45], 0.5, wall, { from: H - 0.1, foot: 0, gable: 2.3 });
+  kit.gable([0, g - 1.45, r + 0.05, g + 1.45], H + 0.4, 2.3, { along: "u", over: 0.22, ends: [0, 0.25], skin: roof, trim });
+  sash(kit, [r + 0.05, g - 1.45], [r + 0.05, g + 1.45], 1.45, H + 0.35, 0.75, 1.3, trim);
+  for (const v of [f + 3.1, f + 5]) sash(kit, ...R, v - f, 1.3, 0.75, 1.6, trim);
+  // The low part to the north, open on this side.
+  const n = [l, f - 4.7, r, f], h = 3.2, N = sides(...n);
+  for (const i of [0, 3]) kit.wall(...N[i], h, wall);
+  kit.wall([r, f - 1.4], [r, f], h, wall); kit.wall([r, f - 4.7], [r, f - 1.4], 1.3, wall);
+  kit.wall([r, f - 4.7], [r, f - 1.4], 0.4, wall, { from: h - 0.4, foot: 0 });
+  floor(kit, n, 0); for (const v of [f - 4.6, f - 3]) kit.post([r - 0.08, v], 0, h, 0.14, "plain/" + trim);
+  kit.lean([l, f - 4.7, r, f], h, h + 0.7, { up: "back", over: 0.25, skin: roof, trim });
+  kit.chimney([-0.2, b - 0.45], H, H + rise + 1.3, { wide: 0.6, deep: 0.6 });
+  kit.solid(l, f - 4.7, r, b);
+});
+
+// The square house on the brow south of Alder. A low hipped roof with the chimney at its top, and three rows of windows to the west,
+// the lowest of them in the bank. u runs north, so the west side is the back.
+register("ych-brow-house", (kit, record) => {
+  const M = rect(record.size), [l, f, r, b] = M, trim = "white", H = record.wall, wall = boards(kit, "white", trim), [F, R, B, L] = sides(...M);
+  kit.wall(...F, H, { ...wall, bays: 3, storeys: 2 }); kit.wall(...R, H, wall); kit.wall(...L, H, { ...wall, bays: 2, storeys: 2 });
+  kit.wall(...B, H, wall); cellar(kit, ...B, wall); cellar(kit, ...R, wall);
+  const q = kit.onWall(...B);
+  kit.fine(() => kit.bar(q, 0, r - l, 3.3, 3.55, 0.05, "plain/" + trim));
+  // Along the back x runs from the north end to the south.
+  for (const x of [1.6, 6.2]) { sash(kit, ...B, x, H - 2.3, 0.95, 1.7, trim); sash(kit, ...B, x, -1, 0.95, 1.7, trim); }
+  sash(kit, ...B, 2.7, 1.5, 0.95, 1.5, trim);
+  // A dark opening at the south corner.
+  kit.plane([q(5.9, 0.5, 0.03), q(r - l - 0.1, 0.5, 0.03), q(r - l - 0.1, 3.2, 0.03), q(5.9, 3.2, 0.03)], "plain/black");
+  kit.fine(() => { for (const x of [5.9, r - l - 0.1]) kit.bar(q, x - 0.07, x + 0.07, 0.5, 3.2, 0.09, "plain/" + trim); });
+  kit.hip(M, H, record.rise, { over: 0.75, skin: roof, trim });
+  kit.chimney([0, 0], H + record.rise - 0.8, H + record.rise + 1.2, { wide: 0.7, deep: 0.7 });
+  kit.solid(...M);
+});
+
+// 305 Seventh. A long dark roof with a hip at the north, low rooms before it to the west and two chimneys on the ridge.
+register("ych-seventh-305", (kit, record) => {
+  const [l, f, r, b] = rect(record.size), trim = "tan", H = record.wall, rise = record.rise, wall = kit.facade({ on: "clapboard", paint: "tan", trim, bays: 5, corners: true, foot: "stone", window: "sash" }), [F, R, B, L] = sides(l, f, r, b);
+  kit.wall(...F, H, wall); kit.wall(...B, H, { ...wall, bays: 0 }); kit.wall(...R, H, { ...wall, bays: 2 }); kit.wall(...L, H, { ...wall, bays: 2 }, { gable: rise });
+  const z = H + rise, h = r - 4.2, o = 0.5, k = o * (rise / (b - f) * 2);
+  kit.plane([[l - 0.3, f - o, H - k], [r + o, f - o, H - k], [h, 0, z], [l - 0.3, 0, z]], roof);
+  kit.plane([[r + o, b + o, H - k], [l - 0.3, b + o, H - k], [l - 0.3, 0, z], [h, 0, z]], roof);
+  kit.plane([[r + o, f - o, H - k], [r + o, b + o, H - k], [h, 0, z]], roof);
+  // To the west one low room with a pale wall, and the roof drawn down over it.
+  const W = [0.5, b, 6.5, b + 2.6], e = sides(...W);
+  for (const i of [1, 2, 3]) kit.wall(...e[i], 2.6, { ...wall, bays: 0 });
+  for (const x of [1.5, 4.4]) sash(kit, ...e[2], x, 0.8, 0.8, 1.3, trim);
+  kit.lean(W, 2.6, 3.9, { up: "front", over: 0.35, skin: roof, trim });
+  for (const x of [1.5, 9.5, 12]) sash(kit, ...B, x, 0.9, 0.85, 1.7, trim);
+  kit.chimney([3, 0], z - 0.6, z + 1, { wide: 0.8, deep: 0.7 }); kit.chimney([-4.6, 0], z - 0.6, z + 0.8, { wide: 0.7, deep: 0.7 });
+  veranda(kit, [l, f - 2, r, f]);
+  kit.solid(l, f, r, b);
+});
+function veranda(kit, [l, f, r, b]) {
+  floor(kit, [l, f, r, b], 0);
+  for (let i = 0; i < 6; i++) kit.post([l + 0.1 + ((r - l - 0.2) * i) / 5, f + 0.1], 0, 2.7, 0.15, "plain/tan");
+  kit.lean([l, f, r, b], 2.7, 3.5, { up: "back", over: 0.3, skin: roof, trim: "tan" });
+  kit.steps([0, f], [0, -1], { wide: 1.6, top: 0, skin: "plank" });
+}

@@ -327,11 +327,11 @@ def shown(x, y):
 def felled(x, y):
     """When a building took the place of a tree."""
     from seattle import later
-    if later.burnt(x, y):
-        return FIRE
     open_by = [r['start'] for r, ring in bare() if ring.contains(Point(x, y))]
     if open_by:
         return min(open_by)
+    if later.burnt(x, y):
+        return FIRE
     for year, when in ((1888, (1884.6+1888.27)/2), (1893, (1888.27+1893.5)/2)):
         for lot in later.near(maps(year), (x, y), 3):
             if (lot['low']-1 <= (x, y)).all() and (lot['high']+1 >= (x, y)).all():

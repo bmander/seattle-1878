@@ -83,7 +83,7 @@ The hill east of South Ninth is open in JX from King to Lane, but for a few hous
 
 ## The ground
 
-JS, JU and JW show the streets below Jackson higher than the relief of the model had them. Jackson at South Eleventh and South Twelfth, Weller and Lane now pass through the heights that the map of 1893 prints. The foot of the South School is set at 8.3 m from JS. JU shows the lots at 409 South Ninth and north of Jackson at South Ninth 3 to 4 m higher than the relief had them, and `yards-south-of-jackson.json` raises them.
+JS, JU and JW show the streets below Jackson higher than the relief of the model had them. Jackson at South Eleventh and South Twelfth, Weller and Lane now pass through the heights that the map of 1893 prints. The hill on Jackson east of South Twelfth keeps its old height, or the 210 ft at South Twelfth would lift it by up to 12 m and make the cable line too steep. The South School has a level yard of its own from 1889, at the 8.3 m that JS shows at its foot. The hill around it stays as it was, for the electric line on Beacon Hill runs 50 m away at 19 m. JU shows the lots at 409 South Ninth and north of Jackson at South Ninth 3 to 4 m higher than the relief had them, and `yards-south-of-jackson.json` raises them.
 
 ## Open questions
 

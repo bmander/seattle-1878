@@ -1,6 +1,8 @@
 """Second at Marion, S009/S010. West ridge tip at Viewfinder 246.
 Dimensions are metres. The 1884 Sanborn plan supplies the hidden returns.
 """
+from seattle.builders import hillside_1878
+
 SPAN, DEPTH, RETURN, WING = 6.60, 8.05, 5.0, 3.70
 RISE, HEIGHT = 3.04, 8.26
 
@@ -25,7 +27,7 @@ def build(t, index):
     eave=z-RISE
     edge=front-1.42
     center=(front+back)/2
-    B,F,L=t.box,t.face,t.pole
+    B,F=t.box,t.face
     def near():
         t.chunk(center,mid,2)
     def sash(x,y,h,lit,side=0,w=.84,d=1.72):
@@ -55,7 +57,7 @@ def build(t, index):
         t.footprints.extend(row[1:])
         for a,b,w,d,_ in row:t.block(a,b,w,d)
         t.chunk()
-        B(5,center,y,floor-4,DEPTH,SPAN,4)
+        B(2,center,y,floor-4,DEPTH,SPAN,4)
         B(2,center,y,floor,DEPTH,SPAN,3.56,5)
         B(2,center,y,floor+3.56,DEPTH,SPAN,eave-floor-3.56)
         # Sunless recess under the veranda. Keep the outer wall light.
@@ -67,17 +69,17 @@ def build(t, index):
             v=outer+s*.28 if j==s else mid
             h=z-abs(v-y)*RISE/(SPAN/2)
             F(15,(peak,y,z),(back+.28,y,z),(back+.28,v,h),(peak,v,h))
+            ends=(peak,v,h),(back+.28,v,h),(back+.28,y,z),(peak,y,z)
+            hillside_1878.slope(t,*(ends if j<0 else (ends[1],ends[0],ends[3],ends[2])),hillside_1878.GREY,9+j)
             for x in (peak,back+.28):
                 F(1,(x,y,z),(x,v,h),(x,v,h-.18),(x,y,z-.18))
                 F(4,(x,y,z-.18),(x,v,h-.18),(x,v,h-.245),(x,y,z-.245))
         B(1,center,outer+s*.252,eave-.41,DEPTH+.61,.085,.16)
         for x in (front,back): B(1,x,outer,floor,.168,.168,eave-floor)
-        B(17,back-2.0,y,z-.46,.47,.48,1.24)
-        B(17,back-2.0,y,z+.70,.59,.6,.155)
         # Peiser shows an unbroken south wall, then the low service roof.
         _,wy,_,_,_=row[1]
         t.chunk()
-        B(16,back+RETURN/2,wy,floor-3,RETURN,WING,3)
+        B(2,back+RETURN/2,wy,floor-3,RETURN,WING,3)
         B(2,back+RETURN/2,wy,floor,RETURN,WING,2.88)
         for v in (outer,outer-s*WING):
             F(2,(back,v,floor+2.88),(back,v,floor+3.97),(end,v,floor+2.88))
@@ -116,21 +118,20 @@ def build(t, index):
         y=mid+s*4
         F(18,(end,y,floor+2.47),(end,y,floor+2.91),(end+2.6,y,floor+2.49))
     # Six equal spans under a single flat porch. Thin pierced detail is
-    # local LOD. The scallops, posts and rails remain in distant views.
+    # local LOD. The scallops and posts remain in distant views. S and F show no
+    # rail on the porch roof, and white boards from the floor to the fence.
     soffit=floor+3.23
     top=soffit+.36
-    B(16,front-.71,mid,floor-2.96,1.42,SPAN*2,2.96)
+    B(2,front-.71,mid,floor-2.96,1.42,SPAN*2,2.96)
     B(1,front-.76,mid,floor-.23,1.54,SPAN*2+.07,.22)
     B(2,front-.79,mid,soffit,1.59,SPAN*2+.26,.36)
     B(1,front-.82,mid,top-.095,1.67,SPAN*2+.35,.109)
-    B(1,edge,mid,top+.53,.153,SPAN*2+.14,.095)
     bay=(SPAN-.09)/3
     for i in range(-3,4):
         y=mid+i*bay
         t.chunk()
         B(1,edge,y,floor,.17,.17,3.24,31)
         B(1,edge,y,soffit-.14,.24,.24,.155)
-        B(1,edge,y,top,.147,.147,.54)
         for s in (-1,1):
             if abs(i+s)>3:continue
             # Paired pierced brackets with a cutout between the curves.
@@ -141,21 +142,11 @@ def build(t, index):
         t.chunk(center,mid,1)
         B(1,edge,y,floor,.194,.194,.67)
         B(1,edge,y,floor+.63,.242,.242,.073)
-        B(1,edge,y,top+.49,.19,.19,.135)
         if i==3:break
-        for j in range(11):
-            v=y+bay*(j+1)/12
-            for a,b,c,d in ((0,.21,.069,.026),(.21,.33,.026,.055),(.33,.55,.055,.028)):
-                L(1,(edge,v,top+a),(edge,v,top+b),c,d,5)
-    for s in (1,-1):
-        t.chunk()
-        y=mid+s*3*bay
-        B(1,front-.71,y,top+.53,1.42,.15,.095)
-        for j in range(1,8):B(1,edge+j*.174,y,top,.074,.074,.54)
     return walk(t,edge,front,mid,floor)
 
 def walk(t,edge,front,mid,floor):
-    """An inferred timber walk over the slope. Export the actual stair treads."""
+    """An inferred timber walk behind the fence that S and F show. Export the actual stair treads."""
     t.chunk()
     B=t.box
     left=edge-2.67
@@ -165,22 +156,13 @@ def walk(t,edge,front,mid,floor):
     def level(x0,x1,a,b,h,m):
         surfaces.append([x0,a,x1,b,h])
         B(m,(x0+x1)/2,(a+b)/2,h-.19,x1-x0,b-a,.19)
-    level(edge-.04,front,mid-SPAN,mid+SPAN,floor,22)
+    level(edge-.04,front,mid-SPAN,mid+SPAN,floor,2)
     for s in (1,-1):
         y=mid+s*1.1
         for i in range(3):
-            level(edge-(i+1)*.29,edge-i*.29,y-.86,y+.86,floor-.17*(i+1),22)
-    level(left,edge,mid-half,mid+half,deck,22)
-    for i in range(13):
-        y=mid+half*(i/6-1)
-        B(1,left+.056,y,deck,.124,.124,1.00)
-        B(1,left+.056,y,deck+.96,.16,.16,.075)
-        B(16,left+.09,y,deck-3.57,.19,.19,3.4)
-        if i<12:
-            for j in range(1,7):
-                B(2,left+.056,y+half*j/42,deck+.114,.048,.072,.79)
-    for h in (.12,.87):B(1,left+.056,mid,deck+h,.1,half*2,.093)
-    B(16,left+.10,mid,deck-.44,.20,2*half,.26)
+            level(edge-(i+1)*.29,edge-i*.29,y-.86,y+.86,floor-.17*(i+1),2)
+    level(left,edge,mid-half,mid+half,deck,2)
+    hillside_1878.terrace_fence(t,left+.05,mid)
     t.block(left+.05,mid,.09,half*2)
     t.block(edge-.01,mid,.142,.163)
     for i in (-3,-2,-1,1,2,3):t.block(edge,mid+i*(SPAN-.09)/3,.16,.16)
@@ -196,8 +178,5 @@ def walk(t,edge,front,mid,floor):
             b=a+s*step
             h=deck+(base-deck)*(i+1)/(n+1)
             level(x-.92,x+.92,min(a,b),max(a,b),h,22)
-            if i%4==0:
-                B(16,x-.86,(a+b)/2,h-3,.12,.12,3.92)
-        t.pole(1,(x-.86,y,deck+.94),(x-.86,b,base+.94),.055)
     t.chunk()
     return surfaces

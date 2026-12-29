@@ -30,7 +30,7 @@ Two checks that had no part in the fit:
 * The curve of the Columbia & Puget Sound track, drawn from the Sanborn maps, lies on the curved trestle in CG, CH and BX.
 * The corners of the academy on the map of 1888 fall within 5 px of its corners in CG.
 
-**CG is a trimmed print.** The axis of its lens lies some 215 px left of its middle. Marks at the left edge therefore come out 12 to 14 px too far left, on the docks beyond King Street. The camera of the scene has its axis in the middle, so the error stays there.
+**CG is a trimmed print.** The axis of its lens lies some 170 px left of its middle. The camera of the scene has carried that since the work on [the cove](beacon-railway.md), which brought the marks at the left edge from 14 px to under 4.
 
 **Viewfinder's marks.** Some lie on the wrong building and are not used: b0 to b3 (28, 29, 287 and 288), the shore shed b8 (38) and two marks of the academy (34 and 46).
 
@@ -125,7 +125,7 @@ The heights of 1888 are rounded to tens, so a change is good to a metre or two. 
 
 * **S1727**, the house at the lower bend (point 45, b4), stands 4.3 m nearer the shore than Viewfinder had it. The point is known from AU alone, whose ray passes 1.3 px from the gable at either place. CG, CH and BX decide for the new one, to about a metre. S1730 moved 10 m in the same way. `test/check-photographs.mjs` has the new point for b4, with the tolerance as it was.
 * **The old church.** CG shows a white box with a door in the gable and three windows at the side, where the map of 1893 has the dwelling JA0566. The map of 1888 letters "Old church" 20 m to the north east and has nothing here. The scene takes the two for one building. That is a guess.
-* **S1720 to S1723** stay where AU puts them. In CG and BX the marks on them (b0 to b3) do not meet the houses that stand there. In CG they are 20 to 50 px off. Behind S1723 both AU and CG show a hip roof that is missing. AU has to be solved again with the new heights of the hill before they can move.
+* **S1722 and S1723** stay where AU puts them. In CG their marks (b2 and b3) are 20 to 40 px off. Behind S1723 both AU and CG show a hip roof that is missing. AU has to be solved again with the new heights of the hill before they can move. S1720 and S1721 are measured in BC now, see [the page on the cove](beacon-railway.md).
 * **The shoreline** south of the cottages. The water in CH reaches some 10 to 20 m farther in than in the scene. The tide of that day is not known, and a metre of tide makes 5 to 7 m there. EU and EV have since moved the shore south of y -1839 in: see [Grant Street](grant-street.md).
 * **The date.** Nothing here narrows the 1885 of CG and CH.
 
