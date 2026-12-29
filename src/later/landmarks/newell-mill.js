@@ -19,7 +19,7 @@ const span = (at, x0, y0, x1, y1) => { const [u0, v1] = at(x0, y0), [u1, v0] = a
 const shed = (rect) => ({ at: [(rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2], size: [rect[2] - rect[0], rect[3] - rect[1]] });
 
 // An opening with a casing, and sashes in it if it is glazed.
-function opening(kit, p, x, wide, z0, z1, { glass = true, trim = "white", bars = [1, 2], pane = "glass/black" } = {}) {
+function opening(kit, p, x, wide, z0, z1, { glass = true, trim = "white", bars = [1, 2], pane = "plain/iron" } = {}) {
   const l = x - wide / 2, r = x + wide / 2, m = 0.13;
   kit.quad(p(l, z0, 0.03), p(r, z0, 0.03), p(r, z1, 0.03), p(l, z1, 0.03), glass ? pane : "plain/black");
   kit.fine(() => {
@@ -31,10 +31,10 @@ function opening(kit, p, x, wide, z0, z1, { glass = true, trim = "white", bars =
 }
 
 register("newell-mill", (kit) => {
-  const at = from(LONG / 2, DEEP / 2), f = boards(kit), high = 8.42, rise = 3.06, floor = 2.2;
+  const at = from(LONG / 2, DEEP / 2), f = boards(kit, { paint: "barn" }), high = 8.42, rise = 3.06, floor = 2.2;
   // The long hall, its saws on the upper floor and its feet on piles.
   const main = span(at, WEST, 0, LONG, DEEP);
-  hall(kit, { ...shed(main), from: floor, high: high - floor, rise, facade: f, foot: 0, over: 0.44, ends: [0.41, 0.26] });
+  hall(kit, { ...shed(main), from: floor, high: high - floor, rise, facade: f, foot: 0, over: 0.44, ends: [0.41, 0.26], skin: "roof/weathered" });
   kit.piles(corners(main), floor, { thick: 0.36, every: 3.9 });
   kit.wall(at(LONG, 0.3), at(LONG, DEEP - 0.3), floor + 0.6, boards(kit, { on: "boards", paint: "brown" }), { from: -0.4, foot: -0.8 });
   const south = kit.onWall(at(WEST, 0), at(LONG, 0)), east = kit.onWall(at(LONG, 0), at(LONG, DEEP));
@@ -42,11 +42,11 @@ register("newell-mill", (kit) => {
   for (let i = 0; i < 10; i++) {
     const x = 45.46 - 3.85 * i - WEST;
     if (i === 3) opening(kit, south, x, 1.8, 5.85, 8.1, { glass: false });
-    else opening(kit, south, x, 1, 6.58, 8.08, { glass: i > 3 || !i });
+    else opening(kit, south, x, 1, 6.58, 8.08, { glass: i > 3 || !i, pane: i ? "plain/iron" : "plain/grey" });
   }
   opening(kit, south, 10.75 - WEST, 0.9, 3.9, 4.8, {});
   // The gable to Seventh Avenue, with its door and four windows, and the painted sign.
-  for (const [y, open] of [[1.8, 1], [3.65, 1], [7.3, 1], [9.2, 0]]) opening(kit, east, y, 1, 6.5, 8.1, { glass: !open });
+  for (const [y, open] of [[1.8, 1], [3.65, 1], [7.3, 1], [9.2, 0]]) opening(kit, east, y, 1, 6.5, 8.1, { glass: !open, pane: "plain/grey" });
   opening(kit, east, 5.55, 1.1, 5.92, 8, { glass: false });
   opening(kit, east, 9, 1.4, 3.3, 4.6, { glass: false });
   const a = at(LONG, 0), b = at(LONG, DEEP);
@@ -120,10 +120,13 @@ register("newell-yard", (kit, record, plan) => {
     kit.fine(() => { for (const s of [-1, 1]) kit.beam(at(x, y, 0.5), at(x, y + s * 1, 1.5), 0.2, 0.24, open, { ends: false }); });
   }
   kit.fine(() => kit.beam(at(55.2, 0.9, 1.6), at(55.2, DEEP, 1.6), 0.25, 0.35, "timber/weathered"));
-  // Lumber in the yard before the camera, where EK has the piles.
-  for (const pile of YARD) boardsAt(kit, at, ...pile);
+  // The yard is trodden earth and bark, much darker in EK than the new boards.
+  kit.flat([[-2, -55], [79, -55], [79, 26], [48, 26], [47.6, 0], [-2, 0]].map(([x, y]) => at(x, y)), YARD_FLOOR + 0.03, "tarroof/pile");
+  // Lumber in the yard in the years before EK. What EK shows is in south-seattle-mill.js. How it lay before is a guess.
+  kit.during(1850, 1901.9, () => { for (const pile of YARD) boardsAt(kit, at, ...pile); });
 });
 // x, y, length, width and height above Seventh Avenue. They lie along the mill, on the lower ground of the yard.
+const YARD_FLOOR = -0.64;
 const YARD = [
   [34, -5.5, 9, 3.4, 1.6], [47, -4.6, 7, 2.2, 1.1], [57, -20, 6.5, 2.4, 1.2], [48.5, -14, 7, 2.4, 0.5], [38, -18.5, 8, 3, 1.1], [29, -15, 9, 3.2, 1],
   [20, -13.5, 7, 3, 0.6], [51, -24.5, 7.5, 3, 1.3], [40, -26, 8, 2.8, 0.8], [60, -30, 7, 3, 0.9], [15, -20, 8, 3, 0.5], [28, -25, 8, 3, 0.6],
