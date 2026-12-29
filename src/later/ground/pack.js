@@ -14,8 +14,8 @@ export function unpack(bytes) {
   if (view.byteLength !== count * YARD) throw Error("Incomplete ground");
   // kind 0 tree, 1 shrub: x, y, height. kind 2 pickets, 3 boards: from and to.
   // 4 white pickets on a base board, 5 high boards: those of records, with posts on the right.
-  // 6 rails on posts, 7 boards of a man's height, 8 the low pickets of a record. From 10 on what a record plants: 10 round tree, 11 shrub, 12 fir, 13 dead
-  // trunk, 14 stump, each with its height and its width, 0 where the kind decides. Trunks are to the centimetre.
+  // 6 rails on posts, 7 boards of a man's height, 8 the low pickets of a record, 9 a clipped hedge. From 10 on what a record plants: 10 round tree, 11 shrub, 12 fir, 13 dead
+  // trunk, 14 stump, 15 street tree, 16 stone, 20 grass, 21 fern, 22 bramble, 23 weeds, each with its height and its width, 0 where the kind decides. Trunks are to the centimetre.
   for (let i = 0; i < count; i++) {
     const o = i * YARD, kind = view.getUint8(o), v = [1, 2, 3, 4].map((k) => view.getInt16(o + 2 * k, true));
     const end = view.getUint16(o + 12, true);

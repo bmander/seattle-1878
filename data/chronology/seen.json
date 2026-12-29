@@ -144,5 +144,7 @@
 "FE": {"there": ["GS0208", "GS0009"]},
 "FG": {"there": ["LH0004", "LW0027", "JA0373"]},
 "FH": {"there": ["LH0509", "LH0507"], "note": "The school is on the sky line, the Shorey House is the long white front by the tracks at the foot of the hill."},
-"FJ": {"there": ["LH0509"]}
+"FJ": {"there": ["LH0509"]},
+"FK": {"there": ["LH0508"], "not yet": ["LH0509"], "note": "The building of 1892, before the north half and the new front of 1901."},
+"FL": {"there": ["LH0509", "FR0002"], "note": "The school is on the sky line with its two south chimneys. The Baptist church stands below and to the right of it, with its tower."}
 }
