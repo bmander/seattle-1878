@@ -17,6 +17,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 - [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
 - [Pike and Terry to Lake Union, about 1892](pike-terry-1892.md)
+- [The houses east of the Denny Hotel, about 1892](denny-hotel-east.md)
 - [The Seattle Cemetery, 1864 to 1884](seattle-cemetery.md)
 - [The north-east foot of Denny Hill, in BG and BD](denny-east-1892.md)
 
