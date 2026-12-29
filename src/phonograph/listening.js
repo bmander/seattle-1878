@@ -232,6 +232,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       if (!here || far > BUILD) leave();
       const changed = built && restock();
       if (model) model.group.visible = here && far < SEEN && model.ready;
+      model?.parts.neighbours?.focus(within(pose.x,pose.y,pose.z) ? inside(pose.x,pose.y)[0] : null);
       dark.visible = built && !model?.group.visible;
       near = here && far < CLOSE;
       let turning = false;

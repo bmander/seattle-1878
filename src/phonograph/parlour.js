@@ -1,10 +1,11 @@
+import { sliding } from "./residencePlan.js";
 import { plate } from "../machinery/workshop.js";
 import { chance } from "../power/powerWalls.js";
 import { cornice, frame, leaf, lining, piece, side, toned } from "../hotel/hotelWood.js";
-import { bookcase, books, clockHands, dial, drawers, fern, fireplace, framed, mirror, oilLamp, organ, rocker, score, set, stool, table, upholstered, vase } from "./furnish.js";
-import { curtains, deck, papered, sash } from "./joinery.js";
+import { books, clockHands, dial, drawers, fern, fireplace, framed, mirror, oilLamp, organ, rocker, score, set, stool, table, upholstered, vase } from "./furnish.js";
+import { deck, papered } from "./joinery.js";
 import { sheets } from "./surfaces.js";
-import { bay, hall, lamps, parlour, parlourThings as its, windows } from "./towerPlan.js";
+import { bay, hall, lamps, parlour, parlourThings as its } from "./towerPlan.js";
 import { seen } from "./towerRooms.js";
 import { when } from "../time.js";
 // The front parlour of the house with the tower, whose foot is its bay window. The room is a
@@ -17,7 +18,7 @@ export function buildParlour(kit) {
   const W = side([x0, y0], [x1, y0]), S = side([x1, y0], [x1, y1]), E = side([x1, y1], [x0, y1]), N = side([x0, y1], [x0, y0]);
   const how = { name: "parlour", dado: 0, skirt: 0.24, frieze: 0.4, crown: 0.36, moulded: false, tone: 0.75 }, dress = (wall, x, cuts = []) => papered(b, sheet, wall.put, x, [0, top], cuts, how);
   const door = parlour.door.map((y) => y1 - y).reverse(), mouth = bay.x.map((x) => x - x0);
-  dress(W, [0, W.long], [[...mouth, 0, bay.head]]), dress(S, [0, S.long]), dress(E, [0, E.long]), dress(N, [0, N.long], [[...door, 0, parlour.head]]);
+  dress(W, [0, W.long], [[...mouth, 0, bay.head]]), dress(S, [0, S.long]), dress(E, [0, E.long], [[x1-sliding[1],x1-sliding[0],0,2.64]]), dress(N, [0, N.long], [[...door, 0, parlour.head]]);
   for (const wall of [W, S, E, N]) toned(b, 1, () => cornice(b, wall.put, [0, wall.long], top));
   toned(b, 1, () => b.face("plaster", [x0, y0, top], [x0, y1, top], [x1, y1, top], [x1, y0, top]));
   deck(b, [x0, x1, y0, y1], 0, { deep: 0.06 }), deck(b, [hall.x[1], x0, ...parlour.door], 0, { deep: 0.06, along: "x" });
@@ -27,26 +28,12 @@ export function buildParlour(kit) {
     leaf(b, (x, d, z) => [x0 + 0.085 + d, parlour.door[1] + 0.02 + x, z], parlour.door[1] - parlour.door[0] - 0.02, [0.012, parlour.head - 0.01], { knob: 0.77 });
   });
 
-  // --- The bay in the foot of the tower. ---
-  const [u0, u1] = bay.x, [v0, v1] = bay.y, bw = side([u0, v0], [u1, v0]), bs = side([u1, v0], [u1, v1]), bn = side([u0, v1], [u0, v0]), small = { ...how, frieze: 0, crown: 0.13, moulded: true };
-  const lights = windows.parlour.map((q) => [q.x - q.half - u0, q.x + q.half - u0, ...q.z]);
-  papered(b, sheet, bw.put, [0, bw.long], [0, bay.head], lights, small);
-  for (const wall of [bs, bn]) papered(b, sheet, wall.put, [0, wall.long], [0, bay.head], [], small);
-  toned(b, 1, () => b.face("plaster", [u0, v0, bay.head], [u0, v1, bay.head], [u1, v1, bay.head], [u1, v0, bay.head]));
-  deck(b, [u0, u1, v0, v1], 0, { deep: 0.06 });
-  toned(b, 0.78, () => frame(b, W.put, mouth, [0, bay.head], 0.13, false, false, 0.1));
-  for (const q of lights) sash(kit, b, bw.put, q.slice(0, 2), q.slice(2), { wide: 0.085, cap: false, deep: 0.09 });
-  curtains(b, sheet, bw.put, [lights[0][0], lights[0][1]], lights[0].slice(2), {}), curtains(b, sheet, bw.put, [lights[1][0], lights[1][1]], lights[1].slice(2), {});
-  // One pair of heavy curtains goes over both windows.
-  curtains(b, sheet, bw.put, [lights[0][0] - 0.12, lights[1][1] + 0.12], lights[0].slice(2), { lace: 0, drapes: "plush", floor: 0.01, over: 0.12, y: 0.085 });
+  frame(b, W.put, mouth, [0, bay.head], 0.13, false, false, 0.1);
+  frame(b, E.put, [x1-sliding[1],x1-sliding[0]], [0,2.64],0.11,true,false,0.1524);
   fern(b, set([...mid(its.fern), 0], 0));
 
   // --- The chimneypiece. ---
-  const [c0, , d0, d1] = its.breast, fire = [c0, (d0 + d1) / 2, 0], face = side([c0, d0], [c0, d1]), hole = [face.long / 2 - 0.47, face.long / 2 + 0.47, 0, 0.9];
-  dress(face, [0, face.long], [hole]);
-  for (const wall of [side([x1, d0], [c0, d0]), side([c0, d1], [x1, d1])]) { dress(wall, [0, wall.long]); toned(b, 1, () => cornice(b, wall.put, [0, wall.long], top)); }
-  toned(b, 1, () => cornice(b, face.put, [0, face.long], top, "cream", [1, 1]));
-  const hearth = set(fire, 1), shelf = 1.115;
+  const hearth = corner(b, false), shelf = 1.115;
   fireplace(b, g, hearth);
   mirror(kit, b, g, hearth, [-0.52, 0.52], [1.24, 2.42], 0.02);
   // Its gilt frame, with a round head, and a crest.
@@ -58,7 +45,7 @@ export function buildParlour(kit) {
   const moves = kit.moving(), on = (x, y, z) => hearth(x, 0.12 + y, shelf + z);
   toned(b, 1.6, () => { piece(b, "slate", on, [-0.19, 0.19], [-0.07, 0.07], [0, 0.04]); piece(b, "slate", on, [-0.16, 0.16], [-0.055, 0.05], [0.04, 0.24]); piece(b, "slate", on, [-0.18, 0.18], [-0.065, 0.065], [0.24, 0.265]); b.face("slate", on(-0.18, 0.06, 0.265), on(0.18, 0.06, 0.265), on(0, 0.06, 0.34)); for (const s of [-1, 1]) { b.face("slate", on(s * 0.18, 0.06, 0.265), on(0, 0.06, 0.34), on(0, -0.06, 0.34), on(s * 0.18, -0.06, 0.265)); } });
   for (const x of [-0.14, -0.1, 0.1, 0.14]) b.turned("gilt", on(x, 0.056, 0.04), on(x, 0.056, 0.24), [[0, 0.012], [0.06, 0.009], [0.92, 0.008], [1, 0.013]], 8);
-  kit.hang(plate(kit.paper(dial(256)), on(0, 0.0515, 0.145), [0, -1, 0], [0, 0, 1], 0.155, 0.155)), b.ring("brass", on(0, 0.051, 0.145), [1, 0, 0], 0.08, 0.004, 28, 5);
+  kit.hang(plate(kit.paper(dial(256)), on(0, 0.0515, 0.145), [Math.SQRT1_2, -Math.SQRT1_2, 0], [0, 0, 1], 0.155, 0.155)), b.ring("brass", on(0, 0.051, 0.145), [1, 0, 0], 0.08, 0.004, 28, 5);
   const tell = clockHands(kit, moves, on, [0, 0.053, 0.145], 0.068);
   for (const s of [-1, 1]) {
     vase(b, on, [s * 0.36, 0], 0, 0.25, s > 0 ? "claret" : "claret", 1.3), b.ring("gilt", on(s * 0.36, 0, 0.245), [0, 0, 1], 0.066, 0.004, 20, 5);
@@ -70,20 +57,20 @@ export function buildParlour(kit) {
 
   // --- What stands in the room. ---
   // Pictures first, as somebody sees them who comes in.
-  const south = (y) => seen(S, y - y0), east = (x) => seen(E, x1 - x), north = (y) => seen(N, y1 - y), gilt = { frame: "walnut", mat: 0.06 };
-  framed(kit, b, g, east(0.075), 0, 1.82, 0.95, 0.641, "mill-1882", { ...gilt, nail: 0.5 });
+  const south = (y) => seen(S, y - y0), north = (y) => seen(N, y1 - y), gilt = { frame: "walnut", mat: 0.06 };
+  framed(kit, b, g, north(-0.72), 0, 1.82, 0.95, 0.641, "mill-1882", { ...gilt, nail: 0.5 });
   framed(kit, b, g, south(-4.475), 0, 1.82, 0.78, 0.51, "town-1882", { ...gilt, nail: 0.56 });
   framed(kit, b, g, north(-4.42), 0, 1.8, 0.56, 0.335, "arch-1868", { nail: 0.6 });
   sheet.face("carpet", [[-0.6, -4.55, 0.006], [2.5, -4.55, 0.006], [2.5, -1.45, 0.006], [-0.6, -1.45, 0.006]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-  upholstered(b, set([mid(its.settee)[0], y1 - 0.36, 0], 2), 1.5, { backs: 3 });
+  upholstered(b, set([...mid(its.settee),0], 3), 1.5, { backs: 3 });
   const turned = (at, w) => (x, y, z = 0) => { const c = cos(w), s = sin(w); return [at[0] + x * s + y * c, at[1] - x * c + y * s, z]; }; // y looks along the angle w
   upholstered(b, turned(mid(its.chair), 2.2), 0.7, { paint: "moss" });
   rocker(b, turned(mid(its.rocker), 0.75));
-  const music = organ(kit, b, g, set([mid(its.organ)[0], y1 - 0.27, 0], 2)), back = 0.3 / Math.hypot(1, 0.3);
-  kit.hang(plate(kit.paper(score()), music(0, 0.2 - 0.3 * 0.16 + 0.016, 0.97 + 0.16), [1, 0, 0], [0, back, 1 / Math.hypot(1, 0.3)], 0.37, 0.28));
+  const music = organ(kit, b, g, set([x1-0.29,mid(its.organ)[1],0], 1)), back = 0.3 / Math.hypot(1, 0.3);
+  kit.hang(plate(kit.paper(score()), music(0, 0.2 - 0.3 * 0.16 + 0.016, 0.97 + 0.16), [0, -1, 0], [-back, 0, 1 / Math.hypot(1, 0.3)], 0.37, 0.28));
   for (const s of [-1, 1]) vase(b, music, [s * 0.42, 0.11], 1.525, 0.17, "porcelain", s > 0 ? 1 : 0.95);
   stool(b, set([...mid(its.stool), 0], 0));
-  bookcase(b, g, set([x1 - 0.15, mid(its.books)[1], 0], 1), 1.12, 2.15);
+
   const chest = set([x1 - 0.225, mid(its.desk)[1], 0], 1);
   toned(b, 0.95, () => drawers(b, chest, 1.0, 0.43, 0.98, { rows: 4 }));
   books(b, (x, y, z) => chest(x, y, z), [-0.42, -0.12], 0.08, 0.981, 0.2, 4), vase(b, chest, [0.26, 0], 0.981, 0.3, "slate", 1.8);
@@ -117,3 +104,16 @@ export function buildParlour(kit) {
   return { show: () => tell(when.hour) };
 }
 
+
+// A diagonal face on either side of the stack at the end of the sliding
+// partition. The faces meet the party wall and the partition at 45 degrees.
+export function corner(b, back) {
+  const y = parlour.y[1] + (back ? 0.1524 : 0);
+  const put = set([parlour.x[1]-0.63, y+(back ? 0.63 : -0.63), 0], back ? 0.5 : 1.5);
+  const r = 0.63*Math.SQRT2;
+  for (const [x0,x1,z0,z1] of [[-r,-.46,0,.9],[.46,r,0,.9],[-r,r,.9,3.6]]) {
+    b.face("plaster",put(x0,0,z0),put(x1,0,z0),put(x1,0,z1),put(x0,0,z1));
+  }
+  cornice(b, put, [-r,r], 3.6, "cream", [0.4,0.4]);
+  return put;
+}

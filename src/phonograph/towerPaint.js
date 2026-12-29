@@ -1,3 +1,4 @@
+import { rear, wing } from "./residencePlan.js";
 import { f, painted, pours } from "../machinery/lamplit.js";
 import { made } from "./surfaces.js";
 import { attic, bay, front, hall, lamps, levels, openings, parlour, rows, tower } from "./towerPlan.js";
@@ -10,17 +11,22 @@ const by = (storey) => pours(openings.filter((o) => o.storey === storey));
 export const house = painted({
   lanterns: lamps, outside: "0.", carry: 70, bounce: 1.5, dust: 0.16, made, tint: [1, 0.61, 0.29],
   shade: {
-    from: [-3.5, -6.6, -0.3], cell: [0.15, 0.15, 0.15], count: [47, 69, 104], reach: 40, lamps: lamps.map(([x, y, z, p]) => [x, y, z, p]),
-    room: (x, y, z) => (z < 3.9 ? (x > wall ? 5 : 0) : z < levels.attic - 0.05 ? 1 : z > levels.bell - 0.05 ? 4 : y > -3.45 ? 2 : 3),
+    from: [-3.6, -6.6, -0.3], cell: [0.15, 0.15, 0.15], count: [48, 145, 104], reach: 40, lamps: lamps.map(([x, y, z, p]) => [x, y, z, p]),
+    room: (x, y, z) => (z < 3.9 ? (x > wall && y < rear ? 5 : 0) : z < levels.attic - 0.05 ? 1 : z > levels.bell - 0.05 ? 4 : y > -3.45 ? 2 : 3),
   },
   inside: ` float x=p.x,y=-p.z,z=p.y,a=x-(${f(cx)}),b=y-(${f(cy)});
  if(z<-.2||z>15.)return 0.;
- if(z<${f(levels.attic - 0.1)})return z<3.75&&x>=${f(wall)}&&(x<${f(parlour.x[1] + T)}&&y>${f(front + 0.04)}&&y<${f(parlour.y[1] + T)}||x>${f(bay.x[0] - 0.08)}&&x<${f(bay.x[1] + 0.08)}&&y>${f(bay.y[0] - 0.08)}&&y<${f(front + 0.05)})||x>${f(hall.x[0] - T)}&&x<${f(hall.x[1] + T)}&&y>${f(front + 0.04)}&&y<${f(hall.y[1] + T)}?1.:0.;
+ if(z<${f(levels.attic - 0.1)}){
+   bool main=abs(x)<3.49&&y>${f(front)}&&y<${f(rear+T)};
+   bool projection=x>${f(bay.x[0]-T)}&&x<${f(bay.x[1]+T)}&&y>${f(bay.y[0]-T)}&&y<${f(front+T)};
+   bool service=z<2.72&&x>${f(wing[0]-T)}&&x<${f(wing[1]+T)}&&y>${f(rear-T)}&&y<${f(wing[3]+T)};
+   return main||projection||service?1.:0.;
+ }
  if(z>${f(rows[0][2])})return abs(a)<${f(rows[0][0])}&&abs(b)<${f(rows[0][1])}?1.:0.;
  if(abs(a)<${f(P + 0.08)}&&abs(b)<${f(Q + 0.08)})return 1.;
  return z<${f(attic.high + T)}&&x>${f(attic.x[0] - T)}&&x<${f(attic.x[1] + T)}&&y>${f(attic.y[0] - T)}&&y<${f(attic.y[1] + T)}?1.:0.;`,
   evening: ` float sum=0.;
- if(p.y<3.9&&p.x>${f(wall)}){
+ if(p.y<3.9&&p.x>${f(wall)}&&-p.z<${f(rear)}){
  ${by(5)}
  }else if(p.y<3.9){
  ${by(0)}
@@ -35,7 +41,7 @@ export const house = painted({
  return vec3(.21,.235,.31)*skyShare()*sum;`,
   lights: "reaches(l.xyz,p)",
   swept: " float round_=1.;",
-  more: `float storey(vec3 p){return p.y<3.9?(p.x>${f(wall)}?5.:0.):p.y<${f(levels.attic - 0.05)}?1.:p.y>${f(levels.bell - 0.05)}?4.:p.z<3.45?2.:3.;}
+  more: `float storey(vec3 p){return p.y<3.9?(p.x>${f(wall)}&&-p.z<${f(rear)}?5.:0.):p.y<${f(levels.attic - 0.05)}?1.:p.y>${f(levels.bell - 0.05)}?4.:p.z<3.45?2.:3.;}
 // What comes through the open door of the parlour, from a flame at l to the place p.
 float door(vec3 l,vec3 p){
  vec3 a=mix(l,p,clamp((${f(wall)}-l.x)/(p.x-l.x),0.,1.));

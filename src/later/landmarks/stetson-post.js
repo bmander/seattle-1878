@@ -5,8 +5,8 @@
 // seattle/fits/fit_stetson_post.py. Guessed: the colours, the back, the kitchens above their
 // plan, how the shops are divided, and what hides behind the trees and vines.
 // Record frame: the front looks west to Second, u runs south to Marion, v east to the alley.
-// House 0 is the northernmost, house 2 has the tower instead of a bay. One can go into that
-// house and up to the room in the roof of its tower, see phonograph/. So its front door, the
+// House 0 is the northernmost, house 2 has the tower instead of a bay. One can go into every
+// house, and in the middle one up to the room in the roof of its tower, see phonograph/. So its front door, the
 // windows of its parlour, its landing and its tower, and the round lights are real openings,
 // and nothing of the front or the roof runs through the tower.
 import { register } from "./index.js";
@@ -15,12 +15,13 @@ import { awning } from "./burnt-parts.js";
 import { grow } from "../build.js";
 import { gate, oculus, windows } from "../../phonograph/towerPlan.js";
 
-const M = 6.86, N = -2.5 * M, S = 2.5 * M, F = -5.33, B = 5.33;
-const DOOR = 1.37, BAY = 4.62, EAVE = 8.03, DECK = 10.05, INSET = 0.57;
+import { backWall as B, pitch as M, offsets, service, serving, thickness, wing } from "../../phonograph/residencePlan.js";
+const N = -2.5 * M, S = 2.5 * M, F = -5.33;
+const DOOR = M / 2 - 2.06, BAY = M / 2 + 1.19, EAVE = 8.03, DECK = 10.05, INSET = 0.57;
 const HOUSES = [0, 1, 2, 3, 4], BAYS = [0, 1, 3, 4];
 const TRIM = "white", T = "plain/" + TRIM, PAINT = "cream", TIN = "tinroof/tin", IRON = "plain/iron";
 const HIGH = 2; // the house with the tower
-const TOWER = N + HIGH * M + 4.55, HALF = 1.57, GAP = [TOWER - HALF + 0.04, TOWER + HALF - 0.04], REAR = F - 1.14 + 3.04;
+const TOWER = 1.12, HALF = 1.57, GAP = [TOWER - HALF + 0.04, TOWER + HALF - 0.04], REAR = F - 1.14 + 3.04;
 const doorAt = (i) => N + i * M + DOOR, bayAt = (i) => N + i * M + BAY;
 const lerp = (a, b, t) => a + (b - a) * t;
 // An outline about the row, begun and ended at the two sides of the tower.
@@ -119,12 +120,14 @@ function hood(kit, a, b, x, y, wide) {
 
 function bay(kit, i, wall) {
   const c = bayAt(i), f = F - 1.14, path = [[c - 1.39, F], [c - 0.96, f], [c + 0.96, f], [c + 1.39, F]];
-  kit.walls(path, 6.94, wall, { open: true });
+
   for (let k = 0; k < 3; k++) {
     const [a, b] = [path[k], path[k + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), xs = k === 1 ? [0.96 - 0.44, 0.96 + 0.44] : [l / 2];
+    holed(kit, a, b, undefined, 6.94, { ...wall, corners:false },
+      xs.flatMap(x => [[x-.33,x+.33,.72,2.92],[x-.33,x+.33,4.36,6.28]]));
     for (const x of xs) {
-      opening(kit, a, b, { ...sash, x, y: 0.72, w: 0.66, h: 2.2, head: "segment", bars: [1, 2] });
-      opening(kit, a, b, { ...sash, x, y: 4.36, w: 0.66, h: 1.92, head: "segment", bars: [1, 2] });
+      opening(kit, a, b, { ...sash, clear:true, x, y: 0.72, w: 0.66, h: 2.2, head: "segment", bars: [1, 2] });
+      opening(kit, a, b, { ...sash, clear:true, x, y: 4.36, w: 0.66, h: 1.92, head: "segment", bars: [1, 2] });
     }
     teeth(kit, a, b, 3.32, 0.28);
     teeth(kit, a, b, 6.62, 0.26);
@@ -192,7 +195,7 @@ function mansard(kit) {
   });
   const edge = grow(deck, -0.04), long = (i) => Math.hypot(edge[(i + 1) % 4][0] - edge[i][0], edge[(i + 1) % 4][1] - edge[i][1]);
   for (let i = 0; i < 4; i++) {
-    const l = long(i), n = i % 2 ? 3 : 10, posts = i % 2 ? Array.from({ length: n }, (_, k) => (k * l) / n) : [0, ...Array.from({ length: 9 }, (_, k) => (i ? l - 2.23 - (8 - k) * 3.43 : 2.23 + k * 3.43))].filter((x) => x >= 0 && x < l - 0.3);
+    const l = long(i), n = i % 2 ? 3 : 10, posts = i % 2 ? Array.from({ length: n }, (_, k) => (k * l) / n) : [0, ...Array.from({ length: 9 }, (_, k) => (i ? l - 2.23 - (8 - k) * M / 2 : 2.23 + k * M / 2))].filter((x) => x >= 0 && x < l - 0.3);
     if (i) { crest(kit, edge[i], edge[(i + 1) % 4], DECK + 0.05, { posts }); continue; }
     const v = edge[0][1], [l0, r0] = GAP.map((u) => u - edge[0][0]);
     crest(kit, edge[0], [GAP[0], v], DECK + 0.05, { posts: posts.filter((x) => x < l0) });
@@ -236,14 +239,14 @@ function tower(kit, wall) {
   const c = TOWER, h = HALF, f = F - 1.14, b = REAR, box = [[c - h, f], [c + h, f], [c + h, b], [c - h, b]], up = 11.95, a = box[0], d = box[1], p = kit.onWall(a, d);
   // Its foot is the bay of the parlour, so its sides go no farther than the front of the house there.
   const deep = b - f, room = b - F;
-  holed(kit, box[3], a, undefined, up, wall, [[0, room, -Infinity, 3.7]]);
-  holed(kit, d, box[2], undefined, up, wall, [[deep - room, deep, -Infinity, 3.7]]);
+  holed(kit, box[3], a, undefined, up, wall, [[0, room, -Infinity, 7.05]]);
+  holed(kit, d, box[2], undefined, up, wall, [[deep - room, deep, -Infinity, 7.05]]);
   const cut = ({ x, half, z }) => [x - half - a[0], x + half - a[0], ...z], { eye } = windows;
-  holed(kit, a, d, undefined, up, { ...wall, corners: false }, [...windows.parlour.map(cut), ...windows.tower.map(cut), cut({ x: eye.x, half: 0.24, z: [eye.z - 0.24, eye.z + 0.24] })]);
+  holed(kit, a, d, undefined, up, { ...wall, corners: false }, [...windows.parlour.map(cut), ...windows.parlour.map(q => cut({...q, z: [4.52,6.26]})), ...windows.tower.map(cut), cut({ x: eye.x, half: 0.24, z: [eye.z - 0.24, eye.z + 0.24] })]);
   kit.wall(box[2], box[3], up - 9.9, wall, { from: 9.9, foot: 0 });
   for (const s of [-0.44, 0.44]) {
     opening(kit, a, d, { ...sash, x: h + s, y: 0.95, w: 0.68, h: 2.1, head: "segment", bars: [1, 2], clear: true });
-    opening(kit, a, d, { ...sash, x: h + s, y: 4.52, w: 0.68, h: 1.74, head: "segment", bars: [1, 2] });
+    opening(kit, a, d, { ...sash, x: h + s, y: 4.52, w: 0.68, h: 1.74, head: "segment", clear: true, bars: [1, 2] });
     opening(kit, a, d, { ...sash, x: h + s * 1.05, y: 7.55, w: 0.6, h: 1.92, head: "round", bars: [1, 2], sides: 5, ring: 0.12, clear: true });
   }
   kit.fine(() => {
@@ -320,13 +323,13 @@ function tower(kit, wall) {
 
 function porch(kit, i) {
   const c = doorAt(i), a = [N, F], b = [S, F], x = c - N;
-  if (i === HIGH) {
+  {
     // The door that stands open: its casing, and the light over it.
-    const [l, r] = gate.x.map((u) => u - N), g = kit.onWall(a, b);
+    const [l, r] = gate.x.map((u) => u + offsets[i] - N), g = kit.onWall(a, b);
     opening(kit, a, b, { x, y: gate.head + 0.16, w: 1.26, h: 0.39, head: "segment", ring: 0.16, trim: TRIM, bars: [4, 1], sill: false });
     kit.fine(() => { for (const [e, k] of [[l - 0.16, l], [r, r + 0.16]]) kit.bar(g, e, k, 0, gate.head, 0.06, T); });
-  } else door(kit, a, b, { x, y: 0.02, w: 1.26, h: 2.3, head: "segment", paint: "brown", trim: TRIM, light: 0.55 });
-  opening(kit, a, b, { ...sash, x, y: 4.48, w: 0.78, h: 1.74, head: "segment", bars: [2, 2], ring: 0.13, clear: i === HIGH });
+  }
+  opening(kit, a, b, { ...sash, x, y: 4.48, w: 0.78, h: 1.74, head: "segment", bars: [2, 2], ring: 0.13, clear: true });
   hood(kit, a, b, x, 6.42, 1.34);
   const p = kit.onWall(a, b), path = [[c - 1.03, F], [c - 1.03, F - 0.74], [c + 1.03, F - 0.74], [c + 1.03, F]];
   kit.box([c - 1.05, F - 1.13, -0.2], [c + 1.05, F, 0], "deck/plank", { under: true });
@@ -334,8 +337,6 @@ function porch(kit, i) {
   kit.flat(top, 4.21, TIN);
   kit.band(path, 3.42, 3.7, 0.02, T, { closed: false });
   kit.fine(() => {
-    // The oval lights of the double door.
-    if (i !== HIGH) for (const s of [-0.31, 0.31]) kit.plane(Array.from({ length: 12 }, (_, k) => p(x + s + 0.13 * Math.cos((k * Math.PI) / 6), 1.45 + 0.52 * Math.sin((k * Math.PI) / 6), 0.075)), "plain/slate");
     kit.bar(p, x - 0.62, x + 0.62, 3.0, 3.42, 0.05, T);
     for (const s of [-0.89, 0.89]) for (const v of [F - 0.66, F - 0.12]) {
       const at = [c + s, v], h = 0.15;
@@ -359,11 +360,15 @@ function porch(kit, i) {
 // The front, without the open door and what lies behind the tower.
 function front(kit, wall) {
   const a = [N, F], b = [S, F], l = S - N, [g0, g1, t0, t1] = [...gate.x, ...GAP].map((u) => u - N), high = 2, bare = { ...wall, corners: false };
-  const sheet = (x0, x1, z) => kit.wall([N + x0, F], [N + x1, F], EAVE, bare, { foot: z, relief: false });
-  kit.wall(a, b, EAVE, wall, { relief: false, top: [[l, EAVE], [t1, EAVE], [t1, 0], [t0, 0], [t0, high], [g1, high], [g1, gate.sill], [g0, gate.sill], [g0, EAVE], [0, EAVE]] });
-  const { x, half, z } = windows.landing;
-  holed(kit, [N + g0, F], [N + g1, F], gate.head, EAVE, bare, [[x - half - N - g0, x + half - N - g0, ...z]]);
-  sheet(g1, t0, high);
+  // Separate holes for the entrance and the sash above it. Clear the backs
+  // of the polygonal bays on both levels as well as the foot of the tower.
+  const cuts = HOUSES.flatMap(i => {
+    const c = offsets[i] - N, { x, half, z } = windows.landing;
+    return [[c + gate.x[0], c + gate.x[1], gate.sill, gate.head],
+      [c + x - half, c + x + half, ...z],
+      i === HIGH ? [t0, t1, 0, EAVE] : [bayAt(i) - N - 1.39, bayAt(i) - N + 1.39, 0, 6.9]];
+  });
+  holed(kit, a, b, undefined, EAVE, bare, cuts);
   kit.fine(() => {
     const p = kit.onWall(a, b);
     for (const x of [0, l - 0.13]) kit.bar(p, x, x + 0.13, 0, EAVE - 0.04, 0.03, T, { top: false, under: false });
@@ -376,7 +381,9 @@ function houses(kit, yard = true) {
   const wall = kit.facade({ on: "clapboard", paint: PAINT, trim: TRIM, storeys: 2, first: 3.7, bays: 0, window: "none", corners: true, foot: "boards" });
   const box = [[N, F], [S, F], [S, B], [N, B]], sides = box.map((a, i) => [a, box[(i + 1) % 4]]);
   front(kit, wall);
-  kit.walls([box[1], box[2], box[3], box[0]], EAVE, wall, { open: true });
+  for (const k of [1, 3]) kit.wall(...sides[k], EAVE, wall);
+  holed(kit, ...sides[2], undefined, EAVE, { ...wall, corners: false },
+    offsets.flatMap(x => [service, serving].map(([l, r]) => [S-x-r, S-x-l, 0, 2.2])));
   const [west, south, back, north] = sides;
   // Paired brackets on either side of each bay, the panels between them and the frieze below.
   const starts = [HOUSES.flatMap((i) => [i * M - 0.18, i * M + 2.71]).concat(5 * M - 0.18), [0.85, 3.85, 7.35, 10.3], [], [0.4, 3.6, 7, 10.2]];
@@ -398,7 +405,7 @@ function houses(kit, yard = true) {
     const gap = GAP.map((u) => u - N), at = ends.findIndex((x) => x > gap[0]);
     ends.splice(at, 0, ...gap);
     for (let i = 0; i < ends.length; i += 2) kit.bar(p, ends[i], ends[i + 1], 0.1, 0.22, 0.06, T);
-    kit.band([[S, F], [S, B], [N, B], [N, F]], 0.1, 0.22, 0.06, T, { closed: false });
+    for (const [a,b] of [south,north]) kit.band([a,b], 0.1, 0.22, 0.06, T, { closed: false });
     // Rain pipes, from the roofs of the bays and at the corners.
     for (const i of BAYS) { const x = bayAt(i) - N + 1.62; kit.beam(p(x, -0.4, 0.06), p(x, 6.5, 0.06), 0.07, 0.07, "plain/" + PAINT); kit.beam(p(x, 6.5, 0.06), p(x - 0.25, 6.9, 0.2), 0.07, 0.07, "plain/" + PAINT); }
     const q = kit.onWall(...south);
@@ -446,10 +453,12 @@ function houses(kit, yard = true) {
 // The five kitchens of one storey behind the houses.
 function kitchens(kit, foot = undefined) {
   const wall = kit.facade({ on: "clapboard", paint: PAINT, trim: TRIM, bays: 2, window: "cottage", corners: true, foot: "boards" }), end = { ...wall, bays: 1, ground: "door", door: 0 };
-  for (const [i, c, w, l] of [[0, -15.3, 3.6, 8.5], [1, -8.3, 3.9, 8.5], [2, -1.6, 3.9, 8.5], [3, 5.4, 3.7, 8.5], [4, 12.4, 3.9, 8.3]]) {
+  const w = wing[1] - wing[0] + 2 * thickness, l = wing[3] + thickness - B;
+  for (const i of HOUSES) {
+    const c = offsets[i] + (wing[0] + wing[1]) / 2;
     const box = [[c - w / 2, B], [c + w / 2, B], [c + w / 2, B + l], [c - w / 2, B + l]];
     for (let k = 1; k < 4; k++) kit.wall(box[k], box[(k + 1) % 4], 2.75, k === 2 ? end : wall, foot === undefined ? {} : { foot });
-    kit.hip([c - w / 2, B - 1.7, c + w / 2, B + l], 2.75, 0.95, { over: 0.35, skin: "roof/shingle", trim: TRIM });
+    kit.hip([c - w / 2, B + 0.35, c + w / 2, B + l], 2.75, 0.95, { over: 0.35, skin: "roof/shingle", trim: TRIM });
     kit.chimney([c + (i % 2 ? 0.9 : -0.9), B + l * 0.62], 2.8, 4.9, { wide: 0.5, deep: 0.5 });
   }
 }
@@ -605,7 +614,7 @@ function shops(kit) {
   awning(kit, [E[1], SHOP], [E[1], F], 0.5, 3.4, -1.3, { out: 1.7, drop: 1.2 });
 
   // The stair on Marion, from the terrace down along the wall to the walk.
-  const o = 18.15, wide = 0.95, high = -0.16, top = [-7.6, -6.1], rest = [-3.05, -2.07, -2.08], foot = [0.55, Math.max(-4.4, kit.ground(o, 0.4))];
+  const o = 18.53, wide = 0.95, high = -0.16, top = [-7.6, -6.1], rest = [-3.05, -2.07, -2.08], foot = [0.55, Math.max(-4.4, kit.ground(o, 0.4))];
   kit.box([S - 0.3, top[0], high - 0.35], [o, top[1], high], "deck/plank", { under: true });
   kit.box([o - wide, rest[0], rest[2] - 0.35], [o, rest[1], rest[2]], "deck/plank", { under: true });
   const flight = ([v0, z0], [v1, z1]) => {
@@ -624,7 +633,8 @@ function shops(kit) {
   kit.solid(S, rest[0], o, foot[0]);
   // Brick rooms of one storey between the kitchens, on the map of 1893, and the skylight of the photographer.
   const back = kit.facade({ on: "brick", paint: "darkbrick", trim: "granite", bays: 0, foot: "brick" });
-  kit.walls([[S, B], [S, B + 2.2], [N, B + 2.2], [N, B]], 2.6, back, { open: true });
+  for (const x of [S, N]) kit.wall([x,B],[x,B+2.2],2.6,back);
+  holed(kit,[S,B+2.2],[N,B+2.2],undefined,2.6,back,offsets.map(x => [S-x-wing[1], S-x-wing[0], 0, 2.6]));
   kit.flat([[N, B], [S, B], [S, B + 2.2], [N, B + 2.2]], 2.6, "tarroof/tar");
 }
 
