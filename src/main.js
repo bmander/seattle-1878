@@ -620,7 +620,7 @@ function wire() {
     },
     pick(x, y, touch) {
       inspector.close();
-      if (aboard()) return null;
+      if (aboard()) return workplaces.vehicle.spot?.(aim(viewer, canvas, x, y).ray) ?? null;
       if (cameras.enter(x, y, touch)) return null;
       const hit = walkHit(viewer, canvas, x, y);
       if (workplaces.pick(hit)) return null;
@@ -635,6 +635,8 @@ function wire() {
       return dest;
     },
     travel(dest) {
+      // On the deck of the pile driver one walks there.
+      if (aboard()) return workplaces.vehicle.travel?.(dest);
       if (Math.hypot(dest[0]-pose.x, dest[1]-pose.y) < 0.1) return;
       hop(...dest);
     },

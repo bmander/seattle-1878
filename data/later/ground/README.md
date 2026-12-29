@@ -58,6 +58,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `instreet.json`: shapes of `traced/1893.json` that lie in a street, and why.
 - `yards-stetson-post.json`: the yard of the Stetson and Post Block behind its wall, and the walk before its
   shops. The bank before the houses is part of their model.
+- `yards-city-hall.json`: the planks before the stable and the police station at Third, from photographs ER, ES and ET.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.

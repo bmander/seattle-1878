@@ -48,6 +48,7 @@ export function readings(d, id) {
   if (id === "fire") return [steam, ["Water", boiler.water <= 0 ? "out of sight" : boiler.water > 1 ? "over the glass" : `${round(boiler.water * 100)}%`], ["Fire", fire]];
   const over = d.head === null ? null : max(0, h.z - d.head);
   const last = !q?.blows ? "none yet" : `${inches(q.set)} in`;
+  if (id === "deck") return [steam, ["Hammer", h.held ? "in the dogs" : "loose"], ["Blows", q?.blows ?? "—"], ["Piles driven", `${d.done} of ${stakes.length}`]];
   if (id === "engine") return [steam, ["Hammer over it", h.held ? "in the dogs" : over === null ? "up" : `${feet(over)} ft`],
     ["Blows", q?.blows ?? "—"], ["Last blow", last], ["In ground", q?.stands ? `${feet(max(0, q.d))} ft` : "—"]];
   const [e, n] = d.miss, way = (m, a, b) => abs(m) < 0.15 ? "" : `${m > 0 ? a : b} ${feet(abs(m)) || "½"} ft`;

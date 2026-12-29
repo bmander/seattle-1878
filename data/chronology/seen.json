@@ -124,5 +124,11 @@
 "EK": {"there": ["TF0691", "TF0692", "SS0001"], "not yet": ["SS0002"], "note": "The planing mill ends before the place of the dry kiln. See docs/research/newell-mill.md."},
 "EL": {"there": ["BV0001", "BV0002", "BV0004", "BV0005", "BV0012"], "not yet": ["BV0009"], "note": "The shed BV0008 is gone and the bottling works are not there yet. See docs/research/bay-view-brewery.md."},
 "EM": {"there": ["BV0005", "BV0006", "BV0007", "BV0012"], "note": "Backs of the houses on Grant Street, over the flats."},
-"EN": {"there": ["BV0001", "BV0002", "BV0003", "BV0004", "BV0008", "BV0011"], "not yet": ["BV0009", "BV0010", "BV0012"], "note": "The north wall of the brew house stands free, where BV0010 was built."}
+"EN": {"there": ["BV0001", "BV0002", "BV0003", "BV0004", "BV0008", "BV0011"], "not yet": ["BV0009", "BV0010", "BV0012"], "note": "The north wall of the brew house stands free, where BV0010 was built."},
+"EO": {"there": ["LH0005"], "note": "Two storeys on five windows of depth, with open stairs. See docs/research/city-hall.md."},
+"EP": {"there": ["LH0006"], "note": "The front of the hall, the passage, the stable with one floor and the police station under its hipped roof. See docs/research/city-hall.md."},
+"EQ": {"there": ["LH0006"], "note": "The stable has one floor. The court house and the houses of the hill are behind it."},
+"ER": {"there": ["LH0006"], "note": "The front and the porch, and the Yesler mansion behind its wall on Third."},
+"ES": {"there": ["LH0006"], "note": "The front, the side on Jefferson with its porch, and the second floor over the stable."},
+"ET": {"there": ["LH0006"], "note": "The rooms on the stable and on the police station, whose porch has a gable and an arch."}
 }

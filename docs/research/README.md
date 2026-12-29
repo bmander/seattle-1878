@@ -149,6 +149,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Yesler-Leary Building](yesler-leary.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
 - [The Stetson and Post Block](stetson-post.md)
+- [The court house of 1882, later City Hall](city-hall.md)
 - [Newell's mill in South Seattle](newell-mill.md)
 - [The Bay View Brewery and the trestle of the South Canal](bay-view-brewery.md)
 - [The Russell at Third and Cherry](russell.md)
