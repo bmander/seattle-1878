@@ -54,6 +54,11 @@ Yesler. EP gives the foot and the top of 21 poles, the two stacks and the loose 
 | VJ0009 | Lodgings, 418-420 James | a pale wall as high as the hotel |
 | YT0008, YT0021, YT0028 | 602 to 610 Fourth | bays at the corners under steep white gables, on the plan of both maps |
 
+**The terrace houses at 312 to 322 James (YT0002).** ER looks past the mansion at the west end of the row, ET has its east end, and Peiser's photograph 245 of the Terry home has the west corner from
+the street. The three agree: a flat front with a heavy cornice on brackets, in each house a door with one window above it at the west and a pair of windows at the east, urns and small pediments
+on the cornice, and porches with a balustrade, high above the street. The cornice goes up by 0.75 m after the second house. Both ends lie 2 to 3 m farther east than on the map.
+The ground lies on a bank a metre above James.
+
 **Fourth and Yesler, from EP.** Fourth breaks off above Yesler. A steep plank way in two flights falls 7 m from the porch of 400 Fourth to the walk, and a pale fence of boards, 2.2 m high, runs up
 Yesler from its foot.
 
@@ -82,5 +87,6 @@ The sides that no picture shows, among them all fronts on Yesler east of Third. 
 - Behind the hardware row EP has a wall of dark boards with patches, whose top is at -31 m, 6 m above Third South. It may be a hoarding for posters. No map has it, and it is not in the scene.
 - Behind the hardware row EP has more sheds and flat roofs than the map of 1893. The two that the map has (PS0601, PS0602) are hidden by the dwelling.
 - PS0588 is hidden behind the hall in every picture.
-- The boiler shed of the City Hall is about 10 pixels too long in EP. The room on the ridge of the police station is 10 pixels off in ET.
+- In ET Yesler Way beside the police station lies about 1 m higher than in the scene. The street was not changed.
+- No picture shows the chimneys or the back of the row at 312 to 322 James.
 - A narrow shed of 1905 beside the Hotel Mansfield is left out. In the scene the whole livery stable goes when the hotel comes.
