@@ -12,7 +12,7 @@ const pile = "timber/pile", old = "timber/weathered";
 const boards = (kit, paint = "weathered", more = {}) => kit.facade({ on: "boards", paint, trim: paint, bays: 0, foot: "boards", corners: false, lit: 0, ...more });
 
 // A round timber from p to q with five sides.
-function log(kit, p, q, r, skin = "timber/tan") {
+function log(kit, p, q, r, skin = "timber/cream") {
   const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, side = [(q[1] - p[1]) / l, (p[0] - q[0]) / l];
   const at = (o, i, k) => {
     const a = (i / 5) * 2 * Math.PI;

@@ -6,7 +6,7 @@ In the years between AY and BB the slope below Front Street was logged, the coal
 
 ## The cameras
 
-The cameras were good enough to keep. `npm run precision` gives 1.2 m for W, 1.6 for V, 1.0 for Z, 1.3 for AZ, 0.9 for BA, 1.5 for AY and 4.1 for BB. Z misses its marks by 3.1 px at a width of 900, a little more than we like. We left it as it was.
+The cameras were good enough to keep. `npm run precision` gives 1.2 m for W, 1.6 for V, 1.0 for Z, 1.3 for AZ, 0.9 for BA, 1.5 for AY and 1 for BB. BB stood at 4.2 before its buildings had dates. Its camera is the same. Z misses its marks by 3.1 px at a width of 900, a little more than we like. We left it as it was.
 
 Near the left edge of AY everything is narrower than BB would have it, by about a third: the beach house S809, the box of boards S1718 and the hut S446 alike. Their heights agree within half a metre. We have not found the cause. Widths there are those of BB.
 
