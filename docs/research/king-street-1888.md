@@ -30,7 +30,7 @@ These are root mean squares. The middle of the errors at the hill marks is 2.8 p
 
 The common shift of the houses on the hill is 0.5 m to the west and 0.8 m to the south, with standard errors of 1.0 and 0.4 m. Two of them do not fit well. The peak of 616 Fifth is 6 px off each way, held back: CC has the ridge some 1.7 m higher than CM. The corners of 600 Jefferson are 4 to 5 px off across the picture, or a metre and a half.
 
-CA stays as it was, with 1.86 px in the fit and 1.66 px held back, of 1300. The houses on the hill did not help there. In CC the corners of the Marshall Block of 1882 are met to 1.1 px without being in the fit. In CA they miss by 23 to 29 px, about 7 m. A camera for CA that takes them in stands 15 m away, puts the two nearest marks of the town 12 and 8 px off, and raises the error of the held-back marks from 1.6 to 2.5 px. So it was not taken. Another building at the foot of Main Street would be needed to tell which is wrong.
+CA stays as it was, with 1.86 px in the fit and 1.66 px held back, of 1300. The houses on the hill did not help there. In CC the corners of the Marshall Block of 1882 are met to 1.1 px without being in the fit. In CA they miss by 23 to 29 px, about 7 m. A camera for CA that takes them in stands 15 m away, puts the two nearest marks of the town 12 and 8 px off, and raises the error of the held-back marks from 1.6 to 2.5 px. So it was not taken. Another building at the foot of Main Street would be needed to tell which is wrong. Three sheds on the wharves have since told: CA has a new camera, and [the page on the Ocean Dock](ocean-dock.md) has the solve.
 
 Two marks were left out, with the reason in `data/later/captions.json`: 22 is the place of another derrick, and 143 cannot be told on the scan.
 
@@ -116,7 +116,7 @@ Heights are metres of the scene, in which high tide is at -54.65. At this distan
 | 704 Ninth, FH0534 | 39.8 | 44.9 | 48.7 | Two gables |
 | 611 Ninth, YT0044 | 38.0 | 43.6 | 46.1 | Dark, against the sky |
 
-The mansion, Turner Hall and the court house have models of their own. The rest are fields of the records. Turner Hall had stood 2.5 m too high, because Jefferson Street ran in one slope from Third to Fifth. The map of April 1888 prints 80 feet at Fourth, which is -30.6, and the street now has that height there. The court house stands on its floor of -31.0 whatever the street does. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
+The mansion, Turner Hall and the court house have models of their own. The rest are fields of the records. Turner Hall had stood 2.5 m too high, because Jefferson Street ran in one slope from Third to Fifth. The map of April 1888 prints 80 feet at Fourth, which is -30.6. That of 1905 prints 90, which is -27.6, and GY of about 1900 agrees with it, so the street has that height now. The hall keeps its own floor of -29.2, half a storey below the street at its east end. The court house stands on its floor of -31.0 whatever the street does. The white picket fence of the terrace on Eighth Street, its three slanting fences and the levelled lots on Seventh are in `data/later/ground/yards-king-street-1888.json`.
 
 **Seen, but not measurable:**
 
@@ -146,7 +146,6 @@ The mansion, Turner Hall and the court house have models of their own. The rest 
 - **Board of Trade and the stores on James Street** are hidden behind the roofs in front.
 - The board with WARNER'S SAFE... and the railing at the far left are not modelled.
 - **The painted sign of the Marshall Block** is on its back in the scene from 1882. CA shows the wall still bare in that year, and no source tells when it was painted.
-- **The camera of CA** and the Marshall Block, as told above.
 - **616 Fifth**, whose ridge CC has 1.7 m higher than CM, and 414 James and the tenements YT0123, which CC has lower than CZ.
 - **The houses at the right edge** below Jefferson. The print has faded there.
 - The hill has more trees in the scene than in CC, and they cover some of its houses.

@@ -57,7 +57,7 @@ What the maps of 1888 and 1893 and the written accounts say about the limits. Bl
 | Blocks west of Second, Madison to Mill | All burned. |
 | Block 36, east of Second, Columbia to Marion | Not burned. S009 and S010 are on the map of 1893. |
 | South-east corner of Second and Columbia | The Boston Block survived. A large frame building south of it burned. |
-| Block 26, Cherry to James, Second to Third | S209 on the uphill side survived. The west half is brick in 1893. Whether it burned is not settled. |
+| Block 26, Cherry to James, Second to Third | It did not burn. CV and HM show its houses on Second standing in the summer of 1889: the Dodge and Kilgen blocks, 616 Second, and at Cherry a hipped house that is probably S209, moved to the street. |
 | Block 25, James to Mill, Second to Third | Burned, with the Collins home. The north-east part at Third and James survived. |
 | Third Avenue north of Mill | Only Trinity church at Jefferson burned. |
 | East of Third, south of Mill | Our Lady of Good Help, the courthouse and the Yesler mansion survived. |

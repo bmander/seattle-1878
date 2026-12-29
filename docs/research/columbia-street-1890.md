@@ -4,6 +4,8 @@
 
 ## The camera
 
+This camera has since been [measured again](after-the-fire.md) with forty corners. What follows is how it was first placed.
+
 The camera had been fitted to six marks on the hill, all more than 200 m away, and stood 96 m too far back, over Front Street. `seattle/fits/fit_columbia.py` fits it to twenty corners of buildings on the Sanborn map of 1893 as well, most of them between Second and Fourth. It now stands at the Second Avenue front of the Hinckley Block, at the height of the cupola in which the map notes "photo printing". The corners agree to 0.6 m in most cases and to 1.4 m in the worst. The Central School lies about 3.5 m to the side of its place on the map.
 
 `python3 -m seattle.fits.fit_columbia` writes the pose into `data/later/captions.json`, and `python3 -m seattle.tools.later_photographs captions` carries the captions into the photographs.

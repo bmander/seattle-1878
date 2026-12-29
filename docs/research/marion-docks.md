@@ -11,14 +11,14 @@ George Moore's panorama shows the docks from the water at a time that no map cov
 | LD0001 | Colman's hay warehouse | −475.1, −334.5 | 12.2 × 19.1 | 4.2, 7.5 | fitted |
 | LD0002 | Long shed at the foot of Marion Street | −404.5, −332.8 | 12.5 × 35 | 4.35, 7.65 | fitted, length from the map |
 | LD0003, LD0004 | Budlong's boathouse | −397.7, −346.1 | 8.7 × 27.1 | 3.4, 4.9 | fitted |
-| LD0005 | Coal bunkers | −403.6, −371.4 | 6.0 × 18.7 | 6.15, 8.05 | fitted |
+| LD0005, VR0102 | Coal bunkers | −403.6, −371.4 | 6.0 × 18.7 | 6.15, 8.05 | fitted |
 | LD0006 | Boat shed on the water | −423.0, −371.6 | 3.4 × 8 | 1.75, 2.45 | read in CF |
 | LD0007 | Gabled shed | −409.4, −392.5 | 8.9 × 7.2 | 3.2, 5.6 | read in CF |
 | LD0008 | Shops, 200–202 Columbia, with the letters of a coal company | −399.5, −393.1 | 12.3 × 13.4 | flat, 5.1 | map and CF |
 | LD0009 | House scow with a pile driver | −448.9, −388.5 | 13.4 × 5 | cabin 2.3 | read in CF |
-| LD0010 | Boat shed on a float | −460.0, −399.5 | 4.2 × 12 | 2.1, 3.6 | read in CD |
+| LD0010 | Boat shed on a float | −456.0, −397.2 | 3.8 × 8 | 2.2, 3.65 | read in CD |
 | LD0011 | Landing float and mooring pile | −460.2, −399.7 | 8.8 × 4 | sheds to 1.8 | read in CF |
-| LD0012 | Lumber on the dock | −443.0, −334.0 | nine piles | to 2.6 | seen in CF, places guessed |
+| LD0012 | Lumber on the dock | −443.0, −334.0 | nine piles and a heap | to 2.1 | seen in CF, places guessed |
 
 Sizes are the front, then the depth. The records are in `data/later/records/landmarks-docks.json`, the models in `src/later/landmarks/marion-docks.js` and the two docks, D86-marion and D86-columbia, which take in the edge of the wharves of the map of 1884, in `data/later/ground/waterfront.json`.
 
@@ -38,7 +38,7 @@ The smaller sheds are read off with these cameras. Those on the water get their 
 
 ## Which came first
 
-CD has the boathouse open below, with boats between the posts. In CF the lower storey is boarded up. CD has no long shed at Marion Street, and the shops on Front Street show across the ground where CF has the gabled shed and the wall of the coal company. So CD is the older of the two. The scene has it at 1885.9 and CF at 1886.2. The distance between them is a guess.
+CD has the boathouse open below, with boats between the posts. In CF the lower storey is boarded up. CD has no long shed at Marion Street, and the shops on Front Street show across the ground where CF has the gabled shed and the wall of the coal company. CD also has no roof on the coal bunkers. So CD is the older of the two. The scene has it at 1885.9 and CF at 1886.2. The distance between them is a guess.
 
 CQ, of 1887 or 1888, still looks past the ground of Knapp, Burrell and Company at the west end of the long shed. Their store is on the map of April 1888. So it was built last, and CQ is not later than that map.
 
@@ -58,10 +58,12 @@ CQ, of 1887 or 1888, still looks past the ground of Knapp, Burrell and Company a
 - The distance of the hull on the dock, of the old piles south of Columbia Street and of the float behind them.
 - That the Berlin was the restaurant of the maps.
 
+The [shops behind the docks](ocean-dock-front.md) are on another page.
+
 ## The walk behind Front Street
 
 Behind the bunkers CF and CD show a long platform with a railing, on posts, one storey above the dock. It is not a trestle. The map of 1888 has it as "Platf." behind the shops on Front Street, with a 2 for the second floor. Its floor is at -47.6, the height of Front Street there. With the edge at x = -348.5 the posts of the two photographs fall within 1 m of each other.
 
 In CD a sign hangs over it at the back of 807-811 Front, which is a restaurant on both maps. The first line reads THE BERLIN. The second line ends in what may be HOUSE and is left out.
 
-The map of 1888 has a storehouse behind the restaurant. Neither photograph shows it, so LD0018 is the row without it, up to 1887. The floor of the row is set to the height of Front Street, with a storey below it at the back. Both photographs look across the ground of the shops at 114-116 Columbia, CO0777, to the walk. So these shops start in 1887 as well.
+The map of 1888 has a storehouse behind the restaurant. Neither photograph shows it, so LD0018 is the row without it, up to 1887. IQ shows the front of the row, which XA0023 now draws in its place ([Mill Street](mill-street.md)). The floor of the row is set to the height of Front Street, with a storey below it at the back. Both photographs look across the ground of the shops at 114-116 Columbia, CO0777, to the walk. So these shops start in 1887 as well.

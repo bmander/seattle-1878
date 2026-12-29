@@ -25,20 +25,24 @@ waterline = [(0,-404),(39,-396),(57,-394),(84,-401),(111,-403),
              (247,-438),(275,-447),(304,-458)]
 # The turns are an interpretation of the light diagonal across the bluff.
 path = [(-325,154),(-333,154),(-345,141),(-351,140),(-363,150),
-        (-379,137),(-391,139),(-399,144)]
+        (-379,145),(-392,144),(-401,143)]
 # Floor, eave, ridge, paint. Footprints are stored only in the register.
 roofs = {
-    'S442': (-52.28,-49.53,-47.70,2),
-    'S443': (-51.53,-46.62,-44.05,1),
-    'S444': (-51.43,-46.47,-44.29,22),
+    'S442': (-52.2,-49.6,-47.8,2),
+    'S443': (-50.2,-45.8,-43.8,1),
+    'S444': (-52.0,-47.1,-43.9,19),
     'S445': (-50.61,-47.42,-44.28,16),
-    'S446': (-52.18,-49.65,-48.17,24),
+    'S446': (-52.1,-49.7,-48.1,2),
 }
 decks = [
-    [-409.1, -392.6, 79.3, 86.2, -52.34],
-    [-404.3, -390.1, 86.2, 86.95, -52.34],
-    [-392.6, -376.06, 78.58, 79.8, -52.34],
+    [-398.1, -381.6, 124.8, 131.7, -52.34],
+    [-393.3, -389.2, 131.7, 132.45, -52.34],
+    [-381.6, -376.5, 124.08, 125.3, -52.34],
 ]
+
+# Two buildings of about 1881 stand higher on the bank than its even slope would be. BB and AC
+# give the foot of both: middle, half sizes, ground.
+benches = [(-376,98,7.6,4.4,-46.4),(-392.8,171.2,3.8,3.8,-47.8)]
 
 levels = grades["north_shore"]
 beach = levels["union"]
@@ -102,15 +106,21 @@ def shape(t):
             z += rough*ease(d/19)*ease((-325-x)/12)*ease((tread-1)/7)
             if d>0:
                 z -= .16*(1-ease(tread/2))*ease((-325-x)/5)
+            for a,b,w,h,floor in benches:
+                z = max(z,floor-.58*max(0,abs(x-a)-w,abs(y-b)-h))
             for key,(a,b,w,h,turned) in sites.items():
                 if turned:w,h=h,w
                 gap = max(abs(a-x)-w/2,abs(b-y)-h/2)
                 z = min(z, roofs[key][0]-.61+max(0,gap-1)*.58)
-            z = min(z,levels["union_landing"]["level"]+max(0,abs(y-83)-6,x+385.5)*.48)
+            z = min(z,levels["union_landing"]["level"]+max(0,abs(y-128.5)-6,x+376.2)*.48)
             z = float(pike_beach(x,y,z-TIDE))+TIDE
             z = coarse[j,i]+weight*(z-coarse[j,i])
             if y < 36:
                 z = seneca.bank(t,x,y,top,coarse[j,i],z,ease)
+            # The bank was cut for the beach house S809. BB and AY show it on level ground.
+            z = min(z,-46.35+.65*max(0,abs(x+414.6)-7.4,abs(y-273.4)-4.2))
+            # So it was for the large barn above the soap works, in BB and AC.
+            z = min(z,-44.2+.65*max(0,abs(x+356.3)-7.4,abs(y-95.2)-9.8))
             z += (top-z)*ease((x+328)/3)
             z = round(float(z),3)
             row.append(z)
@@ -186,7 +196,7 @@ def build(t):
         for sign in (-1,1):
             edge = y+sign*(r+.24)
             low = eave-.24*(peak-eave)/r
-            t.face(15,(a-.24,y,peak),(b+.24,y,peak),(b+.24,edge,low),(a-.24,edge,low))
+            t.face(19,(a-.24,y,peak),(b+.24,y,peak),(b+.24,edge,low),(a-.24,edge,low))
             timber(x,edge,low-.116,length+.54,.10,.13,16)
             for end in (a-.24,b+.24):
                 t.pole(2 if paint<=2 else 24,(end,edge,low-.036),(end,y,peak),.092,N=4)
@@ -218,10 +228,11 @@ def build(t):
             t.chunk()
         if key in ('S442','S445','S446'):
             opening(a,y,False,1.36 if key=='S446' else 2.1,2.28,0,0)
-        else:
-            opening(a,y,False,.76,1.17,3.26,6)
-            for v in (-1.22,1.22):opening(a,y+v,False,.83,1.56,.86,6)
-        if key!='S446':
+        elif key=='S443':  # BB has one window in this end, and none in that of S444
+            opening(a,y-.6,False,.83,1.56,1.6,6)
+        if key=='S442':  # dark boards stand before the east half of this side, in AY and in BB
+            for u in np.arange(x,b-.2,.3):timber(u+.15,y-r-.1,floor,.28,.05,2.05,22 if round(u*3.3)%3 else 16)
+        elif key!='S446':
             opening(x+length*.22,y-r,True,1.21,2.34,0,0)
             for j in range(1 if key=='S445' else 2):
                 opening(a+1.52+j*2.25,y-r,True,.86,1.29,1.02,8 if key=='S443' and j==1 else 6)
@@ -266,7 +277,7 @@ def dress(t,ground,sites,rng):
 
     # Short timber rails on the outside of two bends. The uprights follow
     # the cut instead of bridging it with a level fence.
-    for rows in [[(-325,152),(-332,152),(-342,141)], [(-365,151),(-379,139.8)]]:
+    for rows in [[(-325,152),(-332,152),(-342,141)], [(-365,151.6),(-379,146.8)]]:
         last = None
         for (a,b),(u,v) in zip(rows,rows[1:]):
             for f in np.linspace(0,1,ceil(hypot(u-a,v-b)/2.4)+1):
@@ -297,8 +308,7 @@ def dress(t,ground,sites,rng):
         z = ground(x,y)
         size = U(3.2,9.2) if j<560 else U(.8,3.7)
         if z< -51.6 or not clear(x,y,size*.42):continue
-        if x< -377 and 55<y<145:continue
-        if 90<y<110 and x<-369:continue
+        if x< -371 and 55<y<147:continue
         if abs(x+334)<8 and 120<y<176 and size>2.7:continue
         if abs(x+355)<15 and 133<y<162 and size>4:continue
         if sin(.091*x+.078*y)+cos(.14*y-.031*x)<-.45 and size>3:continue
@@ -338,26 +348,26 @@ def dress(t,ground,sites,rng):
             r = U(.05,.33)
             t.pole(24,(x,y,z-.10),(x+.03,y,z+r*.39),r*1.19,r*.68,6)
     # Piles and rubbing strips around the small landing.
-    for y in [79.5,82.6,85.9]:
+    for y in [125.0,128.1,131.4]:
         t.chunk()
-        t.pole(39,(-409.12,y,-57.9),(-409.12,y,-51.46),.19,.16,8)
-        t.block(-409.12,y,.3,.3)
-        t.chunk(-409,y,1)
+        t.pole(39,(-398.12,y,-57.9),(-398.12,y,-51.46),.19,.16,8)
+        t.block(-398.12,y,.3,.3)
+        t.chunk(-398,y,1)
         for i in range(4):
             z = -51.93+i*.048
-            t.pole(16,(-409.12,y,z),(-409.12,y,z+.042),.184,N=9)
+            t.pole(16,(-398.12,y,z),(-398.12,y,z+.042),.184,N=9)
     # Launching side of the deck. A few loose planks and a low timber curb.
-    t.chunk(-408,82,1)
+    t.chunk(-397,127.5,1)
     for i in range(4):
-        t.box(16,-397.7,80.01,-52.34+i*.069,3.5-i*.13,.45,.068)
+        t.box(16,-386.7,125.51,-52.34+i*.069,3.5-i*.13,.45,.068)
     for j in range(6):
-        t.box(24,-397.7,79.84+.103*j,-52.06,3.02,.10,.056)
-    t.box(22,-408.96,82.71,-52.34,.15,6.8,.22)
-    for x in (-408.25,-394.5):
-        t.box(22,x,79.51,-52.34,.22,.22,.47)
-        t.box(16,x,79.51,-51.91,.43,.29,.091)
+        t.box(24,-386.7,125.34+.103*j,-52.06,3.02,.10,.056)
+    t.box(22,-397.96,128.21,-52.34,.15,6.8,.22)
+    for x in (-397.25,-383.5):
+        t.box(22,x,125.01,-52.34,.22,.22,.47)
+        t.box(16,x,125.01,-51.91,.43,.29,.091)
     # An open clinker skiff hauled up above the water. Dressing only.
-    skiff(t,-402.8,135.4,ground(-402.8,135.4)+.05,-.32)
+    skiff(t,-403.5,150,ground(-403.5,150)+.05,-.32)
 
 
 def skiff(t,x,y,z,angle):

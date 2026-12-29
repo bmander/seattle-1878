@@ -130,8 +130,8 @@ SEEN = [
     (-70.2, -625.8, -24.2), (-65.8, -623, -24.25), (-60.8, -623, -24.0), (-55, -628.3, -23.6)]
 GUESSED = [
     (-109, -612, -30.0), (-39.5, -613, -20.85), (-51, -630, -23.4), (-50, -640, -24.2), (-50, -648.5, -25.0), (-60, -650, -25.2), (-68, -652.5, -25.6), (-77, -652, -26), (-86, -650, -26.4),
-    (-110, -622, -30.3), (-110, -640, -30.7), (-110, -660, -31.5), (-110, -682, -33.4), (-95, -683, -31.9), (-75, -683.5, -30.7), (-55, -684, -29.9), (-40, -684, -29.2),
-    (-80, -666, -28.9), (-62, -666, -28.1), (-39.5, -630, -21.2), (-39.5, -640, -22), (-39.5, -650, -23.6), (-39.5, -660, -25.3), (-39.5, -670, -27), (-97, -632, -28.0), (-99, -650, -28.7)]
+    (-110, -622, -30.3), (-110, -640, -30.7), (-110, -660, -31.5), (-110, -682, -33.4), (-95, -683, -31.9), (-75, -683.5, -30.7), (-55, -684, -29.2), (-40, -684, -27.3), (-51, -672, -28.0),
+    (-80, -666, -28.9), (-62, -666, -28.1), (-39.5, -630, -21.2), (-39.5, -640, -22), (-39.5, -650, -23.6), (-39.5, -660, -24.8), (-39.5, -670, -25.9), (-97, -632, -28.0), (-99, -650, -28.7)]
 # What grows: the foot, the row of its top, how wide it is in pixels, and metres that it is
 # brought nearer, for one whose foot would else come out under the veranda.
 TREES = [('two trees by Fourth', [(92, 536, 380, 112), (175, 534, 373, 130)]),
@@ -227,9 +227,9 @@ def records(cam):
              on_map+'The corner at Third is out of the picture. A photograph of 1901 (imlsmohai 2848) has broad stone steps there, which are not drawn.'),
         wall('third', 'Stone wall on Third', [[-110.9, -611.6], [-111, -630], [-111, -640], [-111.2, -660], [-111.5, -683.8]], None, on_map+'A photograph from Third and Jefferson (seattle 2842) shows it, about 1.5 m high.',
              [-30.0, -30.6, -30.8, -31.6, -33.4], guessed='the year and the height'),
-        wall('jefferson', 'Stone wall on Jefferson', [[-111.5, -683.8], [-95, -684], [-75, -684.2], [-55, -684.5], [-38.9, -684.7]], None, on_map.strip(), [-33.4, -31.8, -30.6, -29.8, -29.1], guessed='the year and the height'),
+        wall('jefferson', 'Stone wall on Jefferson', [[-111.5, -683.8], [-95, -684], [-75, -684.2], [-55, -684.5], [-38.9, -684.7]], None, on_map.strip(), [-33.4, -31.8, -30.6, -29.1, -27.2], guessed='the year and the height'),
         wall('fourth', 'Stone wall on Fourth', [[-38.9, -684.7], [-38.6, -670], [-38.5, -660], [-38.4, -650], [-38.2, -640], [-38.1, -630], [-38.0, -622], [-37.9, -611.5]], None, on_map.strip(),
-             [-28.9, -26.2, -24.5, -22.7, -21.0, -20.2, -19.9, -20.3], guessed='the year and the height'),
+             [-27.2, -25.7, -24.4, -22.7, -21.0, -20.2, -19.9, -20.3], guessed='the year and the height'),
         {'id': 'M-yesler-poles', 'name': 'Poles at the kerb of James', 'kind': 'pole line', 'line': [[-66.9, -607.3], [-71.9, -607.3]], 'high': [10.2, 7.0], 'arms': 0, **life,
          'why': 'A dark pole and a lower one, painted white, stand at the edge of the raised walk.', **base}]
     lawn = surface(SEEN+GUESSED)
@@ -276,6 +276,15 @@ def main():
     captions = json.loads(path.read_text())
     captions['CR']['pose'] = {'cam': cam[:3].round(3).tolist(), 'az': round(cam[3], 6), 'tilt': round(cam[4], 6), 'roll': round(cam[5], 6), 'fov': round(cam[6], 4)}
     path.write_text('{\n'+',\n'.join(f'{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in captions.items())+'\n}\n')
+    # The corners stand in the photograph as marks. Those of Viewfinder are left out in the captions.
+    photos = later_photographs.stored()
+    for q in photos:
+        if q['letter'] == 'CR':
+            at = np.c_[plan, heights].round(3)
+            at[[c[0].startswith('dome') for c in CORNERS], 2] = 79.6  # the finial, solved later with the court house
+            q['marks'] = [m for m in q['marks'] if m['i'] > -9101]+[
+                dict(i=-9101-i, id=f'cr-{i+1}', name=c[0], xyz=at[i].tolist(), obs=[round(c[4]/SIZE[0], 5), round(c[5]/SIZE[1], 5)], modeled=False) for i, c in enumerate(CORNERS) if c[5] is not None]
+    later_photographs.write(photos)
     later_photographs.recaption()
     (DATA/'later/ground/yards-yesler-mansion.json').write_text('[\n'+',\n'.join(json.dumps(r, ensure_ascii=False) for r in found)+'\n]\n')
 

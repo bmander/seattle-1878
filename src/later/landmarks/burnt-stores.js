@@ -24,10 +24,10 @@ register("golden-rule", (kit, record, plan) => {
   const m = l / 2, z = top + 0.55;
   kit.pediment(along(a, b, m - 1.7, 0.6), along(a, b, m + 1.7, 0.6), z, 0.95, { skin: "white", out: 0.35 });
   piers(kit, a, b, [0.45, edges[1], edges[2], l - 0.45], z, z + 1.75, { wide: 0.6, skin: "plain/cream", cap: "plain/white" });
+  // The name on a board that leans over the cornice. CD and CF read it from the bay.
+  kit.letters(record.sign ?? "GOLDEN RULE BAZAAR", along(a, b, edges[2] + 0.4, 0.62), along(a, b, l - 0.2, 0.62), z + 0.1, 1.15, { ink: "white", board: "black", out: 0.08 });
   kit.fine(() => {
     const p = kit.onWall(a, b);
-    // The name on a board that leans over the cornice.
-    kit.letters(record.sign ?? "GOLDEN RULE BAZAAR", along(a, b, edges[2] + 0.4, 0.62), along(a, b, l - 0.2, 0.62), z + 0.1, 1.15, { ink: "white", board: "black", out: 0.08 });
     kit.letters("REINIG & VOSS", along(a, b, 1, 0.2), along(a, b, edges[1] - 1, 0.2), low - 0.55, 0.42, { ink: "black", board: "cream" });
     // Shells over the windows, sunk panels beside them, a crest over the middle.
     const at = [edges[1] * 0.25, edges[1] * 0.75, m, edges[2] + edges[1] * 0.25, edges[2] + edges[1] * 0.75];

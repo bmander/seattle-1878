@@ -190,8 +190,8 @@ await check("the wharves at Seneca", () => {
 await check("the beach", () => {
   const [x,y,,,,,,via]=residences.get("strand");
   assert.deepEqual(via.slice(4,4+map.strand.path.length),map.strand.path);
-  const route = [[-310.75,141.2], ...via.slice(3), [x,y], [-391,110], [-375,97],
-    [-374,79],[-377,79.15],[-391,79.15],[-393,79.57],[-408,79.88],[-408,85.8],[-399,86]];
+  const route = [[-310.75,141.2], ...via.slice(3), [x,y], [-399,136], [-401,143], [-392,144],
+    [-377.9,143],[-377.9,127],[-375.1,126],[-375.1,124.7],[-378,124.7],[-380.5,124.7],[-383,125.3],[-397,125.4],[-397,131.3],[-388,131.3]];
   for(const xy of route.slice(1)) onSurface(...xy);
   for(const ground of [world,extend({},map,LAVA)]) {
     for(let j=1;j<route.length;j++) {
@@ -205,8 +205,8 @@ await check("the beach", () => {
     }
     assert(ground.height(-325,154)-ground.height(x,y)>20);
     assert(ground.height(-326,80)>-40);
-    assert(!ground.valid(-420,83) && !ground.valid(-440,145));
-    assert(ground.valid(-407.8,82));
+    assert(!ground.valid(-420,128) && !ground.valid(-440,145));
+    assert(ground.valid(-397,128));
   }
   console.log("Front Street bluff, beach, landing and five shore estimates checked");
 });
@@ -327,7 +327,7 @@ await check("the gas works", () => {
   }
   assert(!world.valid(...uv(437,-320)),"Water between the piers");
   for(const [letter,w,targets] of [["AS",2000,[[1040,465],[1086,452],[1156,477],
-                  [679,327,"S050"],[249,324,"S451"],[437,350,"S452"],[739,476,"S453"],[795,494,"S453"]]],
+                  [679,327,"S050"],[249,324,"S451"],[355,380,"S452"],[739,476,"S453"],[795,494,"S453"]]],
                                   ["AU",1500,[[982,430],[997,430],[1302,383,"S050"]]]]){
     const q=photos.find(p=>p.letter===letter);
     for(const [x,y,expected=site.id] of targets){

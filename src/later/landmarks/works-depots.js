@@ -125,13 +125,21 @@ register("northern-pacific-passenger", (kit, record, plan) => {
 
 register("northern-pacific-freight", (kit, record, plan) => {
   // Koch: a red shed with doors all along it, and at the north end the offices, which come
-  // to a point like the bow of a ship.
+  // to a point like the bow of a ship. FG of May 1896 has the long side from the west: the ridge
+  // 5.3 m over the eave, eight low ventilators on it, and a ladder on the roof.
   onDeck(kit);
-  const { w, d } = plan.q, high = 5.4, rise = 4.4, f = kit.facade({ on: "boards", paint: "barn", trim: "barn", bays: 0, foot: "boards", lit: 0.1 });
+  const { w, d } = plan.q, high = 5.4, rise = 5.3, f = kit.facade({ on: "boards", paint: "barn", trim: "barn", bays: 0, foot: "boards", lit: 0.1 });
   const h = hall(kit, { size: [w, d], high, rise, facade: { ...f, attic: 2, window: "loft" }, side: f, trim: "barn", over: 0.9 }), [a, b, c, e] = h.path, n = 13;
   for (const [p, q] of [[b, c], [e, a]]) for (let i = 0; i < n; i++) (kit.chance(0.15) ? gap : slider)(kit, p, q, ((i + 0.5) * d) / n, { wide: 3.3, high: 3.8, from: 0, skin: "barn", trim: "brown" });
   for (const x of [w * 0.3, w * 0.7]) slider(kit, a, b, x, { wide: 3.4, high: 3.8, trim: "brown" });
   gap(kit, c, e, w * 0.78, { wide: 3.4, high: 3.9, trim: "brown" });
+  for (const v of [57, 44.5, 31.5, 16.5, -11, -26.5, -42, -56.5]) {
+    kit.box([-0.45, v - 0.55, high + rise - 0.2], [0.45, v + 0.55, high + rise + 0.62], "boards/brown");
+    kit.fine(() => kit.gable([-0.5, v - 0.65, 0.5, v + 0.65], high + rise + 0.62, 0.22, { along: "v", over: 0.06, skin: "tarroof/tar", trim: "brown" }));
+  }
+  const slope = (u) => high + rise * (1 + u / (w / 2)) + 0.12;
+  for (const v of [30.6, 31.3]) kit.beam([-0.4, v, slope(-0.4)], [-5.2, v - 0.6, slope(-5.2)], 0.1, 0.14, "plain/iron");
+  kit.fine(() => { for (let u = -0.8; u > -5; u -= 0.45) kit.beam([u, 30.6 + (u + 0.4) * 0.125, slope(u)], [u, 31.3 + (u + 0.4) * 0.125, slope(u)], 0.06, 0.06, "plain/iron"); });
   // Platforms along the tracks.
   for (const k of [-1, 1]) kit.box([k < 0 ? -w / 2 - 2.6 : w / 2, -d / 2, -0.35], [k < 0 ? -w / 2 : w / 2 + 2.6, d / 2, -0.02], "deck/plank");
   const ring = [[1.6, d / 2], [12.4, d / 2], [12.4, 81.3], [9.2, 81.0], [0.5, 72.8]], g = kit.facade({ on: "clapboard", paint: "pinkbrick", trim: "white", window: "tall", first: 4, foot: "boards", bays: 2, ground: "same", lit: 0.6 });

@@ -92,6 +92,9 @@ def main():
                 bad.append(f"{r['id']}: spots")
         elif r['kind'] == 'growth':
             pass
+        elif r['kind'] == 'rail':
+            if 'line' not in r or not r.get('gauge') or 'level' not in r:
+                bad.append(f"{r['id']}: line, gauge or level")
         elif r['kind'] == 'deck':
             if r.get('stairs') and (len(r['line']) != 2 or len(r['level']) != 2):
                 bad.append(f"{r['id']}: stairs go straight from one level to another")

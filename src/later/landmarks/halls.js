@@ -7,10 +7,12 @@
 // Guessed: the back.
 //
 // turner-hall: the hall of the German gymnasts on Jefferson Street, built in 1886. Plan off
-// the map of 1893. One later photograph, taken from below on the street, shows the front at
-// a sharp angle. Its curves and its windows are drawn after that as well as one can.
+// the map of 1893. The front is measured in GY, up Jefferson Street from Third: five bays, a deep
+// cornice, and a hood that curves up to a point with nine balls along it. ET has the same line
+// from behind, and EP the height of its top. The words under the cornice cannot be read.
 import { register } from "./index.js";
 import { corners, onto, raised, volume } from "./public-parts.js";
+import { opening } from "./church-parts.js";
 
 // A wall of pieces with a round opening left out, for deep arches.
 function arched(kit, p, x0, x1, y0, y1, c, r, spring, skin) {
@@ -44,18 +46,23 @@ register("armory-hall", (raw) => raised(raw, 0.5, [0, -28.5], [[-12, -27.5], [12
   const top = eave + 3.7;
   for (const u of [-12.2, 12.2 - tw]) {
     const r = [u, f - 0.35, u + tw, f + tw - 0.35], path = corners(r), q = onto(kit, path[0], path[1]);
-    volume(kit, r, 0, top, { all: none, front: { ...side, every: 0, bays: 1, window: "sash", top: "tall", ground: u > 0 ? "door" : "same", door: 0 } });
-    kit.flat(path, top, "tinroof/tin");
-    kit.cornice(path, top - 1, { high: 1, out: 0.6, skin: trim, style: "bracket", every: 0.6 });
-    kit.fine(() => {
-      kit.band(path, top - 1.7, top - 1.5, 0.12, line);
-      kit.band(path, 3.7, 3.95, 0.12, line);
-      const c = tw / 2;
-      kit.arch(path[0], path[1], { at: c, foot: 4.4, wide: 1.7, high: 3.1, thick: 0.4, out: 0.2, skin: line, sides: 14 });
-      kit.plane([q(c - 1.1, top, 0.4), q(c + 1.1, top, 0.4), q(c, top + 1.1, 0.4)], line);
-      for (const [x, y] of path) kit.box([x - 0.25, y - 0.25, top], [x + 0.25, y + 0.25, top + 0.75], line);
+    const tower = (high) => volume(kit, r, 0, high, { all: none, front: { ...side, every: 0, bays: 1, window: "sash", top: "tall", ground: u > 0 ? "door" : "same", door: 0 } });
+    // In photograph CY of 1903 the towers no longer rise over the eave.
+    kit.during(1901, 3000, () => { tower(eave + 0.3); kit.flat(path, eave + 0.3, "tinroof/tin"); });
+    kit.during(0, 1901, () => {
+      tower(top);
+      kit.flat(path, top, "tinroof/tin");
+      kit.cornice(path, top - 1, { high: 1, out: 0.6, skin: trim, style: "bracket", every: 0.6 });
+      kit.fine(() => {
+        kit.band(path, top - 1.7, top - 1.5, 0.12, line);
+        kit.band(path, 3.7, 3.95, 0.12, line);
+        const c = tw / 2;
+        kit.arch(path[0], path[1], { at: c, foot: 4.4, wide: 1.7, high: 3.1, thick: 0.4, out: 0.2, skin: line, sides: 14 });
+        kit.plane([q(c - 1.1, top, 0.4), q(c + 1.1, top, 0.4), q(c, top + 1.1, 0.4)], line);
+        for (const [x, y] of path) kit.box([x - 0.25, y - 0.25, top], [x + 0.25, y + 0.25, top + 0.75], line);
+      });
+      kit.cylinder([u + c0(tw), f + 1.4], top, top + 3.6, 0.05, 0.03, { sides: 6, skin: "white" });
     });
-    kit.cylinder([u + c0(tw), f + 1.4], top, top + 3.6, 0.05, 0.03, { sides: 6, skin: "white" });
   }
   // The middle: a carriage way below, a balcony, a niche two floors high under an arch and
   // a stepped top with a gable and a flagstaff.
@@ -96,50 +103,55 @@ register("armory-hall", (raw) => raised(raw, 0.5, [0, -28.5], [[-12, -27.5], [12
 }));
 function c0(w) { return w / 2; }
 
-register("turner-hall", (raw) => raised(raw, 0.9, [0, -18], [[-8.5, -16.7], [10.3, -16.7], [10.3, 17], [-8.5, 17]], (kit) => {
-  const first = 4.4, eave = 9.4, rise = 4.8, trim = "tan", line = "plain/tan", rect = [-8.5, -16.7, 10.3, 17], w = 18.8;
-  const wall = kit.facade({ on: "clapboard", paint: "buff", trim, storeys: 2, first, window: "tall", every: 4.6, corners: true, foot: "stone", lit: 0.3 }), none = { ...wall, every: 0, bays: 0 };
-  volume(kit, rect, 0, eave, { all: wall, front: null, back: { ...wall, every: 0, bays: 3 } }, { roof: "gable", rise, over: 0.4, ends: [-0.2, 0.4], trim });
-  // The false front: five bays with pilasters, above them steps and a round top.
-  const a = [rect[0] - 0.2, rect[1] - 0.15], b = [rect[2] + 0.2, rect[1] - 0.15], l = w + 0.4, p = onto(kit, a, b), c = l / 2, sill = 10.3;
-  kit.wall(a, b, sill, { ...none, bays: 5, window: "tall", top: "round", ground: "same" });
-  const half = [[c, 0], [c, 0.4], [c - 1.7, 0.4], [c - 2, 1.9], [c - 3.6, 2.4], [c - 4, 3.5], ...Array.from({ length: 6 }, (_, i) => [4.3 * Math.cos(((i + 1) * Math.PI) / 14), 3.5 + 2.7 * Math.sin(((i + 1) * Math.PI) / 14)])];
-  const shape = [...half, [0, 6.2], ...half.map(([x, y]) => [-x, y]).reverse()];
-  kit.plane(shape.map(([x, y]) => p(c + x, sill + y)), "clapboard/buff");
-  kit.plane(shape.map(([x, y]) => p(c + x, sill + y, -0.3)).reverse(), "boards/weathered");
+register("turner-hall", (kit) => {
+  const eave = 9.4, rise = 4.15, trim = "tan", line = "plain/tan", rect = [-8.5, -16.7, 10.3, 16.3], w = 18.8, base = 10.5;
+  const wall = kit.facade({ on: "clapboard", paint: "buff", trim, storeys: 2, first: 4.4, window: "tall", every: 4.6, corners: true, foot: "stone", lit: 0.3 }), none = { ...wall, every: 0, bays: 0 };
+  volume(kit, rect, 0, eave, { all: wall, front: null, right: { ...none, paint: "weathered" }, back: { ...wall, every: 0, bays: 3 } }, { roof: "gable", rise, over: 0.4, ends: [-0.2, 0.4], trim });
+  // The west wall is dark and has a single window, in photographs EP and ET.
+  opening(kit, [10.3, -16.7], [10.3, 16.3], { x: 19.6, y: 0.7, w: 0.95, h: 3.1, trim: "white", ring: 0.1, bars: [2, 2] });
+  const a = [rect[0] - 0.2, rect[1] - 0.15], b = [rect[2] + 0.2, rect[1] - 0.15], l = w + 0.4, p = onto(kit, a, b), c = l / 2;
+  kit.wall(a, b, base, none);
+  // One side of the gable from its lip down to the cornice, with the clapboards behind it.
+  const curve = [[2.85, 12.95], [2.6, 12.65], [2.95, 12.4], [3.45, 12], [4.2, 11.35], [4.75, 11.05], [5.5, 10.85], [5.5, base]];
+  const shape = [[5.5, base], ...curve.slice(0, -1).reverse(), [0, 13.65], ...curve.slice(0, -1).map(([x, y]) => [-x, y]), [-5.5, base]];
+  kit.plane(shape.map(([x, y]) => p(c + x, y)), "clapboard/buff");
+  kit.plane(shape.map(([x, y]) => p(c + x, y, -0.3)).reverse(), "boards/weathered");
   for (let i = 1; i < shape.length; i++) {
-    const [g, h] = [shape[i - 1], shape[i]];
-    kit.quad(p(c + g[0], sill + g[1], 0.18), p(c + h[0], sill + h[1], 0.18), p(c + h[0], sill + h[1], -0.32), p(c + g[0], sill + g[1], -0.32), "tinroof/tin");
-    kit.fine(() => kit.beam(p(c + g[0], sill + g[1] - 0.12, 0.1), p(c + h[0], sill + h[1] - 0.12, 0.1), 0.2, 0.25, line));
+    const [g, h] = [shape[i - 1], shape[i]], at = (q, o, d = 0) => p(c + q[0], q[1] - d, o);
+    kit.quad(at(g, 0.6), at(h, 0.6), at(h, -0.32), at(g, -0.32), "tinroof/tin");
+    kit.quad(at(h, 0.6, 0.16), at(g, 0.6, 0.16), at(g, 0, 0.16), at(h, 0, 0.16), "plain/brown");
+    kit.quad(at(g, 0.6, 0.16), at(h, 0.6, 0.16), at(h, 0.6), at(g, 0.6), line);
   }
-  kit.cornice([a, b], sill - 0.5, { high: 0.8, out: 0.6, skin: trim, style: "bracket", every: 0.7, closed: false });
-  const ball = (x, y, r) => {
-    const [u, v] = p(x, 0, -0.1), z = sill + y;
-    kit.box([u - r * 0.9, v - r * 0.9, z], [u + r * 0.9, v + r * 0.9, z + r * 1.4], line);
-    kit.lathe([u, v], [[r * 0.4, z + r * 1.4], [r * 0.95, z + r * 2], [r * 0.95, z + r * 2.7], [r * 0.3, z + r * 3.3], [0.02, z + r * 4.2]], { sides: 10, skin: "tan" });
-  };
+  // The cornice, dark below, and the blocks at its corners and at the feet of the gable.
+  kit.cornice([a, b], base - 0.75, { high: 0.75, out: 0.65, skin: trim, style: "bracket", every: 0.9, closed: false });
+  const block = (x, y0, y1, h) => { const [q, r] = [p(c + x - h, 0, 0.3), p(c + x + h, 0, -0.35)]; kit.box([q[0], q[1], y0], [r[0], r[1], y1], line); };
+  for (const s of [-1, 1]) { block(s * 6.1, base, 11.15, 0.45); block(s * 9.35, base - 0.1, 10.75, 0.3); }
+  block(0, 13.3, 13.85, 0.4);
   kit.fine(() => {
-    for (const s of [-1, 1]) {
-      ball(c + s * (c - 0.5), 0.4, 0.32);
-      ball(c + s * (c - 2.6), 2.2, 0.3);
-      ball(c + s * 4.6, 3.6, 0.34);
+    // Balls that come to a point, each with a small one on top.
+    const ball = (x, y, r = 0.3) => kit.lathe(p(c + x, 0, 0).slice(0, 2), [[r * 0.35, y - 0.1], [r * 0.45, y + r * 0.5], [r, y + r * 1.4], [r * 0.95, y + r * 1.9], [r * 0.2, y + r * 2.6], [r * 0.15, y + r * 3.2], [r * 0.4, y + r * 3.6], [0.02, y + r * 4.2]], { sides: 8, skin: "tan" });
+    ball(0, 13.85);
+    for (const s of [-1, 1]) { ball(s * 2.6, 13.05); ball(s * 6.1, 11.15); ball(s * 9.35, 10.75); }
+    kit.cylinder(p(c - 0.15, 0, -0.1).slice(0, 2), 13.5, 18.5, 0.05, 0.03, { sides: 5, skin: "plain/white" });
+    // A small pointed hood on the middle of the cornice.
+    kit.plane([p(c - 1.1, base, 0.3), p(c + 1.1, base, 0.3), p(c, 11.25, 0.3)], line);
+    for (const s of [-1, 1]) { const q = [p(c + s * 1.25, base, 0.42), p(c, 11.35, 0.42), p(c, 11.35, 0), p(c + s * 1.25, base, 0)]; kit.plane(s < 0 ? q.reverse() : q, "tinroof/tin"); }
+    // Two bays of tall windows at each side, the upper ones over a panel, and plain boards in the middle.
+    for (const x of [-7.1, -4.5, 4.5, 7.1]) {
+      opening(kit, a, b, { x: c + x, y: 6.3, w: 0.95, h: 1.7, trim, ring: 0.12, bars: [1, 2] });
+      opening(kit, a, b, { x: c + x, y: 2.6, w: 0.95, h: 2.6, trim, ring: 0.12, bars: [1, 2] });
+      kit.bar(p, c + x - 0.6, c + x + 0.6, 5.2, 5.34, 0.12, line); kit.bar(p, c + x - 0.5, c + x + 0.5, 5.4, 6.15, 0.04, line);
     }
-    ball(c, 6.2, 0.38);
-    for (let i = 0; i <= 5; i++) {
-      const x = Math.min(l - 0.35, Math.max(0.35, (i * l) / 5));
-      kit.bar(p, x - 0.28, x + 0.28, 0, sill - 0.5, 0.16, line);
-      kit.bar(p, x - 0.4, x + 0.4, sill - 1, sill - 0.6, 0.24, line);
-    }
-    kit.bar(p, 0, l, first - 0.1, first + 0.25, 0.2, line);
-    kit.letters("TURN HALLE", [a[0] + 5, a[1]], [b[0] - 5, b[1]], sill + 1, 1.05, { ink: "brown", out: 0.08 });
-    kit.arch(a, b, { at: c, foot: sill + 2.9, wide: 1.5, high: 1.9, thick: 0.3, out: 0.12, skin: line });
-    kit.bar(p, c - 0.6, c + 0.6, sill + 3, sill + 4.2, 0.05, "plain/black");
-    // The great door in the middle.
-    kit.bar(p, c - 1.45, c + 1.45, 0, 2.6, 0.18, "plain/brown");
-    kit.plane(Array.from({ length: 11 }, (_, i) => p(c + 1.45 * Math.cos((i * Math.PI) / 10), 2.6 + 1.3 * Math.sin((i * Math.PI) / 10), 0.18)), "plain/black");
-    kit.arch(a, b, { at: c, foot: 0, wide: 2.9, high: 4, thick: 0.4, out: 0.3, skin: line, sides: 14 });
+    for (const x of [-2.35, 2.15]) kit.bar(p, c + x, c + x + 0.2, 0, base - 0.8, 0.1, line);
+    // Jefferson Street climbs along the front, to the height of the sill of the door.
+    kit.bar(p, 0, l, 1.45, 1.6, 0.1, line);
+    // The way in, tall and dark with round shoulders, under a flat hood.
+    kit.bar(p, c - 2.4, c + 2.4, 5.4, 5.65, 0.45, line);
+    kit.plane([[-1.6, 1.8], [1.6, 1.8], [1.6, 4.5], [1.45, 4.9], [1.05, 5.2], [-1.05, 5.2], [-1.45, 4.9], [-1.6, 4.5]].map(([x, y]) => p(c + x, y, 0.03)), "plain/black");
+    for (const x of [-1.75, 1.6]) kit.bar(p, c + x, c + x + 0.15, 1.6, 5.35, 0.12, line);
+    kit.bar(p, c - 8.2, c - 5.3, 5.3, 6.1, 0.5, "plain/black"); kit.letters("LODGING", p(c - 8.05, 0, 0.5).slice(0, 2), p(c - 5.45, 0, 0.5).slice(0, 2), 5.68, 0.32, { ink: "white", out: 0.03, font: 0 });
   });
-  kit.steps([a[0] + c, a[1]], [0, -1], { wide: 3.6, skin: "plank" });
-  volume(kit, [-8.5, 17, 10.3, 18.6], 0, 3.4, { all: { ...none, storeys: 1, first: 0 }, front: null }, { roof: "flat" });
-  for (const v of [-4, 9]) kit.chimney([-7.6, v], eave, eave + 3.4);
-}));
+  kit.box([-0.9, a[1] - 1, 0.4], [2.7, a[1], 1.7], "deck/plank");
+  volume(kit, [-8.5, 16.3, 10.3, 17.9], 0, 3.4, { all: { ...none, storeys: 1, first: 0 }, front: null }, { roof: "flat" });
+  for (const v of [-6, 7]) kit.chimney([-7.6, v], eave, eave + 3.4);
+});

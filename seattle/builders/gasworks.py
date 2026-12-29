@@ -6,14 +6,17 @@ from random import Random
 from seattle.builders.pioneer_place import world, local, angle
 from seattle import trees
 from seattle.builders.mill_hill import smooth
+from seattle.builders import king_street_1880 as king
 
 # Replace this part of the Beacon Hill relief with walkable shore.
 L,R,B,T=-270,78,-1168,-944
 DECK=-52.60
-# Holder house, long gable, furnace house, lean-to, separate bunker.
-parts=[(433,-300,14.4,14.4),(450,-302,15,8.1),(465,-303,11,9.4),
-       (465,-309.3,11,3.2),(451,-318,8.2,12.6)]
-lots=[[*world(u,v),w,d,angle] for u,v,w,d in parts]
+# Holder house, then the sheds of king_street_1880.py: a low one on the piles before it,
+# the furnace house, the long shed and its lean-to.
+def lots():
+    # The sheds ask for the ground of the bake, which is not there before town.py has worked it out.
+    return [[*world(433,-300),14.4,14.4,angle],*[list(q) for b in king.gas_houses() for q in b.footprints()]]
+
 # The connecting planks run down the beach. A cargo berth projects south.
 decks=[(420,475,-312,-286),(445,475,-328,-312),(431,475,-336,-328),
        (409,420,-291,-286),(409,414,-286,-264)]
@@ -47,8 +50,9 @@ def shore(t):
 
 def build(t):
     shore(t)
-    t.footprints.extend(lots)
-    t.place['boxes'].extend(lots[1:])
+    ours=lots()
+    t.footprints.extend(ours)
+    t.place['boxes'].extend(ours[1:])
     # Follow the facets of the holder instead of blocking its square lot.
     for i in range(4):
         t.place['boxes'].append([*world(433,-300),13.35,5.55,angle+i*pi/4])
@@ -120,7 +124,11 @@ def build(t):
         return r*cos(a),r*sin(a),z
     for i in range(N):
         face(24,rim(i,7.2,0),rim(i+1,7.2,0),rim(i+1,7.2,4.35),rim(i,7.2,4.35))
+        king.boards(t,xyz(*rim(i,7.23,0))[:2],xyz(*rim(i+1,7.23,0))[:2],DECK,DECK+4.35,DECK+4.35,[8,16],i,.4)
         face(15,rim(i,7.66,4.32),rim(i+1,7.66,4.32),(0,0,8.95))
+        def slope(k,q):return tuple(c*(1-q)+e*q for c,e in zip(rim(k,7.66,4.34),(0,0,8.97)))
+        for q0,q1,ink in ((0,.34,18),(.34,.67,21),(.67,1,17)):
+            t.face(48,*[(*xyz(*slope(k,q)),round(40+60*q),0 if k==i else 200,ink) for k,q in ((i,q0),(i+1,q0),(i+1,q1),(i,q1))])
         rod(16,rim(i,7.66,4.32),rim(i+1,7.66,4.32),.14)
         rod(16,rim(i,7.66,4.33),(0,0,8.98),.062)
         rod(16,rim(i,7.23,0),rim(i,7.23,4.36),.116)
@@ -128,68 +136,12 @@ def build(t):
         for z in [.18,3.94]:rod(16,rim(i,7.29,z),rim(i+1,7.29,z),.10)
         a,b=cos(i*pi/4),sin(i*pi/4)
         if i==1:door(6.66*a,6.66*b,a,b,1.47,2.36)
-        else:window(6.66*a,6.66*b,1.85,.85,1.46,a,b)
         tile()
     rod(13,(0,0,8.84),(0,0,9.19),.29,8)
 
-    def gable(dx,dy,eave,rise,wall):
-        a,b=dx/2,dy/2
-        box(wall,0,0,0,dx,dy,eave)
-        box(16,0,0,.06,dx+.18,dy+.18,.23)
-        for s in (-1,1):
-            face(wall,(s*a,-b,eave),(s*a,b,eave),(s*a,0,eave+rise))
-            face(15,(-a-.34,0,eave+rise),(-a-.34,s*(b+.4),eave-.08),
-                 (a+.34,s*(b+.4),eave-.08),(a+.34,0,eave+rise))
-            box(16,0,s*(b+.4),eave-.21,dx+.8,.16,.2)
-            for f in (-1,1):
-                box(16,f*a,s*b,0,.17,.17,eave)
-                rod(16,(s*(a+.34),f*(b+.4),eave-.09),(s*(a+.34),0,eave+rise),.114)
-        box(16,0,0,eave+rise-.028,dx+.82,.2,.14)
-        tile(1)
-    frame(450,-302)
-    gable(15,8.1,4.08,2.01,20)
-    door(-7.5,0,-1,0)
-    window(-7.5,0,4,.72,1.03,-1,0)
-    for s in [-1,1]:
-        door(0,4.05*s,0,s,2.36)
-        for x in [-5,-2.84,3.75,5.74]:window(x,4.05*s,1.31,.96,1.79,0,s,8 if x==3.75 else 6)
-
-    frame(465,-303)
-    gable(11,9.4,4.68,2.16,22)
-    # Raised ventilator, shed on the water side, and a stepped stack.
-    tile()
-    box(5,0,0,6.42,6.7,2.2,1.44)
-    for s in (-1,1):
-        face(15,(-3.66,0,8.5),(3.66,0,8.5),(3.66,s*1.36,7.8),(-3.66,s*1.36,7.8))
-        face(23,(s*3.35,-1.1,7.85),(s*3.35,1.1,7.85),(s*3.35,0,8.5))
-        for i in range(8):box(16,i*.94-3.29,s*1.11,6.45,.092,.13,1.4)
-        for i in range(4):box(23,0,s*1.12,6.67+i*.29,6.75,.18,.105)
-    box(23,0,-6.3,0,11,3.2,3.1)
-    face(15,(-5.8,-4.7,4.42),(5.8,-4.7,4.42),(5.8,-8.2,3.05),(-5.8,-8.2,3.05))
-    for s in (-1,1):
-        face(23,(s*5.5,-4.7,4.42),(s*5.5,-4.7,3.1),(s*5.5,-7.9,3.1))
-    for z,w,h,m in [(0,1.84,4.9,17),(4.9,1.41,4.0,17),(8.9,1.59,.24,17),
-                    (9.14,1.75,.24,17),(9.38,1.51,.32,17),(9.70,1.18,.024,5)]:
-        box(m,-4.42,-.67,z,w,w,h)
-    tile(1)
-    for x in (-3.74,3.74):window(x,4.7,1.42,1.24,2.06,0,1,8)
-    door(0,4.7,0,1,3.55,3.52)
-    door(-1.8,-7.9,0,-1,2.26,2.55)
-    window(2.9,-7.9,1.2,1.12,1.33,0,-1,8)
-    door(5.5,0,1,0)
-    for k in range(2):
-        y=2.78+.32*k
-        rod(13,(-5.6,y,1.14),(-7.6,y,1.14),.11,8)
-        rod(13,(-7.6,y,1.14),(-7.6,y,.18),.11,8)
-        rod(13,(-7.6,y,.18),(-8.1,y,.18),.11,8)
-
-    # Coal house, framed openings and low bins on the landing.
-    frame(451,-318,pi/2)
-    gable(12.6,8.2,3.49,1.88,23)
-    for s in (-1,1):
-        door(s*6.3,0,s,0,3.73,3.26)
-        for i in range(-5,6,2):box(16,i,s*4.12,0,.17,.14,3.49)
-    for u,v,w,d in [(464,-319,6.3,4.3),(469,-325,4,3.34)]:
+    for b in king.gas_houses():b.draw(t)
+    # Low bins of coal on the landing, behind the sheds in AS.
+    for u,v,w,d in [(470.6,-314,4.3,6.3),(469,-325,4,3.34)]:
         frame(u,v)
         t.place['boxes'].append([X,Y,w,d,angle])
         for s in (-1,1):
@@ -201,7 +153,7 @@ def build(t):
             x,y=rng.uniform(-.43,.43)*w,rng.uniform(-.42,.42)*d
             z=1.43-.62*hypot(x/w,y/d)
             rod(5,(x,y,.91),(x+.16,y+.09,z+rng.uniform(-.13,.23)),rng.uniform(.17,.39),5)
-    for u,v in [(442,-307),(442,-308),(456,-307.32),(458,-301),(448,-325.4)]:
+    for u,v in [(442,-307),(442,-308),(463.6,-307.3),(458,-299),(448,-325.4)]:
         frame(u,v)
         tile(1)
         rod(22,(0,0,0),(0,0,1),.37,12)

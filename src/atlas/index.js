@@ -5,6 +5,7 @@ import { during } from "../approach.js";
 import { h, svg } from "../dom.js";
 import { boxOf, stands } from "../footprints.js";
 import { TWICE, across, loadPrecision, quality } from "../precision/load.js";
+import { loadMarks } from "../survey/marks.js";
 import { BANDS, words } from "../precision/scale.js";
 import { findPlace, landmarks, placeNames } from "../places.js";
 import { keyOf, plain, ranked } from "../search.js";
@@ -129,7 +130,7 @@ export function townMap({ city, photos, town, plan, site: siteOf, corner, photo,
   }
   // ---- how well a place is known
   // The build has worked it out, see src/precision. Most who open the map never ask.
-  const learn = () => loadPrecision().then((found) => (known = found));
+  const learn = () => Promise.all([loadPrecision(), loadMarks()]).then(([found]) => (known = found));
   const SHARE = "The dashed outline should hold it about six times in seven";
   // Draw where a point or a camera may be, close enough to make it out.
   function outline(doubt) {

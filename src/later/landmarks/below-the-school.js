@@ -25,6 +25,13 @@ export function house(draw) {
       const t = {
         kit, X, Y, Z, paint, trim, P: (x, y) => [X(x), Y(y)],
         plain: kit.facade({ on: "clapboard", paint, trim, bays: 0, belts: false, corners: true, foot: "boards" }),
+        // The south wall of a gable. The ordinary wall has a board across it at the height of the eave, and these had none.
+        bare: kit.facade({ on: "clapboard", paint, trim, bays: 0, belts: false, corners: false, foot: "boards" }),
+        edges: (x0, x1, y, eave) => kit.fine(() => {
+          const p = kit.onWall([X(x0), Y(y)], [X(x1), Y(y)]), w = x1 - x0;
+          for (const x of [0, w - 0.13]) kit.bar(p, x, x + 0.13, 0, Z(eave) - 0.04, 0.03, "plain/" + trim, { top: false, under: false });
+          kit.bar(p, 0, w, -0.02, 0.2, 0.045, "plain/" + trim, { ends: false });
+        }),
         // Walls that no photograph shows get the ordinary windows.
         guess: (storeys, wide, first) => kit.facade({ on: "clapboard", paint, trim, storeys, first: first ?? 3, bays: Math.max(1, Math.round(wide / 3)), window: "cottage", corners: true, foot: "boards", lit: 0.3 }),
         part: (x0, y0, x1, y1, eave, ridge, more) => mass({ at: [X((x0 + x1) / 2), Y((y0 + y1) / 2)], size: [x1 - x0, y1 - y0], high: Z(eave), rise: ridge - eave, trim, over: 0.45, ...more }),
@@ -127,10 +134,11 @@ register("yard-shed", (kit, record) => {
 
 // 614 Madison. A steep gable to the street, a wing to the east with a roof of the same height,
 // and a porch that runs past the corner.
-register("madison-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, stack, lean, deck, posts }) => {
+register("madison-614", house(({ kit, X, Y, Z, P, trim, plain, bare, edges, guess, part, south, west, stack, lean, deck, posts }) => {
   const front = part(229.9, -211.8, 235, -204.2, 22.65, 25.65, { ridge: "in", storeys: 2, over: 0.45 });
   const wing = part(232.6, -208.9, 240.1, -204.1, 22.65, 25.5, { ridge: "across", storeys: 2, over: 0.4 });
-  kit.body([front, wing], { dress: (s) => (s.side === "front" || s.side === "left" ? plain : guess(2, s.long, 2.9)) });
+  kit.body([front, wing], { dress: (s) => (s.side === "front" && s.mass === front ? bare : s.side === "front" || s.side === "left" ? plain : guess(2, s.long, 2.9)) });
+  edges(229.9, 235, -211.8, 22.65);
   south(-211.8, 232.35, 21.95, 23.5, 0.85, { bars: [3, 4], hood: 0.12 });
   south(-211.8, 231.42, 18.95, 20.6, 0.85, { bars: [2, 2] });
   south(-211.8, 233.45, 18.9, 20.6, 0.85, { bars: [2, 2] });
@@ -142,18 +150,26 @@ register("madison-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, sout
   posts([[229.95, -213.6], [232.7, -213.6], [235.75, -213.6]], 18.7, 20.8, 0.15);
   door(kit, P(235, -211.8), P(235, -208.9), { x: 1.4, w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
   // The roof over the door of the wing.
-  lean(236.3, -210.3, 240, -208.9, 20.85, 21.35, "back", { skin: "boards/weathered" });
-  posts([[236.4, -210.2], [239.9, -210.2]], 18.2, 20.8);
+  lean(237.4, -210.3, 240, -208.9, 20.85, 21.15, "back", { skin: "boards/weathered" });
+  posts([[237.5, -210.2], [239.9, -210.2]], 18.2, 20.8);
   door(kit, P(236, -208.9), P(240, -208.9), { x: 2.4, w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
   // The summer kitchen at the back, one storey. Its pale roof falls to the alley.
   kit.block({ at: P(229.75, -203.1), size: [6.1, 3.8], high: Z(20.35), rise: 1.1, roof: "lean", up: "right", trim, over: 0.3, skin: "boards/weathered", storeys: 1, facades: { front: guess(1, 4), back: guess(1, 4), left: plain, right: null } });
-  stack(233.2, -206.4, 25.2, 26.45);
-  stack(237.3, -206.4, 25.2, 26.45);
+  stack(232.8, -206.4, 25.2, 26.5, { wide: 0.38, deep: 0.38, skin: "brick/brown" });
+  stack(237.25, -206.4, 25.2, 26.4, { wide: 0.34, deep: 0.34, skin: "brick/brown" });
+  // The drying ground behind the garden gate: two posts with lines, and a crossed post.
+  posts([[241.8, -210.3]], 18.3, 20.25, 0.16);
+  posts([[247.2, -200.3], [249.1, -201.2]], 17.6, 19.05, 0.14);
+  kit.fine(() => {
+    kit.beam([X(240.95), Y(-210.3), Z(20.07)], [X(243.05), Y(-210.3), Z(20.25)], 0.09, 0.09, "plain/weathered");
+    for (const z of [18.95, 18.6]) kit.beam([X(247.2), Y(-200.3), Z(z)], [X(249.1), Y(-201.2), Z(z - 0.08)], 0.025, 0.025, "plain/weathered");
+  });
 }));
 
 // 1005 1/2 Seventh, behind the garden trees. One roof from south to north.
-register("seventh-1005-half", house(({ kit, Z, P, trim, plain, guess, part, south, lean }) => {
-  kit.body([part(229.9, -197.5, 235, -187.9, 22.3, 24.3, { ridge: "in", storeys: 2, over: 0.4 })], { dress: (s) => (s.side === "front" || s.side === "left" ? plain : guess(2, s.long, 2.8)) });
+register("seventh-1005-half", house(({ kit, Z, P, trim, plain, bare, edges, guess, part, south, lean }) => {
+  kit.body([part(229.9, -197.5, 235, -187.9, 22.3, 24.3, { ridge: "in", storeys: 2, over: 0.4 })], { dress: (s) => (s.side === "front" ? bare : s.side === "left" ? plain : guess(2, s.long, 2.8)) });
+  edges(229.9, 235, -197.5, 22.3);
   south(-197.5, 232.45, 22.5, 23.3, 0.85, { bars: [4, 2], hood: 0.14 });
   south(-197.5, 231.3, 18.6, 20.2, 0.8);
   door(kit, P(229.9, -197.5), P(235, -197.5), { x: 3.5, w: 0.85, h: 2, light: 0.3, trim, paint: "brown" });
@@ -164,11 +180,18 @@ register("seventh-1005-half", house(({ kit, Z, P, trim, plain, guess, part, sout
 
 // 615 Spring. A gable to the garden, a wing across, and a lower wing that runs south with a
 // porch along its east side.
-register("spring-615", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, stack, lean, deck, posts }) => {
+register("spring-615", house(({ kit, X, Y, Z, P, trim, plain, bare, edges, guess, part, south, west, stack, lean, deck, posts }) => {
   const main = part(232.1, -164.6, 238.6, -155.9, 21.6, 23.45, { ridge: "in", storeys: 2, over: 0.45 });
   const wing = part(238.6, -164.2, 241.2, -156.3, 21.4, 23.35, { ridge: "across", storeys: 2, over: 0.4 });
-  const tail = part(234.4, -173.9, 239.2, -164.6, 20.8, 22.35, { ridge: "in", storeys: 1, over: 0.4 });
-  kit.body([main, wing, tail], { dress: (s) => (s.side === "front" ? plain : guess(s.mass === tail ? 1 : 2, s.long, 3)) });
+  const tail = part(234.4, -173.9, 239.2, -168.9, 20.8, 22.35, { ridge: "in", storeys: 1, over: 0.4 });
+  const dress = (s) => (s.side === "front" ? (s.mass === wing ? plain : bare) : guess(s.mass === tail ? 1 : 2, s.long, 3));
+  kit.body([main, wing], { dress: (s) => (s.mass === wing && s.side === "left" ? null : dress(s)) });
+  // Low, between the house and the tail. BY sees over it to the gable.
+  kit.block({ at: P(238.6, -166.75), size: [5.6, 4.3], high: Z(19.6), rise: 0.5, roof: "lean", up: "back", trim, over: 0.1, storeys: 1, facades: { front: null, back: null, left: plain, right: guess(1, 4.3) } });
+  // On its own, or the ridge of the house would run on over its lower roof.
+  kit.body([tail], { dress: (s) => (s.side === "back" ? null : dress(s)) });
+  edges(232.1, 238.6, -164.6, 21.6);
+  edges(234.4, 239.2, -173.9, 20.8);
   south(-164.6, 235.38, 20.95, 22.4, 0.95, { bars: [2, 2], hood: 0.14 });
   // A ladder in the fruit tree before the gable.
   kit.fine(() => {
@@ -178,27 +201,28 @@ register("spring-615", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
   });
   south(-164.6, 233.2, 17.3, 19, 0.85);
   south(-173.9, 236.8, 17.6, 19.3, 0.85);
-  lean(239.2, -173.9, 241.3, -165, 19.95, 20.75, "left");
-  deck(239.2, -173.9, 241.3, -165, 16.75);
-  posts([[241.2, -173.8], [241.2, -170.9], [241.2, -168], [241.2, -165.1]], 16.75, 19.95);
+  lean(239.2, -173.9, 241.3, -168.9, 19.95, 20.75, "left");
+  deck(239.2, -173.9, 241.3, -168.9, 16.75);
+  posts([[241.2, -173.8], [241.2, -171.4], [241.2, -169]], 16.75, 19.95);
   stack(236.1, -158.4, 23.1, 24.65, { wide: 0.7 });
   stack(237.5, -170, 21.9, 23.1);
 }));
 
 // 614 Spring. The narrow gable has a porch beside it under the same roof, and a wing goes back
 // to the alley.
-register("spring-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, stack, lean, deck, posts }) => {
-  const front = part(230.9, -112.2, 234.55, -104.4, 17.6, 19.25, { ridge: "in", storeys: 2, over: 0.4, roof: "none" });
-  const back = part(227.5, -108.7, 234.55, -102.6, 17.7, 19.6, { ridge: "across", storeys: 2, over: 0.45 });
-  kit.body([front, back], { dress: (s) => (s.side === "front" ? plain : guess(2, s.long, 2.7)) });
-  kit.wall(P(230.9, -112.2), P(234.55, -112.2), 0.02, plain, { from: Z(17.6), foot: 0, gable: 1.55, relief: false });
+register("spring-614", house(({ kit, X, Y, Z, P, trim, plain, bare, edges, guess, part, south, west, stack, lean, deck, posts }) => {
+  const front = part(230.9, -112.2, 234.55, -103.5, 17.6, 19.25, { ridge: "in", storeys: 2, over: 0.4, roof: "none" });
+  kit.body([front], { dress: (s) => (s.side === "front" ? bare : s.side === "left" ? plain : guess(2, s.long, 2.7)) });
+  kit.wall(P(230.9, -112.2), P(234.55, -112.2), 0.02, bare, { from: Z(17.6), foot: 0, gable: 1.55, relief: false });
+  kit.wall(P(234.55, -103.5), P(230.9, -103.5), 0.02, bare, { from: Z(17.6), foot: 0, gable: 1.55, relief: false });
+  edges(230.9, 234.55, -112.2, 17.6);
   // Steep to the west, longer and flatter to the east, where it covers the porch.
   const roof = (y0, y1) => {
     kit.plane([[X(230.45), Y(y1), Z(17.35)], [X(230.45), Y(y0), Z(17.35)], [X(232.7), Y(y0), Z(19.25)], [X(232.7), Y(y1), Z(19.25)]], SHINGLE);
     kit.plane([[X(234.9), Y(y0), Z(17.35)], [X(234.9), Y(y1), Z(17.35)], [X(232.7), Y(y1), Z(19.25)], [X(232.7), Y(y0), Z(19.25)]], SHINGLE);
     kit.plane([[X(237.5), Y(y0), Z(16.75)], [X(237.5), Y(y1), Z(16.75)], [X(234.9), Y(y1), Z(17.35)], [X(234.9), Y(y0), Z(17.35)]], SHINGLE);
   };
-  roof(-112.65, -105.4);
+  roof(-112.65, -103.2);
   kit.fine(() => {
     for (const [a, b] of [[[230.45, 17.3], [232.7, 19.2]], [[232.7, 19.2], [234.9, 17.3]], [[234.9, 17.3], [237.5, 16.7]]]) kit.beam([X(a[0]), Y(-112.6), Z(a[1])], [X(b[0]), Y(-112.6), Z(b[1])], 0.08, 0.2, "plain/" + trim, { ends: false });
     kit.beam([X(237.42), Y(-112.6), Z(16.65)], [X(237.42), Y(-105.4), Z(16.65)], 0.08, 0.18, "plain/" + trim);
@@ -211,18 +235,20 @@ register("spring-614", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
   door(kit, P(234.55, -112.2), P(234.55, -105.4), { x: 2.6, y: Z(14.2), w: 0.85, h: 2, light: 0.2, trim, paint: "brown" });
   kit.wall(P(237.4, -105.4), P(234.55, -105.4), Z(16.9), plain);
   kit.steps(P(235.2, -112.2), [0, -1], { wide: 1.2, top: Z(14.15), skin: "plank", sides: trim });
-  kit.block({ at: P(232.3, -101.2), size: [4.6, 2.8], high: Z(16.6), rise: 0.8, roof: "lean", up: "front", trim, storeys: 1, facade: guess(1, 4) });
-  stack(229.5, -105.7, 19, 20.5);
+  kit.block({ at: P(232.8, -101.6), size: [3.5, 3.8], high: Z(16.4), rise: 0.9, roof: "lean", up: "front", trim, storeys: 1, facade: guess(1, 4) });
 }));
 
 // 704 Spring, in its garden behind a board fence. A small house with a roof of its own, and a
 // broad veranda on the two sides toward the streets.
 register("spring-704", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south, west, stack, lean, deck, posts }) => {
-  kit.body([part(299.9, -122.1, 307, -117.4, 14.75, 16.3, { ridge: "across", storeys: 1, over: 0.35 }), part(307, -122.1, 310.7, -115.2, 14.2, 15.3, { roof: "hip", storeys: 1, over: 0.3 })], { dress: (s) => (s.side === "front" || s.side === "left" ? plain : guess(1, s.long)) });
-  // Its roof slopes to the south and the west and meets at the corner.
+  const dress = (s) => (s.side === "front" || s.side === "left" ? plain : guess(1, s.long));
+  kit.body([part(299.9, -122.1, 307, -117.4, 14.75, 16.3, { ridge: "across", storeys: 1, over: 0.35 })], { dress });
+  // Lower, so that the verge of the front roof stands clear as in BY.
+  kit.body([part(307, -122.1, 310.4, -115.2, 13.95, 14.65, { roof: "hip", storeys: 1, over: 0.25 })], { dress });
+  // The pale roof of the porch slopes to the south and the west and meets at the corner.
   const o = [297.5, -124.4], i = [299.9, -122.1], low = 14.05, high = 14.6, far = [306.9, -116.6];
-  kit.plane([[X(o[0]), Y(o[1]), Z(low)], [X(far[0]), Y(o[1]), Z(low)], [X(far[0]), Y(i[1]), Z(high)], [X(i[0]), Y(i[1]), Z(high)]], SHINGLE);
-  kit.plane([[X(o[0]), Y(far[1]), Z(low)], [X(o[0]), Y(o[1]), Z(low)], [X(i[0]), Y(i[1]), Z(high)], [X(i[0]), Y(far[1]), Z(high)]], SHINGLE);
+  kit.plane([[X(o[0]), Y(o[1]), Z(low)], [X(far[0]), Y(o[1]), Z(low)], [X(far[0]), Y(i[1]), Z(high)], [X(i[0]), Y(i[1]), Z(high)]], "boards/weathered");
+  kit.plane([[X(o[0]), Y(far[1]), Z(low)], [X(o[0]), Y(o[1]), Z(low)], [X(i[0]), Y(i[1]), Z(high)], [X(i[0]), Y(far[1]), Z(high)]], "boards/weathered");
   kit.fine(() => kit.eaves([P(o[0], far[1]), P(...o), P(far[0], o[1])], Z(low), { trim, deep: 0.14, over: 0, closed: false }));
   deck(297.7, -124.2, 306.8, -122.1, 12.35);
   deck(297.7, -122.1, 299.9, -116.8, 12.35);
@@ -237,27 +263,29 @@ register("spring-704", house(({ kit, X, Y, Z, P, trim, plain, guess, part, south
 // 1104 to 1110 Seventh, two double houses of one builder. Each has two steep dormers over a
 // porch along the whole front. y is the middle of the house.
 register("seventh-double", house(({ kit, X, Y, Z, P, trim, plain, guess, part, west, stack, deck, posts }, record) => {
-  const y = record.at[1], half = 4.2, x0 = 290.4, x1 = 300.6, base = record.floor;
+  const y = record.at[1], half = 4.2, x0 = 291.65, x1 = 298.4, base = record.floor;
   const lift = (z) => z + base - 11.6;
-  kit.body([part(x0, y - half, 297.6, y + half, lift(15.35), lift(17.3), { ridge: "across", storeys: 2, over: 0.4 }), part(297.6, y - half, x1, y + half, lift(15.3), lift(16.8), { ridge: "across", storeys: 1, over: 0.4 })], { dress: (s) => (s.side === "left" ? plain : guess(s.mass.storeys, s.long, 2.7)) });
+  const dress = (s) => (s.side === "left" ? plain : guess(s.mass.storeys, s.long, 2.7));
+  kit.body([part(x0, y - half, 297, y + half, lift(15.35), lift(17.3), { ridge: "across", storeys: 2, over: 0.4 })], { dress });
+  kit.body([part(297, y - half, x1, y + half, lift(15.3), lift(16.85), { ridge: "across", storeys: 1, over: 0.4 })], { dress: (s) => (s.side === "left" ? null : dress(s)) });
   for (const s of [-1, 1]) {
-    const c = y + s * 1.9, w = 1.35, f = x0 - 0.75, e = lift(14.95);
+    const c = y + s * 1.9, w = 1.35, f = x0 - 0.75, e = lift(15.15);
     // The gable stands out over the porch roof.
     kit.wall(P(f, c + w), P(f, c - w), e - lift(13.5), plain, { from: Z(lift(13.5)), foot: 0, gable: 1.4 });
     kit.wall(P(x0, c + w), P(f, c + w), e - lift(13.5), plain, { from: Z(lift(13.5)), foot: 0, relief: false });
     kit.wall(P(f, c - w), P(x0, c - w), e - lift(13.5), plain, { from: Z(lift(13.5)), foot: 0, relief: false });
     kit.gable([X(f), Y(c - w), X(x0 + 1.2), Y(c + w)], Z(e), 1.4, { along: "u", over: 0.35, ends: [0.45, 0], trim, skin: SHINGLE });
-    west(f, c, lift(14.05), lift(15.65), 0.8, { bars: [1, 2] });
+    west(f, c, lift(14.4), lift(15.9), 0.8, { bars: [1, 2] });
   }
   // The porch, with the doors of the two dwellings side by side.
-  const px = 288.5, pz = lift(11.55);
+  const px = 289.8, pz = lift(11.55);
   kit.lean([X(px), Y(y - half), X(x0), Y(y + half)], Z(lift(13.4)), Z(lift(13.95)), { up: "right", over: 0.25, trim, skin: SHINGLE });
   deck(px, y - half, x0, y + half, pz);
   posts([-4.1, -2.75, -1.35, 0, 1.35, 2.75, 4.1].map((d) => [px + 0.1, y + d]), pz, lift(13.35));
   for (const d of [-3, 3]) west(x0, y + d, lift(12.1), lift(13.3), 0.8);
   for (const d of [-0.8, 0.8]) door(kit, P(x0, y + d + 1), P(x0, y + d - 1), { x: 1, y: Z(lift(11.6)), w: 0.8, h: 1.8, light: 0, trim, paint: "brown" });
   for (const d of [-0.8, 0.8]) kit.steps(P(px, y + d), [-1, 0], { wide: 1.1, top: Z(pz) - 0.03, skin: "plank", sides: trim });
-  stack(295.4, y, lift(17), lift(17.7), { wide: 0.45, deep: 0.45 });
+  stack(295.3, y, lift(17), lift(17.7), { wide: 0.3, deep: 0.3 });
 }));
 
 // 724 Seneca. A square house of two storeys with a low hipped roof and three chimneys, at the

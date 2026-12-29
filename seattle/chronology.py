@@ -327,11 +327,11 @@ def shown(x, y):
 def felled(x, y):
     """When a building took the place of a tree."""
     from seattle import later
-    if later.burnt(x, y):
-        return FIRE
     open_by = [r['start'] for r, ring in bare() if ring.contains(Point(x, y))]
     if open_by:
         return min(open_by)
+    if later.burnt(x, y):
+        return FIRE
     for year, when in ((1888, (1884.6+1888.27)/2), (1893, (1888.27+1893.5)/2)):
         for lot in later.near(maps(year), (x, y), 3):
             if (lot['low']-1 <= (x, y)).all() and (lot['high']+1 >= (x, y)).all():
@@ -460,8 +460,14 @@ def apply(info):
             end = FIRE
         # What stands on the last map has END. A later end is a known one, as in span() of src/time.js.
         thing['life'] = [start, None if end is None or END <= end < 1895 else end]
-    foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if row[0] not in ('Stump', 'Log')
-               and (row[0] != 'Snag' or shown(*row[1:3])) and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
+    foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if (row[0] not in ('Stump', 'Log', 'Snag') or shown(*row[1:3]))
+               and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
+    # The viewer knows a tree by its spot, so what stands on one spot falls together.
+    spot = lambda i: tuple(info['foliage'][i][1:3])
+    first = {}
+    for i, when in foliage:
+        first[spot(i)] = min(when, first.get(spot(i), when))
+    foliage = [[i, first[spot(i)]] for i, _ in foliage]
     raw = gzip.decompress((PUBLIC/'grounds.bin').read_bytes())
     trees = json.loads(raw[:raw.index(b'\n')])['trees']
     campus = [[t[1], t[2], when] for t in trees if (when := felled(*t[1:3]))]
