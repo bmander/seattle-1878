@@ -236,14 +236,11 @@ register("fremont-planing-mill", (kit, record, plan) => {
     kit.quad(on(0, 0, -1), on(d, 0, -1), on(d, high - 1.1, -1), on(0, high - 1.1, -1), "plain/black");
     kit.fine(() => { for (const x of [0.13, d / 3, (2 * d) / 3, d - 0.13]) kit.bar(on, x - 0.13, x + 0.13, kit.ground(p[0], p[1]) - 0.2, high - 1.1, 0.02, "timber/pile"); });
   }
-  // Seven small vents along the ridge, seen from the lake.
-  kit.fine(() => {
-    for (let i = 0; i < 7; i++) {
-      const u = -w / 2 + 1.5 + ((w - 3) * i) / 6;
-      kit.box([u - 0.28, -0.28, m.top - 0.3], [u + 0.28, 0.28, m.top + 0.62], "boards/weathered");
-      kit.box([u - 0.36, -0.36, m.top + 0.62], [u + 0.36, 0.36, m.top + 0.7], "plain/weathered", { under: true });
-    }
-  });
+  // Seven small vents along the ridge, seen from the lake, where the photograph of 1892 has them.
+  for (const k of [0.09, 0.23, 0.35, 0.46, 0.6, 0.775, 0.925]) {
+    const u = w / 2 - w * k;
+    kit.box([u - 0.28, -0.28, m.top - 0.3], [u + 0.28, 0.28, m.top + 0.7], "boards/weathered", { under: true });
+  }
   // The boiler house and its stack, and the bin for shavings at the north.
   const v = -d / 2, out = 6.3, g = { ...f, bays: 3, first: 2.9 };
   for (const [l, r, deep, low, bays] of [[-4.6, 6.1, out, 2.9, 3], [-10.8, -5.2, 5.2, 3.6, 0]]) {
@@ -297,24 +294,29 @@ register("fremont-booms", (kit, record, plan) => {
     const a = ring([...p, z], 1), b = ring([...q, z], 0.86);
     // What is under water is not drawn.
     for (let i = 0; i < sides; i++) { const j = (i + 1) % sides; if (max(a[i][2], a[j][2]) > water - 0.05) kit.quad(a[i], b[i], b[j], a[j], skin); }
-    kit.plane(a, "plain/tan");
-    kit.plane(b, "plain/tan");
+    kit.fine(() => {
+      kit.plane(a, "plain/tan");
+      kit.plane(b, "plain/tan");
+    });
   };
   let seed = 7;
   const chance = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const within = (ring, x, y) => ring.reduce((on, [a, b], i) => { const [c, d] = ring[(i + ring.length - 1) % ring.length]; return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !on : on; }, false);
-  const raft = (ring, way) => {
+  // `loose` is how much water is between the logs.
+  const raft = (ring, way, loose = 1) => {
     const across = [-way[1], way[0]], s = ring.map(([x, y]) => x * across[0] + y * across[1]), t = ring.map(([x, y]) => x * way[0] + y * way[1]);
-    for (let o = min(...s) + 0.7; o < max(...s); o += 1.05 + 0.75 * chance())
+    for (let o = min(...s) + 0.7; o < max(...s); o += 0.72 + (0.33 + 0.75 * chance()) * loose)
       for (let a = min(...t) + 6 * chance(); a < max(...t); ) {
-        const long = 9 + 9 * chance(), r = 0.3 + 0.32 * chance() ** 2, turn = (chance() - 0.5) * 0.9, at = (v, k) => [v * way[0] + (o + turn * k) * across[0], v * way[1] + (o + turn * k) * across[1]];
+        const long = 9 + 9 * chance(), r = 0.3 + 0.32 * chance() ** 2, turn = (chance() - 0.5) * 0.9 * loose, at = (v, k) => [v * way[0] + (o + turn * k) * across[0], v * way[1] + (o + turn * k) * across[1]];
         const [p, q] = [at(a, 0), at(a + long, 1)];
         if (within(ring, ...p) && within(ring, ...q)) log(p, q, r, water + r * 0.25, chance() < 0.7 ? "log/weathered" : "log/brown");
-        a += long + 0.5 + 2.5 * chance();
+        a += long + 0.4 + (0.1 + 2.5 * chance()) * loose;
       }
   };
   raft([[1459, 4281], [1486, 4253], [1501, 4239], [1546, 4298], [1530, 4318], [1512, 4330], [1498, 4311], [1476, 4300]], [0.69, -0.724]);
-  raft([[1598, 4266], [1630, 4256], [1666, 4252], [1668, 4281], [1663, 4318], [1632, 4322], [1604, 4304]], [0.96, -0.28]);
+  // In 1892 the logs in the east lie side by side, square to the line of sight, and the raft ends some 35 m out.
+  raft([[1622, 4283], [1636, 4263], [1656, 4252], [1672, 4256], [1686, 4274], [1684, 4312], [1672, 4318], [1656, 4307], [1645, 4300], [1628, 4295]], [0.726, 0.687], 0.12);
+  raft([[1640, 4309], [1641, 4321], [1662, 4326], [1668, 4319], [1654, 4311]], [0.8, 0.6], 0.3);
   const boom = (line) => line.slice(1).forEach((q, i) => {
     const p = line[i], l = hypot(q[0] - p[0], q[1] - p[1]), n = max(1, round(l / 14)), at = (k) => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n];
     for (let k = 0; k < n; k++) log(at(k + 0.03), at(k + 0.97), 0.3, water + 0.04, "log/weathered");
