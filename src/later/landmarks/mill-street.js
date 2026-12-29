@@ -975,3 +975,69 @@ register("mill-street-north-walk", (kit, record) => {
     });
   });
 });
+
+// What stood on the walk of the bank corner on its side to Front Street: a pole with six arms, the board of the Daily Times,
+// a clock on an arm, the signs of a music store and of the searchers of records, a white lamp, a booth and three steps.
+// Measured in DU, DV and DW.
+register("mill-street-bank-walk", (kit, record) => {
+  const { at, up } = scene(record), [x0, y0] = record.at, ns = at(x0, y0 + 1), bill = record.bills?.nellie ?? 1887.1;
+  pole(kit, at(-325.4, -591.2), up(-51.5), up(-42.3), { thick: 0.24, skin: "plain/tan", arms: [0.15, 0.5, 0.85, 1.2, 1.55, 1.9].map((down) => ({ down, half: 0.75, way: ns })), pins: 3 });
+  const board = (a, b, z0, z1, skin, thick = 0.05) => {
+    const p = kit.onWall(at(...a), at(...b)), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    kit.box([...p(0, 0, -thick).slice(0, 2), up(z0)], [...p(l, 0, 0).slice(0, 2), up(z1)], skin);
+    return p;
+  };
+  const flat = (a, b, z0, z1, skin, thick = 0.05) => {
+    const p = kit.onWall(at(...a), at(...b)), q = kit.onWall(at(...b), at(...a)), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    kit.bar(p, 0, l, up(z0), up(z1), thick, skin);
+    kit.plane([q(0, up(z0), 0), q(l, up(z0), 0), q(l, up(z1), 0), q(0, up(z1), 0)], skin);
+  };
+  kit.fine(() => {
+    // The white band on the pole of the corner.
+    const [u, v] = at(-325.4, -591.2);
+    kit.box([u - 0.15, v - 0.15, up(-48.75)], [u + 0.15, v + 0.15, up(-48.4)], "plain/white");
+    // The bulletin board hangs from the second pole. It is gone in DW.
+    kit.during(1886.34, bill, () => {
+      flat([-324.92, -581.6], [-324.05, -581.6], -48.05, -46.6, "plain/black", 0.04);
+      [["DAILY TIMES", -46.85], ["BULLETIN", -46.99], ["BOARD.", -47.13]].forEach(([text, z], i) => kit.letters(text, [...at(-324.88 + i * 0.05, -581.65)], [...at(-324.09 - i * 0.05, -581.65)], up(z), 0.13, { ink: "white", board: "black" }));
+    });
+    // The post of the clock: a dark board on it, stripes below, and the dial at the end of the arm.
+    const w = [-324.35, -564.2], [cu, cv] = at(...w);
+    kit.post([cu, cv], up(-50.2), up(-45.5), 0.13, "plain/white");
+    for (let i = 0; i < 5; i++) kit.box([cu - 0.075, cv - 0.075, up(-49.9 + i * 0.46)], [cu + 0.075, cv + 0.075, up(-49.67 + i * 0.46)], "plain/black");
+    flat([-324.66, -564.28], [-324.05, -564.28], -47.58, -46.3, "plain/black", 0.05);
+    kit.beam([...at(-324.5, -564.2), up(-45.6)], [...at(-323.3, -564.2), up(-45.6)], 0.1, 0.16, "plain/weathered");
+    kit.beam([...at(-323.75, -564.2), up(-45.6)], [...at(-323.75, -564.2), up(-45.95)], 0.05, 0.05, "plain/iron");
+    for (const [y, dir] of [[-564.32, 1], [-564.08, -1]]) {
+      const p = dir > 0 ? kit.onWall(at(-324.75, y), at(-322.75, y)) : kit.onWall(at(-322.75, y), at(-324.75, y)), disc = (r, out, skin) => kit.plane(Array.from({ length: 16 }, (_, i) => p(1 + r * Math.cos((i * Math.PI) / 8), up(-46.25) + r * Math.sin((i * Math.PI) / 8), out)), skin);
+      disc(0.34, 0, "plain/black");
+      disc(0.28, 0.02, "plain/white");
+      kit.beam(p(1, up(-46.25), 0.04), p(1.12, up(-46.08), 0.04), 0.03, 0.03, "plain/black");
+      kit.beam(p(1, up(-46.25), 0.04), p(0.98, up(-46.03), 0.04), 0.02, 0.02, "plain/black");
+    }
+    kit.beam([...at(-323.75, -564.32), up(-45.95)], [...at(-323.75, -564.08), up(-45.95)], 0.1, 0.08, "plain/black");
+    // The sign of a music store across the walk. The name over PIANOS cannot be read.
+    flat([-329.75, -565.4], [-328.35, -565.4], -47.14, -46.5, "plain/black", 0.05);
+    kit.letters("PIANOS", [...at(-329.65, -565.46)], [...at(-328.45, -565.46)], up(-47.08), 0.32, { ink: "gold", board: "black" });
+    flat([-329.6, -565.2], [-327.95, -565.2], -47.4, -47.28, "plain/brown", 0.04);
+    // BOOTH stands behind the corner of the oriel. Its first letter is a guess.
+    flat([-329.15, -572.74], [-327.75, -570.85], -44.75, -44.18, "plain/black", 0.05);
+    kit.letters("BOOTH & BRISCOE,", [...at(-329.08, -572.71)], [...at(-327.74, -570.9)], up(-44.44), 0.2, { ink: "black", board: "white", out: 0.03 });
+    kit.letters("SEARCHERS OF RECORDS", [...at(-329.08, -572.71)], [...at(-327.74, -570.9)], up(-44.71), 0.2, { ink: "white", board: "black", out: 0.03 });
+    const g = at(-328.8, -570.1);
+    kit.lathe(g, [[0.03, up(-47.65)], [0.17, up(-47.55)], [0.23, up(-47.38)], [0.17, up(-47.2)], [0.03, up(-47.12)]], { sides: 10, skin: "plain/white" });
+    kit.beam([...g, up(-47.1)], [...at(-329.8, -570.1), up(-46.95)], 0.04, 0.04, "plain/iron");
+    // The booth against the wall, with a small gabled roof.
+    kit.during(1885, bill, () => {
+      const [a, b] = [at(-329.55, -580), at(-328.45, -578.4)], lo = [Math.min(a[0], b[0]), Math.min(a[1], b[1])], hi = [Math.max(a[0], b[0]), Math.max(a[1], b[1])], z = up(-47.75);
+      kit.box([...lo, up(-50.3)], [...hi, z], "boards/brown");
+      const m = (lo[0] + hi[0]) / 2, o = 0.12, r = z + 0.55;
+      kit.quad([lo[0] - o, lo[1] - o, z - 0.05], [lo[0] - o, hi[1] + o, z - 0.05], [m, hi[1] + o, r], [m, lo[1] - o, r], "roof/shingle");
+      kit.quad([hi[0] + o, hi[1] + o, z - 0.05], [hi[0] + o, lo[1] - o, z - 0.05], [m, lo[1] - o, r], [m, hi[1] + o, r], "roof/shingle");
+      kit.plane([[lo[0], lo[1], z], [hi[0], lo[1], z], [m, lo[1], r - 0.08]], "boards/brown");
+      kit.plane([[hi[0], hi[1], z], [lo[0], hi[1], z], [m, hi[1], r - 0.08]], "boards/brown");
+    });
+    // The steps down to the crossing of Front Street.
+    [[-324.3, -50.43], [-323.85, -50.6], [-323.45, -50.75]].forEach(([x, z], i) => board([x, -582.6], [x + 0.45, -582.6], -51.3, z, i % 2 ? "plain/tan" : "plain/weathered", 1.7));
+  });
+});

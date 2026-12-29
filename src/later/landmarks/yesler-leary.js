@@ -412,27 +412,27 @@ register("yesler-leary", (kit, record, plan) => {
       kit.bar(p, m - 1.45, m + 1.45, 0, 0.9, 0.08, trim);
     }
 
-    // The rail of the walk. The oldest pictures are without it.
+    // The rail of the walk: one board on posts, in DU, DV and DW, some 0.55 m high.
     const line = grow([a, b, c, side.at(6)], reach - 0.12, false);
-    kit.during(1887.1, 1890, () => { for (let i = 0; i < 3; i++) {
+    kit.during(1885, 1890, () => { for (let i = 0; i < 3; i++) {
       const l = span(line[i], line[i + 1]), m = Math.max(1, Math.round(l / 2.6));
-      for (const z of [0.45, 0.95]) kit.beam([...line[i], z], [...line[i + 1], z], z > 0.5 ? 0.16 : 0.05, z > 0.5 ? 0.07 : 0.14, "plain/cream");
-      for (let k = 0; k <= m; k++) kit.post(along(line[i], line[i + 1], (k * l) / m), -0.1, 0.95, 0.13, "plain/cream");
+      kit.beam([...line[i], 0.45], [...line[i + 1], 0.45], 0.09, 0.2, "plain/weathered");
+      for (let k = 0; k <= m; k++) kit.post(along(line[i], line[i + 1], (k * l) / m), -1, 0.5, 0.16, "plain/weathered");
     } });
   });
 
   // The boards of F. C. Young hung on the wall of the walk in DU and DV, the awnings of the
   // jeweler are those of DV and DX. When they came and went is a guess.
   kit.during(1885, 1887.1, () => kit.fine(() => {
-    const [g, h] = [rim[1], rim[2]], l = span(g, h) - 1.35, at = (s) => along(g, h, 0.1 + s * (l - 0.1), 0);
+    const [g, h] = [rim[1], rim[2]], l = span(g, h) - 1.35, at = (s) => along(g, h, l - 1.24 * l * (1 - s), 0.05);
     const say = (text, s0, s1, z, high, ink, board, font = 0) => kit.letters(text, at(s0), at(s1), z, high, { ink, board, font, out: 0.07 });
-    say("MEN'S FURNISHING GOODS,", 0, 0.26, -0.47, 0.34, "white", "black");
-    say("VALISES, UMBRELLAS &C.", 0, 0.26, -0.83, 0.36, "white", "black");
-    say("F.C. YOUNG & CO.", 0.26, 0.73, -0.65, 0.52, "black", "white", 1);
-    say("816 FRONT ST.", 0.26, 0.73, -0.83, 0.18, "black", "white");
-    say("LATEST STYLES &", 0.73, 1, -0.47, 0.34, "white", "black");
-    say("FINEST GOODS.", 0.73, 1, -0.83, 0.36, "white", "black");
-    say("NOVELTIES IN NECKWEAR. SHIRTS & UNDERWEAR. ARRIVING DAILY.", 0, 1, -1.12, 0.29, "white", "black");
+    say("MEN'S FURNISHING GOODS,", 0, 0.26, -0.16, 0.46, "white", "black");
+    say("VALISES, UMBRELLAS &C.", 0, 0.26, -0.62, 0.46, "white", "black");
+    say("F.C. YOUNG & CO.", 0.26, 0.73, -0.36, 0.66, "black", "white", 1);
+    say("816 FRONT ST.", 0.26, 0.73, -0.62, 0.26, "black", "white");
+    say("LATEST STYLES &", 0.73, 1, -0.16, 0.46, "white", "black");
+    say("FINEST GOODS.", 0.73, 1, -0.62, 0.46, "white", "black");
+    say("NOVELTIES IN NECKWEAR. SHIRTS & UNDERWEAR. ARRIVING DAILY.", 0, 1, -1, 0.38, "white", "black");
   }));
   kit.during(1885, 1888.3, () => {
     for (const [x0, x1] of [[20.6, 15.6], [15.5, 10]]) awning(kit, a, b, mill.t(x0), mill.t(x1), 5, { out: 2.9, drop: 2.2, skin: "plain/canvas" });
