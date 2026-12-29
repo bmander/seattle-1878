@@ -185,3 +185,29 @@ register("fremont-slab-heap", (kit, record, plan) => {
   }
   kit.solid(-W + 3, -D + 2, W - 6, D - 2);
 });
+
+// What stands out of the west side of the Westlake trestle in photograph DJ of 1893: the caps of
+// its bents, some 3 m beyond the planks, a pile under each, and the leaning poles that hold up the
+// telegraph poles. The frame is the scene's own, moved to the record. The ends of seven caps and
+// the first leaning pole are measured. Guessed: the feet of the other two, which brush hides, and
+// how deep the piles go.
+register("fremont-trestle-caps", (kit, record) => {
+  const [X, Y] = record.at, Z = record.floor, CAP = -50.75 - Z;
+  const at = ([x, y]) => [x - X, y - Y];
+  // The outer end of each cap, and where it goes under the planks.
+  const CAPS = [
+    [[1482.2, 3961.3], [1485, 3963]], [[1484.2, 3956.7], [1487.3, 3958.3]], [[1486.8, 3952.1], [1489.8, 3953.7]], [[1489.2, 3947.9], [1492.2, 3949.7]],
+    [[1491.4, 3943.6], [1494, 3945.6]], [[1493.6, 3938.7], [1496.2, 3940.6]], [[1495.5, 3934.4], [1498.5, 3936]],
+  ].map((c) => c.map(at));
+  for (const [[a, b], [c, d]] of CAPS) {
+    const l = Math.hypot(c - a, d - b), u = [(c - a) / l, (d - b) / l], end = l + 1.2;
+    kit.beam([a, b, CAP], [a + u[0] * end, b + u[1] * end, CAP], 0.34, 0.38, "timber/pile");
+    kit.cylinder([a + u[0] * 1.1, b + u[1] * 1.1], -4, CAP - 0.19, 0.2, 0.18, { sides: 7, skin: "timber/pile" });
+  }
+  // A pale stump of a pile that carries nothing.
+  kit.cylinder(at([1492.9, 3940.7]), -4, 2.2, 0.24, 0.2, { sides: 7, skin: "log/weathered" });
+  // Foot and top of each leaning pole.
+  for (const [p, q, low, high] of [
+    [[1487.7, 3952.1], [1489.7, 3955.1], -50.55, -44], [[1461.9, 4003.2], [1464.5, 4006.5], -50.7, -43.9], [[1422.2, 4062.4], [1425, 4066], -50.6, -42.6],
+  ]) kit.beam([...at(p), low - Z], [...at(q), high - Z], 0.2, 0.2, "log/weathered");
+});
