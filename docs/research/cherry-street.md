@@ -16,4 +16,4 @@ Open `?place=cherry&photo=Q&split=1` and compare R, taken a little farther north
 | 333, 332, 262 | Baptist cupola, Methodist spire and the earlier Methodist corner pinnacle. |
 | 12, 97, 214, 301 | Burnett gable, house above Columbia, 325 Columbia and the Terry house. The last point is the tip of its west gable, which AV, T and AL put 2.7 m farther north-east. |
 
-Rear walls, orchard planting, fences and the parked wagon are conjectural. The wagon is set aside to leave a clear route. R shows snow while the walk keeps its wet dusk setting. S and T are later evidence, and the industrial waterfront visible in those images is only partly represented.
+Rear walls, orchard planting, fences and the parked wagon are conjectural. The wagon is set aside to leave a clear route. R shows snow while the scene keeps its wet dusk setting. S and T are later evidence, and the industrial waterfront visible in those images is only partly represented.

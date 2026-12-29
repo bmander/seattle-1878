@@ -2,7 +2,7 @@
 
 ## The bicycle at Second and Cherry
 
-A bicycle leans at the southwest corner of Second and Cherry in every year of the walk, whether or not one carries a telegram. E takes it by the bar, E again gets on, and B leans it at the side of the street.
+A bicycle leans at the southwest corner of Second and Cherry in every year of the timeline, whether or not one carries a telegram. E takes it by the bar, E again gets on, and B leans it at the side of the street.
 
 | From | Machine | What it can do |
 | --- | --- | --- |

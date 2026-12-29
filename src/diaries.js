@@ -55,7 +55,7 @@ export function reasons(book, at) {
     `Clouds, rain and fog are the hours of the most similar day at the Seattle airport from 1948 to 1978, found by ${from(hours)}.`,
     hours === "Seattle" ? "A day with rain in the record has the hours of one with rain, and a dry day those of a dry one." : "",
     warmth === "Seattle" ? "The highest and lowest temperature are those of the record." : `How warm and how cold it became is reckoned from ${warmth === hours ? "the same" : from(warmth)}.`,
-    day === WALK ? "Of the similar days, one was taken with gaps in the evening clouds, as the walk was painted." : "",
+    day === WALK ? "Of the similar days, one was taken with gaps in the evening clouds, as the scene was painted." : "",
     day === EVE || day === EVE + 1 ? "One was taken that fits the account of T. S. Phelps, who was at the Battle of Seattle: the night of January 25 set in overcast and misty, and they fought beneath an overcast sky." : "",
   ].filter(Boolean).join(" ");
 }
@@ -65,7 +65,7 @@ export function inferred(at) {
   const w = weatherAt(at), share = (v) => `${Math.round(100 * v)}%`, lies = w.lies > 0.01;
   return {
     heading: minus(`${Math.round(w.warm * 1.8 + 32)} °F, `) + inWords(w).toLowerCase() + (lies && !w.snow ? ", snow on the ground" : ""),
-    more: minus(`At this hour the walk has ${w.warm.toFixed(1)} °C, clouds over ${share(w.cloud)} of the sky and ${lies ? `snow on ${share(w.lies)} of` : "no snow on"} the ground.`),
+    more: minus(`At this hour the scene has ${w.warm.toFixed(1)} °C, clouds over ${share(w.cloud)} of the sky and ${lies ? `snow on ${share(w.lies)} of` : "no snow on"} the ground.`),
   };
 }
 // What that rests on, in a few words.

@@ -1,6 +1,6 @@
 # Seattle through time · 1851 to 1903
 
-The walk began as one evening in May 1878. This file is the plan for the rest: everything
+The scene began as one evening in May 1878. This file is the plan for the rest: everything
 that stands in the scene has a start and an end, one can stand in a spot and move a slider
 through the years, and the town that Augustus Koch drew in 1891 is there in full.
 
@@ -20,14 +20,14 @@ A life is four bounds and, if one knows better, two best dates:
     "gone":  [1889.43, 1889.43], still there at the first date, gone at the second
     "start": 1887, "end": 1889.43   best estimate, only when better than the middle of the bounds
 
-`null` is an unknown bound. A building without a second date in `gone` stays to the end of the walk. These are the same four dates that a point has in Viewfinder
+`null` is an unknown bound. A building without a second date in `gone` stays to the end of the timeline. These are the same four dates that a point has in Viewfinder
 (`dates` in source-index.json). A life needs a reason in words, `why`, and a source.
 
 Dates that decide many lives:
 
 | | |
 |---|---|
-| 1851.5 | the walk begins, two months before the scouts of the Denny party |
+| 1851.5 | the timeline begins, two months before the scouts of the Denny party |
 | 1852.8 | the first cabins, and Yesler's choice of ground for the mill |
 | 1854 | the Coast Survey of Duwamish Bay, a block for each building, month unknown |
 | 1856.07 | the Battle of Seattle, 26 January 1856, and the plan of Lieutenant Phelps |
@@ -80,7 +80,7 @@ Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sourc
 
 ## After the map of 1893
 
-The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the walk shows the town of 1893 with the few changes that somebody has looked up. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
+The Sanborn map of 1893 (`MAPPED` in `src/years.js`) is the last source for the whole town. From there to 1903.5 the scene shows the town of 1893 with the few changes that somebody has looked up. The streets, the ground and the car lines stay as they were. Whatever stands in 1893 stays, unless `gone` has a second date: `"gone": [1893.5, 1903.9], "end": 1901`. An `end` of 1893.6 or 1894 without that second date only means that nobody has followed the building any further. New buildings get a `start` after 1893.5 as any other, and those on their ground a second date in `gone`. `data/later/records/landmarks-1903.json` has the first four.
 
 ## Reading a photograph
 

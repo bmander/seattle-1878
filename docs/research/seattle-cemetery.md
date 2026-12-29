@@ -1,6 +1,6 @@
 # The Seattle Cemetery, 1864 to 1884
 
-The town buried its dead in the woods to the north, on ground that is now Denny Park and a part of John Street and Denny Way. The walk of 1878 shows the fence, the drives, the family lots and the graves.
+The town buried its dead in the woods to the north, on ground that is now Denny Park and a part of John Street and Denny Way. The scene of 1878 shows the fence, the drives, the family lots and the graves.
 
 Open [the cemetery in 1878](http://127.0.0.1:3000/#lat=47.619178&lng=-122.341920&az=60&alt=-5&fov=80).
 
@@ -41,5 +41,5 @@ The register names 29 Chinese dead only as Chinese. Eight lay in lot 15, in the 
 - **Names.** The markers are blank.
 - **The Indian graves.** Sherwood writes: “It is said that a few forgotten Indian graves remained until the 1930 regrade.” No source says where.
 - **The new city cemetery, Washelli**, on what is now Volunteer Park. In November 1884 a little more than two acres of it were cleared and in use. The graves went on to Lake View by 1887. Where the plot lay is not known. `data/later/ground/cleared.json` has its years.
-- **Lake View**, the ground of the Masons from 1872. Only its outline of today is known here, and the walk draws no graves on it.
+- **Lake View**, the ground of the Masons from 1872. Only its outline of today is known here, and the scene draws no graves on it.
 - **The burying grounds before 1864.** Junius Rochester [tells of graves](https://www.postalley.org/2022/02/20/where-the-bodies-are-buried-seattles-historic-cemeteries) on the east side of Maynard’s Point in 1855, and of others that may have been near the White Church. Their places are not known well enough to draw.

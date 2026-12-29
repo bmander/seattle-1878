@@ -2,7 +2,7 @@
 
 Theodore Peiser took two photographs from one spot on Beacon Hill in about 1885. CG looks at the town and CH at the bay with its trestles. A third picture, BX of the winter of 1883 to 1884, shows the same shore and houses from nearer. The three cameras are solved together, and 30 houses and sheds with them. `src/later/landmarks/beacon-panorama.js` has the models that needed a shape of their own.
 
-[Open CG](http://127.0.0.1:3000/?photo=CG&split=1), [CH](http://127.0.0.1:3000/?photo=CH&split=1) or [BX](http://127.0.0.1:3000/?photo=BX&split=1) beside the walk.
+[Open CG](http://127.0.0.1:3000/?photo=CG&split=1), [CH](http://127.0.0.1:3000/?photo=CH&split=1) or [BX](http://127.0.0.1:3000/?photo=BX&split=1) beside the scene.
 
 ## The cameras
 
@@ -30,7 +30,7 @@ Two checks that had no part in the fit:
 * The curve of the Columbia & Puget Sound track, drawn from the Sanborn maps, lies on the curved trestle in CG, CH and BX.
 * The corners of the academy on the map of 1888 fall within 5 px of its corners in CG.
 
-**CG is a trimmed print.** The axis of its lens lies some 215 px left of its middle. Marks at the left edge therefore come out 12 to 14 px too far left, on the docks beyond King Street. The camera of the walk has its axis in the middle, so the error stays there.
+**CG is a trimmed print.** The axis of its lens lies some 215 px left of its middle. Marks at the left edge therefore come out 12 to 14 px too far left, on the docks beyond King Street. The camera of the scene has its axis in the middle, so the error stays there.
 
 **Viewfinder's marks.** Some lie on the wrong building and are not used: b0 to b3 (28, 29, 287 and 288), the shore shed b8 (38) and two marks of the academy (34 and 46).
 
@@ -83,7 +83,7 @@ Windows and doors are drawn where a picture shows them. In `beacon-panorama.js` 
 
 ## The academy
 
-The Academy of the Holy Names stands whole in CG, with three floors, a French roof with a dormer over each window and a flat cornice. Its eave is 13.5 m above the ground. Five windows on the south west wall and two on the wing are counted. There is no spire. Koch draws one over the entrance in 1890, so it comes later in the walk, in a year that is a guess. The entrance side is not in any picture and is a guess too.
+The Academy of the Holy Names stands whole in CG, with three floors, a French roof with a dormer over each window and a flat cornice. Its eave is 13.5 m above the ground. Five windows on the south west wall and two on the wing are counted. There is no spire. Koch draws one over the entrance in 1890, so it comes later in the scene, in a year that is a guess. The entrance side is not in any picture and is a guess too.
 
 ## The ground
 
@@ -96,7 +96,7 @@ The Academy of the Holy Names stands whole in CG, with three floors, a French ro
 
 ## Jackson, King and South Eighth
 
-The walk had retaining walls of up to 14 m here in 1884. No picture shows one. There were three causes, and all are mended.
+The scene had retaining walls of up to 14 m here in 1884. No picture shows one. There were three causes, and all are mended.
 
 * **An inlet that never was.** The beach at the head of Gas Cove ran on up Jackson Street, almost to South Eighth. The street at its printed height then stood on a wall above it. The beach ends now at the head of the cove. The hill passes through the heights that the map of 1888 prints at Jackson, King and Weller. The floor of the academy, measured in CG at -9.3, bears them out. The ground there is at -9.9.
 * **Streets that came too early.** CG shows no graded street on the slope between Main, South Seventh and King. The road on Jackson ends at South Sixth. A pale narrow walk goes up the line of South Eighth, past a small white shed. Its place across the street is good to about 5 m, and that it was of planks is a guess.
@@ -124,9 +124,9 @@ The heights of 1888 are rounded to tens, so a change is good to a metre or two. 
 ## Open questions
 
 * **S1727**, the house at the lower bend (point 45, b4), stands 4.3 m nearer the shore than Viewfinder had it. The point is known from AU alone, whose ray passes 1.3 px from the gable at either place. CG, CH and BX decide for the new one, to about a metre. S1730 moved 10 m in the same way. `test/check-photographs.mjs` has the new point for b4, with the tolerance as it was.
-* **The old church.** CG shows a white box with a door in the gable and three windows at the side, where the map of 1893 has the dwelling JA0566. The map of 1888 letters "Old church" 20 m to the north east and has nothing here. The walk takes the two for one building. That is a guess.
+* **The old church.** CG shows a white box with a door in the gable and three windows at the side, where the map of 1893 has the dwelling JA0566. The map of 1888 letters "Old church" 20 m to the north east and has nothing here. The scene takes the two for one building. That is a guess.
 * **S1720 to S1723** stay where AU puts them. In CG and BX the marks on them (b0 to b3) do not meet the houses that stand there. In CG they are 20 to 50 px off. Behind S1723 both AU and CG show a hip roof that is missing. AU has to be solved again with the new heights of the hill before they can move.
-* **The shoreline** south of the cottages. The water in CH reaches some 10 to 20 m farther in than in the walk. The tide of that day is not known, and a metre of tide makes 5 to 7 m there.
+* **The shoreline** south of the cottages. The water in CH reaches some 10 to 20 m farther in than in the scene. The tide of that day is not known, and a metre of tide makes 5 to 7 m there.
 * **The date.** Nothing here narrows the 1885 of CG and CH.
 
 ## Sources

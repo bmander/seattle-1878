@@ -832,7 +832,7 @@ $("help").onclick = () =>
 <p>Use Measurements to exclude questionable picks. RMS is the root mean square distance in original scan pixels. Toggle Original (B) for a dashed reference outline. A smaller number can still result from a mistaken correspondence.</p>
 <p>East and north follow the local street grid. Spans scale the connected walls and wings together. Eave height is measured from the model datum and roof rise from eave to ridge. Stack shift adds height to the factory chimney alone. For oblique buildings, Width and Depth follow the building axes. Views lets you reserve whole photographs as checks. Fixed cameras include locally fitted AP, AW and AX. Their close-ups helped construct the original models. Upper sash moves the Occidental’s upper windows along the front and return. Attic sash moves the pair under the flag peak.</p>
 <p>The bank on Commercial Street keeps its floor and lot width fixed. Cornice height runs from floor to cap. Arch spring raises or lowers the arches. Trim recess reduces the depth of the projecting trim.</p>
-<p>Drafts are stored per building in this browser. Review to preview or apply them to your walk. Export JSON to share a fit. No edits go to Viewfinder.</p>`);
+<p>Drafts are stored per building in this browser. Review to preview or apply them to your scene. Export JSON to share a fit. No edits go to Viewfinder.</p>`);
 $("files").onclick = () => ($("menu").hidden = !$("menu").hidden);
 document.addEventListener("click", (e) => {
   if (e.target !== $("files")) $("menu").hidden = true;
@@ -867,7 +867,7 @@ $("reset").onclick = () => {
     return;
   }
   modal(
-    '<h2>Reset draft?</h2><p>Restore the original measurements, dimensions and locks for this building. The applied walk is unchanged.</p><button class="primary" id="confirm">Reset draft</button>',
+    '<h2>Reset draft?</h2><p>Restore the original measurements, dimensions and locks for this building. The applied scene is unchanged.</p><button class="primary" id="confirm">Reset draft</button>',
   );
   $("confirm").onclick = () => {
     change(() => (draft = startingDraft()));
@@ -888,7 +888,7 @@ $("review").onclick = () => {
   modal(`<h2>${site.name}</h2>
     <p>${n} contributing views · ${rows.filter((r) => r.use).length} picks<br>${n ? "RMS on these picks &nbsp; " + fmt(rms(measures(draft, views, start))) + " → " + fmt(rms(rows)) + " px" : "Manual adjustment without photo measurements"}</p>
     ${ncheck ? `<p class="${newChecks > oldChecks ? "worse" : "better"}">${ncheck} check view${ncheck === 1 ? "" : "s"} · ${fmt(oldChecks)} → ${fmt(newChecks)} px RMS<br>${newChecks > oldChecks ? "The fit is worse on the photographs set aside." : "These photographs were left out of this fit."}</p>` : ""}
-    <table><tr><th>Parameter</th><th>Walk</th><th>Draft</th></tr>${fields(
+    <table><tr><th>Parameter</th><th>Scene</th><th>Draft</th></tr>${fields(
       site,
     )
       .map(
@@ -896,9 +896,9 @@ $("review").onclick = () => {
           `<tr><td>${k} ${i === 3 ? "°" : "m"}</td><td>${fmt(start[i])}</td><td>${fmt(draft.params[i])}</td></tr>`,
       )
       .join("")}</table>
-    <p>${n < 2 ? "Limited photographic evidence. " : ""}Preview the mesh, entrances and nearby lots for conflicts. Applying changes this browser’s walk and map. Terrain and boardwalks stay fixed. Shared data and cameras are unchanged.</p>
-    <a id="preview" href="${previewLink()}" target="_blank" rel="noopener">Preview in walk →</a>
-    <button class="primary" id="apply" ${diff ? "" : "disabled"}>Apply to my walk</button>
+    <p>${n < 2 ? "Limited photographic evidence. " : ""}Preview the mesh, entrances and nearby lots for conflicts. Applying changes this browser’s scene and map. Terrain and boardwalks stay fixed. Shared data and cameras are unchanged.</p>
+    <a id="preview" href="${previewLink()}" target="_blank" rel="noopener">Preview in scene →</a>
+    <button class="primary" id="apply" ${diff ? "" : "disabled"}>Apply to my scene</button>
     ${changed ? '<button id="clear">Remove local fit</button>' : ""}`);
   function saveWalk(clear) {
     try {
@@ -910,7 +910,7 @@ $("review").onclick = () => {
         );
       $("modal").close();
       announce(
-        clear ? "Original walk restored · Draft retained" : "Applied locally · Return to walk to see it",
+        clear ? "Original scene restored · Draft retained" : "Applied locally · Return to the scene to see it",
       );
     } catch {
       $("modal").close();

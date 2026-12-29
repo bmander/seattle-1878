@@ -1,6 +1,6 @@
 # Play the phonograph
 
-The middle house of the [Stetson and Post Block](research/stetson-post.md), on Second Street at Marion, has a tower. Its front door stands open from the first evening of the house in 1881 to the end of the walk in 1903. Go up the long stair from Second, or from 1889 on over the terrace of the shops from Marion, and then up through the hall, the landing and the attic into the tower. A ladder leads through a hatch to a little room under the bell of the roof, with a round light on each side. A phonograph stands there, and beside it what there is to play. `?station=phonograph` leads there at once, and so do the older links with `?station=victrola`.
+The middle house of the [Stetson and Post Block](research/stetson-post.md), on Second Street at Marion, has a tower. Its front door stands open from the first evening of the house in 1881 to the end of the timeline in 1903. Go up the long stair from Second, or from 1889 on over the terrace of the shops from Marion, and then up through the hall, the landing and the attic into the tower. A ladder leads through a hatch to a little room under the bell of the roof, with a round light on each side. A phonograph stands there, and beside it what there is to play. `?station=phonograph` leads there at once, and so do the older links with `?station=victrola`.
 
 **What stands there goes with the rule of years**, for in these years the machine that talks was new, and then new again:
 
@@ -13,7 +13,7 @@ Seattle had met the first kind by then: in 1878 the Western Union showed a phono
 
 ## On the way up
 
-The first door in the hall is that of the front parlour, whose bay is the foot of the tower. There is a fire, a parlour organ, and a table with a glass for looking at views. The clocks here and in the hall keep the hour of the walk. On the landing a window looks out over the porch, and in the tower room a telescope and a bench stand at the windows over the harbor. The windows on the street are real openings, so one sees the town through them, and the curtains and the lamps from the street.
+The first door in the hall is that of the front parlour, whose bay is the foot of the tower. There is a fire, a parlour organ, and a table with a glass for looking at views. The clocks here and in the hall keep the hour of the scene. On the landing a window looks out over the porch, and in the tower room a telescope and a bench stand at the windows over the harbor. The windows on the street are real openings, so one sees the town through them, and the curtains and the lamps from the street.
 
 The pictures on the walls are photographs of Seattle that were taken by 1882:
 
@@ -27,7 +27,7 @@ The pictures on the walls are photographs of Seattle that were taken by 1882:
 | Stairs | The memorial to President Garfield before the Occidental Hotel | September 27, 1881 (J) |
 | Stairs | From near Second and Pike toward the university | the Peterson brothers, 1878 (BT) |
 
-The letters are those of the [photographs of the walk](evidence.md). The files in `public/tower/` are small crops of them, toned brown. In the first year of the house three of the pictures are too early.
+The letters are those of the [photographs of the scene](evidence.md). The files in `public/tower/` are small crops of them, toned brown. In the first year of the house three of the pictures are too early.
 
 ## At the machine
 
@@ -40,7 +40,7 @@ The panel shows when you stand before it. The record plays on when you walk away
 | N | sets the point into the groove or takes it out |
 | C, held | winds the spring of the Home Phonograph |
 
-The hand that turns the foil is not quite even, and the voice goes up and down with it. The spring of the Home Phonograph lasts for four or five cylinders. When it is nearly down the cylinder slows, and the music sinks with it. The music follows one through the house, duller with every floor, and comes out of the round lights to the street. The speaker of the walk has to be on.
+The hand that turns the foil is not quite even, and the voice goes up and down with it. The spring of the Home Phonograph lasts for four or five cylinders. When it is nearly down the cylinder slows, and the music sinks with it. The music follows one through the house, duller with every floor, and comes out of the round lights to the street. The speaker of the site has to be on.
 
 ## What there is to hear
 

@@ -31,7 +31,7 @@ The camera had been fitted to thirteen marks, most of them far off, and the chur
 
 ## The town of 1903
 
-The photograph opens the walk in May 1903, and one can walk on from there. The slider runs to July 1903 for its sake. The map of 1893 is the last source for the whole town, so the ten years after it have only the changes that this picture shows and a few that were known before, such as the fire that took the Yesler mansion on 1 January 1901.
+The photograph opens the scene in May 1903, and one can walk on from there. The slider runs to July 1903 for its sake. The map of 1893 is the last source for the whole town, so the ten years after it have only the changes that this picture shows and a few that were known before, such as the fire that took the Yesler mansion on 1 January 1901.
 
 * **New.** The New Post Station of 1902, the Lumber Exchange of 1903, the hotel at Third and Pine that the map of 1908 calls the Hotel Federal, and a white house above Pine. They are in `data/later/records/landmarks-1903.json`.
 * **Gone.** Eight sheds and houses on the hill, because their ground is empty in the picture, and the five small buildings on the sites of the new ones. The years are guesses.

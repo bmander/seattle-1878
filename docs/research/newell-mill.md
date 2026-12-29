@@ -12,12 +12,12 @@ the sheds round it and the planing mill. The records are `TF0691`, `TF0692` and 
 The library has "circa 1907". The plate has the number 2788. Of the same photographer 1771 is of the end of 1901 or of 1902, 3042 and 3045 are of
 about 1902 and 4252 is of about 1904. The planing mill in the picture is about 24 m long and its north end is free. On sheet
 83 of the [Sanborn map of 1904](https://www.loc.gov/item/sanborn09315_005/) it is 37 m long, and a dry kiln leans on the new part. So 1902 is
-the best guess, and the walk opens the picture in the late spring of that year.
+the best guess, and the scene opens the picture in the late spring of that year.
 
 ## The plan
 
 Sheet 83 gives the plan, read at 13.9 pixels to the metre. The corners of the blocks at Seventh and Bradford tie it to the
-map of 1893, on which the walk is built. The saw mill has the same length on both maps. The sheet says shafting and
+map of 1893, on which the scene is built. The saw mill has the same length on both maps. The sheet says shafting and
 planers on the ground, circular saws on the second floor, storage on the third, and a lath and shingle mill at the west end.
 
 ## The camera

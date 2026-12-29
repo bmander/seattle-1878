@@ -141,7 +141,7 @@ def main():
         if 'lift' in c:
             # The ground of the walk is higher here than the camera was.
             q['cam'][2], q['alt'] = round(q['cam'][2]+c['lift'], 3), q['alt']+c['lift']
-            c['notes'] += f" The ground of the walk is higher here than in the picture, so this view is raised by {c['lift']} m."
+            c['notes'] += f" The ground of the scene is higher here than in the picture, so this view is raised by {c['lift']} m."
         out.append({'letter': letter, 'j': 'later/'+letter, 'title': c['title'], 'notes': c['notes'], 'dated': c['dated'], **{k: c[k] for k in ('near', 'lift') if k in c}, 'size': size, **q})
     write(out+own)
     print(len(out), 'photographs,', sum(f.stat().st_size for f in scans.glob('*.jpg'))//10**6, 'MB')

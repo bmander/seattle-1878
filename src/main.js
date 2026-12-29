@@ -1190,5 +1190,5 @@ init().catch((e) => {
   document.querySelector("main").classList.remove("waiting", "building");
   entry?.fail();
   $("loading").hidden = false;
-  $("loading").textContent = "Unable to start the walk. Check WebGL 2 and reload this page.";
+  $("loading").textContent = "Unable to start the scene. Check WebGL 2 and reload this page.";
 });

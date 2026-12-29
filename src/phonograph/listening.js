@@ -157,7 +157,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
       const record = shelf().find((s) => s.id === id)?.record;
       if (!record) return;
       machine.play(record, voice.long(record) || undefined);
-      if (!sound()) return say("The sound of the walk is off. Turn it on with the speaker below, and you hear the record.", 7);
+      if (!sound()) return say("The sound of the site is off. Turn it on with the speaker below, and you hear the record.", 7);
       return say(`${record.title}, ${record.by}, ${record.when}.`, 6);
     }
   }

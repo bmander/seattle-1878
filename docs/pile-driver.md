@@ -57,7 +57,7 @@ Each blow gives its energy to the ground, less what stays in the pile and in its
 
 ## Place and time
 
-The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The walk lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: six rows of eight. No work is done on a Sunday. When a row is full it gets its cap.
+The Sanborn map of 1884 shows a lumber wharf here, `D84-star` in `data/later/ground/waterfront.json`. Photographs of June 1878 show open water in its place. The scene lets it stand from 1882.5, which is a guess. We let the driving begin on Monday, 19 August 1878. One of those pictures, AY, also shows a pile driver on the deck beside the shed S816, a few steps away. So such machines worked here in that summer. That one of them drove these piles then **is invented**, and so are the stakes: six rows of eight. No work is done on a Sunday. When a row is full it gets its cap.
 
 The scow lies there from the spring of 1878 until the wharf of the record takes its place. It is not in the photographs, and it does not appear while one of them is shown. Going aboard moves the date to the day of the next pile.
 

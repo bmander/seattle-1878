@@ -31,9 +31,9 @@ Three things from outside the pictures set the size of what is near: the 66 feet
 
 ## What is open
 
-* **The camera ends on a lot.** It stands 3 m behind the line of the lots on South Second and 5 m behind that on Mill Street, where the map of 1884 has a furniture store of one storey with an awning over the walk. EB shows neither. The map of 1888 has a store of two and a half storeys there. So the walk takes the old store down in the autumn of 1884 and puts the new one up in 1885. Both dates are guesses.
+* **The camera ends on a lot.** It stands 3 m behind the line of the lots on South Second and 5 m behind that on Mill Street, where the map of 1884 has a furniture store of one storey with an awning over the walk. EB shows neither. The map of 1888 has a store of two and a half storeys there. So the scene takes the old store down in the autumn of 1884 and puts the new one up in 1885. Both dates are guesses.
 * **Why the beer hall is off the map** is not known. It may have been moved and raised with the street, or the older measure may be off.
 * **The track beyond the picture**, south to Washington Street and along Mill to Second, is a guess.
 * **The front of the hotel's ground floor west of the car** is mostly hidden. Its doors follow DZ and the map.
 * **The words** "Slorah's Beer" and "Beer Hall, Wines, Liquors, Cigars" are read from the scan. The name below them is not clear and is left out.
-* **The brick block in DZ**, at the left on the corner of the beer hall, reaches farther into the picture than PS0942 does in the walk. It is probably as far off to the west as the beer hall was. It was not measured.
+* **The brick block in DZ**, at the left on the corner of the beer hall, reaches farther into the picture than PS0942 does in the scene. It is probably as far off to the west as the beer hall was. It was not measured.

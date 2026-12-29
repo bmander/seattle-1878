@@ -1,6 +1,6 @@
 # The Hill tract, 1889 to 1893
 
-East of Rainier Avenue, on both sides of Jackson Street, the walk has a wide field without houses. It lies between the sheets of the Sanborn map of 1893, and the map of 1888 does not reach it. Koch draws it in December 1890 as open slope, with two roads and five small buildings. The courts tell why it was empty.
+East of Rainier Avenue, on both sides of Jackson Street, the scene has a wide field without houses. It lies between the sheets of the Sanborn map of 1893, and the map of 1888 does not reach it. Koch draws it in December 1890 as open slope, with two roads and five small buildings. The courts tell why it was empty.
 
 ## Whose land it was
 
@@ -14,7 +14,7 @@ Who held the land before Hill was not found.
 
 ## Weller Street
 
-Hill asked in 1889 for Weller Street to be carried through his land. Ordinance 1285 of 1890 had it graded to the line of the Jackson Street Addition, with sidewalks on both sides. The planks stopped about a thousand feet before the tract, so the street is earth in the walk (`R-weller-13`).
+Hill asked in 1889 for Weller Street to be carried through his land. Ordinance 1285 of 1890 had it graded to the line of the Jackson Street Addition, with sidewalks on both sides. The planks stopped about a thousand feet before the tract, so the street is earth in the scene (`R-weller-13`).
 
 Its line is that of today. Three crossings near by, Rainier with Jackson and with Weller, and Jackson with Twentieth, turn Koch's print into metres. The middle of his second road then falls 5 m from this line.
 

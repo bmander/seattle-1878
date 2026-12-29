@@ -1,8 +1,8 @@
 # Drive the street cars
 
-From September 1884 horse cars run through Seattle, from September 1888 cable cars, and from March 1889 electric ones. Each of them stands on its line in the walk and can be driven. Move the slider to a year between 1884 and 1893, walk up to a car and press E, or open one of these:
+From September 1884 horse cars run through Seattle, from September 1888 cable cars, and from March 1889 electric ones. Each of them stands on its line in the scene and can be driven. Move the slider to a year between 1884 and 1893, walk up to a car and press E, or open one of these:
 
-| Line | Open in the walk | From |
+| Line | Open in the scene | From |
 | --- | --- | --- |
 | Second Street, horses | [No. 4 with two greys, 1884](http://127.0.0.1:3000/?car=C-horse-1), [the open car, 1886](http://127.0.0.1:3000/?car=C-horse-3) | September 1884, until April 1889 |
 | Yesler Avenue and Jackson Street, cable | [a grip car with its trailer, 1888](http://127.0.0.1:3000/?car=C-yesler-1) | September 1888 |

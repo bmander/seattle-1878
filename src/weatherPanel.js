@@ -39,7 +39,7 @@ function content(diaries, at) {
     ],
     method: [
       found && h("p", {}, "A record gives the highest and lowest temperature of a day and its rain, not the hours or the clouds. Those are always inferred."),
-      other !== null && h("p", {}, `The walk shows the weather of ${date(other)}, which is itself inferred.`),
+      other !== null && h("p", {}, `The scene shows the weather of ${date(other)}, which is itself inferred.`),
       h("p", {}, reasons(diaries, other ?? day)),
       h("p", {}, inferred(at).more + (read?.length ? ` When the thermometer was read that day it stood at ${read.join(" and ")}.` : "")),
     ],

@@ -244,7 +244,7 @@ WORDS = dict(
     DO=dict(title='The Coppins Water Works in colour', dated='1890 to 1893', library='MOHAI, 2002.3.430', source=UW+'imlsmohai/id/1480',
             notes='A lantern slide coloured by hand from the negative of DN. The colours are those of the painter of the slide, who may never have seen the works.'),
     DP=dict(title='The Coppins Water Works from Ninth and Cherry', dated='after 1893', library='from Paul Dorpat, The Seattle Times, 14 September 1986', source=DORPAT, near=3,
-            notes='A clipping of a newspaper column. Shops with false fronts stand on Ninth, where the map of 1893 has none, and the wind wheel is gone. The walk ends '
+            notes='A clipping of a newspaper column. Shops with false fronts stand on Ninth, where the map of 1893 has none, and the wind wheel is gone. The timeline ends '
                   'in 1893 and shows that year. The house at the right is 704 Ninth.'),
     DQ=dict(title='The tower of the Coppins Water Works from the Haller house', dated='between 1890 and 1900', library='from Paul Dorpat', source=DORPAT,
             notes='The tower from the south-east, over the roofs. Dorpat thinks it was taken from the house of Granville Haller at Minor and James, and the bearing agrees. Behind the tower, '

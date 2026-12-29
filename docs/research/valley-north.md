@@ -1,6 +1,6 @@
 # The valley north of Pike Street in photograph BY
 
-BY looks north from the tower of the Central School in the summer of 1887. These notes are about its far half: the ground from Pike Street to Lake Union, Queen Anne Hill and the far shore. Positions u and v are pixels of the scan, 1400 wide. Positions x and y are metres of the walk.
+BY looks north from the tower of the Central School in the summer of 1887. These notes are about its far half: the ground from Pike Street to Lake Union, Queen Anne Hill and the far shore. Positions u and v are pixels of the scan, 1400 wide. Positions x and y are metres of the scene.
 
 ## What is seen
 

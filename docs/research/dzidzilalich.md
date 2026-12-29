@@ -1,6 +1,6 @@
 # Dzidzilalich, 1851
 
-The walk begins in July 1851, before the first scouts of the Denny party came into the bay in September. On the point south of the later Mill Street lies Dzidzilalich, "a little place where one crosses over", a village of the Duwamish. The model shows a long house of split cedar, summer houses of mats, sheds for smoking salmon, and canoes.
+The timeline begins in July 1851, before the first scouts of the Denny party came into the bay in September. On the point south of the later Mill Street lies Dzidzilalich, "a little place where one crosses over", a village of the Duwamish. The model shows a long house of split cedar, summer houses of mats, sheds for smoking salmon, and canoes.
 
 Nobody drew, measured or photographed this place before the town stood on it. One visitor of 1850 described the long house, and two accounts by settlers tell what was left in 1851 and 1852. All else in the model is taken from what people of Puget Sound told ethnographers about houses of the same kinds. The panel of each house says which is which. This page gives the page numbers.
 
@@ -70,7 +70,7 @@ In 1852 some houses of mats stand again beside David Maynard's store. Bagley, pa
 
 ## What is left out
 
-- **People.** The walk has none in any year. The fires, mats and food stand for them.
+- **People.** The scene has none in any year. The fires, mats and food stand for them.
 - **Graves.** We draw none and say nothing of where they were.
 - **The feast and the medicine house that Shaw tells of.** Shaw says too little to draw them from, and they are not ours to invent.
 - **Carvings and paint.** The inner side of a house post often bore the figure of its owner's own helper (WG 27–28). Such a figure belonged to one person, and nobody tells of any here. "The Sound Indians did not make totem poles" (HG 36).

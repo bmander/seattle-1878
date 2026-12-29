@@ -29,14 +29,14 @@ Of the 266 sites, 235 stand on 1 May 1878, 160 on the eve of the fire of 1889, 8
 | Presbyterian church | S012 | 1877 | after 1893 | First services in July 1877. |
 | Squire’s Opera House, later the New Brunswick Hotel | S127 | 24 November 1879 | 1889 | See below. |
 
-## Two buildings of the walk that were probably not there in May 1878
+## Two buildings of the scene that were probably not there in May 1878
 
-* **S127, the Brunswick.** Prosch’s captions and Dorpat say that Squire’s Opera House became the New Brunswick Hotel in September 1882. The place, the size and the long front agree with S127. The opera house opened on 24 November 1879. So S127 starts at 1879.9 and the lot is empty in the walk. What stood there before is not known. A separate record for Squire’s Opera House would put two buildings on one lot.
+* **S127, the Brunswick.** Prosch’s captions and Dorpat say that Squire’s Opera House became the New Brunswick Hotel in September 1882. The place, the size and the long front agree with S127. The opera house opened on 24 November 1879. So S127 starts at 1879.9 and the lot is empty in the scene. What stood there before is not known. A separate record for Squire’s Opera House would put two buildings on one lot.
 * **S269, the twin gables on Denny Hill.** The survey has them missing in 1878 and there in 1884.
 
 The photograph N needs a later date for the same reason. It shows S127, and it has the San Francisco Store beside it. That store moved into the opera house building in January 1880. So N was taken in 1880 or 1881.
 
-These stood by 1880 to 1883, but nothing proves them for May 1878: S203, S205, S206, S207, S210, S220, S397, S398, S404, R267, S407 to S409, S411, S413 to S416, S418, S449 and S451 to S453. They keep a guessed start before the walk.
+These stood by 1880 to 1883, but nothing proves them for May 1878: S203, S205, S206, S207, S210, S220, S397, S398, S404, R267, S407 to S409, S411, S413 to S416, S418, S449 and S451 to S453. They keep a guessed start before the first scene.
 
 ## The fire of 26 July 1879
 

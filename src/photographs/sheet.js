@@ -6,7 +6,7 @@ import { finder, prints, shot } from "./parts.js";
 import { placeNames } from "./where.js";
 
 const periods = [
-  ["The first village, 1859 to 1869", 0, 1870], ["The 1870s", 1870, 1878], ["Around the walk, 1878 and 1879", 1878, 1880],
+  ["The first village, 1859 to 1869", 0, 1870], ["The 1870s", 1870, 1878], ["Around the first scene, 1878 and 1879", 1878, 1880],
   ["Railways and hotels, 1880 to 1884", 1880, 1885], ["The boom, 1885 to the fire", 1885, FIRE], ["The fire and after", FIRE, Infinity],
 ];
 export const groups = (photos, by) => (by === "place"

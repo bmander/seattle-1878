@@ -98,7 +98,7 @@ function pages() {
       ["The glass is empty", "Nobody fed the boiler.", `Pump on, ${kbd("I")}, damper shut, ${kbd("K")}, and no more wood.`],
     ], "trouble")],
     ["sources", "What we know, and what we supposed", `
-      <p class="modern">This page is written today. The book itself was made for this walk. We know of no book of rules from Yesler’s mill.</p>
+      <p class="modern">This page is written today. The book itself was made for this site. We know of no book of rules from Yesler’s mill.</p>
       <h4>From sources</h4>
       <p>Clarence Bagley describes <em>two engines</em> at the mill of 1869. One turned the upper and lower circular saws, the other the planer, the edger and the cutoff saws. ${link("https://archive.org/details/historyofseattle01bagl/page/230/mode/1up", "History of Seattle, vol. I, p. 230")}.</p>
       <p>In June 1875 a newspaper wrote that Colman’s refit had left only the building. ${link("https://www.loc.gov/resource/sn84022793/1875-06-17/ed-1/?sp=3", "Puget Sound Dispatch, June 17, 1875")}. What stood inside in 1878 we do not know. We let the old division of work stand.</p>
@@ -106,7 +106,7 @@ function pages() {
       <h4>Supposed</h4>
       <p>Everything on this floor: which openings the walls had, where the machines stood, that the logs came in on the north side, one boiler, eighty pounds of steam, the sizes of both engines, ${main.rpm} and ${round(small.rpm)} turns a minute, the gearing, the slip, the carriage and every lever on it. They follow the common practice of American mills of the 1870s. The orders are made up, and so is how many of them are open at once. That the sawyer cut each log for what it would yield, and that a tally man sorted it out, was common practice. The house on Fourth Street was built, but its bill of lumber is ours.</p>
       <h4>Worked out</h4>
-      <p>The walk reckons the fire, the steam, the water, the engines and their wheels, the slip of the belt, the power that each cut takes, and the shape of every log and board. This crew is quicker than any that ever lived, and nobody here can lose a finger. In a mill of that time many did.</p>`],
+      <p>The site reckons the fire, the steam, the water, the engines and their wheels, the slip of the belt, the power that each cut takes, and the shape of every log and board. This crew is quicker than any that ever lived, and nobody here can lose a finger. In a mill of that time many did.</p>`],
   ]);
 }
 export const millBook = { key: "mill", cloth: "#3d3320", title: "The mill hand’s book", pages };

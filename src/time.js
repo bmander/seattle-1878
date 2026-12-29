@@ -12,7 +12,7 @@ export const events = [
   { at: 1851.6, name: "Dzidzilalich", short: "1851", about: "The summer village of Dzidzilalich, August 1851" },
   { at: 1852.8, name: "First cabins", short: "1852", about: "The first cabins of the settlers, October 1852" },
   { at: 1856 + 25.5 / 366, day: true, name: "Battle of Seattle", short: "1856", about: "The Battle of Seattle, 26 January 1856" },
-  { at: WALK, day: true, name: "The walk", short: "1878", about: "1 May 1878, the evening of the walk" },
+  { at: WALK, day: true, name: "The first scene", short: "1878", about: "1 May 1878, the evening of the first scene" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
   { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },

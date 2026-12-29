@@ -408,7 +408,7 @@ def tell(block):
             print(f'  {letter:3}limits', ', '.join(f"{n} {'kept' if g < .05 else f'passed by {g:.1f} px'}" for n, g in gaps.items()))
         for text, seen, walk in b.boards():
             when = ', '.join(f'{q} ({dated(q)})' for q in seen) or 'no picks'
-            print(f"  Board {text}: {when}. {'Hangs in the walk' if walk else 'Left out of the walk'}")
+            print(f"  Board {text}: {when}. {'Hangs in the scene' if walk else 'Left out of the scene'}")
     for letter, spread in block.drift.items():
         camera = block.cameras[letter]
         before, after = Camera(letter, NONE).miss(), camera.miss()

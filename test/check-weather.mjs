@@ -131,7 +131,7 @@ for (let at = day("1894-01-01"); at < days - 1; at++) {
   own.far += Math.max(high, low) > 3;
 }
 assert.ok(own.days > 3600 && own.high / own.days < 0.8 && own.low / own.days < 0.8 && own.far / own.days < 0.01, `${own.days} days in Seattle, off by ${own.high / own.days} and ${own.low / own.days} °C, ${own.far} of them by more than 3`);
-assert.match(reasons(book, day("1878-05-01")), /as the walk was painted/);
+assert.match(reasons(book, day("1878-05-01")), /as the scene was painted/);
 assert.match(reasons(book, day("1856-01-26")), /Phelps/);
 assert.match(inferred(day("1889-06-06") + 0.6).heading, /^\d+ °F, [a-z ]+$/);
 assert.match(inferred(day("1880-01-10") + 0.6).heading, /snow/);

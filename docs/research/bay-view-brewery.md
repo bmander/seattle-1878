@@ -16,7 +16,7 @@ the brewery, the house across the road and the trestle. The records are `BV0001`
 
 The library puts the brewery at South Holgate Street. Sheet 76 of the [Sanborn map of
 1904](https://www.loc.gov/item/sanborn09315_005/) has it between Hanford and Winthrop, under the hill, and gives the plan. It is
-read at 11.12 pixels to the metre. The sheet fits the walk by the middle of Grant Street and by the tracks at its north end. North and
+read at 11.12 pixels to the metre. The sheet fits the scene by the middle of Grant Street and by the tracks at its north end. North and
 south it is good to about 10 m, and another reading of the map of 1908 lies 30 m farther south.
 
 ## The dates
@@ -47,7 +47,7 @@ the museum has a [picture of the bottling room](https://digitalcollections.lib.w
 EN looks over Stevens Street, which the sheet has planked and 80 feet wide from Grant Street to the track. The rail before the
 wagon comes out within a metre of the north side of the street, 17 m from the camera. No mark was set there, so it is a check of the plan and the camera.
 
-EL stands about 37 m above the ground of the walk. The walk takes its hill from the present one, which was cut down here since.
+EL stands about 37 m above the ground of the scene. The scene takes its hill from the present one, which was cut down here since.
 EM stands on the line of the flume, so it was probably taken from it.
 
 ## Heights

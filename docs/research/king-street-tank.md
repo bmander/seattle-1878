@@ -1,6 +1,6 @@
 # The water tower at King Street, 1880 to 1889 · AC, AL, AS, AT and BW
 
-[Compare the photograph](http://127.0.0.1:3000/?photo=AQ). A tank on four tall legs stood beside the sash and door works of Stetson and Post, at the foot of King Street. It held water against fire. Photographers climbed to its gallery, and five of the photographs in the walk were taken there. It is now measured in three pictures of itself.
+[Compare the photograph](http://127.0.0.1:3000/?photo=AQ). A tank on four tall legs stood beside the sash and door works of Stetson and Post, at the foot of King Street. It held water against fire. Photographers climbed to its gallery, and five of the photographs in the scene were taken there. It is now measured in three pictures of itself.
 
 ## The sources
 
@@ -12,7 +12,7 @@
 | Sanborn 1884 | | a circle, and "ELE TANK FOR FIRE USE". The fire pump of the works fills it from the bay | 1884 |
 | Sanborn 1888 | | a circle in a square, "W. TANK. CAP. 8000 GALLS. ELEV. 45'" and "OFF. UNDER TANK FRAME" | April 1888 |
 
-The map of 1893 has no tower. The works burned on 6 June 1889, and the tower goes with it in the walk.
+The map of 1893 has no tower. The works burned on 6 June 1889, and the tower goes with it in the scene.
 
 AS and AT are of 15 October 1880, so it stood by then. The print of 1878 has a long shed on this ground.
 
@@ -42,7 +42,7 @@ These poses were solved before from points across the town. The fit did not use 
 
 All five eyes are at the height of a person or a tripod on the gallery. AT and BW stand on it or just beside it. AC and AL are a few metres off. AS is 15 m off, and is given to the tower because it is of the same day as AT and at the same height.
 
-The cameras were left where they are, because much of the town is measured with them. Holding AL to the gallery raises the error of its marks from 3.8 to 8 pixels and more, and AS and AT get far worse. AC and BW could nearly stand there. So in the walk the tower would block its own photographs. AC, AL, AT and BW leave out what is nearest to the lens.
+The cameras were left where they are, because much of the town is measured with them. Holding AL to the gallery raises the error of its marks from 3.8 to 8 pixels and more, and AS and AT get far worse. AC and BW could nearly stand there. So in the scene the tower would block its own photographs. AC, AL, AT and BW leave out what is nearest to the lens.
 
 ## The ground beside it in 1882
 
@@ -54,5 +54,5 @@ AQ and BS show open mud and loose piles south and west of the tower, and low old
 * The ladder from the ground to the gallery. The one from the gallery to the lip is in AQ.
 * The pipe, which is faint in AQ.
 * The braces below the deck on the east and south sides.
-* The office under the frame. Only the map of 1888 has it, and that of 1884 does not. It comes in the middle of 1886 in the walk. Its doors, windows and colours are guesses.
+* The office under the frame. Only the map of 1888 has it, and that of 1884 does not. It comes in the middle of 1886 in the scene. Its doors, windows and colours are guesses.
 * The colour of the wood and of the hoops.
