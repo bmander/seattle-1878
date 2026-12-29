@@ -142,5 +142,7 @@
 "FC": {"there": ["BV0001", "BV0002", "BV0012", "LH0004"], "note": "The sand of the South Canal lies on the flats, which the model does not have."},
 "FD": {"there": ["GS0208"]},
 "FE": {"there": ["GS0208", "GS0009"]},
-"FG": {"there": ["LH0004", "LW0027", "JA0373"]}
+"FG": {"there": ["LH0004", "LW0027", "JA0373"]},
+"FH": {"there": ["LH0509", "LH0507"], "note": "The school is on the sky line, the Shorey House is the long white front by the tracks at the foot of the hill."},
+"FJ": {"there": ["LH0509"]}
 }
