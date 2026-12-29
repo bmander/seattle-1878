@@ -224,6 +224,8 @@ def decks(cp):
   e=.35/hypot(A-u,D-v)
   out['low'].append((u-(A-u)*e,v-(D-v)*e,A+(A-u)*e,D+(D-v)*e,11,z,None,True))
  # What AS shows laid of the street along King, and the whole of it from 1881.
+ # The deck went on beside the bend of the trestle, with a train of coal cars at its north edge.
+ out['later']+=[(125.5,-374.7,215,-373.2,9.8,z-.05,None,True),(215,-372.7,300,-371.2,8,z-.05,None,True)]
  out['laid']=[(1.5,-358,9,-358,7.7,z,None,True),(9,-355.75,31,-355.75,3.1,z,None,True)]
  out['street 1881']=[(-4.6,-358,52,-358,8.8,z,None,True)]
  ramp=ramp_of(cp)
@@ -485,7 +487,8 @@ def build(t,frame,register,barrier,cp,g):
   t.mask=0
   lod()
  x,y=frame(0,0)
- king.yard(t,frame,box,pole,deck,lod,terrain)
+ king.yard(t,frame,box,pole,lod,terrain)
+ king.mill(t,frame,pole,lod,terrain)
  # Parts of these buildings that AL shows beside the main roofs.
  def room(wall,l,r,s,e,foot,low,high,fall,cover=15):
   # A lean-to. 'fall' is the side of its low eave.
@@ -516,7 +519,7 @@ def build(t,frame,register,barrier,cp,g):
  box(4,-21.25,-330.95,-47.5,7.4,.12,.17)
  F(15,p(-25.1,-331.2,-47.3),p(-17.45,-331.2,-47.3),p(-17.45,-329.2,-46.6),p(-25.1,-329.2,-46.6))
  # A lower annex at the west end of the board shed.
- room(23,-34.5,-32.95,-327.6,-324.9,-50.4,-48.35,-47.75,'W',22)
+ room(22,-34.5,-32.95,-327.6,-324.9,-50.4,-48.35,-47.75,'W',22)
  # The flue in the south slope of the barn by the pier.
  pole(5,(19.4,-355.9,-47.6),(19.4,-355.9,-45.4),.12,None,8)
  # The veranda under the gable of the boarding house.
@@ -564,12 +567,18 @@ def build(t,frame,register,barrier,cp,g):
   pole(22,(U,V,H-.25),(U+1.64,V,H-2.65),.068,None,4)
  box(2,(a+c)/2,(b+d)/2,(h+k)/2-1.46,.35,b-d,1.46)
  t.bins[t.tile][2].append(['SASH & DOOR FACTORY.',*t.transform(x+(a+c)/2-.188,y+(b+d)/2),(h+k)/2-.73,'W',b-d,1.47,t.angle])
+ # A thin pole with scrolled irons at its foot stands on the middle of the board in AT.
+ m,n,top=(a+c)/2,b+(d-b)*.49,(h+k)/2
+ pole(4,(m,n,top),(m,n,top+4.3),.05,.03,6)
+ for s in (-1,1):
+  curl=[(m,n+s*(.12+.4*r*cos(q*pi/4)+.3),top+.32+.4*r*sin(q*pi/4)) for q in range(9) for r in [.75-.05*q]]
+  for q in zip(curl,curl[1:]):pole(4,*q,.03,None,4)
  # The hipped addition at the south end, and the lean-to at the north gable.
  m,n,z=cp(35);l,r,far,near=m,m+18,n,n+5.9;ridge=-42.42;top=(m+9,near,ridge)
  t.mask=64
  box(22,m+9,(far+near)/2,-51.16,18,near-far,z+51.16)
  for q in ((l-.28,near),(l-.28,far-.2),(r+.28,far-.2)),((r+.28,far-.2),(r+.28,near)):
-  for (a,b),(c,d) in zip(q,q[1:]):F(15,p(a,b,z-.12),p(c,d,z-.12),p(*top))
+  for (a,b),(c,d) in zip(q,q[1:]):F(48,(*p(a,b,z-.12),40,0,26),(*p(c,d,z-.12),200,0,26),(*p(*top),120,255,26))
  t.mask=0
  l,r,near,far=m+.1,m+13,n+25.65,n+31.6;low=z-1.9
  register(x+(l+r)/2,y+(near+far)/2,r-l,far-near,'')

@@ -127,6 +127,8 @@ def raised(piece, floor):
     for k in ('a', 'b'):
         if isinstance(p.get(k), list) and len(p[k]) == 3:
             p[k][2] += floor
+    if p['kind'] == 'boards':
+        p['line'] = [[x, z+floor] for x, z in p['line']]
     if p['kind'] == 'sheet':
         p['at'] = [[x, y, z+floor] for x, y, z in p['at']]
     return p

@@ -14,6 +14,7 @@ DECK = -51.16
 WEST = -90        # a front that faces west, in degrees from one that faces south
 YARD_1880 = 'yard:1880'
 STREET_1881 = 'wharf:king-street'
+MILL = 'mill:king'
 
 PALE, GREY = [21, 31], [14, 24]
 
@@ -87,7 +88,7 @@ ROWS = {
  408: dict(at=[-46.05, -334.89], size=[4.48, 7.43], turn=0, wall=1.16, rise=1.51, floor=-51.45, blank=['front'],
            looks=dict(boards=True, tone=[8, 22], wide=.24, roof=[19, 31], course=.2, eaves=16, set={'roof': dict(over=.28, lap=.21, ends=.21)},
                       # One new board stands under the ridge in AL.
-                      add={'new board': dict(kind='sheet', at=[[1.95, -.05, -.1], [2.4, -.05, -.1], [2.4, -.05, 2.35], [1.95, -.05, 2.35]], tone=31)})),
+                      add={'new board': dict(kind='sheet', at=[[1.95, -.05, -.1], [2.4, -.05, -.1], [2.4, -.05, 2.35], [1.95, -.05, 2.35]], tone=25)})),
  409: dict(at=[-30.6, -325.62], size=[5.29, 5.06], turn=WEST, wall=2.19, rise=1.27, floor=-50.15, blank=['front'],
            looks=dict(boards=True, tone=[8, 19], wide=.24, roof=[13, 25], course=.2, eaves=16, set={'roof': dict(over=.28, lap=.21, ends=.21)},
                       add={'slit': dict(kind='windows', at=[2.1], sill=2.0, high=.5, wide=.28, trim=16, panes=(1, 1))})),
@@ -156,7 +157,7 @@ def put(t, sid, title, register=None):
     b.draw(t)
 
 
-def yard(t, frame, box, pole, deck, lod, terrain):
+def yard(t, frame, box, pole, lod, terrain):
     """What AS shows between the buildings, in metres of the district."""
     x, y = frame(0, 0)
     rand = Random(1880)
@@ -185,7 +186,7 @@ def yard(t, frame, box, pole, deck, lod, terrain):
         for u in (8.6, 11.2, 15, 18.7, 22.8, 27, 30.9, 35, 39.3, 43.4, 48, 51):
             north = -357.3 if u < 30 else -351.2
             lod(u, -358, 1)
-            beam((u, -362.6, z-.62), (u, north, z-.62), .34, .3, tone=30)
+            beam((u, -362.6, z-.62), (u, north, z-.62), .34, .3, tone=23)
             for v in range(3 if u < 30 else 5):
                 V = -361.8+v*2.4+rand.uniform(-.2, .2)
                 pole(39, (u, V, -55.4), (u, V, z-.62), .17, None, 7)
@@ -200,7 +201,7 @@ def yard(t, frame, box, pole, deck, lod, terrain):
             if u < 30 and v > -358:
                 continue
             lod(u, v, 1)
-            beam((u, v, z-.05), (u+rand.uniform(-.25, .25), v+rand.uniform(1.7, 2.4), z-.05), .22, .1, tone=rand.choice((31, 31, 27, 22)))
+            beam((u, v, z-.05), (u+rand.uniform(-.25, .25), v+rand.uniform(1.7, 2.4), z-.05), .22, .1, tone=rand.choice((27, 25, 22, 18)))
         for i in range(30):
             u, v = rand.uniform(12, 40), rand.uniform(-360.9, -357.8)
             lod(u, v, 1)
@@ -215,7 +216,7 @@ def yard(t, frame, box, pole, deck, lod, terrain):
         for (a, b, c, d), wide, high, base in (((-3.1, -353.6, 7.2, -354.2), .42, .45, 0), ((-2.6, -353.9, 5.6, -354.4), .36, .34, .45), ((-3.2, -354.9, 5.5, -354.9), .36, .4, 0),
                                                ((-3.7, -355.5, 2.6, -356.1), .32, .32, 0), ((-3.6, -356.2, 1.4, -356.8), .3, .32, 0), ((-3.5, -356.9, -.6, -358.5), .3, .12, 0),
                                                ((-4.1, -357.7, -.8, -359.2), .3, .12, 0), ((-4.5, -360, 3.1, -359.6), .36, .26, 0), ((-4.8, -360.6, 3.8, -360.2), .34, .26, 0), ((-4.1, -361.2, 2.1, -360.9), .3, .22, 0)):
-            beam((a, b, z+base), (c, d, z+base), wide, high, tone=rand.randrange(17, 27))
+            beam((a, b, z+base), (c, d, z+base), wide, high, tone=rand.randrange(13, 22))
         for i in range(26):
             u, v, turn = rand.uniform(7.4, 11.5), rand.uniform(-356.4, -354.8), rand.uniform(0, pi)
             r = rand.uniform(.3, 1)
@@ -242,7 +243,7 @@ def yard(t, frame, box, pole, deck, lod, terrain):
         lod(-6, -372, 1)
         box(22, -6.9, -372.6, z, .17, .17, 2.9)
         box(22, -6.9, -372.6, z+2.75, .3, .3, .22)
-        for v in (-373.4, -371.8):
+        for v in (-373, -372.2):
             pole(22, (-6.9, v, z), (-6.9, -372.6, z+1), .06, None, 4)
         # Sawn lumber in low piles at the edge of the deck south of the tracks.
         for i in range(15):
@@ -254,8 +255,8 @@ def yard(t, frame, box, pole, deck, lod, terrain):
                     a = (u+.32*j+rand.uniform(-.1, .1), v+rand.uniform(-.7, .7), z+.07*k)
                     beam(a, (a[0]+rand.uniform(-.1, .1), a[1]-rand.uniform(4, 6.5), a[2]), .28, .05, tone=rand.randrange(20, 32))
         # Coal cars on the outer track. AS has the row go on over the trestle.
-        for i in range(8):
-            u, v = 124.6+4.7*i, -372.1+.06*i
+        for i in range(28):
+            u, v = 119.8+4.8*i, -372.5+.112*i
             lod(u, v)
             box(16, u, v, z+.75, 4.3, 2.0, .16)
             box(22, u, v, z+.91, 4.2, 1.95, .95)
@@ -267,21 +268,81 @@ def yard(t, frame, box, pole, deck, lod, terrain):
     lod()
     t.mask = 64
     with t.owners.of('tree', each=True):
-        crown(t, x, y, 74.6, -328.3, terrain(74.6, -328.3), -37.6, 3.5, 11)
+        crown(t, x, y, 74.6, -328.3, terrain(74.6, -328.3), -37.4, 3.9, 11)
+        crown(t, x, y, 45, -340, terrain(45, -340), -44.4, 3.9, 12)
+    t.mask = 0
+    lod()
+
+
+def mill(t, frame, pole, lod, terrain):
+    """The open shed, its chimneys and the logs behind the board of the sash works in AT.
+    One picture gives their direction and no distance. They stand 130 metres from the camera as a guess."""
+    x, y = frame(0, 0)
+    rand = Random(79)
+    z = DECK
+
+    def at(s, f, h):
+        """s runs along the gable from its left eave, f away from the camera."""
+        return 69.1-.325*s+.946*f, -425.2-.946*s-.325*f, h
+
+    def bar(a, b, thick, paint=22):
+        pole(paint, at(*a), at(*b), thick, None, 4)
+
+    def sheet(paint, *q):
+        t.face(paint, *[(x+u, y+v, h) for u, v, h in (at(*p) for p in q)])
+    wide, deep, eave, ridge = 11, 12, -46.4, -43.9
+    t.mask = 64
+    with t.owners.of(MILL):
+        lod(74, -432)
+        sheet(22, (-1, -1, z), (wide+1, -1, z), (wide+1, deep+1, z), (-1, deep+1, z))
+        for f in (0, 4, 8, 12):
+            for s in (0, wide):
+                bar((s, f, -55.4), (s, f, eave), .15)
+            # A truss: tie, rafters, king post and two struts.
+            bar((0, f, eave), (wide, f, eave), .13)
+            for s in (0, wide):
+                bar((s, f, eave), (wide/2, f, ridge), .12)
+                bar((wide/2, f, eave+.1), ((s+wide/2)/2, f, (eave+ridge)/2), .08)
+            bar((wide/2, f, eave), (wide/2, f, ridge), .1)
+        for s, o in ((0, -.6), (wide, .6)):
+            sheet(16, (s+o, -.7, eave-.27), (wide/2, -.7, ridge+.1), (wide/2, deep, ridge+.1), (s+o, deep, eave-.27))
+        # The long dark roof behind it on the left.
+        lod(82, -428)
+        sheet(16, (-3.6, 17, -43.8), (6.5, 17, -43.8), (6.5, 13, -45.7), (-3.6, 13, -45.7))
+        sheet(16, (-3.6, 17, -43.8), (6.5, 17, -43.8), (6.5, 21, -45.7), (-3.6, 21, -45.7))
+        sheet(22, (-3.6, 13.3, z), (6.5, 13.3, z), (6.5, 13.3, -45.7), (-3.6, 13.3, -45.7))
+        for s in (-3.6, 6.5):
+            sheet(22, (s, 13.3, z), (s, 20.7, z), (s, 20.7, -45.7), (s, 17, -43.8), (s, 13.3, -45.7))
+        for s in (-3.4, 1.4, 6.3):
+            for f in (13.4, 20.6):
+                bar((s, f, -55.4), (s, f, z), .15)
+        # Two thin chimneys and a thick one.
+        for s, f, top, thick in ((1.1, 1.5, -38.9, .27), (3.9, 1.5, -39.8, .2), (5.6, 1.2, -40.3, .52)):
+            pole(36, at(s, f, z), at(s, f, top), thick, None, 10)
+        # Logs afloat on both sides. Their number is a guess.
+        for (u0, v0), (u1, v1), (u2, v2), (u3, v3), n in (((150, -468), (149, -500), (316, -590), (305, -528), 85), ((151, -433), (150, -462), (290, -505), (318, -439), 50)):
+            for i in range(n):
+                f, s = rand.random()**1.3, rand.random()
+                u = (u0+(u1-u0)*s)*(1-f)+(u3+(u2-u3)*s)*f
+                v = (v0+(v1-v0)*s)*(1-f)+(v3+(v2-v3)*s)*f
+                a, half = 1.25+rand.uniform(-.25, .25), rand.uniform(3.5, 7)
+                h = max(-54.5, terrain(u, v)+.15)
+                lod(u, v)
+                pole(39, (u-half*cos(a), v-half*sin(a), h), (u+half*cos(a), v+half*sin(a), h), rand.uniform(.22, .4), .2, 6)
     t.mask = 0
     lod()
 
 
 def crown(t, x, y, u, v, foot, top, radius, look):
-    """A dense dark crown with a pointed top, from cards of leaves."""
+    """A dense dark crown that narrows to its top, from cards of leaves."""
     from seattle.trees import look as leaves
     rand = Random(look)
     t.pole(39, (x+u, y+v, foot-.4), (x+u, y+v, foot+(top-foot)*.8), .3, .07, 8)
-    n = 46
+    n = max(20, round(3.4*(top-foot)))
     for j in range(n):
         s = (j+.5)/n                      # from the lowest boughs to the tip
         h = foot+1.6+(top-foot-2)*s
-        r = radius*(1-s)**.8*min(1, .75+2*s)
+        r = radius*(1-s)**.55*min(1, .7+2*s)
         for i in range(9):
             a = i*.698+j*2.4
             q = r*rand.uniform(.55, 1)
@@ -307,9 +368,9 @@ def car(box, face, pole, p, z):
     # The ends, the west one with a doorway of .62 m.
     for u, gap in ((l, (v-.23, v+.39)), (r, None)):
         for a, b in ([(v-half, gap[0]), (gap[1], v+half)] if gap else [(v-half, v+half)]):
-            face(23, p(u, a, low), p(u, b, low), p(u, b, eave), p(u, a, eave))
-        face(23, *[p(u, *arc[i]) for i in (0, 3, 7, 10)])
-        face(23, *[p(u, *arc[i]) for i in (3, 4, 6, 7)])
+            face(4, p(u, a, low), p(u, b, low), p(u, b, eave), p(u, a, eave))
+        face(4, *[p(u, *arc[i]) for i in (0, 3, 7, 10)])
+        face(4, *[p(u, *arc[i]) for i in (3, 4, 6, 7)])
     face(5, p(l+.3, v-.23, low), p(l+.3, v+.39, low), p(l+.3, v+.39, eave), p(l+.3, v-.23, eave))
     box(16, l-.01, v+.08, low, .05, .62, .3)
     box(16, m, v, low, r-l-.1, 2*half-.12, .04)
