@@ -19,6 +19,9 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
   photograph FJ and a picture of 1900. The fence and the flagpole are in the model.
 - `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.
+- `yards-fremont-latona.json`: the bank and the lots south-west of the outlet as DH of about 1891 shows them, before the
+  ground was graded, with the fences, the brush and the dead trunks on them, the firs left on the hill of Fremont and the
+  wharf of the dry kiln. `python3 -m seattle.fits.fit_fremont_latona ground` writes the bank, `… houses` the firs.
 - `yards-fremont-1902.json`: stumps, trunks, firs and thickets on the logged slope of Queen Anne Hill, the firs on the sky line
   behind Fremont and the brush below it, read from photographs FH and FI. `python3 -m seattle.fits.fit_fremont_slopes --write`
   makes the whole file. The clearings `C-1902-…` in `cleared.json` go with it.
