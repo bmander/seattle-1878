@@ -17,7 +17,7 @@ const { atan2, cos, hypot, max, sin } = Math;
 // Set a vehicle on the line by the two points that it turns on, as distances
 // from its rear. rear is where that end stands, in metres of track.
 const p = [0, 0, 0], q = [0, 0, 0];
-function setOnLine(group, line, rear, [ahead, behind]) {
+export function setOnLine(group, line, rear, [ahead, behind]) {
   line.at(rear + ahead, p);
   line.at(rear + behind, q);
   const long = hypot(p[0] - q[0], p[1] - q[1]), yaw = atan2(p[1] - q[1], p[0] - q[0]);

@@ -55,7 +55,7 @@ export function roadDrawing(spec, line) {
 ${steep.map((r) => `<path class="steep" d="M${track(at.filter(([s]) => s >= r.from - 6 && s <= r.to + 6))}"/>`).join("")}${labels.map(([X, Y, words]) => `<text x="${f1(X)}" y="${f1(Y)}">${words}</text>`).join("")}
 <path class="strip" d="M${left} ${strip}H${wide - left}M${left} ${strip - 5}v10M${wide - left} ${strip - 5}v10"/>${bends.map((b) => `<path class="bend" d="M${f1(x(b.from) - 1)} ${strip}q${f1((x(b.to) - x(b.from) + 2) / 2)} ${f1(-b.way * min(17, 380 * abs(b.peak)))} ${f1(x(b.to) - x(b.from) + 2)} 0"/>`).join("")}
 <path class="lead" d="M${f1(px0)} ${f1(y(line.at(spec.front)[2]) + 3)}V${row - 13}"/><path class="here" d="M${f1(px0)} ${row - 12}l6.500 12h-13z"/>
-<text class="end" x="${f1(px0 - 11)}" y="${row}">← ${far(low)}</text><text class="start" x="${f1(px0 + 11)}" y="${row}">${far(high)} →</text>
+${px0 > 72 ? `<text class="end" x="${f1(px0 - 11)}" y="${row}">← ${far(low)}</text>` : ""}<text class="start" x="${f1(px0 + 11)}" y="${row}">${far(high)} →</text>
 <text class="start" x="4" y="${row + 19}">${end(spec, 0)}</text><text class="end" x="${wide - 4}" y="${row + 19}">${end(spec, 1)}</text></svg>
 <figcaption>${flat ? "The line is level." : "Rise and fall, much exaggerated, with the steep places in red."} Below it the sharp curves: bowed up is to the left, bowed down to the right. The black mark is where you start.</figcaption></figure>`;
 }

@@ -1,8 +1,9 @@
-// The houses that one can go into, all but the mill and the house of 1878, and a bicycle that is
-// there in all years. Until somebody comes near only their doors are
+// The houses that one can go into, all but the mill and the house of 1878, a bicycle that is
+// there in all years, and a train that one can drive. Until somebody comes near only their doors are
 // here, and what is within is not even fetched. See expect() in workplaces.js.
 import { distance as toExchange } from "../exchange/exchangeFloors.js";
 import { stands as exchangeStands, stations as chairs } from "../exchange/exchangePlan.js";
+import { SEEN, SITE, stands as trainStands } from "../express/expressDates.js";
 import { cover, spots, stands as hotelStands } from "../hotel/darkDoor.js";
 import { distance as toHotel } from "../hotel/hotelFloors.js";
 import { covers, stands as powerStands } from "../power/darkDoors.js";
@@ -27,6 +28,12 @@ export function doors(driver) {
   const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene);
   const show = (dark, stands) => () => (dark.visible = stands(when.now));
   return [
+    {
+      // It wants the tracks of the ground and the cars of the fleet, see main.js.
+      name: "express", has: (id) => id === "express",
+      needed: near(trainStands, (x, y) => Math.hypot(x - SITE[0], y - SITE[1]), SEEN),
+      load: () => import("../express/driving.js"), make: ({ expressDriving }) => ({ express: expressDriving(driver) }),
+    },
     {
       name: "powerhouse", has: (id) => stations.some((s) => s.id === id),
       needed: near(powerStands, toPower), meanwhile: show(powers, powerStands),

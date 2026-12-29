@@ -109,7 +109,8 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
   }
 
   // Things that somebody else moves. own() tells where one is now, as { x, y, z, yaw, pitch },
-  // or null while it is not there or its mover draws it. name and more are those of model().
+  // or null while it is not there or its mover draws it. name and more are those of model(). Any
+  // thing can also be away for a while: somebody else draws it, or its train has gone.
   function join(list) {
     for (const { record, name, more, key, spec, own } of list)
       things.push({ record, name, more, key, spec, own, at: [0, 0], turn: 0, reach: spec.far, near: spec.near, mesh: null, year: null, up: false });
@@ -221,7 +222,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         thing.spot = spot;
         if (spot) thing.at = [spot.x, spot.y];
       }
-      const [x, y] = thing.at, gone = thing.own ? !thing.spot : !alive(thing.record, now), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
+      const [x, y] = thing.at, gone = thing.away || (thing.own ? !thing.spot : !alive(thing.record, now)), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
       if (gone || d > reach) {
         if (thing.mesh) thing.mesh.visible = false;
         if (thing.there) thing.there.visible = false;

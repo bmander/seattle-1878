@@ -48,7 +48,10 @@ export function* assembled(spec) {
   yield;
   const middle = look.truck ? (look.truck[0] + look.truck[1]) / 2 : 0;
   const drive = look.truck ? pivot(look.axles[1]) : group, trail = look.truck ? pivot(middle) : null;
-  const turn = gear(e, add, drive, trail);
+  // The running gear is drawn for the narrow gauge. On a wider one all of it is as many times larger.
+  const { k } = e, wheels = k === 1 ? e : measures(shrunk(spec, k)), under = k === 1 ? drive : pivot(0);
+  under.scale.setScalar(k);
+  const turn = gear(wheels, add, under, trail);
   yield;
   // The bell swings in its yoke.
   const { s: bs, z: bz, size } = e.bell, big = (x) => x * size;
@@ -99,18 +102,18 @@ export function* assembled(spec) {
   for (const mesh of [headlight, firelit]) outside.add(mesh);
 
   // --- Points where sound and steam leave, in the frame of the engine. ---
-  const v3 = (s, l, z) => new T.Vector3(s, z, -l), g = gearLines(e), { whistle, valve } = fittings(e);
+  const v3 = (s, l, z) => new T.Vector3(s, z, -l), g = gearLines(wheels), { whistle, valve } = fittings(e);
   const places = {
-    stack: v3(look.stack[1], 0, look.stack[2]), cab: v3(bh - 0.1, 0, doorZ), gear: v3(g.cyl - 0.8, 0, e.r), dome: v3(whistle[0], whistle[1], whistle[2] + 0.25),
+    stack: v3(look.stack[1], 0, look.stack[2]), cab: v3(bh - 0.1, 0, doorZ), gear: v3(g.cyl * k - 0.8, 0, e.r), dome: v3(whistle[0], whistle[1], whistle[2] + 0.25),
     valve: v3(valve[0], valve[1], valve[2] + 0.2), headlamp: v3(lampAt + 0.05, 0, e.lamp.mid),
-    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s, side * 0.75, e.r - g.bore - 0.07))),
+    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s * k, side * 0.75 * k, e.r - (g.bore + 0.07) * k))),
   };
   const lampPoint = v3(lamp[0] - 0.05, lamp[1], lamp[2] + 0.03), firePoint = v3(bh - 0.16, 0, doorZ + 0.05);
   // What nobody sees from the next street. Most of it is made when somebody first
   // comes near, one part in each frame.
   const small = group.children.filter((mesh) => mesh.visible && !outside.has(mesh));
   const lazy = [
-    [() => inside(e), "inside"], [() => trim(e), "trim"], [() => gearTrim(e), "springs", drive],
+    [() => inside(e), "inside"], [() => trim(e), "trim"], [() => gearTrim(wheels), "springs", under],
     ...(trail ? [[() => trailTrim(e), "brakes", trail]] : []), [() => glass(e), "glass"],
   ];
   let near = null, swing = 0; // swing is how far the bell has come into its swing
@@ -170,6 +173,14 @@ export function* assembled(spec) {
       uniforms.lamp.value.copy(lampPoint).applyMatrix4(group.matrixWorld);
       uniforms.fire.value.copy(firePoint).applyMatrix4(group.matrixWorld);
     },
+  };
+}
+// The same engine with every length a k-th of it. The rest of her look are names and counts.
+function shrunk(spec, k) {
+  const small = (x) => (Array.isArray(x) ? x.map(small) : typeof x === "number" ? x / k : x), counts = ["main", "open", "arms", "bell_size", "gauge"];
+  return {
+    ...spec, bore: spec.bore / k, stroke: spec.stroke / k, drivers: spec.drivers / k, length: spec.length / k,
+    look: Object.fromEntries(Object.entries(spec.look).map(([name, x]) => [name, counts.includes(name) ? x : small(x)])),
   };
 }
 function oval(s, wide, z, high) {

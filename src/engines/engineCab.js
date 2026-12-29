@@ -134,16 +134,20 @@ export function inside(e) {
   b.pipe("brass", [[watch[0], watch[1] + 0.026, top + 0.006], [watch[0] + 0.04, watch[1] + 0.05, top + 0.004], [watch[0] + 0.01, watch[1] + 0.09, top + 0.004], [watch[0] + 0.06, watch[1] + 0.1, top + 0.004]], 0.002, { bend: 0.03, n: 5 });
   // Oil cans keep warm on the shelf over the fire door.
   const can = [s(0.12), -0.13, doorZ - doorH - 0.045];
-  b.turned("copper", can, [can[0], can[1], can[2] + 0.12], [[0, 0.042], [0.05, 0.044], [0.42, 0.042], [0.62, 0.02], [0.7, 0.012], [1, 0.007]], 18, 1);
-  b.pipe("copper", [[can[0], can[1], can[2] + 0.115], [can[0] - 0.03, can[1], can[2] + 0.15], [can[0] - 0.1, can[1], can[2] + 0.2]], 0.004, { bend: 0.03 });
-  b.pipe("copper", [[can[0] + 0.02, can[1], can[2] + 0.08], [can[0] + 0.07, can[1], can[2] + 0.08], [can[0] + 0.042, can[1], can[2] + 0.02]], 0.004, { bend: 0.03 });
-  b.turned("steel", [s(0.1), 0.13, can[2]], [s(0.1), 0.13, can[2] + 0.1], [[0, 0.036], [0.7, 0.036], [0.76, 0.028], [0.9, 0.02], [1, 0.02]], 16, 1);
+  // Where a hand carries things about, they are drawn by themselves.
+  if (!look.tools) {
+    b.turned("copper", can, [can[0], can[1], can[2] + 0.12], [[0, 0.042], [0.05, 0.044], [0.42, 0.042], [0.62, 0.02], [0.7, 0.012], [1, 0.007]], 18, 1);
+    b.pipe("copper", [[can[0], can[1], can[2] + 0.115], [can[0] - 0.03, can[1], can[2] + 0.15], [can[0] - 0.1, can[1], can[2] + 0.2]], 0.004, { bend: 0.03 });
+    b.pipe("copper", [[can[0] + 0.02, can[1], can[2] + 0.08], [can[0] + 0.07, can[1], can[2] + 0.08], [can[0] + 0.042, can[1], can[2] + 0.02]], 0.004, { bend: 0.03 });
+    b.turned("steel", [s(0.1), 0.13, can[2]], [s(0.1), 0.13, can[2] + 0.1], [[0, 0.036], [0.7, 0.036], [0.76, 0.028], [0.9, 0.02], [1, 0.02]], 16, 1);
+  }
   // A lantern, a coat and a cap on hooks at the back of the cab.
   const hook = [cabBack + 0.14, -(W - 0.14)];
   b.pipe("iron", [[hook[0], -(W - 0.05), F + 1.86], [hook[0], hook[1], F + 1.86], [hook[0], hook[1], F + 1.82]], 0.006, { bend: 0.03 });
   b.pipe("iron", [[hook[0], hook[1] - 0.06, F + 1.62], [hook[0], hook[1] - 0.05, F + 1.78], [hook[0], hook[1], F + 1.82], [hook[0], hook[1] + 0.05, F + 1.78], [hook[0], hook[1] + 0.06, F + 1.62]], 0.004, { bend: 0.04 });
   b.turned("steel", [...hook, F + 1.46], [...hook, F + 1.74], [[0, 0.062], [0.16, 0.062], [0.2, 0.045], [0.66, 0.045], [0.7, 0.062], [0.78, 0.055], [0.9, 0.03], [1, 0.03]], 16, 1);
   for (let i = 0; i < 4; i++) { const a = (i * PI) / 2 + 0.4; b.rod("steel", [hook[0] + 0.06 * cos(a), hook[1] + 0.06 * sin(a), F + 1.5], [hook[0] + 0.06 * cos(a), hook[1] + 0.06 * sin(a), F + 1.66], 0.003); }
+  if (look.tools) return b;
   if (spec.fuel.name === "coal") {
     // The scoop leans on the gate, a pick and a rake behind it.
     const a = [cabBack + 0.3, 0.46], z = F;
