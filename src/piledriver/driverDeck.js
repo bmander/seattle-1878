@@ -36,6 +36,7 @@ export const PINS = { port: 2.0, ahead: 1.75, astern: 1.5, starboard: 1.25 };
 export const RINGS = [5.45, -2.72];
 export const BENCH = [HUT.s[0] + 0.25, 0.46]; // the bench in the shelter, where the books lie
 export const TALLY = { s: [-6.12, -5.45], l: HUT.l[0] - 0.03, z: [1.45, 1.95] }; // who is on the payroll
+export const CLOCK = [-6.45, HUT.l[0] - 0.03, 1.7]; // on the same wall, by the stern
 export const CAN = [HUT.s[1] - 0.42, HUT.l[1] - 0.13, 1.32];
 export const bitts = [1, -1].flatMap((s) => [1, -1].map((l) => ({ s, l, at: [s * (A - 0.7), l * (B - 0.42)] })));
 

@@ -1,7 +1,7 @@
 import { clamp } from "../maths.js";
 import { psi } from "../mill/millEngine.js";
 import { foot } from "../mill/millPlan.js";
-import { DRUM, HoistingEngine, UprightBoiler } from "./driverEngine.js";
+import { DRUM, HoistingEngine, UP, UprightBoiler } from "./driverEngine.js";
 import { BED, boom, deck, each, hammer, inHull, mooring, pile, resistance, scow, stakes, stations } from "./driverPlan.js";
 // The pile driver at work: the scow at the end of its lines, the piles alongside, the hammer in
 // the leads and the ground that a pile goes into. No drawing, no sound, no money and no date.
@@ -41,6 +41,7 @@ export class Driver {
     this.hammer = { z: hammer.dogs, v: 0, held: true, top: hammer.dogs, jam: 0 };
     this.load = 0; // seconds until the pile that is being taken on hangs alongside
     this.wrecked = null;
+    this.rush = false; // whether the hours fly while steam comes up
     this.thrown = this.time = 0; // shovelfuls of coal, and seconds
     this.news = [];
     this.wait = 0;
@@ -117,7 +118,7 @@ export class Driver {
       const no = this.boiler.stoke();
       if (no) return no;
       this.thrown++;
-      this.tell("coal");
+      this.tell("coal", this.boiler.raising);
       return true;
     }
     if (id === "fast") {
@@ -364,18 +365,42 @@ export class Driver {
   }
 
   // --- The crew. ---
-  work(dt) {
-    const { ctl, crew, boiler, engine, hammer: h, pile: q } = this, { pressure: p, lifts, fire } = boiler;
-    if (crew.fire) {
-      ctl.door = 0;
-      ctl.wheel = +(p < 60 && boiler.water < (ctl.wheel ? 0.6 : 0.4));
-      if (!fire.lit && boiler.water > 0.35) { ctl.damper = 1; this.act("wood"); this.act("match"); }
-      if (fire.lit && fire.fuel < 0.55 && p < lifts * 0.97) this.act("coal");
-      if (boiler.water < 0.42) ctl.feed = 1;
-      if (boiler.water > 0.78) ctl.feed = 0;
-      if (p > lifts * 0.985) ctl.damper = 0;
-      if (p < lifts * 0.93) ctl.damper = 1;
+  // What a fireman does.
+  stokes() {
+    const { ctl, boiler } = this, { pressure: p, lifts, fire } = boiler;
+    ctl.door = 0;
+    ctl.wheel = +(p < 60 && boiler.water < (ctl.wheel ? 0.6 : 0.4));
+    if (!fire.lit && boiler.water > 0.35) { ctl.damper = 1; this.act("wood"); this.act("match"); }
+    if (fire.lit && fire.fuel < 0.55 && p < lifts * 0.97) this.act("coal");
+    if (boiler.water < 0.42) ctl.feed = 1;
+    if (boiler.water > 0.78) ctl.feed = 0;
+    if (p > lifts * 0.985) ctl.damper = 0;
+    if (p < lifts * 0.93) ctl.damper = 1;
+  }
+  // Why nobody can let the hours go by just now, or null. They may while steam comes up.
+  get stays() {
+    const { boiler, crew } = this, { fire } = boiler;
+    if (this.wrecked) return "wrecked";
+    if (boiler.pressure >= UP) return "hasSteam";
+    return crew.fire ? null : !fire.lit ? "noFire" : boiler.water < 0.25 ? "lowGlass" : fire.fuel < 0.15 ? "thinFire" : null;
+  }
+  // So many seconds more for the boiler alone, until it has its steam. The hands mind the fire
+  // meanwhile. Tells how many of them went by.
+  pass(seconds) {
+    const { boiler, ctl, crew } = this;
+    let t = 0;
+    for (; t < seconds && !this.wrecked && boiler.pressure < UP && (boiler.fire.lit || crew.fire); t += 0.5) {
+      const { raising } = boiler;
+      this.stokes();
+      if (boiler.tick(0.5, { ...ctl, whistle: 0 }, 0, 0)) this.wreck("plug");
+      if (raising && !boiler.raising) this.tell("up");
     }
+    if (!crew.fire) ctl.wheel = ctl.feed = 0;
+    return t;
+  }
+  work(dt) {
+    const { ctl, crew, engine, hammer: h, pile: q } = this;
+    if (crew.fire) this.stokes();
     this.wait = max(0, this.wait - dt);
     if (crew.engine) {
       const busy = this.driving || !h.held || this.load > 0 || ctl.pitch || this.hauling, damp = engine.wet > DAMP;

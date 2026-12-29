@@ -5,9 +5,9 @@ import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/wo
 import { chance } from "../maths.js";
 import { three } from "../mill/millParts.js";
 import { COCK, DAMPER, DOOR, FEED, fireDoor, fittings, GAUGE, GLASS, laid, MATCHES, matches, piping, PULL as CORD_END, pumpWheel, shell, stack, valveWheel, VALVE as LIFTS, WHISTLE, whistlePull } from "./driverBoiler.js";
-import { A, B, BENCH, BIN, bitts, both, CAN, COCKS, CORD, CR, CY, DR, HEAD, HUT, LIFT, MAIN, PINS, PULL, RAIL, RINGS, S, UP, VALVE_AT, WOOD } from "./driverDeck.js";
+import { A, B, BENCH, BIN, bitts, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, HEAD, HUT, LIFT, MAIN, PINS, PULL, RAIL, RINGS, S, UP, VALVE_AT, WOOD } from "./driverDeck.js";
 import { VALVE } from "./driverEngine.js";
-import { belayingPin, bookOn, canOnShelf, carried, cockRods, FLAME, lineEnd, pinRail, railBoard, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
+import { belayingPin, bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, lineEnd, pinRail, railBoard, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
 import { coal, hut, tools, water as casks } from "./driverGear.js";
 import { crankShaft, crosshead, cylinders, drum as loose, frame, lever, levers, mainShaft, ROD, rod, SLIDE, valveRod, valveStem } from "./driverHoist.js";
 import { bittShape, deck, hull, lines, skiff, turns } from "./driverHull.js";
@@ -76,7 +76,7 @@ export function driverModel(scene) {
 
   let crank, shaft, drum, rods, slides, ram, line, lift, dogs, friction, throttle, swing, hand, water, fire;
   let standing, float, first, inLeads, slung, hook, band, banded, butt, slings, frameLogs, flag, caps;
-  let door, wood, hearth, wheel, cock, main, cocks, cord, pins, loops, board, flame;
+  let clock = [], door, wood, hearth, wheel, cock, main, cocks, cord, pins, loops, board, flame;
   const homes = {}, hands = {}; // where what is carried lies, and how it looks in a hand
   const ease = (node, axis, to) => { node.rotation[axis] += (to - node.rotation[axis]) * 0.3; };
   const jobs = [
@@ -162,6 +162,9 @@ export function driverModel(scene) {
       grab("book", put(bookOn("green", 1.35)), [BENCH[0], 1.35, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
       grab("account", put(bookOn("claret", 0.86)), [BENCH[0], 0.86, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
       put(tallyBoard());
+      grab("clock", put(clockCase()), CLOCK, [0.36, 0.18, 0.36]);
+      scowGroup.add(clockDial(metal));
+      clock = [[0.075, 0.006, 0.066], [0.115, 0.004, 0.069]].map((one) => put(clockHand(...one)));
       board = tally(metal);
       scowGroup.add(board.head);
       for (const [id, { on, off, at }] of Object.entries(board.tags)) { scowGroup.add(on, off); grab("tag-" + id, scowGroup, at, [board.wide, 0.08, 0.36], on); }
@@ -314,6 +317,8 @@ export function driverModel(scene) {
       }
       float.instanceMatrix.needsUpdate = true;
     },
+    // The hands of the clock, at an hour of the day.
+    hour(h) { clock.forEach((hand, i) => { hand.rotation.z = -2 * PI * (i ? h % 1 : (h % 12) / 12); }); },
     // Everything on the scow as the works have it.
     show(d, clock, far = 0) {
       fine.visible = far < FINE;

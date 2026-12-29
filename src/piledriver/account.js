@@ -48,7 +48,8 @@ export class Account {
     this.open.wear += wearing * days;
     this.open.upkeep += rates.upkeep * days;
   }
-  coal(kg) { this.open.coal += (rates.coal * kg * SHARE) / TON; }
+  // While steam comes up the fire has all the time that it takes, and a shovelful is no more than that.
+  coal(kg, share = SHARE) { this.open.coal += (rates.coal * kg * share) / TON; }
   repair(what) { this.open.repairs += rates[what]; }
   // One that has split is lost, and has to be paid for all the same.
   lose() { this.open.pile += rates.pile; }

@@ -11,10 +11,11 @@ const BED = 17, HEAT = 10700; // kg of coal on a full grate, and kJ in the water
 export const SHOVEL = 3; // kg
 export const VALVE = 90; // pounds, at which it lifts
 const BY_HAND = 2.6; // kg of water a second that somebody at the wheel of the pump puts in
-// A boiler takes some hours to come up. Nobody waits for that here: until the first steam is up the
-// heat counts for so many times what it is, and the coal goes so many times as fast.
-const WARMS = 34, BURNS = 5, UP = 60 * psi;
-const WOOD = 55; // seconds that an armful burns
+// Under a cold stack the fire hardly draws. By that a boiler takes about two hours to the first steam
+// that is of use, as it did. Whoever does not wait for it lets the time go by, see Driver.pass().
+const COLD = 0.19, HOT = 150;
+export const UP = 60 * psi;
+const WOOD = 360; // seconds that an armful burns
 
 export class UprightBoiler {
   constructor() {
@@ -71,7 +72,8 @@ export class UprightBoiler {
   // the stack and draws the fire. With its door open the fire draws cold air over it.
   tick(dt, ctl, drawn, blast) {
     const { fire } = this, p = this.pressure, level = this.water;
-    const draft = ((0.4 + 0.3 * fire.glow) + 0.9 * blast) * (ctl.damper ? 1 : 0.08) * (ctl.door ? 0.45 : 1), quick = this.raising;
+    const stack = this.raising ? COLD + (1 - COLD) * clamp(this.t / HOT) ** 2 : 1;
+    const draft = ((0.4 + 0.3 * fire.glow) * stack + 0.9 * blast) * (ctl.damper ? 1 : 0.08) * (ctl.door ? 0.45 : 1);
     fire.green = max(0, fire.green - dt * (0.25 + draft) * 0.008);
     const thick = fire.fuel > 1 ? max(0.4, 1 - 1.4 * (fire.fuel - 1)) : min(1, fire.fuel / 0.42);
     const lively = fire.lit ? max(thick * (1 - 0.5 * clamp(fire.green / max(0.05, fire.fuel))), min(0.75, 2 * fire.wood)) : 0;
@@ -79,7 +81,7 @@ export class UprightBoiler {
     const burn = this.failed ? 0 : 0.0222 * draft * lively;
     // Wood goes first, and coal only once that has made a bed for it.
     if (fire.lit) fire.wood = max(0, fire.wood - (dt / WOOD) * (0.3 + draft));
-    fire.fuel = max(0, fire.fuel - (burn * dt * (quick ? BURNS : 1) * clamp(1 - fire.wood)) / BED);
+    fire.fuel = max(0, fire.fuel - (burn * dt * clamp(1 - fire.wood)) / BED);
     if (fire.lit && fire.fuel + fire.wood < 0.01) { fire.lit = false; fire.wood = 0; }
     this.whistle += ((ctl.whistle ? clamp(p / 350) : 0) - this.whistle) * min(1, dt * 9);
     // The pump goes by its own steam, or somebody turns its wheel.
@@ -97,9 +99,8 @@ export class UprightBoiler {
     }
     // Tubes that stand dry take up no heat.
     const heat = burn * HEAT * clamp((level + 0.4) / 0.4) - 10 * (this.t / 160) ** 2 - used * 2090 - feeding * 4.2 * (this.t - 20);
-    // Cold water comes in while the boiler is cold, and costs nothing then.
-    if (quick && p > UP) this.raising = false;
-    this.t = clamp(this.t + ((quick ? max(0, burn * HEAT * WARMS - 340 * (this.t / 160)) : heat) * dt) / (this.mass * 4.4 + 260), 14, 200);
+    this.t = clamp(this.t + (heat * dt) / (this.mass * 4.4 + 260), 14, 200);
+    if (this.pressure >= UP) this.raising = false;
     this.mass = max(FULL * 0.5, this.mass + (feeding - used) * dt);
     if (level < -0.18 && fire.glow > 0.1 && !this.failed) this.failed = "plug";
     return this.failed;

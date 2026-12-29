@@ -20,10 +20,10 @@ const pages = () => bind([
     `<strong>Look at the water glass</strong> on the boiler. In the morning it is nearly empty. Hold the wheel of the feed pump and turn it until the glass is half full.`,
     `<strong>Open the damper</strong> with the ring under the stack.`,
     `<strong>Lay the fire.</strong> Take split wood from the stack by the starboard rail and put it in at the fire door. Then take a match from the tin on the boiler, and light it.`,
-    `<strong>Put on coal</strong> while the wood burns, three or four shovelfuls from the bin. Wood alone burns out in a minute.`,
+    `<strong>Put on coal</strong> while the wood burns, three or four shovelfuls from the bin. Wood alone burns out in a quarter of an hour.`,
     `<strong>Shut the fire door.</strong> Open, it lets cold air in over the fire.`,
-    `<strong>Wait for the gauge.</strong> Nothing moves for a while. At twenty-five pounds the engine can be started, and sixty are enough to work with.`]) +
-    `<p>A real boiler of this size takes two or three hours. This one takes about a minute and a half.</p>`],
+    `<strong>Wait for the gauge.</strong> Nothing moves for more than an hour. At twenty-five pounds the engine can be started, and sixty are enough to work with.`]) +
+    `<p>From cold water to sixty pounds it takes about two hours. Feed the fire every half hour, or <strong>press the clock</strong> on the side of the shelter once the coal has caught. Then the hours go by, and the hands mind the fire. Press it again to stop.</p>`],
   ["start", "To start the engine", steps([
     `<strong>Oil it</strong> while the steam comes up. The can stands on the shelf in the shelter, and there are three brass cups: on the cylinder, on the slide of the crosshead, and over the drum shaft.`,
     `<strong>Open the drain cocks</strong> with the small lever low down beside the cylinder. Overnight the steam in there has turned to water.`,
@@ -55,7 +55,7 @@ const pages = () => bind([
     <p>Touch what he works, and it is yours again. Then you save his wages.</p>`],
   ["scow", "About the deck", `<p>From the stern to the bow:</p>${table(["Look for", "What it is for"], [
     ["The skiff", "It lies at the stern and takes you ashore."],
-    ["The shelter", "The two books and the oil can. The board with the tags hangs on its starboard side."],
+    ["The shelter", "The two books and the oil can. The clock and the board with the tags hang on its starboard side."],
     ["The coal bin", "Half a ton, enough for a day. The shovel stands in it."],
     ["The split wood", "By the starboard rail, across from the fire door."],
     ["Two casks", "Fresh water for the boiler. A pipe runs from the open one to the feed pump."],

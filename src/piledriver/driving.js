@@ -11,7 +11,7 @@ import { dragged } from "../lens.js";
 import { clamp, wrap } from "../maths.js";
 import { spare } from "../spare.js";
 import { sea } from "../tide.js";
-import { dayOf, when } from "../time.js";
+import { dayOf, oclock, when } from "../time.js";
 import { Account, rates } from "./account.js";
 import { SHOVEL } from "./driverEngine.js";
 import { accountBook, driverBook } from "./driverBook.js";
@@ -39,6 +39,7 @@ const REST = 75; // seconds without anything done after which the clock for the 
 const WARM = 30 * 60000; // milliseconds for which a page that has been closed keeps the steam
 const MORNING = 7, DAYLIGHT = [6, 18]; // o'clock: when one comes to a cold boiler, unless it is day already
 const HALF = DAY / 2;
+const RUSH = 900; // seconds that go by in one while one lets them
 const ABOARD = [-6.35, -0.55]; // where one steps up from the skiff
 const ARRIVED = 0.05; // metres
 const LEVEL = { fire: "the boiler", engine: "the engine", lines: "the lines and the piles" };
@@ -113,7 +114,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (!aboard) return;
     letGo();
     carry(null);
-    aboard = false;
+    aboard = works.rush = false;
     works.stow();
     card.close();
     unmark();
@@ -216,6 +217,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
   // Whoever touches a thing has the trade that it belongs to, and its man is not paid any more.
   function touch({ trade, kind }) {
     idle = 0;
+    if (kind !== "read") works.rush = false;
     if (!trade || kind === "read" || !works.crew[trade]) return;
     works.crew[trade] = false;
     for (const q of things) if (q.kind === "hold" && q.trade === trade) works.ctl[q.id] = 0;
@@ -238,6 +240,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       return true;
     }
     if (!press) return true;
+    if (id === "clock") return hurry(no);
     touch(q);
     if (kind === "read") { say(`${q.name}: ${state(works, id)}.`, 3); return true; }
     if (kind === "carry") { carry(hand === id ? null : id); click(0.5); return true; }
@@ -251,6 +254,17 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     if (["fast", "dogs", "take"].includes(id)) { const answer = works.act(id); return answer === true || no(answer); }
     ctl[id] = ctl[id] ? 0 : 1;
     click();
+    return true;
+  }
+  // The hours fly until there is steam, or until somebody wants to do something.
+  function hurry(no) {
+    if (works.rush) { works.rush = false; click(0.4); say("The time goes at its own pace again.", 3); return true; }
+    if (works.stays) return no(works.stays);
+    letGo();
+    click(0.4);
+    works.rush = true;
+    idle = 0;
+    say("The hands mind the fire, and the hours go by.", 5);
     return true;
   }
   // What one brings goes in, on or up here.
@@ -293,7 +307,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     model: () => (aboard && model && !pose.photo && !works.wrecked ? model : null),
     look: (dx, dy) => { api.rotate(...dragged(pose, dx, dy, canvas.clientHeight)); gaze = null; },
     tell(q, near) {
-      const now = state(works, q.id) ?? q.states?.[+!!works.ctl[q.id]] ?? "";
+      const now = (q.id === "clock" ? oclock(when.hour) : state(works, q.id)) ?? q.states?.[+!!works.ctl[q.id]] ?? "";
       if (!near) return [now, "Click, and you walk there."];
       if (hand === q.id) return ["in your hand", "Click to put it back."];
       if (q.kind === "put" && hand && thing(hand).to.includes(q.id)) return [now, hand === "match" ? "Light the fire." : hand === "oil" ? "Fill it." : hand === "ring" ? "Put the ring on." : "Put it in."];
@@ -363,13 +377,13 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
 
   // --- What there is to say. ---
   const { say, word, hush } = crew({ clock: () => clock, mute: () => works.wrecked && aboard, advice: () => "" });
-  function hear() {
+  function hear(fast) {
     for (const [what, detail] of works.take()) {
-      voices.hear(what, detail);
+      if (!fast || what !== "coal") voices.hear(what, detail);
       if (["blow", "passed", "slung", "stands", "loose", "fast"].includes(what)) idle = 0;
-      if (what === "coal") account.coal(SHOVEL);
+      if (what === "coal") account.coal(SHOVEL, detail ? 1 : undefined);
       if (what === "blow" && detail.fall && works.driving) say(called(detail, works.pile), 2.6);
-      if (what === "up") say("Sixty pounds. She has steam enough to work with.", 4);
+      if (what === "up") say(`Sixty pounds, and it is ${oclock(when.hour)}. She has steam enough to work with.`, 6);
       if (what === "dry" && !works.crew.engine) say("The cocks blow dry. Shut them, and she is ready.", 5);
       if (what === "stands") {
         const { x, y, aim: [a, b] } = works.pile, out = hypot(x - a, y - b);
@@ -423,6 +437,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     const count = standing(), next = stakes[count];
     model.stand(min(count, heads.length - +!!works.pile?.passed), heads, sea.level, next && !inHull(next.x, next.y, works.x, works.y) ? next : null); // a stake under the scow does not show on deck
     model.raft(max(0, stakes.length - heads.length - works.slung - +!!(works.pile && !works.pile.passed)), sea.level, clock);
+    model.hour(when.hour);
     model.show(works, reducedMotion.matches ? 0 : clock, aboard ? 0 : distance());
     for (const name in voices.places) model.spot({ hammer: "head", engine: "drum", stack: "stack", deck: "plug" }[name], voices.places[name]);
     // The blow comes from where the hammer is, and not from the block above it.
@@ -479,10 +494,13 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
       let moved = model.ready && !model.group.visible;
       if (model.ready) model.group.visible = true;
       if (aboard) {
+        const { rush } = works;
         works.step(min(dt, 0.25));
+        // The clock of the town goes along, and with it the light and the tide.
+        if (rush && !pose.photo) { when.pass(works.pass(reducedMotion.matches ? 6 * 3600 : dt * RUSH)); works.rush = !works.stays; }
         // Nobody is paid for standing about, nor before there is steam to work with.
         if ((idle += dt) < REST && !works.over && !works.wrecked && !works.boiler.raising) account.pass(dt, works.crew);
-        hear();
+        hear(rush);
       }
       shown += dt;
       const due = now >= tick;

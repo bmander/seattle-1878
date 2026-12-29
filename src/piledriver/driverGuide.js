@@ -39,11 +39,16 @@ export class Guide {
     if (raising) return { ...raising, part: goes ? main.part : STEAM };
     const engine = !crew.engine && !busy && this.engine(d, hand);
     if (engine) return { ...engine, part: goes ? main.part : START };
-    if (!d.steam && boiler.raising) return { part: STEAM, ...this.wait(d) };
+    if (!busy && (!d.steam || boiler.raising)) return { part: STEAM, ...this.wait(d) };
     return main;
   }
 
-  wait(d) { return { thing: "gauge", act: "wait", title: "Wait for steam", text: "The gauge has to show twenty-five pounds before the engine is of any use.", why: "Look about the deck meanwhile. The guide calls when something is wanted.", live: `${round(d.boiler.pressure / psi)} pounds` }; }
+  // Two hours, unless one lets them go by.
+  wait(d) {
+    const { pressure: p, t } = d.boiler, live = p < psi ? `The water has ${round(t * 1.8 + 32)} °F` : `${round(p / psi)} pounds`;
+    if (d.rush || d.stays) return { thing: "gauge", act: "wait", title: d.rush ? "The hours go by" : "Wait for steam", text: d.rush ? "The hands mind the fire. Press the clock again, and time goes at its own pace." : "The gauge has to show sixty pounds.", live };
+    return { thing: "clock", act: "press", title: "Wait for steam", text: "It takes about two hours. Press the clock on the shelter, and they go by.", why: "Or take the time. Then the fire wants coal now and then, and the guide calls you.", live };
+  }
   // Whatever comes next, a man of the crew has it.
   idle({ pile: q, crew }) {
     const part = !q ? PILES : q.passed || q.split ? NEXT : q.stands ? DRIVE : PITCH;
@@ -69,7 +74,7 @@ export class Guide {
     }
     this.stoke = fire.fuel < (boiler.raising ? (this.stoke ? 0.55 : 0.3) : this.stoke ? 0.6 : 0.32);
     if (this.stoke || hand === "coal") {
-      const cold = boiler.raising, title = cold ? "Coal on the wood" : "The fire is low";
+      const cold = boiler.raising && fire.wood > 0.05, title = cold ? "Coal on the wood" : "The fire is low";
       return hand === "coal" ? { thing: "door", act: press, title, text: "In at the fire door with it.", live: `Fire ${round(min(1, fire.fuel) * 100)}%` }
         : { thing: "coal", act: press, title, text: cold ? "Take a shovelful from the bin. Three or four make a bed." : "Take a shovelful from the bin. Two or three will do.", why: "A little often is better than a heap.", live: `Fire ${round(min(1, fire.fuel) * 100)}%` };
     }

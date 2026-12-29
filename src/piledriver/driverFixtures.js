@@ -4,7 +4,7 @@ import { drawing, engineMaterial, plate, shop } from "../machinery/workshop.js";
 import { pile, stations } from "./driverPlan.js";
 import { rates } from "./account.js";
 import { money } from "../inventory.js";
-import { BENCH, BIN, CAN, COCKS, CORD, CY, DR, PINS, RAIL, RINGS, TALLY, WOOD } from "./driverDeck.js";
+import { BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR, PINS, RAIL, RINGS, TALLY, WOOD } from "./driverDeck.js";
 // The things on the deck that a hand takes hold of, beside the levers of the engine and the fittings
 // of the boiler, and what one carries from one place to another. Each is a drawing by itself, so that
 // it can light up, move or go. Points are in the frame of the scow, and what is carried has its own,
@@ -107,6 +107,22 @@ export function tally(metal) {
   }));
   return { head, tags, wide };
 }
+// A clock in a square case on the same wall, and its two hands, that turn about their own ends.
+export const clockCase = () => at(CLOCK, (b) => {
+  const [s, l, z] = CLOCK;
+  b.block("walnut", [s - 0.16, s + 0.16], [l - 0.06, l + 0.01], [z - 0.16, z + 0.16], 0.01);
+  b.ball("brass", [s, l - 0.071, z], 0.008, 8);
+});
+export const clockDial = (metal) => {
+  const [s, l, z] = CLOCK, W = 320, m = W / 2;
+  return plate(lettered(metal, W, W, (c) => {
+    c.fillStyle = "#3b2416"; c.fillRect(0, 0, W, W);
+    c.fillStyle = "#e9dfc6"; c.beginPath(); c.arc(m, m, m * 0.97, 0, 7); c.fill();
+    for (let i = 0; i < 60; i++) { c.save(); c.translate(m, m); c.rotate((i * Math.PI) / 30); c.fillStyle = "#15110d"; c.fillRect(i % 5 ? -1 : -2.5, -m * 0.93, i % 5 ? 2 : 5, m * 0.08); c.restore(); }
+    for (let i = 1; i < 13; i++) written(c, String(i), m + m * 0.7 * Math.sin((i * Math.PI) / 6), m - m * 0.7 * Math.cos((i * Math.PI) / 6), 38);
+  }), [s, l - 0.062, z], [1, 0, 0], [0, 0, 1], 0.28, 0.28);
+};
+export const clockHand = (long, wide, out) => { const [s, l, z] = CLOCK, b = shop([s, l - out, z]); b.block("soot", [s - wide, s + wide], [l - out - 0.001, l - out + 0.001], [z - 0.02, z + long], 0.0005); return b; };
 export const tallyBoard = () => at([0, 0, 0], (b) => { const { s, l, z } = TALLY; b.block("board", s, [l - 0.012, l + 0.004], z, 0.004); });
 
 // --- What one carries. ---

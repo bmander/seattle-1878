@@ -18,7 +18,11 @@ The scow lies at her mooring, away from the boom and from the stake, and her boi
 
 Two hands are always aboard. They take the lines, go aloft and hook the piles. A fireman, an engineer and a foreman come when one turns their tags on the board at the shelter, and each does his work without being told. Whoever touches what one of them works takes it over from him. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, water in the cylinder takes its head off, or the hammer line parts at the head block. All of it goes on the account.
 
-A boiler of this size takes two or three hours to raise steam. Here it takes about a minute and a half. Whoever comes back within thirty minutes finds it warm.
+**Raising steam takes about two hours**, as long as the clock of the town says, which goes at its own pace. Cold water comes to the boil after an hour and a half, and sixty pounds follow twenty minutes later. The fire wants coal every half hour or so. The two hours are **our estimate**: we found no source for a small upright boiler. They come out of the heat of the coal, the water and the iron, and of a fire that hardly draws under a cold stack.
+
+**Nobody has to wait.** A clock hangs on the side of the shelter. Once the coal has caught, press it, and the hours go by in some eight seconds, until there are sixty pounds. The light, the weather and the tide go along. The hands mind the fire meanwhile, and their coal is on the account. The clock stops for whoever presses it again or takes hold of something else. It serves whenever steam has to come up, and not for anything else.
+
+The work stands still while nobody is aboard. Whoever comes back within thirty minutes finds the boiler as it was.
 
 ## Hands
 
@@ -54,7 +58,7 @@ W, A, S and D lead about on the deck, and so does a double-click or a double tap
 | Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
 | Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
 | A hand wheel on the feed pump, one lever for the drain cocks, a cord from the dogs to the engineer | **Supposed**, so that one person can work them |
-| The mooring, the pin rail with its coloured pins, the board with the tags | **Invented** |
+| The mooring, the pin rail with its coloured pins, the board with the tags, the clock | **Invented** |
 | The ring put on while the pile hangs alongside, and two hands who haul the scow the last yard | **Invented**, to make the work easier |
 | Braces, stays, scarfs, rungs and the board at the head | **Supposed** |
 | Shelter, coal bin, casks, grindstone, tool chest, bilge pump, spare anchor, skiff | **Invented**, from what such work needs |
@@ -83,7 +87,7 @@ The visitor has the job from the owner of the wharf at a price for each pile, an
 
 A full crew costs $12.75 a day. In a day it drives about seventeen piles, and a pile then leaves some $2.30. Whoever does the work of a man saves his wages, and whoever is slow pays for everybody’s time.
 
-**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. The clock does not run before there is steam, and it stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
+**Time.** The hammer falls about as often as it did. What lies between two piles goes much quicker, and so a minute aboard counts for ten in the account. Coal counts for 3.5 times what goes on the fire, which brings a day of the crew to half a ton. While steam comes up the fire has all its time, and coal counts for what it is, about a hundred pounds. The clock does not run before there is steam, and it stops after 75 seconds in which nothing was done. Without that rule somebody who only looks about would run up a debt.
 
 A pile that costs more than it brings leaves a debt. The next ones pay it off before anything goes into the purse. What is in the purse is never taken.
 
