@@ -39,14 +39,25 @@ The error is the root of the mean square. To test the fit, each house was left o
 
 ## IQ, from the roof of the hotel
 
-The library has a print of 4000 pixels that no study here had used. It looks up Front Street from the west end of the roof of the Occidental Hotel. `fit_mill_street_roofs.py` solves the camera from the walls that DW and DY measured and from Frye's Opera House. Six of the seven marks are within 2 pixels at 900 wide, the south wall of the Safe Deposit Building is 3.5 off. The camera comes out 27.4 m below the zero of the scene, 21 m over the street, and within 2 m of the west end of the roof.
+The library has a print of 4000 pixels that no study here had used. It looks up Front Street from the west end of the roof of the Occidental Hotel. `fit_mill_street_roofs.py` solves the camera from:
 
-Marks that were not in the fit agree with it. The eave and the top of the front of the Masonic Hall are 6 cm from the heights that DV and DW gave. The walls of the fit come from DW and DY, so those are no free test. Up the street there is one: with the front of the saloon at x -327.6 its ends lie at y -463.1 and -442.8, and the map of 1884 has -463.1 and -442.9. The long row beyond begins on the north side of Columbia Street.
+* the walls of the west side that DW and DY measured,
+* ten corners that DW shows too, eight on nos 61 to 63 and two on the Masonic Hall. Their places are not given to the fit but come out of both pictures,
+* five heights on the front of Frye's Opera House, which CD measured,
+* four lines that run level across the street,
+* corners of five houses of the east side on the maps, held to 0.7 m only.
+
+The walls and shared corners are within 2.8 pixels at 900 wide and the heights within 0.7 m. The corners south of Marion Street are within 1.1 m of the maps. The camera comes out 25.8 m below the zero of the scene. That is 2.5 m over the roof of the hotel as it is drawn, a metre more than a man standing there, and is not explained.
+
+Two things do not agree. IQ has both corners of Frye's Opera House 2 to 2.6 m farther west than the map. And it has the cornice of the theatre behind the front about 1.6 m higher than the model, which no picture had measured. An earlier fit took that cornice as known. It stood wrong by up to 2 m on the east side, and is given up.
+
+The houses farther up on the west side were placed with the earlier camera and do not fit this one. The front of the saloon, XA0021, is about 15 m wide in the picture and 20 m as drawn, so it covers one house of the map and not two. The long row, XA0023, begins 7 m too far north as drawn, or its front stands 1.1 m farther west. Both are open.
 
 * **The day.** Firs stand at the curbs and flags hang over the street, as for the Fourth of July. A banner reads "Portlands vs. Seattles, base ball matches, Saturday & Monday afternoons, at race track". The Fourth was a Saturday in 1885 and a Sunday in 1886, and both fit. The library has about 1884, but Frye's Opera House was opened in December of that year. The brick stores 56 to 58 are missing, which DU has after May 1886, so 1885 is taken.
 * **The wooden stores, XA0020.** Three false fronts stand where nos 56 to 58 were built later. The first is the Chicago Boot & Shoe Store, with the three windows and the brackets of S080. The third may be S1901. The second fills a gap of the scene of 1878.
 * **The Masonic Hall, XA0005,** has its false front already.
-* **The stepped shops, XA0015,** are not there yet. Low gabled roofs stand in their place.
+* **The stepped shops, XA0015,** are not there yet. Two of the old shops stand in their place, with a gallery and a tall flagpole over the walk. The ground of the third, beside Yesler Hall, is dug up.
+* **The east side** up to Columbia Street is measured in IQ but not drawn from it yet: Yesler Hall under one roof, the hip roof of Sullivan's Block, the brick Clayton Block, three dwellings and a lodging house on Columbia Street. The commit "Correct the camera of IQ and the east side drawn from it" has models for them, taken out again.
 * **No. 61** has its south wall in bare brick. Its cornice is lower than it was drawn, with plain wall above.
 
 * **Nos 61 to 66, LK0013 to LK0015.** The fronts stand 3.6 m farther west than on the map, in line with nos 59 to 61. DW, DY and IQ show no step there. IQ looks along the street, so by itself it cannot tell a front farther west from a wall farther north. Its rays cross those of DW at the gable of no. 62 and at both ends of the bay windows. By them the wall between nos 62 and 63 is 3 m north of the map, and the north wall of no. 66 is on the line of the map. So nos 63 to 66 are 12.8 m wide here and 15.5 m on the map. Why they differ is open. They stood by 1885.
