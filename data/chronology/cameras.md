@@ -91,7 +91,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BR · Commercial Street north | 1874.9 | 1879.55 | 1876.5 | The brick corner store stands, which AI of 1875 or later lacks. The lettered 1874 is wrong. |
 | BS · King Street wharf · the Stetson and Post mill | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
 | BT · Peterson panorama · toward the university | 1878 | 1878.99 | 1878.42 | The year is lettered on the picture. The library dates another print of the same panorama to May 1878. |
-| BU · Front Street south from the Belltown ravine | 1882.9 | 1887.5 | 1884.5 | The date is weak. Dorpat gives the middle of the 1880s and links the fill to the grading of First Avenue in 1882 and 1883, or to the work for the horsecars of 1884. |
+| BU · Front Street south from the Belltown ravine | 1882.9 | 1887.5 | 1884.5 | The year is weak. Dorpat gives the middle of the 1880s and links the fill to the grading of First Avenue in 1882 and 1883, or to the work for the horsecars of 1884. The shadows of the rail give a summer evening, near six by the sun. |
 | BV · Denny Hill · the town and Mount Rainier | 1884.6 | 1887.99 | 1886.5 | Prosch’s album has the same picture under the words “Seattle in 1886”. |
 | BW · Ocean Dock from King Street | 1887.4 | 1889.43 | 1888.2 | The library says about 1885, but the picture is later. |
 | BX · Beacon Hill · the railway trestles | 1883.95 | 1884.7 | 1884.15 | Dorpat dates it to the end of December 1883 or, more likely, early 1884. |
@@ -169,6 +169,8 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | ER · City Hall and the Yesler mansion, across Third | 1896.5 | 1899.95 | 1899.35 | The gallery beside the porch still ends at the second window, as in EQ of July 1899, and it is longer in ES of 1900 at the latest. The Yesler mansion stands, which burned on 1 January 1901. The trees are in leaf. The year is a guess. |
 | ES · City Hall, the Katzenjammer Castle | 1899.51 | 1900.95 | 1900.3 | By Anders Wilse, who worked in Seattle from 1897 to 1900. The stable has a second floor, which it does not have in EQ of July 1899. The month is a guess. |
 | ET · City Hall and the police station, from above | 1901.2 | 1903.5 | 1902.5 | The rooms on the stable are not there in a picture that the library dates 1901, and the lot of the Yesler mansion is empty. The museum says about 1900. The map of 1905 has the rooms. The year is a guess. |
+| IA · Belltown from the brow of Denny Hill | 1882.5 | 1882.85 | 1882.73 | Watkins 5226, the plate before BE, with the same ship at the same wharf. |
+| IB · Belltown and Denny Hill from the water | 1879.6 | 1882.5 | 1881 | The library writes probably 1880. A house stands at Front and Pine that Peterson’s view of 1878 does not have, and the coal wharf at Pike has lost its deck. |
 
 **Weak dates.** BD, BF and BG, BK, BL, BM (1865 or 1868), BU, BV and CB, BW, CR and CT: the year within the range is a guess. CZ and DA are set to the summer of 1891, soon after the court house opened. Viewfinder has June 1892 without a source. CD, CF and CJ rest on captions.
 
