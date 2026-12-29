@@ -442,7 +442,7 @@ register("od-clayton-block", (kit, record) => {
 // The shop on the south corner of Front and Columbia. Its dark back stands high over the shore,
 // with a white board on it.
 register("od-columbia-corner", (kit, record) => {
-  const [wide, deep] = record.size, w = wide / 2, d = deep / 2, rect = [-w, -d, w, d], [a, b, c, e] = corners(rect), high = record.wall, rise = record.rise, at = place(kit), wood = bare(kit, "pile"), back = kit.ox - d;
+  const [wide, deep] = record.size, w = wide / 2, d = deep / 2, rect = [-w, -d, w, d], [a, b, c, e] = corners(rect), high = record.wall ?? 3.4, rise = record.rise ?? 1.9, at = place(kit), wood = bare(kit, "pile"), back = kit.ox - d;
   shopFront(kit, a, b, high + rise * 0.8, { paint: "tan", storeys: 1, bays: 2 });
   kit.wall(b, c, high, wood), kit.wall(c, e, high, wood, { gable: rise }), kit.wall(e, a, high, wood);
   kit.gable(rect, high, rise, { along: "v", over: 0.15, ends: [-0.1, 0.2], skin: "roof/shingle", trim: "pile" });

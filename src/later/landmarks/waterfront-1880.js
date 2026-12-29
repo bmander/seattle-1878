@@ -192,13 +192,6 @@ register("pile-frame", (kit, record, plan) => {
   });
 });
 
-register("wharf-end-shed", (kit, record, plan) => {
-  const { w, d } = plan.q, high = record.wall, rise = record.rise;
-  onDeck(kit);
-  const it = hall(kit, { size: [w, d], high, rise, facade: boards(kit, "weathered"), skin: "roof/weathered", trim: "weathered", over: 0.3 }), [a, b, c, e] = it.path;
-  for (const [p, q, g] of [[a, b, rise], [b, c, 0], [c, e, rise], [e, a, 0]]) planks(kit, p, q, 0, high, { gable: g, paints: ["tan", "brown"], share: 0.55 });
-});
-
 register("yesler-wharf-shed", (kit, record, plan) => {
   const { w, d } = plan.q;
   onDeck(kit);

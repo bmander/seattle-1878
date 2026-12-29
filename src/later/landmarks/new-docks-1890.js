@@ -109,13 +109,13 @@ register("improvement-a", (kit, record, plan) => {
   kit.fine(() => kit.beam([15, 19.95, arc(15) + 0.12], [17.7, 20.05, arc(17.7) + 0.12], 0.12, 0.08, "plain/white"));
   // What lay on the planks, each where CW has it: a long low heap of pale sacks behind the fender piles
   // with a barrel at either end, a darker heap behind it, a tall dark stack and a white board.
-  heap(kit, [35.6, -12.2, 37.2, -1.8], 0.55, "coal/canvas");
-  heap(kit, [30.4, -5.6, 32.6, 2.2], 0.6, "coal/weathered");
+  heap(kit, [35.6, -12.2, 37.2, -1.8], 0.55, "plain/canvas");
+  heap(kit, [30.4, -5.6, 32.6, 2.2], 0.6, "timber/weathered");
   for (const v of [-12.8, -1.3]) kit.cylinder([36.6, v], 0, 0.85, 0.32, 0.3, { sides: 9, skin: "plain/white" });
   kit.box([35.8, -0.4, 0], [37.2, 1.3, 1.5], "boards/weathered", { under: true });
   kit.box([30.2, 8, 0.1], [30.3, 9, 1.15], "plain/white", { under: true });
   kit.box([18.95, -13.2, 0], [20.4, -11.9, 0.8], "boards/weathered", { under: true });
-  heap(kit, [28.4, -24.4, 35, -21.6], 0.45, "coal/weathered");
+  heap(kit, [28.4, -24.4, 35, -21.6], 0.45, "timber/weathered");
   kit.fine(() => {
     for (const v of [-14.55, -14.15]) kit.beam([19.7, v, 0], [18.95, v, 2.4], 0.08, 0.08, "timber/canvas");
     for (let h = 0.3; h < 2.3; h += 0.35) kit.beam([19.68 - h * 0.31, -14.55, h], [19.68 - h * 0.31, -14.15, h], 0.05, 0.05, "timber/canvas");
@@ -187,10 +187,10 @@ register("hatfield-wharf", (kit, record, plan) => {
     kit.box([-9.85, y + 0.24, 3.6], [-6.6, y + 0.3, 7.1], "plain/white", { under: true });
     kit.post([-10.15, y + 0.35], 0, 7.7, 0.32, "timber/black");
     // Goods at the end of the wharf: a long pale row, a stack of dark boxes, a boat on its side, a lower row.
-    heap(kit, [1, -53.4, 3.2, -45.6], 1.35, "coal/canvas");
+    heap(kit, [1, -53.4, 3.2, -45.6], 1.35, "plain/canvas");
     kit.box([4.4, -46.4, 0], [6.2, -41.2, 1.65], "boards/weathered", { under: true });
     heap(kit, [7.2, -42.3, 8.8, -38.5], 0.6, "plain/canvas");
-    heap(kit, [1.6, -36.6, 5.4, -34.6], 0.9, "coal/canvas");
+    heap(kit, [1.6, -36.6, 5.4, -34.6], 0.9, "plain/canvas");
   }
   slider(kit, a, b, w / 2, { wide: 3.4, high: 3.3, skin: open ? "black" : "brown", trim: "brown" });
   for (let i = 0; i < n; i++) for (const [p, q] of [[b, c], [e, a]]) (kit.chance(0.2) ? gap : slider)(kit, p, q, ((i + 0.5) * (d - open)) / n, { wide: 3.1, high: 3.2, skin: "brown", trim: "brown" });

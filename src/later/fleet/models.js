@@ -2,6 +2,7 @@
 import { afloat, beached } from "./canoes.js";
 import { wharfCars } from "./king-street-cars.js";
 import { dockCars } from "./ocean-dock-cars.js";
+import { dockScow } from "./ocean-dock-scow.js";
 import { rolling, under } from "./rolling.js";
 import { vessels } from "./ships.js";
 import { slip } from "./slip.js";
@@ -11,7 +12,7 @@ import { wharfBoatsDD } from "./waterfront-cabins-boats.js";
 
 const parts = {
   ...rolling, ...wharfCars(under), ...dockCars(under), ...streetcars, ...wagons, ...beached, ...slip, ...wharfBoatsDD,
-  ...Object.fromEntries(Object.entries({ ...vessels, ...afloat }).map(([k, v]) => [k, { floats: true, ...v }])),
+  ...Object.fromEntries(Object.entries({ ...vessels, ...afloat, ...dockScow }).map(([k, v]) => [k, { floats: true, ...v }])),
 };
 // The spec of a model, with what one record wants otherwise. Records that want
 // nothing special share one drawing.

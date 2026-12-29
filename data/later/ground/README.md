@@ -116,6 +116,7 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at
   Cherry, from photographs DA and CZ.
 - `yards-south-seattle.json`: the strip of the tracks and the terrace of the Bay View Brewery, from photographs EL and EN and the
+- `yards-ocean-dock.json`: the trees between the University and the church at Second and Madison, from photographs CD and CF, and those on the bluff north of University Street, from CQ, and those on the slope of 1882, from CA.
 - `yards-south-seattle.json`: the yard of the Bay View Brewery, the hill south of it before and after it was washed, the sand of the
   South Canal, poles and trees, from photographs EL, EM, EN and FC (`seattle/fits/bay_view_ground.py` writes the heights) and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
