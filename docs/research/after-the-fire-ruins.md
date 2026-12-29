@@ -55,7 +55,9 @@ On Washington Street stand the brick stacks, the steam hoist, a cart, boxes and 
 
 ## The ground
 
-Twelve streets of the burnt blocks have records of their own from the fire until they were raised in 1890. Their heights are the feet printed in 1888 and what BN and CV give beside the bank. The lots and cellars are in `data/later/ground/yards-after-the-fire-ruins.json`. HL shows the lot west of the Post Building about 1.5 m under the street.
+Thirteen streets of the burnt blocks have records of their own from the fire until they were raised in 1890. Their heights are the feet printed in 1888 and what BN and CV give beside the bank. The lots and cellars are in `data/later/ground/yards-after-the-fire-ruins.json`. HL shows the lot west of the Post Building about 1.5 m under the street.
+
+Front Street runs straight on to Yesler Avenue here, between the stores of HK and the block east of it. The record of the street before the fire, `R-front-14`, bends to the west below Cherry Street and passes through the stores 613 to 625. That record is older than this work and has not been changed.
 
 ## Guessed and open
 
