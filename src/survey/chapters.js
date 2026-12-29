@@ -15,6 +15,7 @@ export const titles = {
   "belltown-1884": "Front Street at Virginia, about 1884",
   "stewart-124": "Who lived at 124 Stewart?",
   "pike-coal-wharf": "The coal wharf at Pike Street",
+  "pike-valley-1878": "Pike Street and its shore, 1878 to 1881",
   "denny-residence": "The Denny residence near Union",
   "beach-below-front": "The beach below Front Street",
   "waterfront-1878": "The waterfront of 1878 to 1881 in six photographs",
@@ -163,6 +164,7 @@ export function chapters(site) {
   if (district === "Cherry & James" || ["S202","S203","S207"].includes(id)) add("cherry-street");
   if (["S698", "S802", "S803"].includes(id)) add("pike-coal-wharf");
   if (["S689","S690","S842","S843","S867","S874","S1790"].includes(id)) add("judkins-1884");
+  if (district === "Pike valley" || ["S442", "S443", "S444", "S446", "S698", "S801", "S809", "S1718"].includes(id)) add("pike-valley-1878");
   if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("hill-houses","denny-hill-south");
   if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");

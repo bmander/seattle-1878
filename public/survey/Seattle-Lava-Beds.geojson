@@ -21328,24 +21328,24 @@
      [
       [
        [
-        -122.34070813,
-        47.60887521
+        -122.34077133,
+        47.60887785
        ],
        [
-        -122.34075101,
-        47.60892073
+        -122.3407356,
+        47.60883992
        ],
        [
-        -122.34085196,
-        47.60887723
+        -122.34061782,
+        47.60889066
        ],
        [
-        -122.34080908,
-        47.60883172
+        -122.34065355,
+        47.60892859
        ],
        [
-        -122.34070813,
-        47.60887521
+        -122.34077133,
+        47.60887785
        ]
       ]
      ]
@@ -21357,8 +21357,8 @@
     "district": "Front and Pike",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "Glover draws a low shed with a false front just north of the coal railway where it runs out to the Pike Street wharf. Peterson’s view of 1878 shows a plain board building here, under the bluff, with its roof at the level of the track. Evidence: place from the photograph, size from a guess, shape from the 1878 print. Guessed: Width. Depth. Height. Openings.",
+    "views": "AY BB",
+    "notes": "Glover draws a low shed just north of the coal railway where it runs out to the Pike Street wharf. Peterson’s view of 1878 has something pale here under the bluff, too small to read. The view from the water of about 1881 shows the building whole: a long shed of grey boards, gable to the bay, with a pale roof, a white door and a white shutter in the south side. The foot of its gable meets the ground 1 m from the first estimate. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: North side. East end.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -21744,24 +21744,72 @@
      [
       [
        [
-        -122.3408935,
-        47.60787928
+        -122.34094428,
+        47.60793152
        ],
        [
-        -122.34081161,
-        47.60791456
+        -122.34085567,
+        47.6079697
        ],
        [
-        -122.34086164,
-        47.60796766
+        -122.34090212,
+        47.608019
        ],
        [
-        -122.34094352,
-        47.60793238
+        -122.34099073,
+        47.60798082
        ],
        [
-        -122.3408935,
-        47.60787928
+        -122.34094428,
+        47.60793152
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34089341,
+        47.60796623
+       ],
+       [
+        -122.34086312,
+        47.60797928
+       ],
+       [
+        -122.34088885,
+        47.60800659
+       ],
+       [
+        -122.34091913,
+        47.60799354
+       ],
+       [
+        -122.34089341,
+        47.60796623
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.34100955,
+        47.60792046
+       ],
+       [
+        -122.34099049,
+        47.60792867
+       ],
+       [
+        -122.34100907,
+        47.6079484
+       ],
+       [
+        -122.34102813,
+        47.60794018
+       ],
+       [
+        -122.34100955,
+        47.60792046
        ]
       ]
      ]
@@ -21773,8 +21821,8 @@
     "district": "Bay shore",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "A pale house stood above the beach at the foot of the wooded bluff between Pike and Union. Peterson’s view of 1878 shows a wide dark opening, probably a porch, in its south side. The foot of its posts meets the modelled bank here, 30 m south of the first estimate. One view gives only the line, so the distance rests on the shape of the bank. Glover draws a beach house with a porch to the water here. Evidence: place from the photograph, size from a guess, shape from the photograph. Guessed: Distance from the camera. Depth. North side. Floor level.",
+    "views": "AY BB",
+    "notes": "A white house stood above the beach at the foot of the wooded bluff between Pike and Union. Peterson’s view of 1878 and the view from the water of about 1881 show the same house: a wide dark porch let into its south side, a lower wing on the east and a small lean-to on the west. The two views agree on its heights within half a metre. The widths are those of the later view. In Peterson’s view, close to the left edge, everything here is a third narrower than the later view would have it. Glover draws a beach house with a porch to the water here. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Distance from the camera, within 8 m. Depth. North side.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -50051,24 +50099,24 @@
      [
       [
        [
-        -122.34092175,
-        47.60767408
+        -122.34097167,
+        47.60765258
        ],
        [
-        -122.34089317,
-        47.60764374
+        -122.34091222,
+        47.60767819
        ],
        [
-        -122.3408483,
-        47.60766307
+        -122.34093508,
+        47.60770246
        ],
        [
-        -122.34087688,
-        47.60769341
+        -122.34099453,
+        47.60767685
        ],
        [
-        -122.34092175,
-        47.60767408
+        -122.34097167,
+        47.60765258
        ]
       ]
      ]
@@ -50076,12 +50124,12 @@
    },
    "properties": {
     "id": "S1718",
-    "name": "White shed on the shore above Union",
+    "name": "Board shed on the beach below Pike",
     "district": "Bay shore",
     "stage": "estimate",
     "control_ids": "",
-    "views": "AY",
-    "notes": "A small white shed stood at the water’s edge below the bluff between Union and Pike in Peterson’s view of 1878. Its image is reflected in the bay. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Door. Place along the shore.",
+    "views": "AY BB",
+    "notes": "A plain box of pale boards stood on the beach below the house, between Union and Pike. Peterson’s view of 1878 shows it with its image in the bay, and the view from the water of about 1881 shows it again. It is about 5 m wide and 3.8 m high there. Its foot meets the beach here. Glover leaves it out. Evidence: place from the photograph, size from the photograph, shape from the photograph. Guessed: Depth. Roof. Door.",
     "source": ""
    }
   },
