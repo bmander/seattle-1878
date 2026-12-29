@@ -159,7 +159,7 @@ void main(){
  }else if(k==${M.cross}){
   col=boards(st.yx,.29,4.4,seed,grit,vec3(.052,.044,.039))*(1.-.3*smoothstep(.5,.9,noise(at.xy*1.3)));
  }else if(k==${M.dirt}||k==${M.gravel}){
-  // No grass at the sides where there are shops.
+  // No grass at the sides where there are shops, or where a photograph shows none.
   col=earth(st,kind.z>.5?hw+3.:min(hw-.3,hw>7.?5.2:3.4),grit,hw>7.?1.:.5);
   if(k==${M.gravel})col=mix(col,vec3(.046,.042,.041)*(.5+.5*grit+.4*noise(at.xy*9.)),.7);
   float fine=noise(at.xy*18.7)+.56*noise(at.xy*39.8);

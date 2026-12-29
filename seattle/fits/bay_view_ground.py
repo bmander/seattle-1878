@@ -7,8 +7,8 @@ y north. MEASURED are feet of walls read through the cameras of that fit: the ma
 in EL, the west side in the view of about 1915. The slope of the yard to the north is the one on which EN shows all of
 the sand from the road to the boiler house. The rest is drawn between them and is a guess.
 
-The hill to the south is gone. EL was taken 45 m above the road and FC 42 m, where the ground is 10 and 17 m high now. HILL
-holds it up at these two places and below the lines of sight to the feet of the walls, and lets it fall to the present
+The hill to the south is gone. EL was taken 47 m above the road, FC 44 m and FF 31 m, where the ground is 10, 17 and 14 m high
+now. HILL holds it up at these places and below the lines of sight to the feet of the walls, and lets it fall to the present
 ground in the east. WASHED is the same after the water of the South Canal ran over it, for FC looks through where it stood
 in EL. Between the two cameras both are a guess.
 """
@@ -51,20 +51,26 @@ HILL = {
     -84: [(27, -0.3), (33, 2.5), (40, 9.5), (48, 13.4), (58, 17.5), (72, 23), (90, 28), (110, 32), (130, 34), (150, 35), (180, 36)],
     -110: [(28, -0.3), (36, 5), (48, 15), (62, 23), (76, 31.5), (91, 37.5), (110, 42), (130, 43), (160, 39), (190, 33)],
     -141: [(28, -0.3), (38, 7), (50, 17), (62, 26), (76, 36), (91.5, 45.5), (110, 48), (130, 47), (160, 41), (200, 29)],
-    -180: [(28, -0.3), (38, 7), (50, 17), (62, 25), (76, 34), (91, 42), (110, 46), (130, 46), (160, 41), (200, 28)],
-    -220: [(27, -0.3), (38, 7), (50, 16), (62, 24), (76, 31), (91, 38), (110, 43), (130, 45), (160, 40), (205, 28)],
-    -260: [(20, -0.3), (32, 6), (50, 16), (70, 27), (91, 36), (110, 41), (130, 43), (160, 39), (210, 29)],
+    # From here to the south both states are the same: no picture shows a change.
+    -172: [(28, -0.3), (38, 6.5), (50, 14), (62, 20), (80, 25), (95, 27.4), (110, 29.4), (130, 34.3), (153, 36.5), (194, 28.6)],
+    -200: [(28, -0.3), (38, 7), (50, 15), (62, 21), (80, 27), (95, 30), (110, 32), (130, 37), (155, 38), (200, 28)],
+    -250: [(22, -0.3), (34, 6), (50, 16), (70, 26), (91, 34), (110, 36), (130, 40), (160, 39), (208, 29)],
     -311: [(-14, -0.3), (10, 4), (40, 16), (70, 30), (91, 37), (109.5, 42.4), (130, 44), (160, 39), (205, 30)],
-    -360: [(-20, 0), (0, 4), (40, 15), (80, 30), (110, 37), (140, 37), (185, 29)],
+    -360: [(-20, 0), (0, 6), (20, 15), (40, 24), (60, 29), (80, 31), (110, 37), (140, 37), (185, 29)],
+    # FF was taken from (44, -383), 31.5 m up.
+    -383: [(-16, 2), (0, 8), (20, 18), (34, 25.5), (44, 29.8), (60, 32), (80, 33), (110, 37), (140, 37), (180, 36)],
+    -408: [(-16, 2), (0, 7), (20, 14), (40, 20), (60, 25), (80, 28), (110, 33), (140, 35), (180, 38)],
+    -430: [(-16, 2), (0, 5), (20, 9), (40, 13), (60, 14.5), (80, 15), (110, 17), (140, 24), (175, 34)],
 }
 WASHED = {
-    -58: [(26, -0.3), (31, 0.8), (37, 5.5), (44, 9), (54, 11.5), (66, 13), (90, 15.5), (130, 20), (175, 35)],
-    -100: [(28, -0.3), (36, 5), (48, 11.5), (62, 15.5), (80, 18), (95, 19.5), (110, 21), (130, 25), (150, 30), (185, 34)],
+    -58: [(26, -0.3), (31, 0.8), (37, 6), (44, 11.5), (52, 15.5), (60, 16.5), (67, 13), (76, 10.5), (90, 12), (130, 19), (175, 35)],
+    -100: [(28, -0.3), (36, 5), (46, 15), (56, 20.5), (66, 21), (74, 17), (84, 14), (95, 14.5), (110, 17), (130, 23), (150, 30), (185, 34)],
     -150: [(28, -0.3), (38, 6), (50, 13), (62, 19), (80, 23), (95, 25), (110, 27), (130, 32), (150, 35), (190, 29)],
+    -172: [(28, -0.3), (38, 6.5), (50, 14), (62, 20), (80, 25), (95, 27.4), (110, 29.4), (130, 34.3), (153, 36.5), (194, 28.6)],
     -200: [(28, -0.3), (38, 7), (50, 15), (62, 21), (80, 27), (95, 30), (110, 32), (130, 37), (155, 38), (200, 28)],
     -250: [(22, -0.3), (34, 6), (50, 16), (70, 26), (91, 34), (110, 36), (130, 40), (160, 39), (208, 29)],
     -311: HILL[-311],
-    -360: HILL[-360],
+    **{y: HILL[y] for y in (-360, -383, -408, -430)},
 }
 
 
@@ -72,7 +78,7 @@ def slope(rows, step=9):
     """The hill of `rows` as heights a few metres apart."""
     p = np.array([(x, y, z) for y, row in rows.items() for x, z in row], float)
     high = LinearNDInterpolator(p[:, :2] * (1, 0.5), p[:, 2])
-    grid = np.array([(x, y) for y in np.arange(-360, -57, step) for x in np.arange(-18, 209, step)])
+    grid = np.array([(x, y) for y in np.arange(-430, -57, step) for x in np.arange(-18, 209, step)])
     z = np.nanmean([high((grid + d) * (1, 0.5)) for d in ((0, 0), (3, 0), (-3, 0), (0, 6), (0, -6))], axis=0)
     keep = np.isfinite(high(grid * (1, 0.5)))
     return np.vstack([p, np.c_[grid, z][keep & np.array([np.hypot(*(p[:, :2] - g).T).min() > 5 for g in grid])]])

@@ -3,10 +3,11 @@
 //
 // The plans are off the atlas of Baist, 1908. The looks follow one picture each on Paul
 // Dorpat's site: the fire station of 1923 and an undated one of the church. Heights are
-// counted in clapboards and windows there and held against FH. Guessed: the backs and the
+// counted in clapboards and windows there and held against FH. The back of the church is that of IE of 1903. Guessed: the back of the station, the
 // sides that no picture shows, the colours, and that nothing changed between 1902 and 1923.
 import { register } from "./index.js";
 import { corners, volume } from "./public-parts.js";
+import { opening } from "./church-parts.js";
 
 // Fire Station No. 9. Its front looks east on Linden Avenue: u runs north, v west.
 register("fire-station-9", (kit, record, plan) => {
@@ -64,14 +65,29 @@ register("fremont-baptist", (kit, record, plan) => {
     const b = all[(i + 1) % 4];
     kit.wall(a, b, CELLAR, face, { from: -CELLAR, foot: [a, b].map((e) => Math.min(-0.3, kit.ground(...e) + CELLAR - 0.3)) });
   });
-  // The body, its gable shingled, and a wing under a gable on the right near the back.
-  volume(kit, rect, 0, EAVE, { front: none, back: none, left: kit.facade({ ...wood, bays: 4, window: "lancet" }), right: kit.facade({ ...wood, bays: 4, window: "lancet" }) }, { roof: "gable", rise: RISE, over: 0.45 });
-  under(rect, cellar);
-  const wing = [W, D - 7.5, W + 2.2, D - 0.8];
-  volume(kit, wing, 0, EAVE, { front: none, back: none, right: kit.facade({ ...wood, bays: 2, window: "lancet" }) });
-  under(wing, cellar);
-  kit.gable([0, wing[1], wing[2], wing[3]], EAVE, 4.1, { along: "u", over: 0.4, ends: [0, 0.4] });
-  kit.wall([wing[2], wing[1]], [wing[2], wing[3]], 0.02, none, { from: EAVE, foot: 0, gable: 4.1 });
+  // The body, its gable shingled. IE of 1903 shows the back: a wing across the whole house under a
+  // ridge of its own, wider than the body, and behind it the end of the main roof, hipped.
+  const wing = [-6.3, D - 6.5, 7, D], RIDGE = 3.25, sides = { ...wood, window: "lancet" }, e0 = D - 3, r0 = D - 8.7;
+  volume(kit, [-W, f, W, wing[1]], 0, EAVE, { front: none, back: null, left: kit.facade({ ...sides, bays: 3 }), right: kit.facade({ ...sides, bays: 3 }) });
+  under([-W, f, W, wing[1]], cellar);
+  kit.wall([-W, f], [W, f], 0.02, none, { from: EAVE, foot: 0, gable: RISE });
+  kit.gable([-W, f, W, r0], EAVE, RISE, { along: "v", over: 0.45, ends: [0.45, 0] });
+  const [L0, R0, T0] = [[-W, e0, EAVE], [W, e0, EAVE], [0, r0, EAVE + RISE + 0.03]];
+  kit.plane([[W, r0, EAVE], R0, T0], "roof/shingle");
+  kit.plane([L0, [-W, r0, EAVE], T0], "roof/shingle");
+  kit.plane([R0, L0, T0], "roof/shingle");
+  volume(kit, wing, 0, EAVE, none, { roof: "gable", ridge: "across", rise: RIDGE, over: 0.4 });
+  under(wing, kit.facade({ on: "boards", paint: "white", trim: "white", bays: 0, foot: "boards" }));
+  kit.solid(...wing);
+  // Its windows, a belt at the floor, and a small porch under a gable at the lower door.
+  const back = [[wing[2], D + 0.06], [wing[0], D + 0.06]], q0 = kit.onWall(...back);
+  kit.bar(q0, 0, 13.3, -0.15, 0.1, 0.06, "plain/grey");
+  for (const x of [5.6, 8.8, 11.6]) opening(kit, ...back, { x, y: 1.3, w: 0.85, h: 2.3, ring: 0.12, bars: [1, 2], lit: 0 });
+  opening(kit, ...back, { x: 12.2, y: -2.8, w: 0.85, h: 1.6, ring: 0.12, bars: [1, 2], lit: 0 });
+  for (const [x, h] of [[1.3, 0.35], [3.5, 0.7]]) opening(kit, ...back, { x, y: -1.6, w: 0.7, h, ring: 0.08, bars: [1, 1], lit: 0 });
+  const pu = wing[2] - 10.3;
+  volume(kit, [pu - 0.9, D, pu + 0.9, D + 1.1], -3.6, -1.6, none);
+  kit.gable([pu - 0.9, D, pu + 0.9, D + 1.1], -1.6, 0.95, { along: "v", over: 0.2, ends: [0, 0.2] });
   const p = kit.onWall([-W, f], [W, f]), m = W + 0.6;
   // Three pointed windows, the middle one large.
   const pointed = (x, wide, low, high) => {
