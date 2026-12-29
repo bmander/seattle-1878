@@ -44,9 +44,9 @@ register("cherry-1002-sheds", inWalk((kit, y) => {
   const rough = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", bays: 0, foot: "boards" }), S = [607.8, -500.6, 612, -491.9];
   kit.body([part(y, S, 43.05, 45.05, { ridge: "in", trim: "weathered", over: 0.2 })], { dress: () => rough });
   lights(kit, y, S, "west", [-493.2], 39.95, 42, 1.15, { trim: "weathered", bars: [1, 1], sill: false, lit: 0 });
-  kit.body([part(y, [610.2, -491.6, 613.2, -489.5], 41.7, 42.6, { ridge: "across", trim: "weathered", over: 0.25 })], { dress: () => rough });
-  kit.body([part(y, [613.4, -489.4, 619.4, -477.5], 41.3, 42.9, { roof: "lean", up: "right", trim: "weathered", over: 0.25 })], { dress: () => rough });
-  lights(kit, y, [610.2, -491.6, 613.2, -489.5], "west", [-490.4], 39.9, 41.5, 0.8, { trim: "weathered", bars: [1, 1], sill: false, lit: 0 });
+  kit.body([part(y, [609, -491.7, 611.8, -489.6], 41.7, 42.6, { ridge: "across", trim: "weathered", over: 0.25 })], { dress: () => rough });
+  kit.body([part(y, [612, -491.9, 619, -477.5], 42.9, 44.9, { ridge: "in", trim: "weathered", over: 0.25 })], { dress: () => rough });
+  lights(kit, y, [609, -491.7, 611.8, -489.6], "west", [-490.4], 39.9, 41.5, 0.8, { trim: "weathered", bars: [1, 1], sill: false, lit: 0 });
 }));
 
 // The cottage at the alley on the south side of Cherry, before the house with the mansard. Two
@@ -169,7 +169,7 @@ register("boren-701", inWalk((kit, y, record) => {
   const paint = record.paint ?? "cream", trim = record.trim ?? "white", wall = boards(kit, paint, trim, { storeys: 2, belts: true, foot: "basement" });
   const M = [638.6, -505, 647.4, -493.8], R = [636, -504, 638.6, -495], o = { trim, ring: 0.12, lit: 0.35 };
   const under = kit.facade({ on: "shingles", paint: "weathered", trim, bays: 0, foot: "basement" }), over = kit.facade({ on: "boards", paint, trim, bays: 0 });
-  kit.body([part(y, M, 49, 53.2, { roof: "hip", trim, over: 0.5, storeys: 2 })], { dress: ({ side }) => (side === "left" ? null : wall) });
+  kit.body([part(y, M, 49, 52.4, { roof: "hip", trim, over: 0.5, storeys: 2 })], { dress: ({ side }) => (side === "left" ? null : wall) });
   kit.wall([M[0], M[3]], [M[0], M[1]], y(49), wall);
   for (const [a, b] of [[[R[2], R[3]], [R[0], R[3]]], [[R[0], R[3]], [R[0], R[1]]], [[R[0], R[1]], [R[2], R[1]]]]) { kit.wall(a, b, y(45.6), under); kit.wall(a, b, 48.9 - 45.6, over, { from: y(45.6), foot: 0 }); }
   kit.solid(...R); kit.quad([R[0], R[1], y(48.9)], [R[2], R[1], y(49)], [R[2], R[3], y(49)], [R[0], R[3], y(48.9)], "tarroof/tar");
@@ -180,7 +180,7 @@ register("boren-701", inWalk((kit, y, record) => {
   for (const x of [5.05, 6.15]) door(kit, [M[2], M[1]], [M[2], M[3]], { x, w: 0.9, h: 2.1, light: 0.4, trim, paint: "brown" });
   kit.steps([M[2], -499.4], [1, 0], { wide: 2.4, top: 0, skin: "plank", rails: trim });
   kit.veranda([636.6, -506.6, 638.6, -504], { open: { front: true, left: true }, steps: "left", trim, eave: 2.4, rise: 0.4, foot: "boards" });
-  chimney(kit, y, [643, -497.4], 51, 54.3, 0.6); chimney(kit, y, [643, -501.4], 51, 54.3, 0.6);
+  chimney(kit, y, [643, -497.5], 51, 53.5, 0.6);
 }));
 
 // 1120 Jefferson, one of the pair of large houses above Boren. Its roof is a gambrel with a pale

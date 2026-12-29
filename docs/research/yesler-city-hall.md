@@ -54,7 +54,27 @@ Yesler. EP gives the foot and the top of 21 poles, the two stacks and the loose 
 | VJ0009 | Lodgings, 418-420 James | a pale wall as high as the hotel |
 | YT0008, YT0021, YT0028 | 602 to 610 Fourth | bays at the corners under steep white gables, on the plan of both maps |
 
+**The terrace houses at 312 to 322 James (YT0002).** ER looks past the mansion at the west end of the row, ET has its east end, and Peiser's photograph 245 of the Terry home has the west corner from
+the street. The three agree: a flat front with a heavy cornice on brackets, in each house a door with one window above it at the west and a pair of windows at the east, urns and small pediments
+on the cornice, and porches with a balustrade, high above the street. The cornice goes up by 0.75 m after the second house. Both ends lie 2 to 3 m farther east than on the map.
+The ground lies on a bank a metre above James.
+
+**Fourth and Yesler, from EP.** Fourth breaks off above Yesler. A steep plank way in two flights falls 7 m from the porch of 400 Fourth to the walk, and a pale fence of boards, 2.2 m high, runs up
+Yesler from its foot.
+
 The two trees that a view from the court house seemed to put at Fourth and Jefferson end before EP, which looks up Jefferson Street past an empty roadway.
+
+## A picture without a camera
+
+Paul Dorpat's page about [Yesler's sheds](https://pauldorpat.com/2012/06/24/seattle-now-then-yeslers-sheds/) has a photograph from Third and James, taken in the weeks after the fire of June 1889. It shows the
+temporary shops of Lowman & Hanford and others in the front yard of the mansion, with the City Hall at the end. Ten corners of the mansion and the hall give
+its camera within 4 pixels of 1600: (-115.9, -593.5), and the eye at -25.7 m. With the eye 1.7 m above the street, Third at James lay at about -27.4 m, but the scene
+has it at -33. The foot of the hall comes out 2.5 m higher than in the scene too. After the fire Third was cut down to the height of the map of 1893, so the ground of 1878 along Third
+is perhaps 2 to 5 m too low there. The model of 1878 stands on that ground, so it was not changed here, and the picture is not among the
+photographs yet. The sheds (LK0054) reach from about (-101, -619) southward, and their floor is at about -24.3 m.
+
+The picture also shows a tall chimney on the south slope of the mansion. ER has it with a pipe on its top, and in CR its cap looks over the ridge. A second one beside it is
+in ER. Both are on the house now.
 
 ## Guesses
 
@@ -64,9 +84,9 @@ The sides that no picture shows, among them all fronts on Yesler east of Third. 
 ## Open
 
 - In EP a dark thing under a light coping cuts the lower right corner. It is near the camera, perhaps a parapet of the bank or a store on Third South.
-- In EP a long pale diagonal with a dark underside crosses the corner of Fourth and Yesler. It may be the edge of a raised walk.
-- The dark fence or wall along the south side of Yesler, behind the hardware row, is not in the scene.
+- Behind the hardware row EP has a wall of dark boards with patches, whose top is at -31 m, 6 m above Third South. It may be a hoarding for posters. No map has it, and it is not in the scene.
 - Behind the hardware row EP has more sheds and flat roofs than the map of 1893. The two that the map has (PS0601, PS0602) are hidden by the dwelling.
 - PS0588 is hidden behind the hall in every picture.
-- The boiler shed of the City Hall is about 10 pixels too long in EP. The room on the ridge of the police station is 10 pixels off in ET.
+- In ET Yesler Way beside the police station lies about 1 m higher than in the scene. The street was not changed.
+- No picture shows the chimneys or the back of the row at 312 to 322 James.
 - A narrow shed of 1905 beside the Hotel Mansfield is left out. In the scene the whole livery stable goes when the hotel comes.

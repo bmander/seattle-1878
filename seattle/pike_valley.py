@@ -24,7 +24,7 @@ from seattle.kit import DARK, SHADOW, box
 
 # Weathered boards: material and light. The light of a face runs from 0 to 31.
 GREY = [(19, 31), (19, 24), (16, 31), (19, 28), (16, 24), (1, 1)]
-PALE = [(1, 6), (1, 9), (1, 4), (1, 12), (19, 31), (1, 7)]
+PALE = [(1, 6), (1, 9), (1, 4), (1, 12), (1, 1), (1, 7)]
 NEW = [(1, 22), (1, 26), (1, 19), (1, 24)]
 DULL = [(19, 26), (16, 28), (19, 31), (19, 20), (16, 20)]
 BATTENS = [(1, 0), (19, 31), (1, 3), (19, 31)]
@@ -507,10 +507,10 @@ def third_street_house(s):
     grey_roof(s)
 
 
-def board_shed(s):
+def board_shed(s, paints=GREY):
     """A shed or a barn of upright boards under weathered shingles. Its photograph shows
     no paint and no white trim. The door is still the guess of houses.py."""
-    s.clad(wide=.3, out=.02, paints=GREY)
+    s.clad(wide=.3, out=.02, paints=paints)
     for name, p in s.made.items():
         if name.endswith('roof'):
             p |= dict(paint=19, trim=16)
@@ -538,17 +538,20 @@ def lantern_building(s):
     s.made['body'] |= dict(paint=16, trim=16)
     s.made['roof'] |= dict(paint=19)
     for wall in ('front', 'right', 'back', 'left'):
-        s.boards(wall, wide=.34, out=.02, paints=[(1, 2), (1, 5), (19, 31), (1, 8), (1, 3)])
+        s.boards(wall, wide=.34, out=.02, paints=[(1, 14), (1, 18), (1, 9), (1, 20), (1, 16)])
     for x in (1.8, 4.5, 10.55, 13.7):
         s.window('front', (x-.52, x+.52), (1.25, 2.95), case=.09, panes=(2, 2), trim=1, y=-.03)
     s.add('slab', 'front', [0, 2.5], x=[7.95, 9.35], y=[-.05, .02], paint=5, light=6, name='way')
     s.add('slab', 'front', [.05, 2.35], x=[7.2, 7.9], y=[-.1, -.04], paint=1, light=26)
 
 
+SUN = [(1, 10), (1, 14), (1, 6), (1, 16), (19, 31), (1, 12)]
+
+
 def north_barn(s):
     """S819. A gable of boards. A wide door is shut, a small doorway beside it stands open."""
     s.drop('door')
-    board_shed(s)
+    board_shed(s, SUN)
     s.made['roof']['paint'] = 1
     s.add('slab', 'front', [2.45, 2.7], x=[3.5, 6.35], y=[-.12, .02], paint=16, light=12)
     s.add('boards', 'front', x=[3.6, 6.3], foot=s.floor+.05, top=s.floor+2.45, wide=.3, out=.06, paints=[(1, 4), (1, 1), (19, 31)], seed=19)
@@ -558,7 +561,7 @@ def north_barn(s):
 def south_barn(s):
     """S820. The west side in the sun, with two pale boards at its north end, and a tall shut door in the gable."""
     s.drop('door')
-    board_shed(s)
+    board_shed(s, SUN)
     s.made['roof']['paint'] = 1
     s.add('slab', 'left', [1.5, 4.6], x=[.0, .42], y=[-.05, .02], paint=1, light=27)
     s.add('slab', 'front', [3.6, 3.8], x=[3.1, 6.2], y=[-.12, .02], paint=16, light=12)
@@ -573,7 +576,8 @@ def white_roofed_barn(s):
 
 
 def pale_barn(s):
-    board_shed(s)
+    """S815. Wall and roof of one pale tone."""
+    board_shed(s, SUN)
     s.made['roof']['paint'] = 1
 
 
@@ -593,10 +597,10 @@ S1270 S1786 S1787 S1788 S1791""".split()
 
 # ---- The sheds of the yards below Third in V, and by the lane in W
 
-def closed_shed(s):
+def closed_shed(s, paints=PALE):
     """S1795, S1796, S1805: boards without an opening on the walls that a photograph shows."""
     s.drop('door')
-    board_shed(s)
+    board_shed(s, paints)
 
 
 def window_shed(s):
