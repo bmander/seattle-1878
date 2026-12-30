@@ -75,4 +75,4 @@ Its first run found some 140. The maps were read again at each of them.
 * **What stood in the way of a new track went when it came.** The sheds S408 and S410 and the fence and planks beside them end in 1884, the shed behind the sash works in the autumn of 1883. All three days are guesses after the tracks.
 * **Trees, garden fences and poles** that are drawn by rule keep clear of the tracks. A plant that a picture shows is cut when the track is laid.
 
-Tracks run through, over or under these on purpose, and `rails` in the record says which: the eight houses above, the coal piers LW0005 to LW0008, the coal house VE0033 of the electric plant, the sheds under the coal trestle, the gallery CO0085 over Railroad Avenue, the flume BV0012 of the South Canal, and the load XB0205 on its two flat cars.
+Tracks run through, over or under these on purpose, and `rails` in the record says which: the eight houses above, the coal piers LW0005 to LW0008, the coal house VE0033 of the electric plant, the sheds under the coal trestle, the gallery CO0085 over Railroad Avenue and the flume BV0012 of the South Canal.

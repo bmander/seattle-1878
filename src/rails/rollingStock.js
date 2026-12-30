@@ -18,7 +18,7 @@ const kindOf = {
   coach: "coach", "coach-slse": "coach", "coach-dd": "coach", "combine-slse": "combine", baggage: "baggage", "baggage-dd": "baggage", "mail-dd": "mail",
   caboose: "caboose", "coach-narrow": "narrowCoach", "caboose-narrow": "narrowCaboose",
   "box-slse": "box", "box-np": "box", "box-plain": "box", "box-narrow": "narrowBox", "gondola-slse": "gondola", "coal-narrow": "narrowCoal",
-  flat: "flat", "flat-lumber": "flat", "flat-logs": "flat", "flat-narrow": "narrowFlat", "log-trucks": "logs", "np-stock": "stock", "cps-dock-tank": "tank",
+  flat: "flat", "flat-lumber": "flat", "flat-logs": "flat", "flat-goods": "flat", "flat-narrow": "narrowFlat", "log-trucks": "logs", "np-stock": "stock", "cps-dock-tank": "tank",
 };
 const GAP = 0.7; // metres between two cars, where the drawing does not say otherwise
 // The tank cars are drawn shut, and stand on the dock among the laden ones. So they count as full.
