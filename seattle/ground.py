@@ -200,7 +200,9 @@ def surface(x,y):
 def level_road(x,y,h):
  for q in grades["street_ends"]["roads"].values():
   ys,zs,cross=zip(*q["profile"])
-  d=x-q["axis"];ease=q["ease"][d>0]
+  # The axis is one x, or points [x, y] from south to north.
+  axis=q["axis"];axis=float(np.interp(y,[v for _,v in axis],[u for u,_ in axis])) if isinstance(axis,list) else axis
+  d=x-axis;ease=q["ease"][d>0]
   w=min(1,(q["half"]+ease-abs(d))/ease,(y-ys[0])/q["ends"],(ys[-1]-y)/q["ends"])
   if w>0:h+=w*w*(3-2*w)*(float(np.interp(y,ys,zs))+d*float(np.interp(y,ys,cross))-h)
  return h
@@ -209,7 +211,7 @@ graded=[(q,*np.array(q.get("axis") or next(r["points"] for r in streets["roads"]
         for name,q in grades["cross_streets"]["roads"].items()]
 def cross_street(x,y,h):
  for q,east,north,at,zs,cross in graded:
-  if not (at[0]<x<at[-1] and north[-1]-20<y<north[0]+20):continue
+  if not (at[0]<x<at[-1] and min(north)-20<y<max(north)+20):continue
   d=y-np.interp(x,east,north);ease=q["ease"][int(d>0)]
   w=min(1,(q["half"]+ease-abs(d))/ease,(x-at[0])/q["ends"],(at[-1]-x)/q["ends"])
   if w>0:h+=w*w*(3-2*w)*(float(np.interp(x,at,zs))+d*float(np.interp(x,at,cross))-h)
