@@ -167,7 +167,7 @@ export function shunting({ scene, trains = scene, material, height, network, eng
         model.group.removeFromParent();
         model.group.traverse(({ geometry, material: own }) => {
           geometry?.dispose();
-          for (const m of [own].flat()) if (m && m !== material) { m.map?.dispose(); m.dispose(); }
+          for (const m of [own].flat()) if (m && m !== material) { m.uniforms?.drawn?.value?.dispose(); m.dispose(); } // the lettering is her own
         });
       }
     },
