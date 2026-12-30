@@ -7,8 +7,8 @@ use std.solids
 use std.solids (cut, union)
 use smith.shapes
 use smith.dims (m, t, fit, storey, sill0, win_h, belt, wall_top, crown_from, crown_to, eave, roof,
-  attic_z, attic_h, court_z, shop_to, mezz_z, mezz_h, half, tab, base_floors, tower_floors, strut_rows,
-  strut_a, strut_b, strut_c, strut_d, strut_end)
+  attic_z, attic_h, court_z, shop_to, mezz_z, mezz_h, half, tab, stub, snug, lead, base_floors, tower_floors,
+  floor_a, floor_b, floor_c, floor_d, floor_e, strut_rows, strut_a, strut_b, strut_c, strut_d, strut_end)
 
 // ---- what is cut from a wall, or drawn on it ---------------------------------------------------
 
@@ -93,7 +93,9 @@ component Street(f: group, m0: Length, m1: Length) {
   }
   when m0 > 0mm { left := Mitre(body, x: 0mm, run: m0) }
   when m1 > 0mm { right := Mitre(body, x: f.l, run: -m1) }
-  lines := Belts(body, x0: f.s0, x1: f.l - f.s1, k0: 0, k1: 18)
+  lines := Ledges(body, f, x0: f.s0, x1: f.l - f.s1, n0: 0mm, n1: 0mm, k0: 0, k1: 18)
+  pins := Pinned(body, f, head: wall_top, rise: t)
+  repeat p in f.tabs { foot := Tenon(body, x: p, z: 0mm, h: t, to: -1, w: tab) }
   band := Band(body, x0: f.s0, x1: f.l - f.s1)
   pavement := Score(body, x0: f.s0, x1: f.l - f.s1, z0: f.g0, z1: f.g1)
 }
@@ -108,24 +110,29 @@ component Rear(f: group) {
     att := Attic(body, b)
   }
   repeat k in strut_rows {
-    when f.n0 > 0mm { left := Hole(body, x: -t, z: sill0 + k * storey - belt - strut_end - fit, w: t + f.n0, h: strut_end + 2 * fit) }
-    when f.n1 > 0mm { right := Hole(body, x: f.l - f.n1, z: sill0 + k * storey - belt - strut_end - fit, w: t + f.n1, h: strut_end + 2 * fit) }
+    when f.n0 > 0mm { left := Hole(body, x: -t, z: sill0 + k * storey - belt - strut_end - snug, w: t + f.n0, h: strut_end + 2 * snug) }
+    when f.n1 > 0mm { right := Hole(body, x: f.l - f.n1, z: sill0 + k * storey - belt - strut_end - snug, w: t + f.n1, h: strut_end + 2 * snug) }
   }
-  lines := Ledges(body, f, k0: -1, k1: 18)
+  lines := Ledges(body, f, x0: f.s0, x1: f.l - f.s1, n0: f.n0, n1: f.n1, k0: -1, k1: 18)
+  pins := Pinned(body, f, head: wall_top, rise: t)
+  repeat p in f.tabs { foot := Tenon(body, x: p, z: 0mm, h: t, to: -1, w: tab) }
   band := Band(body, x0: f.s0, x1: f.l - f.s1)
   pavement := Score(body, x0: f.s0, x1: f.l - f.s1, z0: f.g0, z1: f.g1)
 }
 
-// A court's wall, from the court's floor to the roof, with no cornice and no attic.
+// A court's wall, from the court's floor to the underside of the roof, with no cornice and no attic.
 component Court(f: group) {
-  o := smith.shapes.Rect(x: f.s0, z: court_z, w: f.l - f.s0 - f.s1, h: roof - court_z)
+  o := smith.shapes.Rect(x: f.s0, z: court_z, w: f.l - f.s0 - f.s1, h: roof - t - court_z)
   body := solid(std.solids.Prism(face(o.loop), from: -t, to: 0mm))
   repeat b in f.bays { col := Column(body, b, k0: 0, k1: 19) }
+  repeat k in base_floors { row := PinHoles(body, f, k: k) }
+  repeat p in f.feet { foot := Tenon(body, x: p, z: court_z, h: t, to: -1, w: stub) }
+  repeat p in f.tabs { up := Tenon(body, x: p, z: roof - t, h: t, to: 1, w: tab) }
 }
 
 // Second Avenue's skin: the main block's front and the tower's in one piece, the tower rising out
 // of the middle of it.
-component Front(f: group, mid: Length, m1: Length) {
+component Front(f: group, mid: Length, m1: Length, tw: group) {
   in std.front {
     foot := point
     foot coords(du: f.s0, dv: 0mm) std.front
@@ -145,7 +152,11 @@ component Front(f: group, mid: Length, m1: Length) {
     when i > 0 and i < 4 { tall := Column(body, b, k0: 0, k1: 31) }
   }
   when m1 > 0mm { right := Mitre(body, x: f.l, run: -m1) }
-  lines := Belts(body, x0: 0mm, x1: f.l, k0: 0, k1: 18)
+  lines := Ledges(body, f, x0: 0mm, x1: f.l, n0: 0mm, n1: 0mm, k0: 0, k1: 18)
+  repeat k in base_floors { row := PinHoles(body, f, k: k) }
+  repeat p in f.tabs { shoe := Tenon(body, x: p, z: 0mm, h: t, to: -1, w: tab) }
+  repeat p in f.wings { wing := Tenon(body, x: p, z: wall_top, h: t, to: 1, w: tab) }
+  repeat p in tw.pins { top := Tenon(body, x: mid - half + p, z: crown_from, h: 3 * t, to: 1, w: tab) }
   tower_lines := Belts(body, x0: mid - half, x1: mid + half, k0: 18, k1: 31)
 }
 
@@ -161,7 +172,10 @@ component Tower(f: group, blind: Int) {
     }
     when blind == 1 and i == 1 { col := Column(body, b, k0: 22, k1: 31) }
   }
-  lines := Belts(body, x0: f.s0, x1: f.l - f.s1, k0: 20 + 2 * blind, k1: 31)
+  lines := Ledges(body, f, x0: f.s0, x1: f.l - f.s1, n0: 0mm, n1: 0mm, k0: 20 + 2 * blind, k1: 31)
+  repeat k in tower_floors { row := PinHoles(body, f, k: k) }
+  repeat p in f.pins { up := Tenon(body, x: p, z: crown_from, h: 3 * t, to: 1, w: tab) }
+  repeat p in f.feet { down := Tenon(body, x: p, z: roof, h: t, to: -1, w: tab) }
 }
 
 // The observatory's storey, between the tower's cornice and the eave: one low window a bay.
@@ -171,6 +185,7 @@ component Lookout(f: group) {
   repeat b in f.bays {
     w := Hole(body, x: (b.c - b.w / 2) * m, z: crown_to + 1.6mm, w: b.w * m, h: 4.6mm)
   }
+  repeat p in f.feet { down := Tenon(body, x: p, z: crown_to, h: 2 * t, to: -1, w: tab) }
 }
 
 // ---- lines on a skin -----------------------------------------------------------------------------
@@ -193,12 +208,19 @@ component Belts(body: solid, x0: Length, x1: Length, k0: Int, k1: Int) {
   }
 }
 
-// The same beside a court: a strut's top carries the ledge on, so the line stops at its notch.
-component Ledges(body: solid, f: group, k0: Int, k1: Int) {
+// The same on a wall of the main block or the tower, whole but where the wood is cut: at a floor's
+// row it stops each side of the pins, and beside a court at a strut's notch, `n0` or `n1` deep, where
+// the strut's top carries it on.
+component Ledges(body: solid, f: group, x0: Length, x1: Length, n0: Length, n1: Length, k0: Int, k1: Int) {
   repeat k1 - k0 as i {
     k := k0 + i
     held := if(k == strut_a or k == strut_b or k == strut_c or k == strut_d, 1, 0)
-    ledge := Score(body, x0: f.s0 + held * f.n0, x1: f.l - f.s1 - held * f.n1, z0: sill0 + k * storey - belt, z1: sill0 + k * storey - belt)
+    pinned := if(k == floor_a or k == floor_b or k == floor_c or k == floor_d or k == floor_e, 1, 0)
+    z := sill0 + k * storey - belt
+    when pinned == 0 { ledge := Score(body, x0: x0 + held * n0, x1: x1 - held * n1, z0: z, z1: z) }
+    when pinned == 1 {
+      repeat r in f.runs { part := Score(body, x0: r.a + held * r.i * n0, x1: r.b - held * r.o * n1, z0: z, z1: z) }
+    }
   }
 }
 
@@ -237,14 +259,43 @@ component Lights(body: solid, f: group) {
 // The slots of one floor, `z` its underside.
 component Slots(body: solid, f: group, z: Length) {
   repeat p in f.tabs {
-    s := Hole(body, x: p - tab / 2 - fit, z: z - fit, w: tab + 2 * fit, h: t + 2 * fit)
+    s := Hole(body, x: p - tab / 2 - snug, z: z - fit, w: tab + 2 * snug, h: t + 2 * fit)
   }
 }
 
-// A tab standing on the liner's top edge at `x`, or hanging from its bottom.
-component Tenon(body: solid, x: Length, z: Length) {
-  o := smith.shapes.Rect(x: x - tab / 2, z: z, w: tab, h: t)
-  peg := solid(std.solids.Prism(face(o.loop), from: -t, to: 0mm))
+// The holes a floor's pins fill in a skin, under row `k`.
+component PinHoles(body: solid, f: group, k: Int) {
+  when f.pw > 0mm { repeat p in f.pins {
+    s := Hole(body, x: p - f.pw / 2 - snug, z: sill0 + k * storey - (storey - win_h) / 2 - t / 2 - fit, w: f.pw + 2 * snug, h: t + 2 * fit)
+  } }
+}
+
+// What holds a skin of the main block: the floors' pins, and heads over them in the cornice.
+component Pinned(body: solid, f: group, head: Length, rise: Length) {
+  repeat k in base_floors { row := PinHoles(body, f, k: k) }
+  repeat p in f.pins { up := Tenon(body, x: p, z: head, h: rise, to: 1, w: tab) }
+}
+
+// A tab `w` wide and `h` long on an edge at the height `z`, up if `to` is 1 and down if it is -1, its
+// corners taken off to start it in its slot.
+component Tenon(body: solid, x: Length, z: Length, h: Length, to: Scalar, w: Length) {
+  in std.front {
+    a := point
+    b := point
+    c := point
+    d := point
+    e := point
+    g := point
+    fix((x - w / 2, z)) a
+    fix((x + w / 2, z)) b
+    fix((x + w / 2, z + to * (h - lead))) c
+    fix((x + w / 2 - lead, z + to * h)) d
+    fix((x - w / 2 + lead, z + to * h)) e
+    fix((x - w / 2, z + to * (h - lead))) g
+    loop := (root := line(a, b)) -> (s1 := line(b, c)) -> (c1 := line(c, d)) -> (tip := line(d, e)) ->
+            (c2 := line(e, g)) -> (s2 := line(g, a)) -> close
+  }
+  peg := solid(std.solids.Prism(face(loop), from: -t, to: 0mm))
   peg union body
 }
 
@@ -252,9 +303,9 @@ component Tenon(body: solid, x: Length, z: Length) {
 component Liner(f: group, kind: Int) {
   o := smith.shapes.Rect(x: f.b0, z: 0mm, w: f.l - f.b0 - f.b1, h: wall_top)
   body := solid(std.solids.Prism(face(o.loop), from: -t, to: 0mm))
-  ground := Slots(body, f, z: 0mm)
+  repeat p in f.tabs { down := Tenon(body, x: p, z: 0mm, h: t, to: -1, w: tab) }
   repeat k in base_floors { floor := Slots(body, f, z: sill0 + k * storey - (storey - win_h) / 2 - t / 2) }
-  repeat p in f.tabs { up := Tenon(body, x: p, z: wall_top) }
+  repeat p in f.tabs { up := Tenon(body, x: p, z: wall_top, h: 3 * t, to: 1, w: tab) }
   rows := Sashes(body, f, k0: if(kind == 1, -1, 0), k1: 18)
   when kind == 0 { low := Lights(body, f) }
 }
@@ -270,11 +321,10 @@ component FrontLiner(f: group, mid: Length, tw: group) {
             step(u: f.b0) (n_roof := line) -> (n := line) -> close
   }
   body := solid(std.solids.Prism(face(loop), from: -t, to: 0mm))
-  ground := Slots(body, f, z: 0mm)
+  repeat p in f.tabs { down := Tenon(body, x: p, z: 0mm, h: t, to: -1, w: tab) }
   repeat k in base_floors { floor := Slots(body, f, z: sill0 + k * storey - (storey - win_h) / 2 - t / 2) }
-  repeat q in tw.tabs { up := Tenon(body, x: mid - half + q, z: eave) }
-  wing_n := Tenon(body, x: f.b0 + 7mm, z: wall_top)
-  wing_s := Tenon(body, x: f.l - f.b1 - 7mm, z: wall_top)
+  repeat q in tw.ends { up := Tenon(body, x: mid - half + q, z: eave, h: t, to: 1, w: tab) }
+  repeat p in f.wings { wing := Tenon(body, x: p, z: wall_top, h: 3 * t, to: 1, w: tab) }
   low := Lights(body, f)
   repeat b in f.bays as j {
     repeat if(j == 0 or j == 4, 18, 31) as i {
@@ -288,9 +338,9 @@ component TowerLiner(f: group, blind: Int) {
   o := smith.shapes.Rect(x: f.b0, z: roof, w: f.l - f.b0 - f.b1, h: eave - roof)
   body := solid(std.solids.Prism(face(o.loop), from: -t, to: 0mm))
   repeat k in tower_floors { floor := Slots(body, f, z: sill0 + k * storey - (storey - win_h) / 2 - t / 2) }
-  repeat p in f.tabs {
-    up := Tenon(body, x: p, z: eave)
-    down := Tenon(body, x: p, z: roof - t)
+  repeat p in f.ends {
+    up := Tenon(body, x: p, z: eave, h: t, to: 1, w: tab)
+    down := Tenon(body, x: p, z: roof, h: t, to: -1, w: tab)
   }
   repeat b in f.bays as j {
     repeat if(blind == 1 and j == 1, 9, 11) as i {

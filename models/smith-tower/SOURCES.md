@@ -21,11 +21,11 @@ The distance from each of the 32,606 returns more than 30 m up (over the neighbo
 | | returns | median | 90 % within | within 0.5 m |
 |---|---|---|---|---|
 | walls, 30–69 m | 7,501 | 0.12 m | 0.27 m | 98 % |
-| main cornice and roof | 14,051 | 0.19 m | 1.29 m | 81 % |
-| tower shaft | 4,288 | 0.12 m | 0.23 m | 99 % |
-| tower cornice | 3,416 | 0.21 m | 0.69 m | 85 % |
+| main cornice and roof | 14,051 | 0.17 m | 1.29 m | 81 % |
+| tower shaft | 4,288 | 0.12 m | 0.23 m | 98 % |
+| tower cornice | 3,416 | 0.20 m | 0.69 m | 85 % |
 | pyramid and lantern | 3,350 | 0.11 m | 0.22 m | 100 % |
-| **all** | **32,606** | **0.14 m** | **0.57 m** | **89 %** |
+| **all** | **32,606** | **0.14 m** | **0.56 m** | **89 %** |
 
 0.14 m is 0.5 mm on the model. The model was fitted to the same survey, so this says how well 3 mm sheet follows the building, not how good the survey is. Most of what lies over a metre off is on the main roof, where the real one carries railings and equipment that the model leaves out.
 
@@ -58,6 +58,9 @@ No photograph is copied into this repository.
 - 3 mm is 0.83 m of the building. The windows are therefore set much deeper than the real ones.
 - The cornices are three steps of a sheet each, standing for their mouldings. The brackets are fewer and plainer.
 - Terra-cotta joints, dentils, roundels, the fretted band's pattern, the Second Avenue entrance, today's railings and the roof equipment are left out.
+- The joints show. A 3 mm pin's end sits in some of the piers at three levels of the main block and two of the tower, and breaks the engraved ledge there. The walls' heads show as flush rectangles in the roof, and the fingers in the pyramid's hips.
+- The base plate stands 5 mm out from the walls. It is not part of the building or of the 20 inches: the whole object is 511 mm high.
+- The roof covers the tops of the courts' walls and stands 1.5 mm out over them.
 - The pyramid's faces stand about 1 mm off the eave plate.
 - Two of the six windows in each face of the pyramid hold a rib's tenon, 1 mm behind the surface, and are not open.
-- The flagstaff is not part of the 20 inches.
+- The flagstaff is left out.

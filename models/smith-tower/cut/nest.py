@@ -19,7 +19,7 @@ from shapely.ops import polylabel, unary_union
 
 # What each part is called in the guide, and the order they are numbered in: the order they are built.
 NAMES = [
- ('floor0', 'floor', 'hide'), ('liner', 'Second Ave liner, base and tower', 'hide'),
+ ('floor-0', 'floor', 'hide'), ('liner', 'Second Ave liner, base and tower', 'hide'),
  ('yesler.liner', 'Yesler Way liner', 'hide'), ('south.liner', 'south liner', 'hide'),
  ('alley_s.liner', 'alley liner, south', 'hide'), ('ec_s.liner', 'east court liner, south side', 'hide'),
  ('ec_b.liner', 'east court liner, back', 'hide'), ('ec_n.liner', 'east court liner, north side', 'hide'),
@@ -48,7 +48,7 @@ NAMES = [
  ('rib_ns', 'pyramid rib, north-south', 'hide'), ('rib_we', 'pyramid rib, east-west', 'hide'),
  ('spire_w', 'pyramid faces, east and west', ''), ('spire_s', 'pyramid faces, north and south', ''),
  ('cap', 'cap block', ''), ('neck1', 'neck, lower', ''), ('neck2', 'neck, upper', ''),
- ('glass1', 'lantern, bottom', ''), ('glass2', 'lantern, middle', ''), ('glass3', 'lantern, top', '')]
+ ('glass1', 'lantern, bottom', ''), ('glass2', 'lantern, middle', ''), ('glass3', 'lantern, top', ''), ('base', 'base plate', 'hide')]
 
 SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc',
        '7': 'abc', '8': 'abcdefg', '9': 'gfabcd'}

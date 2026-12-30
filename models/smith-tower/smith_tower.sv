@@ -2,9 +2,11 @@
 // pavement to the top of the lantern.
 //
 // Every wall is two sheets thick: a skin pierced by the windows, and a liner behind it that carries
-// the sashes as engraved lines.  The liners slot over four floors, which square the building; the
-// cornices, the tower and the pyramid stand on them.  Every wall stands on an edge of one walk of
-// the building's outline (`foot`), and the floors and cornices are that walk moved in or out.
+// the sashes as engraved lines.  Three floors square the building: their tabs go through the liners
+// and pins on them through the skins.  A base plate takes the feet of both and the cornice their
+// heads, and the tower, the penthouse and the pyramid go together the same way, so nothing is glued.
+// Every wall stands on an edge of one walk of the building's outline (`foot`), and the floors and
+// cornices are that walk moved in or out.
 //
 //   mitres := 1   the building as it stands, the skins mitred at Yesler Way's two corners
 //   mitres := 0   the sheets as they are cut, square-edged: for --flat
@@ -47,7 +49,7 @@ component CourtWall(f: group) {
   liner seats(turn: 0deg, up: std.z, east: std.x) behind
 }
 component FrontWall(m1: Length) {
-  skin := smith.walls.Front(smith.dims.second, mid: smith.dims.street_n, m1: m1)
+  skin := smith.walls.Front(smith.dims.second, mid: smith.dims.street_n, m1: m1, tw: smith.dims.tower_back)
   in std.top {
     behind := point
     behind coords(du: 0mm, dv: t) std.top
@@ -111,7 +113,7 @@ look_w seats(turn: 0deg, up: std.z, east: std.x) shaft.front.p1
 
 // ---- the floors, the cornices and the eave, each at its level ------------------------------------
 in std.front {
-  ground := fix((0mm, 0mm)) point
+  ground := fix((0mm, -t)) point
   repeat k in smith.dims.base_floors {
     level := point
     fix((0mm, smith.dims.sill0 + k * smith.dims.storey - (smith.dims.storey - smith.dims.win_h) / 2 - t / 2)) level
@@ -128,8 +130,8 @@ in std.front {
   }
   eave_at := fix((0mm, smith.dims.eave)) point
 }
-floor0 := smith.plates.Floor()
-floor0 seats(turn: 0deg, up: std.z, east: std.x) ground
+base := smith.plates.Base()
+base seats(turn: 0deg, up: std.z, east: std.x) ground
 repeat 3 as i {
   floor := smith.plates.Floor()
   floor seats(turn: 0deg, up: std.z, east: std.x) level[i]
@@ -167,9 +169,9 @@ nc_lift := point
 nc_lift raised(d: smith.dims.court_z - t, along: std.z) nc_mid
 ec_lift := point
 ec_lift raised(d: smith.dims.court_z - t, along: std.z) ec_mid
-nc_floor := smith.plates.CourtFloor(w: nc_w_ - 2 * fit, d: smith.dims.nc_deep)
+nc_floor := smith.plates.CourtFloor(w: nc_w_, d: smith.dims.nc_deep, foot: smith.dims.nc_foot)
 nc_floor seats(turn: 270deg, up: std.z, east: std.x) nc_lift
-ec_floor := smith.plates.CourtFloor(w: ec_w_ - 2 * fit, d: smith.dims.ec_deep)
+ec_floor := smith.plates.CourtFloor(w: ec_w_, d: smith.dims.ec_deep, foot: smith.dims.ec_foot)
 ec_floor seats(turn: 180deg, up: std.z, east: std.x) ec_lift
 nc_wall := smith.top.Sheet(w: nc_w_, h: smith.dims.court_z - t)
 nc_wall seats(turn: 270deg, up: std.z, east: std.x) foot.nc_e.p1
@@ -243,20 +245,20 @@ out_we1 := smith.dims.out_we - smith.dims.lean_we * smith.dims.spire_h
 out_ns1 := smith.dims.out_ns - smith.dims.lean_ns * smith.dims.spire_h
 hip_ := t / 0.9942 + fit      // through a face at the pyramid's hips, 96.2 degrees inside
 spire_w := smith.top.SpireFace(a: smith.dims.out_ns, b: out_ns1, rise: smith.dims.spire_h * smith.dims.slant_we,
-  short: 0mm, lift: t * smith.dims.lean_we, gap: 3.1 * m, up: smith.dims.slant_we)
+  short: 0mm, lift: t * smith.dims.lean_we, gap: 3.1 * m, up: smith.dims.slant_we, deep: hip_)
 spire_w seats(turn: 0deg, up: w_mid, east: std.x) w0
 spire_e := smith.top.SpireFace(a: smith.dims.out_ns, b: out_ns1, rise: smith.dims.spire_h * smith.dims.slant_we,
-  short: 0mm, lift: t * smith.dims.lean_we, gap: 3.1 * m, up: smith.dims.slant_we)
+  short: 0mm, lift: t * smith.dims.lean_we, gap: 3.1 * m, up: smith.dims.slant_we, deep: hip_)
 spire_e seats(turn: 180deg, up: e_mid, east: std.x) e0
 spire_s := smith.top.SpireFace(a: smith.dims.out_we, b: out_we1, rise: smith.dims.spire_h * smith.dims.slant_ns,
-  short: hip_, lift: t * smith.dims.lean_ns, gap: 2.5 * m, up: smith.dims.slant_ns)
+  short: hip_, lift: t * smith.dims.lean_ns, gap: 2.5 * m, up: smith.dims.slant_ns, deep: hip_)
 spire_s seats(turn: 0deg, up: s_mid, east: std.y) s0
 spire_n := smith.top.SpireFace(a: smith.dims.out_we, b: out_we1, rise: smith.dims.spire_h * smith.dims.slant_ns,
-  short: hip_, lift: t * smith.dims.lean_ns, gap: 2.5 * m, up: smith.dims.slant_ns)
+  short: hip_, lift: t * smith.dims.lean_ns, gap: 2.5 * m, up: smith.dims.slant_ns, deep: hip_)
 spire_n seats(turn: 180deg, up: n_mid, east: std.y) n0
-rib_ns := smith.top.Rib(a: smith.dims.out_ns - t * smith.dims.slant_ns - fit, out: smith.dims.out_ns, lean: smith.dims.lean_ns, h: smith.dims.rib_h, lap: 1)
+rib_ns := smith.top.Rib(a: smith.dims.out_ns - t * smith.dims.slant_ns - fit, out: smith.dims.out_ns, lean: smith.dims.lean_ns, h: smith.dims.rib_h, lap: 1, top: smith.dims.rib_h)
 rib_ns seats(turn: 0deg, up: std.z, east: std.x) core
-rib_we := smith.top.Rib(a: smith.dims.out_we - t * smith.dims.slant_we - fit, out: smith.dims.out_we, lean: smith.dims.lean_we, h: smith.dims.rib_h, lap: 0)
+rib_we := smith.top.Rib(a: smith.dims.out_we - t * smith.dims.slant_we - fit, out: smith.dims.out_we, lean: smith.dims.lean_we, h: smith.dims.rib_h, lap: 0, top: smith.dims.spire_h + 6 * t)
 rib_we seats(turn: 90deg, up: std.z, east: std.x) core
 
 // ---- the lantern -------------------------------------------------------------------------------------
