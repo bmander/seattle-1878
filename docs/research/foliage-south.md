@@ -116,6 +116,10 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 * 13 trees of the older record of the orchard on Cherry, for the 64 of the better one, and three measured trees in their place.
 * Two trees of `G-ocean-dock-slope-trees` below the Central School. CA gives their direction only, and CE and CM show open ground where they stood in the scene. CA may show the big tree by the school there, but its direction is not the same, so this is not certain.
 
+## In the scene
+
+`node test/check-ground.mjs` counted 36,505 plants before and 39,609 after, with those that the rule strews. The most triangles in view went from 911 to 915 thousand, in 1902. Each plant given one by one was checked against the ground of the plan through its whole life: none stands on a street, a walk or a deck. Two trees beside Sixth sink by about 1 m after 1889, when the yards there are filled.
+
 ## What is a guess
 
 Each record names it. In short: the years in which a plant came and went, the kind of nearly every leafy tree, how deep the wood on Beacon Hill was, and every single plant in the filled areas. A bare crown in winter is a leafy tree here.
