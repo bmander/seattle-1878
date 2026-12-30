@@ -33,7 +33,7 @@ function pierced(kit, a, b, top, f, gaps = [], { bends = [], trim = "weathered",
     part(x0, x1, 0);
     if (x1 - x0 < 0.05) return;
     const p = at(x0), q = at(x1, -THICK);
-    if (Math.abs(a[0] - b[0]) < 0.01 || Math.abs(a[1] - b[1]) < 0.01) kit.solid(min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1]));
+    if (Math.abs(a[0] - b[0]) < 0.6 || Math.abs(a[1] - b[1]) < 0.6) kit.solid(min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1]));
   };
   rows.forEach((g, i) => {
     const l = g.x - g.wide / 2, r = g.x + g.wide / 2, h = g.high;
@@ -306,6 +306,74 @@ register("railway-car-shop", (kit, record) => {
   bench(kit, [-l + 4, -e + 0.35, -l + 16, -e + 1.1]), bench(kit, [-l + 20, -e + 0.35, -l + 30, -e + 1.1]);
   // Planks and trucks by the wall.
   kit.box([4, -e + 0.6, 0], [10, -e + 2.0, 0.7], "boards/plank"), kit.solid(4, -e + 0.6, 10, -e + 2.0);
+});
+
+// A lean-to or a small house beside a shop, closed, with a flat slope that falls away from it.
+function annex(kit, [l, f, r, b], high, fall, side, look) {
+  const path = corners([l, f, r, b]), out = { back: ([, v]) => (v - f) / (b - f), right: ([u]) => (u - l) / (r - l) }[side], z = (p) => high - fall * out(p);
+  path.forEach((p, i) => { const q = path[(i + 1) % 4], m = hypot(q[0] - p[0], q[1] - p[1]); kit.wall(p, q, min(z(p), z(q)), look, { top: [[m, z(q)], [0, z(p)]] }); if (m > 3.5) windows(kit, p, q, [m / 2], { y: 0.95, h: 1.2 }); });
+  kit.plane(path.map((p) => [...p, z(p) + 0.05]), "roof/shingle");
+  kit.solid(l, f, r, b);
+}
+
+// The machine shop of the Columbia & Puget Sound Railroad, on the map of 1888. BX and CH show the long side to the cove. The
+// map leads a track to the north end of the other side, which no picture shows. It is drawn as high as an engine needs.
+register("railway-machine-shop", (kit, record) => {
+  onDeck(kit);
+  const [w, d] = record.size, l = w / 2, b = d / 2, { wall, rise } = record, high = RAIL + NARROW.high, west = high + 0.3, top = wall + rise, f = boards(kit), path = corners([-l, -b, l, b]), roof = (v) => (v < 0 ? wall + (rise * (v + b)) / b : top + ((west - top) * v) / b), door = 8.98;
+  pierced(kit, path[0], path[1], () => wall, f), windows(kit, path[0], path[1], spread(w, 6), { y: 1.0, w: 1.3, h: 1.5 });
+  pierced(kit, path[1], path[2], (x) => roof(x - b), f, [], { bends: [b] });
+  pierced(kit, path[2], path[3], () => west, f, [{ x: l - door, wide: NARROW.wide, high }]), windows(kit, path[2], path[3], [7.2]);
+  pierced(kit, path[3], path[0], (x) => roof(b - x), f, [], { bends: [b] }), windows(kit, path[3], path[0], [3.2, 10.3]);
+  const o = 0.35, low = wall - (rise / b) * o, edge = west + ((west - top) / b) * o;
+  kit.plane([[-l - o, -b - o, low], [l + o, -b - o, low], [l + o, 0, top], [-l - o, 0, top]], "roof/shingle"), kit.plane([[l + o, b + o, edge], [-l - o, b + o, edge], [-l - o, 0, top], [l + o, 0, top]], "roof/shingle");
+  planks(kit, path);
+  for (const [u, v, a, c] of record.wings) u > l ? annex(kit, [u - a / 2, v - c / 2, u + a / 2, v + c / 2], 2.9, 0.5, "right", f) : annex(kit, [u - a / 2, b, u + a / 2, v + c / 2], 3.1, 0.6, "back", f);
+  pit(kit, [door, b - 1.4], [door, -b + 4.4], NARROW, false);
+  kit.fine(() => {
+    for (const u of [-7.8, -3.9, 0, 3.9]) {
+      kit.beam([u, -b + 0.1, wall - 0.12], [u, b - 0.1, wall - 0.12], 0.16, 0.22, OLD), kit.beam([u, 0, wall], [u, 0, top - 0.1], 0.14, 0.14, OLD, { ends: false });
+      kit.beam([u, -b + 0.1, wall - 0.1], [u, 0, top - 0.14], 0.12, 0.18, OLD, { ends: false }), kit.beam([u, b - 0.1, west - 0.1], [u, 0, top - 0.14], 0.12, 0.18, OLD, { ends: false });
+    }
+    kit.beam([-l + 0.1, 0, top - 0.14], [l - 0.1, 0, top - 0.14], 0.12, 0.2, OLD, { ends: false });
+  });
+  bench(kit, [-l + 1, -b + 0.3, 5, -b + 1.0]);
+});
+
+// The engine house at Interbay, known from Koch: red, with a rounded roof and five windows beside the tracks, and a
+// turntable at its west end. The doorway toward that is a guess, like the inside.
+register("railway-engine-house-interbay", (kit, { size: [w, d] }) => {
+  onDeck(kit);
+  const l = w / 2, b = d / 2, high = RAIL + STANDARD.high, wall = high + 0.3, rise = 2.2, f = kit.facade({ on: "boards", paint: "barn", trim: "white", bays: 0, storeys: 1, foot: "boards" }), path = corners([-l, -b, l, b]);
+  const n = 12, arch = (x) => wall + rise * Math.sqrt(max(0, 1 - (1 - (2 * x) / d) ** 2)), bends = Array.from({ length: n - 1 }, (_, i) => (d / 2) * (1 - cos(((i + 1) * PI) / n))), m = { bends, trim: "white" };
+  pierced(kit, path[0], path[1], () => wall, f), windows(kit, path[0], path[1], spread(w, 5), { y: 1.5, w: 1.3, h: 2.2, trim: "white" });
+  pierced(kit, path[1], path[2], arch, f, [{ x: b, wide: STANDARD.wide, high }], m);
+  pierced(kit, path[2], path[3], () => wall, f), windows(kit, path[2], path[3], spread(w, 5), { y: 1.5, w: 1.3, h: 2.2, trim: "white" });
+  pierced(kit, path[3], path[0], arch, f, [], m), windows(kit, path[3], path[0], [3.5, 12.5], { y: 1.5, w: 1.3, h: 2.2, trim: "white" });
+  kit.barrel([-l, -b, l, b], wall, rise, { along: "u", skin: "tinroof/tin" });
+  planks(kit, path);
+  pit(kit, [l - 1.6, 0], [-l + 4.6, 0], STANDARD);
+  kit.fine(() => { for (let u = -l + 3.5; u < l - 1; u += 3.5) { kit.beam([u, -b + 0.1, wall - 0.08], [u, b - 0.1, wall - 0.08], 0.2, 0.26, OLD); for (const s of [-1, 1]) kit.post([u, s * (b - 0.26)], 0, wall - 0.1, 0.2, OLD), kit.beam([u, s * b * 0.5, wall], [u, 0, wall + rise - 0.15], 0.12, 0.16, OLD, { ends: false }); } });
+  for (const u of [-l + 8, l - 6]) jack(kit, [u, 0], wall + rise);
+  bench(kit, [-l + 2, b - 1.1, -l + 9, b - 0.35]);
+});
+
+// The car and machine shops of 1893, round two sides of the yard. One of the tracks that curve to their west side runs in.
+register("railway-shops-1893", (kit, record, plan) => {
+  onDeck(kit);
+  const { ring } = plan.q, high = RAIL + NARROW.high, wall = high + 0.35, f = boards(kit), long = (p, q) => hypot(q[0] - p[0], q[1] - p[1]), door = 8.65;
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length], m = long(p, q);
+    pierced(kit, p, q, () => wall, f, i === 1 ? [{ x: door, wide: NARROW.wide, high }] : []);
+    windows(kit, p, q, spread(m, Math.max(1, Math.round(m / 4.4)), 0.8).filter((x) => i !== 1 || Math.abs(x - door) > 4.2), { y: 1.2, w: 1.4, h: 1.9 });
+  });
+  kit.flat(ring, wall + 0.05, "tarroof/tar"), kit.eaves(ring, wall + 0.12, { trim: "weathered", deep: 0.25, over: 0 });
+  kit.flat(ring, 0.03, "deck/weathered");
+  // Down into the house, square to its west side.
+  const [p, q] = [ring[1], ring[2]], m = long(p, q), u = [(q[0] - p[0]) / m, (q[1] - p[1]) / m], at = (x, o) => [p[0] + u[0] * x - u[1] * o, p[1] + u[1] * x + u[0] * o];
+  pit(kit, at(door, 3), at(door + 0.4, 14), NARROW, false);
+  for (const [a, c, wide, up] of record.stack) kit.stack([a, c], -0.3, up, { wide, skin: "iron" });
+  bench(kit, [ring[5][0] + 4, ring[5][1] - 1.2, ring[5][0] + 12, ring[5][1] - 0.4]);
 });
 
 // Between which places from land to wharf its bents stand, clear of the tracks, and the middle of the lift.

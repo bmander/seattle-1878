@@ -107,7 +107,7 @@ export function chapters(site) {
   if (/^(MT00(06|08|09|10)|YT0(248|442|729)|CT000\d|FH0(171|179|305|332|435|476|483|484|493|496|498|509|525)|LC0016|VT0002)$/.test(id)) add("water-tower");
   if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
-  if (/^(XF0007|TF00(13|18|44)|PS0995)$/.test(id)) add("engine-houses");
+  if (/^(XF0007|TF00(13|18|44|46)|PS0(890|995)|NS1062)$/.test(id)) add("engine-houses");
   if (id === "S218") add("little-white-church");
   if (id === "S306") add("good-help");
   if (site.ridgePicks) add("block-31");

@@ -1,8 +1,8 @@
 # The engine houses at King Street, and buildings beside the rails
 
-Five houses at the foot of King Street and Weller Street had tracks that ran in at a door. Three of them held narrow engines or cars of the Columbia & Puget Sound Railroad, two stood beside a turntable for standard engines. In the scene their doors stand open, and an engine can go in. Their outlines come from the maps of 1888 and 1893. No picture shows an inside.
+Seven houses at the foot of King Street and Weller Street had tracks that ran up to a wall or in at a door, and one more stood at Interbay. Five of them held narrow engines or cars of the Columbia & Puget Sound Railroad, three stood beside a turntable for standard engines. In the scene their doors stand open, and an engine can go in. Their outlines come from the maps of 1888 and 1893, that at Interbay from Koch. No picture shows an inside.
 
-`src/later/landmarks/railway-engine-houses.js` draws them. All heights are in metres. The top of the rails in the yard is at -51.43, the planks at -51.6.
+`src/later/landmarks/railway-engine-houses.js` draws them. All lengths and heights are in metres. The top of the rails in the yard is at -51.43, the planks at -51.6.
 
 ## The houses
 
@@ -13,6 +13,9 @@ Five houses at the foot of King Street and Weller Street had tracks that ran in 
 | TF0044 | car shop of the Columbia & Puget Sound | 1883.8 to the fire | one, narrow, into the north-west gable, 1.5 beside its middle | 3.2 wide, 4.4 high |
 | PS0995 | round house of the Columbia & Puget Sound | from 1889.9 | eleven, narrow, 9.3 degrees apart, from the turntable at -438.1, -1026.9 | 3.0 wide, 4.4 high |
 | TF0013 | round house and sand house, 120 Weller | from 1890.1 | one, standard, into the north side past the sand house | 3.6 wide, 4.9 high |
+| TF0046 | machine shop of the Columbia & Puget Sound | 1883.8 to the fire | one, narrow, into the north end of the west side | 3.2 wide, 4.4 high |
+| PS0890 | car and machine shops of the Columbia & Puget Sound | from 1889.8 | one, narrow, into the west side near King Street | 3.2 wide, 4.4 high |
+| NS1062 | engine house at Interbay, Seattle, Lake Shore & Eastern | from 1890.3 | one, standard, from the turntable into the west end | 3.6 wide, 4.9 high |
 
 The doorways are read off the maps and good to 0.3 m. Bearings are in degrees counterclockwise from the east, and give the way in.
 
@@ -29,6 +32,9 @@ The doorways are read off the maps and good to 0.3 m. Bearings are in degrees co
 | TF0013 | -540.43, -997.33 | -74.5 | -536.86, -1010.15 |
 | PS0995, first stall | -456.63, -1014.31 | 145.8 | 17.5 inside |
 | PS0995, last stall | -449.64, -1046.10 | -121.0 | 17.5 inside |
+| TF0046 | -445.67, -1045.08 | -33.5 | -435.60, -1051.70 |
+| PS0890 | -480.01, -975.75 | -33.0 | -464.80, -985.60 |
+| NS1062 | -756.42, 5419.93 | 58.0 | -742.38, 5442.40 |
 
 ## What rests on what
 
@@ -39,6 +45,12 @@ The doorways are read off the maps and good to 0.3 m. Bearings are in degrees co
 **PS0995.** The map draws the tracks right up to the inner wall, and that gives their number and their angle. The roof, which falls to the outer wall, is a guess.
 
 **TF0044.** BX of 1884 shows its gable to the cove and the wing beside it. The width is that of the map, 12.1.
+
+**TF0046.** The map of 1888 draws a track up to the wall at the north end of its west side. BX and CH show the other long side, with a low eave to the cove. The west side is drawn higher, with room for an engine, and that is a guess.
+
+**PS0890.** Three tracks curve to the west side on the map of 1893. That one of them ran in, and its door, is a guess. So is the height of the walls.
+
+**NS1062** is known from Koch alone: a red house with a rounded roof and five windows beside the tracks, and a turntable at its west end. Koch gives its place to some tens of metres. The ground there lies at -50.1, and so does its floor.
 
 The pits between the rails, the benches, the frames of the roofs, the pipes that take the smoke out and the way the doors fold are guesses, after what such houses had.
 
@@ -54,9 +66,13 @@ Its first run found some 140. The maps were read again at each of them.
 
 * **Most of the tracks were off the map, not the houses.** Lines had been drawn with long straight pieces, up to 19 m beside the rails of the map. They are put back where the maps of 1888 and 1893 have them.
 * **The map of 1884 lies about 6.5 m too far west north of Mill Street.** Measured against the map of 1888, whole blocks that did not change are shifted by 4 to 9 m. So the Ram's Horn railroad had not moved between the two maps, as it seemed. Houses that only the map of 1884 has are put 6 m farther east where they stood on the track: PK0895, CO0008, CO0778.
-* **Outlines are drawn after the map** where a rectangle had stood for a wall that follows the track: CO0393, PK0103, PS0679, TF0013, TF0441.
+* **Outlines are drawn after the map** where a rectangle had stood for a wall that follows the track: CO0393, CO0617, PK0103, PS0679, TF0013, TF0441, TF0895.
 * **Sheds under the coal trestle** at South Third (TF0037, TF0038, TF0040) stood on top of it. The map writes "under trestle" on them.
 * **Houses beside a track that the map draws along their very wall** are moved by 0.2 to 2 m, so that the cars pass: TF0683, PS0876, BV0009, NS0428 and others. Each says so in its record.
 * **Houses that only Koch draws** on the tracks at the foot of Beacon Hill (BE0484 to BE0490) and at Fremont (NS1047) are moved to the nearest free ground.
 
-Tracks run through, over or under these on purpose, and `rails` in the record says which: the five houses above, the coal piers LW0005 to LW0008, the coal house VE0033 of the electric plant, the sheds under the coal trestle, the gallery CO0085 over Railroad Avenue, the flume BV0012 of the South Canal, and the load XB0205 on its two flat cars.
+* **A shed and a track that two pictures place on each other.** The shed S1711 of 1878 is fitted to AU, and the curve XC1007 of 1879 to BX and CH. One of them is off by up to 5 m. The track gives way, for the shed is still there in 1882.
+* **What stood in the way of a new track went when it came.** The sheds S408 and S410 and the fence and planks beside them end in 1884, the shed behind the sash works in the autumn of 1883. All three days are guesses after the tracks.
+* **Trees, garden fences and poles** that are drawn by rule keep clear of the tracks. A plant that a picture shows is cut when the track is laid.
+
+Tracks run through, over or under these on purpose, and `rails` in the record says which: the eight houses above, the coal piers LW0005 to LW0008, the coal house VE0033 of the electric plant, the sheds under the coal trestle, the gallery CO0085 over Railroad Avenue, the flume BV0012 of the South Canal, and the load XB0205 on its two flat cars.
