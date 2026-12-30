@@ -9,6 +9,7 @@ import { clamp, wrap } from "../maths.js";
 import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
+import { until } from "../spare.js";
 import { evening, when } from "../time.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, and the steps in it.
@@ -16,6 +17,7 @@ import { trains } from "./trains.js";
 // touch and eye, and what the crew has to say.
 const { abs, min, max, sin, round } = Math;
 const $ = (id) => document.getElementById(id);
+const SHADERS = 20000; // milliseconds that an engine waits for her shaders at most
 const wrecks = {
   head: ["A cylinder head is gone", "Water does not squeeze. It gathered in the cold cylinders and the piston drove it through the front cover. Open the cylinder cocks before you start, and leave them open until dry steam blows."],
   track: ["Off the road", "She took the curve too fast and left the rails. Shut off early, and call the brakemen before the curve, not in it."],
@@ -24,22 +26,38 @@ const wrecks = {
 };
 
 export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
-  const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y));
+  const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y), {
+    async ready() {
+      viewer.prepare();
+      await until(viewer.ready, SHADERS);
+      api.invalidate();
+    },
+  });
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
+  let awaited = null; // the engine that one is about to board, until she has her cab
   let aboard = null, at = false, controls = [], held = new Set(), look = 0; // at: the levers are within reach
   const me = {};
   const calls = offers(() => clock, true), fold = folding();
   let seat = [0, 0], blasts = [], tick = 0, clock = 0, prodded = 0;
   let inputs = new Map();
-  viewer.terrain.vehicles = (x, y) => evening(when.now) && town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
+  const { vehicles } = viewer.terrain;
+  viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || evening(when.now) && town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
   // --- The way aboard. Nothing on the page tells of it. One walks up to an engine. ---
   function restart(train) {
     town.restart(train, clock);
     api.invalidate();
   }
-  function board(train) {
+  // From afar, or by a link, one waits until she has a cab.
+  async function board(train) {
     if (pose.photo || !evening(when.now)) return;
+    awaited = train;
+    if (!train.model.cab) await town.fetch(train, true);
+    if (awaited !== train) return;
+    awaited = null;
+    if (train.model.cab && !pose.photo && evening(when.now)) climb(train);
+  }
+  function climb(train) {
     if (aboard) leave(true);
     api.still();
     aboard = train;
@@ -80,6 +98,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   // Step down on the nearest ground beside the cab, or walk the ties back to some.
   function leave(quiet = false) {
+    awaited = null;
     if (!aboard) return;
     release();
     const train = aboard, { loco, spec, model } = train, { line } = loco;
@@ -391,7 +410,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     release, // hands off, when the page loses the keyboard
     get aboard() { return aboard; },
     // Whether to draw at the lower resolution while she runs.
-    show(key) { const train = town.find(key); if (train) board(train); },
+    show: async (key) => { const train = town.find(key); if (train) await board(train); },
     // A click on a train from the ground.
     pick(hit) {
       for (let o = hit?.object; o; o = o.parent) if (o.userData.train) { offer(o.userData.train); return true; }
@@ -426,9 +445,10 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         if (t.yard) hearYard(t);
       }
       const close = town.nearest(pose.x, pose.y);
+      town.approach(pose.zoom);
       if (town.detail(pose.x, pose.y, pose.zoom * (viewer.software ? 0.4 : 1))) moved = true;
       // An engine that stands near by breathes, a few times a second.
-      const lively = close.far < 45 && !viewer.software && !reducedMotion.matches;
+      const lively = close.far < 45 && !!close.train.model.places && !viewer.software && !reducedMotion.matches;
       if (aboard) {
         ride(dt);
         if (aboard.loco.supply(dt)) say("The crew takes on water, fuel and sand while she stands here.", 6);
@@ -459,7 +479,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       return moved;
     },
   };
-  function sounds(dt) { voices.update(town.list, dt, clock); }
+  function sounds(dt) { voices.update(town.list.filter((t) => t.model.places), dt, clock); }
   // A switch stand within reach of someone on foot.
   function standBy() {
     for (const train of town.list) {
