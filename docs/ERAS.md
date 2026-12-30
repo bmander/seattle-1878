@@ -184,7 +184,7 @@ What grew and stood in the yards is in `data/later/ground/yards.json` and in fil
     {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
     {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
 
-A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, mast (a fir of the old wood with a bare trunk, its boughs on the upper 0.58 of its height), snag (a dead trunk) or stump. Heights are those of the picture.
 `bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
 1878 are gone there, dead trunks too, and the rule that plants and fences the yards of later houses leaves it alone,
 but for houses built after its `end`. Give what the

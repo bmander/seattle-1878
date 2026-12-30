@@ -749,6 +749,12 @@ export function* steps(square, plan, note) {
       if (kind === 15) limbed(x, y, z, a, b || a * 0.7, start, end);
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
+      // A fir of the old wood that was left standing: the boughs begin above the middle of the trunk.
+      if (kind === 17) {
+        const foot = 0.08 + a * 0.011;
+        post(x, y, z - 0.2, z + a * 0.3, foot, P.bark, start, end), post(x, y, z + a * 0.3, z + a * 0.62, foot * 0.8, P.bark, start, end);
+        leaves.add([x, y, z + a * 0.42, a * 0.58], [12 + min(0.99, (b || a * 0.2) / 40), luck], [start, end]);
+      }
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
       if (kind === 13) {
         // Thinner in steps, with the stubs of a few boughs.
