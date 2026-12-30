@@ -2,13 +2,17 @@
 From Westlake Avenue: JG, the Western Mill by Frank La Roche, and JH, the avenue at Thomas Street in 1902.
 
     python3 -m seattle.fits.fit_lake_union            the solutions and their checks
-    python3 -m seattle.fits.fit_lake_union FOLDER     the same, and the entries of the walk
+    python3 -m seattle.fits.fit_lake_union JD --write the same for one letter or more, and their entries of the walk
+    python3 -m seattle.fits.fit_lake_union FOLDER     all of them, with the pictures
 
 FOLDER holds the scans of pauldorpat.com under the names in SCAN.
 
 A mark is the corner of a house on the Sanborn sheets of 1893, at the ground of the walk. Its name is the record
 and the corner, by the compass of the sheets. Where a bush or a fence hides the foot of a wall, only its place across
 the picture counts. The marks with HELD are not in the fit. Their errors say how good it is.
+
+A lens that is fitted to near houses alone is loose. JD had such a fit, and its skyline was up to 80 pixels off.
+So it also has marks on Denny Hill, on First Hill and beyond the swale.
 
 The searches that found the houses are in docs/research/lake-union.md.
 """
@@ -30,11 +34,13 @@ SCAN = dict(JC='2015/07/mcdonald-capitol-hill-fm-q-a-hill-web.jpg', JD='2016/07/
             JG='2011/06/western-mill-laroch-profweb1.jpg', JH='2012/06/westlake-at-thomas-1902-then1.jpg')
 SIZE = dict(JC=(1400, 816), JD=(1972, 1200), JE=(1600, 922), JF=(1400, 875), JG=(1500, 1054), JH=(2000, 1031))
 # x, y, z, yaw, tilt, roll and focal length to start from.
-START = dict(JC=(341, 2536, 24, -.986, -.11, 0, 1690), JD=(2, 2661, 39, -1.78, -.125, 0, 2600),
+START = dict(JC=(341, 2536, 24, -.986, -.11, 0, 1690), JD=(0, 2673, 40.6, -1.77, -.126, 0, 2750),
              JE=(-26, 2724, 48, -.99, -.12, 0, 2245), JF=(44, 2583, 17.5, -1.65, -.084, 0, 2226),
              JG=(771.8, 1835.2, -45, 5.393, .089, .004, 1335), JH=(535, 1420, -38.6, -2.31, 0, 0, 2648))
 FIRST = dict(JC=-6001, JD=-6101, JE=-6201, JF=-6301, JG=-6401, JH=-6501)
 HELD = True
+# How far in metres a corner of the map may be from its house, half a metre where nothing is said.
+TRUST = dict(JD=1.)
 # Record and corner, point in the walk, pixel of the scan.
 SEEN = {
     'JC': [
@@ -94,6 +100,27 @@ SEEN = {
         ('QA0357 SW', (-107.4, 2392.4, -17.1), (1441, 786)),
         ('QA0358 NW', (-86.4, 2392.2, -16.1), (1254, 788)),
         ('QA0358 SW', (-90.6, 2384.3, -17.4), (1276, 780), HELD),
+        ('QA0711 NW', (-174.4, 1922.4, -19.4), (1063.5, None)),
+        ('QA0711 SW', (-179.0, 1915.3, -18.9), (1076.5, None), HELD),
+        ('QA0569 NW', (-278.9, 2027.2, -18.4), (1564, None)),
+        ('QA0677 NW', (-343.0, 1911.0, -11.6), (1611.5, None)),
+        ('QA0675 NE', (-347.8, 1914.0, -11.7), (1632, None)),
+        ('QA0675 NW', (-353.3, 1917.5, -11.9), (1653.5, None), HELD),
+        ('QA0671 NE', (-358.7, 1920.3, -12.1), (1676, None), HELD),
+        ('QA0671 NW', (-363.7, 1923.5, -12.3), (1697, None)),
+        ('QA0559 NE', (-387.5, 1939.4, -13.2), (1800.5, None)),
+        ('QA0559 NW', (-393.0, 1942.9, -13.4), (1822.5, None), HELD),
+        ('QA0451 NE, the Sarah B. Yesler', (-255.5, 2219.0, -19.4), (1872.5, None)),
+        ('Denny School, east wing NE', (-38.2, 1322.4, -3.8), (509.5, None)),
+        ('Denny School, east wing NW', (-48.8, 1319.3, -4.0), (530, None), HELD),
+        ('Denny School, west wing NE', (-103.1, 1303.6, -5.5), (640.5, None), HELD),
+        ('Denny School, west wing NW', (-112.7, 1300.8, -6.1), (660.5, None)),
+        ('Hull Building SE', (-498.9, 1134.7, -23.0), (1302, None)),
+        ('Hull Building NE', (-503.8, 1152.1, -23.7), (1320.5, None), HELD),
+        ('Hull Building NW', (-524.4, 1146.4, -25.9), (1351, None)),
+        ('Hotel Denny, tip of the front tower', (-114.9, 598.85, 52.7), (581, 237)),
+        ('Central School, tip of the north tower', (221.75, -257.15, 52.4), (202.5, 243), HELD),
+        ('Court house, tip', (316.5, -840, 77.2), (161, 223.5)),
     ],
     # The corners of the mansion in the foreground (QA0189) are left out: they agree with each other and with
     # the marks below only when the house stands 9 m northeast of its place on the sheet of 1893.
@@ -177,8 +204,8 @@ def solve(letter):
     scale = size[0]/1400
 
     def misses(p):
-        # A corner of the map is good to half a metre or so, which is many pixels near the camera.
-        near = np.hypot(1.5, .5*p[6]/scale/np.hypot(*(at[~held, :2]-p[:2]).T))/2.5
+        # A corner of the map is good to TRUST, which is many pixels near the camera.
+        near = np.hypot(1.5, TRUST.get(letter, .5)*p[6]/scale/np.hypot(*(at[~held, :2]-p[:2]).T))/2.5
         e = (project(p, at[~held], size)-seen[~held])/scale/near[:, None]
         return np.r_[e[:, 0], np.nan_to_num(e[:, 1])*.6, p[5]/.02]
 
@@ -189,7 +216,7 @@ WORDS = dict(
     JC=dict(title='Queen Anne Hill · the south end of Lake Union', dated='about 1893', library='Pacific Northwest scans of Paul Dorpat and Ron Edge',
             notes='A. J. McDonald stood by a plank walk on the slope above Aloha Street. The Western Mill with its tank and two stacks is behind the trestle of Westlake Avenue, '
                   'and the Lake Shore mill is to its left. High Street, today Aloha, comes down across the picture. Forty houses here stand where the insurance map of 1893 has them.'),
-    JD=dict(title='Second Avenue North and Aloha Street · Denny’s swale', dated='about 1895', library='Museum of History & Industry, imlsmohai 3182, scan of Paul Dorpat',
+    JD=dict(title='Second Avenue North and Aloha Street · Denny’s swale', dated='about 1892', library='Museum of History & Industry, imlsmohai 3182, scan of Paul Dorpat',
             notes='A cable car of the Front Street line turns from Aloha Street into Second Avenue North. Behind the houses lies the swale of David and Louisa Denny, later the ground '
                   'of the world’s fair. The Denny School and the Denny Hotel stand on Denny Hill, and at the right edge is the Sarah B. Yesler, a home for working women.'),
     JE=dict(title='The Bagley mansion and Mercer School', dated='about 1895', library='Museum of History & Industry, scan of Paul Dorpat',
@@ -207,8 +234,9 @@ WORDS = dict(
 
 
 def main():
-    rows = []
-    for letter in SEEN:
+    folder = next((Path(a) for a in sys.argv[1:] if a not in SEEN and a != '--write'), None)
+    rows = {}
+    for letter in SEEN if folder else [a for a in sys.argv[1:] if a in SEEN] or SEEN:
         t = solve(letter)
         p, sd = t.x, spread(t)
         names, at, seen, held = split(letter)
@@ -223,18 +251,19 @@ def main():
         whole = ~np.isnan(seen[:, 1])
         row = entry(letter, p, {n: (a, s) for n, a, s, w in zip(names, at, seen, whole) if w}, size=size, source=UPLOADS+SCAN[letter], first=FIRST[letter], **WORDS[letter])
         row['size'] = size
-        rows.append(row)
-        if len(sys.argv) > 1:
-            with Image.open(Path(sys.argv[1])/Path(SCAN[letter]).name) as im:
+        rows[letter] = row
+        if folder:
+            with Image.open(folder/Path(SCAN[letter]).name) as im:
                 assert im.size == size, im.size
                 im = im.convert('RGB')
                 im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=92, optimize=True)
                 im.thumbnail((248, 170))
                 im.save(PUBLIC/f'survey/thumb/{letter}.jpg', quality=80)
-    if len(sys.argv) > 1:
+    if folder or '--write' in sys.argv:
         path = DATA/'later/photographs.json'
-        old = [q for q in json.loads(path.read_text())['photos'] if q['letter'] not in SEEN]
-        path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in [*old, *rows])+'\n]}\n')
+        old = json.loads(path.read_text())['photos']
+        new = [rows.pop(q['letter'], q) for q in old]
+        path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in [*new, *rows.values()])+'\n]}\n')
 
 
 if __name__ == '__main__':

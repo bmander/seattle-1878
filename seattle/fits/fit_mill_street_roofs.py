@@ -1,12 +1,13 @@
-"""The camera of IQ, on the roof of the Occidental Hotel, from the houses of Front Street.
+"""The camera of IQ, on the roof of the Occidental Hotel, from the houses of Front Street, and where the west side stands.
 
 usage: python3 -m seattle.fits.fit_mill_street_roofs [write]     after fit_mill_street, whose camera of DW it takes
 
-Pixels are those of the scan of the library, 4000 wide. The walls of the west side are those that DW and DY
-measured. The heights of the front of Frye's Opera House are those that CD measured, in frye-opera-house.js.
+Pixels are those of the scan of the library, 4000 wide. The walls of the west side take no part. Their places
+were once taken from DW, whose camera was turned by a degree and a half, and that turned IQ too. `WALLS` prints
+how far west IQ now has them. The heights of the front of Frye's Opera House are those that CD measured, in frye-opera-house.js.
 The theatre behind it was never measured and is not used: IQ shows it 1 to 2 m higher than the model has it.
-A mark without a height only holds the upright line. `SHARED` are corners that DW shows too, from the other end of the row. Their places are not given
-but solved from both pictures. `write` puts the photograph into data/later/photographs.json, and the shared
+`SHARED` are corners that DW shows too, from the other end of the row. Their places are not given
+but solved from both pictures, only `NORTH` has three northings of the maps. `write` puts the photograph into data/later/photographs.json, and the shared
 corners into the entry of DW as well.
 """
 import json
@@ -22,9 +23,8 @@ SIZE = (4000, 2355)
 SOURCE = 'https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/3041'
 WORDS = dict(title='Front Street from the roof of the Occidental Hotel', dated='about 1885', library='Souvenir Art Studio, UW Libraries, PH Coll 279',
              notes='The street is dressed with flags and firs, as for the Fourth of July. Banners tell of a match of base ball between Portland and Seattle and of the Chicago Boot & Shoe Store. The library has about 1884, but the opera house at the far right was opened in December of that year. The Union Block is not built yet.')
-WALLS = {'Front Street 59, south wall at the front': ((-331.3, -522.5), 954), 'Front Street 61, south wall at the front': ((-332.3, -501.2), 1314),
-         'Safe Deposit Building, south wall at the front': ((-332.2, -491.8), 1482), 'Front Street 63, south wall at the front': ((-332.1, -482), 1604)}
-POINTS = {'Front Street 60, edge of the cove at the north end': ((-331.4, -501.4, -36.65), (1364, 1348))}
+# South walls at the front: the northing and the pixel from the left.
+WALLS = {'Front Street 59': (-523.5, 954), 'Front Street 61': (-503.9, 1314), 'Safe Deposit Building': (-494.7, 1482), 'Front Street 63': (-485.3, 1604)}
 # Corners in IQ, pixels of the scan, and in DW, pixels of its print, 1800 wide.
 SHARED = {'Safe Deposit Building, cross on the gable': ((1541.4, 848.6), (706.2, 606)),
           'Front Street 61, top of the pediment': ((1378.9, 893), (688.7, 602.5)),
@@ -54,6 +54,9 @@ CORNERS = {"Sullivan's Block, south-west corner": ((-308.1, -475.4), 2705.3), "S
            'Yesler Hall, south-west corner': ((-306.1, -523), 2605.3), 'House on Cherry Street, ridge': ((-288.1, -493.6), 3678.9),
            'Clayton Block, south-west corner': ((-308.1, -401.1), 2864.1), 'Clayton Block, south-east corner': ((-290.7, -401.1), 3360),
            "Frye's Opera House, south-west corner": ((-304, -307.8), 3007), "Frye's Opera House, south-east corner": ((-268.6, -307.8), 3708)}
+# How far north three of the shared corners are on those maps. DW and IQ look along the street from one end, so
+# their lines of sight tell how far west a front stands but hardly how far north.
+NORTH = {'Safe Deposit Building, cross on the gable': -490, 'Front Street 61, top of the pediment': -499.2, 'Front Street 63, head of the lower south window': -485.3}
 PATH = DATA/'later/photographs.json'
 
 
@@ -99,10 +102,11 @@ def seen(p, at):
 
 
 def errors(p, each=False):
-    out = {n: (seen(p, [*at, -36])[:1]-u)*900/SIZE[0] for n, (at, u) in WALLS.items()}
-    out |= {n: (seen(p, at)-uv)*900/SIZE[0] for n, (at, uv) in POINTS.items()}
+    out = {}
     for n, at in shared(p).items():
         out |= {n: (seen(p, at)-BOTH[n][0])*900/SIZE[0], n+', in DW': (through(at)-BOTH[n][1])/2}
+        if n in NORTH:
+            out[n+', northing'] = np.array([(at[1]-NORTH[n])/MAP])
     for n, (north, *ends) in LEVEL.items():
         rays = [ray(p, uv) for uv in ends]
         (a, near), (b, far) = ((p[2]+r[2]*k, k) for r in rays for k in ((north-p[1])/r[1],))
@@ -121,15 +125,17 @@ def main():
     t = least_squares(errors, [-298, -608, -27, 1.7, -.05, 0, 5700, 0, 0], x_scale=[1, 1, 1, .01, .01, .01, 100, .01, .01], loss='soft_l1', f_scale=1.5)
     print(t.x.round(3), '±', spread(t).round(3))
     for n, e in errors(t.x, True).items():
-        metres = MAP if n in CORNERS else HIGH if n in HEIGHTS else 0
+        metres = MAP if n in CORNERS or 'northing' in n else HIGH if n in HEIGHTS else 0
         print(n.ljust(64), f'{e[0]*metres:.2f} m' if metres else e.round(1))
     for n, at in shared(t.x).items():
         print(n.ljust(64), at.round(2))
+    for n, (north, u) in WALLS.items():
+        line = ray(t.x, (u, 1300))
+        print(f'{n}, south wall at the front'.ljust(64), 'x', round(t.x[0]+line[0]*(north-t.x[1])/line[1], 2))
     if sys.argv[1:] == ['write']:
         photos = [q for q in json.loads(PATH.read_text())['photos'] if q['letter'] != 'IQ']
         k = 1800/SIZE[0]
-        picks = {n: (np.array(at, float), np.array(uv)*k) for n, (at, uv) in POINTS.items()}
-        picks |= {n: (at, np.array(BOTH[n][0])*k) for n, at in shared(t.x).items()}
+        picks = {n: (at, np.array(BOTH[n][0])*k) for n, at in shared(t.x).items()}
         p = t.x.copy()
         p[6] *= k
         photos.append(entry('IQ', p, picks, (1800, 1060), SOURCE, min(m['i'] for q in photos for m in q['marks'])-50, middle(p), **WORDS) | {'size': [1800, 1060]})

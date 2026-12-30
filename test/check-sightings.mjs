@@ -81,10 +81,18 @@ import { json } from "./kit/files.mjs";
   // What does not face it is only listed where it is known to show it.
   const few = sightedBy(place, views, nowhere);
   assert(few.clear.length === school.length && !few.hidden.length && !few.before.length && !few.after.length);
-  // Whoever found a building in a photograph is believed.
+  // Whoever found a building in a photograph is believed, but only for the years in which it stood.
+  let others = 0;
   for (const site of city.inventory.filter((s) => s.parts)) {
-    const { points, references } = evidence(site), clear = new Set(sightedBy(site, views, nowhere).clear.map((v) => v.i));
-    assert([...points.flatMap((p) => p.views), ...references].every((v) => clear.has(v.i)), site.id);
+    const { points, references } = evidence(site), groups = sightedBy(site, views, nowhere);
+    const [clear, before, after] = ["clear", "before", "after"].map((name) => new Set(groups[name].map((v) => v.i)));
+    for (const { i, photo } of [...points.flatMap((p) => p.views), ...references]) {
+      const day = photo.when.best, stood = !site.life || alive(site.life, day);
+      assert((stood ? clear : day < span(site.life)[0] ? before : after).has(i), `${site.id} in ${photo.letter}`);
+      if (!stood) others++;
+    }
+    assert(!site.life || [...groups.clear, ...groups.hidden].every((v) => alive(site.life, day(v))), site.id);
   }
+  assert(others > 0, "Some photographs are listed for buildings of other years");
   console.log(`Verified ${links} views of ${Object.keys(found.sites).length} buildings, and ${hits} of ${known} that were known.`);
 }
