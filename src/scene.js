@@ -435,8 +435,8 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     stretch.value = 1;
     // With one range of depth the woods stand before the town, and little of them is hidden.
     if (near && !shared) {
-      // The mirror of the bay is too small to gain by depths that go first.
       stretch.value = near.stretch;
+      // The mirror of the bay is too small to gain by depths that go first.
       near(eye, (eye) => landscape(renderer, eye, false, true), eye === camera && depths ? (eye) => depths(renderer, eye) : null, { blend: off("samples"), read });
       scene.userData.chosen = null;
       return;
