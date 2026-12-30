@@ -441,7 +441,21 @@ export function* steps(square, plan, note) {
     for (const c of id) sum = (sum * 3 + c.charCodeAt(0)) % 7;
     return sum;
   }
+  // Whether a walk begins or ends within a piece of a railway.
+  function straddles(track, from, to) {
+    if (to - from < 0.5 || track.level === null || !["standard", "narrow"].includes(track.record.gauge)) return false;
+    const walk = [0.02, 0.5, 0.98].map((t) => {
+      const [x, y] = track.at(from + (to - from) * t);
+      return plan.phases(x, y, max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross").some(({ found }) => found?.zone.kind === "walk");
+    });
+    return walk.some((w) => w !== walk[0]);
+  }
   function rails(track, from, to, k) {
+    if (straddles(track, from, to)) {
+      const half = (from + to) / 2;
+      rails(track, from, half, k), rails(track, half, to, k);
+      return;
+    }
     const { record } = track, wide = record.wide ?? (record.third ? 1.435 : null) ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
