@@ -184,9 +184,9 @@ repeat k in smith.dims.strut_rows {
   nc_s raised(d: smith.dims.sill0 + k * smith.dims.storey - smith.dims.belt, along: std.z) foot.nc_e.p1
   ec_s_ := point
   ec_s_ raised(d: smith.dims.sill0 + k * smith.dims.storey - smith.dims.belt, along: std.z) foot.alley_s.p2
-  nc_strut := smith.top.Strut(span: nc_w_)
+  nc_strut := smith.top.Strut(span: nc_w_, key: smith.dims.nc_key)
   nc_strut seats(turn: 270deg, up: std.z, east: std.x) nc_s
-  ec_strut := smith.top.Strut(span: ec_w_)
+  ec_strut := smith.top.Strut(span: ec_w_, key: smith.dims.ec_key)
   ec_strut seats(turn: 180deg, up: std.z, east: std.x) ec_s_
 }
 

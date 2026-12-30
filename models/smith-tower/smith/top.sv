@@ -6,7 +6,7 @@ use std.solids
 use std.solids (cut, union)
 use smith.shapes
 use smith.walls
-use smith.dims (m, t, fit, tab, tiers, rod, roof, pent_top)
+use smith.dims (m, t, fit, tab, tiers, rod, roof, pent_top, strut_end)
 
 // One pointed window in a sloping face, its foot's middle at (`x`, `z`), with a line round it for
 // its hood.
@@ -159,23 +159,24 @@ component Cap(w: Length, d: Length) {
   body := solid(std.solids.Prism(face(slab.loop, holes: bore), from: 0mm, to: t))
 }
 
-// A strut across a court's mouth: level on top, an arch under.
-component Strut(span: Length) {
+// A strut across a court's mouth: level on top, an arch under, its ends run `key` into the skins'
+// notches on both sides.
+component Strut(span: Length, key: Length) {
   in std.front {
     a := point
     b := point
-    c := point
-    d := point
     k := point
-    fix((fit, -1.25 * m)) a
-    fix((span - fit, -1.25 * m)) b
-    fix((span - fit, 0mm)) c
-    fix((fit, 0mm)) d
+    fix((0mm, -strut_end)) a
+    fix((span, -strut_end)) b
+    p := fix((span + key - fit, -strut_end)) point
+    c := fix((span + key - fit, 0mm)) point
+    d := fix((fit - key, 0mm)) point
+    q := fix((fit - key, -strut_end)) point
     fix((span / 2, -0.6 * m)) k
     o := point hint((span / 2, -8 * m))
     under := arc(center: o, start: b, end: a)
     k coincident under
-    loop := (right := line(c, b)) -> under -> (left := line(a, d)) -> (top := line(d, c)) -> close
+    loop := (right := line(c, p)) -> (foot_r := line(p, b)) -> under -> (foot_l := line(a, q)) -> (left := line(q, d)) -> (top := line(d, c)) -> close
   }
   body := solid(std.solids.Prism(face(loop), from: -t, to: 0mm))
 }

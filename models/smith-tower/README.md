@@ -55,7 +55,9 @@ Engraving always faces out. Parts marked with a star carry no number: find them 
    - Second Avenue (23), its Yesler edge below the roof, and Yesler (24), its Second Avenue edge: 1.7 mm back over the 3 mm.
    - Yesler (24), its other edge, and the south skin (25), its Yesler edge: 0.85 mm back.
 
-   Glue on 23, 24, 25, 26, 27, 28 and 29. Set the struts (30★ north, 31★ alley) across the courts' mouths, flush with the skins, each with its top on an engraved ledge: the ledges just below the 5th, 9th, 13th and 18th windows of the court's own back wall, counting from the court floor.
+   Glue on 23, 24, 25, 26, 27, 28 and 29. Then press the struts across the courts' mouths from outside, arch down, into the notches in the skins' edges: 30★ on the north (28.8 mm long, 3 mm into each side), 31★ on the alley (25.3 mm, 1.5 mm into each side). Each ends flush with the skins, its top in line with the engraved ledge. Put a strut in dry at the top and bottom of each court while the glue on the skins is wet, and the notches set the skins the right distance apart.
+
+   ![A strut and its notches](images/struts.png)
 5. **Main cornice.** Lower the three plates over the front of the tower in order: 32 with its brackets, 33, then 34★, which is the roof.
 6. **Tower.** Make up a box from the two tower floors (35) and the three liners (36, 36, 37). The floors' plain edge faces Second Avenue. Lower it behind the front liner, its feet in the roof, and glue the front liner to it. Then glue on the skins (38, 38, 39). The one missing its lower middle windows (39) faces the alley, where the penthouse covers them: walls 40, 41★ and 42★, with 42 between the other two, and the lid 43★. The wall with six windows faces north.
 7. **Tower cornice and observatory.** Drop the three rings (44, 45, 46) over the liners onto the skins. Stand the observatory strips on them (47 north and south, 48 east and west) and close them with the eave plate (49).

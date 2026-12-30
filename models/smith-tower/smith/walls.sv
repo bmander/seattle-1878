@@ -7,7 +7,8 @@ use std.solids
 use std.solids (cut, union)
 use smith.shapes
 use smith.dims (m, t, fit, storey, sill0, win_h, belt, wall_top, crown_from, crown_to, eave, roof,
-  attic_z, attic_h, court_z, shop_to, mezz_z, mezz_h, half, tab, base_floors, tower_floors)
+  attic_z, attic_h, court_z, shop_to, mezz_z, mezz_h, half, tab, base_floors, tower_floors, strut_rows,
+  strut_a, strut_b, strut_c, strut_d, strut_end)
 
 // ---- what is cut from a wall, or drawn on it ---------------------------------------------------
 
@@ -97,7 +98,8 @@ component Street(f: group, m0: Length, m1: Length) {
   pavement := Score(body, x0: f.s0, x1: f.l - f.s1, z0: f.g0, z1: f.g1)
 }
 
-// A wall on the alley or to the north, its lowest storeys plain where they are buried or built against.
+// A wall on the alley or to the north, its lowest storeys plain where they are buried or built against,
+// notched at a court's mouth for the struts.
 component Rear(f: group) {
   o := smith.shapes.Rect(x: f.s0, z: 0mm, w: f.l - f.s0 - f.s1, h: wall_top)
   body := solid(std.solids.Prism(face(o.loop), from: -t, to: 0mm))
@@ -105,7 +107,11 @@ component Rear(f: group) {
     col := Column(body, b, k0: -1, k1: 18)
     att := Attic(body, b)
   }
-  lines := Belts(body, x0: f.s0, x1: f.l - f.s1, k0: -1, k1: 18)
+  repeat k in strut_rows {
+    when f.n0 > 0mm { left := Hole(body, x: -t, z: sill0 + k * storey - belt - strut_end - fit, w: t + f.n0, h: strut_end + 2 * fit) }
+    when f.n1 > 0mm { right := Hole(body, x: f.l - f.n1, z: sill0 + k * storey - belt - strut_end - fit, w: t + f.n1, h: strut_end + 2 * fit) }
+  }
+  lines := Ledges(body, f, k0: -1, k1: 18)
   band := Band(body, x0: f.s0, x1: f.l - f.s1)
   pavement := Score(body, x0: f.s0, x1: f.l - f.s1, z0: f.g0, z1: f.g1)
 }
@@ -184,6 +190,15 @@ component Score(body: solid, x0: Length, x1: Length, z0: Length, z1: Length) {
 component Belts(body: solid, x0: Length, x1: Length, k0: Int, k1: Int) {
   repeat k1 - k0 as i {
     ledge := Score(body, x0: x0, x1: x1, z0: sill0 + (k0 + i) * storey - belt, z1: sill0 + (k0 + i) * storey - belt)
+  }
+}
+
+// The same beside a court: a strut's top carries the ledge on, so the line stops at its notch.
+component Ledges(body: solid, f: group, k0: Int, k1: Int) {
+  repeat k1 - k0 as i {
+    k := k0 + i
+    held := if(k == strut_a or k == strut_b or k == strut_c or k == strut_d, 1, 0)
+    ledge := Score(body, x0: f.s0 + held * f.n0, x1: f.l - f.s1 - held * f.n1, z0: sill0 + k * storey - belt, z1: sill0 + k * storey - belt)
   }
 }
 

@@ -6,7 +6,8 @@
 // and on the streets `s`, the level its shopfront starts at over the rising pavement.
 // `g0` and `g1` are the pavement's height at the wall's two ends.  `s0` and `s1`
 // say how far its skin stops short of (or, negative, runs past) its two corners, `b0` and `b1` its
-// liner; `tabs` are the places a floor's tabs come through the liner.
+// liner; `tabs` are the places a floor's tabs come through the liner; `n0` and `n1`, on the walls beside
+// a court, how deep the struts are notched into its skin at each end.
 unit mm
 
 // ---- the sheet and the scale -------------------------------------------------------------------
@@ -58,6 +59,11 @@ pent_n := 3.395 * m           // the penthouse's north wall, from the centre lin
 mitre_w := yesler_a / 2       // half the turn at each of Yesler's two corners
 mitre_s := (90deg - yesler_a) / 2
 
+// How far a strut's ends run into the skins at its court's mouth.  The alley's have a window 3.6 mm
+// from the mouth, so its notches are half as deep and leave 2.1 mm beside the glass.
+nc_key := t
+ec_key := t / 2
+
 // ---- faces -------------------------------------------------------------------------------------
 tab := 8mm
 second := {l: street_n + street_s, s0: 0mm, s1: 0mm, b0: t, b1: 2 * t * tan(mitre_w),
@@ -72,16 +78,16 @@ south_f := {l: deep - yesler_in, g0: 1.4 * m, g1: 3.0 * m, s0: 0mm, s1: t,
   b0: 2 * t * tan(mitre_s), b1: 2 * t,
   bays: [{c: 3.175, w: 4.0, n: 3, s: 7.4mm}, {c: 8.675, w: 4.0, n: 3, s: 9.2mm}, {c: 14.175, w: 4.0, n: 3, s: 11mm}],
   tabs: [16mm, deep - yesler_in - 16mm]}
-alley_s := {l: south - ec_to, g0: 3.3 * m, g1: 3.7 * m, s0: 0mm, s1: 0mm, b0: t, b1: t,
+alley_s := {l: south - ec_to, n0: 0mm, n1: ec_key, g0: 3.3 * m, g1: 3.7 * m, s0: 0mm, s1: 0mm, b0: t, b1: t,
   bays: [{c: 2.64, w: 3.18, n: 3}, {c: 7.22, w: 3.18, n: 3}, {c: 11.8, w: 3.18, n: 3}],
   tabs: [16mm, south - ec_to - 14mm]}
-alley_n := {l: ec_from + street_n, g0: 3.8 * m, g1: 4.2 * m, s0: 0mm, s1: 0mm, b0: t, b1: t,
+alley_n := {l: ec_from + street_n, n0: ec_key, n1: 0mm, g0: 3.8 * m, g1: 4.2 * m, s0: 0mm, s1: 0mm, b0: t, b1: t,
   bays: [{c: 2.92, w: 3.85, n: 3}, {c: 8.15, w: 3.85, n: 3}, {c: 13.38, w: 3.85, n: 3}],
   tabs: [14mm, ec_from + street_n - 16mm]}
-north_a := {l: deep - nc_to, g0: 4.2 * m, g1: 2.6 * m, s0: t, s1: 0mm, b0: 2 * t, b1: t,
+north_a := {l: deep - nc_to, n0: 0mm, n1: nc_key, g0: 4.2 * m, g1: 2.6 * m, s0: t, s1: 0mm, b0: 2 * t, b1: t,
   bays: [{c: 3.6, w: 2.4, n: 2}, {c: 9.95, w: 2.4, n: 2}],
   tabs: [(deep - nc_to) / 2]}
-north_s := {l: nc_from, g0: 1.8 * m, g1: 0.25 * m, s0: 0mm, s1: t, b0: t, b1: 2 * t,
+north_s := {l: nc_from, n0: nc_key, n1: 0mm, g0: 1.8 * m, g1: 0.25 * m, s0: 0mm, s1: t, b0: t, b1: 2 * t,
   bays: [{c: 3.45, w: 3.6, n: 3}, {c: 9.85, w: 3.6, n: 3}],
   tabs: [nc_from / 2]}
 
@@ -135,4 +141,9 @@ tiers := [{z: 3.0, n: 3}, {z: 6.77, n: 2}, {z: 10.5, n: 1}]      // its windows,
 rib_h := 53mm
 // the lantern on top, a disc a layer: a square cap, two rounds of moulding, three of glass
 rod := 1.6mm                  // the hole for a 1.5 mm wire, the flagstaff
-strut_rows := [17, 12, 8, 4]  // the arched struts across the courts, at these rows' ledges
+strut_a := 17                 // the arched struts across the courts, at these rows' ledges
+strut_b := 12
+strut_c := 8
+strut_d := 4
+strut_rows := [strut_a, strut_b, strut_c, strut_d]
+strut_end := 1.25 * m         // a strut's height where it meets the wall
