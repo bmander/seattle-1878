@@ -27,9 +27,9 @@ Before the fire both kinds of cars came to the City Dock and down West Street. T
 
 **1879 to 1883.** The coal road alone, from King Street round the foot of Beacon Hill, see [Beacon Hill, the railway trestles](beacon-railway.md).
 
-**The road from the south** comes in 1883. In front of the car shop it runs half a metre to a metre and a half west of where it was drawn before. It crosses King Street, and at first ends there.
+**The road from the south** comes in 1883, and over King Street in 1884, when the old mill there is gone. In front of the car shop it runs half a metre to a metre and a half west of where it was drawn before. It ends there until 1887, when it goes on into West Street.
 
-**King Street.** The map of 1888 has four tracks side by side. All four are here, with a switch at each end of the two in the middle. Where the points are is a guess, for the map shows no points at this scale.
+**King Street.** The map of 1888 has four tracks side by side, three metres apart. Three of them are here, with a switch at each end of the second and the third. Between the platform of the storehouse and the locomotive house there is room for no more with cars on them. Where the points are is a guess, for the map shows no points at this scale.
 
 **The two turntables.** The map letters both. That of the coal road is 42 feet across, east of the locomotive house, and that of the Northern Pacific is larger, by the shore. Six tracks lead from the first into the long east side of the house. Three of them are here. A shed in photographs BX and CH stands on that ground until about 1887, so the table, its way and the three tracks begin only then. How engines came into the house before is not known.
 
@@ -55,7 +55,7 @@ For some weeks of 1889 the Lake Shore road north of the burned front hangs on no
 
 **Interbay.** Koch draws an engine house and a turntable. His view gives their place to some tens of metres. The way to the table, the two sidings and the crossover are guesses that stand for a yard. In the model of the ground the later bed lies on the slope of the hill between y 4800 and 5500, where the old line climbed 14 %. So the two roads run at its foot, up to 75 m farther west.
 
-**Fremont.** The siding on the lake side of the depot and the track to the mill are on the map of 1893.
+**Fremont.** The siding on the lake side of the depot and the track to the mill are on the map of 1893. The main track was up to 4 m too near to the depot, and now runs where the map has it.
 
 **Ballard.** The track of the Lake Shore road leaves the map beside that of the Great Northern. They are joined there.
 
