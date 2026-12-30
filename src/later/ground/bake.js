@@ -65,7 +65,13 @@ export function strewn({ outline, per }) {
   return all;
 }
 
-export function bake(records, buildings) {
+// The year of the last photograph among the sources of a record that falls in its life.
+export function shown({ sources = [] }, [start, end], dates) {
+  const days = sources.flatMap((s) => /^photographs?\b/.test(s) ? s.match(/\b[A-Z]{1,2}\b/g) ?? [] : []).map((letter) => dates[letter]?.best).filter((day) => day >= start && day <= end);
+  return days.length ? max(...days) : null;
+}
+
+export function bake(records, buildings, dates = {}) {
   const { wide, high, cell, first, steps } = FIELD, n = wide * high, cleared = new Uint8Array(n).fill(255), roads = new Uint8Array(n).fill(255);
   const code = (year) => max(0, min(254, floor((year - first) * steps)));
   // A record at work before May 1878 is part of the land that the walk has already.
@@ -173,12 +179,12 @@ export function bake(records, buildings) {
     if (r.kind !== "fence" && r.kind !== "plants") continue;
     const [start, end] = span(r);
     if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
-    else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end]);
+    else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end, shown(r, [start, end], dates)]);
   }
   // Those of open ground leave room for the houses and the paths of their time.
   for (const r of records) if (r.kind === "wild") {
     const [start, end] = span(r);
-    for (const [kind, x, y, tall] of strewn(r)) if (free(x, y, -0.2, start, end)) yards.push([kind, x, y, tall, 0, start, end]);
+    for (const [kind, x, y, tall] of strewn(r)) if (free(x, y, -0.2, start, end)) yards.push([kind, x, y, tall, 0, start, end, shown(r, [start, end], dates)]);
   }
   // Trees and shrubs that one shows, [x, y, height] each.
   for (const r of records) if (r.kind === "growth") {
@@ -218,9 +224,9 @@ export function bake(records, buildings) {
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
   const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare", "wild"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
-  yards.forEach(([kind, x, y, a, b, start, end], i) => {
+  yards.forEach(([kind, x, y, a, b, start, end, seen], i) => {
     const o = i * YARD;
-    tail.writeUInt8(kind, o);
+    tail.writeUInt8(kind, o), tail.writeUInt8(seen ? floor((seen - FIRST) * 4) : 0, o + 1);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
     tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(kind === 13 || kind === 14 ? b * 100 : b * 4), o + 8);
     tail.writeUInt16LE(max(0, min(65534, round((start - FIRST) * 200))), o + 10);
@@ -247,5 +253,6 @@ export function pack(root = ".", how = process.env.GROUND) {
     records = records.concat(JSON.parse(readFileSync(new URL("./sample.json", import.meta.url), "utf8")).filter((r) => r.id !== "sa-railroad" || how === "sample")
       .filter((r) => !known.has(r.kind + (["cable", "electric"].includes(r.gauge) ? " in the street" : ""))));
   }
-  return gzipSync(bake(records, read(root + "/data/later/records")), { level: 9 });
+  const dates = JSON.parse(readFileSync(root + "/data/chronology/cameras.json", "utf8"));
+  return gzipSync(bake(records, read(root + "/data/later/records"), dates), { level: 9 });
 }

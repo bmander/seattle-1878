@@ -140,6 +140,8 @@ year in which they go, because a photograph gives the real ones from then on.
 
 `gravel` true gives an earth street pale gravel with the wheel tracks in it, as Linden Avenue has in FJ.
 A yard may have `worn` lines, `[{line, wide, share}]`: there the grass is trodden down to gravel, all of it at a `share` of 1. With `green` the rest of it is grass and shows little earth.
+A plant ends with the first cut of more than 0.4 m into the ground under it, by a street with a `bank` or by a yard. If a photograph among its
+`sources` is dated after the cut and inside its life, it goes on from there on the new ground. So name every picture that shows it.
 A fence of the style `hedge` is a clipped hedge, 2.8 m high.
 The kind `wild` strews plants over an outline by a rule. `per` gives for each sort how many stand on a hundred square metres
 and the least and the most height in metres. They keep clear of houses and streets, and no single one is real. The sorts for
