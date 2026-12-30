@@ -67,8 +67,12 @@ let shut = day("1878-12-01") + HOUR / 24;
 while (weatherAt(shut).rain < 0.4) shut++;
 settled(shut);
 assert.ok(light.other.value === 1 && light.falling.value > 0.35 && light.deck.value > 0 && light.murk.value > 0);
-daylight.step(1 / 60, true);
-assert.ok(light.other.value === 0 && !light.falling.value && !light.murk.value, "A photograph is compared without rain");
+daylight.step(1 / 60, {});
+assert.ok(!light.falling.value && !light.murk.value && !light.deck.value, "A photograph is compared without rain");
+when.to(Math.floor(shut) + 0.5);
+daylight.step(1 / 60, {});
+assert.ok(light.other.value === 1 && light.beamLight.value.x > 0.8 && !light.falling.value && !light.murk.value && !light.deck.value, "Nor is there any by day");
+settled(shut);
 
 // Under a closed sky the light is duller and has no sun in it, and it is still day.
 const sum = (c) => c[0] + c[1] + c[2];

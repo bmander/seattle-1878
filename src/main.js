@@ -303,7 +303,7 @@ function atHour(hour) {
 }
 function queueView() {
   if (waiting()) return;
-  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : when.hour);
+  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : pose.photo ? behind.hour : when.hour);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -425,7 +425,7 @@ function frame(now) {
   const pulled = hours.drive(beat);
   when.step(beat);
   if (sunTrail.step(beat, ...(pulled ?? [from]))) invalidate();
-  const turning = daylight.step(beat, !!pose.photo);
+  const turning = daylight.step(beat, pose.photo);
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();
   if (season.step(!!pose.photo)) invalidate();
@@ -991,7 +991,7 @@ async function init() {
     (q,fly) => {
       keys.clear();
       input.reset();
-      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site, passed: 0 };
+      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, hour: when.hour, site: inspector.site, passed: 0 };
       hours.stop();
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
@@ -1092,7 +1092,7 @@ async function init() {
   // Without a graphics card each picture takes long.
   if (viewer.software) daylight.patience = 60;
   // Whether there are shadows is a matter of the hour.
-  daylight.step(0, !!pose.photo);
+  daylight.step(0, pose.photo);
   viewer.aim(pose);
   viewer.prepare([], true);
   // The tiles about the eye come while the card makes its programs.
