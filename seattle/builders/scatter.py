@@ -52,5 +52,6 @@ def tufts(t):
    if -308<u<-131 and abs(v-street.edge('Columbia',1,u,8.33)[1])<1.15:continue
    if -456<v<-345 and abs(abs(u-street.edge("Second",1,v,0)[0])-8.36)<1.21:continue
    if -252<u<-146 and abs(v-street.edge("Columbia",-1,u,8.33)[1])<1.15:continue
-   face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top)
+   # A dry stem has the ink of timber. Its ao tells the shader that it is a plant.
+   face(tint,(u-.072,v-.04,h-.11),(u+.042,v+.04,h-.076),top,ao=30 if tint==22 else 26)
  owners.stop()

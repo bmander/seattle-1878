@@ -692,6 +692,13 @@ export function* planning(records, ground, known = null) {
     return best && high;
   }
 
+  // The first day after those that beside() looks at on which another street or its planks lie
+  // just beyond an edge.
+  function joined(x, y, zone, start, end) {
+    const days = index.at(x, y).filter((z) => z !== zone && z.way && z.start > max(start, FROM) + 0.3 && z.start < end - 0.01 && holds(z.poly, x, y)).map((z) => z.start);
+    return days.length ? min(...days) : null;
+  }
+
   // The day in the middle of a life on which a yard with a wall round it was laid out at a place.
   const walling = (x, y, start, end) => terraces.find((o) => o.record.walled && o.start > start + 0.01 && o.start < end - 0.01 && o.covers(x, y))?.start ?? null;
 
@@ -720,7 +727,7 @@ export function* planning(records, ground, known = null) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, walling, curved, cuts, measured };
+  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, joined, walling, curved, cuts, measured };
 }
 
 // Whether a street is open underneath here: all of it, or from where to where along its line.

@@ -1,6 +1,7 @@
 """The mesh of the ground on the grid of ground.py, and the sea."""
 from seattle.grades import TIDE
 from seattle.builders import front_wall, good_help, gulch
+from seattle.builders.street_furniture import COLUMBIA
 
 def build(t):
  """Returns the squares left out for the creek below Jackson and for the gulch, which draw their own ground."""
@@ -30,7 +31,11 @@ def build(t):
    if x==-325 and front_wall.SOUTH<=y<front_wall.NORTH:continue
    if (x==-325 and y< -220) or x==-147 and -92<=y<58 or x==-71 and (-111<=y<-92 or 58<=y<115) or x==109 and -111<=y<115:
     v=ys[j+1];h=land(x,y);k=land(x,v)
+    # Along Front Street the cap goes with the walk above it, when the street is filled out.
+    bluff=x==-325 and COLUMBIA<=y
+    if bluff:owners.stop();owners.start('walk:front:north')
     face(22,(x,y,h),(x,v,k),(x,v,k-12),(x,y,h-12))
+    if bluff:owners.stop();owners.start('ground')
  for y,l,r in [(-111,-71,109),(115,-71,109),(-92,-147,-71),(58,-147,-71)]:
   for x,u in zip(xs,xs[1:]):
    if l<=x<r:face(22,(x,y,land(x,y)),(u,y,land(u,y)),(u,y,land(u,y)-9),(x,y,land(x,y)-9))

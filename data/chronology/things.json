@@ -1,6 +1,7 @@
 {
 "spire:plymouth": {"name": "Spire of Plymouth Church", "start": 1873.6, "end": 1895, "guessed": ["end"], "why": "Dorpat writes that the church soon lost its spire after the congregation left it, about 1892. A photograph of about 1903 and CY show the tower without it. The year is a guess.", "sources": ["https://pauldorpat.com/2019/01/26/seattle-now-then-second-and-spring-1902/", "https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1143", "photograph CY"]},
 "walk:front": {"name": "Front Street walk", "start": 1876.9, "why": "Front Street was raised and planked in 1876. The fire took the walk."},
+"walk:front:north": {"name": "Front Street walk north of Columbia", "start": 1876.9, "end": 1882.1, "why": "Front Street was raised and planked in 1876. The rail and the walk stood at the edge of the bank. They went when the street was filled out to the shops, R-front-17. IQ of 1885 shows no rail. The day is a guess."},
 "tree@-412,-863": {"name": "Street tree", "start": 1868, "end": 1884.2, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
 "tree@-419,-872": {"name": "Street tree", "start": 1868, "end": 1882.74, "why": "One of two trees at the Plummer fence. AX, of 1866 at the latest, has none here. AW shows both. The year of planting is a guess."},
 "wharf:yesler": {"name": "Yesler’s wharf", "part": "yesler-wharf"},
