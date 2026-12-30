@@ -17,7 +17,7 @@ const { hypot } = Math;
 // --- The page, as far as the panels ask for it.
 const nodes = {}, listeners = {}, node = () => {
   const names = new Set(), q = {
-    hidden: true, textContent: "", title: "", children: [], append(...a) { q.children.push(...a); }, replaceChildren(...a) { q.children = a; }, setAttribute() {}, removeAttribute() {}, toggleAttribute() {}, blur() {}, closest: () => null,
+    hidden: true, textContent: "", title: "", children: [], append(...a) { for (const child of a) if (typeof child === "object") child.parentNode = q; q.children.push(...a); }, replaceChildren(...a) { q.children = a; }, setAttribute() {}, removeAttribute() {}, toggleAttribute() {}, addEventListener() {}, remove() {}, blur() {}, closest: () => null,
     classList: { toggle(name, on = !names.has(name)) { names[on ? "add" : "delete"](name); }, add: (name) => names.add(name), remove: (name) => names.delete(name), contains: (name) => names.has(name) },
     style: { setProperty() {} }, dataset: {}, getContext: painter,
   };
@@ -26,7 +26,7 @@ const nodes = {}, listeners = {}, node = () => {
 };
 const { createElement } = document, painter = () => createElement().getContext(), main = node();
 globalThis.HTMLElement = class {};
-Object.assign(document, { querySelector: (q) => (q === "main" ? main : null), getElementById: (id) => (nodes[id] ??= node()), createElement: node, body: node() });
+Object.assign(document, { querySelector: (q) => (q === "main" ? main : null), getElementById: (id) => (nodes[id] ??= node()), createElement: node, createElementNS: node, body: node() });
 const canvas = { style: {}, addEventListener(type, f) { (listeners[type] ??= []).push(f); } };
 const press = (key, more) => ({ key, target: {}, preventDefault() {}, ...more });
 
