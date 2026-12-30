@@ -11,10 +11,10 @@ import { register } from "./index.js";
 import { corners } from "../build.js";
 
 const PIERS = {
-  north: { top: 7.6, bins: [0.12, 0.985], sides: ["front", "back"], every: 9.6, winches: true, walls: 1.7, cars: [0.3, 5] },
-  south: { top: 7.6, bins: [0.34, 0.985], sides: ["front", "back"], every: 10.4, winches: true, walls: 2.2, cars: [0.55, 3] },
-  north82: { top: 6.5, bins: [0.1, 0.97], sides: ["front", "back"], every: 11, walls: 1.9, deck: true, cars: [0.2, 6] },
-  south82: { top: 6.5, bins: [0.45, 0.97], sides: ["back"], every: 11, walls: 3.4, deck: true, cars: [0.6, 3] },
+  north: { top: 7.6, bins: [0.12, 0.985], sides: ["front", "back"], every: 9.6, winches: true, walls: 1.7 },
+  south: { top: 7.6, bins: [0.34, 0.985], sides: ["front", "back"], every: 10.4, winches: true, walls: 2.2 },
+  north82: { top: 6.5, bins: [0.1, 0.97], sides: ["front", "back"], every: 11, walls: 1.9, deck: true },
+  south82: { top: 6.5, bins: [0.45, 0.97], sides: ["back"], every: 11, walls: 3.4, deck: true },
 };
 
 // One by one, because the record check reads the names from the text of this file.
@@ -101,22 +101,6 @@ function pier(kit, { w, d }, o) {
       });
     }
   }
-  // Coal in the pockets, and the open cars of the railway on the middle track.
-  const v = d > 13 ? 0 : o.deck ? -d * 0.22 : 0, [c0, count] = o.cars;
-  for (let i = 0; i < count; i++) {
-    const u = -w / 2 + w * c0 + i * 7.6;
-    const x = [u - 3.3, u + 3.3], y = [v - 1.15, v + 1.15];
-    kit.walls(corners([x[0], y[0], x[1], y[1]]), 1.35, "boards/barn", { from: top + 0.95, foot: 0 });
-    kit.box([x[0], y[0], top + 0.72], [x[1], y[1], top + 0.95], tar, { under: true });
-    kit.hip([x[0] + 0.12, y[0] + 0.12, x[1] - 0.12, y[1] - 0.12], top + 2.15, 0.5, { over: 0, skin: "coal/black", trim: "black", deep: 0.01 });
-    kit.fine(() => {
-      for (const g of [-2.4, -1.4, 1.4, 2.4]) for (const j of [-0.72, 0.72]) kit.at({ at: [u + g, v + j - 0.05], z: top + 0.13 }, () => {
-        const r = 0.4, ring = Array.from({ length: 10 }, (_, t) => [r * Math.cos((t * Math.PI) / 5), 0, r + r * Math.sin((t * Math.PI) / 5)]);
-        kit.plane(ring, "plain/iron");
-        kit.plane(ring.map(([p, , z]) => [p, 0.1, z]).reverse(), "plain/iron");
-      });
-      for (let k = 0; k <= 4; k++) for (const s of [0, 1]) kit.box([x[0] + 0.05 + k * 1.6, s ? y[1] : y[0] - 0.08, top + 0.95], [x[0] + 0.17 + k * 1.6, s ? y[1] + 0.08 : y[0], top + 2.3], "plain/black");
-    });
-  }
+  // The coal cars on the deck are real ones of the fleet, see src/rails/.
   kit.solid(-w / 2, -d / 2, w / 2, d / 2);
 }

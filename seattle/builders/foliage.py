@@ -15,6 +15,7 @@ import numpy as np
 
 from seattle.paths import DATA, PUBLIC
 from seattle.builders import coal_wharf
+from seattle.builders import planted
 from seattle.maps import glover
 from seattle import houses
 from seattle.builders import lakes
@@ -94,7 +95,8 @@ def traced(ground, free):
 
 def build(t):
     """Rows of kind, x, y, foot, height, turn. The page draws those near the
-    walk as solid trees and the others as cards."""
+    walk as solid trees and the others as cards. The first are those of planted.py,
+    whose lives come with them."""
     plan = glover.outskirts()
     sea = json.loads((DATA/'grades.json').read_text())['outskirts']['high_water']['points'][::-1]
     lots = [tuple(r[:4]) for r in t.footprints]+[tuple(p[:4]) for s in [*houses.sites(), *json.loads((DATA/'register.json').read_text())]
@@ -121,6 +123,8 @@ def build(t):
 
     def plant(kind, x, y, h, turn, wide, room=1.6, drawn=False):
         """Add a plant unless something stands there. wide is the crown's radius."""
+        if planted.closed(x, y, kind):
+            return
         if not drawn and any(a <= x <= b and c <= y <= d for a, b, c, d in PLANTED):
             return
         if any(abs(x-a) < w/2+room+wide*.5 and abs(y-b) < d/2+room+wide*.5 for a, b, w, d in built.near(x, y)):
@@ -156,10 +160,19 @@ def build(t):
         taken.setdefault(cell, []).append((x, y, wide))
         made.append([kind, round(x, 1), round(y, 1), round(z, 2), round(h, 1), round(turn, 1)])
 
+    def obstacle(x, y):
+        """What a plant of a photograph may not stand in."""
+        if any(abs(x-a) < w/2 and abs(y-b) < d/2 for a, b, w, d in built.near(x, y)):
+            return 'in a house'
+        return 'on a wharf' if decked(x, y) else 'in a lake' if lakes.wet(x, y) else None
+    made, sown = planted.build(t, obstacle)
+    first = len(made)
     made += traced(lambda x, y: t.land(x, y) if y <= ys[-1] else houses.distant(x, y),
                    lambda x, y: not decked(x, y) and not any(abs(x-a) < w/2+2 and abs(y-b) < d/2+2 for a, b, w, d in built.near(x, y))
                    and all(gap(x, y, p, q) > w+1.5 for p, q, w in ways.near(x, y)))
-    taken.update({(floor(x/8), floor(y/8)): [(x, y, 1)] for _, x, y, *_ in made})
+    taken.update({(floor(x/8), floor(y/8)): [(x, y, 1)] for _, x, y, *_ in made[first:]})
+    for _, x, y, _, h, _, *more in made[:first]:
+        taken.setdefault((floor(x/8), floor(y/8)), []).append((x, y, more[1]/2 if more else .15*h))
 
     rng = Random(1878)
     for x, y, h in ROWS:
@@ -241,4 +254,4 @@ def build(t):
             elif -342 < x < 265 and y < 740 and what < .8:
                 # Standing forest where the page's own, farther out, has a gap.
                 plant('Fir', x, y, 17+18*size, turn, 2.6, 5)
-    return made
+    return made, sown

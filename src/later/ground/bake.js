@@ -4,7 +4,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { FIELD } from "../../clearing.js";
 import { FIRST, span } from "../../time.js";
-import { FROM } from "./plan.js";
+import { railway } from "../../rails/topology.js";
+import { FROM, grid as squares } from "./plan.js";
 import { YARD } from "./pack.js";
 
 const CLEARED = 45; // metres around a building or a street
@@ -12,7 +13,7 @@ const SHOPS = new Set(["store", "block", "hotel", "warehouse", "factory"]);
 const HOMES = new Set(["dwelling", "tenement", "boarding"]);
 // The numbers that pack.js explains.
 export const RECORDED = { pickets: 4, boards: 5, rails: 6, "low boards": 7, "low pickets": 8, hedge: 9 };
-export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14, street: 15, stone: 16, grass: 20, fern: 21, bramble: 22, weeds: 23 };
+export const PLANTS = { tree: 10, shrub: 11, fir: 12, snag: 13, stump: 14, street: 15, stone: 16, mast: 17, grass: 20, fern: 21, bramble: 22, weeds: 23 };
 const { floor, ceil, max, min, hypot, round, abs, cos, sin, PI } = Math;
 
 export function read(folder) {
@@ -65,7 +66,13 @@ export function strewn({ outline, per }) {
   return all;
 }
 
-export function bake(records, buildings) {
+// The year of the last photograph among the sources of a record that falls in its life.
+export function shown({ sources = [] }, [start, end], dates) {
+  const days = sources.flatMap((s) => /^photographs?\b/.test(s) ? s.match(/\b[A-Z]{1,2}\b/g) ?? [] : []).map((letter) => dates[letter]?.best).filter((day) => day >= start && day <= end);
+  return days.length ? max(...days) : null;
+}
+
+export function bake(records, buildings, dates = {}) {
   const { wide, high, cell, first, steps } = FIELD, n = wide * high, cleared = new Uint8Array(n).fill(255), roads = new Uint8Array(n).fill(255);
   const code = (year) => max(0, min(254, floor((year - first) * steps)));
   // A record at work before May 1878 is part of the land that the walk has already.
@@ -165,7 +172,12 @@ export function bake(records, buildings) {
         paths.get(k).push([p, q, w]);
       }
   });
-  const free = (x, y, room, start, end) => !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
+  // When the first train comes by here, of those that run in these years. Cars need 1.7 m to each side.
+  const rails = records.filter((r) => r.kind === "rail" && railway(r)).flatMap((r) => r.line.slice(1).map((q, i) => [r.line[i], q, ...span(r)]));
+  const nearRails = squares(30);
+  for (const rail of rails) { const [[a, b], [c, d]] = rail; nearRails.add(rail, [min(a, c) - 5, min(b, d) - 5, max(a, c) + 5, max(b, d) + 5]); }
+  const train = (x, y, room, start, end) => min(Infinity, ...nearRails.at(x, y).filter(([p, q, from, to]) => from < end && to > start && reach(x, y, p, q) < 1.7 + room).map((rail) => rail[2]));
+  const free = (x, y, room, start, end) => train(x, y, 1.2 + room, start, end) === Infinity && !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
     !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
   const yards = [];
   // Fences and plants that a photograph shows. They stay out of the plan of streets.
@@ -173,12 +185,16 @@ export function bake(records, buildings) {
     if (r.kind !== "fence" && r.kind !== "plants") continue;
     const [start, end] = span(r);
     if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
-    else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end]);
+    // What grew on the way of a railway was cut when the track was laid.
+    else for (const [x, y, tall, wide = 0] of r.at) {
+      const last = min(end, train(x, y, wide ? wide / 2 + 0.3 : r.sort === "stump" ? 0.5 : 0.5 * tall, start, end));
+      if (last > start) yards.push([PLANTS[r.sort], x, y, tall, wide, start, last, shown(r, [start, last], dates)]);
+    }
   }
   // Those of open ground leave room for the houses and the paths of their time.
   for (const r of records) if (r.kind === "wild") {
     const [start, end] = span(r);
-    for (const [kind, x, y, tall] of strewn(r)) if (free(x, y, -0.2, start, end)) yards.push([kind, x, y, tall, 0, start, end]);
+    for (const [kind, x, y, tall] of strewn(r)) if (free(x, y, -0.2, start, end)) yards.push([kind, x, y, tall, 0, start, end, shown(r, [start, end], dates)]);
   }
   // Trees and shrubs that one shows, [x, y, height] each.
   for (const r of records) if (r.kind === "growth") {
@@ -214,13 +230,13 @@ export function bake(records, buildings) {
     }
   }
 
-  const keep = "id kind name line width surface bare unpaved paved walks crossings level bank lots spots worn green above gravel fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot board gap arms ledge base band timber thick posts paint wires unwired open bents braced wide".split(" ");
+  const keep = "id kind name line width surface bare unpaved paved walks crossings level bank lots spots worn green above gravel fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot board gap arms ledge base band timber thick posts paint wires unwired open bents braced wide third house at radius".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
   const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare", "wild"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));
-  yards.forEach(([kind, x, y, a, b, start, end], i) => {
+  yards.forEach(([kind, x, y, a, b, start, end, seen], i) => {
     const o = i * YARD;
-    tail.writeUInt8(kind, o);
+    tail.writeUInt8(kind, o), tail.writeUInt8(seen ? floor((seen - FIRST) * 4) : 0, o + 1);
     tail.writeInt16LE(whole(x * 4), o + 2), tail.writeInt16LE(whole(y * 4), o + 4);
     tail.writeInt16LE(whole(kind < 2 || kind > 9 ? a * 100 : a * 4), o + 6), tail.writeInt16LE(whole(kind === 13 || kind === 14 ? b * 100 : b * 4), o + 8);
     tail.writeUInt16LE(max(0, min(65534, round((start - FIRST) * 200))), o + 10);
@@ -247,5 +263,6 @@ export function pack(root = ".", how = process.env.GROUND) {
     records = records.concat(JSON.parse(readFileSync(new URL("./sample.json", import.meta.url), "utf8")).filter((r) => r.id !== "sa-railroad" || how === "sample")
       .filter((r) => !known.has(r.kind + (["cable", "electric"].includes(r.gauge) ? " in the street" : ""))));
   }
-  return gzipSync(bake(records, read(root + "/data/later/records")), { level: 9 });
+  const dates = JSON.parse(readFileSync(root + "/data/chronology/cameras.json", "utf8"));
+  return gzipSync(bake(records, read(root + "/data/later/records"), dates), { level: 9 });
 }

@@ -36,8 +36,7 @@ await check("an engine from afar has the size, the trucks and the light of the e
     const [p, q] = [a, b].map(({ group }) => new T.Box3().setFromObject(group, true));
     for (const end of ["min", "max"]) assert(p[end].distanceTo(q[end]) < 0.06, `${spec.name}: ${end} is ${p[end].distanceTo(q[end])} m off`);
     assert.deepEqual(a.pivots, b.pivots);
-    assert.equal(!!a.drive, !!b.drive);
-    if (a.drive) assert.deepEqual([a.drive.position.x, a.trail.position.x], [b.drive.position.x, b.trail.position.x]);
+    assert.deepEqual(...[a, b].map(({ trucks }) => trucks.map(([node, s]) => [node.position.x, s])));
     assert.equal(a.cab, undefined, "nobody can climb up");
     assert(meshes(a.group).length <= 5, `${meshes(a.group).length} meshes`);
     for (const m of meshes(a.group)) assert(m.geometry.attributes.position.array.every(Number.isFinite), spec.name);
@@ -51,9 +50,10 @@ await check("an engine from afar has the size, the trucks and the light of the e
 });
 await check("the engine takes her place without a move", async () => {
   const town = trains(new T.Scene(), place, none), train = town.find("denny"), { loco, model } = train;
-  const state = () => JSON.stringify([loco.s, loco.v, loco.theta, loco.boiler, loco.fire, train.points, train.cars.map((m) => m.matrixWorld.elements)]);
-  const at = () => { train.model.group.updateMatrixWorld(true); return [train.model.group, train.model.drive, train.model.trail].flatMap((m) => [...m.matrixWorld.elements]); };
-  const [x, y] = train.points[0], was = state(), stood = at();
+  const state = () => JSON.stringify([loco.s, loco.v, loco.theta, loco.boiler, loco.fire, train.network.poseOf(loco.behind[0]), train.yaw]);
+  const at = () => { train.model.group.updateMatrixWorld(true); return [train.model.group, ...train.model.trucks.map(([node]) => node)].flatMap((m) => [...m.matrixWorld.elements]); };
+  const [x, y] = loco.line.at(loco.s), was = state(), stood = at();
+  assert.equal(train.model.trucks.length, 2);
   town.nearest(x + 700, y);
   town.approach(1);
   assert.equal(train.coming, null, "nobody asks for her from 700 m");
@@ -71,7 +71,7 @@ await check("the engine takes her place without a move", async () => {
   assert.equal(train.model, now);
 });
 await check("an engine is on her way long before one could tell", () => {
-  const town = trains(new T.Scene(), place, none), train = town.find("denny"), [x, y] = train.points[0];
+  const town = trains(new T.Scene(), place, none), train = town.find("denny"), [x, y] = train.loco.line.at(train.loco.s);
   town.nearest(x + 250, y);
   town.approach(0.78);
   assert(train.coming, "250 m off, and the eye is wide open in a cab");

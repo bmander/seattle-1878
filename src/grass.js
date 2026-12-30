@@ -69,4 +69,8 @@ vec3 grass(float patches,float grit){
  straw=mix(straw,.3+.4*straw,.8*close(foot));
  return mix(vec3(.008,.013,.015),vec3(.041,.043,.032),straw)*(.48+.54*noise(at.xy*vec2(6.8,5.3))+.43*grit)*sward(sod)*blades(at.xy,foot);
 }
+// A single blade that stands in it, all of one tone from 0 to 1.
+vec3 stalk(float tone){
+ return mix(vec3(.008,.013,.015),vec3(.041,.043,.032),.5+.4*tone)*sward(noise(at.xy*.83));
+}
 `;

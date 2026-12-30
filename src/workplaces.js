@@ -11,6 +11,7 @@ import { missed } from "./spare.js";
 
 const order = [
   { name: "railway", ride: true },
+  { name: "rails", ride: true },
   { name: "tramway", ride: true },
   { name: "sawmill" },
   { name: "house", rests: true },

@@ -13,7 +13,7 @@ import { json, meshes } from "./kit/files.mjs";
 
 const { abs, max, min, hypot, sign, sqrt, cos } = Math;
 const index = json("public/coast/index.gz"), { place } = index, plan = place.yards;
-const spec = engines.find((e) => e.yard), { length } = spec, each = spec.cars.length + spec.cars.gap;
+const spec = engines.find((e) => e.key === "bode"), { length } = spec, each = spec.cars.length + spec.cars.gap;
 const yardEnds = new Yard(place.railways, plan, spec).ends;
 function begin() {
   const yard = new Yard(place.railways, plan, spec), loco = new Locomotive(spec, new Line(place.railways[spec.line]));

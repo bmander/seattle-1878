@@ -152,5 +152,6 @@ register("northern-pacific-freight", (kit, record, plan) => {
   kit.plane([z(grow[4]), z(grow[0]), top, tip], "roof/shingle");
   kit.band(grow, 3.85, 4.06, 0.02, "plain/white", { closed: false });
   kit.chimney([7, 70], 6.2, 9, { wide: 0.7, deep: 0.7 });
-  cargo(kit, [-w / 2 - 2.3, -d / 2 + 6, -w / 2 - 0.6, d / 2 - 6], 14);
+  // Goods wait only at the north end. Farther south the main line comes too close.
+  cargo(kit, [-w / 2 - 1.1, 24, -w / 2 - 0.5, d / 2 - 6], 7);
 });

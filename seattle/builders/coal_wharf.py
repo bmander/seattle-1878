@@ -16,9 +16,11 @@ SHORE, END = (-439, 281.6), (-611.5, 290.6)
 # Distances from the foot: the low deck begins at the last piles, then the bunker.
 QUAY, BUNKER = 28, 127.4
 BAY = 6.73
-# The print leads the track over Front north of S803. It starts level with the street.
-# B shows the incline up to its right edge, where it is as high as Front.
-INCLINE = [(-325.6, 324.5, -23.55), (-401.4, 295.8, -23.1), (*SHORE, TRACK)]
+# The print leads the track over Front north of S803. B shows the incline up to its right
+# edge, where it is as high as Front. The deck begins at the edge of the road, level with it,
+# since the ground falls 1.4 m beside the fill. The fall to the bend is a guess.
+HEAD_OF_DECK = (-315, 322, -21.8)
+INCLINE = [HEAD_OF_DECK, (-325.6, 324.5, -22.6), (-401.4, 295.8, -23.1), (*SHORE, TRACK)]
 RAIL = 1.1
 
 PART = [round((SHORE[0]+END[0])/2, 3), round((SHORE[1]+END[1])/2, 3),

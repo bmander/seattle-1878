@@ -132,6 +132,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
 - [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 - [South of Jackson Street](south-of-jackson.md)
+- [The engine houses at King Street, and buildings beside the rails](engine-houses.md)
 - [Beacon Hill · the railway trestles, the cove and Twelfth Street](beacon-railway.md)
 
 ## The whole town
@@ -177,6 +178,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [The hillside from the bay, and the Hotel York](waterfront-cabins.md)
+- [The railways, 1879 to 1903](railways.md)
 - [Street railways, 1888 to 1893](street-railways.md)
 - [Brick and stone in the streets, 1893 to 1903](street-paving.md)
 - [The boats to West Seattle, 1876 to 1903](west-seattle-ferries.md)
@@ -191,3 +193,6 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
 - [Capitol Hill and the lakes: Columbia School, Lake View Avenue, Leschi and Madison Park](capitol-hill.md)
 - [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)
+- [Foliage before 1884](foliage-early.md)
+- [Trees and brush north of the business district, 1884 to 1903](foliage-north.md)
+- [What grew south of Marion Street, 1884 to 1903](foliage-south.md)

@@ -13,7 +13,7 @@ import { pack, strewn } from "../src/later/ground/bake.js";
 import { span } from "../src/time.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
 import { ENDS } from "../src/later/ground/living.js";
-import { build, squares } from "../src/later/ground/mesh.js";
+import { DUG, build, lives, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { FROM, M, SQUARE, parts, plan as draw } from "../src/later/ground/plan.js";
 import { walk } from "../src/later/ground/walk.js";
@@ -180,7 +180,9 @@ for (const record of records) if (record.stairs) {
     assert(all.every(([, x, y]) => inside(r.outline, x, y)), "A plant outside of " + r.id);
     loose += kept;
   }
-  if (!sample) assert.equal(yards.filter(([kind]) => kind > 9).length, loose + written.reduce((n, r) => n + (r.at?.length ?? 0), 0), "Every plant is packed");
+  // Every plant of a record, too, but for a few that would stand on the rails of their years.
+  const planted = loose + written.reduce((n, r) => n + (r.at?.length ?? 0), 0), packed = yards.filter(([kind]) => kind > 9).length;
+  if (!sample) assert(packed <= planted && packed > planted - 40, `${packed} of ${planted} plants are packed`);
   for (const r of written) if (r.kind === "bare") for (const [kind, x, y, , , start] of yards) assert(kind > 3 || start >= (r.end ?? Infinity) || !inside(r.outline, x, y), "A rule plants in " + r.id);
   if (!sample) assert.equal(fences.length, wanted.reduce((n, r) => n + r.line.length - 1, 0), "Every fence is packed");
   assert(!records.some((r) => ["fence", "plants", "bare", "wild"].includes(r.kind)), "Fences and plants stay out of the plan");
@@ -188,6 +190,19 @@ for (const record of records) if (record.stairs) {
   const each = [...squares(plan, { yards: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23].map((kind) => [kind, 100, 100, kind < 10 ? 110 : 9, kind < 10 ? 100 : 0, 1880, 1890]) }).values()].find((s) => s.yards.length);
   const { leaves, posts } = build(each, plan);
   assert(leaves.count >= 12 && posts.mid.count + posts.near.count > 5, "Plants of every sort");
+  // No plant hangs over ground that was cut away. It ends with the cut, or goes on below if a photograph shows it later.
+  let ended = 0, lowered = 0;
+  for (const [kind, x, y, , , start, end, seen] of yards) {
+    if (kind > 1 && kind < 10) continue;
+    const all = lives(plan, x, y, start, end, seen), last = all.at(-1)?.[1] ?? end;
+    if (last < end) ended++, assert(!(seen > last), "A photograph of " + seen + " shows the plant at " + [x, y]);
+    if (all.length > 1) lowered++;
+    for (const [from, to, z] of all) for (const day of [from, ...plan.changes(x, y, from, to)]) {
+      const low = plan.earth(x, y, Math.max(day, FROM) + 0.01);
+      assert(low === null || low > z - DUG - 1e-6, "A plant hangs in the air at " + [x, y, day]);
+    }
+  }
+  console.log(`${ended} plants go with the ground that is cut under them, ${lowered} go on below`);
   for (const [, x, y, a, b, start] of fences) for (const [u, v] of [[x, y], [(x + a) / 2, (y + b) / 2], [a, b]]) {
     year = start + 0.02;
     if (Math.abs(plan.earth(u, v, year) - world.height(u, v)) > 0.1) fault("fence", `${u}, ${v}`);

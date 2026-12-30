@@ -2,7 +2,7 @@ import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { felling, lives } from "./lives.js";
 import { immobile } from "./chunks.js";
-import { lone, opened, openedGLSL } from "./first/woods.js";
+import { GONE, lone, opened, openedGLSL } from "./first/woods.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
 import { beam, headlamp } from "./headlamp.js";
@@ -183,7 +183,7 @@ vec3 settled(vec3 col,vec3 p,float h,float light,float tuftAt){
   vec2 at=vec2(p.x,-p.z),st=(at-reach.xy)/reach.zw;
   if(st.x<=0.||st.x>=1.||st.y>=1.||at.y<-1350.)return col;
   vec3 use=st.y>0.?texture2D(outskirts,st).rgb:vec3(0.);
-  if(today<1873.)use*=settling(at);
+  if(today<${GONE})use*=settling(at);
   float tuft=tuftAt*.6+noise(p.xz*.83)*.4;
   // Undergrowth between the trees and on the bluff, like the ground of the town.
   float rim=min(min(st.x,1.-st.x),1.-st.y);
@@ -697,7 +697,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
   const trees = new T.ShaderMaterial({
     uniforms: { crowns: world.crowns, stand, year: lives.uniforms.year, ...light },
     side: T.DoubleSide,
-    vertexShader: `uniform vec4 stand;uniform float year;attribute float end;attribute vec4 root;attribute vec2 sort;varying vec2 st;varying vec2 plant;varying vec3 p;varying float tone; varying float shrub;
+    vertexShader: `uniform vec4 stand;uniform float year;attribute vec2 life;attribute vec4 root;attribute vec2 sort;varying vec2 st;varying vec2 plant;varying vec3 p;varying float tone; varying float shrub;
   void main(){
     shrub=1.-step(5.76,root.w);
     plant=sort;
@@ -710,7 +710,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     tone=.58+.57*k+.25*position.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     // Cut by the date of the walk. Some leave a stump for a few years, and brush leaves none.
-    float years=year-end;
+    float years=year-life.y;
     if(years>=0.){
       p=root.xyz+vec3(v.y,0.,-v.x)*position.x*(.5+.9*k);
       p.y+=position.y*(.6+.7*k)+.1;
@@ -719,7 +719,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
       st=vec2(u,position.y);
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       if(small||years>${ROT}.||fract(abs(root.x*5.13-root.z*2.71))>=.42)gl_Position=vec4(2.,2.,2.,1.);
-    }else if(root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
+    }else if(year<life.x||root.x>=stand.x&&-root.z>=stand.y&&root.x<stand.z&&-root.z<stand.w)gl_Position=vec4(2.,2.,2.,1.);
   }`,
     fragmentShader:
       grain +

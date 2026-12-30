@@ -253,10 +253,6 @@ def before_the_eye():
     rows.append(dict(id='XB0204', name='White shed on legs', kind='shed', model='south-harbour-shed', at=[round(float(v), 1) for v in middle[:2]], size=[wide, 2.8], turn=round(float(np.degrees(np.arctan2(line[1], line[0]))), 1), floor=floor,
                      wall=round(top-floor-.25, 2), rise=.25, paint='white', porch='none', **source, **FILL | dict(built=[1893.5, 1896.33], start=1895, gone=[1896.42, 1903.9], end=1897.5),
                      why='A small white shed on braced legs stands before the box cars in FG. It is not on the map of 1893.', guessed='start and end, its depth, its back, and its distance, which is good to some 30 m'))
-    # The goods on two flat cars. The place is that of the cars on their track.
-    a, b = np.array([-446.6, -1185.4]), np.array([-437.7, -1207.9])
-    rows.append(dict(id='XB0205', name='Goods on two flat cars', kind='shed', model='south-harbour-load', at=[round(float(v), 1) for v in (a+b)/2], size=[22.8, 2.2], turn=round(float(np.degrees(np.arctan2(*(b-a)[::-1]))), 1), floor=-50.2, wall=2.1,
-                     **source, built=[1893.5, 1896.33], start=1896.3, gone=[1896.42, 1903.9], end=1896.5, why='Two flat cars in the row of FG carry some thirteen pale things of one kind, in two tiers.', guessed='start and end, and what the goods are'))
     # Lumber and boards that lie on the burnt wharf before the cars.
     p = Piece(cam, 380, 190, -52.0, lambda d: np.where(d < 214, -80, 99))
     p.at[2] = -52.0

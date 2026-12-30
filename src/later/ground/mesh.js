@@ -1,9 +1,11 @@
 // One square of the plan as arrays for the screen: faces, square timbers and round
 // posts, each with the dates of its life.
+import { gap } from "../../maths.js";
+import { ASIDE, GAUGES, railway } from "../../rails/topology.js";
 import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
 import { SEAM, EDGE, CUT, box, slice, area } from "./clip.js";
-import { M, SQUARE, between, drape, middle, stilted, FROM } from "./plan.js";
+import { M, SQUARE, between, drape, grid, middle, stilted, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
@@ -28,6 +30,24 @@ class Rows {
 
 export function squareOf(x, y) {
   return floor(x / SQUARE) + "," + floor(y / SQUARE);
+}
+
+// How deep the ground may be cut under a plant that stays.
+export const DUG = 0.4;
+// The lives of a plant, [start, end, height of its foot] each. It goes with the ground that is cut away
+// under it. Where a photograph shows it after that, it stands on the new ground from then on.
+export function lives(plan, x, y, start, end, seen = 0) {
+  const out = [];
+  let from = start, z = plan.earth(x, y, max(start, FROM) + 0.01);
+  if (z === null) return out;
+  for (const day of plan.changes(x, y, max(start, FROM), end)) {
+    const low = plan.earth(x, y, day + 0.01);
+    if (low === null || low > z - DUG) continue;
+    out.push([from, day, z]);
+    if (!(seen > day)) return out;
+    from = day, z = low;
+  }
+  return [...out, [from, end, z]];
 }
 
 // What each square will need, sorted at the start. The work itself waits for the eye.
@@ -77,15 +97,28 @@ export function yearsOf({ zones, tracks, walls, fences, poles, lamps, yards }) {
 // at the kerbs of the streets with shops, and those that the records have.
 function* poles(plan) {
   const out = [];
+  // Room for the cars of a railway, and for the pole.
+  const steam = grid(30);
+  for (const { record, start, end } of plan.tracks) if (railway(record)) record.line.slice(1).forEach((q, i) => {
+    const p = record.line[i];
+    steam.add([p, q, start, end], [min(p[0], q[0]) - 2, min(p[1], q[1]) - 2, max(p[0], q[0]) + 2, max(p[1], q[1]) + 2]);
+  });
+  const clear = (x, y, start, end) => !steam.at(x, y).some(([p, q, from, to]) => from < end && to > start && gap(x, y, p, q) < 1.95);
   const row = (way, side, gap, first, since, end, arms, kind, trade) => {
     const n = floor((way.length - 6) / gap);
     if (n < 1) return;
     const rest = (way.length - n * gap) / 2;
     let last = null;
     for (let k = 0; k <= n; k++) {
-      const s = rest + k * gap, [x, y, u, v] = way.at(s), a = x - v * side, b = y + u * side;
+      const s = rest + k * gap;
+      const [x, y, u, v] = way.at(s);
+      let a = x - v * side, b = y + u * side;
       const shops = trade ? busy(trade, s) : way.start, start = max(way.start, since, way.record.wires ?? 0, shops ?? Infinity);
       if (!(start < end)) continue;
+      // Where a railway crosses, a pole stands a few steps farther along the kerb.
+      const step = clear(a, b, start, end) ? 0 : [2.5, -2.5, 5, -5, 8, -8].find((o) => clear(a + u * o, b + v * o, start, end));
+      if (step === undefined) continue;
+      (a += u * step), (b += v * step);
       const found = plan.top(a, b, max(start, FROM) + 0.01);
       if (kind !== "own" && found?.zone.kind !== "walk") continue;
       const pole = { x: a, y: b, u, v, z: found?.z ?? plan.ground.bottom(a, b), start, end, arms, first, kind, high: kind === "trolley" ? 6.6 : 11 + 2.2 * chance(a, b), last };
@@ -431,8 +464,31 @@ export function* steps(square, plan, note) {
     yield;
     rails(track, from, to, k);
   }
+  function near(track, s, [x, y]) {
+    const [a, b] = track.at(s);
+    return railway(track.record) && hypot(a - x, b - y) < 3.2;
+  }
+  function layer(id) {
+    let sum = 0;
+    for (const c of id) sum = (sum * 3 + c.charCodeAt(0)) % 7;
+    return sum;
+  }
+  // Whether a walk begins or ends within a piece of a railway.
+  function straddles(track, from, to) {
+    if (to - from < 0.5 || track.level === null || !railway(track.record)) return false;
+    const walk = [0.02, 0.5, 0.98].map((t) => {
+      const [x, y] = track.at(from + (to - from) * t);
+      return plan.phases(x, y, max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross").some(({ found }) => found?.zone.kind === "walk");
+    });
+    return walk.some((w) => w !== walk[0]);
+  }
   function rails(track, from, to, k) {
-    const { record } = track, wide = record.wide ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
+    if (straddles(track, from, to)) {
+      const half = (from + to) / 2;
+      rails(track, from, half, k), rails(track, half, to, k);
+      return;
+    }
+    const { record } = track, wide = record.wide ?? (record.third ? GAUGES.standard : null) ?? { ...GAUGES, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
       if (track.level === null) return null;
@@ -450,7 +506,21 @@ export function* steps(square, plan, note) {
     const { hand = 0 } = track, half = ([, , , , i, t]) => (track.apart[i] + (track.apart[i + 1] - track.apart[i]) * t) / 2;
     const keep = (c, o) => (hand > 0 ? max(o, -half(c)) : hand < 0 ? min(o, half(c)) : o), room = hand ? min(half(a), half(b)) : 9;
     const lines = [-wide / 2, wide / 2].filter((o) => o * hand >= 0 || room > wide / 2);
+    // Cars of both gauges share the rail on the right, and the narrow ones have a rail of their own between the two.
+    const third = record.third ? GAUGES.narrow / 2 - ASIDE : null, every = third === null ? lines : [...lines, third];
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
+      const steam = railway(record);
+      if (steam && own !== null && found?.zone.kind === "walk" && abs(found.z - own) < 0.8) {
+        // Where a walk crosses it only the rails show, and they go up on it and down again.
+        const n = 6, year = max(start, FROM) + 0.01, top = (c) => plan.top(c[0], c[1], year)?.z ?? found.z;
+        for (const o of every) for (let i = 0, p = null; i <= n; i++) {
+          const [x, y, u, v] = track.at(from + ((to - from) * i) / n), q = [x - v * o, y + u * o, 0];
+          q[2] = top(q) - 0.02;
+          if (p) beam(p, q, 0.06, 0.13, P.rail, start, end, "mid");
+          p = q;
+        }
+        continue;
+      }
       const paved = found && !["walk", "track", "fill", "yard", "bank"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
         // Rails in the street, with its own paving between them, planks or brick.
@@ -458,14 +528,17 @@ export function* steps(square, plan, note) {
         const poly = corners.flatMap(([x, y]) => [x, y, SEAM]), year = end === Infinity ? start + 0.01 : (start + end) / 2;
         const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l;
         const look = [record.gauge === "cable" ? M.cable : M.street, round(wide * 100), found.zone.mat, 7];
+        // Where tracks meet, the planks of one lie on those of the other, and the rails of all lie on top.
+        const busy = steam && square.tracks.some(([t, f, e]) => t !== track && t.start < track.end && track.start < t.end && near(t, (f + e) / 2, m)), up = busy ? 0.02 + 0.003 * layer(record.id) : 0.02;
         for (const cell of found.zone.body ? [poly] : drape(poly, ground.lines)) {
           const first = faces.count;
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1];
-            point(x, y, found.zone.z(x, y) + 0.02, from + (x - a[0]) * u + (y - a[1]) * v, (y - a[1]) * u - (x - a[0]) * v, look, start, end);
+            point(x, y, found.zone.z(x, y) + up, from + (x - a[0]) * u + (y - a[1]) * v, (y - a[1]) * u - (x - a[0]) * v, look, start, end);
           }
           fan(first, cell.length / 3);
         }
+        for (const o of [...(busy ? lines : []), ...(third === null ? [] : [third])]) beam([...across(a, o), found.zone.z(a[0], a[1]) - 0.02], [...across(b, o), found.zone.z(b[0], b[1]) - 0.02], 0.06, 0.13, P.rail, start, end, "mid");
         if (record.gauge === "electric" && k % 12 === 6) trolley(m, found.zone, start, end, track, hand, 2 * room);
         continue;
       }
@@ -475,7 +548,7 @@ export function* steps(square, plan, note) {
       const za = rest(a, from), zb = rest(b, to), zm = (za + zb) / 2;
       const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
       const place = (c, o, z) => [...across(c, o), z];
-      for (const o of lines) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
+      for (const o of every) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
       const n = record.piles === false ? 0 : max(1, round((to - from) / 0.62));
       for (let i = 0; i < n; i++) {
         const s = from + ((i + 0.5) * (to - from)) / n, c = track.at(s), [x, y, u, v] = c, z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);
@@ -723,11 +796,7 @@ export function* steps(square, plan, note) {
     }
   }
   // What yards.js planted and fenced.
-  for (const [kind, x, y, a, b, start, end] of square.yards) {
-    yield;
-    const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
-    const z = at(x, y);
-    if (z === null) continue;
+  const plant = (kind, x, y, a, b, z, start, end) => {
     if (kind > 9) {
       // What a record plants. The width of a tree is that of its crown, of a trunk that of its foot.
       const luck = chance(x, y);
@@ -749,6 +818,14 @@ export function* steps(square, plan, note) {
       if (kind === 15) limbed(x, y, z, a, b || a * 0.7, start, end);
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
+      // A fir of the old wood that was left standing: the boughs begin above the middle of the trunk.
+      if (kind === 17) {
+        const foot = 0.08 + a * 0.011;
+        post(x, y, z - 0.2, z + a * 0.3, foot, P.bark, start, end), post(x, y, z + a * 0.3, z + a * 0.62, foot * 0.8, P.bark, start, end);
+        // Round trunks end nearer to the eye than crowns. A square core in them goes as far, or the crown hangs in the sky.
+        beam([x, y, z - 0.2], [x, y, z + a * 0.62], foot * 1.1, foot * 1.1, P.bark, start, end, "mid");
+        leaves.add([x, y, z + a * 0.42, a * 0.58], [12 + min(0.99, (b || a * 0.2) / 40), luck], [start, end]);
+      }
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
       if (kind === 13) {
         // Thinner in steps, with the stubs of a few boughs.
@@ -760,11 +837,19 @@ export function* steps(square, plan, note) {
         }
       }
       low = min(low, z), high = max(high, z + a);
-    } else if (kind < 2) {
+    } else {
       leaves.add([x, y, z - 0.12, a], [kind, chance(x, y)], [start, end]);
       low = min(low, z), high = max(high, z + a);
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
+    }
+  };
+  for (const [kind, x, y, a, b, start, end, seen] of square.yards) {
+    yield;
+    if (kind < 2 || kind > 9) {
+      for (const [from, to, z] of lives(plan, x, y, start, end, seen)) plant(kind, x, y, a, b, z, from, to);
     } else {
+      const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
+      if (at(x, y) === null) continue;
       // A fence from a point to another, two rails and its boards as one face.
       if (kind === 9) { hedge(x, y, a, b, start, end, at); continue; }
       const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind === 8 ? 2 : kind, 0, floor(chance(x, y) * 250)];
