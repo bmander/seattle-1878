@@ -24,6 +24,7 @@ import { monitor } from "./monitor.js";
 import { pacer, SHARES } from "./pace.js";
 import { createFirst } from "./first/index.js";
 import { heading, onward } from "./survey/photoGeometry.js";
+import { millworks } from "./mill/millDates.js";
 import { driving } from "./engines/driving.js";
 import { engines } from "./engines/trains.js";
 import { nearestCorner, region } from "./placeName.js";
@@ -56,7 +57,7 @@ import { ribbon } from "./ribbon.js";
 import { dateline } from "./dateline.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
-import { MILLED, REBUILT, START, START_HOUR } from "./years.js";
+import { REBUILT, START, START_HOUR } from "./years.js";
 import { FIRST_FILES, GONE_FILE, LAND_FILE, MOON, PICTURES, SIGHTINGS, STARS, TOWN_FILES, WEATHER, gablesOf } from "./files.js";
 import { crosshair, gameMode } from "./gameMode.js";
 import { begin, clear, prepare } from "./later/begin.js";
@@ -931,11 +932,7 @@ async function init() {
       },
     },
   };
-  const milled = (year) => year >= MILLED[0] && year < MILLED[1];
-  workplaces.expect({
-    name: "mill", needed: () => milled(when.now) || milled(when.goal),
-    load: () => import("./mill/order.js"), make: ({ order }) => order(driver),
-  });
+  workplaces.expect(millworks(driver));
   // The scow off the end of the lumber wharf, with all that can be done on it.
   workplaces.expect({
     name: "piledriver", has: (id) => id === "piledriver",
@@ -1105,9 +1102,10 @@ async function init() {
     const railway = workplaces.open("railway", driving(driver));
     workplaces.opened();
     viewer.prepare();
-    if (!params.has("photo")) railway.show(params.get("engine"));
-    await workplaces.due();
-    if (!params.has("photo") && !railway.aboard) workplaces.get("sawmill")?.show(params.get("station"));
+    const linked = !params.has("photo");
+    if (linked) await railway.show(params.get("engine"));
+    await workplaces.due(linked ? params.get("station") : null);
+    if (linked && !railway.aboard) await workplaces.get("sawmill")?.show(params.get("station"));
   }
   // What a link has asked for.
   function lead() {

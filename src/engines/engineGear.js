@@ -1,7 +1,8 @@
 import { coupler } from "./engineBody.js";
 import { arched, bar, disc, rect, shop } from "../machinery/workshop.js";
 // Wheels, trucks, cylinders, rods and valve gear, and how they go round. Trucks
-// have a group of their own, so that they can turn under the engine.
+// have a group of their own, so that they can turn under the engine. body() and gear() are made in
+// steps, since no picture may wait for a whole engine.
 const { PI, cos, sin, min, max, atan2, asin, sqrt } = Math;
 const both = [-1, 1];
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
@@ -16,10 +17,10 @@ export function gearLines(e) {
   return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, stemZ, combo, link };
 }
 
-export function gear(e, add, drive, trail) {
+export function* gear(e, add, drive, trail) {
   const { spec, look, r } = e, g = gearLines(e), { stroke, arm, bore, cyl, pin, long, stemZ, combo } = g;
   const wheelsets = [], follow = [];
-  look.axles.forEach((s, i) => {
+  for (const [i, s] of look.axles.entries()) {
     const w = shop([s, 0, r]);
     w.open = 6;
     for (const side of both) {
@@ -36,7 +37,8 @@ export function gear(e, add, drive, trail) {
     }
     w.rod("iron", [s, -0.46, r], [s, 0.46, r], 0.052);
     wheelsets.push(add(w, "axle" + i, drive));
-  });
+    yield;
+  }
   for (const s of look.truck ?? []) {
     const w = shop([s, 0, TRUCK]);
     w.open = 6;
@@ -48,8 +50,10 @@ export function gear(e, add, drive, trail) {
     add(bogieFrame(e), "truck", drive);
     add(rearTruck(e), "trailing", trail);
   }
+  yield;
   add(cylinders(e, g), "cylinders", drive);
 
+  yield;
   // Pins at rest: the left crank points ahead, the right one leads it by a quarter.
   const ways = both.map((side) => {
     const a = side * COUPLE, c = side * ROD, o = side * OUT;
@@ -110,6 +114,7 @@ export function gear(e, add, drive, trail) {
     }
     return parts;
   });
+  yield;
   const lift = look.walschaerts ? overBoiler(e, g, add, drive) : null;
 
   const base = e.bogie ? drive.position.x : 0;

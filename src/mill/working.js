@@ -10,14 +10,14 @@ import { billBook } from "./billBook.js";
 import { beside, blocks, footprints, LANE, lay } from "./lumberPile.js";
 import { millBook } from "./millBook.js";
 import { controlsAt, millControls } from "./millControls.js";
-import { millModel } from "./millModel.js";
+import { DRAWN, MADE, stored, toMill } from "./millDates.js";
 import { DECK, FLOOR, stations } from "./millPlan.js";
 import { millSounds } from "./millSound.js";
 import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
-import { spare } from "../spare.js";
+import { spare, until } from "../spare.js";
 import { day, evening, when } from "../time.js";
 import { workplaces } from "../workplaces.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
@@ -37,19 +37,21 @@ const greetings = {
   trim: ["Work the swing saw", "Here the boards get their length and go to the pile."],
 };
 const RUN = 88, SEEN = 50, CLOSE = 9, GONE = 14; // metres from the hall: at work, seen to move, drawn in every frame, and out of the mill for good
+const SHADERS = 20000; // milliseconds that the machines wait for their shaders at most
+const SLICE = 8; // milliseconds of each frame for a drawing that somebody waits for
 const DAYS = 0.012; // of a year, near enough to the days of an order
-const STORE = "sea1878.orders.v1";
+const AGAIN = 30000; // milliseconds after which a drawing that did not come is fetched anew
 
 export function working({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
-  const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle), { long, half } = { long: 62, half: 7 };
+  const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle);
   const mill = new Mill(), voices = millSounds(sound), steam = engineSteam(viewer.scene), breathe = millSteam();
   let model = null, at = null, controls = [], inputs = new Map(), held = new Set(), caught = new Set();
   const bill = new Bill(bills.miller); // kept when it is laid aside, and from one visit to the next
-  try { bill.restore(JSON.parse(localStorage.getItem(STORE))?.[bill.id]); } catch { /* It begins anew. */ }
+  bill.restore(stored.get(bill.id));
   let kept = JSON.stringify(bill.kept), stood = [], lots = "", old = true;
   function keep() {
     if (kept === (kept = JSON.stringify(bill.kept))) return;
-    try { localStorage.setItem(STORE, JSON.stringify({ [bill.id]: bill.kept })); } catch { /* It holds until the page closes. */ }
+    stored.set(bill.id, bill.kept);
   }
   const calls = offers(() => clock), fold = folding();
   let clock = 0, tick = 0, shown = 0, near = false, turned = 0, row = null, restless = false, whole = false;
@@ -59,10 +61,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // Between the town and the mill: s east along the hall, l north of its ridge.
   const inside = (x, y) => [ca * (x - ox) + sa * (y - oy), ca * (y - oy) - sa * (x - ox)];
   const outside = (s, l) => [ox + s * ca - l * sa, oy + s * sa + l * ca];
-  const distance = () => {
-    const [s, l] = inside(pose.x, pose.y);
-    return hypot(max(0, -s, s - long), max(0, abs(l) - half), max(0, pose.z - FLOOR - 6));
-  };
+  const distance = () => hypot(toMill(city.waterfront, pose.x, pose.y), max(0, pose.z - FLOOR - 6));
 
   // --- The lumber on the wharf. ---
   const { ordered, sawn } = bill.job.dates;
@@ -93,17 +92,34 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.changed();
   }
 
-  // The machines are made ahead while the eye rests, with their shaders. Who comes sooner
-  // finds them growing part by part.
-  spare.add({
-    waiting: () => !model?.ready && evening(when.now),
-    soon: () => false,
-    work() {
-      model ??= millModel(viewer.scene, city.waterfront);
-      model.grow();
-      if (!model.ready) return;
+  // The machines go on as they would, whether they are drawn or not. Their drawing is fetched when
+  // somebody comes near, and made ahead a slice at a time. It shows once its shaders are there, so
+  // that no picture waits for them. Once made it stays.
+  let coming = null, dressing = null, dressed = false;
+  const drawing = () => coming ??= import("./millModel.js").then(({ millModel }) => {
+    model = millModel(viewer.scene, city.waterfront);
+    model.group.visible = false;
+    spare.wake();
+  }, (error) => {
+    console.warn("The machines of the mill did not come:", error);
+    setTimeout(() => (coming = null), AGAIN);
+  });
+  function dress() {
+    return dressing ??= (async () => {
       model.show(mill, clock, 0);
       viewer.prepare();
+      await until(viewer.ready, SHADERS);
+      dressed = true;
+      api.invalidate();
+    })();
+  }
+  spare.add({
+    waiting: () => !!model && !model.ready && evening(when.now),
+    soon: () => distance() < MADE,
+    far: distance,
+    work(until) {
+      model.grow(until);
+      if (model.ready) dress();
     },
   });
 
@@ -114,10 +130,16 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
 
   // --- Coming to a place, and going away from it. ---
-  // By a link, a figure or a click one is there at once.
+  // By a link, a figure or a click one is there at once, or as soon as there is something to see.
   function go(station) {
     if (pose.photo || !evening(when.now)) return;
-    while (model?.grow());
+    if (!dressed) {
+      return drawing().then(() => {
+        if (!model) return;
+        model.grow(Infinity);
+        return dress().then(() => go(station));
+      });
+    }
     api.still();
     api.fly();
     const [x, y] = outside(station.at[0], station.at[1]), ground = terrain().height(x, y);
@@ -400,9 +422,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     },
     show(id) {
       const station = stations.find((s) => s.id === id);
-      if (!station || !evening(when.now)) return;
-      model ??= millModel(viewer.scene, city.waterfront);
-      go(station);
+      return station && go(station);
     },
     // A click on a machine from the floor.
     pick(hit) {
@@ -416,9 +436,10 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     // Called every frame. Tells whether the picture has changed.
     step(dt, now) {
       // The machines and the crew go with their year, like the trains.
-      const its = evening(when.now), far = distance(), here = its && !pose.photo && far < 170;
+      const its = evening(when.now), far = distance(), here = its && !pose.photo && far < DRAWN;
       near = false;
-      if (model) model.group.visible = here;
+      if (!model && its && !pose.photo && far < MADE) drawing();
+      if (model) model.group.visible = here && dressed;
       if (!here) {
         // A photograph takes nothing out of one's hands but the levers.
         if (pose.photo) part();
@@ -433,10 +454,13 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
         }
         return false;
       }
-      model ??= millModel(viewer.scene, city.waterfront);
-      if (model.grow()) {
-        if (model.ready) model.show(mill, clock, 0);
-        return true;
+      if (!dressed) {
+        // Who is here before the machines finds them where they would be by then.
+        if (far < RUN && !reducedMotion.matches) mill.step(dt), mill.take();
+        if (!model) return false;
+        model.grow(performance.now() + SLICE);
+        if (model.ready) dress();
+        return !model.ready;
       }
       if (document.querySelector("dialog[open]")) { sounds(0, far); return false; }
       clock += dt;

@@ -1,17 +1,22 @@
 import * as T from "three";
 import { carMaterial, carShape, coalShape } from "./carModel.js";
-import { assembled, buildEngine } from "./engineModel.js";
+import { distant } from "./engineOutside.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
 import { wrap } from "../maths.js";
+import { spare, until, whole } from "../spare.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
 
 // The three trains in the town: where they stand, what they run into, and which
-// of them still has to be reckoned from frame to frame.
+// of them still has to be reckoned from frame to frame. An engine that nobody has come near is drawn by
+// distant() of engineOutside.js. The engine with her cab and all her bolts comes in time for those
+// who walk up to her, and stays. Where she stands and what steam she has never depends on that.
 const ROOM = 2.15; // metres from centre line to centre line that two trains need
 const NEAR = 32; // metres within which a car is drawn bolt by bolt
+const COMING = 260; // metres from which the engine herself is made. See test/check-near.mjs
+const AGAIN = 30000; // milliseconds after which one that did not come is fetched anew
 const { atan2, cos, hypot, max, sin } = Math;
 
 // Set a vehicle on the line by the two points that it turns on, as distances
@@ -31,21 +36,22 @@ function setTruck(node, line, at, yaw) {
   node.rotation.y = wrap(line.heading(at, 1) - yaw);
 }
 
-// Builds the engines one by one ahead of trains(), since each takes a while.
-const built = new Map();
+// Draws the engines one by one ahead of trains(), since each takes a while.
+const drawn = new Map(), afar = (spec) => distant(spec, new Locomotive(spec, null));
 export function* engines() {
   for (const spec of specs) {
-    built.set(spec, yield* assembled(spec));
+    drawn.set(spec, yield* afar(spec));
     yield;
   }
 }
-export function trains(scene, place, height) {
+// ready() waits until the card has the programs of what is new in the scene.
+export function trains(scene, place, height, { ready = async () => {} } = {}) {
   const material = carMaterial(), all = new T.Group();
   all.name = "Trains";
   scene.add(all);
   const list = specs.map((spec) => {
-    const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = built.get(spec) ?? buildEngine(spec);
-    built.delete(spec);
+    const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = drawn.get(spec) ?? whole(afar(spec));
+    drawn.delete(spec);
     all.add(model.group);
     // Where there is a yard the cars are filled and emptied, so their coal is a thing by itself.
     const yard = spec.yard ? new Yard(place.railways, place.yards, spec) : null, build = yard ? { ...spec.cars, load: false } : spec.cars;
@@ -59,7 +65,7 @@ export function trains(scene, place, height) {
       if (heap) car.add(new T.Mesh(heap, material));
       return car;
     });
-    const train = { spec, build, line, loco, model, cars, carPivots: pivots, plain, heap, fine: null, fineHeap: null, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works: null };
+    const train = { spec, build, line, loco, model, cars, carPivots: pivots, plain, heap, fine: null, fineHeap: null, trestle: 0, coming: null, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works: null };
     if (yard) {
       yard.reset(loco);
       // Not among the trains, since the tracks were there longer than these.
@@ -69,6 +75,26 @@ export function trains(scene, place, height) {
     return train;
   });
 
+  // Fetches and makes the engine herself, a slice at a time, and puts her where she was seen from
+  // afar. Whoever waits for her cab is in a hurry.
+  function fetch(train, hurry = false) {
+    if (train.model.cab) return Promise.resolve();
+    train.hurry ||= hurry;
+    return train.coming ??= import("./engineModel.js").then(async ({ assembled }) => {
+      const model = await spare.through(assembled(train.spec), { far: () => (train.hurry ? -2 : train.far) }), { group } = model;
+      group.userData.train = train;
+      group.visible = false;
+      all.add(group);
+      await ready();
+      train.model.drop();
+      train.model = model;
+      group.visible = true;
+      put(train);
+    }).catch((error) => {
+      console.warn(`${train.spec.name} did not come:`, error);
+      setTimeout(() => (train.coming = null), AGAIN);
+    });
+  }
   function put(train, time = 0, dt = 0) {
     const { spec, loco, model, cars, carPivots, yard } = train, { line } = loco;
     const rear = loco.s - spec.length;
@@ -175,7 +201,11 @@ export function trains(scene, place, height) {
     return changed;
   }
   return {
-    list, group: all, put, bounds, restart, detail,
+    list, group: all, put, bounds, restart, detail, fetch,
+    // What one comes near is on its way before one can see any difference.
+    approach(zoom) {
+      for (const t of list) if (!t.coming && !t.model.cab && t.far < COMING * Math.max(1, zoom)) fetch(t);
+    },
     find: (key) => list.find((t) => t.spec.key === key),
     // Whether a walker at this place would stand in a train.
     fills(x, y, z) {

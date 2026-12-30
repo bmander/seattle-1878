@@ -758,11 +758,14 @@ function slate(ctx, w, h) {
   ctx.globalAlpha = 1;
 }
 
-export function buildHouse(kit) {
+export function* buildHouse(kit) {
   const { add, group, uniforms, label } = kit;
   add(planks(), "planks");
+  yield;
   add(walls(), "boards");
+  yield;
   add(roofing(), "trusses");
+  yield;
   const glass = panes();
   glass.name = "panes";
   group.add(glass);
@@ -788,6 +791,7 @@ export function buildHouse(kit) {
     texture.needsUpdate = true;
     return true;
   };
+  yield;
   update(tallyLines());
   const tally = label(texture, [BOARD.s - 0.004, BOARD.l, BOARD.z], [0, -1, 0], [0, 0, 1], BOARD.wide, BOARD.high);
   tally.name = "chalk";
