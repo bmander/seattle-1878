@@ -6,7 +6,8 @@ use std.solids
 use std.solids (cut, union)
 use smith.shapes
 use smith.walls
-use smith.dims (m, t, fit, tab, tiers, rod, roof, pent_top, strut_end)
+use smith.dims (m, t, fit, tab, tiers, rod, roof, pent_top, strut_end,
+  spire_win_w, spire_win_h, tongue_h, tongue_in)
 
 // One pointed window in a sloping face, its foot's middle at (`x`, `z`), with a line round it for
 // its hood.
@@ -95,7 +96,7 @@ component SpireFace(a: Length, b: Length, rise: Length, short: Length, lift: Len
   body := solid(std.solids.Prism(face(loop), from: -t, to: 0mm))
   repeat r in tiers {
     repeat r.n as i {
-      win := Pointed(body, x: (i - (r.n - 1) / 2) * gap, z: r.z * m * up, w: 1.2 * m, h: 1.45 * m)
+      win := Pointed(body, x: (i - (r.n - 1) / 2) * gap, z: r.z * m * up, w: spire_win_w, h: spire_win_h)
       hood := Hood(body, x: (i - (r.n - 1) / 2) * gap, z: r.z * m * up, w: 1.75 * m, h: 1.95 * m)
     }
   }
@@ -103,8 +104,43 @@ component SpireFace(a: Length, b: Length, rise: Length, short: Length, lift: Len
   rib_l in body.near
 }
 
-// One of the two crossed ribs inside the pyramid.  `lap` 1 is slotted from its head, 0 from its foot.
-component Rib(a: Length, lean: Scalar, h: Length, lap: Int) {
+// A rib's tenon in the window whose sill is `z` up the pyramid: square to the face, which stands `out`
+// from the axis at its foot.  `sg` is the side of the axis, `inward` and `above` the sides of the
+// face's line going up and of the sill's going in.
+component Tongue(body: solid, out: Length, lean: Scalar, h: Length, z: Length, sg: Scalar, inward: Side, above: Side) {
+  in std.front {
+    f0 := point
+    f1 := point
+    n0 := point
+    fix((sg * out, 0mm)) f0
+    fix((sg * (out - lean * h), h)) f1
+    fix((sg * (out - lean * z), z)) n0
+    construction outside := line(f0, f1)
+    n1 := point hint((sg * (out - lean * z - 5mm), z - 2mm))
+    construction sill := line(n0, n1)
+    sill perpendicular outside
+    n1 distance(t, side: inward) outside
+    p0 := point hint((sg * (out - lean * z - 4mm), z - 1mm))
+    p1 := point hint((sg * (out - lean * z - 1mm), z))
+    p2 := point hint((sg * (out - lean * z - 2mm), z + 3mm))
+    p3 := point hint((sg * (out - lean * z - 5mm), z + 2mm))
+    p0 distance(t + 0.5mm, side: inward) outside
+    p3 distance(t + 0.5mm, side: inward) outside
+    p1 distance(tongue_in, side: inward) outside
+    p2 distance(tongue_in, side: inward) outside
+    p0 distance(fit, side: above) sill
+    p1 distance(fit, side: above) sill
+    p2 distance(tongue_h, side: above) sill
+    p3 distance(tongue_h, side: above) sill
+    loop := (low := line(p0, p1)) -> (end := line(p1, p2)) -> (high := line(p2, p3)) -> (root := line(p3, p0)) -> close
+  }
+  peg := solid(std.solids.Prism(face(loop), from: -t / 2, to: t / 2))
+  peg union body
+}
+
+// One of the two crossed ribs inside the pyramid, `out` the faces' distance from the axis at its foot,
+// with a tenon for each window on their middle lines.  `lap` 1 is slotted from its head, 0 from its foot.
+component Rib(a: Length, out: Length, lean: Scalar, h: Length, lap: Int) {
   in std.front {
     foot := point
     foot coords(du: -a, dv: 0mm) std.front
@@ -116,6 +152,12 @@ component Rib(a: Length, lean: Scalar, h: Length, lap: Int) {
     o := smith.shapes.Rect(x: x - tab / 2, z: -t, w: tab, h: t + 0.5mm)
     peg := solid(std.solids.Prism(face(o.loop), from: -t / 2, to: t / 2))
     peg union body
+  }
+  repeat r in tiers {
+    when r.n == 1 or r.n == 3 {
+      right_t := Tongue(body, out: out, lean: lean, h: h, z: r.z * m, sg: 1, inward: left, above: right)
+      left_t := Tongue(body, out: out, lean: lean, h: h, z: r.z * m, sg: -1, inward: right, above: left)
+    }
   }
   when lap == 1 { slot := smith.walls.Hole(body, x: -t / 2 - fit, z: h / 2, w: t + 2 * fit, h: h) }
   when lap == 0 { slot0 := smith.walls.Hole(body, x: -t / 2 - fit, z: -t, w: t + 2 * fit, h: h / 2 + t) }

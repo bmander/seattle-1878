@@ -22,7 +22,7 @@ The distance from each of the 32,606 returns more than 30 m up (over the neighbo
 |---|---|---|---|---|
 | walls, 30–69 m | 7,501 | 0.12 m | 0.27 m | 98 % |
 | main cornice and roof | 14,051 | 0.19 m | 1.29 m | 81 % |
-| tower shaft | 4,288 | 0.12 m | 0.23 m | 98 % |
+| tower shaft | 4,288 | 0.12 m | 0.23 m | 99 % |
 | tower cornice | 3,416 | 0.21 m | 0.69 m | 85 % |
 | pyramid and lantern | 3,350 | 0.11 m | 0.22 m | 100 % |
 | **all** | **32,606** | **0.14 m** | **0.57 m** | **89 %** |
@@ -59,4 +59,5 @@ No photograph is copied into this repository.
 - The cornices are three steps of a sheet each, standing for their mouldings. The brackets are fewer and plainer.
 - Terra-cotta joints, dentils, roundels, the fretted band's pattern, the Second Avenue entrance, today's railings and the roof equipment are left out.
 - The pyramid's faces stand about 1 mm off the eave plate.
+- Two of the six windows in each face of the pyramid hold a rib's tenon, 1 mm behind the surface, and are not open.
 - The flagstaff is not part of the 20 inches.

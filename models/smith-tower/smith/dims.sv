@@ -139,6 +139,14 @@ slant_we := sqrt(1 + lean_we ^ 2)
 slant_ns := sqrt(1 + lean_ns ^ 2)
 tiers := [{z: 3.0, n: 3}, {z: 6.77, n: 2}, {z: 10.5, n: 1}]      // its windows, bottom to top
 rib_h := 53mm
+// The windows, a pointed arch on a sill, and the ribs' tenons in the two that stand on a face's
+// middle line.  A tenon stands on the sill and is as tall as lets its upper corners just under the
+// arch, which is what centres the face on it; it stops short of the face so the window still shows.
+spire_win_w := 1.2 * m
+spire_win_h := 1.45 * m
+arch_r := (spire_win_h ^ 2 + spire_win_w ^ 2 / 4) / spire_win_w
+tongue_h := sqrt(arch_r ^ 2 - (arch_r - spire_win_w / 2 + t / 2 + fit) ^ 2)
+tongue_in := 1mm
 // the lantern on top, a disc a layer: a square cap, two rounds of moulding, three of glass
 rod := 1.6mm                  // the hole for a 1.5 mm wire, the flagstaff
 strut_a := 17                 // the arched struts across the courts, at these rows' ledges

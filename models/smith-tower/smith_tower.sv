@@ -254,9 +254,9 @@ spire_s seats(turn: 0deg, up: s_mid, east: std.y) s0
 spire_n := smith.top.SpireFace(a: smith.dims.out_we, b: out_we1, rise: smith.dims.spire_h * smith.dims.slant_ns,
   short: hip_, lift: t * smith.dims.lean_ns, gap: 2.5 * m, up: smith.dims.slant_ns)
 spire_n seats(turn: 180deg, up: n_mid, east: std.y) n0
-rib_ns := smith.top.Rib(a: smith.dims.out_ns - t * smith.dims.slant_ns - fit, lean: smith.dims.lean_ns, h: smith.dims.rib_h, lap: 1)
+rib_ns := smith.top.Rib(a: smith.dims.out_ns - t * smith.dims.slant_ns - fit, out: smith.dims.out_ns, lean: smith.dims.lean_ns, h: smith.dims.rib_h, lap: 1)
 rib_ns seats(turn: 0deg, up: std.z, east: std.x) core
-rib_we := smith.top.Rib(a: smith.dims.out_we - t * smith.dims.slant_we - fit, lean: smith.dims.lean_we, h: smith.dims.rib_h, lap: 0)
+rib_we := smith.top.Rib(a: smith.dims.out_we - t * smith.dims.slant_we - fit, out: smith.dims.out_we, lean: smith.dims.lean_we, h: smith.dims.rib_h, lap: 0)
 rib_we seats(turn: 90deg, up: std.z, east: std.x) core
 
 // ---- the lantern -------------------------------------------------------------------------------------

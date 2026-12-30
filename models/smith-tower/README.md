@@ -61,7 +61,11 @@ Engraving always faces out. Parts marked with a star carry no number: find them 
 5. **Main cornice.** Lower the three plates over the front of the tower in order: 32 with its brackets, 33, then 34★, which is the roof.
 6. **Tower.** Make up a box from the two tower floors (35) and the three liners (36, 36, 37). The floors' plain edge faces Second Avenue. Lower it behind the front liner, its feet in the roof, and glue the front liner to it. Then glue on the skins (38, 38, 39). The one missing its lower middle windows (39) faces the alley, where the penthouse covers them: walls 40, 41★ and 42★, with 42 between the other two, and the lid 43★. The wall with six windows faces north.
 7. **Tower cornice and observatory.** Drop the three rings (44, 45, 46) over the liners onto the skins. Stand the observatory strips on them (47 north and south, 48 east and west) and close them with the eave plate (49).
-8. **Pyramid and lantern.** Halve the ribs together (50, 51) and stand them in the eave plate. Glue on the wide east and west faces (52), then the north and south faces (53) between them. A line of shadow stays open under each face. Stack 54★ to 59★ on a 1.5 mm wire, which is also the flagstaff. The 20 inches stop at the lantern's top.
+8. **Pyramid and lantern.** Halve the ribs together (50, 51) and stand them in the eave plate, 51 running east to west. Each face hangs on two of their tenons, which go into its top window and the middle one of its bottom three. Push the faces straight in, square to their slope: **the narrow north and south faces (53) first**, then the wide east and west faces (52) over their edges. The other way round, the narrow faces catch on the wide ones. The tenons stop 1 mm inside the windows. Darken their ends first so those windows match the rest. A line of shadow stays open under each face.
+
+   ![The pyramid's faces and the tenons they hang on](images/pyramid.png)
+
+   Stack 54★ to 59★ on a 1.5 mm wire, which is also the flagstaff. The 20 inches stop at the lantern's top.
 
 ## Build it again
 
