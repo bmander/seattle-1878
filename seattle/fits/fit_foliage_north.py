@@ -29,7 +29,10 @@ from shapely.geometry import LineString, Point, Polygon
 
 from seattle import later, photo_dates
 from seattle.paths import DATA
-from seattle.tools.photo_desk import Desk, ground
+from seattle.tools.photo_desk import Desk, ask
+
+# The tide of src/tide.js.
+SEA = -54.65
 
 FILE = DATA/'later/ground/yards-foliage-north.json'
 MARKS = DATA/'later/foliage-north.json'
@@ -39,10 +42,32 @@ def ray(desk, u, v):
     return desk.axes.T @ [(u-desk.middle[0])/desk.f, (desk.middle[1]-v)/desk.f, 1]
 
 
+def land(points, year):
+    """The ground at each [x, y] in a year. It is asked of the plan: the walk has the later ground
+    only where the page has built it, and what is built depends on the picture shown last."""
+    return json.loads(ask(eval=f"""(() => {{
+      const later = study.viewer.later.ground, sea = {SEA};
+      return {json.dumps(np.round(points, 3).tolist())}.map(([x, y]) => {{
+        const found = later.top(x, y, {year});
+        return found && found.z > sea ? found.z : study.terrain.height(x, y);
+      }});
+    }})()"""))
+
+
+def sight(desk, u, v):
+    """Where the ray through a pixel meets the ground of the picture's year."""
+    way = ray(desk, u, v)
+    s = np.concatenate([np.arange(5, 400, 2), np.arange(400, 2500, 10)])/np.hypot(*way[:2])
+    p = desk.cam+s[:, None]*way
+    under = np.array([np.nan if g is None else g for g in land(p[:, :2], desk.year)], float)
+    hit = np.flatnonzero(p[:, 2] < under)
+    return p[hit[0]] if len(hit) else None
+
+
 def base(desk, u, foot):
     """The point on the ground under a mark."""
     if not isinstance(foot, str):
-        return desk.foot(u, foot)
+        return sight(desk, u, foot)
     axis, value = foot.split('=')
     way = ray(desk, u, desk.middle[1])
     if axis == 'far':
@@ -52,7 +77,7 @@ def base(desk, u, foot):
         p = desk.cam+way*(float(value)-desk.cam[i])/way[i]
         if (p-desk.cam) @ way < 0:
             return None
-    z = ground([p[:2]])[0]
+    z = land([p[:2]], desk.year)[0]
     return None if z is None else np.array([p[0], p[1], z])
 
 
@@ -129,13 +154,13 @@ def clear(town, desk, p, start, end):
         cam = desk.cam[:2]
         far = np.hypot(*(was-cam))
         for near in np.arange(.25, 5.1, .25):
-            x, y = was+(cam-was)*near/far
+            x, y = np.round(was+(cam-was)*near/far, 1)
             if not standing(town, (x, y), start, end):
                 k = 1-near/far
                 return [round(float(x), 1), round(float(y), 1), round(float(p[2]*k), 1), round(float(p[3]*k), 1)]
     for off in np.arange(.5, 6.1, .5):
         for turn in np.arange(0, 2*np.pi, np.pi/8):
-            q = was+off*np.array([np.cos(turn), np.sin(turn)])
+            q = np.round(was+off*np.array([np.cos(turn), np.sin(turn)]), 1)
             if not standing(town, q, start, end):
                 return [round(float(q[0]), 1), round(float(q[1]), 1), *p[2:]]
     return None
@@ -154,6 +179,8 @@ def shares(town, r):
         if b-a > .4:
             parts.setdefault((a, b), ([], set()))[0].append(p)
             parts[a, b][1].update(by)
+        else:
+            print(r['id'], p, 'has no time free of', by, file=sys.stderr)
     out = []
     for n, ((a, b), (at, by)) in enumerate(sorted(parts.items(), key=lambda q: (bool(q[1][1]), q[0]))):
         q = dict(r, at=at)
@@ -207,7 +234,7 @@ def draw(letter, out, box):
         if not (r.get('start') or 0) <= desk.year < (r.get('end') or 9999):
             continue
         for x, y, h, *w in r['at']:
-            z = ground([[x, y]])[0]
+            z = land([[x, y]], desk.year)[0]
             if z is None:
                 continue
             a, b = desk.px([[x, y, z], [x, y, z+h]])

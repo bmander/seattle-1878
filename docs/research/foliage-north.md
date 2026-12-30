@@ -60,7 +60,7 @@ stands in a house or in the carriageway of a street. One that fell there came up
 | DH* | 1891.3 | Wood on Phinney Ridge, brush on the bank at Fremont. | Had `G-fremont-bank-*`. |
 | CT* | 1892.3 | An open slope with logs and low brush on First Hill. No tall trunk. | `G-middle-snags` now ends in 1891. |
 | BF* | 1892.5 | A tall fir and saplings near, groups of firs over the roofs toward the lake, round trees in the lots. | New WB0060, WB0061. |
-| BG* | 1892.6 | A dense tree and bushes on the brow of Denny Hill, low fruit trees behind the houses. | New WB0066, WB0067. `G-denny-orchard` made lower. |
+| BG* | 1892.6 | A dense tree and bushes on the brow of Denny Hill, low fruit trees behind the houses. | New WB0066, WB0067. The heights of `G-denny-orchard` fit. |
 | DB* | 1893.3 | A bare alder over a shed, a big stump. | Had `G-pike-hill-alder`. The stump is drawn with the cabin. |
 | DJ* | 1893.4 | Brush on the bank of Westlake. | Had `G-westlake-brush`. |
 | DD* | 1894.4 | Brush over the whole bluff. | Had `G-waterfront-*`. |
@@ -98,9 +98,8 @@ the crown of a fir on the upper 58 parts in 100, over a round trunk. It uses the
 These are not mended here.
 
 - **Denny Hill at Third and Stewart.** In GM the camera hangs 12 m over the ground of the scene. The picture has a log house
-  and a brow of earth close below it. In BD and BG, 90 to 110 m to the north, the ground of the scene lies 2 to 4 m over
-  the camera, and the records of the brow stand in the sky of the picture. Heights of the plants there are taken from their size
-  in the picture and not from their feet.
+  and a brow of earth close below it. In BD and BG, 90 to 110 m to the north, the camera stands 1.8 m over it, as it should.
+  The heights of the plants in GM are taken from their size in the picture and not from their feet.
 - **Madison Park.** JP has a bank 3 to 4 m high with steps and a fence on it. The scene has a flat lawn. JO has open water
   before the boathouse where the scene has a beach.
 - **The firs over the pavilions in JO** have no place. JP looks over the ground behind the pavilions, and none of its trees crosses
@@ -108,6 +107,8 @@ These are not mended here.
 - **A cottage** (LU0023, A Birch north of Ward, from 1887.6) stands in the foreground of JC. The picture of 1893 has only brush there.
 - **JF** was taken from the Bagley mansion (QA0189), and its camera stands behind the wall of the house in the scene.
 - **FL and IE** are the same view, and their cameras stand 25 m apart.
+- **FL and JK** can not be compared in the scene. FL's camera looks into the slope of the hill, and JK's looks from under the ground.
+  The plants of FL are measured and checked in IE.
 
 ## Streets that the pictures do not have
 
@@ -131,3 +132,6 @@ The plants keep clear of them, so the wood has lanes in the scene that it did no
 ## Photographs worth adding to the scene
 
 None were looked for. JP and JO would gain most from a second view of the bank at Madison Park.
+
+The ground under a plant is asked of the plan of the later ground, in the year of the picture. The walk of the photo desk has that
+ground only where the page has built it, and elsewhere the ground of 1878.
