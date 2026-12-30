@@ -767,6 +767,8 @@ export function* steps(square, plan, note) {
       if (kind === 17) {
         const foot = 0.08 + a * 0.011;
         post(x, y, z - 0.2, z + a * 0.3, foot, P.bark, start, end), post(x, y, z + a * 0.3, z + a * 0.62, foot * 0.8, P.bark, start, end);
+        // Round trunks end nearer to the eye than crowns. A square core in them goes as far, or the crown hangs in the sky.
+        beam([x, y, z - 0.2], [x, y, z + a * 0.62], foot * 1.1, foot * 1.1, P.bark, start, end, "mid");
         leaves.add([x, y, z + a * 0.42, a * 0.58], [12 + min(0.99, (b || a * 0.2) / 40), luck], [start, end]);
       }
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
