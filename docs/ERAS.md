@@ -78,7 +78,7 @@ A worker owns the files of its own district or part and touches no others.
              "why": "In F. Still on the map of 1888, replaced by a tenement on that of 1893.",
              "sources": ["photograph F", "Sanborn 1888", "https://…"]}
 
-Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sources": […]}`. Where shadows tell the hour by the sun, `"hours": [15.5, 15.85], "hour": 15.65` stand after `best`, and the photograph can be seen in [its own sun](walk.md#the-hour-of-a-photograph).
+Cameras: `"A": {"taken": [1878.42, 1883.0], "best": 1879.5, "why": "…", "sources": […]}`. Where shadows tell the hour by the sun, `"hours": [15.5, 15.85], "hour": 15.65` stand after `best`, and the photograph can be seen in [its own sun](walk.md#the-hour-of-a-photograph). [The sundial](sundial.md) finds such hours.
 
 ## After the map of 1893
 

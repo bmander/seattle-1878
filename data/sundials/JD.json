@@ -1,0 +1,4 @@
+{"note": "The porch of the model is too shallow and its wall ends too soon at x 676, so the shape may be off by 0.3 m. The line of shade under the gable of the porch, x 679 to 688, and the sunlit roof of the porch are left out for that. With them the hour stays, but the days move to May 24 to July 19.",
+ "gnomon": ["QA0188"], "piece": [530, 770, 760, 960], "error": {"metres": 0.3},
+ "shade": [{"at": [[612, 884], [627, 886], [622, 893], [610, 900]]}, {"at": [[648, 884], [655, 884], [655, 893], [648, 896]]}, {"at": [[615, 849], [621, 846], [624, 855], [617, 857]]}],
+ "sun": [{"at": [[555, 890], [580, 880], [580, 925], [555, 935]]}, {"at": [[648, 902], [655, 899], [655, 922], [648, 922]]}]}
