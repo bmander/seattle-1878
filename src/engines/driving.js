@@ -89,7 +89,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const train = aboard, { loco, spec, model } = train, { line } = loco;
     loco.secure();
     voices.strike(train, "latch", 0.6);
-    const here = loco.s - spec.length + model.cab.step;
+    const here = loco.s - (spec.body ?? spec.length) + model.cab.step;
     const best = stepDown({
       at: (d) => [...line.at(here + d), line.heading(here + d)], terrain: terrain(), fills: town.fills,
       outs: [2.6, -2.6, 2.1, -2.1, 3.4, -3.4, 1.75, -1.75],
