@@ -28,30 +28,43 @@ The pictures do not carry dates that can be trusted, but things in them do.
 
 | | Marks | Error at 900 pixels wide |
 |---|---|---|
-| DV | 84 | 2.0 |
-| DW | 62 | 2.2 |
+| DV | 84 | 2.1 |
+| DW | 70 | 2.1 |
 | DX | 26 | 2.1 |
-| DY | 21 | 3.3 |
+| DY | 21 | 3.4 |
 | EA | 27 | 2.1 |
 | ED | 5 | 2.2 |
 
-The error is the root of the mean square. To test the fit, each house was left out in turn and then looked for with the cameras of the rest. The stores 604 and 606 and the Masonic Hall came back within 1.3 pixels in DV and DW, the corner store within 1.3 in DV, 4.2 in DW and 5.2 in DY. The bank corner came back within 2 in EA, 7 in DX and 9 in ED. DU, DZ, EB and EC keep the cameras that they had.
+The error is the root of the mean square. To test the fit, each house was left out in turn and then looked for with the cameras of the rest. The stores 604 and 606 came back within 1.3 pixels in DV and DW, the Masonic Hall within 2.8, the corner store within 1.8 in DV, 3.2 in DW and 5.9 in DY. The bank corner came back within 2.3 in EA, but 11 in DX and 14 in ED. DU, EC and EE were turned with the building, as the next section says, and are otherwise as they were. DZ and EB keep the cameras that they had.
+
+## The direction of the bank building
+
+The cameras are held by the Yesler-Leary Building, so a camera is wrong by as much as the building is. The first fit had it turned 0.8 degrees too far to the west. Near the corner nobody could see that. But in DW Frye's Opera House, 200 m up Front Street, came out 21 to 24 pixels off, though the house itself stands right: CD, CF, CO and CP agree on it with the maps.
+
+* **DV and DW** see far up Front Street and ask for a turn of 1.6 degrees.
+* **DX, EA and ED** look along Mill Street and ask for 0 to 0.3. With 1.6 degrees the west end of Mill Street goes 2 to 3 m off the maps.
+* **All together** are best at 0.7, and the curve is flat from 0.3 to 1.
+* **The map of 1888** asks for 0.8 on Front Street and 1.1 on Mill Street.
+
+So the front on Front Street now has the direction of the map, and the building and its cameras are turned clockwise by 0.8 degrees round the corner. The opera house and the south wall of the Clayton Block are within 4.2 pixels in DW, the dome of the opera house within 1.6. Before the turn the errors above were lower by up to 0.1 in five of the pictures.
+
+Whatever was measured from these cameras moved to where the corrected ones see it: the stores on the east side, the walks, the poles and the signs. The houses west of Front Street were set back to the side walls of the map, which the older cameras had seemed to contradict.
 
 ## IQ, from the roof of the hotel
 
 The library has a print of 4000 pixels that no study here had used. It looks up Front Street from the west end of the roof of the Occidental Hotel. `fit_mill_street_roofs.py` solves the camera from:
 
-* the walls of the west side that DW and DY measured,
+* the side walls of the houses on the west side as the maps have them, for the distance along the street,
 * ten corners that DW shows too, eight on nos 61 to 63 and two on the Masonic Hall. Their places are not given to the fit but come out of both pictures,
 * five heights on the front of Frye's Opera House, which CD measured,
 * four lines that run level across the street,
 * corners of five houses of the east side on the maps, held to 0.7 m only.
 
-The walls and shared corners are within 2.8 pixels at 900 wide and the heights within 0.7 m. The corners south of Marion Street are within 1.1 m of the maps. The camera comes out 25.8 m below the zero of the scene. That is 2.5 m over the roof of the hotel as it is drawn, a metre more than a man standing there, and is not explained.
+The shared corners are within 2.6 pixels at 900 wide and the heights within 0.6 m. The corners of the east side are within 1.7 m of the maps. The camera comes out 27.0 m below the zero of the scene, some 1.2 m over the roof of the hotel as it is drawn, which is right for a camera on a stand. The fit before the turn had it 1.1 m higher.
 
-Two things do not agree. IQ has both corners of Frye's Opera House 2 to 2.6 m farther west than the map. And it has the cornice of the theatre behind the front about 1.6 m higher than the model, which no picture had measured. An earlier fit took that cornice as known. It stood wrong by up to 2 m on the east side, and is given up.
+The cornice of the theatre behind the front of the opera house came out about 1.6 m higher than the model with the camera before this one. No other picture has it, and it was not measured again.
 
-The houses farther up on the west side were placed with the earlier camera and do not fit this one. The front of the saloon, XA0021, is about 15 m wide in the picture and 20 m as drawn, so it covers one house of the map and not two. The long row, XA0023, begins 7 m too far north as drawn, or its front stands 1.1 m farther west. Both are open.
+The houses farther up on the west side, XA0020 to XA0023, moved with the camera, by 0.8 to 1.9 m towards the street and by up to 0.8 m in height. The front of the saloon, XA0021, is about 15 m wide in the picture and 20 m as drawn, so it covers one house of the map and not two. That is open.
 
 * **The day.** Firs stand at the curbs and flags hang over the street, as for the Fourth of July. A banner reads "Portlands vs. Seattles, base ball matches, Saturday & Monday afternoons, at race track". The Fourth was a Saturday in 1885 and a Sunday in 1886, and both fit. The library has about 1884, but Frye's Opera House was opened in December of that year. The brick stores 56 to 58 are missing, which DU has after May 1886, so 1885 is taken.
 * **The wooden stores, XA0020.** Three false fronts stand where nos 56 to 58 were built later. The first is the Chicago Boot & Shoe Store, with the three windows and the brackets of S080. The third may be S1901. The second fills a gap of the scene of 1878.
@@ -60,7 +73,7 @@ The houses farther up on the west side were placed with the earlier camera and d
 * **The east side** up to Columbia Street is measured in IQ but not drawn from it yet: Yesler Hall under one roof, the hip roof of Sullivan's Block, the brick Clayton Block, three dwellings and a lodging house on Columbia Street. The commit "Correct the camera of IQ and the east side drawn from it" has models for them, taken out again.
 * **No. 61** has its south wall in bare brick. Its cornice is lower than it was drawn, with plain wall above.
 
-* **Nos 61 to 66, LK0013 to LK0015.** The fronts stand 3.6 m farther west than on the map, in line with nos 59 to 61. DW, DY and IQ show no step there. IQ looks along the street, so by itself it cannot tell a front farther west from a wall farther north. Its rays cross those of DW at the gable of no. 62 and at both ends of the bay windows. By them the wall between nos 62 and 63 is 3 m north of the map, and the north wall of no. 66 is on the line of the map. So nos 63 to 66 are 12.8 m wide here and 15.5 m on the map. Why they differ is open. They stood by 1885.
+* **Nos 61 to 66, LK0013 to LK0015.** The fronts stand 1.6 m farther west than on the map, in line with nos 59 and 60. DV, DW, DY and IQ show no step there. If the side walls are those of the map, the four pictures agree on the line of each front within 0.8 m as far as no. 63. At the north end of no. 66 DW has it at -330.0 and IQ at -331.1. The rays of DW and IQ cross 1 to 1.5 m south of the map at the gables of nos 61 and 62, and 1.3 m north of it at the south window of no. 63. These stay open. They stood by 1885.
 * **The Union Block and Toklas & Singerman, LK0016 and LK0017,** go back to the same line. DY has the front of the Union Block running on behind the bay window of no. 66. DW still has the roof of the wooden houses there in March 1887, so the block starts after it.
 * **The saloon row, XA0021, and the corner of Columbia, XA0022.** One false front with three hooded windows covers two houses of the map. A narrow store with a tall blank front stands at its south side. The low store to the north has a wide roof over the walk that goes round the corner.
 * **The long row, XA0023,** runs from Columbia Street almost to Marion Street behind one low front. It takes the place of LD0018 and of the separate shops of the maps.
@@ -96,10 +109,11 @@ The houses farther up on the west side were placed with the earlier camera and d
 * **The road at Commercial Street.** The barrels, the heap of earth and the curb of DX meet at -52.6 m, and the steps in EA end at -52.45. The ground of 1878 lay 1 m higher there in the scene. The later road goes down to that height from Front Street.
 * **Roofs over the walk at Cherry Street, XA0019.** Three narrow outlines on the maps stood as sheds in the road of DW and DY. They are drawn as roofs on posts. No picture shows them near.
 * **The walk of the bank corner, XA0017.** A pole with six arms, a clock on an arm, the sign of a piano store, that of Booth & Briscoe, searchers of records, a white lamp and a booth. DU and DV have a board of the Daily Times too. The clock and the board meet within 3 pixels in DU, DV and DW. The first letter of Booth is hidden and is a guess.
-* **The poles of Front Street, V-ms-front.** The second and the third stand within a pixel of their places in DU, DV and DW.
-* **Front Street 612 to 616, XA0015.** One stepped front of boards on the shops of 1878, S506 to S508. DV and DW both have it. Its ends and its step are within 3 pixels of the edges of those shops.
-* **The new front of Yesler Hall, XA0016.** DW has it and DV does not, so it was built in the winter of 1886 to 1887. Its width and the side to Cherry Street are guesses.
-* **Front Street 56 to 60, LK0010 to LK0012.** Drawn anew: a cove with ribs under a slope of tin, narrow windows in groups, and a small gable on no. 59. DW, DY and EC put the fronts 1 to 3.5 m farther west than the maps and the side walls 1 to 2.6 m farther north. CC has the back of the row 3 m farther north too. CO and CP have the back walls on the line of the map.
+* **The poles of Front Street, V-ms-front.** The first two stand within a pixel of their places in DU, DV and DW, the third within 2 and the fourth within 3.3.
+* **Front Street 612 to 616, XA0015.** One stepped front of boards on the shops of 1878, S506 to S508. DV and DW both have it. Its ends and its step are those of the shops, and its front stands some 1.6 m behind theirs.
+* **The new front of Yesler Hall, XA0016.** DW has it and DV does not, so it was built in the winter of 1886 to 1887. Its width and the side to Cherry Street are guesses. It is drawn on the line of the map, round the wing of the hall. DV and DW would have it 1.7 m farther back, and IQ has the corner of the hall 1.5 m off the map the other way.
+* **Front Street 56 to 60, LK0010 to LK0012.** Drawn anew: a cove with ribs under a slope of tin, narrow windows in groups, and a small gable on no. 59. DV, DW and DY put the fronts 1.1 to 1.6 m farther west than the maps. The side walls are those of the maps, and CO and CP have the back walls there too. CC has the back of the row 3 m farther north. But it has the Yesler-Leary Building as far north as well, so that is an error of CC.
+* **Sheds in the road at Columbia Street, CO0493.** The map of 1888 has narrow outlines there. DW has an open street at that place, so they start after it.
 * **The curb, XA0006.** A dark pole, a pale one with five arms, a third with arms both ways, a lamp on a base of brick, a ramp, and a tree cut back to two stems.
 
 ## What is guessed
@@ -112,7 +126,9 @@ The houses farther up on the west side were placed with the earlier camera and d
 ## Still open
 
 * The two corners of the hotel that lie farther up Mill Street are 4 to 7 pixels off in DX and EA. Both cameras want the hotel shorter there.
-* DU, EB and EC were not solved again.
-* **Front Street 61 to 74.** Only the setback is measured. How far the fronts of the Union Block and of Toklas & Singerman stand back rests on DY alone.
+* **The turn of the bank building.** 0.8 degrees is what the map and all pictures together ask for. DV and DW alone still ask for twice that, the pictures of Mill Street for less.
+* EB and DZ are held by the hotel too and were not turned. In them the bank building is now a little off, by some 1 to 2 pixels to the side. The Occidental Hotel and the south side of Mill Street stay where they were.
+* DU and EC were not solved again. DU is off by up to 9 pixels at the bank building itself.
+* **Front Street 61 to 74.** Only the setback is measured. DV and DW have the north end of the Union Block at -329.2, DY at -330.3 and IQ at -331.1. The block is drawn at -330.3.
 * The east side of Front Street beyond Cherry follows the maps. IQ shows its hardware store, a restaurant with a hipped roof and a long row of awnings, which are not drawn.
 * **Mill and Commercial.** S105, the corner of 1878, ended in 1889 in the scene. EA has a low drug store there and the map of 1888 has other houses, so it ends in 1886.4 now. The day is a guess.
