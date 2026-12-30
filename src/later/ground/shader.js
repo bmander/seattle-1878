@@ -11,6 +11,7 @@ import { HERBS } from "../../herbs.js";
 import { ROOTS, SEA, tide, tideGLSL } from "../../tide.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
+import { dayGLSL } from "./compact.js";
 
 export const NEAR = 230; // Ties are timbers up to here and a painted strip beyond.
 
@@ -80,11 +81,13 @@ attribute vec2 life;
 varying vec3 at;
 varying vec2 st;
 varying vec4 kind;
-${place}
+${place}${dayGLSL}
 void main(){
- at=spot;st=way;kind=look;
- gl_Position=place(vec3(spot.x,spot.z,-spot.y),look.x>${M.street - 1}.5&&look.x<${M.street}.5||look.x>${M.cable - 1}.5&&look.x<${M.cable}.5?.0012:look.x>${M.ties - 1}.5&&look.x<${M.ties}.5?.0008:0.);
- if(today<life.x||today>=life.y)gl_Position=AWAY;
+ vec3 p=(modelMatrix*vec4(spot,1.)).xyz;
+ at=vec3(p.x,-p.z,p.y);st=way;kind=look;
+ gl_Position=place(p,look.x>${M.street - 1}.5&&look.x<${M.street}.5||look.x>${M.cable - 1}.5&&look.x<${M.cable}.5?.0012:look.x>${M.ties - 1}.5&&look.x<${M.ties}.5?.0008:0.);
+ float day=dayOf(today);
+ if(day<life.x||day>=life.y)gl_Position=AWAY;
 }`;
 const facesFragment = `
 varying vec2 st;

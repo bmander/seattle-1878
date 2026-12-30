@@ -5,6 +5,7 @@ import * as T from "three";
 import { clearing } from "../../clearing.js";
 import { passing } from "../../passing.js";
 import { dated, faces, sift } from "../../sift.js";
+import { dayOf } from "./compact.js";
 import { room } from "./room.js";
 
 // The room that a mesh takes up. The crew has measured it already where it has made the mesh.
@@ -17,7 +18,7 @@ function roomOf({ geometry: { attributes }, userData }) {
 // Streets and walks have sides, which are seen from nearby only.
 function streets(square, foot) {
   const count = faces(square.faces.geometry, square.tops);
-  return (year) => count(year, square.far < foot) > 0;
+  return (year) => count(dayOf(year), square.far < foot) > 0;
 }
 // Timbers, posts and leaves. They keep the number that they began with.
 function things({ geometry }) {

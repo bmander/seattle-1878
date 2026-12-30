@@ -20,6 +20,7 @@ import { clearing, dig, felled, lift, patch, patched } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
 import { FROM, planning, SQUARE } from "./ground/plan.js";
 import { crossing } from "./ground/names.js";
+import { dayOf } from "./ground/compact.js";
 import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
@@ -135,9 +136,15 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     const sphere = new T.Sphere(new T.Vector3(x, z, -y), Math.hypot(SQUARE * 0.76, (made.high - made.low) / 2 + 15));
     if (made.faces.count) {
       const g = new T.BufferGeometry();
-      ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(made.faces.lists[i], [3, 2, 4, 2][i])));
+      const { lists, size, from, step } = made.faces;
+      ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(lists[i], [size, 2, 4, 2][i])));
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
-      square.faces = mesh("faces", g, looks.faces, square, sphere, Infinity, made.faces.box);
+      // Its corners are whole numbers of steps, see compact.js, and so is its sphere.
+      const m = square.faces = mesh("faces", g, looks.faces, square, sphere.clone(), Infinity, made.faces.box);
+      m.matrix.makeScale(step, step, step).setPosition(...from);
+      m.matrixWorld.copy(m.matrix);
+      g.boundingSphere.applyMatrix4(m.matrix.clone().invert());
+      square.sphere = sphere;
       square.tops = made.faces.tops / 3;
       square.index = made.faces.index;
     }
@@ -252,11 +259,11 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     let best = null;
     for (const square of all) {
       const m = square.faces;
-      if (!m || !ray.ray.intersectsSphere(m.geometry.boundingSphere)) continue;
-      const { index } = square, { spot, life } = m.geometry.attributes, now = when.now;
+      if (!m || !ray.ray.intersectsSphere(square.sphere)) continue;
+      const { index } = square, { spot, life } = m.geometry.attributes, now = dayOf(when.now);
       // Without a box of its own each triangle is asked, but only once for a click.
       const a = hitting.a ??= new T.Vector3(), b = hitting.b ??= new T.Vector3(), c = hitting.c ??= new T.Vector3(), p = hitting.p ??= new T.Vector3();
-      const at = (v, i) => v.set(spot.array[3 * i], spot.array[3 * i + 2], -spot.array[3 * i + 1]);
+      const at = (v, i) => v.fromBufferAttribute(spot, i).applyMatrix4(m.matrix);
       for (let f = 0; f < index.length; f += 3) {
         const i = index[f], j = index[f + 1], k = index[f + 2];
         if (now < life.array[2 * i] || now >= life.array[2 * i + 1]) continue;

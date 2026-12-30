@@ -10,6 +10,7 @@ import { FIRE, WALK, when } from "../src/time.js";
 import { clearing, dig, lift, TRENCH } from "../src/clearing.js";
 import { hiding } from "../src/hidden.js";
 import { END, ENDS, living } from "../src/later/ground/living.js";
+import { dayOf } from "../src/later/ground/compact.js";
 import { sift } from "../src/sift.js";
 import { json, meshes } from "./kit/files.mjs";
 
@@ -157,7 +158,7 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   wires.setAttribute("position", list([10, 50, 8, 20, 50, 8], 3, T.BufferAttribute));
   wires.setAttribute("life", list([1884, 1889, 1884, 1889], 2, T.BufferAttribute));
   street.setAttribute("spot", list([0, 40, 0, 9, 40, 0, 9, 60, 0, 0, 60, 0, 0, 40, 1, 9, 40, 1], 3, T.BufferAttribute));
-  street.setAttribute("life", list([1885, 1890, 1885, 1890, 1885, 1890, 1880, 1885, 1880, 1885, 1880, 1885], 2, T.BufferAttribute));
+  street.setAttribute("life", list([1885, 1890, 1885, 1890, 1885, 1890, 1880, 1885, 1880, 1885, 1880, 1885].map(dayOf), 2, T.BufferAttribute));
   street.setIndex([0, 1, 2, 3, 4, 5]);
   const [a, b, c] = [poles, wires, street].map((g) => new T.Mesh(g));
   group.add(a, b, c);
