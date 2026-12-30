@@ -30,17 +30,21 @@ const CARRY = 3.5;
 const blows = { bell: 0.27, door: 0.2, log: 0.4, crash: 0.45 };
 
 // What the voice has to know of the build of an engine and its train.
-function build({ spec, model }) {
-  const { boiler, axles, truck = [] } = spec.look, { count, length, gap, load } = spec.cars, cars = [];
-  const under = spec.cars.trucks.flatMap((s) => spec.cars.axles.map((a) => s + a));
-  for (let i = 0; i < count; i++)
-    for (const s of under) {
-      const back = i * (length + gap) + length / 2 + s;
+function build({ spec, model, loco }) {
+  const { boiler, axles, truck = [], guides = [] } = spec.look, cars = [], { trucks = [-0.32, 0.32], axles: pair = [-0.75, 0.75], length, gap, load = true, count } = spec.cars ?? {};
+  // Cars that come and go sound as those with which she was first heard, or as four of the common kind.
+  const string = spec.cars ? Array.from({ length: count }, () => ({ length, gap })) : loco.behind.length + loco.before.length ? [...loco.behind, ...loco.before] : Array(4).fill({ length: 10, gap: 0.7 });
+  let front = 0;
+  for (const car of string) {
+    for (const s of trucks) for (const a of pair) {
+      const back = front + car.length / 2 + (spec.cars ? s : s * car.length) + a;
       cars.push([-back, (load ? 0.9 : 0.7) / (1 + back / 7)]);
     }
+    front += car.length + car.gap;
+  }
   return {
     bore: spec.bore, stack: model.places.stack.y - boiler[0] + boiler[1],
-    pitch: spec.whistle.pitch, bell: spec.bell, wheels: [...axles, ...truck], cars,
+    pitch: spec.whistle.pitch, bell: spec.bell, wheels: [...axles, ...truck, ...guides], cars,
   };
 }
 
@@ -78,7 +82,7 @@ function listen({ spec, loco, trestle }, state, held) {
   // A dropped plug blows into the fire and up the stack, a broken head into the open.
   state.blowdown = wrecked === "plug" ? sqrt(state.pressure) : wrecked === "head" ? chest : 0;
   // Fewer cars make less noise, whichever end of her they are on.
-  state.train = sqrt((loco.before.length + (loco.coupled ? loco.behind.length : 0)) / spec.cars.count);
+  state.train = sqrt((loco.before.length + (loco.coupled ? loco.behind.length : 0)) / (spec.cars?.count ?? 6));
   // While the walk is paused she stands and simmers, wherever the cranks are.
   if (held) state.turns = state.speed = state.beat = state.whistle = state.pump = state.knock = 0;
   return state;

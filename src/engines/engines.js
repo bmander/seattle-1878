@@ -52,7 +52,7 @@ export const engines = [
     maker: "Mason Machine Works, Taunton",
     works: "Built 1875 as the Stockton",
     type: "0-6-4 Mason bogie tank",
-    line: "mines", front: 300, limits: [5, 2024], wet: [],
+    line: "mines", front: 300, limits: [5, 2024], yard: true, wet: [],
     bore: 12 * inch, stroke: 16 * inch, drivers: 18 * inch,
     mass: 19050, adhesive: 12700, braked: 6300, length: 10.4,
     pressure: 130 * psi, grate: 0.92, boiler: 1650, tank: 700 * gallon, fuelLoad: 1100, fuel: coal,
@@ -83,7 +83,7 @@ export const engines = [
     maker: "Baldwin Locomotive Works, Philadelphia",
     works: "No. 4108, May 1877",
     type: "0-4-0 side tank",
-    line: "town", front: 1420, limits: [40, 1701],
+    line: "town", front: 1420, limits: [40, 1701], yard: true,
     wet: [[30, 1500, 0.06]], // spray on the trestle
     bore: 9 * inch, stroke: 14 * inch, drivers: 16.5 * inch,
     mass: 11800, adhesive: 11800, braked: 11800, length: 5.6,

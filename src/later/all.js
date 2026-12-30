@@ -7,4 +7,5 @@ export { doors } from "./doors.js";
 export { createFerries, ferries } from "../ferries/town.js";
 export { streetcars } from "../streetcars/town.js";
 export { bedOf } from "../streetcars/route.js";
+export { laterTrains } from "../rails/later.js";
 export { riding } from "../streetcars/riding.js";

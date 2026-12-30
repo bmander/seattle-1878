@@ -1,10 +1,11 @@
+import { Path } from "../rails/track.js";
 import { Line } from "./rails.js";
 // The lake railway as tracks, switches, turntables and cars that stand by themselves.
 // The engine still runs on one line at a time. It is laid from the tracks as the
 // switches stand, begins behind her and ends ahead of her, so that ahead is always
 // where she looks. A thrown switch or a turned table lays it anew. No drawing here,
 // so the tests can work the yards. Lengths in metres, u along a track, s along the line.
-const { abs, hypot, max, min, sign, PI } = Math;
+const { abs, hypot, max, min, PI } = Math;
 const MAIN = 0;
 const ROOM = 2.15; // from centre line to centre line, for one car to pass another
 const NARROW = 13.4; // from a switch to where cars on the two tracks clear each other
@@ -13,40 +14,6 @@ const TURNING = 18; // seconds for half a turn
 const FILL = 4.5, DUMP = 2.4; // seconds for one car
 const ROPE = { pace: 6, ease: 0.6, wait: 3, stop: 22.3 }; // stop: from the end of the wharf
 const REACH = 250; // how far away the switchman heeds the engine
-
-// The tracks under a train, end to end.
-class Path extends Line {
-  constructor(tracks, parts) {
-    const points = [], from = [];
-    let s = 0;
-    for (const { track, a, b } of parts) {
-      const { arc, points: all, at } = tracks[track], way = b >= a ? 1 : -1;
-      from.push(s);
-      s += abs(b - a);
-      const inner = all.filter((_, i) => arc[i] > min(a, b) + 0.05 && arc[i] < max(a, b) - 0.05);
-      if (way < 0) inner.reverse();
-      for (const p of [at.call(tracks[track], a), ...inner, at.call(tracks[track], b)]) {
-        const last = points.at(-1);
-        if (!last || hypot(p[0] - last[0], p[1] - last[1]) > 0.01) points.push([...p]);
-      }
-    }
-    super(points);
-    Object.assign(this, { parts, from });
-  }
-  // The place on a track that lies s along the line, and which way the line runs there.
-  spot(s) {
-    let i = this.parts.length - 1;
-    while (i > 0 && this.from[i] > s) i--;
-    const { track, a, b } = this.parts[i], way = b >= a ? 1 : -1;
-    return { track, u: a + way * (s - this.from[i]), way };
-  }
-  // The other way round. Null for a place that the line does not touch.
-  find(track, u) {
-    for (const [i, p] of this.parts.entries())
-      if (p.track === track && u >= min(p.a, p.b) - 0.02 && u <= max(p.a, p.b) + 0.02) return this.from[i] + abs(u - p.a);
-    return null;
-  }
-}
 
 export class Yard {
   constructor(railways, plan, spec) {
@@ -254,6 +221,7 @@ export class Yard {
     this.say("switch", sw);
     return null;
   }
+  to(sw, set = sw.set) { return set ? "siding" : "line"; }
   // The switch that she comes to next. way is 1 ahead, -1 behind and 0 for the nearer.
   next(way) {
     const { loco } = this, open = this.marks.filter((m) => !this.occupied(m.sw)).map((m) => ({ ...m, far: m.s > loco.s - loco.spec.length / 2 ? m.s - loco.nose : m.s - loco.rear }));
