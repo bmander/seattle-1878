@@ -31,8 +31,9 @@ for (const file of models()) await import("../src/later/landmarks/" + file);
 const { abs, ceil, floor, hypot, max, min, round } = Math;
 
 // The room of a car: metres to each side of the middle, and from where to where above the rails. What
-// is lower than that is a platform, a step or a plank, and the cars pass over its edge.
-const ROOM = { standard: { side: 1.7, low: 0.35, high: 4.6 }, narrow: { side: 1.4, low: 0.35, high: 4.1 } };
+// is lower than that is a platform, a step or a plank, and the cars pass over its edge. `first` is
+// for the coal cars and engines of 1878, which were narrower.
+const ROOM = { standard: { side: 1.7, low: 0.35, high: 4.6 }, narrow: { side: 1.4, low: 0.35, high: 4.1 }, first: { side: 1.3, low: 0.35, high: 4.1 } };
 const LEAST = 0.03; // metres that nobody sees
 
 // ---- the tracks, as short straight pieces in a grid
@@ -66,7 +67,7 @@ for (const r of steam) lay(r.id, r.line, r.level, r.gauge, span(r));
 // Those of 1878 have their trains in the evenings around the walk.
 const { railways } = city.place, there = (id) => lives.span(lives.number(id));
 for (const [name, id] of [["mines", "rails:king"], ["town", "rails:king"], ["lake", "rails:town"], ["lakeLoop", "rails:lake"], ["pikeLoop", "rails:pike"]])
-  lay("1878 " + name, railways[name], railways[name].map((p) => p[2]), "narrow", [max(there(id)[0], 1877.5), min(there(id)[1], 1879.5)]);
+  lay("1878 " + name, railways[name], railways[name].map((p) => p[2]), "first", [max(there(id)[0], 1877.5), min(there(id)[1], 1879.5)]);
 function* near([l, b, r, t]) {
   const seen = new Set();
   for (let i = floor(l / CELL); i <= floor(r / CELL); i++) for (let j = floor(b / CELL); j <= floor(t / CELL); j++)

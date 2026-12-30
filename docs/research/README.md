@@ -132,6 +132,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Beacon Hill · looking across the southern flats](beacon-hill.md)
 - [Beacon Hill · the panorama of 1885](beacon-panorama.md)
 - [South of Jackson Street](south-of-jackson.md)
+- [The engine houses at King Street, and buildings beside the rails](engine-houses.md)
 - [Beacon Hill · the railway trestles, the cove and Twelfth Street](beacon-railway.md)
 
 ## The whole town
