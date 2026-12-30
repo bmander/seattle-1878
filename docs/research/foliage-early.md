@@ -153,8 +153,8 @@ Eight trees read in the two stand on the brow until the grading, and W of 1878 s
   older than the house, but the houses there have no sure first year, so a tree could end up inside a wall.
 - A of 1878 has the boughs of a conifer close to the camera at its right edge. Neither the foot nor the top is in the picture.
 - P has crowns behind the Occidental, AQ dark trees at its left edge and Z a dark tree at the right. No foot can be read.
-- The later record VB0135 calls the slope of Beacon Hill open from 1882.5 on, after photographs of 1884 and later. AU of the
-  autumn of 1882 still shows a band of second growth there. The band ends in 1883.5 in the records.
+- AU of the autumn of 1882 still shows growth on the slope of Beacon Hill, and BX of early 1884 shows it bare. So the grove, the
+  second growth and the firs on the beach road (WA0067 to WA0070) end in 1883.5, where the later records VB0135 and WC0053 on begin.
 - The plants of the yards in `data/glover/ground_yards.json` have no years of their own. A rule gives them one after
   the forest was cut. Where a photograph shows the ground open, a record of the kind `bare` corrects it.
 
