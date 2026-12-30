@@ -91,8 +91,9 @@ export function easel(canvas, lowPower) {
     const world = new T.Scene(), until = performance.now() + ROUNDS, ranges = [];
     world.matrixWorldAutoUpdate = false;
     for (let bytes = 0; loads.length && bytes < LOAD && performance.now() < until;) {
-      const mesh = loads.shift(), { geometry } = mesh, { attributes, index, drawRange } = geometry;
-      // The pieces of a large mesh share its corners.
+      const mesh = loads.shift();
+      mesh.userData.shape?.();
+      const { geometry } = mesh, { attributes, index, drawRange } = geometry;
       for (const a of [...Object.values(attributes), index]) {
         const data = a && (a.data ?? a);
         if (data && !filled.has(data)) filled.add(data), (bytes += data.array.byteLength);
@@ -171,7 +172,8 @@ function looks(m) {
   keys.set(m, { version: m.version, key: serials.get(look) });
   return serials.get(look);
 }
-const kindOf = (a) => (a.data ?? a).array.constructor;
+// One of passing.js tells its kind without being made for it.
+const kindOf = (a) => (a.data ?? a).kind ?? (a.data ?? a).array.constructor;
 const layout = (mesh) => mesh.type + !!mesh.isInstancedMesh + !!mesh.instanceColor + Object.entries(mesh.geometry.attributes)
   .map(([name, a]) => [name, a.itemSize, kindOf(a).name, a.normalized, a.meshPerAttribute, a.gpuType].join()).join(";");
 // The mesh with a triangle of no size in place of its own.
@@ -181,7 +183,7 @@ function stub(mesh, material) {
     const none = new (kindOf(a))(3 * a.itemSize);
     geometry.setAttribute(name, Object.assign(a.isInstancedBufferAttribute || a.data?.isInstancedInterleavedBuffer ? new T.InstancedBufferAttribute(none, a.itemSize, a.normalized, a.meshPerAttribute) : new T.BufferAttribute(none, a.itemSize, a.normalized), { gpuType: a.gpuType }));
   }
-  if (index) geometry.setIndex(new T.BufferAttribute(new index.array.constructor([0, 1, 2]), 1));
+  if (index) geometry.setIndex(new T.BufferAttribute(new (kindOf(index))([0, 1, 2]), 1));
   if (many) geometry.instanceCount = 1;
   return stand(mesh, geometry, material);
 }

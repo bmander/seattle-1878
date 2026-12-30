@@ -5,10 +5,11 @@
 // attribute of three.js, or the buffer that several attributes share. It has its first list, or an
 // empty one for none yet.
 export function passing(keeper, make) {
+  const kind = keeper.array.constructor;
   let list = keeper.array.length ? keeper.array : null;
   Object.defineProperty(keeper, "array", { configurable: true, enumerable: true, get: () => (list ??= make()), set: (next) => (list = next) });
   keeper.onUpload(() => (list = null));
-  // What the page holds now, without making it. For test/measure.mjs.
-  Object.defineProperty(keeper, "held", { get: () => list });
+  // What the page holds now, without making it, and what kind of list it is.
+  Object.defineProperties(keeper, { held: { get: () => list }, kind: { value: kind } });
   return keeper;
 }

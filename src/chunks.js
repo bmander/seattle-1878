@@ -2,7 +2,9 @@
 // behind the eye is left out, and without the triangles of what does not stand at the
 // date. The whole mesh stays in the scene as it was, for picking, sounds, outlines and
 // all who change its corners or its index. It only is not drawn itself: its pieces hang
-// below it, share its corners and follow its changes. A ray asks them where to look.
+// below it and follow its changes. A ray asks them where to look. Each piece has copies of its
+// own corners, made when it first comes into view, and the page lets them go once they are on
+// the graphics card. So the card holds only what has been in view, and counts it with 16 bits.
 import * as T from "three";
 import { ballAbout } from "./meshes.js";
 import { lives } from "./lives.js";
@@ -91,12 +93,42 @@ export function immobile(mesh) {
   return mesh;
 }
 
+// Numbers the corners that some triangles of an index use, in the order in which they come. `own` has
+// the old number of each and `links` the new ones of the triangles. The table is one of open places.
+let keys = new Uint32Array(1 << 15), values = new Uint32Array(1 << 15);
+export function numbered(faces, index) {
+  const n = 3 * faces.length, own = new Uint32Array(n), links = new (n > 65535 ? Uint32Array : Uint16Array)(n);
+  while (keys.length < 2 * n) (keys = new Uint32Array(2 * keys.length)), (values = new Uint32Array(keys.length));
+  const shift = Math.clz32(keys.length) + 1, last = keys.length - 1;
+  let count = 0, at = 0;
+  keys.fill(0);
+  for (const f of faces) for (let k = 3 * f; k < 3 * f + 3; k++) {
+    const key = index[k] + 1;
+    let i = Math.imul(key, 0x9e3779b1) >>> shift;
+    while (keys[i] && keys[i] !== key) i = (i + 1) & last;
+    if (!keys[i]) (keys[i] = key), (values[i] = count), (own[count++] = key - 1);
+    links[at++] = values[i];
+  }
+  return { own: own.slice(0, count), links };
+}
+// The rows of some corners.
+function rows({ array, itemSize: size }, own) {
+  const list = new array.constructor(size * own.length);
+  for (let i = 0, at = 0; i < own.length; i++) for (let k = size * own[i], end = k + size; k < end;) list[at++] = array[k++];
+  return list;
+}
+// The numbers of the piece that was asked for last, for its lists are made one after another.
+let latest = {};
+
 export function split(mesh, { owners = true, most } = {}) {
   const { geometry } = mesh, { position, owner } = geometry.attributes, source = geometry.index;
   if (leftOut(mesh)) return;
   const pieces = squares(position, source.array, most).map((faces) => {
     const g = new T.BufferGeometry();
+    // Until it is in view it only shows what kinds of corners it has.
     for (const [name, attribute] of Object.entries(geometry.attributes)) g.setAttribute(name, attribute);
+    g.setIndex(new T.BufferAttribute(new Uint16Array(0), 1));
+    g.index.count = 3 * faces.length;
     g.boundingBox = new T.Box3();
     g.boundingSphere = new T.Sphere();
     const m = new T.Mesh(g, [mesh.material].flat()[0]);
@@ -107,13 +139,30 @@ export function split(mesh, { owners = true, most } = {}) {
     // Whoever looks for what is under the pointer finds the whole mesh.
     m.raycast = () => {};
     mesh.add(m);
-    const piece = { m, g, faces, index: -1, position: -1, order: -1, ranges: "", from: EVER, to: -EVER };
-    // Its own list of corners is there only on its way to the card.
-    g.setIndex(new T.BufferAttribute(new Uint32Array(0), 1));
-    g.index.count = 3 * faces.length;
-    passing(g.index, () => sorted(piece, piece.year ?? Math.fround(when.now), ranges()).array);
+    const piece = { m, g, faces, shape: -1, index: -1, position: -1, order: -1, ranges: "", from: EVER, to: -EVER };
+    // For who hands it to the card before it is drawn.
+    m.userData.shape = () => shape(piece);
     return piece;
   });
+  const attributes = Object.entries(geometry.attributes), version = () => attributes.reduce((sum, [, a]) => sum + a.version, source.version);
+  function numbers(piece) {
+    const now = version();
+    if (latest.piece !== piece || latest.version !== now) latest = { piece, version: now, ...numbered(piece.faces, source.array) };
+    return latest;
+  }
+  // Gives a piece its own corners, and again when those of the whole mesh have changed.
+  function shape(piece) {
+    const now = version(), { g } = piece;
+    if (piece.shape === now) return;
+    if (piece.shape >= 0) g.dispose();
+    piece.shape = now;
+    piece.index = -1;
+    const { own, links } = numbers(piece);
+    for (const [name, a] of attributes) g.setAttribute(name, passing(new T.BufferAttribute(rows(a, own), a.itemSize, a.normalized), () => rows(a, numbers(piece).own)));
+    g.setIndex(new T.BufferAttribute(new links.constructor(0), 1));
+    g.index.count = links.length;
+    passing(g.index, () => sorted(piece, piece.year ?? Math.fround(when.now), ranges()).array);
+  }
   mesh.boundingSphere = nowhere;
   geometry.addEventListener("dispose", () => pieces.forEach(({ g }) => g.dispose()));
   // The parts of the index that are drawn, as [start, end] in triangles, and the material of each.
@@ -178,19 +227,20 @@ export function split(mesh, { owners = true, most } = {}) {
   };
   // The index of a piece: what is drawn and stands, then what is drawn and does not.
   // As sift(), but in one go. It runs while one turns, and with sift() it takes twice as long.
-  function sorted({ faces }, year, spans) {
-    const array = new Uint32Array(3 * faces.length), from = source.array;
+  function sorted(piece, year, spans) {
+    const { faces } = piece, { links } = numbers(piece), array = new links.constructor(links.length), from = source.array;
     const table = owners && owner ? lives.uniforms.lives.value.image.data : null;
     const rest = [];
     let at = 0, start = -EVER, end = EVER;
-    const put = (f) => {
-      for (let k = 3 * f; k < 3 * f + 3; k++) array[at++] = from[k];
+    const put = (i) => {
+      for (let k = 3 * i; k < 3 * i + 3; k++) array[at++] = links[k];
     };
-    for (const f of faces) {
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
       if (!spans.some(([a, b]) => f >= a && f < b)) continue;
       const o = table ? owner.array[from[3 * f]] : 0;
       if (!o) {
-        put(f);
+        put(i);
         continue;
       }
       const a = table[2 * o], b = table[2 * o + 1];
@@ -198,8 +248,8 @@ export function split(mesh, { owners = true, most } = {}) {
       else end = Math.min(end, a);
       if (b <= year) start = Math.max(start, b);
       else end = Math.min(end, b);
-      if (year >= a && year < b) put(f);
-      else rest.push(f);
+      if (year >= a && year < b) put(i);
+      else rest.push(i);
     }
     const alive = at;
     rest.forEach(put);
@@ -211,11 +261,14 @@ export function split(mesh, { owners = true, most } = {}) {
     index.needsUpdate = true;
     Object.assign(piece, found, { year, index: source.version, ranges: key });
   }
+  // Who looks for what is in view asks for the places before the first picture.
+  pieces.forEach(bound);
   mesh.userData.cull = (frustum) => {
-    const year = Math.fround(when.now), spans = ranges(), key = spans.join();
+    const year = Math.fround(when.now), spans = ranges(), key = spans.join(), now = version();
     for (const piece of pieces) {
       bound(piece);
       if (!(piece.m.visible = frustum.intersectsBox(piece.g.boundingBox))) continue;
+      if (piece.shape !== now) shape(piece);
       const changed = piece.index !== source.version || piece.ranges !== key, other = !(year >= piece.from && year < piece.to);
       if (changed || (other && !gliding())) fill(piece, year, spans, key);
       const count = year >= piece.from && year < piece.to ? piece.alive : piece.all;
