@@ -158,7 +158,8 @@ await check("the table takes her to every stall and turns her round", () => {
     if (i === 2) assert(hypot(x - x0, y - y0) > 4, "she looks the other way");
   }
   const [x1, y1] = loco.line.at(loco.s);
-  near(hypot(x1 - x0, y1 - y0), 0, 0.05, "and is round again");
+  near(hypot(x1 - x0, y1 - y0), 0, 0.7, "and is round again, but for what the crew has pushed her on");
+  near(road.over(table), 0, 0.01, "nothing of her sticks out any more");
   assert.equal(been.size, 6);
   // Off to a stall, and the table goes away behind her.
   net.turn(table, 0.35);

@@ -4,7 +4,7 @@
 // the lake railway, see src/engines/yard.js, so the engine works on either. No drawing here.
 const { abs, hypot, max, min } = Math;
 const REACH = 250; // metres from which the switchman heeds an engine
-const ON = 0.05; // metres that an engine may stick out over the edge of a table
+const ON = 0.7; // metres that a train may stick out over the edge of a table, for its wheels are farther in
 
 // Places on a line within so many metres of a vehicle, whose body is given as points.
 export function along(line, body, { pose: { x, y }, length }, room) {
@@ -155,13 +155,23 @@ export class Road {
   }
   // Whether the whole train stands on a table.
   stands(table) {
-    const { loco, path } = this, [a, b] = [path.spot(loco.rear), path.spot(loco.nose)];
-    return [a, b].every((e) => e.track === table.track && e.u > -ON && e.u < 2 * table.radius + ON);
+    return this.over(table) <= ON;
   }
-  table() {
-    const { loco, path } = this, a = path.spot(loco.s - loco.spec.length), b = path.spot(loco.s);
-    return this.network.tables.find((t) => [a, b].every((e) => e.track === t.track && e.u > -ON && e.u < 2 * t.radius + ON)) ?? null;
+  // How far the train sticks out over the edge of a table, at most.
+  over(table) {
+    const { loco, path } = this, i = path.parts.findIndex((p) => p.track === table.track);
+    return i < 0 ? Infinity : max(path.from[i] - loco.rear, loco.nose - path.from[i] - 2 * table.radius, 0);
   }
+  // The crew pushes her that much farther on before they turn it. Returns true while they do.
+  settle(table, dt) {
+    const { loco, path } = this, a = path.from[path.parts.findIndex((p) => p.track === table.track)], b = a + 2 * table.radius, off = loco.rear < a ? a - loco.rear : loco.nose > b ? b - loco.nose : 0;
+    if (abs(off) < 0.005 || loco.nose - loco.rear > b - a) return false;
+    const by = min(abs(off), 0.5 * dt) * Math.sign(off);
+    loco.s += by;
+    loco.rake.s += by;
+    return true;
+  }
+  table() { return this.network.tables.find((t) => this.stands(t)) ?? null; }
   turn(to = null) {
     const { loco } = this, table = this.table();
     if (loco.held) return "turning";

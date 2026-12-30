@@ -130,6 +130,49 @@ await check("every engine runs with her cars, leaves one and fetches it again", 
   }
   assert.deepEqual(trouble, []);
 });
+await check("an engine turns on every table and goes into the engine houses", () => {
+  const trouble = [];
+  let into = 0;
+  for (const d of [1888.3, 1893.8]) {
+    const of = dated(records, fleet, d);
+    for (const { id, gauge } of of.rails.filter((r) => r.kind === "turntable")) {
+      // The table with nothing else about, and the longest engine of its gauge.
+      const network = whole(networkOf(of, d, bed)), table = network.tables.find((t) => t.id === id);
+      network.begin([], []);
+      const spec = specs[(gauge ?? network.tracks[table.spokes[0].track].gauge) === "narrow" ? "mogul" : "consolidation"], { gap, length, mass } = spec.tender;
+      const loco = new Locomotive({ ...spec, body: spec.length, length: spec.length + gap + length, mass: spec.mass + mass }, new Line([[0, 0, 0], [50, 0, 0]]));
+      const road = new Road(network, loco, { track: table.track, u: table.radius, way: 1 }), tell = (what) => trouble.push(`${id} in ${d}: ${what}`);
+      const go = (way, far) => {
+        const from = loco.s;
+        for (let i = 0; i < 30 * 120 && (loco.s - from) * way < far - 0.1 && !loco.wrecked; i++) {
+          const v = loco.v * way, want = far - (loco.s - from) * way < 4 ? 0.4 : 1.6;
+          Object.assign(loco.ctl, { reverse: way, brake: v > want + 0.2 ? 0.8 : 0, cocks: true, throttle: v < want ? (want < 1 ? 0.25 : 0.6) : 0, sand: true });
+          loco.step(1 / 30);
+        }
+        for (let i = 0; i < 600 && loco.v; i++) { Object.assign(loco.ctl, { throttle: 0, brake: 1 }); loco.step(1 / 30); }
+        if (loco.wrecked) tell("wrecked, " + loco.wrecked);
+        return (loco.s - from) * way;
+      };
+      for (const { track } of table.spokes) {
+        const { id: name, length: long } = network.tracks[track], why = network.bring(table, track);
+        if (why && why !== "there") { tell(`${why}, on the way to ${name}`); continue; }
+        while (network.busy) network.step(0.1);
+        const way = road.path.find(track, long / 2) > loco.s - loco.spec.length / 2 ? 1 : -1, room = way > 0 ? loco.bounds[1] - loco.nose : loco.rear - loco.bounds[0];
+        if (room < min(long, 40) - 2) tell(`only ${room.toFixed(1)} m of ${name}, which is ${long.toFixed(1)} m long`);
+        if (!/house|stall|shop/.test(name)) continue;
+        into++;
+        // As far as a man would take her, and back on to the table.
+        const went = go(way, room - 1.5);
+        if (went < room - 3) tell(`${went.toFixed(1)} of ${room.toFixed(1)} m into ${name}`);
+        go(-way, went);
+        if (!road.stands(table)) tell("not on the table again after " + name);
+      }
+    }
+  }
+  log(into, "times into a house");
+  assert.deepEqual(trouble, []);
+  assert(into > 14);
+});
 await check("the express has a free road once the others have cleared it", () => {
   const deck = (x, y) => { const z = bed(x, y, 1891); return z; }, { line, home, cove } = laidExpress(records, deck), foul = [];
   for (const d of dates.filter(stands)) {

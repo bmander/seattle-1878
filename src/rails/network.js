@@ -12,7 +12,7 @@ const BLADES = [-2, 0, 2, 4, 6]; // a switch cannot be thrown under a train that
 const FARTHEST = 6000; // metres of road that are looked for before or behind an engine
 const WIDE = { narrow: 2, standard: 2.8 }; // metres that a car takes up beside others
 const APART = 0.15; // and that two of them keep between them
-const ON = 0.05; // metres that a train may stick out over the edge of a table
+const ON = 0.05; // metres that a car may stick out over the edge of a table
 const EPS = 1e-6;
 const turnOf = (a) => ((a % (2 * PI)) + 2 * PI) % (2 * PI);
 
@@ -309,6 +309,7 @@ export class Network {
   }
   swing(table, dt) {
     const { turning: q } = table;
+    if (!q.t && this.roads.filter((road) => road.stands(table)).some((road) => road.settle(table, dt))) return;
     q.t = min(1, q.t + dt / q.long);
     const was = table.angle;
     table.angle = q.from + q.by * q.t * q.t * (3 - 2 * q.t);
