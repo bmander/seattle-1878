@@ -157,3 +157,8 @@ Eight trees read in the two stand on the brow until the grading, and W of 1878 s
   autumn of 1882 still shows a band of second growth there. The band ends in 1883.5 in the records.
 - The plants of the yards in `data/glover/ground_yards.json` have no years of their own. A rule gives them one after
   the forest was cut. Where a photograph shows the ground open, a record of the kind `bare` corrects it.
+
+## Before and after
+
+The bake plants 11,107 plants outside the campus, where it had 9,750. `node test/check-ground.mjs` gives the same numbers
+as before, 911 thousand triangles in view and 36,505 plants. It counts the ground of the later town only, not the plants of this page.
