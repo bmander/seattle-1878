@@ -1,11 +1,12 @@
 // What the page shows until the walk draws: a photograph that is small enough to come first, fits
-// on every screen and lies as the lens of the walk sees it, and a bar that knows all files.
+// on every screen and lies as the lens of the walk sees it, and a ring that knows all files and what comes after them.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { downloads } from "../src/entry/downloads.js";
 import { HIGH, LETTER, WIDE } from "../src/entry/size.js";
 import { skyAt } from "../src/entry/sky.js";
+import { STAGES, stages } from "../src/entry/stages.js";
 import { skies } from "../src/entry/skies.mjs";
 import { asked } from "../src/asked.js";
 import { FIRST_FILES, GONE_FILE, LATER_FILES, MOON, PICTURES, STARS, WEATHER } from "../src/files.js";
@@ -41,7 +42,7 @@ const inline = html.match(/id="entryPhoto" src="data:image\/jpeg;base64,([^"]+)"
 assert(inline[1].length < 48e3, `The photo in the page is small enough to wait for: ${inline[1].length} characters`);
 assert(statSync("dist/entry/photo.jpg").size < 250e3);
 assert.match(html, /entry\/photo\.jpg\?v=\w+/);
-assert(at('id="entryPhoto"') < at('id="load"') && at('id="load"') < at("globalThis.overture=") && at("globalThis.overture=") < at('class="hud"') && at('class="hud"') < at('<script id="viewer"'), "The photo and the bar come before the walk");
+assert(at('id="entryPhoto"') < at('id="load"') && at('id="load"') < at("globalThis.overture=") && at("globalThis.overture=") < at('class="hud"') && at('class="hud"') < at('<script id="viewer"'), "The photo and the ring come before the walk");
 assert(at('id="entryLogo" src="data:image/svg+xml;base64,') < at('id="load"'), "The logo is in the page itself");
 // Only what the compositor moves by itself goes on while the page is busy.
 assert.match(html, /@keyframes loadBusy \{\s*from \{\s*transform: [^;]+;\s*\}\s*to \{\s*transform: [^;]+;\s*\}\s*\}/);
@@ -61,7 +62,7 @@ for (const [w, h] of [[1280, 800], [3440, 1440], [5120, 1440], [1000, 1000], [82
 assert.match(html, /<script id="viewer"[^>]* data-crew="crew\.js\?v=\w+"/, "The viewer knows where its workers are");
 assert.match(html, /\.waiting #world\s*\{\s*visibility:\s*hidden/, "The page does not wait for a canvas that nobody sees");
 
-// The file list within the page. Its sizes make the bar.
+// The file list within the page. Its sizes make the first part of the ring.
 const lists = JSON.parse(html.match(/\{first:(\[\[.*?\]\]),rest:(\[\[.*?\]\])\}/).slice(1).map((list) => list.replaceAll(/([[,])\./g, "$10.")).reduce((a, b) => `[${a},${b}]`));
 const [first, rest] = lists.map((rows) => rows.map(([url, ...row]) => [url.split("?")[0], ...row])), rows = first.concat(rest), names = rows.map(([file]) => file);
 const tiles = rest.filter(([file]) => /^coast\/.*_[12]\.bin$/.test(file)), streets = rest.filter(([file]) => file.startsWith("later/streets/")), gone = rest.find(([file]) => file === GONE_FILE);
@@ -109,7 +110,7 @@ for (const [file, size] of rows) {
 }
 
 // The downloads: what the first picture needs comes first, a visit of another year gets other
-// files, and the bar counts just the bytes that the first picture needs.
+// files, and the ring counts just the bytes that the first picture needs.
 {
   const asked = [], open = new Map(), told = [];
   globalThis.FILES = { first: [["a.gz", 4, 1851], ["old.gz", 9, 1851, 0, 1880]], rest: [["b.gz", 6, 1879], ["here.gz", 5, 1851, 1]] };
@@ -121,13 +122,51 @@ for (const [file, size] of rows) {
   open.get("a.gz")(4);
   await turn();
   assert.deepEqual(asked, ["a.gz", "b.gz"], "The rest follows");
-  assert.deepEqual(told.at(-1), [4, 4], "The bar is full, for the rest is not needed yet");
+  assert.deepEqual(told.at(-1), [4, 4], "All is there, for the rest is not needed yet");
   const said = told.length;
   open.get("b.gz")(20); // A server has unpacked it.
   assert.equal((await take("b.gz")).length, 20);
   assert.equal(told.length, said, "And it says nothing of the rest");
   assert.equal(take("b.gz"), undefined, "Each is given away once");
   assert.equal(take("old.gz"), undefined);
+}
+
+// The ring. When all files are there most of the work is still to come, and it says so. It never
+// goes back, and it is full for nobody: it goes when the walk answers.
+{
+  const told = [], ring = stages((...now) => told.push(now)), last = () => told.at(-1);
+  const now = { raised: true, grown: false, furnished: false, ready: false, left: 0 };
+  ring.doing("files", 0.5, "Downloading 2.0 of 4.0 MB");
+  assert.equal(last()[1], "Downloading 2.0 of 4.0 MB");
+  ring.doing("unpack");
+  assert(last()[0] > 0 && last()[0] < 0.3, `All files are there at ${last()[0]}`);
+  assert.equal(last()[1], STAGES.unpack[1], "Each stage has words of its own");
+  ring.doing("houses");
+  ring.says("Readying the engines");
+  assert.equal(last()[1], "Readying the engines", "A link has something else made");
+  ring.card(9);
+  ring.card(3);
+  assert.equal(last()[1], STAGES.card[1], "and the next stage has its own words again");
+  const had = last()[0], said = told.length;
+  ring.card(8); // More shaders have come.
+  ring.doing("houses", 1);
+  assert.equal(told.length, said, "Neither the ring nor the stages go back, and nothing is told twice");
+  ring.town(now);
+  ring.says("Planning the town of 1885");
+  ring.town({ ...now, grown: true, left: 40 });
+  assert.equal(last()[1], "Streets and houses, 40 to go");
+  ring.town({ ...now, grown: true, left: 10 });
+  assert(last()[0] > had);
+  ring.town({ ...now, grown: true });
+  assert.equal(last()[1], "Planning the town of 1885", "What else goes on is told once no piece is left");
+  ring.says("card");
+  assert.equal(last()[1], STAGES.card[1]);
+  ring.town({ ...now, grown: true, furnished: true, ready: true });
+  const [stands] = last();
+  ring.doing("rest");
+  assert(Math.abs(stands - last()[0]) < 1e-9 && stands < 1, "The parts of the town are the whole of its stage");
+  const share = told.map(([now]) => now);
+  assert.deepEqual(share, share.toSorted((a, b) => a - b));
 }
 
 // The plain sky of a link is that of its hour.

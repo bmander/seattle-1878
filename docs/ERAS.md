@@ -141,6 +141,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `model` | name of a builder in `src/later/landmarks/`, for buildings that deserve their own |
 | `tall` | factor on all heights of the model above its floor, where a photograph gives a cornice higher or lower than the model has it |
 | `frame`, `lights` | read by single models: metres of open frame before a shed, and the part of a long wall that has windows, `[from, to]` between 0 and 1 |
+| `measured` | `[x, y, turn, lift]`, read by the models of `mill-street.js`, whose numbers are places in the scene: the `at` and `turn` that those numbers belong to, when a corrected camera has since moved the record. `lift` raises everything but the floor |
 | `replaces` | ids of drafts in other files that this record stands for. They stay out of the scene |
 | `koch` | `[px, py]` middle of its foot on the view, `legend` its number there |
 | `trace` | `[1893, n]`, the row of the traced map it came from |

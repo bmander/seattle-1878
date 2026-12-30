@@ -41,6 +41,8 @@
 "rails:lake": {"name": "Landing on Lake Union", "part": "lake-union-landing"},
 "beach": {"name": "Log wall and beach below Front Street", "part": "foreshore"},
 "beacon": {"name": "First trestle to Beacon Hill", "part": "beacon-trestle-1"},
+"fence:campus:seneca": {"name": "Rail fence of the campus on Seneca", "start": 1866, "end": 1886.5, "why": "IN of about 1887 looks down on this ground from the cupola and shows earth, grass and a fir, and no fence. The start and the day it went are guesses."},
+"fence:campus:paddock": {"name": "White rails at the south edge of the campus", "start": 1866, "end": 1886.5, "why": "IN of about 1887 looks down on this ground from the cupola and shows at its south end earth, grass and a fir, and no fence. The start and the day it went are guesses."},
 "fence@-224,15": {"name": "Pickets on Second Street", "start": 1875, "end": 1883.35, "why": "CO, of the winter of 1885 to 1886, has the walk and open grass here, and no fence beside them. The day it went is a guess."},
 "fence@-224,36": {"name": "Pickets on Second Street", "start": 1875, "end": 1883.35, "why": "CO, of the winter of 1885 to 1886, has the walk and open grass here, and no fence beside them. The day it went is a guess."},
 "fence@-226,-26": {"name": "Pickets of the Suffern house", "start": 1874, "end": 1883.35, "why": "Whole in a photograph of the corner before 1880. CO, of the winter of 1885 to 1886, has no white fence beside the walk here. The start and the day it went are guesses."},

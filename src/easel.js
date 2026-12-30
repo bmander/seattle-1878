@@ -2,6 +2,7 @@
 // file: main.js begins with it while the files are on their way, and by the time that the town
 // is unpacked the card has made most of its programs.
 import * as T from "three";
+import { refusals } from "./refusals.js";
 
 const SHORT = 12, OFTEN = 5; // milliseconds: for one round of questions, and until the next
 const LOAD = 3e6, ROUNDS = 4; // bytes of corners that go to the card in one round, and milliseconds
@@ -34,10 +35,12 @@ export function easel(canvas, lowPower) {
 
   // Meshes on their way: first the card makes their programs, then it draws a triangle with
   // each, and then all is done that it does at a first picture only.
-  const known = new Set(), batches = [], idle = [];
+  const asking = refusals(gl), known = new Set(), batches = [], idle = [];
   // Meshes whose corners the card does not have yet. A first picture would wait for all of them.
   const loads = [], loading = [], filled = new WeakSet();
   let busy = false, resting = false, patience = PATIENCE, asked = 0;
+  // How much the card still has to do.
+  const left = () => batches.length + loads.length + loading.length;
   const mark = () => {
     const sign = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
@@ -121,7 +124,7 @@ export function easel(canvas, lowPower) {
     if (!passed(batch.sign)) return false;
     // Three.js asks for the names in a program when it first draws with it. The answer comes
     // after all that the card has to do by then, so it is asked for early.
-    batch.programs = batch.programs.filter((program) => program.isReady() === false || void program.getUniforms());
+    batch.programs = batch.programs.filter((program) => program.isReady() === false || (asking(program), void program.getUniforms()));
     if (batch.programs.length) return false;
     if (!batch.drawn) {
       batch.drawn = true;
@@ -143,13 +146,13 @@ export function easel(canvas, lowPower) {
     else i++;
     while (loading.length && passed(loading[0])) loading.shift();
     while (loading.length < WIDE && loads.length && performance.now() < until) load();
-    busy = batches.length > 0 || loads.length > 0 || loading.length > 0;
+    busy = left() > 0;
     if (busy) setTimeout(step, OFTEN);
   }
   // Whether the card has done all of it, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
   return {
-    renderer, software, target, trial, send, fill, ready: () => !batches.length && !loads.length && !loading.length,
+    renderer, software, target, trial, send, fill, left, ready: () => !left(),
     rest() {
       resting = true;
       for (const [meshes, surface] of idle.splice(0)) send(meshes, { surface, wait: true });

@@ -173,7 +173,7 @@ const HOUSES = {
   // No 61, measured in IQ: four hooded windows to a floor, a deep cove with ribs, and over it a parapet with
   // four piers, iron rails between them and a pediment. Heights from the walk at -48.7.
   LK0013(kit, ring) {
-    const [a, b] = ring, l = span(a, b), low = 5.95, top = 16.75, p = kit.onWall(a, b), trim = "plain/white", m = 5.1, bays = [1.7, 4.05, 6.1, 8.45];
+    const [a, b] = ring, l = span(a, b), low = 5.95, top = 16.75, p = kit.onWall(a, b), trim = "plain/white", m = 4.62, bays = [1.54, 3.67, 5.53, 7.66];
     shopfront(kit, a, b, low, 4, 2);
     kit.wall(a, b, top - low, painted(kit, "cream"), { from: low, relief: false });
     shell(kit, ring, 17.4, { low, paint: "tan", bare: [3], high: 0.55 });
@@ -181,7 +181,7 @@ const HOUSES = {
     kit.bar(p, 0, l, top - 0.2, top, 0.95, trim);
     kit.wall(a, b, 17.95 - top, painted(kit, "cream"), { from: top, relief: false });
     kit.bar(p, 0, l, 17.85, 18, 0.12, trim);
-    const caps = [0.4, m - 2.35, m + 2.35, l - 0.4];
+    const caps = [0.4, m - 2.2, m + 2.2, l - 0.4];
     piers(kit, a, b, caps, 17.9, 18.95, { wide: 0.62, deep: 0.6, skin: "plain/cream", cap: trim });
     const face = [[m - 2, 17.95], [m + 2, 17.95], [m + 2, 18.95], [m + 0.45, 20.1], [m + 0.45, 20.5], [m - 0.45, 20.5], [m - 0.45, 20.1], [m - 2, 18.95]];
     kit.plane(face.map(([x, z]) => p(x, z, 0.1)), "plain/cream");
@@ -194,7 +194,7 @@ const HOUSES = {
     kit.box([...along(a, b, m - 0.65, 0.3), 20.45], [...along(a, b, m + 0.65, -0.6), 20.65], "plain/cream", { under: true });
     kit.fine(() => {
       for (const x of caps) kit.lathe(along(a, b, x, -0.1), [[0.22, 19.1], [0.08, 19.3], [0.2, 19.55], [0.05, 19.7], [0.02, 20.1]], { sides: 7, skin: trim });
-      for (const [x0, x1] of [[0.7, m - 2.7], [m + 2.7, l - 0.7]]) kit.rail(along(a, b, x0), along(a, b, x1), 18, { high: 0.8, pattern: "cresting", skin: "iron" });
+      for (const [x0, x1] of [[0.7, m - 2.55], [m + 2.55, l - 0.7]]) kit.rail(along(a, b, x0), along(a, b, x1), 18, { high: 0.8, pattern: "cresting", skin: "iron" });
       kit.plane(Array.from({ length: 11 }, (_, i) => p(m + 0.7 * Math.cos((i * Math.PI) / 10), 18.95 + 0.6 * Math.sin((i * Math.PI) / 10), 0.12)), "plain/black");
       kit.arch(a, b, { at: m, foot: 18.95, wide: 1.4, high: 0.6, thick: 0.2, out: 0.2, skin: trim, sides: 8 });
       kit.bar(p, m - 1.3, m + 1.3, 18.3, 18.85, 0.14, "plain/tan");
@@ -202,7 +202,7 @@ const HOUSES = {
       kit.bar(p, 0, l, 10.85, 10.95, 0.14, trim);
       kit.bar(p, 0, l, 15.42, 15.55, 0.16, trim);
       kit.bar(p, 0, l, low - 0.05, low + 0.3, 0.42, trim);
-      for (const x of [0.25, 2.88, 7.28, l - 0.25]) for (const [z0, z1] of [[low + 0.3, 10.85], [11.28, 15.42]]) kit.bar(p, x - 0.22, x + 0.22, z0, z1, 0.14, trim);
+      for (const x of [0.25, 2.61, 6.6, l - 0.25]) for (const [z0, z1] of [[low + 0.3, 10.85], [11.28, 15.42]]) kit.bar(p, x - 0.22, x + 0.22, z0, z1, 0.14, trim);
       for (const x of bays) for (const [z0, z1] of [[7.1, 9.95], [11.9, 14.6]]) hooded(kit, a, b, x, z0, z1, 1.05, { stone: trim, key: 0.1 });
       kit.letters("HARDWARE", along(a, b, 1.6, 0.18), along(a, b, l - 1.6, 0.18), low - 0.62, 0.45, { ink: "gold", board: "black", out: 0.04 });
     });
@@ -264,7 +264,7 @@ const HOUSES = {
   // Nos 63 to 66, measured in IQ and DW: both upper floors stand out 1.8 m over the walk in one block, with a
   // window in its side and narrow windows along its front, under a flat roof. The walk is at -48.6.
   LK0015(kit, ring) {
-    const [a, b] = ring, l = span(a, b), low = 6.2, belt = 10.5, top = 16.05, p = kit.onWall(a, b), out = 1.75, s0 = 1.4, s1 = 12.3, skin = "plain/cream", trim = "plain/tan";
+    const [a, b] = ring, l = span(a, b), low = 6.2, belt = 10.5, top = 16.05, p = kit.onWall(a, b), out = 1.75, s0 = 1.2, s1 = 14.9, skin = "plain/cream", trim = "plain/tan";
     shopfront(kit, a, b, low, 5, 2, "tan");
     kit.wall(a, b, top - low, painted(kit, "cream"), { from: low, relief: false });
     shell(kit, ring, top, { low, bays: 4, high: 0.2 });
@@ -278,9 +278,9 @@ const HOUSES = {
     const q = (x, z, o) => p(x, z, o + out), c = p(s0, 0, 0).slice(0, 2), d = p(s0, 0, out).slice(0, 2), e = p(s1, 0, out).slice(0, 2), g = p(s1, 0, 0).slice(0, 2);
     kit.fine(() => {
       for (const [z0, z1] of [[7.3, 10], [11.5, 14.05]]) {
-        for (const x of [3.4, 5.35, 6.2, 7.05, 8.4, 10.3, 11.15]) tall(kit, q, x, 0.62, z0, z1, trim);
+        for (const x of [3.7, 6.15, 7.2, 8.3, 10, 12.4, 13.45]) tall(kit, q, x, 0.62, z0, z1, trim);
         for (const [u, v] of [[c, d], [e, g]]) tall(kit, kit.onWall(u, v), 0.9, 0.7, z0 - 0.1, z1 - 0.1, trim);
-        for (const x of [s0 + 0.15, 4.4, 7.75, 9.35, s1 - 0.15]) kit.bar(q, x - 0.13, x + 0.13, z0 - 0.5, z1 + 0.55, 0.1, trim);
+        for (const x of [s0 + 0.15, 4.95, 9.2, 11.2, s1 - 0.15]) kit.bar(q, x - 0.13, x + 0.13, z0 - 0.5, z1 + 0.55, 0.1, trim);
         for (const [u, v] of [[c, d], [e, g]]) { const r = kit.onWall(u, v); for (const x of [0.12, out - 0.12]) kit.bar(r, x - 0.1, x + 0.1, z0 - 0.5, z1 + 0.55, 0.08, trim); }
         kit.bar(q, s0, s1, z1 + 0.55, z1 + 0.72, 0.14, trim);
       }
@@ -288,7 +288,7 @@ const HOUSES = {
         kit.bar(q, x - 0.08, x + 0.08, top - 0.85, top - 0.5, 0.42, trim);
         kit.bar(q, x - 0.06, x + 0.06, belt + 0.2, belt + 0.45, 0.26, trim);
       }
-      kit.bar(q, 4.4, 7.7, 6.75, 7.1, 0.12, "plain/black");
+      kit.bar(q, 4.95, 9.1, 6.75, 7.1, 0.12, "plain/black");
       kit.rail(along(a, b, l - 0.4, -2.6), along(a, b, l - 0.4, 0.6), top + 0.05, { high: 0.9, pattern: "cresting", skin: "iron" });
       kit.letters("INSURANCE", along(a, b, 3, 0.2), along(a, b, 6.6, 0.2), low - 0.85, 0.45, { ink: "cream", board: "black", out: 0.05 });
     });
@@ -366,9 +366,9 @@ function twin(kit, ring) {
   kit.bar(p, 0, l, top - 0.3, top - 0.12, 0.72, trim);
   kit.bar(p, 0, l, top - 0.12, top + 0.05, 0.86, trim);
   slope(kit, a, b, top + 0.05, 0.9, 1.4);
-  piers(kit, along(a, b, 0, -1.6), along(a, b, l, -1.6), [3.5, l - 1], top + 0.1, top + 1.35, { wide: 1.3, deep: 0.8, skin: "plain/buff", cap: trim });
+  piers(kit, along(a, b, 0, -1.6), along(a, b, l, -1.6), [2.87, l - 0.8], top + 0.1, top + 1.35, { wide: 1.3, deep: 0.8, skin: "plain/buff", cap: trim });
   kit.fine(() => {
-    for (const [x0, x1] of [[0.3, 2.8], [4.2, l - 1.7]]) kit.rail(along(a, b, x0, -1.6), along(a, b, x1, -1.6), top + 0.95, { high: 0.65, pattern: "cresting", skin: "iron" });
+    for (const [x0, x1] of [[0.3, 2.17], [3.57, l - 1.5]]) kit.rail(along(a, b, x0, -1.6), along(a, b, x1, -1.6), top + 0.95, { high: 0.65, pattern: "cresting", skin: "iron" });
     // Large brackets under the cornice, and below them a band with dentils between two rims.
     for (let x = 0.3; x < l; x += (l - 0.6) / 7) {
       kit.bar(p, x - 0.12, x + 0.12, top - 0.62, top - 0.3, 0.6, trim);
@@ -379,7 +379,7 @@ function twin(kit, ring) {
     kit.bar(p, 0, l, top - 1.34, top - 1.26, 0.14, trim);
     kit.bar(p, 0, l, low - 0.12, low + 0.12, 0.35, trim);
     for (const x of [0.2, l - 0.2]) kit.bar(p, x - 0.2, x + 0.2, low, top - 1.34, 0.12, trim);
-    for (const x of [2.45, 4.75, 6.4, 8.8]) hooded(kit, a, b, x, 7, 9.75, 1.1, { stone: trim, key: 0.15 });
+    for (const x of [2, 3.9, 5.25, 7.2]) hooded(kit, a, b, x, 7, 9.75, 1.1, { stone: trim, key: 0.15 });
   });
   // In the summer of 1885 a booth of canvas stood here, as IQ shows. It is drawn with the wooden stores.
   kit.during(1885.6, 1890, () => awning(kit, a, b, 0.4, l - 0.4, 3.9, { skin: "tinroof/tin", drop: 0.4, out: 2.8 }));

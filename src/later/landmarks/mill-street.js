@@ -9,10 +9,12 @@ import { register } from "./index.js";
 import { along, awning, front, outline, piers, span } from "./burnt-parts.js";
 import { hippedBacks } from "./ocean-dock-front.js";
 
-// Places of the scene in the frame of a record.
+// Places of the scene in the frame of a record. A model is written with the places that its photographs gave. When their
+// cameras are corrected, the record gets a new place, and `measured` keeps the old one, x, y and turn, that the numbers of the
+// model belong to. A fourth number there lifts all heights but that of the ground.
 export function scene(record) {
-  const t = ((record.turn ?? 0) * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), [x0, y0] = record.at ?? [0, 0];
-  return { at: (x, y) => [(x - x0) * c + (y - y0) * s, (y - y0) * c - (x - x0) * s], up: (z) => z - record.floor };
+  const [x0, y0, turn, higher = 0] = record.measured ?? [...(record.at ?? [0, 0]), record.turn ?? 0], t = (turn * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+  return { x0, y0, at: (x, y) => [(x - x0) * c + (y - y0) * s, (y - y0) * c - (x - x0) * s], up: (z) => z + higher - record.floor };
 }
 
 // The deep cornice of a false front, with its ends closed by white boards. at: where the brackets stand, in metres from a.
@@ -357,8 +359,7 @@ register("mill-street-hall-front", (kit, record) => {
 
 // What stands at the curb before the corner store: three poles, a lamp, the ramp down to the crossing, a bare tree.
 register("mill-street-corner-curb", (kit, record) => {
-  const { at, up } = scene(record);
-  const ew = at(record.at[0] + 1, record.at[1]); const ns = at(record.at[0], record.at[1] + 1);
+  const { at, up, x0, y0 } = scene(record), ew = at(x0 + 1, y0), ns = at(x0, y0 + 1);
   // The tall dark pole, white near its foot for bills, and the pale one with six arms.
   pole(kit, at(-310.62, -580.85), up(-51.3), up(-34.35), { thick: 0.34, skin: "timber/pile", arms: [{ down: 0.35, half: 0.95, way: ew }] });
   pole(kit, at(-311.1, -572.6), up(-51.3), up(-35.95), { thick: 0.27, skin: "plain/tan", arms: [0.12, 0.51, 0.9, 1.29, 1.68].map((down) => ({ down, half: 1.22, way: ew })), pins: 4 });
@@ -983,7 +984,7 @@ register("mill-street-north-walk", (kit, record) => {
 // a clock on an arm, the signs of a music store and of the searchers of records, a white lamp, a booth and three steps.
 // Measured in DU, DV and DW.
 register("mill-street-bank-walk", (kit, record) => {
-  const { at, up } = scene(record), [x0, y0] = record.at, ns = at(x0, y0 + 1), bill = record.bills?.nellie ?? 1887.1;
+  const { at, up, x0, y0 } = scene(record), ns = at(x0, y0 + 1), bill = record.bills?.nellie ?? 1887.1;
   // EC and DZ are without this pole.
   kit.during(1885, 1888.3, () => pole(kit, at(-325.4, -591.2), up(-51.5), up(-42.3), { thick: 0.24, skin: "plain/tan", arms: [0.15, 0.5, 0.85, 1.2, 1.55, 1.9].map((down) => ({ down, half: 0.75, way: ns })), pins: 3 }));
   const board = (a, b, z0, z1, skin, thick = 0.05) => {
@@ -1077,7 +1078,7 @@ register("mill-street-cherry-shelters", (kit, record) => {
   const { at, up } = scene(record);
   shelter(kit, at(-308.2, -498.4), at(-308.2, -483), up(-45.6), { out: 3, posts: [0.3, 5.2, 10.2, 15.1] });
   shelter(kit, at(-302, -496), at(-308.2, -496), up(-45.6), { out: 2.6, posts: [0.3, 5.9] });
-  shelter(kit, at(-332, -505), at(-332, -512.4), up(-45.4), { out: 3.2, posts: [0.3, 3.7, 7.1] });
+  shelter(kit, at(-330.1, -505), at(-330.1, -512.4), up(-45.4), { out: 3.2, posts: [0.3, 3.7, 7.1] });
 });
 
 // The three wooden stores on the ground of Front Street 56 to 58 before its brick row, from IQ. The first has
@@ -1233,7 +1234,7 @@ register("mill-street-columbia-corner", (kit, record) => {
 // The long row between Columbia and Marion Street: one low front, one flat roof and a roof of planks over the
 // walk. IQ has the top of the front level from end to end.
 register("mill-street-colman-row", (kit, record) => {
-  const { at, up } = scene(record), S = -400, N = -335.8, B = -343.5, X = (y) => -328.7 + (0.7 * (y - S)) / (N - S), wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards" };
+  const { at, up } = scene(record), S = -400, N = -335.8, B = -343.5, X = (y) => -328 + (1.4 * (y - S)) / (N - S), wood = { on: "clapboard", paint: "white", trim: "white", foot: "boards" };
   const plain = kit.facade({ ...wood, storeys: 1, bays: 0, window: "none" }), side = kit.facade({ ...wood, paint: "weathered", storeys: 1, bays: 0, window: "none" });
   const a = at(X(S), S), b = at(X(N), N), c = at(B, N), d = at(B, S), top = up(-41.15), roof = up(-42.3), low = 3.4, l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b);
   storefront(kit, a, b, low, "white", "brown", 18, 3);
