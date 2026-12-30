@@ -231,7 +231,7 @@ def wharf(main):
     from seattle.builders import coal_wharf
     line, start = Track(main), YARDS['pike']['kip'][0]
     return [line.at(start), *(p for p, s in zip(line.points, line.arc) if s > start+1),
-            *((x, y, z+.1) for x, y, z in coal_wharf.INCLINE[1:]), (*coal_wharf.END, coal_wharf.TRACK+.1)]
+            *((x, y, z+.1) for x, y, z in coal_wharf.INCLINE[2:]), (*coal_wharf.END, coal_wharf.TRACK+.1)]
 
 
 def routes(coal, lake, woods, street, ground):

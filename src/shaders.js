@@ -90,13 +90,15 @@ void main(){
  if(!present(length(vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at),k)||(k>=52&&k<=55)||(k==49&&props.w>99.5))discard;
  gl_FragColor=vec4(0.);
 }`;
-// What casts a shadow: walls, ground and leaves, but no water and no fence that stands in
-// for a nearer one.
+// Is this a blade of long grass? See blade() in seattle/trees.py.
+const blade = `k>=37&&k<=40&&int(props.y+.5)%16==5`;
+// What casts a shadow: walls, ground and leaves, but no water, no blade of grass and no fence
+// that stands in for a nearer one.
 export const cast = `
 ` + grain + presence + cardGLSL + `
 void main(){
  int k;
- if(!present(1.e5,k)||k==54||k==55||k==49)discard;
+ if(!present(1.e5,k)||k==54||k==55||k==49||(${blade}))discard;
  if(k==52||k==53){
   int look=int(props.w+.5);
   vec2 uv=vec2((float(look%8)+props.y/255.)*.125,props.z/255.);
@@ -168,6 +170,10 @@ void main(){
   // Crown cards on the grove branches omit the atlas trunk below the fork.
   if(k==52?leaves.a<.36:leaves.a<.38||(at.y< -777. && at.x> -472. && at.z> -48. && props.z<67.))discard;
  }
+ // A blade of long grass has the light of the ground around it. By its own face, which
+ // stands upright, it would be a dark spike.
+ bool blade=${blade};
+ if(blade)n=vec3(0.,0.,1.);
  float shade=props.w/31.;
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
  vec3 paint=palette[min(k,47)];
@@ -181,9 +187,8 @@ void main(){
   float mine=float(mark/16)/15.;
   // The paint is that of the day, and a leaf has its colour in the dusk.
   const vec3 DIM=vec3(.33,.36,.44);
-  if(kind==5)paint*=sward(grit);
-  else if(kind>5)paint*=1.9;
-  else if(kind<5){
+  if(kind>5)paint*=1.9;
+  else if(!blade){
    vec4 p=phase(kind-1,mine);
    float rank=props.z/255.;
    paint=(rank<p.z*.9?BLOSSOM:leafColour(paint*DIM,kind-1,mine,p,rank))/DIM;
@@ -445,6 +450,7 @@ void main(){
  if(k==49){
    col=grass(unevenness(),grit);
  }
+ if(blade)col=stalk((props.w-19.)/12.);
  if(at.y < -755. && at.y >= -944. && at.x > -192. && at.x < -62.){
    // Pale paint, greyed fence boards and the wash on the north line.
    if(k==2 || k==4)col*=1.44;
@@ -770,7 +776,7 @@ void main(){
   float sunlit=sunlitAt(vec3(at.x,at.z,-at.y),leaf?beamWay:to);
   if(leaf)to=normalize(beamWay*.8+vec3(0.,.6,0.)+to*.4);
   col=max(vec3(0.),col-glow);
-  if(ground||(k>=48&&k<=51)||k==62||k==63)col=dried(col);
+  if(ground||blade||(k>=48&&k<=51)||k==62||k==63)col=dried(col);
   if(lying>0.){
    if(leaf)col=mix(col,SNOW*.6,.6*lying*smoothstep(.45,.8,grit));
    else if(k!=49&&k!=54&&k!=55)col=snowed(col,vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));

@@ -258,8 +258,8 @@ class Streets:
   for name,side,q,x,y in [('Second',1,299.16,-195.69,299.16),('Second',1,273.48,-198.04,273.48),('Third',1,161.42,-98.55,161.42),('Pike',1,-228.39,-228.39,324.9),('Second',-1,390,-231,390),('Second',1,512,-198,512)]:
    self.boards(*self.edge(name,side,q,WALK+.69),x,y,1.26)
  def verges(self):
-  # Weed clumps, flattened grass and small pieces of crushed stone.
-  # Planks, entrances, drive openings and cross streets stay clear.
+  # Long grass between the wheel tracks and the walks. The roadway, planks,
+  # entrances, drive openings and cross streets stay clear.
   t=self.t;t.rotate();r=Random(187814)
   t.owners.start('ground')
   for name,a,b in [('Second',66,525),('Third',65,430),('Pike',-300,-48),('Pine',-294,-90),('Union',-280,-68),('Cherry',-206,-36),('Second',-305,-238),('Third',-212,-98)]:
@@ -278,11 +278,8 @@ class Streets:
      for m in range(3):
       angle=r.uniform(0,6.28)
       dx,dy=.024*cos(angle),.024*sin(angle)
-      t.face(49,(X-dx,Y-dy,z-.024),(X+dx,Y+dy,z-.022),(X-dy*2,Y+dx*2,z+h))
-    X,Y=self.edge(name,side,station,r.uniform(.48,3.51))
-    t.chunk(X,Y,2)
-    z=t.land(X,Y);g=r.uniform(.035,.143)
-    p=[(X+cos(i*1.57)*g,Y+sin(i*1.57)*g*.7,z-.019) for i in range(4)]
-    for i in range(4):t.face(0,p[i-1],p[i],(X+.13*g,Y,z+g*.41),ao=20)
+      if not trees.travelled(X,Y,1.5):trees.blade(t,38,X+dx,Y+dy,z-.023,(X-dy*2,Y+dx*2,z+h))
+    # The numbers of a stone in the roadway. grains() in src/grass.js draws the stones now.
+    r.uniform(.48,3.51);r.uniform(.035,.143)
   t.owners.stop()
   t.chunk()
