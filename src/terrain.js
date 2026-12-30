@@ -1,4 +1,6 @@
 // Campus coordinates are in metres, with height along the third axis.
+import { lives } from "./lives.js";
+
 export const starts = [
   [-116, -13.08, -0.126, 0.331, "Front steps"],
   [-94.9, -43, 1.306, 0.278, "Side veranda"],
@@ -16,11 +18,12 @@ export const buildings = [
   [-5.5, -84, 2.6, -73.8],
   [50.8, -30.9, 59.3, -14.3],
 ];
+// The fifth names the thing of data/chronology/things.json that the fence goes with.
 export const fences = [
   [-67, 9, -67, -45],
   [-67, 18, -67, 76],
   [-67, -45, -18, -45],
-  [-12, -45, 99, -45],
+  [-12, -45, 99, -45, "fence:campus:seneca"],
   [-7, -53, -7, -76],
   [-7, -53, 17, -53],
   [-19, -53, -19, -95],
@@ -31,10 +34,10 @@ export const fences = [
   [-10, 25, 17, 25],
   [24, 25, 33, 25],
   [52, 25, 86, 25],
-  [34, -13, 34, -41],
-  [34, -41, 77, -41],
-  [34, -13, 46, -13],
-  [63, -13, 77, -13],
+  [34, -13, 34, -41, "fence:campus:paddock"],
+  [34, -41, 77, -41, "fence:campus:paddock"],
+  [34, -13, 46, -13, "fence:campus:paddock"],
+  [63, -13, 77, -13, "fence:campus:paddock"],
   [17, -55, 17, -108],
 ];
 const clamp = (a, b, c) => Math.min(c, Math.max(b, a));
@@ -108,7 +111,7 @@ export function makeTerrain(land, woods) {
   // Broad phase in 5 metre tiles. Expand obstacles by the walker's radius.
   const tile = (x, y) => Math.floor(x / 5) * 1000 + Math.floor(y / 5);
   const grid = new Map();
-  function block(x, y, u, v, pad = 0.326) {
+  function block(x, y, u, v, pad = 0.326, thing = null) {
     const a = Math.min(x, u) - pad,
       b = Math.min(y, v) - pad,
       c = Math.max(x, u) + pad,
@@ -117,10 +120,10 @@ export function makeTerrain(land, woods) {
       for (let j = Math.floor(b / 5); j <= Math.floor(d / 5); j++) {
         const id = i * 1000 + j;
         if (!grid.has(id)) grid.set(id, []);
-        grid.get(id).push([a, b, c, d]);
+        grid.get(id).push([a, b, c, d, thing]);
       }
   }
-  for (const b of [...buildings, ...fences]) block(...b);
+  for (const [x, y, u, v, thing] of [...buildings, ...fences]) block(x, y, u, v, undefined, thing);
   // The Blender campus had a backdrop across Third. Keep a few groups
   // behind the property lines and plant them on the interpolated ground.
   woods = woods.filter(([kind]) => kind !== "Fir skyline");
@@ -149,11 +152,12 @@ export function makeTerrain(land, woods) {
   block(west, south, east + 0.4, south + 0.42);
   block(east, south, east + 0.4, 4);
   block(west, north, east, north);
-  function valid(x, y) {
+  function valid(x, y, ever = false) {
     if (y >= 115 || x >= 109) return false;
     const list = grid.get(tile(x, y));
     if (list)
-      for (const [a, b, c, d] of list) if (x >= a && x <= c && y >= b && y <= d) return false;
+      for (const [a, b, c, d, thing] of list)
+        if (x >= a && x <= c && y >= b && y <= d && (!thing || (!ever && lives.alive(lives.number(thing))))) return false;
     return true;
   }
   function clear(x, y, a, b) {
@@ -181,7 +185,8 @@ export function makeTerrain(land, woods) {
       edges = new Uint8Array(count);
       for (let i = 0; i < count; i++) {
         const [u, v] = pos(i);
-        if (valid(u, v)) edges[i] = 1;
+        // A fence that goes one day is looked at again in clear().
+        if (valid(u, v, true)) edges[i] = 1;
       }
     }
     const src = index(x, y),

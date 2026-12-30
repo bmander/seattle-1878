@@ -13,14 +13,25 @@ import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, surface, windowStyle } from "./styl
 export const packYear = (y) => Math.max(0, Math.min(65535, Math.round((y - 1850) * 1000)));
 
 const f = (v) => (Number.isInteger(v) ? v + "." : String(v));
-const vec = (list) => `vec${list.length}(${list.map(f).join(",")})`;
-const table = (name, rows) => `const vec${rows[0].length} ${name}[${rows.length}]=vec${rows[0].length}[${rows.length}](${rows.map(vec).join(",")});\n`;
-const all = Object.values(WINDOWS);
-const tables =
-  table("PAINTED", Object.values(PAINTS)) +
-  table("WINA", all.map((q) => [q.w, q.h, q.sill, q.head])) +
-  table("WINB", all.map((q) => [q.group, q.gap, q.casing, q.deep])) +
-  table("WINC", all.map((q) => [q.across, q.up, q.hood, q.kind]));
+// The paints, and below them what each window is, a row for each four numbers. They lie in a texture and
+// not in the text of the shader. As tables of constants they took most of what a graphics card promises
+// for all constants and uniforms together, and more with every new window. One that takes no more draws
+// none of these houses, without a word. See test/check-textures.mjs.
+const all = Object.values(WINDOWS), WIDE = Math.max(all.length, Object.keys(PAINTS).length);
+const ROWS = [
+  Object.values(PAINTS),
+  all.map((q) => [q.w, q.h, q.sill, q.head]),
+  all.map((q) => [q.group, q.gap, q.casing, q.deep]),
+  all.map((q) => [q.across, q.up, q.hood, q.kind]),
+];
+const vocabulary = new T.DataTexture(new Float32Array(4 * WIDE * ROWS.length), WIDE, ROWS.length, T.RGBAFormat, T.FloatType);
+ROWS.forEach((row, j) => row.forEach((list, i) => vocabulary.image.data.set(list, 4 * (j * WIDE + i))));
+vocabulary.needsUpdate = true;
+const tables = `
+uniform highp sampler2D vocabulary;
+vec3 painted(int i){return texelFetch(vocabulary,ivec2(min(i,${Object.keys(PAINTS).length - 1}),0),0).rgb;}
+vec4 windowed(int i,int row){return texelFetch(vocabulary,ivec2(i,row),0);}
+`;
 const S = (name) => `${surface(name)}`;
 
 // Where a corner is at this tide. What floats is marked by a width below zero, see build.js. What was drawn to
@@ -249,7 +260,7 @@ void main(){
  vec2 q=wall.xy,fw=max(fwidth(q),vec2(1.e-4));
  float W=wall.z,H=wall.w,seed=kind.w,house=floor(seed/8.);
  int trimByte=int(kind.z+.5);
- vec3 paint=PAINTED[min(int(kind.y+.5),${Object.keys(PAINTS).length - 1})],trim=PAINTED[trimByte&31];
+ vec3 paint=painted(int(kind.y+.5)),trim=painted(trimByte&31);
  int foot=trimByte>>5;
  float ao=1.,relief=1.;
  // What is seen of a face is paint in the light of the dusk, share solid, and extra.
@@ -340,7 +351,7 @@ void main(){
   float brace=under(abs(fract((q.x+q.y*1.25)/9.6)-.5)*7.6-.09,fw.x)*.8*step(-3.6,q.y)*step(q.y,-.5);
   float cap=span(q.y,-.42,-.05,fw.y);
   paint=mix(paint*.045,paint*.34,far);
-  paint=mix(paint,PAINTED[min(int(kind.y+.5),${Object.keys(PAINTS).length - 1})]*round*(.8+.4*noise(vec2(q.x*9.,q.y*1.3))),max(f,max(brace*.7,cap)));
+  paint=mix(paint,painted(int(kind.y+.5))*round*(.8+.4*noise(vec2(q.x*9.,q.y*1.3))),max(f,max(brace*.7,cap)));
   paint*=1.-.5*smoothstep(-53.4,-54.6,at.z);
  }else{
   bool upright=W>0.;
@@ -358,9 +369,9 @@ void main(){
   }
   if(below){
    if(foot==0){skinned=${S("rubble")};paint=vec3(.2,.19,.18);}
-   else if(foot==1||foot==6){skinned=${S("brick")};paint=PAINTED[${Object.keys(PAINTS).indexOf("darkbrick")}];}
-   else if(foot==2){skinned=${S("boards")};paint=PAINTED[${Object.keys(PAINTS).indexOf("weathered")}]*.62;}
-   else if(foot==5){skinned=${S("crib")};paint=PAINTED[${Object.keys(PAINTS).indexOf("pile")}];}
+   else if(foot==1||foot==6){skinned=${S("brick")};paint=painted(${Object.keys(PAINTS).indexOf("darkbrick")});}
+   else if(foot==2){skinned=${S("boards")};paint=painted(${Object.keys(PAINTS).indexOf("weathered")})*.62;}
+   else if(foot==5){skinned=${S("crib")};paint=painted(${Object.keys(PAINTS).indexOf("pile")});}
    else if(foot==3||foot==4){skinned=${S("plain")};paint=vec3(.014);}
    if(foot<7)weather*=.8;
   }
@@ -434,7 +445,7 @@ void main(){
     }
    }else if(nb>.5&&!shopped&&!(ground==2&&k<float(mark))){
     int w=int((k>.5&&k>ns-1.5?plan.w:plan.z)+.5);
-    A=WINA[w];B=WINB[w];C=WINC[w];
+    A=windowed(w,1);B=windowed(w,2);C=windowed(w,3);
     float x=q.x-(i+.5)*cell;
     wagon=ground==4&&k<.5;arcade=ground==5&&k<.5;
     door=ground==3&&k<.5&&int(i+.5)==mark;
@@ -595,7 +606,7 @@ void main(){
       frame=max(frame,under(abs(g.x)-.02,fw.x)*step(bar,g.y));
       pane=glass(uv,n,V,phase,lit,1.,1.);
       if(lit>.5&&g.y<bar){vec2 b=p-slip*4.;pane*=.55+.6*hash(floor(b*vec2(3.1,2.)));}
-      body=PAINTED[${Object.keys(PAINTS).indexOf("bottle")}]*1.4;
+      body=painted(${Object.keys(PAINTS).indexOf("bottle")})*1.4;
      }else if(C.w>.5&&C.w<1.5){
       // Iron shutters, a few of them open.
       body=vec3(.075,.07,.068)*(1.+.3*noise(q*3.));
@@ -706,6 +717,7 @@ export function facade(uniforms = {}, screens = true) {
       now: { value: 40950 },
       visibility: { value: 0 },
       glyphs: { value: null },
+      vocabulary: { value: vocabulary },
       seaPass: { value: 0 },
       ...tide,
       ...headlamp,

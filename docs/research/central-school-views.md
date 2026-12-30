@@ -71,9 +71,9 @@ Neither has a survey in Viewfinder. `seattle/fits/fit_union_and_cupola.py` solve
 mark is off.
 
 **IN** looks from the cupola of the University over Fourth and Seneca to Providence Hospital and the wooden
-Central School. The back of the print says 1887. The school and the hospital give the camera, and it comes out at the height of
-the cupola, so it is held to it. The marks are off by 1.6 px at 900 wide. The corners of the near houses on the map of
-1888 are off by up to 15 px, which is 0.8 m on the ground.
+Central School. The back of the print says 1887. The camera is solved together with the boxes of nine near houses, so that a wrong place on the
+map cannot bend it. It comes out at [-0.66, -2.64], z 15.45, which is known to 1.5 m across and 0.4 m in height. The marks are off by 2.2 px at 900 wide.
+The feet of the fences then fall on the line of the lots on Seneca to 0.5 m. An earlier fit held the camera 1.2 m higher and had 1.6 px on fewer marks.
 
 **IM** is by Walter Davis, who took it for Charles Louch, the grocer at 1412 to 1416 Front. It looks up Union Street from
 the west side of Front, from about [-328, 272] at z -9.4, over the roof of the grocery. The towers and the cupola fix the direction. The house
@@ -84,22 +84,42 @@ The library dates IM about 1885. That is too early, since the hospital has the g
 speaks of the hams of 1888. The first Central School should stand clear in the sky and is not there, so the
 view is later than the fire of April 10, 1888. The slide was coloured by hand, so its colours are not used.
 
-What was drawn from IN: the outhouse UN0496, and round it a whitewashed fence on Seneca and rough boards along the alley, which grow
-from 1.5 m to 3 m toward the stable.
+### What was drawn from IN
 
-### Houses of other parts, measured in IN and not changed
+`src/later/landmarks/seneca-fifth.js` has the models of the houses and `judkins-hospital.js` that of the hospital. Heights in metres of the scene.
+The other sides and most colours are guesses, and each record names its own.
 
-They are given for whoever works on them. Heights in metres of the scene.
-
-| record | ground | eave | ridge | what IN shows |
+| record | floor | eave | ridge | what IN shows |
 |---|---|---|---|---|
-| S1243, Seneca east of the alley | 3.1 | 8.2 | 12.4 | One and a half storeys. Gable to Seneca with two windows over a porch with a hipped roof. On the west a gable with an arched window, peak at y -56.3 and z 10.5, over a square bay with a cornice. A low part with a door at the back. Chimney on the ridge. The scene draws one storey. |
-| UN0505, stable on the alley | 3.0 | 6.1 | 10.6 | Ridge along Seneca, dark shingles, a small square window in the white west gable. The scene draws a low house. |
-| S1244, Fifth and Spring | 5.3 | 8.5 | 12.1 | A low front with a flat roof, and a gable with two windows behind it. |
-| UN0538, 1108 Fifth | | 8.5 | 11.8 | The roof comes down over a porch on the west and south, with a gable and a small window over it on the west. |
-| UN0546, 1102 Fifth | 6.8 | 13.9 | 15.6 | A low hipped roof. The west front has a bay of two storeys on the south, and a porch with a balcony beside it. The scene draws a gable. |
+| VZ0007, 417 Seneca | 3.0 | 7.4 | 11.6 | Gable to Seneca with two windows over a porch with a hipped roof. On the west a gable with an arched window over a square bay. A low part with a door at the back. It takes the place of S1243, which is one storey and too low. |
+| VZ0008, 422 Spring | 4.6 | 8.5 | 11.7 | A low front with a flat roof, a bay and a porch, and a gable with two windows behind it. It takes the place of S1244. |
+| UN0505, stable of 417 Seneca | 2.2 | 5.6 | 10.0 | A steep dark roof, a white west gable with a small square window, and a low shed with a lattice. |
+| UN0534, stable on the alley | 3.0 | 5.9 | 8.1 | Only its ridge, with a strip of lattice, over the nearer stable. |
+| UN0529, wood house on Fifth | 4.4 | 8.1 | 10.6 | Its gable and pale roof behind the ridge of 417 Seneca. |
+| UN0538, 1108 Fifth | 6.5 | 8.0 | 11.1 | The roof runs down over a porch, with a white gable to the street. |
+| UN0546, 1102 Fifth | 6.35 | 13.4 | 14.9 | Two tall storeys under a low hipped roof, a bay up both floors, and a balcony over the door. |
+| UN0690, Fifth and Spring | 3.85 | 7.8 | 11.5 | A white gable of two storeys to Spring with hooded windows. |
+| UN0706, 1005 Fifth | 2.8 | 5.7 | 7.8 | A small white gable to the west and a long roof over the west rooms. |
+| UN0721, 426 Madison | 1.35 | 8.3 | 9.7 | Two storeys under a low hipped roof, two tall chimneys, one window high in the north wall, and a porch with square posts on the west. |
+| UN0708, in the yard of the hospital | 11.2 | 17.2 | 19.0 | A white house with a hipped roof, over the roof of 1102 Fifth. |
+| UN0692, bird house | 12.0 | 15.7 | 17.7 | Eight sides, white, with a pointed roof. |
+| FH0376, Ninth and Columbia | 35.6 | 39.2 | 43.1 | A white gable on the brow of the hill, 620 m away. |
+| FH0391, 711 Ninth | 35.0 | 36.4 | 39.0 | A dark roof beside it. It is drawn a metre too high, since the ground of the scene stands higher than in IN. |
+| LH0020, Providence Hospital | 7.0 | | | White walls, galleries on the north side, dormers, two domed towers and the great tower with its curved spire. |
 
-The north side of the hospital has open galleries on three floors.
+**The ground.** Seneca and Fifth are earth and grass here, with one narrow walk of planks before 417 Seneca. The planked streets of the map of 1893 now
+start in 1889, which is a guess. Low pickets run
+east from the corner of the alley, then white boards, then high dark ones. Boards line both sides of the alley. West of it is a low
+whitewashed fence. White boards close the ground of the cottages on Fifth and that of the hospital on Spring. The fences are in
+`data/later/ground/fences.json` and `yards-central-school.json`. A fir as high as the house stands on the campus side of Seneca, and bare fruit
+trees fill the garden to the east. Each of the two poles has a
+second one that is a guess.
+Two rail fences that the model of the campus had along the north side of Seneca are not in the picture. They now go in 1886, a guess.
+
+**Not there yet.** The map of 1888 has a tank house with eight sides on Spring, UN0701. IN shows bare slope where it would stand, so it was built after the picture.
+
+**Not done.** The steam laundry, UN0703, still has the plan of 1893. The hospital hides it in IN. The other
+houses on the hill behind the school are not measured.
 
 ### What IM shows of its foreground
 

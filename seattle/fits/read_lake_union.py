@@ -22,7 +22,7 @@ def store(changed):
         r['model'] = 'lake-union-'+i.lower()
         if picks[i].get('draw') is False:
             del r['model']
-        r['sources'] = ['docs/research/lake-union.md' if s.endswith('denny-hotel-east.md') else s for s in r['sources']]
+        r['sources'] = list(dict.fromkeys('docs/research/lake-union.md' if s.endswith('denny-hotel-east.md') else s for s in r['sources']))
         r['evidence']['place'] = 'photograph'
         r.setdefault('guessed', [f"The sides away from the camera of {picks[i]['photo']}, and the colours"])
     _store(changed)

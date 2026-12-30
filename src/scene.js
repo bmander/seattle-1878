@@ -308,6 +308,7 @@ export function* paint(canvas) {
   yield;
   const field = yield* streets();
   const material = new T.ShaderMaterial({
+    name: "Town",
     vertexShader: vertex,
     fragmentShader: fragment,
     defines: off("shader") ? { THOROUGH: 1 } : {},

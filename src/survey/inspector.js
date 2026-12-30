@@ -5,13 +5,11 @@ import { metres } from "../maths.js";
 import { sourceName } from "./sources.js";
 import { chapter, el, researchPanel, sourceLink, dates } from "./researchPanel.js";
 import { pathOf } from "./silhouette.js";
-import { distanceTo } from "./sightedBy.js";
+import { distanceTo, lifeOf } from "./sightedBy.js";
 import { mapsPanel } from "./mapsPanel.js";
 import { SUMMER as FIRST, LAST, lifeWords, span } from "../time.js";
 
 // When it stood, in words. Each end is a button that takes the walk there.
-// A record of the later town carries its dates itself.
-export const lifeOf = (site) => site.later?.why || site.later?.built ? site.later : site.life;
 function years(life, goTo) {
   const row = el("div", "lifeEnds"), { built, gone } = lifeWords(life), [start, end] = span(life);
   const add = (text, year, hint) => {
