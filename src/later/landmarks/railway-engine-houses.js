@@ -145,8 +145,9 @@ register("king-street-locomotive-house", (kit, record) => {
   const out = 7.95 + b;
   pierced(kit, [l, end], [l, b], () => west, f, [{ x: out - 9, wide: 2.9, high: 3.12, none: true }], { trim: "white" });
   pierced(kit, path[2], path[3], (x) => body(l - x), f, [], { bends: [l] });
-  // Five stalls 3.8 m apart, and the way through the warehouse for cars.
-  pierced(kit, path[3], path[0], () => east, f, [1.95, 5.75, 9.55, 13.35, 17.15].map((v) => ({ x: d - v, wide: NARROW.wide, high })).concat({ x: d - out, wide: 2.9, high }), { trim: "white" });
+  // Five stalls 3.8 m apart, and the way through the warehouse for cars. The tracks come in on a curve from the
+  // turntable, so the doorways stand 0.25 m to the south of the stalls.
+  pierced(kit, path[3], path[0], () => east, f, [1.95, 5.75, 9.55, 13.35, 17.15].map((v) => ({ x: d - v - 0.25, wide: NARROW.wide, high })).concat({ x: d - out, wide: 2.9, high }), { trim: "white" });
   // The slopes: the flat one to the stalls, that of JX to the west, and the longer one over the wide north end.
   const o = 0.35, e = (u, h) => [u, h], slope = (p, q, v0, v1) => kit.plane([[...p.slice(0, 1), v0, p[1]], [...p.slice(0, 1), v1, p[1]], [q[0], v1, q[1]], [q[0], v0, q[1]]], "roof/shingle");
   slope(e(-l - o, roof(-l - o)), e(0, top), -b - o, b + o);
@@ -181,10 +182,11 @@ register("king-street-locomotive-house", (kit, record) => {
   bench(kit, [wide - 0.9, -b + 0.8, wide - 0.2, -b + 6.4]);
 });
 
-// A house of one stall. The doorway is in the front, right to its middle unless off says how far from it.
-function single(kit, { size: [w, d], wall, rise, off = 0, long, room = STANDARD, louvre = true, back = 2, sides = 4, paint = "weathered" }) {
+// A house of one stall. The doorway is in the front, in its middle unless off says how far from it. skew moves
+// the doorway alone, for a track that comes in on a curve.
+function single(kit, { size: [w, d], wall, rise, off = 0, skew = 0, long, room = STANDARD, louvre = true, back = 2, sides = 4, paint = "weathered" }) {
   const l = w / 2, b = d / 2, path = corners([-l, -b, l, b]), f = boards(kit, paint), high = RAIL + room.high, gable = (x) => wall + rise * (1 - Math.abs(x - l) / l), m = { bends: [l] };
-  pierced(kit, path[0], path[1], gable, f, [{ x: l + off, wide: room.wide, high }], m);
+  pierced(kit, path[0], path[1], gable, f, [{ x: l + off + skew, wide: room.wide, high }], m);
   pierced(kit, path[1], path[2], () => wall, f);
   pierced(kit, path[2], path[3], gable, f, [], m);
   pierced(kit, path[3], path[0], () => wall, f);
@@ -203,7 +205,7 @@ function single(kit, { size: [w, d], wall, rise, off = 0, long, room = STANDARD,
   jack(kit, [off, -b + long - 4.2], gable(l + off));
   bench(kit, [-l + 0.3, b - 4.6, -l + 1.0, b - 0.6]);
 }
-register("railway-engine-house-1888", (kit, record, { q }) => { onDeck(kit); single(kit, { size: [q.w, q.d], wall: 5.3, rise: 2.2, long: 16.4 }); });
+register("railway-engine-house-1888", (kit, record, { q }) => { onDeck(kit); single(kit, { size: [q.w, q.d], wall: 5.3, rise: 2.2, skew: -0.25, long: 16.4 }); });
 
 // The house at Weller Street, a five sided plan: its south end is cut to a point beside the tracks. The sand house leans on its north side.
 register("railway-engine-house-1893", (kit, record, plan) => {
@@ -212,7 +214,7 @@ register("railway-engine-house-1893", (kit, record, plan) => {
   // The ridge runs from the doorway to the point of the plan.
   const n = ring.length, [a, b] = ring, head = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], low = ring[3], long = hypot(b[0] - a[0], b[1] - a[1]), top = max(wall, high + 0.25);
   const eave = (x) => top + rise * (1 - Math.abs(2 * x / long - 1));
-  pierced(kit, a, b, eave, f, [{ x: 2.78, wide: STANDARD.wide, high }], { bends: [long / 2] });
+  pierced(kit, a, b, eave, f, [{ x: 3.1, wide: 4.1, high }], { bends: [long / 2] });
   for (let i = 1; i < n; i++) {
     const p = ring[i], q = ring[(i + 1) % n], m = hypot(q[0] - p[0], q[1] - p[1]);
     pierced(kit, p, q, () => top, f);
@@ -225,10 +227,10 @@ register("railway-engine-house-1893", (kit, record, plan) => {
   kit.fine(() => ring.forEach((p, i) => { const q = ring[(i + 1) % n]; if (i) kit.bar(kit.onWall(p, q), 0, hypot(q[0] - p[0], q[1] - p[1]), top - 0.16, top + 0.04, 0.1, "plain/weathered"); }));
   planks(kit, ring);
   const u = a[0] + 2.78, v = a[1];
-  pit(kit, [u, v + 1.5], [u, v + 10.4], STANDARD);
+  pit(kit, [u + 0.4, v + 1.5], [u + 0.05, v + 10.4], STANDARD);
   jack(kit, [u, v + 8.2], top + rise * 0.55);
   // The sand house on its north side, a bin of planks under a slope of its own.
-  const here = mapped(record), sand = [[-542.3, -997.7], [-543.8, -992], [-547.5, -993], [-545.9, -998.7]].map((p) => here(...p)), tall = [3.4, 2.7, 2.7, 3.4];
+  const here = mapped(record), sand = [[-542.85, -997.85], [-544.35, -992.15], [-547.5, -993], [-545.9, -998.7]].map((p) => here(...p)), tall = [3.4, 2.7, 2.7, 3.4];
   sand.forEach((p, i) => { const j = (i + 1) % 4, s = sand[j], m = hypot(s[0] - p[0], s[1] - p[1]); kit.wall(p, s, tall[i], f, { top: [[m, tall[j]], [0, tall[i]]] }); });
   kit.plane(sand.map((p, i) => [...p, tall[i] + 0.04]), "roof/shingle");
   const [us, vs] = [sand.map((p) => p[0]), sand.map((p) => p[1])];
@@ -290,7 +292,7 @@ register("railway-car-shop", (kit, record) => {
   windows(kit, [x - a / 2, e], t, [3.5, 15.5, 19.5, 23.5], { w: 1.5, h: 1.5 });
   // The track runs in here.
   const v = 1.54;
-  pierced(kit, t, p, gable(e), f, [{ x: e - v, wide: NARROW.wide, high: door }], { bends: [e] });
+  pierced(kit, t, p, gable(e), f, [{ x: e - v - 0.25, wide: NARROW.wide, high: door }], { bends: [e] });
   // The wing, open to the shop.
   pierced(kit, [x + a / 2, e], [x + a / 2, back], () => high, f);
   pierced(kit, [x + a / 2, back], [x - a / 2, back], (q) => high + 2.9 * (1 - Math.abs(q - a / 2) / (a / 2)), f, [{ x: a / 2, wide: 4, high: 3 }], { bends: [a / 2] });

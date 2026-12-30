@@ -12,14 +12,14 @@ Seven houses at the foot of King Street and Weller Street had tracks that ran up
 | TF0018 | locomotive house on Weller Street | 1887.6 to the fire | one, standard, into the middle of the north end | 3.6 wide, 4.9 high |
 | TF0044 | car shop of the Columbia & Puget Sound | 1883.8 to the fire | one, narrow, into the north-west gable, 1.5 beside its middle | 3.2 wide, 4.4 high |
 | PS0995 | round house of the Columbia & Puget Sound | from 1889.9 | eleven, narrow, 9.3 degrees apart, from the turntable at -438.1, -1026.9 | 3.0 wide, 4.4 high |
-| TF0013 | round house and sand house, 120 Weller | from 1890.1 | one, standard, into the north side past the sand house | 3.6 wide, 4.9 high |
+| TF0013 | round house and sand house, 120 Weller | from 1890.1 | one, standard, into the north side past the sand house | 4.1 wide, 4.9 high |
 | TF0046 | machine shop of the Columbia & Puget Sound | 1883.8 to the fire | one, narrow, into the north end of the west side | 3.2 wide, 4.4 high |
 | PS0890 | car and machine shops of the Columbia & Puget Sound | from 1889.8 | one, narrow, into the west side near King Street | 3.2 wide, 4.4 high |
 | NS1062 | engine house at Interbay, Seattle, Lake Shore & Eastern | from 1890.3 | one, standard, from the turntable into the west end | 3.6 wide, 4.9 high |
 
-The doorways are read off the maps and good to 0.3 m. Bearings are in degrees counterclockwise from the east, and give the way in.
+The table has the line of each stall where it meets the outer face of the wall. It is read off the maps and good to 0.3 m. Bearings are in degrees counterclockwise from the east, and give the way in. The tracks of XF0007, TF0018, TF0013 and TF0044 come in on a curve, so there the doorway itself stands 0.25 to 0.35 to the side from which they come.
 
-| House | Middle of the doorway | Bearing | Rails end |
+| House | At the doorway | Bearing | Rails end |
 | --- | --- | ---: | --- |
 | XF0007, stall 1 | -441.77, -997.10 | 147.3 | 11.3 inside |
 | XF0007, stall 2 | -443.83, -1000.30 | 147.3 | 11.3 inside |

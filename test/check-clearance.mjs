@@ -131,6 +131,7 @@ await check("the houses of the later town", () => {
   const { records: houses } = gather("data/later/records/", modelNames()), finds = new Finds(), kit = new Kit(new Sink(1 << 14));
   const reach = (e) => e.reach + 12;
   let asked = 0;
+  const shut = [];
   for (const e of survey(houses, height)) {
     const { x, y } = e.q, r = reach(e), pieces = [...near([x - r, y - r, x + r, y + r])].filter(({ track }) => min(track.end, e.life[1]) - max(track.start, e.life[0]) > 0.02);
     if (!pieces.length) continue;
@@ -146,8 +147,14 @@ await check("the houses of the later town", () => {
         for (const s of near([min(tri[0][0], tri[1][0], tri[2][0]), min(tri[0][1], tri[1][1], tri[2][1]), max(tri[0][0], tri[1][0], tri[2][0]), max(tri[0][1], tri[1][1], tri[2][1])])) finds.add(e.r.id, e.r.name, s, within(tri, s), start, end);
       }
     }
+    // In a house that stands open nobody who rides on an engine is stopped by a wall.
+    if (e.r.open && marks.has(e.r.id)) for (const s of pieces) for (let a = 0; a < s.long; a += 0.5) {
+      const dx = s.x + s.u * a - x, dy = s.y + s.v * a - y, u = dx * e.q.c + dy * e.q.s, v = dy * e.q.c - dx * e.q.s;
+      if (e.solids?.some(([m, n, w, d]) => Math.abs(u - m) < w / 2 + 1.2 && Math.abs(v - n) < d / 2 + 1.2)) { shut.push(`${e.r.id} on ${s.track.id} at ${(s.x + s.u * a).toFixed(1)}, ${(s.y + s.v * a).toFixed(1)}`); break; }
+    }
   }
   assert(asked > 100, "Hardly a house near a track");
+  assert(!shut.length, "Closed to an engine: " + shut.join("; "));
   finds.tell(({ id }) => marks.has(id));
   const found = new Set([...finds.all.values()].map((f) => f.id));
   for (const id of marks.keys()) if (!found.has(id) && loud) console.log(`${id} is marked, and no track meets a wall of it`);
