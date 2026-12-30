@@ -92,14 +92,12 @@ await check("the Seattle leaves her coaches, and fetches the empties from the no
   log("left", left.toFixed(1), "road", seattle.road.path.parts.map((p) => network.tracks[p.track].id).join(), seattle.road.halt.map((h) => h.kind).join(), "marks", seattle.road.marks.map((m) => m.sw.id + " " + (m.s - loco.s).toFixed()).join(", "));
   go(seattle, -1, () => on(seattle) === "mines" && seattle.road.here.u > 416, 400, 1.6);
   assert.equal(network.throw(sw("mines", "siding")), null, "the last coach is clear of the switch");
-  // Over the switch of the through track, then up it, and by the link to the north track.
-  log(seattle.road.path.parts.map((p) => network.tracks[p.track].id).join(), JSON.stringify(seattle.road.here), seattle.road.halt.map((h) => h.kind).join());
-  assert.equal(network.throw(sw("mines", "through")), null);
-  assert.equal(network.throw(sw("through", "link")), null);
-  assert.equal(network.throw(sw("north", "link")), null);
-  log(seattle.road.path.parts.map((p) => network.tracks[p.track].id).join());
-  go(seattle, 1, (d) => d.before.length > 0, 600, 1.4);
-  assert.deepEqual([loco.before.length, loco.before[0].kind, on(seattle)], [4, "coal", "north"]);
+  // The through track leaves the main line toward the hill. So she runs past its switch toward the wharf, and backs in.
+  assert.equal(network.throw(sw("mines", "ladder")), null);
+  go(seattle, 1, () => seattle.road.here.u < 385, 400, 1.6);
+  for (const pair of [["mines", "through"], ["through", "link"], ["north", "link"]]) assert.equal(network.throw(sw(...pair)), null, pair.join());
+  go(seattle, -1, (d) => d.behind.length > 0, 600, 1.4);
+  assert.deepEqual([loco.behind.length, loco.behind[0].kind, on(seattle)], [4, "coal", "north"]);
 });
 await check("the Denny turns on the table", () => {
   const y = yard(), { denny, seattle, go, network, track } = y, table = network.tables[0];
