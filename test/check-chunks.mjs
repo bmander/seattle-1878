@@ -68,12 +68,21 @@ function compare(name) {
   return [needed, sum];
 }
 const total = geometry.index.count / 3;
+// Once a list is on the card the page lets it go. A card that has lost it gets the same again.
+function again(keeper, name) {
+  const { version } = keeper, before = keeper.array.slice();
+  keeper.onUploadCallback();
+  assert.equal(keeper.held, null, name + " stays in the page");
+  assert.deepEqual(keeper.array, before, name + " comes back otherwise");
+  assert.equal(keeper.version, version);
+}
 for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FIRE, 0]]) {
   when.set(year), church(year), mill(phase);
   for (const yaw of [0, 2.1, 4.2]) {
     look(-250, -480, -30, yaw);
     const [needed, drawn] = compare(`${year}, ${yaw}`);
     assert(needed && drawn < 0.6 * total, `${drawn} of ${total} triangles for ${needed}`);
+    if (yaw === 0) for (const { m, g } of pieces) if (m.visible) again(g.index, "The index of a piece");
   }
 }
 
@@ -150,6 +159,8 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert.deepEqual(draw(1878.33, 0), [false, false, false]);
   assert.deepEqual(draw(1884.5, 0), [1, true, [3, 4, 5]]);
   assert.deepEqual(draw(1887, 0), [2, true, [0, 1, 2]]);
+  again(street.index, "The index of a street");
+  for (const name of ["from", "life"]) again(poles.attributes[name], "A list of poles");
   // Far off a post is drawn without its upper end.
   assert.equal(poles.drawRange.start, 0);
   square.far = ENDS, a.userData.reach = 2 * ENDS;

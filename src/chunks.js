@@ -6,6 +6,7 @@
 import * as T from "three";
 import { ballAbout } from "./meshes.js";
 import { lives } from "./lives.js";
+import { passing } from "./passing.js";
 import { EVER, gliding } from "./sift.js";
 import { ROOTS, SEA, sea } from "./tide.js";
 import { when } from "./time.js";
@@ -96,7 +97,6 @@ export function split(mesh, { owners = true, most } = {}) {
   const pieces = squares(position, source.array, most).map((faces) => {
     const g = new T.BufferGeometry();
     for (const [name, attribute] of Object.entries(geometry.attributes)) g.setAttribute(name, attribute);
-    g.setIndex(new T.BufferAttribute(new Uint32Array(3 * faces.length), 1));
     g.boundingBox = new T.Box3();
     g.boundingSphere = new T.Sphere();
     const m = new T.Mesh(g, [mesh.material].flat()[0]);
@@ -107,7 +107,12 @@ export function split(mesh, { owners = true, most } = {}) {
     // Whoever looks for what is under the pointer finds the whole mesh.
     m.raycast = () => {};
     mesh.add(m);
-    return { m, g, faces, index: -1, position: -1, order: -1, ranges: "", from: EVER, to: -EVER };
+    const piece = { m, g, faces, index: -1, position: -1, order: -1, ranges: "", from: EVER, to: -EVER };
+    // Its own list of corners is there only on its way to the card.
+    g.setIndex(new T.BufferAttribute(new Uint32Array(0), 1));
+    g.index.count = 3 * faces.length;
+    passing(g.index, () => sorted(piece, piece.year ?? Math.fround(when.now), ranges()).array);
+    return piece;
   });
   mesh.boundingSphere = nowhere;
   geometry.addEventListener("dispose", () => pieces.forEach(({ g }) => g.dispose()));
@@ -171,10 +176,10 @@ export function split(mesh, { owners = true, most } = {}) {
       }
     }
   };
-  // Fills the index of a piece: what is drawn and stands, then what is drawn and does not.
+  // The index of a piece: what is drawn and stands, then what is drawn and does not.
   // As sift(), but in one go. It runs while one turns, and with sift() it takes twice as long.
-  function fill(piece, year, spans, key) {
-    const { faces, g } = piece, { array } = g.index, from = source.array;
+  function sorted({ faces }, year, spans) {
+    const array = new Uint32Array(3 * faces.length), from = source.array;
     const table = owners && owner ? lives.uniforms.lives.value.image.data : null;
     const rest = [];
     let at = 0, start = -EVER, end = EVER;
@@ -198,8 +203,13 @@ export function split(mesh, { owners = true, most } = {}) {
     }
     const alive = at;
     rest.forEach(put);
-    g.index.needsUpdate = true;
-    Object.assign(piece, { index: source.version, ranges: key, from: start, to: end, alive, all: at });
+    return { array, from: start, to: end, alive, all: at };
+  }
+  function fill(piece, year, spans, key) {
+    const { array, ...found } = sorted(piece, year, spans), { index } = piece.g;
+    index.array = array;
+    index.needsUpdate = true;
+    Object.assign(piece, found, { year, index: source.version, ranges: key });
   }
   mesh.userData.cull = (frustum) => {
     const year = Math.fround(when.now), spans = ranges(), key = spans.join();

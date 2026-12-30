@@ -139,6 +139,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
       square.faces = mesh("faces", g, looks.faces, square, sphere, Infinity, made.faces.box);
       square.tops = made.faces.tops / 3;
+      square.index = made.faces.index;
     }
     const names = ["from", "to", "size", "look", "life"], sizes = [3, 3, 2, 4, 2];
     for (const [where, reach, posts] of [["near", NEAR, NEAR], ["mid", MID, FOOT]]) {
@@ -163,7 +164,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       m.geometry.dispose();
     }
     group.remove(square.group);
-    square.group = square.faces = null;
+    square.group = square.faces = square.index = null;
     patch(square.i, square.j, false);
   }
 
@@ -252,12 +253,12 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     for (const square of all) {
       const m = square.faces;
       if (!m || !ray.ray.intersectsSphere(m.geometry.boundingSphere)) continue;
-      const { index, attributes: { spot, life } } = m.geometry, now = when.now;
+      const { index } = square, { spot, life } = m.geometry.attributes, now = when.now;
       // Without a box of its own each triangle is asked, but only once for a click.
       const a = hitting.a ??= new T.Vector3(), b = hitting.b ??= new T.Vector3(), c = hitting.c ??= new T.Vector3(), p = hitting.p ??= new T.Vector3();
       const at = (v, i) => v.set(spot.array[3 * i], spot.array[3 * i + 2], -spot.array[3 * i + 1]);
-      for (let f = 0; f < index.count; f += 3) {
-        const i = index.array[f], j = index.array[f + 1], k = index.array[f + 2];
+      for (let f = 0; f < index.length; f += 3) {
+        const i = index[f], j = index[f + 1], k = index[f + 2];
         if (now < life.array[2 * i] || now >= life.array[2 * i + 1]) continue;
         if (!ray.ray.intersectTriangle(at(a, i), at(b, j), at(c, k), false, p)) continue;
         const distance = p.distanceTo(ray.ray.origin);

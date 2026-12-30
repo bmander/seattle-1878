@@ -128,6 +128,20 @@ async function cost(queries) {
   // A small picture, for the page has the same work with it and the renderer much less.
   const browser = await launch(), page = await browser.newPage({ viewport: { width: 480, height: 270 }, reducedMotion: "reduce" }), tools = await page.context().newCDPSession(page);
   page.on("pageerror", (e) => console.error(e.message));
+  // What the graphics card holds of corners and of the order in which they are drawn.
+  await page.addInitScript(() => {
+    const card = (window.card = { corners: 0, index: 0 }), sizes = new WeakMap(), P = WebGL2RenderingContext.prototype, { bufferData, deleteBuffer } = P;
+    P.bufferData = function (target, data, ...how) {
+      const index = target === this.ELEMENT_ARRAY_BUFFER, buffer = this.getParameter(index ? this.ELEMENT_ARRAY_BUFFER_BINDING : this.ARRAY_BUFFER_BINDING);
+      if (buffer && (index || target === this.ARRAY_BUFFER)) sizes.set(buffer, [index ? "index" : "corners", data.byteLength ?? data]), (card[index ? "index" : "corners"] += data.byteLength ?? data);
+      return bufferData.call(this, target, data, ...how);
+    };
+    P.deleteBuffer = function (buffer) {
+      const [kind, size] = sizes.get(buffer) ?? [];
+      if (kind) sizes.delete(buffer), (card[kind] -= size);
+      return deleteBuffer.call(this, buffer);
+    };
+  });
   await frozen(page);
   await page.goto(`http://127.0.0.1:${port}/?debug=1&intro=0&${queries[0]}`);
   await page.waitForFunction(() => window.study?.viewer.later, null, { timeout: 60000, polling: 100 });
@@ -152,19 +166,20 @@ async function cost(queries) {
         objects++;
         moving += m.matrixAutoUpdate;
         for (const [name, a] of m.geometry ? [...Object.entries(m.geometry.attributes), ["index", m.geometry.index]] : []) {
-          const array = (a?.data ?? a)?.array;
+          // Some are held only on their way to the card, see src/passing.js.
+          const list = a?.data ?? a, array = list && "held" in list ? list.held : list?.array;
           if (!array || seen.has(array.buffer)) continue;
           seen.add(array.buffer);
           bytes[name] = (bytes[name] ?? 0) + array.buffer.byteLength;
         }
       });
-      return { middle: times[FRAMES >> 1], slow: times[Math.floor(FRAMES * 0.95)], objects, moving, bytes };
+      return { card, middle: times[FRAMES >> 1], slow: times[Math.floor(FRAMES * 0.95)], objects, moving, bytes };
     });
     await tools.send("HeapProfiler.collectGarbage");
     const { usedSize, backingStorageSize } = await tools.send("Runtime.getHeapUsage"), mega = (n) => (n / 1e6).toFixed(0) + " MB";
     const { position = 0, index = 0 } = row.bytes, all = Object.values(row.bytes).reduce((a, b) => a + b, 0);
     console.log(query.padEnd(16), `${row.middle.toFixed(1)} ms for a picture (slow ones ${row.slow.toFixed(1)}), ${row.objects} objects, of which ${row.moving} ask for their place each time,`,
-      `corners ${mega(all)} (positions ${mega(position)}, index ${mega(index)}), page ${mega(usedSize)} and ${mega(backingStorageSize)} of arrays`);
+      `corners ${mega(all)} (positions ${mega(position)}, index ${mega(index)}), on the card ${mega(row.card.corners)} and index ${mega(row.card.index)}, page ${mega(usedSize)} and ${mega(backingStorageSize)} of arrays`);
   }
   await browser.close();
   await site.dispose();

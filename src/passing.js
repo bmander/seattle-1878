@@ -1,0 +1,14 @@
+// Arrays that the graphics card needs but nobody else. The page makes such a list, hands it to
+// the card and lets it go. A card that has lost all it knew asks again, and gets it anew.
+
+// make() gives the list as it should be now, always of the same kind and length. `keeper` is an
+// attribute of three.js, or the buffer that several attributes share. It has its first list, or an
+// empty one for none yet.
+export function passing(keeper, make) {
+  let list = keeper.array.length ? keeper.array : null;
+  Object.defineProperty(keeper, "array", { configurable: true, enumerable: true, get: () => (list ??= make()), set: (next) => (list = next) });
+  keeper.onUpload(() => (list = null));
+  // What the page holds now, without making it. For test/measure.mjs.
+  Object.defineProperty(keeper, "held", { get: () => list });
+  return keeper;
+}
