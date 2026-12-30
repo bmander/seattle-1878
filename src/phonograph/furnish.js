@@ -394,14 +394,21 @@ export function drawers(b, put, wide, deep, high, { rows = 3, paint = M, foot = 
     }
   }
 }
-// A glass of brass on three legs. It looks along y, up by tilt.
-export function spyglass(b, put, high = 1.25, tilt = 0.06) {
-  const at = (s, r = 0) => put(r, s * cos(tilt), high + s * sin(tilt));
+// A glass of brass on three legs. The tube is a thing of its own, for it turns about the top of
+// the stand. It looks along y.
+export function spyglass(b, tube, put, high = 1.25, bead = 0.075) {
+  const at = (s) => put(0, s, high);
   for (let i = 0; i < 3; i++) { const w = (i * 2 * PI) / 3 + PI / 2, o = (r, z) => put(r * cos(w), r * sin(w), z); b.rod("mahogany", o(0.28, 0), o(0.03, high - 0.13), 0.011, 0.017, 8); b.rod("brass", o(0.29, 0), o(0.272, 0.05), 0.006, 0.013, 8); b.rod("brass", o(0.0, 0.62), o(0.16, 0.56), 0.004, 0.004, 5); }
   b.turned("brass", put(0, 0, high - 0.15), put(0, 0, high - 0.03), [[0, 0.045], [0.3, 0.045], [0.4, 0.016], [1, 0.02]], 16, 1);
-  b.turned("brass", at(-0.44), at(0.42), [[0, 0.021], [0.02, 0.024], [0.06, 0.024], [0.07, 0.018], [0.24, 0.018], [0.25, 0.024], [0.44, 0.024], [0.45, 0.031], [0.93, 0.031], [0.94, 0.037], [1, 0.037]], 22, 2);
-  b.turned("leather", at(-0.02), at(0.33), [[0, 0.0325], [1, 0.0325]], 22);
-  b.turned("jacket", at(0.417), at(0.419), [[0, 0.03], [1, 0.0]], 18);
+  // From the eyepiece to the object glass: its cup, the eyepiece, the draw with its collar, the
+  // barrel in leather between two rings, and the cap. The steps are sharp, for one looks along them.
+  const rings = [[-0.44, 0.0205], [-0.437, 0.0225], [-0.415, 0.0225], [-0.413, 0.0195], [-0.413, 0.0165], [-0.372, 0.0165], [-0.372, 0.018], [-0.235, 0.018], [-0.235, 0.0245], [-0.232, 0.026], [-0.222, 0.026], [-0.219, 0.0245], [-0.075, 0.0245], [-0.075, 0.032], [-0.071, 0.0335], [-0.06, 0.0335], [-0.056, 0.031], [0.345, 0.031], [0.345, 0.035], [0.35, 0.037], [0.42, 0.037], [0.42, 0.033]];
+  tube.turned("brass", at(0), at(1), rings, 32);
+  tube.turned("black", at(0), at(1), [[-0.434, 0], [-0.434, 0.007], [-0.44, 0.0165], [-0.44, 0.0205]], 32);
+  tube.turned("leather", at(-0.05), at(0.34), [[0, 0.031], [0, 0.0325], [1, 0.0325], [1, 0.031]], 32);
+  tube.turned("jacket", at(0.417), at(0.419), [[0, 0.033], [1, 0.0]], 24);
+  // The bead on its far end, over which one points it.
+  tube.rod("brass", put(0, 0.405, high + 0.034), put(0, 0.405, high + bead - 0.003), 0.0022, 0.0014, 6), tube.ball("bright", put(0, 0.405, high + bead), 0.0034, 8);
 }
 // A wooden case with lettering burnt into its side, or a lid.
 export function crate(kit, b, put, wide, deep, high, words, { paint = "crate", tone = 0.8 } = {}) {

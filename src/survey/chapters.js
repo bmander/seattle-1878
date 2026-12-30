@@ -74,6 +74,7 @@ export const titles = {
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
   "sammis-studio": "Inside the gallery of Sammis, 1864",
+  "foliage-early": "Forest, brush and gardens before 1884",
   "lake-union": "Lake Union, its mill and the foot of Queen Anne Hill",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
@@ -83,6 +84,7 @@ export const titles = {
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "denny-school": "The Denny School",
   "water-tower": "The houses seen from the water tower",
+  "engine-houses": "The engine houses at King Street, and buildings beside the rails",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
   "gas-cove": "The gas cove and the houses under Beacon Hill",
   "glover-print": "The rest of the town · Glover’s print of 1878",
@@ -108,6 +110,7 @@ export function chapters(site) {
   if (/^(LH001[12]|BN0410|BN0661)$/.test(id)) add("denny-school");
   if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
+  if (/^(XF0007|TF00(13|18|44|46)|PS0(890|995)|NS1062)$/.test(id)) add("engine-houses");
   if (id === "S218") add("little-white-church");
   if (id === "S306") add("good-help");
   if (site.ridgePicks) add("block-31");
@@ -172,5 +175,6 @@ export function chapters(site) {
   if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("hill-houses","denny-hill-south");
   if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");
+  if (["Beacon Hill","Campus"].includes(district)) add("foliage-early");
   return result;
 }

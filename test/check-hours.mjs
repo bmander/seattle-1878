@@ -193,12 +193,24 @@ when.to(day(1889, 6, 6) + 0.5);
 for (let i = 0; i < 2000 && daylight.step(1 / 60); i++);
 assert.equal(light.other.value, 1);
 assert.ok(light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
-// Photographs are compared in the evening whatever the hour.
-daylight.step(1 / 60, true);
-assert.equal(light.other.value, 0);
-daylight.step(1 / 60, false);
-assert.equal(light.other.value, 1);
+// Photographs are compared in the light of the hour, which is there with the first frame even
+// from one to another that is years away.
+{
+  const { hour } = when, [one, other] = [{}, {}];
+  for (const [photo, year] of [[one, 1882.74], [other, 1892.55]]) {
+    when.set(year);
+    near(when.hour, hour, 0.01, "Noon stays noon");
+    daylight.step(1 / 60, photo);
+    assert.ok(light.other.value === 1 && !daylight.hurried && light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
+    assert.ok(!daylight.step(1 / 60, photo), "It stays as it is");
+  }
+  when.to(Math.floor(when.at) + 1 / 24);
+  daylight.step(1 / 60, one);
+  assert.ok(light.starLight.value > 0.5 && light.night.value > 0.5, "By night it is dark in a photograph as well");
+}
 when.rest();
+daylight.step(1 / 60, {});
+assert.equal(light.other.value, 0, "The evening of a photograph is the painted one");
 still("Back again");
 
 // The light follows the passing time in small steps that nobody sees, and holds still between them.

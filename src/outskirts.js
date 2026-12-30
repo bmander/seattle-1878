@@ -1,4 +1,5 @@
 import * as T from "three";
+import { gap } from "./maths.js";
 
 // Streets, clearings and yards beyond the surveyed streets, from glover.py.
 // A mask over the ground, red for wagon tracks and worn earth, green for
@@ -6,12 +7,7 @@ import * as T from "three";
 const [left, bottom, wide, high] = [-1400, -1000, 2400, 2800], scale = 0.75;
 export const bounds = new T.Vector4(left, bottom, wide, high);
 
-// How far a place lies from a line between two points, and whether it lies in a ring.
-export function gap(x, y, [a, b], [c, d]) {
-  const u = c - a, v = d - b;
-  const t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
-  return Math.hypot(x - a - t * u, y - b - t * v);
-}
+// Whether a place lies in a ring.
 export function inside(x, y, ring) {
   let odd = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {

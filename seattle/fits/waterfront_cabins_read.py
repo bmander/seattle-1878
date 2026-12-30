@@ -712,7 +712,7 @@ for u, v, thick, skin in [(218, 3345, 0.34, 'grey'), (275, 3420, 0.24, 'weathere
                           (3277, 3380, 0.62, 'grey'), (3369, 3390, 0.42, 'grey'), (3706, 3500, 0.3, 'grey'), (3965, 3470, 0.36, 'weathered'), (4504, 3470, 0.42, 'grey'),
                           (5929, 3470, 0.4, 'weathered'), (6396, 3470, 0.36, 'grey'), (6743, 3470, 0.36, 'grey'), (7055, 3470, 0.55, 'grey'), (7462, 3470, 0.32, 'weathered'), (7826, 3110, 0.22, 'grey'),
                           (8112, 3425, 0.42, 'grey'), (8208, 3490, 0.3, 'grey'), (8533, 3355, 0.34, 'grey'), (9230, 2780, 0.2, 'weathered'), (9663, 3480, 0.3, 'weathered'), (9773, 3430, 0.4, 'grey')]:
-    h.pole(u, v, 3900 if u != 9230 else 3420, on=edge(u, 0.45) if u != 9230 else edge(u)+6, thick=thick, skin=skin)
+    h.pole(u, v, 3900 if u != 9230 else 3420, on=edge(u, 0.45) if u != 9230 else edge(u)+4.4, thick=thick, skin=skin)
 h.line(3503, 3510, 3560, 3760, on=edge(3503), wide=0.3, high=0.3, skin='grey')
 # The slip, an apron that slopes to the water, and the hoist behind it.
 a, b = edge(4770), edge(5170)
@@ -724,11 +724,12 @@ h.line(4668, 3218, 5132, 3074, on=a+0.8, on2=b+0.8, wide=0.08, skin='black')
 h.line(4668, 3218, 4748, 3180, on=a+0.7, wide=0.3, high=0.34, skin='grey')
 h.line(4772, 3234, 5092, 3402, on=a+0.7, on2=b+0.7, wide=0.24, skin='grey').line(4876, 3290, 5092, 3098, on=a+0.6, on2=b+0.6, wide=0.24, skin='grey')
 # A pile driver stands before the fish market: two leads with rungs between them, and stays to both sides.
-on = edge(5500)+2
+# How far back it stands is a guess. It is put between the two outer tracks, as are the heap and the lamp pole.
+on = edge(5500)+4.85
 for u in (5481, 5550):
     h.pole(u, 2146, 3392, on=on, thick=0.2, skin='black')
 for u0, u1 in [(5458, 5285), (5566, 5724)]:
-    h.line(u0, 2154, u1, 3390, on=on+0.1, on2=on+2.2, wide=0.14, skin='weathered')
+    h.line(u0, 2154, u1, 3390, on=on+0.1, on2=on+0.52, wide=0.14, skin='weathered')
 h.line(5400, 2382, 5610, 2382, on=on+0.3, wide=0.12).line(5462, 2150, 5570, 2150, on=on, wide=0.3, skin='black')
 for v in range(2190, 3390, 40):
     h.line(5481, v, 5550, v, on=on, wide=0.05)
@@ -739,10 +740,10 @@ for u0, u1, top, low, step, on in [(6436, 6475, 3475, 3860, 36, edge(6455, 0.7))
     for v in range(top+20, low, step):
         h.line(u0, v, u1, v, on=on, wide=0.05)
 # What lies on the wharf before the London House and the packers: a heap under a cloth and cases.
-on = edge(8400)+5
-h.box(8262, 3340, 8590, 3404, 2.6, at=on, roof='hip', rise=1.0, over=0.05, paint='grey', main=None)
+for u0, u1, out in [(8262, 8371, 3.89), (8371, 8481, 4.24), (8481, 8590, 4.59)]:
+    h.box(u0, 3340, u1, 3404, 0.85, at=edge(8400)+out, roof='hip', rise=1.0, over=0.05, paint='grey', main=None)
 for u0, v0, u1 in [(9780, 3310, 9850), (9800, 3260, 9870), (9850, 3215, 9925), (9870, 3310, 9940), (9930, 3240, 9995)]:
-    h.box(u0, v0, u1, 3432, 1.1, at=edge(9850)+4, roof='none', paint='cream', main=None)
+    h.box(u0, v0, u1, 3432, 0.9, at=edge(9850)+3.75, roof='none', paint='cream', main=None)
 
 # A house on a scow, tied up south of the slip. The water in DD is about 2.2 m under high tide, by the feet of the posts.
 # The sea of the scene stands at high tide, so the scow is lifted by that much, 200 rows here.

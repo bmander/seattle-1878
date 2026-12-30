@@ -51,6 +51,7 @@ them and the ground.
 |---|---|
 | `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 168 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
+| `data/planting.json` | plants and open ground that photographs before 1884 show, with their years. `seattle/builders/planted.py` describes the form. [foliage-early.md](research/foliage-early.md) tells how they were read |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
@@ -124,6 +125,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `ridge` | in (gable to the front) or across. Default: along the longer side, both for the main block and for wings |
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch. A deck may have the metres between its inner rows instead of true, which are 6.4 otherwise. false on a rail: a track between the planks of a dock, without bents of its own |
+| `rails` | how a railway track passes a building: `through` it on its own level, `over` it, or `under` a part of it. `why` tells of the track. `node test/check-clearance.mjs` lets such a building stand in the way |
 | `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md) and the [Hotel Denny](research/hotel-denny.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
@@ -168,7 +170,7 @@ the records side by side.
     {"id": "C-first-hill", "kind": "cleared", "outline": […], …}
 
 Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, narrow, cable,
-electric), wall, fill, yard, fence, board fence, growth, cleared, water, pole line. `level` is a number, or a list with one
+electric), turntable, wall, fill, yard, fence, board fence, growth, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground. A yard is cut and
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A street with a
 `level` is only filled, and goes over ground that stands above it. With a `bank` it is cut to its level too, and earth slopes up from its
@@ -180,12 +182,14 @@ and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
 underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. `paved` is a list of what was laid on a street later, each with its `surface` (brick), dates, `why` and sources. `along`, from where to where in metres along the line, and `across`, in metres to the left of it, say which part. Without them it is the whole roadway. It lies at the height of the street, on top of the streets that cross it. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says. A rail with `arms` hangs its wires from one pole between two tracks, with a bracket to either side. `wide` is the distance between the rails in metres, where it is measured. A trestle street with `open` left or right, looking along its line, has no rail on that side. `bents` is how far apart its rows of piles stand, in metres, and `braced` from where to where they have crossed boards, in metres along the line.
 
+The tracks of the steam railways are laid by a tool. One changes their reading in `data/later/traced/rails.json` and runs `python3 -m seattle.tools.lay_rails`, which writes `line` and `level`. A rail with `third` true has a third rail for narrow cars beside its right one, and one with `house` ends in that engine house. A `turntable` has `at`, `radius`, `level` and `gauge`. See [the notes on the railways](research/railways.md).
+
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 
     {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
     {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
 
-A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, mast (a fir of the old wood with a bare trunk, its boughs on the upper 0.58 of its height), snag (a dead trunk) or stump. Heights are those of the picture.
 `bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
 1878 are gone there, dead trunks too, and the rule that plants and fences the yards of later houses leaves it alone,
 but for houses built after its `end`. Give what the

@@ -12,12 +12,24 @@ function gap(x, y, [a, b, c, d]) {
 // Metres from the shore to the edge of the woods in January 1856, by y.
 const EDGE = [[-940, 100], [-860, 90], [-770, 68], [-640, 80], [-595, 100], [-560, 115], [-510, 85], [-470, 5], [-400, 0]];
 const DEEP = 600, SLOW = 12.5, NORTH = 7, LAST_CUT = 1870.5, CAMPUS = [-19, 2, 128, 113, 1861.2];
-function edge(y) {
-  for (let i = 1; i < EDGE.length; i++) if (y <= EDGE[i][0]) {
-    const [a, p] = EDGE[i - 1], [b, q] = EDGE[i];
+// Edges of the forest that photographs show, by y as [y, x]: that of 1859 in AF and AE, which AV of 1865 has
+// hardly farther out, and that of 1869 in AG, which X and BP of 1872 have at the same place. Y of the autumn of
+// 1874 and BK of January 1875 still show the forest behind it, and in V and BT of June 1878 the ridge has dead
+// trunks and brush. Nobody knows how it went in between. Here it goes from the town outward.
+const FIRST = [[-600, 10], [-569, 29], [-535, 50], [-490, 19], [-460, -20], [-380, -37], [-343, -36], [-288, -48], [-238, -72]];
+const WALL = [[-900, 106], [-838, 170], [-702, 200], [-410, 119], [-312, 139], [-248, 180], [-174, 194], [-148, 320], [-82, 300]];
+const HELD = 1875, WENT = 1, BACK = 260, STOOD = 1865.7, FELL = 3.4;
+// The foot of the forest on Denny Hill in BI of 1869, by x as [x, y]. X and AR of 1872 have open ground there.
+const HILL = [[-500, 284], [-422, 287], [-370, 304], [-314, 331], [-255, 353], [-187, 396], [-119, 420], [10, 560], [60, 620]];
+const HILL_ON = 1870.2, UP = 330;
+export const GONE = HELD + WENT + 2.4;
+const along = (v, line) => v > line[0][0] && v < line.at(-1)[0];
+function edge(y, line = EDGE) {
+  for (let i = 1; i < line.length; i++) if (y <= line[i][0]) {
+    const [a, p] = line[i - 1], [b, q] = line[i];
     return p + (q - p) * clamp((y - a) / (b - a));
   }
-  return EDGE.at(-1)[1];
+  return line.at(-1)[1];
 }
 // The cemetery that is now Denny Park and the wagon road to it, cut through the woods in 1864:
 // from, to and metres to each side. The road is that of data/glover/ground_town.json.
@@ -25,6 +37,13 @@ const CUT = [[190.5, 1331.6, 220.7, 1378.7, 56], [-186.5, 1509.8, -129, 1484.7, 
 export function opened(x, y) {
   const far = (x + 325 - edge(y)) / DEEP;
   let year = far < 0 ? 1853 : min(LAST_CUT, 1856 + SLOW * min(1, far) ** 0.8 + NORTH * clamp((y + 450) / 900));
+  if (along(y, FIRST) && x < edge(y, WALL)) {
+    const was = edge(y, FIRST);
+    if (x > was) year = STOOD + (FELL * (x - was)) / (edge(y, WALL) - was);
+    else if (y < -455) year = min(year, 1859.3);
+  }
+  if (along(y, WALL) && x > edge(y, WALL)) year = HELD + WENT * min(1, (x - edge(y, WALL)) / BACK);
+  if (along(x, HILL) && y > edge(x, HILL)) year = HILL_ON + FELL * min(1, (y - edge(x, HILL)) / UP);
   // The grounds of the university were cleared in the spring of 1861.
   const [a, b, w, d, at] = CAMPUS;
   if (Math.abs(x - a) < w && Math.abs(y - b) < d) year = min(year, at);
@@ -37,13 +56,26 @@ export const LONE = [[-3838, -2745, 34, 1853.7], [-4080, -4150, 34, 1853.3], [-4
 export const lone = (x, y) => LONE.find(([a, b, r]) => hypot(x - a, y - b) < r)?.[3];
 const f = (v) => (Number.isInteger(v) ? v + "." : String(v));
 // The same on the graphics card: how far the streets and yards of a place have come, from 0
-// in the forest to 1. All are there by 1873.
+// in the forest to 1. All are there by GONE.
+const lineGLSL = (name, line) => `float ${name}(float v){
+ float e=${f(line[0][1])};
+${line.slice(1).map(([b, q], i) => ` e=mix(e,${f(q)},clamp((v-(${f(line[i][0])}))/${f(b - line[i][0])},0.,1.));`).join("\n")}
+ return e;
+}
+`;
+const alongGLSL = (v, line) => `${v}>${f(line[0][0])}&&${v}<${f(line.at(-1)[0])}`;
 export const openedGLSL = `
+${lineGLSL("shoreEdge", EDGE)}${lineGLSL("firstEdge", FIRST)}${lineGLSL("wallEdge", WALL)}${lineGLSL("hillEdge", HILL)}
 float settling(vec2 at){
- float y=at.y,e=${f(EDGE[0][1])};
-${EDGE.slice(1).map(([b, q], i) => ` e=mix(e,${f(q)},clamp((y-(${f(EDGE[i][0])}))/${f(b - EDGE[i][0])},0.,1.));`).join("\n")}
- float far=(at.x+325.-e)/${f(DEEP)};
+ float y=at.y,far=(at.x+325.-shoreEdge(y))/${f(DEEP)};
  float open=far<0.?1853.:min(${f(LAST_CUT)},1856.+${f(SLOW)}*pow(min(1.,far),.8)+${f(NORTH)}*clamp((y+450.)/900.,0.,1.));
+ float wall=wallEdge(y),was=firstEdge(y),hill=hillEdge(at.x);
+ if(${alongGLSL("y", FIRST)}&&at.x<wall){
+  if(at.x>was)open=${f(STOOD)}+${f(FELL)}*(at.x-was)/(wall-was);
+  else if(y<-455.)open=min(open,1859.3);
+ }
+ if(${alongGLSL("y", WALL)}&&at.x>wall)open=${f(HELD)}+${f(WENT)}*min(1.,(at.x-wall)/${f(BACK)});
+ if(${alongGLSL("at.x", HILL)}&&y>hill)open=${f(HILL_ON)}+${f(FELL)}*min(1.,(y-hill)/${f(UP)});
  if(abs(at.x-(${f(CAMPUS[0])}))<${f(CAMPUS[2])}&&abs(y-${f(CAMPUS[1])})<${f(CAMPUS[3])})open=min(open,${f(CAMPUS[4])});
  if(y>1100.){
 ${CUT.map(([a, b, c, d, r]) => `  if(length(at-vec2(${f(a)},${f(b)})-vec2(${f(c - a)},${f(d - b)})*clamp(dot(at-vec2(${f(a)},${f(b)}),vec2(${f(c - a)},${f(d - b)}))/${f((c - a) ** 2 + (d - b) ** 2)},0.,1.))<${f(r)})open=min(open,${f(CUT_ON)});`).join("\n")}

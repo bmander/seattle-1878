@@ -283,7 +283,8 @@ await check("every thing can be taken hold of from where one stands for it, and 
   model.show(d, 0, 0.1);
   const [x, , z] = line.at(home), rail = z;
   for (const q of things) {
-    const eye = model.eye(q.at, outside(q.at) ? 1.55 : 3.07).clone(), at = model.nearest(q.id, eye, 1), shape = model.shape(q.id, eye);
+    // One step is on either side, so one stands a little to one of them.
+    const eye = model.eye([q.at[0], q.at[1] || 0.01], outside(q.at) ? 1.55 : 3.07).clone(), at = model.nearest(q.id, eye, 1), shape = model.shape(q.id, eye);
     assert(at && at.distanceTo(eye) < 3, `${q.id}: ${at?.distanceTo(eye)} m`);
     const g = shape.geometry.clone().applyMatrix4(shape.matrixWorld);
     g.computeBoundingBox();

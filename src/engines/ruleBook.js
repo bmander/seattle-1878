@@ -20,13 +20,13 @@ const slope = (grade) => {
 };
 // Metres that the whole train runs on from the moment the whistle opens, with
 // steam shut off. own: the engineer winds on the brake of the engine as well.
-function pullUp(spec, mph, { own = false, grade = 0 } = {}) {
+function pullUp(spec, mph, { own = false, grade = 0, call = true } = {}) {
   const loco = new Locomotive({ ...spec, limits: [-9000, 9000] }, slope(grade));
   loco.rake.s = (loco.s = 0) - spec.length;
   loco.v = loco.rim = mph / MPH;
   loco.brakes = loco.brakesTo = loco.ctl.brake = 0;
   for (let t = 0; t < 240 && loco.v > 0.01; t += 1 / 30) {
-    loco.ctl.whistle = t < 0.5 ? 1 : 0;
+    loco.ctl.whistle = call && t < 0.5 ? 1 : 0;
     if (own) loco.ctl.brake = min(1, t / 2);
     loco.step(1 / 30);
   }
@@ -41,6 +41,14 @@ function curveLimit(spec, line) {
 }
 
 // --- What differs from engine to engine. ---
+// The yard at King Street, for both engines of the coal road.
+const king = (own) => `
+      <p>${own}</p>
+      <ol><li><strong>The plan</strong> beside the panel has all the tracks. The gold line is the way that the switches are set for you. A click on a switch throws it, and so does ${kbd("T")} for the next one on the side that the Johnson bar points to. You can also climb down and throw it by hand. No switch moves under a train.</li>
+      <li><strong>Picking up.</strong> Run up to a car at a walk. At less than 6 miles an hour the couplings meet and hold. The coal cars on the low deck are loaded, those on the north track are empty, and there is a flat car on the through track.</li>
+      <li><strong>Setting out.</strong> Stand still. ${kbd("Q")} leaves all the cars, ${kbd("Z")} only the last one. To part a train in the middle, climb down, walk to the coupling, and pull the pin there. The cars stay with their brakes tied down.</li>
+      <li><strong>The turntable</strong> lies at the end of a track of its own beyond the through track. The empties on the north track stand too close beside the way to it, so fetch those first. Leave the cars behind. All of her has to stand on it, and still. ${kbd("R")} turns her end for end.</li>
+      <li><strong>The other engine.</strong> Climb down, walk over to it, and climb up. What one of them has left, the other may take.</li></ol>`;
 const roster = "http://www.pacificng.com/template.php?page=roads%2Fwa%2Fsct%2Froster.htm";
 const books = {
   bode: {
@@ -117,9 +125,10 @@ const books = {
       <p>Down from the high coal wharf, through the yard, and out on the trestle to Beacon Hill. Rather more than a mile, and ${yards(yardsTo(1))} to the last yard of it.</p>
       <ul><li><strong>The grade.</strong> The first few yards fall 1 in 26. It is over ${yards(ahead(320))} from where you stand, and dead level after that all the way.</li>
       <li><strong>The sharp curves</strong> lie ${yards(ahead(440))} to ${yards(ahead(515))} ahead, where the yard bends out to the trestle. They are only ${round(limit.radius / FOOT)} feet in radius. Above ${round(limit.mph)} miles an hour she goes over. <strong>Take them at 8.</strong></li>
-      <li><strong>The passenger train.</strong> It stands on the first trestle, ${yards(ahead(612))} ahead, not far past the curves. Until it has come into the siding you cannot get by, and it will not move by itself. Climb down, take the engine <em>Seattle</em>, and bring it in.</li>
+      <li><strong>The passenger train.</strong> It stands on the first trestle, ${yards(ahead(612))} ahead, not far past the curves. Until it has come into the siding you cannot get by, and it will not move by itself. Climb down, take the engine <em>Seattle</em>, and bring it in. Then have the siding switch thrown back for the main line, ${kbd("T")}.</li>
       <li><strong>The trestle.</strong> The other curves are wide, and she will take them as fast as she can go, which is a little over 20.</li></ul>
       <p><strong>Backing home</strong> she pushes the empties up the grade to the wharf without trouble if you give her sand and a good fire. The wharf end is ${yards(ahead(76, true))} behind your starting place, so mind the tail of the train.</p>`,
+    yards: () => king("The passenger train needs the siding first. After that the whole yard is yours."),
     stalls: ["She goes faster down the grade, brake hard on", "The wheel holds the rear truck only.", `One short whistle, ${kbd("Space")}, for the brakemen. In need, bar full back, ${kbd("←")}, and some steam.`],
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Seven or eight seconds",
@@ -150,9 +159,10 @@ const books = {
     road: ({ ahead, yardsTo, limit }) => `
       <p>All of it is level. Ahead it is only ${yards(yardsTo(1))}: off the trestle, round into the yard, and up the siding to the block.</p>
       <ul><li><strong>The sharp curve</strong> lies ${yards(ahead(1515))} to ${yards(ahead(1580))} ahead. It is only ${round(limit.radius / FOOT)} feet in radius. At ${round(limit.mph)} miles an hour she leaves the rails. <strong>Take it at 8.</strong> At that speed nobody spills a cup.</li>
-      <li><strong>The siding.</strong> Go well up toward the block. Stop within about a hundred feet of it (30 m), and your last coach stands clear of the main track. Then the coal train can go by. That is the <em>A. A. Denny</em>, waiting on the high wharf for you.</li>
+      <li><strong>The siding.</strong> The switchman has set the switch for you. Go well up toward the block. Stop within about a hundred feet of it (30 m), and your last coach stands clear of the main track. Then the coal train can go by. That is the <em>A. A. Denny</em>, waiting on the high wharf for you.</li>
       <li><strong>Backing out</strong> to Beacon Hill you have ${yards(ahead(90, true))} of level trestle behind you and nothing in the way, if the coal train is not out there. You push the coaches ahead of you and see little, so ring and go slowly.</li></ul>
       <p>She has no hill to climb anywhere. What needs care on this road is the stopping.</p>`,
+    yards: () => king("Once your passengers are in, she is the yard engine. To get away from the coaches, stop them some fifty yards short of the block and pull the pin. Run on to the block, have the two switches of the <em>ladder</em> thrown, and back out by it to the main line. Then make up a coal train for the <em>A. A. Denny</em>, or whatever else you like."),
     stalls: ["She will not start", "Brakes still on, bar in the middle, or the throttle barely open.", `Two short whistles, ${kbd("Space")} ${kbd("Space")}. Wheel off, ${kbd("V")}. Bar full forward, ${kbd("→")}.`],
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped. The trestle is wet with spray.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Ten to fifteen seconds",
@@ -160,6 +170,65 @@ const books = {
     known: `<p>The <em>Seattle</em> was Baldwin’s No. 4108 of May 1877, an 0-4-0 tank engine. ${link(roster, "Roster at PacificNG")}. That she drew the passenger train is our guess. The birds-eye print of 1878 shows such a train on the first trestle, but not which engine it had.</p>`,
     guess: "Her cylinders of 9 by 14 inches, 33 inch drivers, side tanks, weight, coal fire, 480 gallon tank and two injectors are our estimates. The coaches and the sharp curve into the siding are ours too. No photograph shows that track.",
   },
+};
+
+// The engines of the later years share one book, since they go wherever there are rails. Its stopping
+// distances are those of her with five loaded cars of her gauge. about tells of each kind.
+const LOADED = { narrow: { length: 7.6, mass: 14500, tare: 5200 }, standard: { length: 9.6, mass: 24000, tare: 10000 } };
+const kinds = {
+  mogul: `<p>A <em>mogul</em> of the coal road: six driving wheels, and a pair of small ones ahead that lead her into the curves. She runs on the narrow gauge of three feet, and draws her coal and water behind her in a tender.</p>`,
+  forney: `<p>A <em>Forney</em>, made to run either way round without a turntable. Four driving wheels carry the boiler, and a truck behind carries the coal and water on the same frame. So she has no tender to look past when she backs.</p>`,
+  consolidation: `<p>A <em>consolidation</em>, the heaviest engine about the town. Eight driving wheels under a long boiler, made for slow hard pulling. She starts what no other engine here can start.</p>`,
+  american: `<p>An engine of the common <em>American</em> kind: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
+};
+const known = {
+  mogul: `<p>The Columbia &amp; Puget Sound bought two narrow gauge moguls in 1889 that Brooks had built in 1881. ${link("https://en.wikipedia.org/wiki/List_of_White_Pass_and_Yukon_Route_locomotives_and_cars", "List of locomotives at Wikipedia")}. She is drawn as one of that kind.</p>`,
+  forney: `<p>A photograph shows such an engine of the Seattle, Lake Shore &amp; Eastern about 1890: MOHAI, imlsmohai 8503.</p>`,
+  consolidation: `<p>A photograph shows the <em>S. V. White</em> of the Seattle, Lake Shore &amp; Eastern at Interbay about 1890: MOHAI, imlsmohai 8532.</p>`,
+  american: `<p>Engines of this kind drew the trains of the Northern Pacific in these years.</p>`,
+};
+const general = (spec) => {
+  const small = spec.gauge === "narrow";
+  return {
+    company: { mogul: "Columbia &amp; Puget Sound Railroad Company", american: "Northern Pacific Railroad Company" }[spec.model] ?? "Seattle, Lake Shore &amp; Eastern Railway Company",
+    about: kinds[spec.model],
+    drift: pullUp(spec, 10, { call: false }),
+    start: () => [
+      `Look at the gauge and the glass. You want 115 pounds or better and half a glass of water.`,
+      `Look at the plan of the tracks beside the panel. The gold line is the way that the switches are set for you, and your train stands in the middle.`,
+      `Set the bell ringing, ${kbd("N")}. Johnson bar full forward, ${kbd("→")}, or full back if the cars stand ahead of you. Open the cylinder cocks, ${kbd("C")}.`,
+      `Whistle two short, ${kbd("Space")} ${kbd("Space")}, or ${kbd("2")} does it for you. That is <em>off brakes</em>. The brakemen need some six seconds to let go.`,
+      `Ease off your own brake wheel, ${kbd("V")}. Open the throttle a little, ${kbd("↑")}. Water spits from the cocks, then the steam blows white and dry.`,
+      `When she has gone ten or twelve yards, shut the cocks, ${kbd("C")}. If you hear knocking, open them again at once.`,
+      `Bring the bar back toward the middle, ${kbd("←")}, as she gathers speed. Keep to a walk among the houses and in the yards.`,
+    ],
+    slip: `<p><strong>Slipping.</strong> If the stack roars and she gets no faster, her wheels are spinning. Close the throttle until they bite, sand, ${kbd("G")}, and open again gently. The sand does not last for ever, so shut it off when she is moving.</p>`,
+    cutoff: `In the corner she uses steam faster than the fire can make it. A third of the way forward is enough on the level.`,
+    stopping: ({ hill }) => `<p>These figures are for five loaded cars. With none behind her there are no brakemen, and your own wheel, ${kbd("B")}, has to stop her. On a fall of 1 in 50, both brakes together stop her with the five cars from 10 miles an hour in about ${hill(-0.02)}.</p>`,
+    ends: () => `<p><strong>The end of the track.</strong> Some tracks end at a stop block, others where the map that we follow ends. Touch the end above 6 miles an hour and you break her. The plan shows it in good time.</p>`,
+    fire: `<p>Open the door, ${kbd("O")}, put on a shovelful, ${kbd("F")}, and shut it. Coal lies half a minute before it burns well, so fire before the gauge asks for it. A dozen shovelfuls at once will choke her. Leave the door open and you lose steam.</p>`,
+    water: `<p><strong>Injectors.</strong> Both feeds are injectors: right ${kbd("I")}, left ${kbd("J")}. They work moving or standing. But they want steam: under 25 pounds they do nothing, and they give their best from about 90.</p>`,
+    glass: `On a hill it does not tell the truth: with her nose up it shows too much, with her nose down too little.`,
+    empty: "With no feed at hard work, half a glass is gone within a quarter of an hour, and the plug soon after.",
+    road: ({ limit }) => `
+      <p>This is the way that lies open to her now, as the switches are set. Throw one and it is another road. So look into this book again, or keep an eye on the plan.</p>
+      <ul><li><strong>Her gauge.</strong> She runs on the ${small ? "narrow gauge, three feet between the rails. Where a third rail lies in a wider track, she can use that too" : "standard gauge. The tracks of the coal road are narrower, and she cannot go there, unless a third rail lies in them for the narrow cars"}.</li>
+      <li><strong>The sharpest curve</strong> on this way has a radius of about ${to(limit.radius / FOOT, 10)} feet. ${limit.mph < 45 ? `Above ${round(limit.mph)} miles an hour she leaves the rails there.` : "She can take it as fast as she can go."}</li>
+      <li><strong>Other trains.</strong> Nothing gets out of your way by itself. Anything standing on the track is a thing to couple to, or to push, or to hit.</li></ul>`,
+    yards: () => `
+      <p>Every car in the yard is yours to move, and so is every other engine. Put together what train you like.</p>
+      <ol><li><strong>Picking up.</strong> Run up to a car at a walk. At less than 6 miles an hour the couplings meet and hold. Then whistle ${kbd("2")} for the brakes.</li>
+      <li><strong>Setting out.</strong> Stand still. ${kbd("Q")} leaves all the cars, ${kbd("Z")} only the last one. To part a train in the middle, climb down, walk to the coupling, and pull the pin there. The cars that you leave stand with their brakes tied down.</li>
+      <li><strong>Switches.</strong> ${kbd("T")} throws the next one on the side that the Johnson bar points to. You can also click on any switch in the plan, or climb down and throw it by hand. No switch moves under a train.</li>
+      <li><strong>Turntables.</strong> Stand on the table with all of her, ${spec.tender ? "tender and all, " : ""}and let the cars stay behind. ${kbd("R")} turns it to the next track. A click on one of the marks round the table in the plan brings it to that track. The table comes to you as well, when nothing stands on it.</li>
+      <li><strong>Engine houses.</strong> Their tracks are like any other. Run in slowly. The track ends at the wall.</li>
+      <li><strong>Another engine.</strong> Climb down, walk over to it, and climb up. The one that you leave stays where she is, with her fire kept.</li></ol>`,
+    stalls: ["She will not start", "Brakes still on, bar in the middle, the throttle barely open, or too many cars.", `Two short whistles, ${kbd("Space")} ${kbd("Space")}. Wheel off, ${kbd("V")}. Bar into the corner. If she still stands, leave some of the cars.`],
+    slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
+    knock: "Ten seconds or so",
+    known: known[spec.model],
+    guess: "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind, and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
+  };
 };
 
 // --- The cab, drawn in perspective from the measures of engineModel.js. ---
@@ -194,7 +263,7 @@ function cabDrawing(spec, numbers) {
   for (const s of [-0.2, -0.85, -1.4]) add(shape("fine", roof(s), false));
   for (const side of [-1, 1]) {
     add(shape("line", [[front, side * W, 0], [-1.9, side * W, 0]], false), shape("line", [[front, side * W, eaves], [-1.9, side * W, eaves]], false));
-    for (const [a, b] of spec.look.windows.filter(([, b]) => b > spec.look.door[1])) add(shape("glass", arched(a - spec.look.back, b - spec.look.back, 1.0, 1.9, 0.07).map(([s, z]) => [s, side * W, z])));
+    for (const [a, b] of spec.look.windows.filter(([, b]) => b > (spec.look.door?.[1] ?? 0))) add(shape("glass", arched(a - spec.look.back, b - spec.look.back, 1.0, 1.9, 0.07).map(([s, z]) => [s, side * W, z])));
     add(shape("glass", arched(...[side * 0.17, side * (W - 0.14)].sort((x, y) => x - y), 1.26, 1.86, 0.06).map(([l, z]) => [front, l, z])));
   }
   for (let i = -4; i <= 4; i++) add(shape("fine", [[0, i * 0.23, 0], [-1.9, i * 0.23, 0]], false));
@@ -318,7 +387,8 @@ function cabDrawing(spec, numbers) {
 // --- The pages. ---
 // yard: the plan of the yards of her line, from railways.py, if it has any.
 export function manualPages(spec, line, yard) {
-  const book = books[spec.key], { fuel } = spec, controls = cabControls(spec);
+  if (!books[spec.key]) spec = { ...spec, cars: { count: 5, gap: 0.7, load: true, ...LOADED[spec.gauge] } };
+  const book = books[spec.key] ?? general(spec), { fuel } = spec, controls = cabControls(spec);
   const inch = (m) => { const n = m / 0.0254, whole = Math.floor(n + 0.01); return whole + (n - whole > 0.4 ? "½" : ""); };
   const key = (c) => (c.keys.length ? kbd(...c.keys) : `<span class="look">look</span>`);
   // What the pages may ask: how far ahead of the start a place lies, and the ends.
@@ -347,7 +417,7 @@ export function manualPages(spec, line, yard) {
     ["running", "Running and stopping", `
       <p><strong>Two handles.</strong> The throttle says how much steam she gets, the Johnson bar for how much of the stroke. In the corner she pulls hardest and wastes most. Once she runs, bring the bar toward the middle and leave the throttle well open. ${book.cutoff} In the very middle she gets no steam at all.</p>
       ${book.slip}
-      <p><strong>Drifting.</strong> Shut the throttle and she rolls. From 10 miles an hour on the level the whole train runs on about ${to(159 / YARD, 25)} yards before it stands.</p>
+      <p><strong>Drifting.</strong> Shut the throttle and she rolls. From 10 miles an hour on the level the whole train runs on about ${to((book.drift ?? 159) / YARD, 25)} yards before it stands.</p>
       <p><strong>Stopping.</strong> Shut the throttle. One short whistle, ${kbd("Space")}, and the brakemen wind down the brakes on the cars. It takes them about five seconds from the whistle, and that is already in these figures, taken on the level:</p>
       ${table(["Speed", "Brakemen alone", `With your own brake ${kbd("B")}`], [5, 10, 15, 20].map((v) => [`${v} mph`, feet(pullUp(spec, v)), feet(pullUp(spec, v, { own: true }))]), "stops")}
       ${book.stopping(facts)}
@@ -356,7 +426,7 @@ export function manualPages(spec, line, yard) {
       <p><strong>The fireman does all this for you.</strong> If you want the work yourself, press ${kbd("Y")}. Then watch the glass. Press it again and the fireman takes over.</p>
       ${book.fire}
       <p><strong>Air.</strong> At work keep the damper open, ${kbd("K")}. The beat of the exhaust draws the fire. Standing, shut it and she keeps quiet for an hour. If you need steam while she stands, open the damper and the blower, ${kbd("L")}. But the blower eats steam and water, so do not forget it.</p>
-      <p><strong>Safety valve.</strong> It lifts a little over ${round(spec.pressure / psi)} pounds and shuts near 125. It is no danger, only waste. ${wood ? "Wood" : "Coal"} up the stack.</p>
+      <p><strong>Safety valve.</strong> It lifts a little over ${round(spec.pressure / psi)} pounds and shuts some five pounds lower. It is no danger, only waste. ${wood ? "Wood" : "Coal"} up the stack.</p>
       ${book.water}
       <p><strong>The glass.</strong> Half full is right. ${book.glass} Above nine tenths she throws water over into the cylinders when you open the throttle, and they knock. A little higher and the boiler takes no more.</p>
       <p><strong>Low water.</strong> ${book.empty} Then the soft metal melts out of the crown sheet, steam puts out the fire, and she is done for the day. <strong>If you ever have to choose between water and steam, choose water.</strong></p>
@@ -395,7 +465,7 @@ export function manualPages(spec, line, yard) {
       <p>One short whistle for <em>down brakes</em> and two for <em>off brakes</em> come from the standard code of the 1870s. ${link("https://mysite.du.edu/~jcalvert/railway/us1875.htm", "J. B. Calvert, American railways in 1875")}. Other signals differed from road to road.</p>
       <p>How such engines were built and handled is told in M. N. Forney’s <em>Catechism of the Locomotive</em> of 1875. ${link("https://www.gutenberg.org/ebooks/76379", "Read it at Project Gutenberg")}.</p>
       <h4>Supposed</h4>
-      <p>${book.guess} The steam pressure of ${round(spec.pressure / psi)} pounds, the layout of the cab, and the pitch of whistle and bell are estimates for all three engines.</p>
+      <p>${book.guess} The steam pressure of ${round(spec.pressure / psi)} pounds, the layout of the cab, and the pitch of whistle and bell are estimates for all our engines.</p>
       <h4>Worked out</h4>
       <p>Speeds, distances and minutes in this book hold for the engine of this site. They come from running it, not from history. The site reckons the steam, the fire, the water, the grip of the wheels and the weight of each car. ${book.wet ?? ""}The brakemen here are quicker and more obedient than any that ever lived.</p>`],
   ];

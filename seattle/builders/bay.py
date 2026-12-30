@@ -526,8 +526,9 @@ def lines(t, place):
     a, b = coal_wharf.END, coal_wharf.SHORE
     pike = [(*a, coal_wharf.TRACK+.1), (*b, coal_wharf.TRACK+.1)]
     street = [(x, y, ground(x, y)+.17) for x, y in railways.spline(PIKE, 4)]
-    # The street ends at the head of the incline. The ground there already falls to the beach.
-    street[-1] = (*street[-1][:2], coal_wharf.INCLINE[0][2]+.1)
+    # From the edge of Front the track lies on the deck of the incline.
+    (u, _, top), (v, _, low) = coal_wharf.INCLINE[:2]
+    street = [(x, y, top+(low-top)*(x-u)/(v-u)+.1 if x < u else z) for x, y, z in street]
     return coal, lake, pike, street, woods
 
 
@@ -693,6 +694,7 @@ def build(t, place):
     bed = lambda x, y, z: z if abs(z-deck-.17) < .01 else min(z+.25, max(z-.25, ground(x, y)+.17))
     place['railways'] = railways.routes(coal, lake, woods, street, bed)
     place['yards'] = railways.YARDS
+    place |= railways.network_1878(place['railways']['mines'])
     t.rotate()
     t.home = 'outer'
     t.chunk()

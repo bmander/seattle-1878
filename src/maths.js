@@ -6,6 +6,12 @@ export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return 
 export const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 // An angle between minus and plus half a turn.
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// How far a place lies from a line between two points.
+export function gap(x, y, [a, b], [c, d]) {
+  const u = c - a, v = d - b;
+  const t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
+  return Math.hypot(x - a - t * u, y - b - t * v);
+}
 // A number from 0 to 1 that looks like chance and is always the same for a and b.
 export const chance = (a, b = 0) => { const x = Math.sin(a * 91.3 + b * 47.77) * 43758.5453; return x - Math.floor(x); };
 // The last of the rising numbers a that is not above v, but never the very last one: the cell of a grid.
