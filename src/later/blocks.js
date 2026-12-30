@@ -184,7 +184,7 @@ export function block(kit, p) {
   }
   extras(kit, { ...p, r: { ...r, bays: [] } }, look.blocks ?? masses(p, { parapet }), { ...look, facade: { ...street, ground: "same" }, roof: "slateroof/slateroof" });
   const list = seenFront.length ? seenFront : [front];
-  if (!arcade) for (const e of list) if (rand() < 0.75) awnings(kit, e.a, e.b, p.low - 0.66, rand);
+  if (!arcade) for (const e of list) if (rand() < 0.75 && r.porch !== "none") awnings(kit, e.a, e.b, p.low - 0.66, rand);
   rooftop(kit, p, ring, z);
   if (r.porches) porchesOf(kit, p, look.blocks ?? masses(p, {}), look, null);
 }
