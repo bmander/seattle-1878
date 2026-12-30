@@ -13,3 +13,11 @@ export function passing(keeper, make) {
   Object.defineProperties(keeper, { held: { get: () => list }, kind: { value: kind } });
   return keeper;
 }
+
+// For an attribute that nobody can make again by itself. The page lets its list go as well. After
+// a loss of the card whoever has made it has to make all of it anew, as ground.js does.
+export function spent(attribute) {
+  const kind = attribute.array.constructor;
+  attribute.onUpload(() => (attribute.array = new kind(0)));
+  return attribute;
+}

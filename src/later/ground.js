@@ -25,6 +25,7 @@ import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { spare, whole } from "../spare.js";
+import { spent } from "../passing.js";
 import { begin, clear, drawable, prepare } from "./begin.js";
 import { glance } from "./glance.js";
 
@@ -138,6 +139,8 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       const g = new T.BufferGeometry();
       const { lists, size, from, step } = made.faces;
       ["spot", "way", "look", "life"].forEach((name, i) => g.setAttribute(name, new T.BufferAttribute(lists[i], [size, 2, 4, 2][i])));
+      // Only the graphics card asks for these, see lost().
+      for (const name of ["way", "look"]) spent(g.attributes[name]);
       g.setIndex(new T.BufferAttribute(made.faces.index, 1));
       // Its corners are whole numbers of steps, see compact.js, and so is its sphere.
       const m = square.faces = mesh("faces", g, looks.faces, square, sphere.clone(), Infinity, made.faces.box);
@@ -174,6 +177,10 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     square.group = square.faces = square.index = null;
     patch(square.i, square.j, false);
   }
+
+  // A card that has lost its memory gets all squares anew, as they come into reach.
+  const lost = () => all.forEach((square) => square.group && raze(square)), canvas = viewer.renderer?.domElement;
+  canvas?.addEventListener("webglcontextlost", lost);
 
   // The squares within reach that do not stand yet, the first to be made last.
   const drawn = drawable(viewer, Object.values(looks));
@@ -305,6 +312,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     },
     dispose() {
       gone = true;
+      canvas?.removeEventListener("webglcontextlost", lost);
       for (const name of ["later.town", "later.plan"]) crew.lend(name);
       for (const square of all) if (square.group) raze(square);
       group.removeFromParent();
