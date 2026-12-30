@@ -53,9 +53,13 @@ lives.during(BATTLE, () => {
 });
 lives.during(WALK, () => assert.equal(walk.height(...scene(-1, -100)), town.height(...scene(-1, -100))));
 
-// The forest is behind the town at the battle and gone by 1872. No tree stands in a house or before a camera.
+// The forest is behind the town at the battle. By the summer of 1872 the slope up to the university
+// is open (photographs X and BP), while the ridge behind keeps its wood until after January 1875
+// (Y and BK). By the walk all of it is gone (BT). No tree stands in a house or before a camera.
 const inTown = data.trees.filter(([, , , , end]) => end > BATTLE);
-assert.ok(inTown.length > 3000 && data.trees.every(([, , , h, end]) => h > 0.9 && h < 60 && end < 1872));
+assert.ok(inTown.length > 3000 && data.trees.every(([, , , h, end]) => h > 0.9 && h < 60 && end < 1878.42));
+assert.ok(!data.trees.some(([x, y, , , end]) => end > 1872.4 && x < 100 && y > -600 && y < 330), "the slope is open in 1872");
+assert.ok(data.trees.filter(([x, y, , , end]) => end > 1875.04 && x > 150 && y > -600 && y < 330).length > 100, "the ridge is wooded in 1875");
 assert.ok(opened(-300, -600) < 1856 && opened(200, 0) > 1860 && opened(200, 600) > opened(-250, -200));
 assert.ok(openedGLSL.includes("smoothstep"));
 for (const s of city.inventory) if (s.parts && s.life) for (const [x, y, w, d] of s.parts)

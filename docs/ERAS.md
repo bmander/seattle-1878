@@ -51,6 +51,7 @@ them and the ground.
 |---|---|
 | `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 168 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
+| `data/planting.json` | plants and open ground that photographs before 1884 show, with their years. `seattle/builders/planted.py` describes the form. [foliage-early.md](research/foliage-early.md) tells how they were read |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |

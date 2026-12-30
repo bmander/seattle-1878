@@ -9,6 +9,7 @@ import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
 import { enclose } from "./chunks.js";
+import { GONE } from "./first/woods.js";
 import { clearing, early, trench } from "./clearing.js";
 import { iris, lookout } from "./iris.js";
 import { light } from "./daylight.js";
@@ -80,10 +81,13 @@ function* woodland(trees, material, scene, near = false) {
   function face(a, b, c, m, mark = 0, rank = 0) {
     for (const p of [a, b, c]) {
       pos.push(p[0], p[2], -p[1]);
-      colors.push(m, mark, rank, 19);
+      colors.push(m + known, mark, rank, 19);
     }
   }
-  for (const [kind, x, y, z, s, rot] of trees) {
+  let known = 0;
+  for (const tree of trees) {
+    const [kind, x, y, z, s, rot] = tree, { wide } = tree;
+    known = tree.shown ? SHOWN : 0;
     const next = bin([kind, x, y]);
     if (next !== tile) {
       flush();
@@ -94,7 +98,7 @@ function* woodland(trees, material, scene, near = false) {
     const brush = kind === "Brush",
       conifer = kind.startsWith("Fir") || kind === "Evergreen";
     const h = s * (conifer ? 20 : brush ? 1.3 : 10),
-      w = s * (conifer ? 3.2 : brush ? 1 : 3.1);
+      w = wide ? wide / 2 : s * (conifer ? 3.2 : brush ? 1 : 3.1);
     const ring = (a, r, v) => [x + r * Math.cos(a), y + r * Math.sin(a), z + v * h];
     if (kind === "Fir young") {
       // A low fir with its boughs down to the ground.
@@ -102,7 +106,7 @@ function* woodland(trees, material, scene, near = false) {
       for (let i = 0; i < tiers; i++)
         for (let j = 0; j < boughs; j++) {
           const a = rot + i * 1.9 + (j * 6.283) / boughs + rand() * 0.2, base = 0.06 + (0.92 / tiers) * i;
-          const r = 0.3 * h * (1.04 - base) * (0.75 + rand() * 0.45), low = base - 0.04 - rand() * 0.05;
+          const r = (wide ? 0.55 * wide : 0.3 * h) * (1.04 - base) * (0.75 + rand() * 0.45), low = base - 0.04 - rand() * 0.05;
           const tip = ring(a, r, low), top = ring(a, 0, Math.min(1, base + 1.36 / tiers)), m = rand() > 0.5 ? 38 : 40;
           face(top, ring(a - 2.9 / boughs, r * 0.72, low + 0.01), tip, m);
           face(top, tip, ring(a + 2.9 / boughs, r * 0.72, low + 0.01), m);
@@ -175,7 +179,7 @@ function* woodland(trees, material, scene, near = false) {
 
 // What the clearing left behind. Stumps, felled trunks and dead firs, from foliage.py.
 const WOOD = ["Stump", "Log", "Snag"];
-function timber(rows, material, scene) {
+function timber(rows, material, scene, owner = "stumps") {
   const pos = [], colors = [], own = [];
   for (const [kind, x, y, z, h, turn] of rows) {
     const from = pos.length, r = kind === "Snag" ? h * 0.013 + 0.08 : 0.34 + 0.21 * (turn % 1), sides = kind === "Stump" ? 7 : 5;
@@ -193,7 +197,7 @@ function timber(rows, material, scene) {
       const a = spot(i, r * foot, low), b = spot(i + 1, r * foot, low),
         c = spot(i, r * top, high + jag(i)), d = spot(i + 1, r * top, high + jag(i + 1));
       pos.push(...a, ...b, ...d, ...a, ...d, ...c, ...c, ...d, ...spot(0, 0, high * (kind === "Stump" ? 0.93 : 1)));
-      for (let k = 0; k < 9; k++) colors.push(k < 6 ? 39 : 22, 0, 0, 19);
+      for (let k = 0; k < 9; k++) colors.push((k < 6 ? 39 : 22) + (owner ? 0 : SHOWN), 0, 0, owner || k < 6 ? 19 : 18);
     }
     own.push([x, y, (pos.length - from) / 3]);
   }
@@ -201,15 +205,24 @@ function timber(rows, material, scene) {
   // With an index chunks.js can divide them.
   const index = Uint32Array.from({ length: pos.length / 3 }, (_, i) => i);
   const mesh = batch(new Float32Array(pos), new Uint8Array(colors), index, material);
-  felling.own(mesh.geometry, own, true, lives.number("stumps"));
+  felling.own(mesh.geometry, own, true, owner ? lives.number(owner) : 0);
   mesh.name = "Stumps and logs";
   scene.add(mesh);
 }
 // Firs with every bough. Other plants as middle_distance.py bakes them: a trunk, and
 // leaves on planes that cross in it and stay in place as one walks past.
-function* planting(rows, material, scene, near = false) {
+// A row may end with a mark of the first forest and with the width of the crown, where a
+// photograph gives one.
+// shown holds the rows of planting.json. They have their own years, so the shader leaves them on the
+// ground from before the streets were graded and on that of the later town. Of all other plants
+// it hides what stands on the first and what is low on the second.
+const SHOWN = 128;
+function* planting(rows, material, scene, near = false, shown = new Set()) {
   const firs = rows.filter(([kind]) => kind === "Fir" || kind === "Young");
-  if (firs.length) yield* woodland(firs.map(([kind, x, y, z, h, turn]) => [kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn]), material, scene, near);
+  if (firs.length) yield* woodland(firs.map((row) => {
+    const [kind, x, y, z, h, turn, , wide] = row;
+    return Object.assign([kind === "Young" ? "Fir young" : kind, x, y, z, h / 20, turn], { wide, shown: shown.has(row) });
+  }), material, scene, near);
   const squares = new Map();
   for (const row of rows) {
     if (row[0] === "Fir" || row[0] === "Young") continue;
@@ -220,7 +233,8 @@ function* planting(rows, material, scene, near = false) {
   for (const square of squares.values()) {
     const pos = [], inks = [], index = [], rows = [];
     const point = (x, y, z, ...ink) => (pos.push(x, z, -y), inks.push(...ink), pos.length / 3 - 1);
-    for (const [kind, x, y, z, h, turn] of square) {
+    for (const row of square) {
+      const [kind, x, y, z, h, turn, , wide] = row, known = shown.has(row) ? SHOWN : 0;
       const foot = z - 0.18, first = pos.length / 3;
       const look = Math.floor(Math.abs(x * 17 + y * 31)) % 8, vary = Math.abs(x * 3.7 + y * 1.3) % 1;
       // As trees.look() marks the plants of the bake.
@@ -229,14 +243,14 @@ function* planting(rows, material, scene, near = false) {
         const r = Math.min(0.29, h * 0.015), top = foot + h * 0.36;
         for (let j = 0; j < 5; j++) {
           const [a, b] = [j, j + 1].map((q) => turn + q * 1.2566);
-          const low = point(x + r * Math.cos(a), y + r * Math.sin(a), foot, 39, 0, 0, 26);
-          index.push(low, point(x + r * Math.cos(b), y + r * Math.sin(b), foot, 39, 0, 0, 26), point(x, y, top, 39, 0, 0, 26));
+          const low = point(x + r * Math.cos(a), y + r * Math.sin(a), foot, 39 + known, 0, 0, 26);
+          index.push(low, point(x + r * Math.cos(b), y + r * Math.sin(b), foot, 39 + known, 0, 0, 26), point(x, y, top, 39 + known, 0, 0, 26));
         }
       }
-      const planes = h > 9 ? 4 : 3, half = h * (0.5 + 0.1 * vary) * (kind === "Brush" ? 1.2 : 1);
+      const planes = h > 9 ? 4 : 3, half = wide ? 0.55 * wide : h * (0.5 + 0.1 * vary) * (kind === "Brush" ? 1.2 : 1);
       for (let j = 0; j < planes; j++) {
         const a = turn + (j * Math.PI) / planes, u = Math.cos(a) * half, v = Math.sin(a) * half;
-        const top = foot + h * (1 - 0.05 * j), m = 53, ao = ((look + 3 * j) % 8) + marks;
+        const top = foot + h * (1 - 0.05 * j), m = 53 + known, ao = ((look + 3 * j) % 8) + marks;
         const p = point(x - u, y - v, foot, m, 0, 0, ao);
         point(x + u, y + v, foot, m, 255, 0, ao);
         point(x + u, y + v, top, m, 255, 255, ao);
@@ -271,9 +285,9 @@ function nearWood(stock, stand, material, scene) {
     if (!eye) return stand.value.set(0, 0, 0, 0);
     const i = Math.floor(eye.x / size), j = Math.floor(eye.y / size);
     stand.value.set((i - 2) * size, (j - 2) * size, (i + 3) * size, (j + 3) * size);
-    if (version !== felling.version || first !== when.now < 1871) {
+    if (version !== felling.version || first !== when.now < GONE) {
       at = "";
-      first = when.now < 1871;
+      first = when.now < GONE;
       version = felling.version;
       for (const [key, square] of built) {
         for (const mesh of square.children) mesh.geometry.dispose();
@@ -409,9 +423,12 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   const grown = [...scene.children];
   const close = ([, x, y]) => x > city.xs[0] - 60 && x < 185 && y > city.ys[0] && y < city.ys.at(-1) + 40;
   const plants = city.foliage.filter(([kind]) => !WOOD.includes(kind));
-  yield* planting(plants.filter(close), material, scene);
+  yield* planting(plants.filter(close), material, scene, false, new Set(city.foliage.slice(0, city.sown?.length ?? 0)));
   yield;
-  timber(city.foliage.filter(([kind]) => WOOD.includes(kind)), material, scene);
+  // Those of a record have years of their own.
+  const seen = city.sown?.length ?? 0;
+  timber(city.foliage.slice(seen).filter(([kind]) => WOOD.includes(kind)), material, scene);
+  timber(city.foliage.slice(0, seen).filter(([kind]) => WOOD.includes(kind)), material, scene, null);
   yield;
   const { scene: far, render: landscape, slopes, cover, ground, stand, stock, plant } = yield* horizon(
     shore, ranges, probe, material.uniforms, slope, city, plants.filter(p => !close(p)), flats, point);

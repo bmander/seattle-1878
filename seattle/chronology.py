@@ -25,6 +25,7 @@ import zlib
 
 from shapely.geometry import Point, Polygon
 
+from seattle.builders import planted
 from seattle.paths import DATA, PUBLIC
 
 folder = DATA/'chronology'
@@ -321,13 +322,16 @@ def bare():
 
 def shown(x, y):
     """Whether a photograph gives all that grew at a place, the dead trunks too."""
-    return any(ring.contains(Point(x, y)) for _, ring in bare())
+    return any(ring.contains(Point(x, y)) for _, ring in bare()) or planted.shut(round(float(x), 2), round(float(y), 2))[1] is not None
 
 
 def felled(x, y):
     """When a building took the place of a tree."""
     from seattle import later
     open_by = [r['start'] for r, ring in bare() if ring.contains(Point(x, y))]
+    since = planted.shut(round(float(x), 2), round(float(y), 2))[1]
+    if since:
+        open_by.append(since)
     if open_by:
         return min(open_by)
     if later.burnt(x, y):
@@ -339,6 +343,45 @@ def felled(x, y):
                 if cv2.pointPolygonTest(lot['outline'].astype('f4'), (float(x), float(y)), True) > -1:
                     return round(when, 2)
     return None
+
+
+@lru_cache(None)
+def built_over():
+    """Later houses, a little wider, and roadways by squares of 40 m, with their first year."""
+    from shapely import affinity
+    from shapely.geometry import LineString, box
+    out = {}
+    def first(r):
+        years = [y for y in r.get('built') or () if y]
+        return r.get('start') or (sum(years)/len(years) if years else None)
+    def put(r, shape):
+        if (year := first(r)) is None:
+            return
+        west, south, east, north = shape.bounds
+        for i in range(int(west//40), int(east//40)+1):
+            for j in range(int(south//40), int(north//40)+1):
+                out.setdefault((i, j), []).append((year, shape))
+    for p in sorted((DATA/'later/records').glob('*.json')):
+        for r in json.loads(p.read_text()):
+            if 'outline' in r:
+                put(r, Polygon(list(zip(r['outline'][::2], r['outline'][1::2]))).buffer(.6))
+            elif 'at' in r and 'size' in r:
+                w, d = r['size'][0]/2+.6, r['size'][1]/2+.6
+                put(r, affinity.translate(affinity.rotate(box(-w, -d, w, d), r.get('turn', 0), origin=(0, 0)), *r['at'][:2]))
+    for name in ('streets', 'carlines'):
+        for r in json.loads((DATA/f'later/ground/{name}.json').read_text()):
+            if r.get('kind') in ('street', 'rail') and 'line' in r:
+                # The width of a street is that between the lots. Its trees stand by the walks.
+                room = r.get('width', 4)/2 - (max(r.get('walks') or (0,))+1.5 if r['kind'] == 'street' else 0)
+                put(r, LineString(r['line']).buffer(max(1.5, room), cap_style=2))
+    return out
+
+
+def taken(x, y, start):
+    """When a later house or roadway takes the spot of a plant that a photograph shows. What was there
+    before the plant, or came with it, does not count: the photograph shows them side by side."""
+    spot = Point(x, y)
+    return min((year for year, shape in built_over().get((int(x//40), int(y//40)), ()) if year > (start or 0) and shape.contains(spot)), default=None)
 
 
 @lru_cache(None)
@@ -459,8 +502,23 @@ def apply(info):
         if burnt and (end is None or end > FIRE):
             end = FIRE
         # What stands on the last map has END. A later end is a known one, as in span() of src/time.js.
+        if key.startswith('tree') or crown(key, x, y):
+            tree = crown(key, x, y) or (x, y)
+            until, since = planted.shut(round(float(tree[0]), 2), round(float(tree[1]), 2), 'Fir')
+            start = max(start or until, until) if until else start
+            if since and since <= planted.WALK:
+                start, end = None, since  # forest until then, and open ground after it
         thing['life'] = [start, None if end is None or END <= end < 1895 else end]
-    foliage = [[i, min(when)] for i, row in enumerate(info['foliage']) if (row[0] not in ('Stump', 'Log', 'Snag') or shown(*row[1:3]))
+    # The first rows are those of planted.py. A last year that nobody knows is that of the rule.
+    sown = info.get('sown', [])
+    foliage = []
+    for i, (start, end) in enumerate(sown):
+        x, y = info['foliage'][i][1:3]
+        foliage.append([i, min(t for t in (end or felled(x, y), taken(x, y, start), 9999) if t)])
+    foliage = [q for q in foliage if q[1] < 9999]
+    since = [[i, start] for i, (start, _) in enumerate(sown)]
+    since += [[i, until] for i, row in enumerate(info['foliage']) if i >= len(sown) and (until := planted.shut(*row[1:3], row[0])[0])]
+    foliage += [[i, min(when)] for i, row in enumerate(info['foliage']) if i >= len(sown) and (row[0] not in ('Stump', 'Log', 'Snag') or shown(*row[1:3]))
                and (when := [t for t in (felled(*row[1:3]), lone(row[0], row[1], row[2], row[4])) if t])]
     # The viewer knows a tree by its spot, so what stands on one spot falls together.
     spot = lambda i: tuple(info['foliage'][i][1:3])
@@ -471,7 +529,7 @@ def apply(info):
     raw = gzip.decompress((PUBLIC/'grounds.bin').read_bytes())
     trees = json.loads(raw[:raw.index(b'\n')])['trees']
     campus = [[t[1], t[2], when] for t in trees if (when := felled(*t[1:3]))]
-    info['felled'] = dict(foliage=foliage, campus=campus)
+    info['felled'] = dict(foliage=foliage, campus=campus, since=since)
     info['cameras'] = cameras()
     return info
 
