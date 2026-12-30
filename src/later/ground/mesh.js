@@ -32,6 +32,24 @@ export function squareOf(x, y) {
   return floor(x / SQUARE) + "," + floor(y / SQUARE);
 }
 
+// How deep the ground may be cut under a plant that stays.
+export const DUG = 0.4;
+// The lives of a plant, [start, end, height of its foot] each. It goes with the ground that is cut away
+// under it. Where a photograph shows it after that, it stands on the new ground from then on.
+export function lives(plan, x, y, start, end, seen = 0) {
+  const out = [];
+  let from = start, z = plan.earth(x, y, max(start, FROM) + 0.01);
+  if (z === null) return out;
+  for (const day of plan.changes(x, y, max(start, FROM), end)) {
+    const low = plan.earth(x, y, day + 0.01);
+    if (low === null || low > z - DUG) continue;
+    out.push([from, day, z]);
+    if (!(seen > day)) return out;
+    from = day, z = low;
+  }
+  return [...out, [from, end, z]];
+}
+
 // What each square will need, sorted at the start. The work itself waits for the eye.
 export const squares = (plan, extra) => whole(sorting(plan, extra));
 export function* sorting(plan, extra = {}) {
@@ -778,11 +796,7 @@ export function* steps(square, plan, note) {
     }
   }
   // What yards.js planted and fenced.
-  for (const [kind, x, y, a, b, start, end] of square.yards) {
-    yield;
-    const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
-    const z = at(x, y);
-    if (z === null) continue;
+  const plant = (kind, x, y, a, b, z, start, end) => {
     if (kind > 9) {
       // What a record plants. The width of a tree is that of its crown, of a trunk that of its foot.
       const luck = chance(x, y);
@@ -804,6 +818,14 @@ export function* steps(square, plan, note) {
       if (kind === 15) limbed(x, y, z, a, b || a * 0.7, start, end);
       if (kind === 10) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
       if (kind === 12) post(x, y, z - 0.2, z + a * 0.3, 0.06 + a * 0.009, P.stump, start, end);
+      // A fir of the old wood that was left standing: the boughs begin above the middle of the trunk.
+      if (kind === 17) {
+        const foot = 0.08 + a * 0.011;
+        post(x, y, z - 0.2, z + a * 0.3, foot, P.bark, start, end), post(x, y, z + a * 0.3, z + a * 0.62, foot * 0.8, P.bark, start, end);
+        // Round trunks end nearer to the eye than crowns. A square core in them goes as far, or the crown hangs in the sky.
+        beam([x, y, z - 0.2], [x, y, z + a * 0.62], foot * 1.1, foot * 1.1, P.bark, start, end, "mid");
+        leaves.add([x, y, z + a * 0.42, a * 0.58], [12 + min(0.99, (b || a * 0.2) / 40), luck], [start, end]);
+      }
       if (kind === 14) post(x, y, z - 0.2, z + a, (b || 0.5 + 0.5 * luck) / 2, P.stump, start, end, "mid");
       if (kind === 13) {
         // Thinner in steps, with the stubs of a few boughs.
@@ -815,11 +837,19 @@ export function* steps(square, plan, note) {
         }
       }
       low = min(low, z), high = max(high, z + a);
-    } else if (kind < 2) {
+    } else {
       leaves.add([x, y, z - 0.12, a], [kind, chance(x, y)], [start, end]);
       low = min(low, z), high = max(high, z + a);
       if (!kind && a > 2.5) post(x, y, z - 0.2, z + a * 0.42, 0.05 + a * 0.011, P.stump, start, end);
+    }
+  };
+  for (const [kind, x, y, a, b, start, end, seen] of square.yards) {
+    yield;
+    if (kind < 2 || kind > 9) {
+      for (const [from, to, z] of lives(plan, x, y, start, end, seen)) plant(kind, x, y, a, b, z, from, to);
     } else {
+      const at = (p, q) => plan.earth(p, q, max(start, FROM) + 0.01);
+      if (at(x, y) === null) continue;
       // A fence from a point to another, two rails and its boards as one face.
       if (kind === 9) { hedge(x, y, a, b, start, end, at); continue; }
       const l = hypot(a - x, b - y), n = max(1, ceil(l / 5)), tall = FENCES[kind], look = [M.wall, kind === 8 ? 2 : kind, 0, floor(chance(x, y) * 250)];

@@ -193,3 +193,6 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
 - [Capitol Hill and the lakes: Columbia School, Lake View Avenue, Leschi and Madison Park](capitol-hill.md)
 - [Lake Union, its mill and the foot of Queen Anne Hill, 1890 to 1902](lake-union.md)
+- [Foliage before 1884](foliage-early.md)
+- [Trees and brush north of the business district, 1884 to 1903](foliage-north.md)
+- [What grew south of Marion Street, 1884 to 1903](foliage-south.md)
