@@ -1,0 +1,1353 @@
+{
+ "sheet": [
+  762.0,
+  508.0
+ ],
+ "kerf": 0.15,
+ "tab": 0.15,
+ "sheets": 2,
+ "parts": [
+  {
+   "num": 1,
+   "key": "floor0",
+   "title": "floor",
+   "count": 4,
+   "objects": "floor0.body, floor[0].body, floor[1].body, floor[2].body",
+   "labelled": true,
+   "size": [
+    127.13,
+    113.78
+   ]
+  },
+  {
+   "num": 2,
+   "key": "liner",
+   "title": "Second Ave liner, base and tower",
+   "count": 1,
+   "objects": "second.liner.body",
+   "labelled": true,
+   "size": [
+    427.0,
+    91.77
+   ]
+  },
+  {
+   "num": 3,
+   "key": "yesler.liner",
+   "title": "Yesler Way liner",
+   "count": 1,
+   "objects": "yesler.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    61.99
+   ]
+  },
+  {
+   "num": 4,
+   "key": "south.liner",
+   "title": "south liner",
+   "count": 1,
+   "objects": "south.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    54.91
+   ]
+  },
+  {
+   "num": 5,
+   "key": "alley_s.liner",
+   "title": "alley liner, south",
+   "count": 1,
+   "objects": "alley_s.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    45.95
+   ]
+  },
+  {
+   "num": 6,
+   "key": "ec_s.liner",
+   "title": "east court liner, south side",
+   "count": 1,
+   "objects": "ec_s.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    16.66
+   ]
+  },
+  {
+   "num": 7,
+   "key": "ec_b.liner",
+   "title": "east court liner, back",
+   "count": 1,
+   "objects": "ec_b.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    34.37
+   ]
+  },
+  {
+   "num": 8,
+   "key": "ec_n.liner",
+   "title": "east court liner, north side",
+   "count": 1,
+   "objects": "ec_n.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    16.66
+   ]
+  },
+  {
+   "num": 9,
+   "key": "alley_n.liner",
+   "title": "alley liner, north",
+   "count": 1,
+   "objects": "alley_n.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    52.81
+   ]
+  },
+  {
+   "num": 10,
+   "key": "north_a.liner",
+   "title": "north liner, alley wing",
+   "count": 1,
+   "objects": "north_a.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    39.89
+   ]
+  },
+  {
+   "num": 11,
+   "key": "nc_e.liner",
+   "title": "north court liner, east side",
+   "count": 1,
+   "objects": "nc_e.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    25.5
+   ]
+  },
+  {
+   "num": 12,
+   "key": "nc_b.liner",
+   "title": "north court liner, back",
+   "count": 1,
+   "objects": "nc_b.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    34.91
+   ]
+  },
+  {
+   "num": 13,
+   "key": "nc_w.liner",
+   "title": "north court liner, west side",
+   "count": 1,
+   "objects": "nc_w.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    25.5
+   ]
+  },
+  {
+   "num": 14,
+   "key": "north_s.liner",
+   "title": "north liner, street wing",
+   "count": 1,
+   "objects": "north_s.liner.body",
+   "labelled": true,
+   "size": [
+    257.0,
+    38.99
+   ]
+  },
+  {
+   "num": 15,
+   "key": "nc_wall",
+   "title": "north court: closing wall and prop",
+   "count": 2,
+   "objects": "nc_wall.body, nc_prop.body",
+   "labelled": false,
+   "size": [
+    23.34,
+    22.91
+   ]
+  },
+  {
+   "num": 16,
+   "key": "nc_floor",
+   "title": "north court floor",
+   "count": 1,
+   "objects": "nc_floor.body",
+   "labelled": false,
+   "size": [
+    31.45,
+    28.71
+   ]
+  },
+  {
+   "num": 17,
+   "key": "ec_wall",
+   "title": "east court: closing wall and prop",
+   "count": 2,
+   "objects": "ec_wall.body, ec_prop.body",
+   "labelled": false,
+   "size": [
+    23.34,
+    22.37
+   ]
+  },
+  {
+   "num": 18,
+   "key": "ec_floor",
+   "title": "east court floor",
+   "count": 1,
+   "objects": "ec_floor.body",
+   "labelled": false,
+   "size": [
+    28.17,
+    22.61
+   ]
+  },
+  {
+   "num": 19,
+   "key": "nc_b.skin",
+   "title": "north court skin, back",
+   "count": 1,
+   "objects": "nc_b.skin.body",
+   "labelled": true,
+   "size": [
+    236.66,
+    28.91
+   ]
+  },
+  {
+   "num": 20,
+   "key": "nc_e.skin",
+   "title": "north court skins, sides",
+   "count": 2,
+   "objects": "nc_e.skin.body, nc_w.skin.body",
+   "labelled": true,
+   "size": [
+    236.66,
+    25.5
+   ]
+  },
+  {
+   "num": 21,
+   "key": "ec_b.skin",
+   "title": "east court skin, back",
+   "count": 1,
+   "objects": "ec_b.skin.body",
+   "labelled": true,
+   "size": [
+    236.66,
+    28.37
+   ]
+  },
+  {
+   "num": 22,
+   "key": "ec_s.skin",
+   "title": "east court skins, sides",
+   "count": 2,
+   "objects": "ec_s.skin.body, ec_n.skin.body",
+   "labelled": true,
+   "size": [
+    236.66,
+    16.66
+   ]
+  },
+  {
+   "num": 23,
+   "key": "skin",
+   "title": "Second Ave skin, base and tower",
+   "count": 1,
+   "objects": "second.skin.body",
+   "labelled": true,
+   "size": [
+    407.0,
+    98.14
+   ]
+  },
+  {
+   "num": 24,
+   "key": "yesler.skin",
+   "title": "Yesler Way skin",
+   "count": 1,
+   "objects": "yesler.skin.body",
+   "labelled": true,
+   "size": [
+    254.0,
+    67.05
+   ]
+  },
+  {
+   "num": 25,
+   "key": "south.skin",
+   "title": "south skin",
+   "count": 1,
+   "objects": "south.skin.body",
+   "labelled": true,
+   "size": [
+    254.0,
+    59.6
+   ]
+  },
+  {
+   "num": 26,
+   "key": "alley_s.skin",
+   "title": "alley skin, south",
+   "count": 1,
+   "objects": "alley_s.skin.body",
+   "labelled": true,
+   "size": [
+    254.0,
+    51.95
+   ]
+  },
+  {
+   "num": 27,
+   "key": "alley_n.skin",
+   "title": "alley skin, north",
+   "count": 1,
+   "objects": "alley_n.skin.body",
+   "labelled": true,
+   "size": [
+    254.0,
+    58.81
+   ]
+  },
+  {
+   "num": 28,
+   "key": "north_a.skin",
+   "title": "north skin, alley wing",
+   "count": 1,
+   "objects": "north_a.skin.body",
+   "labelled": true,
+   "size": [
+    254.0,
+    45.89
+   ]
+  },
+  {
+   "num": 29,
+   "key": "north_s.skin",
+   "title": "north skin, street wing",
+   "count": 1,
+   "objects": "north_s.skin.body",
+   "labelled": true,
+   "size": [
+    254.0,
+    44.99
+   ]
+  },
+  {
+   "num": 30,
+   "key": "nc_strut-0",
+   "title": "north court struts",
+   "count": 4,
+   "objects": "nc_strut[0].body, nc_strut[1].body, nc_strut[2].body, nc_strut[3].body",
+   "labelled": false,
+   "size": [
+    22.81,
+    4.51
+   ]
+  },
+  {
+   "num": 31,
+   "key": "ec_strut-0",
+   "title": "east court struts",
+   "count": 4,
+   "objects": "ec_strut[0].body, ec_strut[1].body, ec_strut[2].body, ec_strut[3].body",
+   "labelled": false,
+   "size": [
+    22.27,
+    4.51
+   ]
+  },
+  {
+   "num": 32,
+   "key": "cornice-0",
+   "title": "main cornice, bottom",
+   "count": 1,
+   "objects": "cornice[0].body",
+   "labelled": true,
+   "size": [
+    146.84,
+    133.49
+   ]
+  },
+  {
+   "num": 33,
+   "key": "cornice-1",
+   "title": "main cornice, middle",
+   "count": 1,
+   "objects": "cornice[1].body",
+   "labelled": true,
+   "size": [
+    146.84,
+    133.49
+   ]
+  },
+  {
+   "num": 34,
+   "key": "cornice-2",
+   "title": "main cornice, top, and roof",
+   "count": 1,
+   "objects": "cornice[2].body",
+   "labelled": false,
+   "size": [
+    149.73,
+    136.38
+   ]
+  },
+  {
+   "num": 35,
+   "key": "tower_floor-0",
+   "title": "tower floor",
+   "count": 2,
+   "objects": "tower_floor[0].body, tower_floor[1].body",
+   "labelled": true,
+   "size": [
+    54.97,
+    40.02
+   ]
+  },
+  {
+   "num": 36,
+   "key": "tower_s.liner",
+   "title": "tower liners, north and south",
+   "count": 2,
+   "objects": "tower_s.liner.body, tower_n.liner.body",
+   "labelled": true,
+   "size": [
+    167.0,
+    37.07
+   ]
+  },
+  {
+   "num": 37,
+   "key": "tower_e.liner",
+   "title": "tower liner, east",
+   "count": 1,
+   "objects": "tower_e.liner.body",
+   "labelled": true,
+   "size": [
+    167.0,
+    54.97
+   ]
+  },
+  {
+   "num": 38,
+   "key": "tower_s.skin",
+   "title": "tower skins, north and south",
+   "count": 2,
+   "objects": "tower_s.skin.body, tower_n.skin.body",
+   "labelled": true,
+   "size": [
+    144.0,
+    43.07
+   ]
+  },
+  {
+   "num": 39,
+   "key": "tower_e.skin",
+   "title": "tower skin, east",
+   "count": 1,
+   "objects": "tower_e.skin.body",
+   "labelled": true,
+   "size": [
+    144.0,
+    60.97
+   ]
+  },
+  {
+   "num": 40,
+   "key": "pent_n",
+   "title": "penthouse, north wall",
+   "count": 1,
+   "objects": "pent_n.body",
+   "labelled": true,
+   "size": [
+    51.05,
+    32.85
+   ]
+  },
+  {
+   "num": 41,
+   "key": "pent_s",
+   "title": "penthouse, south wall",
+   "count": 1,
+   "objects": "pent_s.body",
+   "labelled": false,
+   "size": [
+    51.05,
+    32.85
+   ]
+  },
+  {
+   "num": 42,
+   "key": "pent_e",
+   "title": "penthouse, east wall",
+   "count": 1,
+   "objects": "pent_e.body",
+   "labelled": false,
+   "size": [
+    32.85,
+    16.19
+   ]
+  },
+  {
+   "num": 43,
+   "key": "pent_roof",
+   "title": "penthouse roof",
+   "count": 1,
+   "objects": "pent_roof.body",
+   "labelled": false,
+   "size": [
+    51.05,
+    22.19
+   ]
+  },
+  {
+   "num": 44,
+   "key": "crown-0",
+   "title": "tower cornice, bottom",
+   "count": 1,
+   "objects": "crown[0].body",
+   "labelled": true,
+   "size": [
+    71.8,
+    59.89
+   ]
+  },
+  {
+   "num": 45,
+   "key": "crown-1",
+   "title": "tower cornice, middle",
+   "count": 1,
+   "objects": "crown[1].body",
+   "labelled": true,
+   "size": [
+    71.8,
+    59.89
+   ]
+  },
+  {
+   "num": 46,
+   "key": "crown-2",
+   "title": "tower cornice, top",
+   "count": 1,
+   "objects": "crown[2].body",
+   "labelled": true,
+   "size": [
+    74.68,
+    62.78
+   ]
+  },
+  {
+   "num": 47,
+   "key": "tower_s.over",
+   "title": "observatory, north and south",
+   "count": 2,
+   "objects": "tower_s.over.body, tower_n.over.body",
+   "labelled": true,
+   "size": [
+    43.07,
+    8.0
+   ]
+  },
+  {
+   "num": 48,
+   "key": "tower_e.over",
+   "title": "observatory, east and west",
+   "count": 2,
+   "objects": "tower_e.over.body, look_w.body",
+   "labelled": true,
+   "size": [
+    60.97,
+    8.0
+   ]
+  },
+  {
+   "num": 49,
+   "key": "eave",
+   "title": "eave",
+   "count": 1,
+   "objects": "eave.body",
+   "labelled": true,
+   "size": [
+    62.99,
+    51.09
+   ]
+  },
+  {
+   "num": 50,
+   "key": "rib_ns",
+   "title": "pyramid rib, north-south",
+   "count": 1,
+   "objects": "rib_ns.body",
+   "labelled": true,
+   "size": [
+    56.0,
+    52.53
+   ]
+  },
+  {
+   "num": 51,
+   "key": "rib_we",
+   "title": "pyramid rib, east-west",
+   "count": 1,
+   "objects": "rib_we.body",
+   "labelled": true,
+   "size": [
+    56.0,
+    40.73
+   ]
+  },
+  {
+   "num": 52,
+   "key": "spire_w",
+   "title": "pyramid faces, east and west",
+   "count": 2,
+   "objects": "spire_w.body, spire_e.body",
+   "labelled": true,
+   "size": [
+    64.99,
+    58.39
+   ]
+  },
+  {
+   "num": 53,
+   "key": "spire_s",
+   "title": "pyramid faces, north and south",
+   "count": 2,
+   "objects": "spire_s.body, spire_n.body",
+   "labelled": true,
+   "size": [
+    66.55,
+    40.05
+   ]
+  },
+  {
+   "num": 54,
+   "key": "cap",
+   "title": "cap block",
+   "count": 1,
+   "objects": "cap.body",
+   "labelled": false,
+   "size": [
+    7.22,
+    6.6
+   ]
+  },
+  {
+   "num": 55,
+   "key": "neck1",
+   "title": "neck, lower",
+   "count": 1,
+   "objects": "neck1.body",
+   "labelled": false,
+   "size": [
+    10.46,
+    10.46
+   ]
+  },
+  {
+   "num": 56,
+   "key": "neck2",
+   "title": "neck, upper",
+   "count": 1,
+   "objects": "neck2.body",
+   "labelled": false,
+   "size": [
+    8.3,
+    8.3
+   ]
+  },
+  {
+   "num": 57,
+   "key": "glass1",
+   "title": "lantern, bottom",
+   "count": 1,
+   "objects": "glass1.body",
+   "labelled": false,
+   "size": [
+    6.67,
+    6.67
+   ]
+  },
+  {
+   "num": 58,
+   "key": "glass2",
+   "title": "lantern, middle",
+   "count": 1,
+   "objects": "glass2.body",
+   "labelled": false,
+   "size": [
+    8.83,
+    8.83
+   ]
+  },
+  {
+   "num": 59,
+   "key": "glass3",
+   "title": "lantern, top",
+   "count": 1,
+   "objects": "glass3.body",
+   "labelled": false,
+   "size": [
+    7.5,
+    7.5
+   ]
+  }
+ ],
+ "placed": [
+  {
+   "sheet": 1,
+   "num": 1,
+   "copy": 1,
+   "turn": 0,
+   "x": 457.71,
+   "y": 314.71
+  },
+  {
+   "sheet": 1,
+   "num": 1,
+   "copy": 2,
+   "turn": 180,
+   "x": 710.844,
+   "y": 428.494
+  },
+  {
+   "sheet": 1,
+   "num": 1,
+   "copy": 3,
+   "turn": 0,
+   "x": 264.71,
+   "y": 323.71
+  },
+  {
+   "sheet": 1,
+   "num": 1,
+   "copy": 4,
+   "turn": 0,
+   "x": 7.71,
+   "y": 367.71
+  },
+  {
+   "sheet": 1,
+   "num": 2,
+   "copy": 1,
+   "turn": 180,
+   "x": 674.71,
+   "y": 183.484
+  },
+  {
+   "sheet": 1,
+   "num": 3,
+   "copy": 1,
+   "turn": 180,
+   "x": 714.71,
+   "y": 248.702
+  },
+  {
+   "sheet": 1,
+   "num": 4,
+   "copy": 1,
+   "turn": 180,
+   "x": 646.71,
+   "y": 486.618
+  },
+  {
+   "sheet": 1,
+   "num": 12,
+   "copy": 1,
+   "turn": 90,
+   "x": 752.621,
+   "y": 174.71
+  },
+  {
+   "sheet": 1,
+   "num": 15,
+   "copy": 1,
+   "turn": 90,
+   "x": 307.621,
+   "y": 168.71
+  },
+  {
+   "sheet": 1,
+   "num": 15,
+   "copy": 2,
+   "turn": 0,
+   "x": 455.71,
+   "y": 359.71
+  },
+  {
+   "sheet": 1,
+   "num": 17,
+   "copy": 1,
+   "turn": 0,
+   "x": 685.71,
+   "y": 360.71
+  },
+  {
+   "sheet": 1,
+   "num": 17,
+   "copy": 2,
+   "turn": 0,
+   "x": 7.71,
+   "y": 412.71
+  },
+  {
+   "sheet": 1,
+   "num": 18,
+   "copy": 1,
+   "turn": 0,
+   "x": 346.71,
+   "y": 168.71
+  },
+  {
+   "sheet": 1,
+   "num": 19,
+   "copy": 1,
+   "turn": 0,
+   "x": 138.71,
+   "y": 440.71
+  },
+  {
+   "sheet": 1,
+   "num": 20,
+   "copy": 1,
+   "turn": 0,
+   "x": 138.71,
+   "y": 472.71
+  },
+  {
+   "sheet": 1,
+   "num": 23,
+   "copy": 1,
+   "turn": 180,
+   "x": 414.71,
+   "y": 105.846
+  },
+  {
+   "sheet": 1,
+   "num": 24,
+   "copy": 1,
+   "turn": 0,
+   "x": 417.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 1,
+   "num": 25,
+   "copy": 1,
+   "turn": 0,
+   "x": 460.71,
+   "y": 251.71
+  },
+  {
+   "sheet": 1,
+   "num": 27,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 305.71
+  },
+  {
+   "sheet": 1,
+   "num": 30,
+   "copy": 1,
+   "turn": 270,
+   "x": 748.559,
+   "y": 80.521
+  },
+  {
+   "sheet": 1,
+   "num": 30,
+   "copy": 2,
+   "turn": 0,
+   "x": 509.71,
+   "y": 78.559
+  },
+  {
+   "sheet": 1,
+   "num": 30,
+   "copy": 3,
+   "turn": 0,
+   "x": 535.71,
+   "y": 78.559
+  },
+  {
+   "sheet": 1,
+   "num": 30,
+   "copy": 4,
+   "turn": 0,
+   "x": 561.71,
+   "y": 78.559
+  },
+  {
+   "sheet": 1,
+   "num": 31,
+   "copy": 1,
+   "turn": 0,
+   "x": 587.71,
+   "y": 78.585
+  },
+  {
+   "sheet": 1,
+   "num": 31,
+   "copy": 2,
+   "turn": 0,
+   "x": 613.71,
+   "y": 78.585
+  },
+  {
+   "sheet": 1,
+   "num": 31,
+   "copy": 3,
+   "turn": 0,
+   "x": 639.71,
+   "y": 78.585
+  },
+  {
+   "sheet": 1,
+   "num": 31,
+   "copy": 4,
+   "turn": 90,
+   "x": 740.22,
+   "y": 71.71
+  },
+  {
+   "sheet": 1,
+   "num": 32,
+   "copy": 1,
+   "turn": 0,
+   "x": 160.71,
+   "y": 168.71
+  },
+  {
+   "sheet": 1,
+   "num": 33,
+   "copy": 1,
+   "turn": 0,
+   "x": 310.71,
+   "y": 186.71
+  },
+  {
+   "sheet": 1,
+   "num": 34,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 90.71
+  },
+  {
+   "sheet": 1,
+   "num": 37,
+   "copy": 1,
+   "turn": 90,
+   "x": 732.684,
+   "y": 7.71
+  },
+  {
+   "sheet": 1,
+   "num": 39,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 230.71
+  },
+  {
+   "sheet": 1,
+   "num": 42,
+   "copy": 1,
+   "turn": 90,
+   "x": 751.899,
+   "y": 21.71
+  },
+  {
+   "sheet": 1,
+   "num": 43,
+   "copy": 1,
+   "turn": 90,
+   "x": 746.899,
+   "y": 434.71
+  },
+  {
+   "sheet": 1,
+   "num": 44,
+   "copy": 1,
+   "turn": 90,
+   "x": 452.602,
+   "y": 338.71
+  },
+  {
+   "sheet": 1,
+   "num": 45,
+   "copy": 1,
+   "turn": 0,
+   "x": 649.71,
+   "y": 434.71
+  },
+  {
+   "sheet": 1,
+   "num": 46,
+   "copy": 1,
+   "turn": 0,
+   "x": 135.71,
+   "y": 367.71
+  },
+  {
+   "sheet": 1,
+   "num": 47,
+   "copy": 1,
+   "turn": 0,
+   "x": 417.71,
+   "y": 77.71
+  },
+  {
+   "sheet": 1,
+   "num": 47,
+   "copy": 2,
+   "turn": 0,
+   "x": 463.71,
+   "y": 77.71
+  },
+  {
+   "sheet": 1,
+   "num": 48,
+   "copy": 1,
+   "turn": 0,
+   "x": 21.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 1,
+   "num": 48,
+   "copy": 2,
+   "turn": 0,
+   "x": 85.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 1,
+   "num": 52,
+   "copy": 1,
+   "turn": 180,
+   "x": 220.699,
+   "y": 168.859
+  },
+  {
+   "sheet": 1,
+   "num": 52,
+   "copy": 2,
+   "turn": 90,
+   "x": 270.859,
+   "y": 368.71
+  },
+  {
+   "sheet": 1,
+   "num": 54,
+   "copy": 1,
+   "turn": 0,
+   "x": 44.71,
+   "y": 90.71
+  },
+  {
+   "sheet": 1,
+   "num": 55,
+   "copy": 1,
+   "turn": 0,
+   "x": 735.711,
+   "y": 57.711
+  },
+  {
+   "sheet": 1,
+   "num": 56,
+   "copy": 1,
+   "turn": 0,
+   "x": 741.711,
+   "y": 83.711
+  },
+  {
+   "sheet": 1,
+   "num": 57,
+   "copy": 1,
+   "turn": 0,
+   "x": 55.71,
+   "y": 90.71
+  },
+  {
+   "sheet": 1,
+   "num": 58,
+   "copy": 1,
+   "turn": 0,
+   "x": 665.71,
+   "y": 77.71
+  },
+  {
+   "sheet": 1,
+   "num": 59,
+   "copy": 1,
+   "turn": 0,
+   "x": 149.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 2,
+   "num": 5,
+   "copy": 1,
+   "turn": 0,
+   "x": 278.71,
+   "y": 62.71
+  },
+  {
+   "sheet": 2,
+   "num": 6,
+   "copy": 1,
+   "turn": 90,
+   "x": 725.373,
+   "y": 7.71
+  },
+  {
+   "sheet": 2,
+   "num": 7,
+   "copy": 1,
+   "turn": 180,
+   "x": 264.71,
+   "y": 220.079
+  },
+  {
+   "sheet": 2,
+   "num": 8,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 252.71
+  },
+  {
+   "sheet": 2,
+   "num": 9,
+   "copy": 1,
+   "turn": 0,
+   "x": 21.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 2,
+   "num": 10,
+   "copy": 1,
+   "turn": 180,
+   "x": 264.71,
+   "y": 182.598
+  },
+  {
+   "sheet": 2,
+   "num": 11,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 223.71
+  },
+  {
+   "sheet": 2,
+   "num": 13,
+   "copy": 1,
+   "turn": 0,
+   "x": 267.71,
+   "y": 233.71
+  },
+  {
+   "sheet": 2,
+   "num": 14,
+   "copy": 1,
+   "turn": 0,
+   "x": 264.71,
+   "y": 159.71
+  },
+  {
+   "sheet": 2,
+   "num": 16,
+   "copy": 1,
+   "turn": 180,
+   "x": 701.163,
+   "y": 258.421
+  },
+  {
+   "sheet": 2,
+   "num": 20,
+   "copy": 2,
+   "turn": 0,
+   "x": 7.71,
+   "y": 112.71
+  },
+  {
+   "sheet": 2,
+   "num": 21,
+   "copy": 1,
+   "turn": 0,
+   "x": 267.71,
+   "y": 201.71
+  },
+  {
+   "sheet": 2,
+   "num": 22,
+   "copy": 1,
+   "turn": 90,
+   "x": 745.373,
+   "y": 21.71
+  },
+  {
+   "sheet": 2,
+   "num": 22,
+   "copy": 2,
+   "turn": 0,
+   "x": 267.71,
+   "y": 262.71
+  },
+  {
+   "sheet": 2,
+   "num": 26,
+   "copy": 1,
+   "turn": 0,
+   "x": 281.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 2,
+   "num": 28,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 63.71
+  },
+  {
+   "sheet": 2,
+   "num": 29,
+   "copy": 1,
+   "turn": 0,
+   "x": 264.71,
+   "y": 111.71
+  },
+  {
+   "sheet": 2,
+   "num": 35,
+   "copy": 1,
+   "turn": 180,
+   "x": 641.684,
+   "y": 291.728
+  },
+  {
+   "sheet": 2,
+   "num": 35,
+   "copy": 2,
+   "turn": 0,
+   "x": 644.71,
+   "y": 261.71
+  },
+  {
+   "sheet": 2,
+   "num": 36,
+   "copy": 1,
+   "turn": 0,
+   "x": 538.71,
+   "y": 99.71
+  },
+  {
+   "sheet": 2,
+   "num": 36,
+   "copy": 2,
+   "turn": 0,
+   "x": 524.71,
+   "y": 139.71
+  },
+  {
+   "sheet": 2,
+   "num": 38,
+   "copy": 1,
+   "turn": 0,
+   "x": 538.71,
+   "y": 7.71
+  },
+  {
+   "sheet": 2,
+   "num": 38,
+   "copy": 2,
+   "turn": 0,
+   "x": 538.71,
+   "y": 53.71
+  },
+  {
+   "sheet": 2,
+   "num": 40,
+   "copy": 1,
+   "turn": 0,
+   "x": 702.71,
+   "y": 267.71
+  },
+  {
+   "sheet": 2,
+   "num": 41,
+   "copy": 1,
+   "turn": 0,
+   "x": 7.71,
+   "y": 272.71
+  },
+  {
+   "sheet": 2,
+   "num": 49,
+   "copy": 1,
+   "turn": 0,
+   "x": 527.71,
+   "y": 179.71
+  },
+  {
+   "sheet": 2,
+   "num": 50,
+   "copy": 1,
+   "turn": 180,
+   "x": 705.71,
+   "y": 227.045
+  },
+  {
+   "sheet": 2,
+   "num": 51,
+   "copy": 1,
+   "turn": 0,
+   "x": 527.71,
+   "y": 235.315
+  },
+  {
+   "sheet": 2,
+   "num": 53,
+   "copy": 1,
+   "turn": 0,
+   "x": 593.71,
+   "y": 195.268
+  },
+  {
+   "sheet": 2,
+   "num": 53,
+   "copy": 2,
+   "turn": 180,
+   "x": 666.258,
+   "y": 258.318
+  }
+ ]
+}
