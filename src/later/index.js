@@ -6,7 +6,7 @@ import { hearths } from "../smoke.js";
 import * as T from "three";
 import { facade, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
-import { CELL, NEAR, arraysOf, celling, floors, keyOf, squaring, surveying } from "./town.js";
+import { CELL, NEAR, arraysOf, celling, floors, keyOf, squaring, surveying } from "./layout.js";
 import { createCrew } from "../crew.js";
 import { apartFrom, roomFrom } from "../files.js";
 import { drawable, finish, houses as housesFile } from "./begin.js";

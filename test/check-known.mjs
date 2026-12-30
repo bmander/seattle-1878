@@ -13,7 +13,8 @@ import { unpack } from "../src/later/ground/pack.js";
 import { planning } from "../src/later/ground/plan.js";
 import { rooms } from "../src/later/ground/room.js";
 import { reading } from "../src/later/index.js";
-import { Kit, Sink, arraysOf, cellsOf, floors, raise, shell, squares, standing, survey } from "../src/later/town.js";
+import { arraysOf, cellsOf, floors, squares, standing, survey } from "../src/later/layout.js";
+import { Kit, Sink, raise, shell } from "../src/later/town.js";
 import { LOWER } from "../src/mill.js";
 import { whole } from "../src/spare.js";
 

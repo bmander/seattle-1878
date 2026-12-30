@@ -84,6 +84,16 @@ assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece sta
 assert(!listed.some(([file]) => start.includes(file)));
 for (const inside of ["tending", "operating", "messenger", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !start.some((name) => name.includes(inside)), inside + " comes when somebody is near");
 assert(first.find(([file]) => file === "viewer.js")[1] < 800e3, "The viewer starts with less than half of its code");
+// What draws the later houses is the largest piece by far. The crew has it come with the first order
+// for houses. The page has the same job for itself, where no worker starts, and nothing else leads there.
+{
+  const later = (file) => [...code(file).matchAll(/\bimport\("\.\/([^"]+)"\)/g)].map(([, name]) => (name.startsWith("code/") ? name : "code/" + name));
+  const builders = pieces.filter((file) => code(file).includes("Two landmarks are called")), job = pieces.filter((file) => builders.some((piece) => later(file).includes(piece)));
+  assert(builders.length === 1 && statSync("dist/" + builders[0]).size > 1e6, "The builders are one piece: " + builders);
+  assert(job.length === 1 && /^code\/later-/.test(job[0]), "Only the job of the crew asks for them: " + job);
+  assert(["viewer.js", "crew.js", ...pieces].every((file) => !asks(file).includes(builders[0])), "No piece needs them to start");
+  assert(![...start, ...names].some((file) => file === builders[0] || file === job[0]), "The page fetches neither them nor the job ahead");
+}
 // The page works out itself where a camera sees its marks. See src/survey/lean.mjs.
 for (const q of JSON.parse(readFileSync("data/later/photographs.json", "utf8")).photos) {
   const got = whole(JSON.parse(JSON.stringify(lean(q))));

@@ -9,7 +9,7 @@
 // Where the page does the jobs itself, it lends what it has already, by crew.lend():
 //   later.town     { city, town, first } as below
 //   later.plan     the plan of the streets
-//   later.houses   { records, height, floors } for surveying() in town.js
+//   later.houses   { records, height, floors } for surveying() in layout.js
 import { bytes, unzipped } from "../bytes.js";
 import { LAND_FILE, STREETS_FILE, TOWN_FILES, knownFile } from "../files.js";
 import { surface, unpackFirst } from "../first/surface.js";
@@ -20,7 +20,7 @@ import { unpack } from "../later/ground/pack.js";
 import { planning } from "../later/ground/plan.js";
 import { unpack as unpackSquare } from "../later/ground/ready.js";
 import { rooms } from "../later/ground/room.js";
-import { Kit, Sink, arraysOf, cellsOf, floors, raise, shelling, squares, standing, surveying } from "../later/town.js";
+import { arraysOf, cellsOf, floors, squares, standing, surveying } from "../later/layout.js";
 import { townFrom } from "../first/townFrom.js";
 
 // A thing is made when it is first asked for.
@@ -44,6 +44,14 @@ const list = (files) => once("list", async () => json(await file(STREETS_FILE, f
 const known = (files) => once("known", async () => {
   const name = knownFile((await list(files)).known);
   return unpackKnown(await file(name, files));
+});
+// What draws the houses, with the models of all landmarks. It is by far the largest piece of the
+// code, so it comes when houses are wanted, and the page has it only where it does the jobs itself.
+let kit = null;
+const builders = () => once("builders", async () => {
+  const town = await import("../later/town.js");
+  kit = new town.Kit(new town.Sink(1 << 15));
+  return town;
 });
 const town1878 = (phase, files) => once("town " + phase, async () => {
   const [grounds, index, hill, shore, flats, point, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
@@ -101,8 +109,7 @@ export async function square(order, shared) {
   })();
 }
 
-// The houses, by the squares of town.js.
-let kit = null;
+// The houses, by the squares of layout.js.
 async function settle(order, shared) {
   const lent = shared.get("later.houses");
   if (lent) return (lent.town ??= { ...lent, chunks: null });
@@ -116,13 +123,12 @@ function* found(houses) {
   const list = yield* surveying(houses.records, houses.height, { floors: houses.floors });
   houses.chunks = new Map(squares(list).map((chunk) => [chunk.key, chunk]));
   houses.cells = cellsOf(list);
-  kit ??= new Kit(new Sink(1 << 15));
   return houses;
 }
 // The shells of some squares: for each its arrays, null where nothing is drawn, and for each of
 // its houses where its triangles are and what one bumps into.
 export async function shells(order, shared) {
-  const houses = await settle(order, shared);
+  const [houses, { shelling }] = await Promise.all([settle(order, shared), builders()]);
   return (function* () {
     const { chunks } = yield* found(houses), made = [];
     for (const key of order.keys) {
@@ -136,7 +142,7 @@ export async function shells(order, shared) {
 }
 // The detail of the houses that stand close together, for an eye that is near.
 export async function detail(order, shared) {
-  const houses = await settle(order, shared);
+  const [houses, { raise }] = await Promise.all([settle(order, shared), builders()]);
   return (function* () {
     const { members } = (yield* found(houses)).cells.get(order.key);
     kit.sink.reset();
@@ -147,9 +153,9 @@ export async function detail(order, shared) {
     return kit.sink.indices ? arraysOf(kit.sink) : null;
   })();
 }
-// Lays out the houses ahead of the first order for them.
+// Lays out the houses ahead of the first order for them, and has their builders come.
 export async function ahead(order, shared) {
-  const houses = await settle(order, shared);
+  const [houses] = await Promise.all([settle(order, shared), builders()]);
   return (function* () {
     yield* found(houses);
   })();
