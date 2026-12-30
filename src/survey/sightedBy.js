@@ -4,7 +4,9 @@ import { evidence } from "./buildings.js";
 import { sightingsOf } from "./sightings.js";
 import { alive, span } from "../time.js";
 
-const lifeOf = (site) => site.later ?? site.life;
+// When it stood. A record of the later town carries its dates itself. The register also marks
+// some buildings of the first town with `later: true`, and these have their dates in `life`.
+export const lifeOf = (site) => site.later?.why || site.later?.built ? site.later : site.life;
 
 // What the photographs of a building were known to show before anyone asked for its outline:
 // by the marks and references that people entered, and by the drawing of the build.
@@ -42,8 +44,9 @@ export function sightedBy(site, photos, trace) {
     const row = known.get(i), outline = trace(site, photo);
     if (!row && !outline) continue;
     const distance = distanceTo(site, photo);
-    // Somebody who found it in a photograph knows better than its dates.
-    const group = row ? "clear" : when(site, photo) || "hidden";
+    // The dates come first: a photograph from before or after its years is of other years,
+    // even if somebody has listed it for the building.
+    const group = when(site, photo) || (row ? "clear" : "hidden");
     groups[group].push({ i, photo, outline, distance, ...row, size: outline ? size(outline) : 0 });
   }
   const rank = ({ i, share }) => (share === undefined ? Infinity : order.indexOf(i));
