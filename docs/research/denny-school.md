@@ -54,7 +54,9 @@ Metres above the foot of the siding, which is the ground floor.
 
 ## The yard
 
-`data/later/ground/yards-denny-school.json` has the ground. In LA and LB it is level, 1.6 m below the floor. By LC a wall of upright planks held it, 0.7 m over the walk, from the west wing round the corner and along Battery. Five broad steps lead up at the corner, and a slope through a gap in the wall leads to the west porch. Six saplings stood at the kerbs, and four of them live on in LD. A hydrant, a telegraph pole with three arms and a lower pole on Fifth are placed from both pictures.
+`data/later/ground/yards-denny-school.json` has the ground. In LA and LB it is level, 1.6 m below the floor. By LC a wall of upright planks held it, 0.7 m over the walk, from the west wing round the corner and along Battery. Five broad steps lead up at the corner, and a slope through a gap in the wall leads to the west porch. Six saplings stood at the kerbs, and four of them live on in LD. **Battery Street** ran 5° askew over this block in the model and lay 9 m too far north at Sixth, on the yard. The Sanborn sheet of 1888 does not show its edges clearly. LC and LD have the walk and the kerb parallel to the front of the school, so the street now runs on straight.
+
+A hydrant, a telegraph pole with three arms and a lower pole on Fifth are placed from both pictures.
 
 ## What is guessed
 
