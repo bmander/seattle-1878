@@ -3,7 +3,9 @@
 // picture does not depend on this.
 import * as T from "three";
 import { clearing } from "../../clearing.js";
+import { passing } from "../../passing.js";
 import { dated, faces, sift } from "../../sift.js";
+import { dayOf } from "./compact.js";
 import { room } from "./room.js";
 
 // The room that a mesh takes up. The crew has measured it already where it has made the mesh.
@@ -16,20 +18,25 @@ function roomOf({ geometry: { attributes }, userData }) {
 // Streets and walks have sides, which are seen from nearby only.
 function streets(square, foot) {
   const count = faces(square.faces.geometry, square.tops);
-  return (year) => count(year, square.far < foot) > 0;
+  return (year) => count(dayOf(year), square.far < foot) > 0;
 }
 // Timbers, posts and leaves. They keep the number that they began with.
 function things({ geometry }) {
   const lists = Object.values(geometry.attributes).filter((a) => a.isInstancedBufferAttribute), all = geometry.instanceCount, { life } = geometry.attributes;
-  let whole;
-  const count = dated(life.array, (year) => {
-    whole ??= lists.map((a) => a.array.slice());
-    const now = sift(all, whole[lists.indexOf(life)], (i) => i, year);
-    lists.forEach((a, n) => {
-      const size = a.itemSize, from = whole[n];
-      for (let i = 0; i < all; i++) for (let k = 0; k < size; k++) a.array[size * i + k] = from[size * now.order[i] + k];
-      a.needsUpdate = true;
-    });
+  const whole = lists.map((a) => a.array), days = life.array;
+  let last = null;
+  // One list in the order of a year. It is there only on its way to the card.
+  const sorted = (n, order) => {
+    const from = whole[n], size = lists[n].itemSize, list = new from.constructor(from.length);
+    for (let i = 0; i < all; i++) for (let k = 0; k < size; k++) list[size * i + k] = from[size * order[i] + k];
+    return list;
+  };
+  const sorting = (year) => sift(all, days, (i) => i, year);
+  lists.forEach((a, n) => passing(a, () => (last === null ? whole[n] : sorted(n, sorting(last).order))));
+  const count = dated(days, (year) => {
+    const now = sorting((last = year));
+    lists.forEach((a, n) => ((a.array = sorted(n, now.order)), (a.needsUpdate = true)));
+    now.order = null;
     return now;
   }, { alive: all });
   return (year) => (geometry.instanceCount = count(year).alive) > 0;

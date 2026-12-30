@@ -18,6 +18,7 @@ import { measure, unpack as unpackKnown } from "../later/ground/known.js";
 import { sorting, steps } from "../later/ground/mesh.js";
 import { unpack } from "../later/ground/pack.js";
 import { planning } from "../later/ground/plan.js";
+import { compact } from "../later/ground/compact.js";
 import { unpack as unpackSquare } from "../later/ground/ready.js";
 import { rooms } from "../later/ground/room.js";
 import { arraysOf, cellsOf, floors, squares, standing, surveying } from "../later/layout.js";
@@ -88,15 +89,16 @@ export async function begin({ ready, phase }, shared) {
   })();
 }
 
+const ready = (made) => (made.faces.count && (made.faces = compact(made.faces)), made);
 // One square of the ground as steps() in mesh.js gives it, with the room that each of its parts
-// takes up. packed is its file, if the build has made one.
+// takes up and its faces as compact.js has them. packed is its file, if the build has made one.
 export async function square(order, shared) {
   const { i, j, packed } = order, key = i + "," + j;
   if (packed) {
     try {
       const data = await unzipped(packed);
       return (function* () {
-        return rooms(yield* unpackSquare({ i, j, key }, data));
+        return ready(rooms(yield* unpackSquare({ i, j, key }, data)));
       })();
     } catch (error) {
       console.warn(`The crew makes the streets of ${key} itself:`, error.message);
@@ -105,7 +107,7 @@ export async function square(order, shared) {
   const streets = await gather(order, shared);
   return (function* () {
     const all = yield* sorted(streets);
-    return rooms(yield* steps(all.get(key), streets.plan));
+    return ready(rooms(yield* steps(all.get(key), streets.plan)));
   })();
 }
 
