@@ -150,7 +150,7 @@ async function load(queries) {
     const bytes = [...files].filter((f) => existsSync("dist/" + f)).reduce((sum, f) => sum + size(f), 0);
     const { walk, near, all, pauses, paint } = await page.evaluate(() => ({ ...window.loading, paint: performance.getEntriesByName("first-contentful-paint")[0]?.startTime }));
     const seconds = (ms) => (ms / 1000).toFixed(1) + " s", after = pauses.filter(([start]) => start >= walk).map(([, ms]) => ms);
-    console.log(`?${query}`.padEnd(26), `${query ? "bar" : "photo"} after ${seconds(paint ?? NaN)}, first live picture after ${seconds(walk ?? NaN)}, all within ${NEAR} m after ${seconds(near ?? NaN)}, all in view after ${seconds(all ?? NaN)}, ${(bytes / 1e6).toFixed(1)} MB by then,`,
+    console.log(`?${query}`.padEnd(26), `${query ? "ring" : "photo"} after ${seconds(paint ?? NaN)}, first live picture after ${seconds(walk ?? NaN)}, all within ${NEAR} m after ${seconds(near ?? NaN)}, all in view and at rest after ${seconds(all ?? NaN)}, ${(bytes / 1e6).toFixed(1)} MB by then,`,
       `pauses in the walk: ${seconds(after.reduce((sum, ms) => sum + ms, 0))}, longest ${seconds(Math.max(0, ...after))}`, errors.length ? errors : "");
     await page.close();
   }

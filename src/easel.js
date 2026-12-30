@@ -147,10 +147,10 @@ export function easel(canvas, lowPower) {
     busy = batches.length > 0 || loads.length > 0 || loading.length > 0;
     if (busy) setTimeout(step, OFTEN);
   }
-  // Whether the card has done all of it, as far as the browser can tell. A picture before that
+  // How much the card still has to do, and whether it has done all of it, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
   return {
-    renderer, software, target, trial, send, fill, ready: () => !batches.length && !loads.length && !loading.length,
+    renderer, software, target, trial, send, fill, left: () => batches.length + loads.length + loading.length, ready: () => !batches.length && !loads.length && !loading.length,
     rest() {
       resting = true;
       for (const [meshes, surface] of idle.splice(0)) send(meshes, { surface, wait: true });

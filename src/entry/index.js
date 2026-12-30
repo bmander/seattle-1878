@@ -5,17 +5,18 @@ import { asked } from "../asked.js";
 import { MOVES } from "../lens.js";
 import { downloads } from "./downloads.js";
 import { skyAt } from "./sky.js";
+import { stages } from "./stages.js";
 
 const $ = (id) => document.getElementById(id);
-const main = document.querySelector("main"), layer = $("entry"), bar = $("load");
+const main = document.querySelector("main"), layer = $("entry"), ring = $("load");
 const query = new URLSearchParams(location.search), asks = asked(location);
 const megabytes = (n) => (n / 1e6).toFixed(1);
 
 function entry() {
   const photo = $("entryPhoto"), keys = new Set();
-  let waiting = true, bytes = [0, 1], built = 0, hand = null;
+  let hand = null;
   main.classList.add("waiting");
-  layer.hidden = bar.hidden = false;
+  layer.hidden = ring.hidden = false;
   if (asks.linked) {
     photo.remove();
     layer.style.background = `linear-gradient(${skyAt(asks, SKIES).map((color) => `rgb(${color})`)})`;
@@ -28,16 +29,17 @@ function entry() {
     sharp.decode().then(() => (photo.src = sharp.src), () => {});
   }
 
-  // The bar goes by the bytes that the first picture needs, and once the walk shows by what is still to be built.
-  function tell() {
-    const [have, all] = bytes, there = have >= all, share = waiting ? have / all : built;
-    bar.lastElementChild.textContent = !waiting ? "Building the town" : there ? "Loading..." : `${megabytes(have)} of ${megabytes(all)} MB`;
-    bar.classList.toggle("busy", waiting ? there : !built);
-    bar.style.setProperty("--share", share);
-    bar.setAttribute("aria-valuenow", Math.round(100 * share));
-  }
-  const take = downloads(asks, (...now) => (bytes = now, tell()));
-  tell();
+  // One ring from the first byte until the walk answers at once, with what goes on beside it.
+  const doing = stages((share, text) => {
+    ring.lastElementChild.textContent = text;
+    ring.style.setProperty("--share", share);
+    ring.setAttribute("aria-valuenow", Math.round(100 * share));
+    ring.setAttribute("aria-valuetext", text);
+  });
+  const take = downloads(asks, (have, all) => {
+    if (have < all) doing("files", have / all, `Downloading ${megabytes(have)} of ${megabytes(all)} MB`);
+    else doing("unpack");
+  });
 
   const listening = new AbortController(), listen = (event, fn) => addEventListener(event, fn, { signal: listening.signal });
   listen("keydown", (e) => {
@@ -58,7 +60,6 @@ function entry() {
     take,
     // The walk has drawn its first picture, on this canvas. What is held down counts from here on.
     shows(canvas, walking) {
-      waiting = false;
       listening.abort();
       keys.forEach((key) => walking.add(key));
       main.classList.remove("waiting");
@@ -68,18 +69,14 @@ function entry() {
         const { pointerId, pointerType, clientX, clientY } = hand;
         canvas.dispatchEvent(new PointerEvent("pointerdown", { pointerId, pointerType, clientX, clientY, isPrimary: true, buttons: 1 }));
       }
-      tell();
     },
-    // The share of the town around that stands. It never goes back.
-    built(share) {
-      built = Math.max(built, share, 0.01);
-      tell();
-    },
-    done: () => bar.remove(),
+    // What the walk is at, see stages.js.
+    doing,
+    done: () => ring.remove(),
     // The walk cannot start. The photo stays.
     fail() {
       listening.abort();
-      bar.remove();
+      ring.remove();
     },
   };
 }
