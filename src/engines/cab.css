@@ -148,11 +148,21 @@ main:has(#cab:not([hidden])) footer,
 }
 .gauges {
   flex: 1;
+  min-width: 0;
   justify-content: space-evenly;
   font-variant-numeric: tabular-nums;
 }
 .gauges div {
   min-width: 74px;
+}
+.gauges .wide {
+  flex: 0 1 230px;
+  min-width: 90px;
+}
+.gauges .wide b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .gauges small {
   display: block;

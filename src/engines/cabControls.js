@@ -32,7 +32,7 @@ export function cabControls(spec) {
     ...(spec.yard ? [
       { id: "drop", name: "Drop the last car", keys: ["Z"], kind: "press", apart: true, does: "Pulls the pin before the car at the far end and leaves that one standing. Only at a stand." },
       { id: "switch", name: "Throw the switch", keys: ["T"], kind: "press", apart: true, does: "Signs to the switchman to throw the next switch, ahead or behind as the Johnson bar points. Not while anything stands on it." },
-      { id: "table", name: "Turn the table", keys: ["R"], kind: "press", apart: true, does: "The crew walks the turntable half round. The engine has to stand on it alone and still." },
+      { id: "table", name: "Turn the table", keys: ["R"], kind: "press", apart: true, does: "The crew walks the turntable round to the next track, or half round if there is no other. The engine has to stand on it alone and still." },
     ] : []),
   ];
 }

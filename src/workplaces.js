@@ -9,6 +9,7 @@
 // steps forward and to the right in it.
 const order = [
   { name: "railway", ride: true },
+  { name: "rails", ride: true },
   { name: "tramway", ride: true },
   { name: "sawmill" },
   { name: "house", rests: true },

@@ -282,7 +282,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   let met;
   spare.through(search, { far: () => 0 }).then((all) => (met ??= all));
   return {
-    group, plan, update, pick, laid: { order, crew, floors: made.floors, awaits },
+    group, plan, records, update, pick, laid: { order, crew, floors: made.floors, awaits },
     get crossings() { return (met ??= whole(search)); },
     // Squares within reach that do not stand yet.
     get waiting() { return wanted.length; },

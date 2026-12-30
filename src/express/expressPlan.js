@@ -9,7 +9,7 @@ const { hypot, min } = Math;
 const inch = 0.0254, gallon = 3.785;
 
 // The road of the Northern Pacific along Railroad Avenue, then that of the Lake Shore to Smith Cove.
-export const ROAD = ["T-cps-avenue", "T-slse-front", "T-slse-north", "T-slse-cove"];
+export const ROAD = ["T-np-west", "T-slse-front", "T-slse-north", "T-slse-cove"];
 const FLUSH = 0.8; // metres within which a rail lies in the deck and not on its own level, as in the fleet
 const BIT = 4; // metres
 // records are those of data/later/ground/railways.json. ground(x, y) is the deck or the street, or nothing.

@@ -4,6 +4,7 @@ import { body, glass, fittings, measures, tankFace, trim } from "./engineBody.js
 import { cabLines, controls, inside } from "./engineCab.js";
 import { gear, gearLines, gearTrim, trailTrim } from "./engineGear.js";
 import { bellSwing, psi } from "./engines.js";
+import { wrap } from "../maths.js";
 import { whole } from "../spare.js";
 import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop.js";
 // The three engines, bolt by bolt. The A. A. Denny follows a photograph of about
@@ -31,10 +32,10 @@ export function* assembled(spec) {
     parent.add(mesh);
     return (moving[name] = mesh);
   };
-  const pivot = (s) => {
+  const pivot = (s, parent = group) => {
     const node = new T.Group();
     node.position.set(s, 0, 0);
-    group.add(node);
+    parent.add(node);
     return node;
   };
   const label = (texture, at, right, up, wide, high, open = 1) => {
@@ -47,11 +48,14 @@ export function* assembled(spec) {
   add(body(e), "body");
   yield;
   const middle = look.truck ? (look.truck[0] + look.truck[1]) / 2 : 0;
-  const drive = look.truck ? pivot(look.axles[1]) : group, trail = look.truck ? pivot(middle) : null;
+  const drive = e.bogie ? pivot(look.axles[1]) : group, bogie = e.bogie ? pivot(middle) : null;
   // The running gear is drawn for the narrow gauge. On a wider one all of it is as many times larger.
   const { k } = e, wheels = k === 1 ? e : measures(shrunk(spec, k)), under = k === 1 ? drive : pivot(0);
   under.scale.setScalar(k);
-  const turn = gear(wheels, add, under, trail);
+  // On a stiff engine the truck behind and the wheels before turn under the frame.
+  const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+  const trail = bogie ?? (look.truck ? pivot(middle / k, under) : null), guide = look.guides ? pivot(mean(look.guides) / k, under) : null;
+  const turn = gear(wheels, add, under, trail, guide);
   yield;
   // The bell swings in its yoke.
   const { s: bs, z: bz, size } = e.bell, big = (x) => x * size;
@@ -75,13 +79,14 @@ export function* assembled(spec) {
   // --- Names and builder's plates. ---
   const gilt = { shade: "#1a0f08" }, plateAt = look.boiler[2] + (look.smoke - look.boiler[2]) * 0.42;
   const makers = lettering(look.number, 256, 256, { ground: "#8d6424", ink: "#1b1510", size: 0.44, round: true });
-  const spans = [[cabBack + 0.05, look.door[0] - 0.09], [look.door[1] + 0.09, cabFront - 0.05]];
+  const { spans } = e;
   for (const side of both) {
     const sign = (words, [a, z], l, at, high, k = 0.86) => {
       const wide = (z - a) * k, w = 512, h = Math.round((w * high) / wide);
       outside.add(label(lettering(words, w, h, { ...gilt, size: 0.8 }), [(a + z) / 2, side * l, at], [-side, 0, 0], [0, 0, 1], wide, high));
     };
-    sign(look.letters, [spans[1][0] + 0.06, spans[1][1] - 0.06], W + 0.005, F + 0.5, 0.2);
+    if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2);
+    if (look.tank_letters) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);
     if (look.numeral && spans[0][1] - spans[0][0] > 0.25) sign(look.numeral, spans[0], W + 0.005, F + 0.5, 0.2, 0.6);
     if (look.side) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
     if (look.saddle) sign(look.numeral, [cabFront + 0.35, look.boiler[2] - 0.4], tankFace(e) + 0.004, C - 0.035, 0.15, 0.3);
@@ -114,7 +119,7 @@ export function* assembled(spec) {
   const small = group.children.filter((mesh) => mesh.visible && !outside.has(mesh));
   const lazy = [
     [() => inside(e), "inside"], [() => trim(e), "trim"], [() => gearTrim(wheels), "springs", under],
-    ...(trail ? [[() => trailTrim(e), "brakes", trail]] : []), [() => glass(e), "glass"],
+    ...(trail ? [[() => trailTrim(wheels), "brakes", trail]] : []), [() => glass(e), "glass"],
   ];
   let near = null, swing = 0; // swing is how far the bell has come into its swing
   const detail = (on) => {
@@ -136,9 +141,20 @@ export function* assembled(spec) {
   return {
     group, moving, places, hot, detail, grabs: hands.grabs,
     // One can lean out from the door to the last window.
-    cab: { floor: F, back: cabBack, front: bh, half: W, eye: [bh - 1.02, -0.28], step: (look.door[0] + look.door[1]) / 2, lean: [look.door[0], look.windows.at(-1)[1]] },
-    pivots: look.truck ? [look.axles[1], middle] : [look.axles[0] - 0.05, look.axles.at(-1) + 0.05],
-    drive: look.truck ? drive : null, trail,
+    cab: { floor: F, back: cabBack, front: bh, half: W, eye: [bh - 1.02, -0.28], step: (e.way[0] + e.way[1]) / 2, lean: [(look.door ?? look.windows[0])[0], look.windows.at(-1)[1]] },
+    pivots: e.bogie ? [look.axles[1], middle] : e.road && trail ? [mean(look.axles), middle] : look.guides?.length > 1 ? [mean(look.guides), mean(look.axles)] : [look.axles[0] - 0.05, look.axles.at(-1) + 0.05],
+    drive: e.bogie ? drive : null, trail,
+    // All that turns under her, each with how far from her rear it stands. follow() sets them on a line
+    // when she herself stands there, see setOnLine() in trains.js. A pair of guiding wheels also swings aside.
+    trucks: [[e.bogie ? drive : null, look.axles[1]], [trail, middle], [guide, look.guides && mean(look.guides)]].filter(([node]) => node),
+    follow(line, rear) {
+      const { position: { x, z }, rotation: { y: yaw } } = group;
+      for (const [node, s] of this.trucks) {
+        const [a, b] = line.at(rear + s);
+        node.rotation.y = wrap(line.heading(rear + s, 1) - yaw);
+        if (node === guide) node.position.z = ((a - x) * sin(yaw) - (b + z) * Math.cos(yaw)) / k;
+      }
+    },
     // Show the state of the machine.
     show(loco, time, dt) {
       const { ctl, theta } = loco;
@@ -154,8 +170,8 @@ export function* assembled(spec) {
       to(blower.rotation, "x", ctl.blower * 8);
       ctl.feeds.forEach((f, i) => to(moving["feed" + i].rotation, "x", f * 6));
       to(door.rotation, "y", ctl.door ? -1.9 : 0);
-      to(whistleCord.position, "y", F + 1.99 - 0.05 * ctl.whistle);
-      to(bellCord.position, "y", F + 1.99 - (ctl.bell ? 0.02 + 0.02 * sin(time * bellSwing) : 0));
+      to(whistleCord.position, "y", F + 1.99 - e.low - 0.05 * ctl.whistle);
+      to(bellCord.position, "y", F + 1.99 - e.low - (ctl.bell ? 0.02 + 0.02 * sin(time * bellSwing) : 0));
       swing += ((ctl.bell ? 1 : 0) - swing) * min(1, dt * 2.4);
       bell.rotation.z = swing * 0.85 * sin(time * bellSwing);
       hand.rotation.x = needle(loco.pressure);

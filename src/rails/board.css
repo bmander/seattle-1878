@@ -1,0 +1,123 @@
+/* The plan of the tracks about an engine. */
+#tracks {
+  position: absolute;
+  right: 18px;
+  top: 92px;
+  width: min(270px, 38vw);
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #0f161fd9;
+  font-size: 12px;
+}
+#tracks.folded {
+  width: auto;
+  padding: 6px 10px;
+}
+#tracks.folded svg,
+#tracks.folded button:not(:last-child) {
+  display: none;
+}
+#tracks div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#tracks strong {
+  flex: 1;
+  font: 15px display, Georgia;
+  color: var(--gold);
+}
+#tracks button {
+  min-width: 28px;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+#tracks svg {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #0a0f16;
+  touch-action: none;
+}
+#tracks path,
+#tracks circle,
+#tracks rect {
+  vector-effect: non-scaling-stroke;
+}
+#tracks path {
+  fill: none;
+  stroke: #7d8a94;
+  stroke-width: 1.4;
+}
+#tracks .narrow {
+  stroke: #a98f73;
+}
+#tracks .route {
+  stroke: var(--gold);
+  stroke-width: 2;
+  opacity: 0.75;
+  pointer-events: none;
+}
+#tracks .leg {
+  stroke: #fff;
+  stroke-width: 3;
+  pointer-events: none;
+}
+#tracks .deck {
+  stroke: #fff;
+  stroke-width: 3;
+  pointer-events: none;
+}
+#tracks .pit {
+  fill: #1b2530;
+  stroke: #7d8a94;
+}
+#tracks [role="button"] {
+  cursor: pointer;
+}
+#tracks .target {
+  fill: transparent;
+}
+#tracks .dot {
+  fill: #fff;
+  stroke: #0a0f16;
+}
+#tracks .spoke .dot {
+  fill: #7fb7d6;
+}
+#tracks [role="button"]:hover .dot,
+#tracks [role="button"]:focus-visible .dot {
+  fill: var(--gold);
+}
+#tracks [role="button"]:focus-visible {
+  outline: none;
+}
+#tracks rect {
+  fill: #9aa5ad;
+  stroke: #0a0f16;
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+#tracks .mine {
+  fill: #d9a765;
+}
+#tracks .engine {
+  fill: #c5473a;
+}
+#tracks .mine.engine {
+  fill: #ffcf87;
+}
+.photo #tracks {
+  display: none;
+}
+@media (max-width: 720px), (max-height: 560px) {
+  #tracks {
+    top: 70px;
+    right: 8px;
+    width: 190px;
+  }
+}

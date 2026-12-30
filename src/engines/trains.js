@@ -4,15 +4,17 @@ import { assembled, buildEngine } from "./engineModel.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
+import { lives } from "../lives.js";
 import { wrap } from "../maths.js";
+import { kingStreet } from "../rails/kingStreet.js";
+import { evening, when } from "../time.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
 
-// The three trains in the town: where they stand, what they run into, and which
-// of them still has to be reckoned from frame to frame.
-const ROOM = 2.15; // metres from centre line to centre line that two trains need
+// The three trains of 1878. The Bode has the railway to Lake Union to herself, with a yard at each end. The
+// two engines of the coal road share one network of tracks, see src/rails/kingStreet.js.
 const NEAR = 32; // metres within which a car is drawn bolt by bolt
-const { atan2, cos, hypot, max, sin } = Math;
+const { atan2, cos, hypot, max, min, sin } = Math;
 
 // Set a vehicle on the line by the two points that it turns on, as distances
 // from its rear. rear is where that end stands, in metres of track.
@@ -26,10 +28,6 @@ export function setOnLine(group, line, rear, [ahead, behind]) {
   group.position.set(q[0] - cos(yaw) * behind, q[2] - rise * behind, -(q[1] - sin(yaw) * behind));
   return yaw;
 }
-// A truck keeps to the curve while the engine above it cuts across.
-function setTruck(node, line, at, yaw) {
-  node.rotation.y = wrap(line.heading(at, 1) - yaw);
-}
 
 // Builds the engines one by one ahead of trains(), since each takes a while.
 const built = new Map();
@@ -39,47 +37,41 @@ export function* engines() {
     yield;
   }
 }
-export function trains(scene, place, height) {
-  const material = carMaterial(), all = new T.Group();
-  all.name = "Trains";
-  scene.add(all);
-  const list = specs.map((spec) => {
-    const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = built.get(spec) ?? buildEngine(spec);
-    built.delete(spec);
-    all.add(model.group);
-    // Where there is a yard the cars are filled and emptied, so their coal is a thing by itself.
-    const yard = spec.yard ? new Yard(place.railways, place.yards, spec) : null, build = yard ? { ...spec.cars, load: false } : spec.cars;
-    const { shape, pivots } = carShape(build, false), plain = shape.mesh(material).geometry;
-    const heap = yard && coalShape(build, false).mesh(material).geometry;
-    const cars = Array.from({ length: spec.cars.count }, () => {
-      const car = new T.Mesh(plain, material);
-      car.name = "Car";
-      car.rotation.order = "YZX";
-      all.add(car);
-      if (heap) car.add(new T.Mesh(heap, material));
-      return car;
-    });
-    const train = { spec, build, line, loco, model, cars, carPivots: pivots, plain, heap, fine: null, fineHeap: null, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works: null };
-    if (yard) {
-      yard.reset(loco);
-      // Not among the trains, since the tracks were there longer than these.
-      scene.add((train.works = yardModel(yard, material)).group);
-    }
-    for (const mesh of [model.group, ...(yard ? [] : cars)]) mesh.userData.train = train;
-    return train;
-  });
+const modelOf = (spec) => {
+  const model = built.get(spec) ?? buildEngine(spec);
+  built.delete(spec);
+  return model;
+};
 
-  function put(train, time = 0, dt = 0) {
-    const { spec, loco, model, cars, carPivots, yard } = train, { line } = loco;
-    const rear = loco.s - spec.length;
+// The train of the lake railway.
+function lakeTrain(scene, all, material, place, height, spec) {
+  const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = modelOf(spec);
+  all.add(model.group);
+  // The cars are filled and emptied, so their coal is a thing by itself.
+  const yard = new Yard(place.railways, place.yards, spec), build = { ...spec.cars, load: false };
+  const { shape, pivots: carPivots } = carShape(build, false), plain = shape.mesh(material).geometry, heap = coalShape(build, false).mesh(material).geometry;
+  const cars = Array.from({ length: spec.cars.count }, () => {
+    const car = new T.Mesh(plain, material);
+    car.name = "Car";
+    car.rotation.order = "YZX";
+    all.add(car);
+    car.add(new T.Mesh(heap, material));
+    return car;
+  });
+  yard.reset(loco);
+  const works = yardModel(yard, material);
+  // Not among the trains, since the tracks were there longer than these.
+  scene.add(works.group);
+  const train = { spec, build, line, loco, model, cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
+  model.group.userData.train = train;
+  let fine = null, fineHeap = null, clock = 0;
+
+  function put(_, time = 0, dt = 0) {
+    const { line } = loco, rear = loco.s - spec.length;
     train.yaw = setOnLine(model.group, line, rear, model.pivots);
-    if (model.drive) {
-      setTruck(model.drive, line, rear + model.pivots[0], train.yaw);
-      setTruck(model.trail, line, rear + model.pivots[1], train.yaw);
-    }
     // A wreck leans, and stays where it is.
     if (loco.wrecked === "track") model.group.rotation.x = 0.13 * Math.sign(line.curve(loco.s) || 1);
-    const each = spec.cars.length + spec.cars.gap, turned = yard && loco.held ? yard.table() : null;
+    const turned = loco.held ? yard.table() : null;
     if (turned) {
       // Half a turn about the middle of the table, from where she ran on to it.
       const [x, y] = yard.tracks[0].at(turned.at), a = turned.angle - turned.turning.from, { position: at } = model.group;
@@ -89,19 +81,18 @@ export function trains(scene, place, height) {
       model.group.rotation.y += a;
       train.yaw = wrap(train.yaw + a);
     }
-    if (yard) putCars(train);
-    else cars.forEach((car, i) => setOnLine(car, line, loco.rake.s - spec.cars.gap - i * each - spec.cars.length, carPivots));
+    putCars();
     model.show(loco, time, dt);
-    // Where the train stands, for others and for people on foot.
+    // Where the train stands, for people on foot.
     const points = [];
     for (let s = loco.s; s > loco.s - spec.length; s -= 1.4) points.push(line.at(s));
     for (let s = loco.coupled ? loco.rake.s : loco.tail; s > loco.tail; s -= 1.4) points.push(line.at(s));
     for (let s = loco.nose; s > loco.s; s -= 1.4) points.push(line.at(s));
     train.points = points;
-    train.loose = stray(train);
+    train.loose = stray();
   }
   // Cars keep the end that they have toward the lake, whichever way the engine looks.
-  function putCars({ spec, cars, carPivots, yard }) {
+  function putCars() {
     const { length } = spec.cars;
     const set = (car, line, u) => {
       const mesh = cars[car.id], [coal] = mesh.children, k = max(0.03, car.load);
@@ -114,112 +105,108 @@ export function trains(scene, place, height) {
     for (const cut of yard.cuts) for (const car of cut.cars) set(car, yard.tracks[car.track], car.u);
     for (const { car, w } of yard.rope?.cars ?? []) set(car, yard.wharf, w + yard.rope.d);
   }
-  // Cars without an engine, for people on foot and for other trains.
-  function stray({ yard, spec: { cars: { length } } }) {
-    if (!yard) return [];
-    const body = (line, u) => [-length / 2, -length / 6, length / 6, length / 2].map((d) => line.at(u + d));
+  // Cars without an engine, for people on foot.
+  function stray() {
+    const { length } = spec.cars, body = (line, u) => [-length / 2, -length / 6, length / 6, length / 2].map((d) => line.at(u + d));
     return [...yard.cuts.flatMap((cut) => cut.cars.flatMap((c) => body(yard.tracks[c.track], c.u))),
       ...(yard.rope?.cars ?? []).flatMap(({ w }) => body(yard.wharf, w + yard.rope.d))];
   }
-  for (const train of list) put(train);
-
-  const meets = (points, x, y, z) => points.some((p) => Math.abs(p[0] - x) < ROOM && Math.hypot(p[0] - x, p[1] - y) < ROOM && Math.abs(p[2] - z) < 4);
-  // The free length of a line, up to the first train that stands on it.
-  function bounds(train) {
-    const { loco, spec, yard } = train, { line } = loco, [low, high] = spec.limits;
-    // No other train comes to the lake, and the yard knows what stands there.
-    if (yard) {
-      const [behind, ahead] = yard.halt;
-      train.blocked = { ahead: ahead.kind, behind: behind.kind };
-      return;
-    }
-    const others = list.filter((t) => t !== train).flatMap((t) => t.points);
-    const met = (s) => meets(others, ...line.at(s));
-    let top = high, end = low, ahead = null, behind = null;
-    for (let s = loco.s + 1; s < high; s += 1) if (met(s)) { top = s - 1; ahead = true; break; }
-    for (let s = loco.rear - 1; s > low; s -= 1) if (met(s)) { end = s + 1; behind = true; break; }
-    loco.bounds = [end, top];
-    train.blocked = { ahead, behind };
+  function bounds() {
+    const [behind, ahead] = yard.halt;
+    train.blocked = { ahead: ahead.kind, behind: behind.kind };
   }
-  // Back to where she stood at first. Whatever was driven onto her place goes back to its own.
-  function restart(train, time) {
-    train.loco.reset();
-    put(train, time);
-    train.works?.show(time, 1);
-    for (const other of list)
-      if (other !== train && train.points.some((p) => meets(other.points, ...p))) restart(other, time);
-  }
-  const near = (train, x, y) => train.points.reduce((d, p) => Math.min(d, Math.hypot(p[0] - x, p[1] - y)), Infinity);
-  let clock = 0;
-  // Draw what stands near this place in full. Returns true if something changed.
-  function detail(x, y, zoom) {
-    let changed = false;
-    for (const t of list) {
-      changed = t.model.detail(t.far < 100 * zoom) || changed;
-      for (const car of t.cars) {
-        const a = car.rotation.y, half = t.spec.cars.length / 2;
-        const close = (t.yard || t.far < NEAR * zoom + 20) && hypot(car.position.x + cos(a) * half - x, -car.position.z + sin(a) * half - y) < NEAR * zoom;
-        if (close && !t.fine) {
+  put();
+  return {
+    list: [train], put, bounds,
+    // Back to where she stood at first.
+    restart(_, time) {
+      loco.reset();
+      put(train, time);
+      works.show(time, 1);
+    },
+    // Draw what stands near this place in full. Returns true if something changed.
+    detail(x, y, zoom) {
+      let changed = model.detail(train.far < 100 * zoom);
+      for (const car of cars) {
+        const a = car.rotation.y, half = spec.cars.length / 2, close = hypot(car.position.x + cos(a) * half - x, -car.position.z + sin(a) * half - y) < NEAR * zoom;
+        if (close && !fine) {
           if (changed) continue; // one thing in each frame
-          t.fine = carShape(t.build).shape.mesh(material).geometry;
-          if (t.yard) t.fineHeap = coalShape(t.build).mesh(material).geometry;
+          fine = carShape(build).shape.mesh(material).geometry;
+          fineHeap = coalShape(build).mesh(material).geometry;
           changed = true;
         }
-        const shape = close ? t.fine : t.plain;
+        const shape = close ? fine : plain;
         if (car.geometry !== shape) {
-          [car.geometry, changed] = [shape, true];
-          if (t.yard) car.children[0].geometry = close ? t.fineHeap : t.heap;
+          car.geometry = shape;
+          car.children[0].geometry = close ? fineHeap : heap;
+          changed = true;
         }
       }
-    }
-    return changed;
-  }
-  return {
-    list, group: all, put, bounds, restart, detail,
-    find: (key) => list.find((t) => t.spec.key === key),
-    // Whether a walker at this place would stand in a train.
+      return changed;
+    },
+    show(on, rails) { works.group.visible = rails && lives.alive(lives.number("rails:pike")); return false; },
+    reach(x, y) {
+      const sw = works.within(x, y, 2.4);
+      return sw ? { far: 0, text: `Throw the switch for the ${yard.to(sw, 1 - sw.set)}`, act: () => (yard.throw(sw) ? "There is something standing on the switch." : `Set for the ${yard.to(sw)}.`) } : null;
+    },
     fills(x, y, z) {
-      const inside = (p) => Math.hypot(p[0] - x, p[1] - y) < 1.25 && Math.abs(p[2] - (z ?? p[2])) < 3;
-      return list.some((t) => {
-        if (t.loose.some(inside)) return true;
-        const [px, py] = t.points[0];
-        if (Math.hypot(px - x, py - y) > 90) return false;
-        return t.points.some(inside);
-      });
+      const inside = (p) => hypot(p[0] - x, p[1] - y) < 1.25 && Math.abs(p[2] - (z ?? p[2])) < 3;
+      return train.loose.some(inside) || train.points.some(inside);
     },
     nearest(x, y) {
-      let best = null, far = Infinity;
-      for (const t of list) {
-        t.far = near(t, x, y);
-        if (t.far < far) [best, far] = [t, t.far];
-      }
-      return { train: best, far };
+      train.far = train.points.reduce((d, p) => min(d, hypot(p[0] - x, p[1] - y)), Infinity);
+      return { train, far: train.far };
     },
-    // Run what runs. Returns true when something moved.
+    take: () => [],
     step(dt, time) {
-      let moved = false;
+      let moved = yard.step(dt);
+      if (works.show(time, dt)) moved = true;
       clock -= dt;
-      for (const t of list) {
-        const works = t.yard?.step(dt);
-        if (t.works?.show(time, dt)) moved = true;
-        if (!t.aboard && !t.loco.busy) {
-          if (works) {
-            put(t, time, dt);
-            moved = true;
-          }
-          continue;
-        }
+      if (train.aboard || loco.busy) {
         if (clock <= 0) {
-          bounds(t);
-          const [x, y, z] = t.loco.line.at(t.loco.s - t.spec.length / 2), ground = height(x, y);
-          t.trestle = !Number.isFinite(ground) || ground < z - 1.3 || ground > z - 0.05 && t.spec.line !== "lake" ? 1 : 0;
+          clock = 0.4;
+          bounds();
+          const [x, y, z] = loco.line.at(loco.s - spec.length / 2), ground = height(x, y);
+          train.trestle = !Number.isFinite(ground) || ground < z - 1.3 ? 1 : 0;
         }
-        t.loco.step(dt);
-        put(t, time, dt);
+        loco.step(dt);
         moved = true;
       }
-      if (clock <= 0) clock = 0.4;
-      return moved;
+      if (moved) put(train, time, dt);
+      return !!moved;
     },
+  };
+}
+
+export function trains(scene, place, height) {
+  const material = carMaterial(), all = new T.Group();
+  all.name = "Trains";
+  scene.add(all);
+  const lake = specs.filter((s) => s.line === "lake"), rest = specs.filter((s) => s.line !== "lake");
+  const roads = [...lake.map((spec) => lakeTrain(scene, all, material, place, height, spec)), kingStreet({ scene, trains: all, material, height, place, engines: rest, model: modelOf })];
+  const list = specs.map((spec) => roads.flatMap((r) => r.list).find((t) => t.spec.key === spec.key)), of = (train) => roads.find((r) => r.list.includes(train));
+  const any = (what) => (...how) => { let found = false; for (const road of roads) if (road[what](...how)) found = true; return found; };
+  return {
+    list,
+    put: (train, ...how) => of(train).put(train, ...how), bounds: (train) => of(train).bounds(train), restart: (train, ...how) => of(train).restart(train, ...how),
+    // Whether the trains are there at the date. They go with their year.
+    here: () => evening(when.now),
+    // Whether any of it shows now. The tracks and what belongs to them were there longer.
+    show(on, rails) {
+      const changed = all.visible !== on;
+      all.visible = on;
+      for (const road of roads) road.show(on, rails);
+      return changed;
+    },
+    // What a hand can reach from here, see src/rails/shunting.js.
+    reach: (x, y) => roads.map((r) => r.reach(x, y)).filter(Boolean).sort((a, b) => a.far - b.far)[0] ?? null,
+    find: (key) => list.find((t) => t.spec.key === key),
+    // Whether a walker at this place would stand in a train.
+    fills: (...at) => roads.some((r) => r.fills(...at)),
+    nearest: (x, y) => roads.map((r) => r.nearest(x, y)).sort((a, b) => a.far - b.far)[0],
+    take: () => roads.flatMap((r) => r.take()),
+    detail: any("detail"),
+    // Run what runs. Returns true when something moved.
+    step: any("step"),
   };
 }
