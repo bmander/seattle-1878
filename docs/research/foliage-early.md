@@ -127,6 +127,9 @@ Eight trees read in the two stand on the brow until the grading, and W of 1878 s
   now come after 1876, a guess between BL and the views of 1878.
 - **The fir on Front Street.** The model had a round tree. G shows a pointed top and boughs in layers, about 24 metres tall.
   It was corrected in its own line of `data/glover/ground_yards.json`.
+- **Where later trees take over.** Some plants grew up into trees that a record of the later town holds. WA0079 to WA0082
+  are split off for them and end in the year in which that record begins. Most of them are thicket below the
+  university, which is the wood of P-jk-campus-wood from 1880 on. WB0001, WB0012 and WB0055 are in the files of the north part.
 - **The ground under the slash.** The later town's ground is up to ten metres lower at Virginia Street than that of 1878.
   The trunks and stumps of 1880 to 1886 lie on the ground of 1881 and 1882. The heights are in `foot`.
 - **Roadways.** Twenty-four single trees fell into a roadway of 1878 by up to four metres, most of them trees that were gone
