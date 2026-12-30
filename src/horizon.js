@@ -23,6 +23,7 @@ import { SEA, tide } from "./tide.js";
 import { outland, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
+import { on } from "./switches.js";
 import * as T from "three";
 
 const cloud = sunTrailGLSL + lightGLSL + meanSkyGLSL + `
@@ -653,7 +654,8 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     }),
   );
   sky.frustumCulled = false;
-  sky.renderOrder = -3;
+  // In the other order it comes after all that is solid, which hides most of it.
+  sky.renderOrder = on("order") ? 3 : -3;
   scene.add(sky);
   yield;
   world.outskirts.value = mask(city.outskirts, city.inventory.filter(s=>s.parts).flatMap(s=>s.parts));
@@ -913,8 +915,9 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     hill.renderOrder = -10;
     return hill;
   });
-  // shared: the town keeps the depths of this pass, and so its range.
-  function render(renderer, eye, shared) {
+  // shared: the town keeps the depths of this pass, and so its range. last: the town is there
+  // already, and has a part of the depths to itself. See townFirst.js.
+  function render(renderer, eye, shared, last = false) {
     camera.copy(eye);
     // Whoever has fallen in has the eye so low that the water would begin a step away.
     const over = eye.position.y - tide.tideline.value;
@@ -927,7 +930,7 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     sea.visible = world.seaPass.value >= 0;
     sea.position.y = tide.tideline.value;
     renderer.render(scene, camera);
-    if (!shared) renderer.clearDepth();
+    if (!shared && !last) renderer.clearDepth();
   }
   // Of all this only the water of the bay moves, with the tide.
   const covers = [...cover, mud.depths, near];
