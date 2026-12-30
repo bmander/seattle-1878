@@ -25,8 +25,8 @@ import { unpack } from "../later/ground/pack.js";
 import { plan } from "../later/ground/plan.js";
 import { footprint } from "../later/plan.js";
 import { landmarkNames } from "../later/landmarks/index.js";
-import { floors, squares, survey } from "../later/layout.js";
-import { Kit, Sink, shell } from "../later/town.js";
+import { floors, squares, surveying } from "../later/layout.js";
+import { Kit, Sink, raise, shell } from "../later/town.js";
 import { partGap } from "./buildings.js";
 import { views } from "./controls.js";
 import { centre } from "./photoGeometry.js";
@@ -73,8 +73,10 @@ function sheet(position, index, owner, keep = () => true) {
   return { position, corners, runs };
 }
 
-// The whole town with all its years. `sheets(year)` gives what stands in one of them.
-export async function town(records, packedGround) {
+// The whole town with all its years. `sheets(year)` gives what stands in one of them. known is
+// what known.js has of the ground and of these records, which saves minutes where the files of
+// the build are there.
+export async function town(records, packedGround, known = null) {
   const city = JSON.parse(new TextDecoder().decode(open("public/coast/index.gz")));
   lives.load(city);
   const scene = new T.Scene(), paint = new T.MeshBasicMaterial();
@@ -120,9 +122,9 @@ export async function town(records, packedGround) {
   const hills = sheet(points, cells, 0);
 
   // The later town on its own ground.
-  const below = plan(unpack(packedGround).records, base(terrain, city));
-  dig(...whole(below.trenches(TRENCH)));
-  const kit = new Kit(new Sink(1 << 15)), first = 1 << 16, found = survey(records, floors(terrain, (x, y, year) => below.top(x, y, year)?.z));
+  const below = plan(unpack(packedGround).records, base(terrain, city), known?.measured);
+  dig(...(known?.trenches ?? whole(below.trenches(TRENCH))));
+  const kit = new Kit(new Sink(1 << 15)), first = 1 << 16, found = whole(surveying(records, floors(terrain, (x, y, year) => below.top(x, y, year)?.z), { floors: known?.floors }));
   const number = new Map(found.map((e, i) => [e, first + i])), later = [];
   for (const chunk of squares(found)) {
     shell(kit, chunk);
@@ -133,6 +135,16 @@ export async function town(records, packedGround) {
   const slopes = new Map();
   return {
     city, found, outer, chart,
+    // The height of the ground at a date, for sundial.mjs.
+    level: (x, y, year) => below.top(x, y, year)?.z ?? (outer.beyond(x, y) ? outer.height(x, y) : terrain.height(x, y)),
+    // What only shows from near of the later buildings that a test picks: posts, sills and steps.
+    fine: (pick) => found.flatMap((e, i) => {
+      if (!pick(e)) return [];
+      kit.sink.reset();
+      raise(kit, e, true);
+      const { sink } = kit;
+      return sink.indices ? [sheet(sink.position.slice(0, 3 * sink.count), sink.index.slice(0, sink.indices), first + i)] : [];
+    }),
     // Whether a place is in or on a building, by its number.
     inside(n, x, y) {
       if (n < first) return sites.get(lives.id(n)).parts.some((part) => partGap({}, part, x, y).distance < 1);

@@ -19,7 +19,7 @@ export const addresses = [
   { id: "weed", to: "Dr. Gideon A. Weed", of: "Physician", street: "2 Yesler-Leary Block", record: "LK0001", at: [-327, -581], signs: "Somebody on the stairs of the block signs for it." },
   { id: "school", to: "Edward S. Ingraham", of: "Superintendent of schools", street: "Central School, Madison and Sixth", record: "LH0007", at: [190, -275], signs: "A teacher at the door signs for it." },
   { id: "hospital", to: "Sisters of Charity", of: "Providence Hospital", street: "Fifth, between Madison and Spring", record: "LH0020", at: [88, -182], from: 1887.2, signs: "One of the Sisters signs for it." },
-  { id: "mcnaught", to: "James McNaught", of: "At home", street: "Southeast corner of Fourth and Spring", record: "LC0004", at: [10, -164], signs: "Somebody of the house signs for it." },
+  { id: "mcnaught", to: "James McNaught", of: "At home", street: "Southeast corner of Fourth and Spring", record: "LC0004", at: [8.8, -162.5], signs: "Somebody of the house signs for it." },
   { id: "haller", to: "Col. Granville O. Haller", of: "At home", street: "Northeast corner of Twelfth and James", record: "LC0011", at: [776, -583], signs: "Somebody of the house signs for it." },
 ];
 export const within = ({ from = -Infinity, until = Infinity }, year) => year >= from && year < until;

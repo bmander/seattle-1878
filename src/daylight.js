@@ -216,7 +216,8 @@ function target(at, still, pace = 0, weather = null) {
 
 // The numbers follow the time a little late, and the more so the faster it goes. Whoever
 // throws the days past sees them run into one light and no flashes, see sunTrail.js.
-let key = "", done = false, photographed = null, rate = 0, was = when.at, shown = when.at;
+// own: whether that photograph stands in its own sun.
+let key = "", done = false, photographed = null, own = false, rate = 0, was = when.at, shown = when.at;
 const ways = { sunWay: new Vector3(), moonWay: new Vector3(), beamWay: new Vector3() };
 function put(q, k) {
   const near = (u, to) => (k === 1 || abs(to - u) < 1e-4 ? to : u + (to - u) * k);
@@ -251,22 +252,24 @@ export const daylight = {
   get hurried() { return rate > 2e-3; },
   // Follows the time by one frame. The evening of another date is still only if that date was
   // fair. A photograph is compared in the light of the hour, but under a clear sky: its day is
-  // seldom known, and rain or fog would hide the town. True as long as something changes.
-  step(dt, photo = null) {
-    const at = when.at, still = when.evening && (!!photo || fair(weatherAt(at)));
+  // seldom known, and rain or fog would hide the town. With sun, the time of a photograph whose
+  // shadows tell it, that sun shines on the model instead. True as long as something changes.
+  step(dt, photo = null, sun = null) {
+    const sunny = !!photo && sun !== null, at = sunny ? sun : when.at, still = !sunny && when.evening && (!!photo || fair(weatherAt(at)));
     // While the years run past, the light stays as it is and turns to the season at the end.
     if (when.now !== when.goal && key && !photo) return false;
     const now = still ? "evening" : at.toFixed(6), gone = abs(at - was) / max(dt, 0.004);
     was = at;
     // A leap over years counts as no faster than days that run past, or its light would come late.
     rate = key ? max(min(gone, 4), rate * exp(-dt / 0.3)) : 0; // The first date is no trip.
-    if (done && photo === photographed && (now === key || !still && abs(at - shown) < this.patience / 86400)) return false;
-    // Into a photograph, out of it or on to the next one the light is there at once.
-    const jump = !key || photo !== photographed;
+    if (done && photo === photographed && sunny === own && (now === key || !still && abs(at - shown) < this.patience / 86400)) return false;
+    // Into a photograph, out of it, on to the next one or into its own sun the light is there at once.
+    const jump = !key || sunny || photo !== photographed || sunny !== own;
     if (jump) rate = 0;
     key = now;
     shown = at;
     photographed = photo;
+    own = sunny;
     const q = target(at, still, rate, photo && CLEAR), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.9 * smooth(0.25, 1.2, rate))));
     light.other.value = +!(still && gap < 1e-3);
     done = gap < 1e-3 && rate < 0.3;

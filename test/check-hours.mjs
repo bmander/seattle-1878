@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { weather } from "../src/weather.js";
+import { weather, weatherAt } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, weekday, when, yearOf } from "../src/time.js";
+import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, tens, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
 import { PerspectiveCamera } from "three";
 import { filled, iris, opened, placed } from "../src/iris.js";
@@ -208,6 +208,26 @@ assert.ok(light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
   daylight.step(1 / 60, one);
   assert.ok(light.starLight.value > 0.5 && light.night.value > 0.5, "By night it is dark in a photograph as well");
 }
+// Or in the sun that their shadows tell, at once and under a clear sky, though the day was grey.
+const { cameras } = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), told = Object.entries(cameras).filter(([, q]) => q.hour !== undefined);
+const shot = {}, grey = day(1878, 5, 1) + 0.5;
+assert.ok(weatherAt(grey).cloud > 0.4);
+daylight.step(1 / 60, shot, grey);
+assert.ok(light.other.value === 1 && light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
+assert.ok(!daylight.step(1 / 60, shot, grey), "The sun of a photograph stands still");
+// The bearing and the height that the shadows gave, from docs/research.
+for (const [letter, az, alt] of [["JD", 255, 37], ["BE", 214, 30], ["BU", 282, 18]]) {
+  const { best, hour } = cameras[letter], sun = sunAt(dayOf(best), hour);
+  near(sun.az, az, 4, letter);
+  near(sun.alt, alt, 4, letter);
+  daylight.step(1 / 60, shot, dayOf(best) + hour / 24);
+  near(Math.asin(light.sunWay.value.y) * 180 / Math.PI, sun.alt, 0.01, letter);
+}
+for (const [letter, { hour, hours: [a, b] }] of told) assert.ok(a <= hour && hour <= b && b - a < 6 && sunAt(dayOf(cameras[letter].best), hour).alt > 0, letter);
+assert.equal(oclock(tens(15.65)), "3:40 pm");
+// Without it the light of the hour is back, night as it is.
+daylight.step(1 / 60, shot);
+assert.ok(light.starLight.value > 0.5 && light.night.value > 0.5);
 when.rest();
 daylight.step(1 / 60, {});
 assert.equal(light.other.value, 0, "The evening of a photograph is the painted one");

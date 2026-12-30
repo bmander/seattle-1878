@@ -186,5 +186,9 @@
 "HK": {"there": ["LK0031", "LK0033", "LK0034", "VQ0205", "VQ0210", "VQ0211"], "note": "The Safe Deposit Building with its gable, the front of 709 alone, and the wall of the Union Block. The floor of a new store is half laid."},
 "HL": {"there": ["LK0031", "LK0034", "VQ0205", "VQ0207"], "note": "The backs of 623 to 627 and of the Safe Deposit Building, and the inside of the Post Building."},
 "GY": {"there": ["LH0006", "PS0308", "YT0086", "LH0026"]},
+"LA": {"there": ["LH0011"], "note": "The school alone. No house shows behind it."},
+"LB": {"there": ["LH0011"], "note": "Small houses at the left edge and two sheds at the right are not identified."},
+"LC": {"there": ["LH0012"], "note": "The school with both wings."},
+"LD": {"there": ["LH0012"], "note": "The school with both wings."},
 "KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."}
 }

@@ -70,13 +70,14 @@
 <section id="survey" hidden>
 <div id="viewport"></div>
 <div class="photoBar">
-<div class="returnTools"><button id="exit" aria-label="Return to the scene" title="Return to the scene (Esc)"><svg viewBox="0 0 22 22"><path d="M19 11H3m7-7-7 7 7 7"/></svg>Scene</button><button id="spotReturn" hidden aria-haspopup="dialog" aria-controls="spotList" title="Photos of this spot" aria-label="Photos of this spot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Photos</span></button></div>
+<div class="returnTools"><button id="exit" aria-label="Return to the scene" title="Return to the scene (Esc)"><svg viewBox="0 0 22 22"><path d="M19 11H3m7-7-7 7 7 7"/></svg>Scene</button><button id="walkHere" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M7 21L10.5 15 9.5 10 13 8.5 15 12 18.5 13 M9.5 10L6.5 12.5V15 M10.5 15L14 17 15 21"/></svg><span></span><time></time></button><button id="spotReturn" hidden aria-haspopup="dialog" aria-controls="spotList" title="Photos of this spot" aria-label="Photos of this spot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Photos</span></button></div>
 <div class="photoTitle"><small id="pn"></small><h2 id="pname"></h2></div>
 <div class="photoTools"><a id="fitPhoto" hidden>Fit building</a><button id="inspect" aria-expanded="false" aria-controls="detailPanel">Details</button></div>
 </div>
 <div id="blender">
 <button id="meshOnly">Model</button><input type="range" id="mix" min="0" max="100" value="70" aria-label="Photograph opacity"><button id="photoOnly">Photo</button>
 <output id="ratio" for="mix"></output>
+<button id="sunlit" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5V5 M12 19V21.5 M2.5 12H5 M19 12H21.5 M5.3 5.3L7 7 M17 17L18.7 18.7 M18.7 5.3L17 7 M7 17L5.3 18.7"/></svg><span></span></button>
 </div>
 <aside id="detailPanel" hidden>
 <div class="eyebrow">Camera details<button id="closeDetails" aria-label="Close camera details">×</button></div>
