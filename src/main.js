@@ -747,7 +747,7 @@ async function arrive() {
     const ready = viewer.ready();
     most = Math.max(most, left);
     entry?.doing("town", 0.1 * raised + (grown ? 0.7 - 0.45 * left / most : 0) + 0.1 * furnished + 0.1 * (there && ready),
-      grown && left ? `Raising streets and houses, ${left} to go` : furnished && there ? STAGES.card[1] : task);
+      grown && left ? `Streets and houses, ${left} to go` : furnished && there ? STAGES.card[1] : task);
     // Ships and cars are made with the next picture, so there has to be one.
     if (grown && !there && !left) invalidate();
     // It counts that nothing is missing after another look.
