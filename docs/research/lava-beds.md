@@ -12,4 +12,4 @@ P has a Viewfinder window of 1865–77. AV is [Viewfinder photo 18](https://view
 | S428 | In P the dark west-facing gable has two low sashes and one in the loft. | Setback and depth. The two neighboring houses could have been connected. |
 | S430–431 | Points 98 and 216 repeat across the hillside views. Compare P and AV with AG, AD, AK and AM using each register entry. | The hill pads, one-storey volumes, porch details and unseen walls. The D. R. Lord attribution follows Viewfinder. |
 
-The light wooden buildings could move vertically. Their presence in P alone does not establish their survival into late 1878. The elevated walks, ruts, lumber and carts interpret what is visible on the street.
+The light wooden buildings could move vertically. Their presence in P alone does not establish their survival into late 1878. The elevated walks, ruts, lumber and carts interpret what is visible on the street. The carts and the lumber stand along its sides, and their exact places are guesses.
