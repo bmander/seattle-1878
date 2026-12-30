@@ -8,7 +8,7 @@ import { GROVE, SUBJECTS, markFraming, siteFraming, siteShown, subjectFraming } 
 import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
-import { about } from "../time.js";
+import { about, oclock, tens } from "../time.js";
 import {views as roofViews} from "../../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
@@ -56,7 +56,9 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     top = 0,
     drag,
     selected = null,
-    split = new URLSearchParams(location.search).get("split") === "1";
+    split = new URLSearchParams(location.search).get("split") === "1",
+    // Whether the model stands in the sun of the photograph, where its hour is known.
+    lit = new URLSearchParams(location.search).get("sun") === "1";
   // The date alone says what stands in a photograph. H and AO are inside a shop of the model,
   // which opens around them, and `near` does the same for others. Whoever wants to look past
   // the buildings of the day at a detail has to ask for it.
@@ -238,9 +240,37 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     name.style.setProperty("--offset", x<.27?"-8%":x>.73?"-92%":"-50%");
     name.classList.toggle("below", t<.12);
   }
+  // To ten minutes, as the buttons and then the clock of the scene show it.
+  const hour = () => (q?.when?.hour === undefined ? null : tens(q.when.hour));
+  // The switch for the light and the way out, both only where shadows tell the hour.
+  function sunlight() {
+    const known = hour() !== null, u = new URL(location.href);
+    if (known && lit) u.searchParams.set("sun", "1");
+    else u.searchParams.delete("sun");
+    if (u.href !== location.href) history.replaceState(null, "", u);
+    $("sunlit").hidden = $("walkHere").hidden = !known;
+    if (!known) return;
+    const time = oclock(hour());
+    $("sunlit").setAttribute("aria-pressed", lit);
+    $("sunlit").setAttribute("aria-label", $("sunlit").title = `Light the model as the sun stood in the photograph, about ${time}`);
+    $("sunlit").lastElementChild.textContent = time;
+    signpost();
+  }
+  // The ground under the camera may come after the photograph, with the later town.
+  function signpost() {
+    if (hour() === null) return;
+    // A storey or more. Less may be the slope, or an error of the ground.
+    const high = Math.round(desk.above(q)), below = high >= 5, time = oclock(hour());
+    const words = below ? "Walk below" : "Walk here", [label, clock] = $("walkHere").querySelectorAll("span, time");
+    if (label.textContent !== words) label.textContent = words;
+    if (clock.textContent !== `at ${time}`) clock.textContent = `at ${time}`;
+    const title = `Step out into the scene on the day of the photograph, at about ${time}` + (below ? `. The camera stood some ${high} m up, and you will stand on the ground below it` : ", where the camera stood");
+    if ($("walkHere").title !== title) $("walkHere").setAttribute("aria-label", `${words} at ${time}. ` + ($("walkHere").title = title));
+  }
   // Mill Street and the Methodist tower change with the photograph. Keep the
   // outline of a later building that has just been cleared from the model.
   function retrace() {
+    if (active) signpost();
     if (!active || !subject || traced===tracer.version()) return;
     const next = trace();
     if (!next) return;
@@ -588,6 +618,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     }, (error) => console.error(error));
     resize();
     show(q,fly);
+    sunlight();
     desk.follow(building, { i: idx, photo: q });
   }
   // Known to be there, or at least within the frame.
@@ -617,6 +648,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     u.searchParams.delete("outline");
     u.searchParams.delete("grove");
     u.searchParams.delete("split");
+    u.searchParams.delete("sun");
     u.searchParams.delete("mark");
     history.replaceState(null, "", u);
     back(flew);
@@ -631,6 +663,12 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   });
   $("feature").onchange = () => inspect($("feature").value);
   $("exit").onclick = close;
+  $("walkHere").onclick = () => desk.enter(q, hour());
+  $("sunlit").onclick = () => {
+    lit = !lit;
+    sunlight();
+    dirty();
+  };
   $("cutaway").onchange = $("photoLowGrade").onchange = dirty;
   $("pinsOn").onchange = () => ($("pins").hidden = !$("pinsOn").checked);
   $("outlineOn").onchange = drawOutline;
@@ -723,6 +761,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     true,
   );
   return {
+    // The hour of the sun on the model, or null for the still evening.
+    get hour() { return active && lit ? hour() : null; },
     open,
     close,
     follow,

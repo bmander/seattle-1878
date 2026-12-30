@@ -45,7 +45,7 @@ float sunlitAt(vec3 p,vec3 n){
 }
 `;
 
-const NEAR = 48, FAR = 460, ALOFT = 1700, ROOF = 18;
+const NEAR = 48, FAR = 460, AHEAD = 330, ALOFT = 1700, ROOF = 18;
 // scene is the pass of the town. A material with a long shader names a short one that stands
 // in for it here, as its shade. light has the way and the strength of the sun.
 // The same drawing from straight above tells the rain where a roof is, see rainfall.js.
@@ -62,7 +62,7 @@ export function caster(scene, light, software) {
   const pass = new T.Scene(), list = [], own = [], bias = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
   pass.children = list;
   pass.matrixWorldAutoUpdate = false;
-  const at = new T.Vector3(), first = (m) => (Array.isArray(m.material) ? m.material[0] : m.material);
+  const at = new T.Vector3(), middle = new T.Vector3(), toward = new T.Vector3(), close = new T.Vector3(), first = (m) => (Array.isArray(m.material) ? m.material[0] : m.material);
   function draw(renderer, m, radius, depth, centre, way, into) {
     const { eye } = m;
     m.centre.copy(centre);
@@ -100,31 +100,39 @@ export function caster(scene, light, software) {
     list.length = own.length = 0;
   }
   // Before a picture. version changes with the town. moving: more pictures follow at once.
-  // live: engines and cars are at work.
-  function update(renderer, eye, version, { moving = false, live = false } = {}) {
+  // live: engines and cars are at work. photo: a photograph looks one way only, so both maps
+  // lie before the eye, and the coarse one is smaller and thus finer.
+  function update(renderer, eye, version, { moving = false, live = false, photo = false } = {}) {
     const beam = light.beamLight.value, way = light.beamWay.value;
     uniforms.casting.value = 0;
     if (off("shade") || Math.max(beam.x, beam.y, beam.z) < FAINT) return;
     near ??= make(software ? 1024 : 2048);
     far ??= make(software ? 1024 : 2048);
     uniforms.shadeNear.value = uniforms.shadeFar.value = none;
-    const aloft = eye.position.y > 95, radius = aloft ? ALOFT : FAR, turned = (m) => m.way.angleTo(way);
+    const aloft = eye.position.y > 95, radius = aloft ? ALOFT : photo ? AHEAD : FAR, turned = (m) => m.way.angleTo(way);
     const surface = renderer.getRenderTarget(), { autoClear } = renderer;
     renderer.autoClear = false;
     count++;
     const loose = moving && count % 3;
-    if (far.radius !== radius || (!loose && (far.key !== version || turned(far) > (moving ? 0.004 : 0.0012))) || far.centre.distanceTo(eye.position) > 0.16 * radius) {
+    middle.copy(eye.position);
+    close.copy(eye.position);
+    if (photo) {
+      eye.getWorldDirection(toward).setY(0).normalize();
+      middle.addScaledVector(toward, 0.9 * radius);
+      close.addScaledVector(toward, 0.8 * NEAR);
+    }
+    if (far.radius !== radius || (!loose && (far.key !== version || turned(far) > (moving ? 0.004 : 0.0012))) || far.centre.distanceTo(middle) > 0.16 * radius) {
       far.key = version;
-      draw(renderer, far, radius, 1.5 * radius, eye.position, way, uniforms.toFar);
+      draw(renderer, far, radius, 1.5 * radius, middle, way, uniforms.toFar);
     }
     // High over the town nothing lies within the fine map. Then every place is outside of
     // it, and the map of nothing stands in for it.
     if (eye.position.y > 170) {
       near.key = "";
       uniforms.toNear.value.set(0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 1);
-    } else if (live || near.key !== version || turned(near) > 0.0012 || near.centre.distanceTo(eye.position) > 0.2 * NEAR) {
+    } else if (live || near.key !== version || turned(near) > 0.0012 || near.centre.distanceTo(close) > 0.2 * NEAR) {
       near.key = version;
-      draw(renderer, near, NEAR, 260, eye.position, way, uniforms.toNear);
+      draw(renderer, near, NEAR, 260, close, way, uniforms.toNear);
     }
     renderer.autoClear = autoClear;
     renderer.setRenderTarget(surface);

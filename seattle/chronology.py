@@ -85,8 +85,8 @@ def cameras():
     hand = written()[1]
     out = {}
     for q in [q for f in (PUBLIC/'survey/controls.json', DATA/'later/photographs.json') for q in json.loads(f.read_text())['photos']]:
-        if q['letter'] in hand:
-            row = hand[q['letter']]
+        row = hand.get(q['letter'], {})
+        if row:
             a, b = row['taken']
             best, why = row.get('best'), row.get('why', '')
         else:
@@ -95,7 +95,8 @@ def cameras():
         if best is None:
             # The model is that of 1878, so of all possible dates take the one next to it.
             best = min(max(MODEL, a or 0), b or 9999)
-        out[q['letter']] = dict(taken=[a, b], best=best) | (dict(why=why) if why else {})
+        # The hour by the sun, where the shadows tell it.
+        out[q['letter']] = dict(taken=[a, b], best=best) | {k: row[k] for k in ('hours', 'hour') if k in row} | (dict(why=why) if why else {})
     return out
 
 

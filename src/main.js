@@ -229,6 +229,25 @@ function step(at, yaw, year) {
   if (!Number.isFinite(terrain.height(x, y))) return;
   stand({ at: [x, y], look: [yaw ?? pose.yaw, 0] });
 }
+// The place under the camera of a photograph, or the nearest one on foot.
+function under({ cam: [x, y] }) {
+  return terrain.valid(x, y) ? [x, y] : footing?.(terrain, x, y) ?? [x, y];
+}
+// Out into the day of a photograph whose hour is known: to its camera, with its view.
+function enter(q, hour) {
+  walkAgain();
+  if (when.set(q.when.best) === false) return;
+  atHour(hour);
+  const at = under(q);
+  if (!Number.isFinite(terrain.height(...at))) return;
+  stand({ at, look: [heading(q), q.tilt], lens: { least: Math.max(48, q.fov), tangent: 0 } });
+  flyTo(new Vector3(pose.x, pose.z + 1.67, -pose.y), true);
+}
+// The light and the leaves of the hour. A photograph has the still evening of May, or its own sun.
+function relight(beat) {
+  const hour = pose.photo ? comparison.hour : null;
+  return daylight.step(beat, !!pose.photo, hour === null ? null : Math.floor(when.at) + hour / 24);
+}
 let aboutPrecision = null;
 function openMap(more = {}) {
   keys.clear();
@@ -425,10 +444,10 @@ function frame(now) {
   const pulled = hours.drive(beat);
   when.step(beat);
   if (sunTrail.step(beat, ...(pulled ?? [from]))) invalidate();
-  const turning = daylight.step(beat, !!pose.photo);
+  const turning = relight(beat);
   // By itself the light moves on in small steps, which leave the rest of a still picture alone.
   if (turning && daylight.hurried) invalidate();
-  if (season.step(!!pose.photo)) invalidate();
+  if (season.step(!!pose.photo && comparison.hour === null)) invalidate();
   // The mill hauls its logs from high water as long as somebody works there.
   if (sea.step(beat, !!pose.photo || !!workplaces.get("sawmill")?.aboard)) invalidate();
   const relit = turning && !dirty;
@@ -1017,6 +1036,12 @@ async function init() {
     outline,
     {
       find: siteOf,
+      enter,
+      // How high the camera stood over the ground of the date, 0 where that is not known.
+      above(q) {
+        const high = q.cam[2] - terrain.height(...under(q));
+        return Number.isFinite(high) ? high : 0;
+      },
       where(q, u, v, far) {
         if (!far) return "Sky";
         const at = pointAt(q, u, v, far);
@@ -1092,7 +1117,7 @@ async function init() {
   // Without a graphics card each picture takes long.
   if (viewer.software) daylight.patience = 60;
   // Whether there are shadows is a matter of the hour.
-  daylight.step(0, !!pose.photo);
+  relight(0);
   viewer.aim(pose);
   viewer.prepare([], true);
   // The tiles about the eye come while the card makes its programs.

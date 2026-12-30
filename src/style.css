@@ -922,6 +922,12 @@ a {
 #survey #blender button {font:14px ui,sans-serif;color:#fff4db}
 #survey #blender button:hover {color:var(--gold)}
 #ratio {min-width:43px;text-align:right;color:var(--gold);font:15px ui,sans-serif}
+/* The sun of the photograph on the model, and the way out into its hour. */
+#sunlit svg,#walkHere svg {width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#survey #blender #sunlit {display:flex;align-items:center;gap:6px;height:34px;min-height:34px;margin-right:-7px;padding:0 11px;border:1px solid #f3e4c44d;border-radius:17px;white-space:nowrap}
+#survey #blender #sunlit[aria-pressed=true] {background:var(--gold);border-color:var(--gold);color:#141b23}
+#survey #blender #sunlit[hidden],#survey #walkHere[hidden] {display:none}
+#survey #walkHere {display:flex;align-items:center;gap:5px;font:14px ui,sans-serif;padding:0 14px;min-height:42px;white-space:nowrap}
 #mix {flex:1;min-width:0;height:38px;margin:0;appearance:none;background:transparent}
 #mix::-webkit-slider-runnable-track {height:4px;background:linear-gradient(to right,var(--gold) var(--blend),#63747f var(--blend));border-radius:3px}
 #mix::-webkit-slider-thumb {appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-7px;box-shadow:0 0 0 4px #ffda9020}
@@ -947,6 +953,7 @@ a {
   #pn {font-size:10px;letter-spacing:.7px}
   #survey .photoTitle {text-wrap:balance}
   #survey .photoTitle h2 {font-size:19px}
+  #survey #walkHere {font-size:12px;gap:4px;padding:0 10px;min-height:38px}
   #survey #blender {padding:0 13px;gap:8px}
 }
 @media(max-height:540px) {
@@ -1382,6 +1389,10 @@ main.photo #activeFits{display:none}
 }
 @media(max-width:620px) {
   .returnTools {flex-direction:column;gap:3px;align-items:start}
+  #survey .returnTools button {min-height:32px}
+  #survey #blender #sunlit {margin-right:-4px;padding:0 9px}
+  /* The switch still tells the hour. */
+  #walkHere time,#ratio:has(+ #sunlit:not([hidden])) {display:none}
   #spotReturn {width:100%;min-height:32px}
   #spotList {padding-top:18px}
   #spotPlace,#spotTitle,#spotSummary {margin-left:16px}

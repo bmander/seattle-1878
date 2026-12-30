@@ -224,6 +224,8 @@ export function weekday(day) {
 }
 // "Wed 1 May 1878", of the same.
 export const fullday = (day) => `${weekday(day)} ${new Date(start + Math.floor(day) * 864e5).getUTCFullYear()}`;
+// An hour that shadows tell, which is good to some ten minutes.
+export const tens = (hour) => Math.round(hour * 6) / 6;
 // "7:55 pm", of an hour.
 export function oclock(hour) {
   const m = Math.floor((hour * 60 + 1e-6) % 1440), h = Math.floor(m / 60);
