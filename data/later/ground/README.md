@@ -120,6 +120,9 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-south-seattle.json`: the yard of the Bay View Brewery, the hill south of it before and after it was washed, the sand of the
   South Canal, poles and trees, from photographs EL, EM, EN and FC (`seattle/fits/bay_view_ground.py` writes the heights) and the
   map of 1904, and the lumber yard of Newell's mill in EK. The siding is in `railways.json`, Stevens Street in `streets.json`.
+- `yards-foliage-north.json` and `yards-foliage-south.json`: the trees, brush, stumps and open ground that no other file has, from all
+  dated photographs after 1883 that show any. The line between the two is y = -250. [North](../../../docs/research/foliage-north.md) and
+  [south](../../../docs/research/foliage-south.md) list the photographs. What grew before 1884 is in `data/planting.json`.
 - `yards-twelfth-avenue-south.json`: trees, thickets, stumps and a fence on the slope below Beacon Hill, read from photograph EX,
   and two poles on Twelfth in FA. The road, the tracks and the board walk of EX are in `streets.json`, `VC0101` to `VC0105`.
 
