@@ -438,8 +438,8 @@ export function* steps(square, plan, note) {
   }
   function layer(id) {
     let sum = 0;
-    for (const c of id) sum += c.charCodeAt(0);
-    return sum % 5;
+    for (const c of id) sum = (sum * 3 + c.charCodeAt(0)) % 7;
+    return sum;
   }
   function rails(track, from, to, k) {
     const { record } = track, wide = record.wide ?? (record.third ? 1.435 : null) ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
@@ -463,6 +463,18 @@ export function* steps(square, plan, note) {
     // Cars of both gauges share the rail on the right, and the narrow ones have a rail of their own between the two.
     const third = record.third ? 0.914 / 2 - ASIDE : null;
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
+      const steam = record.gauge === "standard" || record.gauge === "narrow";
+      if (steam && own !== null && found?.zone.kind === "walk" && abs(found.z - own) < 0.8) {
+        // Where a walk crosses it only the rails show, and they go up on it and down again.
+        const n = 6, year = max(start, FROM) + 0.01, top = (c) => plan.top(c[0], c[1], year)?.z ?? found.z;
+        for (const o of third === null ? lines : [...lines, third]) for (let i = 0, p = null; i <= n; i++) {
+          const [x, y, u, v] = track.at(from + ((to - from) * i) / n), q = [x - v * o, y + u * o, 0];
+          q[2] = top(q) - 0.02;
+          if (p) beam(p, q, 0.06, 0.13, P.rail, start, end, "mid");
+          p = q;
+        }
+        continue;
+      }
       const paved = found && !["walk", "track", "fill", "yard", "bank"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
         // Rails in the street, with its own paving between them, planks or brick.
@@ -471,7 +483,7 @@ export function* steps(square, plan, note) {
         const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l;
         const look = [record.gauge === "cable" ? M.cable : M.street, round(wide * 100), found.zone.mat, 7];
         // Where tracks meet, the planks of one lie on those of the other, and the rails of all lie on top.
-        const steam = record.gauge === "standard" || record.gauge === "narrow", busy = steam && square.tracks.some(([t, f, e]) => t !== track && t.start < track.end && track.start < t.end && near(t, (f + e) / 2, m)), up = busy ? 0.02 + 0.004 * layer(record.id) : 0.02;
+        const busy = steam && square.tracks.some(([t, f, e]) => t !== track && t.start < track.end && track.start < t.end && near(t, (f + e) / 2, m)), up = busy ? 0.02 + 0.003 * layer(record.id) : 0.02;
         for (const cell of found.zone.body ? [poly] : drape(poly, ground.lines)) {
           const first = faces.count;
           for (let i = 0; i < cell.length; i += 3) {
