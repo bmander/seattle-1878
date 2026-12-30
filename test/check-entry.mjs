@@ -134,21 +134,37 @@ for (const [file, size] of rows) {
 // The ring. When all files are there most of the work is still to come, and it says so. It never
 // goes back, and it is full for nobody: it goes when the walk answers.
 {
-  const told = [], doing = stages((...now) => told.push(now)), last = () => told.at(-1);
-  doing("files", 0.5, "Downloading 2.0 of 4.0 MB");
+  const told = [], ring = stages((...now) => told.push(now)), last = () => told.at(-1);
+  const now = { raised: true, grown: false, furnished: false, ready: false, left: 0 };
+  ring.doing("files", 0.5, "Downloading 2.0 of 4.0 MB");
   assert.equal(last()[1], "Downloading 2.0 of 4.0 MB");
-  doing("unpack");
+  ring.doing("unpack");
   assert(last()[0] > 0 && last()[0] < 0.3, `All files are there at ${last()[0]}`);
   assert.equal(last()[1], STAGES.unpack[1], "Each stage has words of its own");
-  doing("card", 0.8);
-  doing("card", 0.2); // More shaders have come.
-  assert.equal(last()[0], told.at(-2)[0], "The ring does not go back");
-  const said = told.length;
-  doing("houses", 1, "Readying the engines");
-  assert.equal(told.length, said, "Nor do the stages");
-  doing("town", 7);
-  doing("rest");
-  assert(last()[0] < 1);
+  ring.doing("houses");
+  ring.says("Readying the engines");
+  assert.equal(last()[1], "Readying the engines", "A link has something else made");
+  ring.card(9);
+  ring.card(3);
+  assert.equal(last()[1], STAGES.card[1], "and the next stage has its own words again");
+  const had = last()[0], said = told.length;
+  ring.card(8); // More shaders have come.
+  ring.doing("houses", 1);
+  assert.equal(told.length, said, "Neither the ring nor the stages go back, and nothing is told twice");
+  ring.town(now);
+  ring.says("Planning the town of 1885");
+  ring.town({ ...now, grown: true, left: 40 });
+  assert.equal(last()[1], "Streets and houses, 40 to go");
+  ring.town({ ...now, grown: true, left: 10 });
+  assert(last()[0] > had);
+  ring.town({ ...now, grown: true });
+  assert.equal(last()[1], "Planning the town of 1885", "What else goes on is told once no piece is left");
+  ring.says("card");
+  assert.equal(last()[1], STAGES.card[1]);
+  ring.town({ ...now, grown: true, furnished: true, ready: true });
+  const [stands] = last();
+  ring.doing("rest");
+  assert(Math.abs(stands - last()[0]) < 1e-9 && stands < 1, "The parts of the town are the whole of its stage");
   const share = told.map(([now]) => now);
   assert.deepEqual(share, share.toSorted((a, b) => a - b));
 }

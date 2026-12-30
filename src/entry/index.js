@@ -30,15 +30,15 @@ function entry() {
   }
 
   // One ring from the first byte until the walk answers at once, with what goes on beside it.
-  const doing = stages((share, text) => {
+  const progress = stages((share, text) => {
     ring.lastElementChild.textContent = text;
     ring.style.setProperty("--share", share);
     ring.setAttribute("aria-valuenow", Math.round(100 * share));
     ring.setAttribute("aria-valuetext", text);
   });
   const take = downloads(asks, (have, all) => {
-    if (have < all) doing("files", have / all, `Downloading ${megabytes(have)} of ${megabytes(all)} MB`);
-    else doing("unpack");
+    if (have < all) progress.doing("files", have / all, `Downloading ${megabytes(have)} of ${megabytes(all)} MB`);
+    else progress.doing("unpack");
   });
 
   const listening = new AbortController(), listen = (event, fn) => addEventListener(event, fn, { signal: listening.signal });
@@ -71,7 +71,7 @@ function entry() {
       }
     },
     // What the walk is at, see stages.js.
-    doing,
+    ...progress,
     done: () => ring.remove(),
     // The walk cannot start. The photo stays.
     fail() {
