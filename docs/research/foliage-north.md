@@ -115,14 +115,22 @@ These are not mended here.
 
 ## Streets that the pictures do not have
 
-The streets of the plan are drawn through ground where the pictures have a wood, brush or a garden:
+The sheet of 1893 has streets as platted. Where a picture shows a wood, brush or a pasture and no road, that stretch
+opens later. No source here gives the year. 1900 is a guess, and until then the plants of the pictures stand there.
 
-- Ash, Thomas and Roy Streets through the wood in JD and JF, which has no gap.
-- Poplar and Villard Streets through the thicket in JE.
-- High Street before the shingled house in JF: the brush in it is measured, and most of it was left out.
-- Villard Street and Farm Street across the pasture in JC.
+| Stretch | What the picture shows | In the scene |
+|---|---|---|
+| Ash, Thomas and Roy at the wood | JD and JF: young firs without a gap, brush, and grass with rail fences across it | R-ash-5, R-thomas-12, R-roy-6, after 1896.5 |
+| Villard on the slope east of Poplar | JE: firs, dead trunks, a stump and brush | R-villard-10, after 1895 |
+| Villard over the lake, east of Willow | JC: a pasture, fences across it and a footpath | R-villard-12, after 1893.5 |
 
-The plants keep clear of them, so the wood has lanes in the scene that it did not have.
+These stay as they were:
+
+- **High Street** has a roadway and a plank walk in JE and JF. The brush of JF fills the south side of the platted width,
+  and most of it was left out.
+- **Farm Street** lies edge on in JC. The steps of two houses go down to it.
+- **Poplar Street** by the mansion is hidden by leaves in JE, with pale ground between them.
+- **Ash Street** south of the wood has a plank walk along each side for part of the way in JD and JF, with grass between them.
 
 ## Guesses
 
