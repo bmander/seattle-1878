@@ -58,6 +58,14 @@ U shows the north side of Providence Hospital as it was before the wing of 1887:
 
 The mill PK0267 is not in U. It starts after the photograph. The store PK0645 on the map of 1884 is not there either. U shows an open lot south of Union.
 
+## The McNaught house
+
+The house of James McNaught (LC0004) at Fourth and Spring stood where the maps of 1884 and 1893 have it, and lined up in no photograph. `python3 -m seattle.fits.fit_mcnaught` solves its place, its heights and its tower from U, GU, CD, CF, CE and CM, together with the picture of the Rainier Club that [Boyd and Braas](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/2794) took from the corner. The house goes 1.2 m west and 1.5 m north, give or take 0.3 and 0.6 m. The sizes start from the map of 1893, but no map has a say in the place. The map of 1888 has the west front and the north wall within 0.3 m of the result and the tower and the south wall within 0.8 m. The sheets of 1884 and 1893 lie one to three metres too far south here. At the hospital that of 1884 does the same.
+
+The tower is 4.4 m wide and its top 18.3 m over the first floor, 1.4 m lower than before. One flat deck covers the whole roof, as the map of 1888 says. The flagstaff is not in CM, of the winter of 1887 to 1888, nor in any view before it, so it comes with the club in the middle of 1888. The tower at 1167, 420 in U, once taken for another building, is the tower of this house.
+
+CD alone holds the place along Fourth. Without it the shift to the north is not found (-0.4 ± 1.3 m), and the map of 1888 is what speaks for it. The shift to the west stays between 0.7 and 1.8 m whichever photograph is left out. The chimney north of the tower is 5 pixels off in U and is the weakest mark. The low wing at the back is not measured but for its chimney, which stands out at 1037, 435 in U and also shows in CE and CM. The gable on the north end of the house, plain in U, is not in the model yet.
+
 ## The ground
 Third is bare earth and grass between two walks of planks in U. The east walk is 3.3 m wide and the west one 1.9 m. Union is earth too. The model had planks on both. They come with the planks of Pike now, in 1887. That year is a guess.
 
@@ -74,7 +82,6 @@ A few leafy trees stand on the lot behind the house at Front and Union in CO.
 - The left lower corner of U is torn away. PK0251 and S872 stand there and are measured in GV alone. Trees hide the walls of PK0251.
 - The south sides of all the houses, and the depth of those that only U shows.
 - The dark gabled building in the front of CO, at 1700, 720.
-- The tower with a lantern beside the McNaught house, at 1167, 420 in U. The model has the house as photographs of about 1890 show it.
 - UN0681, UN0484, UN0163 and PK0883 are too hidden or too unclear in U to measure.
 - PK0282, S259, PK0225, S248, S288 and S289 are measured in `data/judkins-1884.json`, but the records are not changed.
 - The lowest storey of UN0345 is open to the north and west in GU, down to a foot at -13.9 m. The model has a level terrace there, three metres higher, that hides this storey. A picket fence of 1878 stands before it that GU does not show.
