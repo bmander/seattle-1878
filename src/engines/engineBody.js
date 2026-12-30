@@ -102,9 +102,10 @@ export function body(e) {
   b.box("floor", [deckFrom, cabFront + (bogie ? 0.12 : 0)], [-W - 0.02, W + 0.02], [deck - 0.02, deck]);
   for (const side of both) b.block("worn", [deckFrom - 0.01, cabFront + (bogie ? 0.14 : 0)], order(side * (W + 0.02), side * (W + 0.034)), [deck - 0.045, deck + 0.004], 0.005);
   // Running boards along the boiler, over the wheels. The bogie engine has none.
+  const boardFrom = cabFront - (e.road ? 0.02 : 0.05);
   if (!bogie) for (const side of both) {
-    b.box("frame", [cabFront - 0.05, boards], order(side * (R - 0.04), side * (W - 0.1)), [board - 0.05, board], "floor");
-    b.block("brass", [cabFront - 0.05, boards + 0.01], order(side * (W - 0.1), side * (W - 0.086)), [board - 0.06, board + 0.008], 0.005);
+    b.box("frame", [boardFrom, boards], order(side * (R - 0.04), side * (W - 0.1)), [board - 0.05, board], "floor");
+    b.block("brass", [boardFrom, boards + 0.01], order(side * (W - 0.1), side * (W - 0.086)), [board - 0.06, board + 0.008], 0.005);
     for (let s = cabFront + 0.35; s < boards - 0.14; s += 0.75) b.cut("iron", "s", [s, s + 0.03], [[side * 0.4, board - 0.05], [side * (W - 0.14), board - 0.05], [side * 0.4, board - 0.3]]);
   }
   // Beams. The front one of the bogie engine turns with the wheels: see engineGear.js.
@@ -289,6 +290,8 @@ function fuel(b, e, walls) {
   const high = (s, l) => walls - 0.16 + 0.34 * (1 - (l / W) ** 2) * (0.55 + 0.45 * (s - f0) / (cabBack - f0));
   const grid = Array.from({ length: 9 }, (_, i) => Array.from({ length: 11 }, (_, j) => { const s = f0 + 0.03 + ((cabBack - f0 - 0.05) * i) / 8, l = (W - 0.08) * (-1 + j / 5); return [s, l, high(s, l) - 0.03]; }));
   b.surface("coal", grid);
+  // The near face of the heap, behind the gate.
+  if (e.road) b.surface("coal", [grid.at(-1), grid.at(-1).map(([s, l]) => [s, l, deck])]);
   const count = Math.round((cabBack - f0) * 260);
   for (let i = 0; i < count; i++) {
     const s = f0 + 0.09 + random() * (cabBack - f0 - 0.16), l = (random() * 2 - 1) * (W - 0.15);
