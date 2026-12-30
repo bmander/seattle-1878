@@ -1,6 +1,6 @@
 # What grew south of Marion Street, 1884 to 1903
 
-I looked through 86 photographs of the ground south of y = -250 for trees, brush, hedges and stumps, and compared the ones that show any with the scene. This page has one line for each, then what was measured, what is a guess and what is open. The records are in `data/later/ground/yards-foliage-south.json`: 41 groups with 385 plants given one by one, and 9 areas of brush and low growth that are filled by rule.
+I looked through 86 photographs of the ground south of y = -250 for trees, brush, hedges and stumps, and compared the ones that show any with the scene. This page has one line for each, then what was measured, what is a guess and what is open. The records are in `data/later/ground/yards-foliage-south.json`: 43 groups with 447 plants given one by one, and 9 areas of brush and low growth that are filled by rule.
 
 ## The photographs
 
@@ -87,11 +87,11 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | FG | 1896.4 | Tide flats · the new fill, the freight depot and First Hill | Nothing. |  |
 | FA | 1898.2 | Beacon Hill · First Hill and Jackson Street, Wilse 644 | Brush and bare trees at the right, recorded. An old stump and a broad dark tree by the street. | `WC0033`, `WC0034`, `WC0043`, `WC0044` |
 | GI | 1898.2 | Beacon Hill · the foundry and the gas cove, Wilse 645 | The firs at the cove are recorded. Trees by the foundry stand among the houses. |  |
-| EN | 1900.2 | A beer wagon at the Bay View Brewery | Recorded with the brewery. |  |
+| EN | 1900.2 | A beer wagon at the Bay View Brewery | Recorded with the brewery. | `WC0052` |
 | EL | 1901.8 | Bay View Brewery and the trestle of the South Canal | Recorded. |  |
 | FD | 1901.9 | Beacon Hill · the flats and Duwamish Head | Brush before the camera, recorded. |  |
 | EM | 1902.1 | Tide flats north of the Bay View Brewery | Nothing. |  |
-| FC | 1902.3 | Bay View Brewery and the flats from the hill | Recorded. |  |
+| FC | 1902.3 | Bay View Brewery and the flats from the hill | Recorded. | `WC0051` |
 
 ## What was measured
 
@@ -108,6 +108,8 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 **Beacon Hill in 1898 and 1900.** EY, EZ, FA, FB and EV are of one day in March, EW is of 1900. The tall fir in EV and EW stands where the two lines of sight cross, and its height comes out as 20 m and 23 m.
 
 **Leschi.** JM and JL show the wood north of the cable line. Their cameras stand only 47 m apart, and the lines of sight to the same trees do not cross near the shore. So the trees stand behind the cabins of the map, and only their directions and tops are measured.
+
+**Bay View.** A plant of the scene stands at the height that the ground has in its first year. When the hill south of the brewery is washed down in the winter of 1901, the trees there were left hanging, some by 7 m. FC shows the thicket after the washing, so it stands on in a second record on the lower ground (`WC0051`). Seven trees by the brewery lost up to 11.5 m of ground, and now end with it.
 
 ## Taken away
 
