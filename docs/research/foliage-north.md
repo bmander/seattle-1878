@@ -24,7 +24,7 @@ stands in a house or in the carriageway of a street. One that fell there came up
 | GU | 1885.6 | The best view of all: rows on Third, gardens at Third and Pike, the wood of the University. | New WB0001 to WB0003, WB0010 to WB0018. |
 | CJ | 1886.5 | Nothing near enough to measure. | Nothing. |
 | BV | 1886.5 | Leafy brush and four young firs fill the foreground of Denny Hill. | New WB0049, WB0050. |
-| IN | 1887.8 | Fruit trees, a spruce, a column evergreen and brush round the hospital at Fifth. | New WB0019 to WB0025. |
+| IN | 1887.8 | Fruit trees, a spruce, a column evergreen and brush round the hospital at Fifth. | `P-cs-seneca-*`, `P-cs-alley-*` and `P-cs-spring-*` have them. New WB0021, WB0022: two trees and the column. |
 | IM | 1888.6 | The maple of the University and trees in the yards of Third and Second. | Checks WB0004, WB0010. |
 | GM | 1890.3 | Three young firs, five thin alders and a torn stump round the log house on Denny Hill. | New WB0051 to WB0053. |
 | DC | 1890.5 | A black stump behind a cabin. No tree. | Drawn with the cabin (`squatters.js`). |
@@ -64,7 +64,7 @@ stands in a house or in the carriageway of a street. One that fell there came up
 | DB* | 1893.3 | A bare alder over a shed, a big stump. | Had `G-pike-hill-alder`. The stump is drawn with the cabin. |
 | DJ* | 1893.4 | Brush on the bank of Westlake. | Had `G-westlake-brush`. |
 | DD* | 1894.4 | Brush over the whole bluff. | Had `G-waterfront-*`. |
-| JD* | 1895 | A wood of young firs, a tree at the corner, a garden, a clump in the open field. | New WB0032 to WB0035. |
+| JD* | 1892.55 | A wood of young firs, a tree at the corner, a garden, a clump in the open field. | New WB0032 to WB0035. |
 | FK* | 1900.2 | Hedge and a young tree at the B. F. Day School. | Had `G-day-school-*`. |
 | FJ* | 1902.2 | Four young street trees at the school. | Had them. |
 | FI* | 1902.5 | A logged slope with stumps, dead trunks and alder thickets. | Had `G-fremont-1902-*`, and they fit. |
@@ -78,8 +78,10 @@ stands in a house or in the carriageway of a street. One that fell there came up
   1883 had it as four small trees, and those are gone.
 - **The trees on Second** at University Street. CO, CI and IM cross on them, with misses of 0.2 to 3 m. They are 14 to 17 m high.
 - **The grove south of Pike.** The rays of CI, CP and GU to its top meet at (-157.6, 295.8), 16.4 m high.
-- **The wood of young firs west of the houses under Queen Anne.** JD sees its east edge and JF its north edge. Both give
-  11 m for the trees at the edge. It is filled to that outline. Fifteen loose firs stood for it before.
+- **The wood of young firs west of the houses under Queen Anne.** JD and JF both see its
+  near edge, and through the new camera of JD they agree within a few metres on the north side. The trees there are 12 to 13 m high in both.
+  The line of the tops lets them be no higher than 10 m farther back. It is filled to that outline, and the far edge is a guess.
+  Fifteen loose firs stood for it before.
 
 ## Two times of one place
 
