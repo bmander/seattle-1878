@@ -1,0 +1,9 @@
+{
+"BU": {"posts": [[[219, 452], [217, 552], [48, 538], "last post of the rail"]], "trails": [[[187, 529], [53, 520], "second post"]], "pairs": [[[226, 451], [56, 538], "end of the rail, outer corner"]], "slope": [0.113, -0.057]},
+"CI": {"posts": [[[929, 357], [929, 379], [850, 376], "horse car, front corner"]], "trails": [[[562, 473], [522, 455], "telegraph pole, on the fence"]], "slope": [0.034, 0.037], "sigma": 3},
+"CU": {"posts": [[[1319, 935], [1320, 973], [1279, 965], "man in the lane"], [[785, 870], [788, 929], [727, 928], "chimney"], [[1141, 906], [1143, 970], [1066, 965], "chimney"]]},
+"ER": {"pairs": [[[703, 87], [671, 343], "corner of the tower's eaves, on the wing"]], "eaves": [[[848, 178], [867, 263], 239.4, "eaves of the right wing, on the side of the tower"]], "sigma": 2},
+"JH": {"posts": [[[1722, 533], [1722, 697], [1643, 719], "picket"]], "trails": [[[1205, 690], [960, 716], "telegraph pole"]], "slope": [-0.018, -0.004]},
+"KA": {"pairs": [[[1779, 1181], [1666, 1343], "hat of the man at the right edge"], [[1469, 993], [1427, 1130], "sign of the rooms, lower left corner"], [[1513, 993], [1476, 1132], "sign of the rooms, lower right corner"]], "trails": [[[1499, 1155], [1462, 1131], "post of the sign"]], "slope": [-0.01, -0.015]},
+"KF": {"posts": [[[1704.5, 1013], [1704, 1142], [1655, 1120], "man, right"], [[1302, 1033], [1302, 1183], [1256, 1164], "man, middle"], [[1043, 998], [1031, 1152], [1004, 1132], "man, left"]], "slope": [0.06, 0]}
+}

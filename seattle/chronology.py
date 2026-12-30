@@ -96,7 +96,8 @@ def cameras():
         if best is None:
             # The model is that of 1878, so of all possible dates take the one next to it.
             best = min(max(MODEL, a or 0), b or 9999)
-        out[q['letter']] = dict(taken=[a, b], best=best) | (dict(why=why) if why else {})
+        hour = {k: hand[q['letter']][k] for k in ('hour', 'hours') if k in hand.get(q['letter'], {})}
+        out[q['letter']] = dict(taken=[a, b], best=best) | hour | (dict(why=why) if why else {})
     return out
 
 

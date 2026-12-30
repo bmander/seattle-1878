@@ -140,6 +140,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [Streets, boardwalks and lights](streets-and-lights.md)
 - [The distant landscape](distant-landscape.md)
 - [The tide and the flats of the Duwamish](tides.md)
+- [The hour of the photographs, by their shadows](shadows.md)
 
 ## After 1878
 

@@ -8,7 +8,7 @@ import { GROVE, SUBJECTS, markFraming, siteFraming, siteShown, subjectFraming } 
 import { listed, when } from "./sightedBy.js";
 import stacy from "../../public/survey/stacy/views.json" with { type: "json" };
 import { dates } from "./researchPanel.js";
-import { about } from "../time.js";
+import { about, hourTaken, when as clock } from "../time.js";
 import {views as roofViews} from "../../public/survey/main-roofs.json";
 import {views as baseStackViews} from "../../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
@@ -543,6 +543,10 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     // When the picture was taken. Of a range of years, also the one that the model beside it shows.
     const known = dates(q), model = known.includes("–") ? " · model shows " + about(q.when.best) : "";
     $("pn").textContent = q.letter + "   /   " + known + model;
+    // The hour that its shadows tell. A click puts the scene into the same light.
+    $("phour").hidden = !hourTaken(q.when);
+    $("phour").textContent = "Taken " + hourTaken(q.when);
+    $("phour").onclick = () => clock.to(Math.floor(clock.at) + q.when.hour / 24, { animate: true });
     $("occlusion").hidden = !opens(q);
     $("hideLabel").textContent = q.j === 10 ? "Hide cupola frame and campus trees" : q.near ? "Clear what stands at the camera"
       : q.j === 66 ? "Cut away the opposite shop" : q.j === 27 ? "Hide the grocery block" : "Clear foreground";

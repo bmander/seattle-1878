@@ -4,6 +4,8 @@ The dates are in `data/chronology/cameras.json`, one photograph to a line, under
 
 Many bounds rest on buildings. `chronology/seen.json` lists, for each photograph, the buildings that stand in it, the ones that are not there yet and the ones that are gone. `python3 photo_dates.py` turns the list into bounds and names the building behind each one.
 
+Some rows also have an `hour`, and in `hours` the earliest and the latest that the evidence allows. They are hours of the scene, by the sun, noon when it stands highest. `best` then lies in the season that the sun gives. How they were found is in [docs/research/shadows.md](../../docs/research/shadows.md), and the points marked in the scans are in `shadows.json`.
+
 | Photograph | Earliest | Latest | Best | Reason |
 |---|---|---|---|---|
 | A · Front Street south | 1878.42 | 1879.56 | 1878.8 | Later than G, which lacks a tall store seen here, and earlier than the mill fire of July 1879. |
@@ -91,7 +93,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BR · Commercial Street north | 1874.9 | 1879.55 | 1876.5 | The brick corner store stands, which AI of 1875 or later lacks. The lettered 1874 is wrong. |
 | BS · King Street wharf · the Stetson and Post mill | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
 | BT · Peterson panorama · toward the university | 1878 | 1878.99 | 1878.42 | The year is lettered on the picture. The library dates another print of the same panorama to May 1878. |
-| BU · Front Street south from the Belltown ravine | 1882.9 | 1887.5 | 1884.5 | The year is weak. Dorpat gives the middle of the 1880s and links the fill to the grading of First Avenue in 1882 and 1883, or to the work for the horsecars of 1884. The shadows of the rail give a summer evening, near six by the sun. |
+| BU · Front Street south from the Belltown ravine | 1882.9 | 1887.5 | 1884.5 | The year is weak. Dorpat gives the middle of the 1880s and links the fill to the grading of First Avenue in 1882 and 1883, or to the work for the horsecars of 1884. The shadows of the rail give a summer day, a quarter past five by the sun. |
 | BV · Denny Hill · the town and Mount Rainier | 1884.6 | 1887.99 | 1886.5 | Prosch’s album has the same picture under the words “Seattle in 1886”. |
 | BW · Ocean Dock from King Street | 1887.4 | 1889.43 | 1888.2 | The library says about 1885, but the picture is later. |
 | BX · Beacon Hill · the railway trestles | 1883.95 | 1884.7 | 1884.15 | Dorpat dates it to the end of December 1883 or, more likely, early 1884. |

@@ -248,6 +248,8 @@ export function taken({ taken: [a, b] = [], best }) {
   const from = Math.floor(a + 1e-9), to = Math.floor(b - 0.005);
   return from === to ? String(from) : `${from}–${to}`;
 }
+// "about 5:30 pm", when the shadows in a photograph tell the hour. Quarters are as close as they come.
+export const hourTaken = ({ hour }) => (known(hour) ? "about " + oclock(Math.round(4 * hour) / 4) : "");
 export const about = (year) => "about " + Math.floor(year + 1e-9);
 // Decimal year of a date like 1878-05-01.
 export function decimal(text) {

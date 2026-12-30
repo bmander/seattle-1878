@@ -51,6 +51,7 @@ them and the ground.
 |---|---|
 | `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 168 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
+| `data/chronology/shadows.json` | points and their shadows in the scans, which give the hour and the season of a photograph. [shadows.md](research/shadows.md) tells how |
 | `data/planting.json` | plants and open ground that photographs before 1884 show, with their years. `seattle/builders/planted.py` describes the form. [foliage-early.md](research/foliage-early.md) tells how they were read |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |

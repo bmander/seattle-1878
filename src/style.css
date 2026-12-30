@@ -908,6 +908,11 @@ a {
   font:normal clamp(20px,2.4vw,34px)/1.1 display,Georgia;
   margin:4px 0 0;letter-spacing:-.02em;
 }
+#survey #phour:not([hidden]) {
+  display:block;
+  min-height:0;margin:5px auto 0;padding:2px 10px;border-radius:11px;
+  font:12px ui,sans-serif;text-shadow:none;
+}
 #survey #exit,#inspect {font:14px ui,sans-serif;justify-self:start;padding:0 16px;min-height:42px}
 #inspect {justify-self:end}
 #inspect[aria-expanded=true] {color:var(--gold);border-color:var(--gold)}
