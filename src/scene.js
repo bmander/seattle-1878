@@ -8,7 +8,7 @@ import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
-import { enclose } from "./chunks.js";
+import { enclose, immobile } from "./chunks.js";
 import { clearing, early, trench } from "./clearing.js";
 import { iris, lookout } from "./iris.js";
 import { light } from "./daylight.js";
@@ -36,7 +36,7 @@ function batch(pos, attrs, indices, material, owners, ball) {
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
   if (ball) geometry.boundingSphere = new T.Sphere(new T.Vector3(...ball), ball[3]);
   else enclose(geometry);
-  return new T.Mesh(geometry, material);
+  return immobile(new T.Mesh(geometry, material));
 }
 
 // Makes the meshes of a file of the bake, or of what readMeshes() in meshes.js has read of it.
@@ -437,6 +437,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     if (eye === camera) depths?.(renderer, eye);
     surface.samples = samples;
     renderer.render(scene, eye);
+    scene.userData.chosen = null;
     renderer.autoClear = true;
   }
   const motionTarget = new T.WebGLRenderTarget(1, 1);

@@ -82,6 +82,13 @@ const nowhere = new T.Sphere(new T.Vector3(), -Infinity);
 // Leaves a mesh out of the next picture, but not from under the pointer.
 export const showing = (mesh, seen) => ((mesh.boundingSphere = seen ? undefined : nowhere), seen);
 export const leftOut = (mesh) => mesh.boundingSphere === nowhere;
+// For what never moves once it is made. Three.js would work out the place of every mesh again in
+// each pass of every picture, and the land and the houses are more than a thousand.
+export function immobile(mesh) {
+  mesh.updateMatrix();
+  mesh.matrixAutoUpdate = false;
+  return mesh;
+}
 
 export function split(mesh, { owners = true, most } = {}) {
   const { geometry } = mesh, { position, owner } = geometry.attributes, source = geometry.index;
@@ -234,6 +241,8 @@ export function culled(scene, { walls = null, afoot = () => false, mirror = () =
     return (reach === Infinity || box.distanceToPoint(eye) < reach) && frustum.intersectsBox(box) && !(through && walls.hides(box));
   } };
   scene.onBeforeRender = (_renderer, _scene, camera) => {
+    // The pass of the depths has chosen for this very picture, see depthFirst.js.
+    if (scene.userData.chosen === camera) return;
     frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // The later ground comes a little toward the eye in depth, see shader.js there.
     frustum.planes[4].constant += 0.01 * camera.far;

@@ -12,7 +12,7 @@ import { apartFrom, roomFrom } from "../files.js";
 import { drawable, finish, houses as housesFile } from "./begin.js";
 import { glance } from "./glance.js";
 import { called, footprint } from "./plan.js";
-import { showing } from "../chunks.js";
+import { immobile, showing } from "../chunks.js";
 import { faces } from "../sift.js";
 import { spare } from "../spare.js";
 import { span } from "../time.js";
@@ -54,7 +54,7 @@ const spot = (x, y, size) => Math.floor(x / size) * 100003 + Math.floor(y / size
 // the depths of the town without colour, so that it hides the houses behind it. Only
 // what is within reach of the hand is drawn with the town.
 function pair(geometry, skin, blind, town, far) {
-  const here = new T.Mesh(geometry, skin), there = new T.Mesh(geometry, skin);
+  const here = immobile(new T.Mesh(geometry, skin)), there = immobile(new T.Mesh(geometry, skin));
   here.name = there.name = "Later";
   town.add(here);
   far.add(there);
