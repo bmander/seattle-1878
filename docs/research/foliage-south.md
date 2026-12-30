@@ -1,6 +1,6 @@
 # What grew south of Marion Street, 1884 to 1903
 
-I looked through 86 photographs of the ground south of y = -250 for trees, brush, hedges and stumps, and compared the ones that show any with the scene. This page has one line for each, then what was measured, what is a guess and what is open. The records are in `data/later/ground/yards-foliage-south.json`: 41 groups with 385 plants given one by one, and 8 areas of brush and low growth that are filled by rule.
+I looked through 86 photographs of the ground south of y = -250 for trees, brush, hedges and stumps, and compared the ones that show any with the scene. This page has one line for each, then what was measured, what is a guess and what is open. The records are in `data/later/ground/yards-foliage-south.json`: 41 groups with 385 plants given one by one, and 9 areas of brush and low growth that are filled by rule.
 
 ## The photographs
 
@@ -33,12 +33,12 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | DO | 1892.5 | The Coppins Water Works in colour | What grows here is recorded with the Coppins works. |  |
 | DQ | 1893.4 | The tower of the Coppins Water Works from the Haller house | Two firs before the tower, recorded already. |  |
 | EI | 1893.4 | The Stetson and Post Block with its shops | Two low trees up Marion Street. | `WC0024` |
-| JM | 1894.5 | Leschi Park · walks, pond and landing | Firs and leafy trees north of the cable line, young trees and flower beds on the lawn. | `WC0044`, `WC0045`, `WC0046`, `WC0048`, `WC0049` |
-| JL | 1894.5 | Leschi · the landing with the steamer Kirkland | The same wood from another side, bare alders at the shore. | `WC0044`, `WC0045`, `WC0046`, `WC0047` |
-| EZ | 1898.2 | Beacon Hill · the south end and Grant Street, Wilse 643 | Brush and bare trees over the slope, one large bare tree. | `WC0033`, `WC0035`, `WC0040` |
-| EV | 1898.2 | Beacon Hill · Grant Street and the tide flats, Wilse | Bare trees along the foot of the hill and three dark firs. | `WC0036`, `WC0037`, `WC0038` |
-| FB | 1898.2 | Beacon Hill · the gas cove and downtown, Wilse 645 | Bushes, a bare tree, and a dark clump of firs that the scene has already. | `WC0033`, `WC0040`, `WC0041` |
-| EY | 1898.2 | Beacon Hill · the town and the tide flats, Wilse 641 | A close growth of bare stems over the slope at the right, low growth at the left. | `WC0033`, `WC0034`, `WC0035`, `WC0043` |
+| JM | 1894.5 | Leschi Park · walks, pond and landing | Firs and leafy trees north of the cable line, young trees and flower beds on the lawn. | `WC0045`, `WC0046`, `WC0047`, `WC0049`, `WC0050` |
+| JL | 1894.5 | Leschi · the landing with the steamer Kirkland | The same wood from another side, bare alders at the shore. | `WC0045`, `WC0046`, `WC0047`, `WC0048` |
+| EZ | 1898.2 | Beacon Hill · the south end and Grant Street, Wilse 643 | Brush and bare trees over the slope, one large bare tree. | `WC0033`, `WC0036`, `WC0041` |
+| EV | 1898.2 | Beacon Hill · Grant Street and the tide flats, Wilse | Bare trees along the foot of the hill, a tall dark fir and two smaller ones. | `WC0037`, `WC0038`, `WC0039` |
+| FB | 1898.2 | Beacon Hill · the gas cove and downtown, Wilse 645 | Bushes, a bare tree, and a dark clump of firs that the scene has already. | `WC0033`, `WC0041`, `WC0042` |
+| EY | 1898.2 | Beacon Hill · the town and the tide flats, Wilse 641 | A close growth of bare stems over the slope at the right, low growth at the left. | `WC0033`, `WC0034`, `WC0035`, `WC0036`, `WC0044` |
 | KE | 1899.0 | Seattle National Bank Building, Occidental Avenue and Yesler Way | Nothing. |  |
 | ER | 1899.3 | City Hall and the Yesler mansion, across Third | Six fruit trees on an open lawn before the Yesler house, bushes by the stair. | `WC0026`, `WC0027` |
 | KC | 1899.5 | The Seattle Theatre and the Rainier Club, Third Avenue and Cherry Street | Nothing. |  |
@@ -47,7 +47,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | FE | 1900.0 | Beacon Hill · a panorama of the harbor | One or two thin bare stems at the right edge, close to the camera. They would stand in a street of the scene. |  |
 | KF | 1900.0 | Phoenix Hotel and Chin Gee Hee Building, South Second and Washington Streets | Nothing. |  |
 | ES | 1900.3 | City Hall, the Katzenjammer Castle | Nothing. |  |
-| EW | 1900.4 | Beacon Hill · Grant Street and the tide flats, 1900 | The tall fir of EV, broad trees with pale crowns, brush below them. | `WC0036`, `WC0037`, `WC0039` |
+| EW | 1900.4 | Beacon Hill · Grant Street and the tide flats, 1900 | The tall fir of EV, broad trees with pale crowns, brush below them. | `WC0037`, `WC0038`, `WC0039`, `WC0040` |
 | KD | 1900.5 | The H. K. Owens Building, Second Avenue South and Yesler Way | A row of leafless shrubs in the small triangle at Second and Yesler. See below. |  |
 | KB | 1901.5 | The Winehill Block at First Avenue South and Main Street | Nothing. |  |
 | EK | 1902.4 | Newell’s mill · sashes, doors and mouldings | Nothing. |  |
@@ -85,7 +85,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | HD | 1895.3 | The Campbell house on Boren Avenue | The fir is recorded. A thin bare tree, a hedge behind the yard, climbers by the steps. | `WC0030`, `WC0031`, `WC0032` |
 | EP | 1895.3 | City Hall and the police station, from Yesler and Occidental | A dark band of trees and brush below the court house, brush on the slope west of it. | `WC0028`, `WC0029` |
 | FG | 1896.4 | Tide flats · the new fill, the freight depot and First Hill | Nothing. |  |
-| FA | 1898.2 | Beacon Hill · First Hill and Jackson Street, Wilse 644 | Brush and bare trees at the right, recorded. An old stump and a broad dark tree by the street. | `WC0033`, `WC0042`, `WC0043` |
+| FA | 1898.2 | Beacon Hill · First Hill and Jackson Street, Wilse 644 | Brush and bare trees at the right, recorded. An old stump and a broad dark tree by the street. | `WC0033`, `WC0034`, `WC0043`, `WC0044` |
 | GI | 1898.2 | Beacon Hill · the foundry and the gas cove, Wilse 645 | The firs at the cove are recorded. Trees by the foundry stand among the houses. |  |
 | EN | 1900.2 | A beer wagon at the Bay View Brewery | Recorded with the brewery. |  |
 | EL | 1901.8 | Bay View Brewery and the trestle of the South Canal | Recorded. |  |
@@ -125,4 +125,6 @@ Each record names it. In short: the years in which a plant came and went, the ki
 * **The bank by the academy.** The street in the scene is wider than in JW, so some shrubs stand up to 5 m from where the picture has them.
 * **The order of JT and JX**, as said above.
 * **The slope below the Central School in EG** and the trees to the north of it belong to the part north of y = -250.
+* **Conifers of the older planting that the pictures do not show.** CE has none at pixel (1585, 600), where the scene has a tall one by the road beyond the school. EW has none at (82, 500), (133, 540) and (232, 540), where the scene has three. EP has no trees at (215, 200), where some stand in the scene at the head of Jefferson Street. None of them comes from the yard records, so they belong to the planting of 1878 or the far forest.
+* **The shape of the firs.** Those on Beacon Hill and at Leschi have bare trunks to about half their height. The sort `mast` of the part north fits them, once both parts are together.
 * **FE** shows thin stems close to the camera, where the scene has a street.
