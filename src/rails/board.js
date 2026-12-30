@@ -85,7 +85,7 @@ export function trackBoard({ say, stir }) {
     world.setAttribute("transform", `matrix(${k * s} ${-k * c} ${-k * c} ${-k * s} ${-k * (s * x - c * y)} ${k * (c * x + s * y)})`);
     for (const { node, set } of places) {
       node.children[1].setAttribute("r", 11 * px);
-      node.children[2].setAttribute("r", 3.6 * px);
+      node.children[2].setAttribute("r", (size > 2 ? 2.2 : 3.6) * px);
       set();
     }
     if (route !== path) lay.route.setAttribute("d", line((route = path).points));

@@ -47,7 +47,7 @@ const king = (own) => `
       <ol><li><strong>The plan</strong> beside the panel has all the tracks. The gold line is the way that the switches are set for you. A click on a switch throws it, and so does ${kbd("T")} for the next one on the side that the Johnson bar points to. You can also climb down and throw it by hand. No switch moves under a train.</li>
       <li><strong>Picking up.</strong> Run up to a car at a walk. At less than 6 miles an hour the couplings meet and hold. The coal cars on the low deck are loaded, those on the north track are empty, and there is a flat car on the through track.</li>
       <li><strong>Setting out.</strong> Stand still. ${kbd("Q")} leaves all the cars, ${kbd("Z")} only the last one. To part a train in the middle, climb down, walk to the coupling, and pull the pin there. The cars stay with their brakes tied down.</li>
-      <li><strong>The turntable</strong> lies at the end of a track of its own beyond the through track. Leave the cars behind. All of her has to stand on it, and still. ${kbd("R")} turns her end for end.</li>
+      <li><strong>The turntable</strong> lies at the end of a track of its own beyond the through track. The empties on the north track stand too close beside the way to it, so fetch those first. Leave the cars behind. All of her has to stand on it, and still. ${kbd("R")} turns her end for end.</li>
       <li><strong>The other engine.</strong> Climb down, walk over to it, and climb up. What one of them has left, the other may take.</li></ol>`;
 const roster = "http://www.pacificng.com/template.php?page=roads%2Fwa%2Fsct%2Froster.htm";
 const books = {

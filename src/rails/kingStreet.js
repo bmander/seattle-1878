@@ -19,7 +19,7 @@ const kinds = {
 };
 // The network, and where the engines and their cars begin: { network, engines: [{ spec, home, model, line }], cars }.
 export function coalRoad(place, engines) {
-  const tracks = place.tracks1878, tables = place.tables1878.map((t) => ({ ...t, radius: t.r, drawn: true }));
+  const tracks = place.tracks1878.map((t) => (t.id === "mines" ? { ...t, name: "the main line" } : t)), tables = place.tables1878.map((t) => ({ ...t, radius: t.r, drawn: true }));
   const network = new Network({ tracks, tables }, joined(tracks, tables)), cars = [], index = (id) => network.tracks.findIndex((t) => t.id === id);
   const main = network.tracks[index("mines")];
   network.water = [main.at(20), main.at(main.length - 20), ...tables.map((t) => t.at)].map(([x, y]) => [x, y]);
