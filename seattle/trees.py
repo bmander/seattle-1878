@@ -11,7 +11,7 @@ would grow into a house, see clear().
 Run it after town.py when houses or plants have moved, then run town.py again.
 """
 from functools import lru_cache
-from math import cos, floor, hypot, sin
+from math import cos, floor, hypot, pi, sin
 import json
 from seattle.paths import BUILD, DATA, PUBLIC
 
@@ -58,17 +58,19 @@ def tracks():
     lines += [(p, q, 4) for r in streets for p, q in zip(r.get('axis') or r['points'], (r.get('axis') or r['points'])[1:])]
     cells = {}
     for (a, b), (c, d), w in lines:
-        for i in range(floor((min(a, c)-6)/40), floor((max(a, c)+6)/40)+1):
-            for j in range(floor((min(b, d)-6)/40), floor((max(b, d)+6)/40)+1):
+        for i in range(floor((min(a, c)-9)/40), floor((max(a, c)+9)/40)+1):
+            for j in range(floor((min(b, d)-9)/40), floor((max(b, d)+9)/40)+1):
                 cells.setdefault((i, j), []).append((a, b, c-a, d-b, w))
     return cells
 
 
-def travelled(x, y):
-    """Is this in the way of a wagon?"""
+def travelled(x, y, room=.4):
+    """Is this in the way of a wagon? room is what it keeps beside a street, which counts as 8 m wide,
+    or beside a wagon road. Whatever is strewn by chance asks this first.
+    tracks() looks 9 m around, so room is 5 at the most."""
     for a, b, u, v, w in tracks().get((floor(x/40), floor(y/40)), ()):
         t = min(1, max(0, ((x-a)*u+(y-b)*v)/(u*u+v*v or 1)))
-        if hypot(x-a-t*u, y-b-t*v) < w+.4:
+        if hypot(x-a-t*u, y-b-t*v) < w+room:
             return True
     return False
 
@@ -108,6 +110,15 @@ def leaf(kind, x, y, rank):
     shows when a maple is bare. See inLeaf() in src/season.js."""
     code = {'grass': 5, 'twig': 6}.get(kind) or 1+KINDS.index(kind)
     return code+16*own(x, y, 16), int(rank % 1*255)
+
+
+def blade(t, m, x, y, z, tip):
+    """One blade of long grass, from its foot at z to its tip. m is one of the inks 37 to 40. The mark
+    of the grass gives it the colour and the light of the ground it grows from, see src/shaders.js.
+    Its breadth, turn and shade are guesses."""
+    turn = own(x, y, 12)*pi/12
+    a, b = .024*cos(turn), .024*sin(turn)
+    t.face(m, (x-a, y-b, z), (x+a, y+b, z), tip, ao=19+own(y, x, 13), leaf=leaf('grass', x, y, 0))
 
 
 def fit(x, y, h, wide, foot):
