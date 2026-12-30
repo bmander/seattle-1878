@@ -136,7 +136,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     showPanel(me,
       make("div", { className: "cabHead" }, make("strong", { textContent: train.spec.name }),
         make("div", { className: "gauges" }, gauge("steam", "Steam, lb"), gauge("water", "Glass"), gauge("speed", "Speed, by eye"), gauge("cars", "Car brakes"),
-          ...(train.yard ? [gauge("load", "Cars"), gauge("switch", "Next switch")] : [])),
+          ...(train.yard ? [gauge("load", "Cars"), Object.assign(gauge("switch", "Next switch"), { className: "wide" })] : [])),
         make("div", { className: "cabTools" },
           tool("Manual", "U", () => book()), fold.button($("cab")))),
       ...(train.yard ? [slate()] : []),
@@ -155,7 +155,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const cars = [...loco.behind, ...loco.before], full = cars.filter((c) => c.load > 0.5).length, apart = [[loco.behind.length, "behind"], [loco.before.length, "ahead"]].filter(([n]) => n);
     inputs.get("read-load")(!cars.length ? "none" : !loco.spec.cars ? apart.map((q) => q.join(" ")).join(", ") : !full ? `${cars.length} empty` : full === cars.length ? `${full} loaded` : `${full} of ${cars.length} loaded`);
     const next = yard.next(barWay(loco));
-    inputs.get("read-switch")(next ? `${yard.to(next.sw)}, ${round(abs(next.far) / YARD)} yds ${next.far > 0 ? "ahead" : "behind"}` : "far off");
+    inputs.get("read-switch")(next ? `${round(abs(next.far) / YARD)} yds ${next.far > 0 ? "ahead" : "behind"}, ${yard.to(next.sw)}` : "far off");
     inputs.get("slate")(loco.wrecked ? "" : yard.order());
   }
   function refresh() {
@@ -172,9 +172,11 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.still();
     held.clear();
     // The words come with the first book that is opened. By then the engineer may have climbed down.
-    const { spec } = aboard, { openManual } = await import("./ruleBook.js");
+    const { spec, loco, yard } = aboard, { openManual } = await import("./ruleBook.js");
     if (aboard?.spec !== spec) return;
-    openManual(spec, { line: aboard.line ?? aboard.loco.line, yard: aboard.yard?.plan, onClose: api.invalidate });
+    // An engine that goes wherever there are rails has the road before her that the switches make.
+    const road = spec.limits ? spec : { ...spec, front: loco.s, limits: [0, loco.line.length], ends: ["behind you", "ahead of you"] };
+    openManual(road, { line: aboard.line ?? loco.line, yard: yard?.plan, onClose: api.invalidate });
   };
 
   // --- Hands on the controls. ---

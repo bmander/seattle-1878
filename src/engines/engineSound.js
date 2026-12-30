@@ -31,7 +31,7 @@ const blows = { bell: 0.27, door: 0.2, log: 0.4, crash: 0.45 };
 
 // What the voice has to know of the build of an engine and its train.
 function build({ spec, model, loco }) {
-  const { boiler, axles, truck = [] } = spec.look, cars = [], { trucks = [-0.32, 0.32], axles: pair = [-0.75, 0.75], length, gap, load = true, count } = spec.cars ?? {};
+  const { boiler, axles, truck = [], guides = [] } = spec.look, cars = [], { trucks = [-0.32, 0.32], axles: pair = [-0.75, 0.75], length, gap, load = true, count } = spec.cars ?? {};
   // Cars that come and go sound as those with which she was first heard, or as four of the common kind.
   const string = spec.cars ? Array.from({ length: count }, () => ({ length, gap })) : loco.behind.length + loco.before.length ? [...loco.behind, ...loco.before] : Array(4).fill({ length: 10, gap: 0.7 });
   let front = 0;
@@ -44,7 +44,7 @@ function build({ spec, model, loco }) {
   }
   return {
     bore: spec.bore, stack: model.places.stack.y - boiler[0] + boiler[1],
-    pitch: spec.whistle.pitch, bell: spec.bell, wheels: [...axles, ...truck], cars,
+    pitch: spec.whistle.pitch, bell: spec.bell, wheels: [...axles, ...truck, ...guides], cars,
   };
 }
 

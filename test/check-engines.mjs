@@ -9,6 +9,7 @@ import { Locomotive } from "../src/engines/locomotive.js";
 import { EngineVoice, quiet } from "../src/engines/engineVoice.js";
 import { cabControls } from "../src/engines/cabControls.js";
 import { beacon } from "../src/beacon.js";
+import { specs } from "../src/rails/engineSpecs.js";
 import { check, finish, near, notes } from "./kit/check.mjs";
 import { db, ear } from "./kit/sound.mjs";
 import "./kit/page.mjs";
@@ -767,8 +768,11 @@ await check("controls and cab", async () => {
 await check("manual", async () => {
   const { manualPages } = await import("../src/engines/ruleBook.js");
   const books = [];
-  for (const e of engines) {
-    const pages = manualPages(e, lineOf(e), yards);
+  // The engines of the later years have no road of their own, only the one that the switches make.
+  const line = new Line([[0, 0, 2], [150, 0, 2], [260, 40, 5], [400, 60, 5]]);
+  const later = Object.values(specs).map((e) => ({ ...e, yard: true, cars: undefined, front: 120, limits: [0, line.length], ends: ["behind you", "ahead of you"] }));
+  for (const e of [...engines, ...later]) {
+    const pages = manualPages(e, later.includes(e) ? line : lineOf(e), yards);
     assert(Array.isArray(pages) && pages.length > 1, e.key + " has pages");
     assert.equal(new Set(pages.map((p) => p.id)).size, pages.length, "page ids are unique");
     for (const { id, title, html } of pages) {
@@ -794,7 +798,7 @@ await check("manual", async () => {
     assert(text.includes(e.name), e.key + " names its engine");
     books.push(text);
   }
-  assert.equal(new Set(books).size, 3, "each engine has its own book");
+  assert.equal(new Set(books).size, 3 + later.length, "each engine has its own book");
 });
 
 finish("Locomotives");

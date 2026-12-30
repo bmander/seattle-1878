@@ -59,7 +59,7 @@ export function shunting({ scene, material, height, network, engines }) {
     const { spec, loco, model } = train, { line } = loco;
     if (!model) return;
     train.yaw = setOnLine(model.group, line, loco.s - spec.body, model.pivots);
-    if (model.drive) for (const [node, at] of [[model.drive, model.pivots[0]], [model.trail, model.pivots[1]]]) node.rotation.y = line.heading(loco.s - spec.body + at, 1) - train.yaw;
+    model.follow(line, loco.s - spec.body);
     if (loco.wrecked === "track") model.group.rotation.x = 0.13 * (sign(line.curve(loco.s)) || 1);
     model.group.updateMatrixWorld(true);
     if (train.fine) model.show(loco, time, dt);
