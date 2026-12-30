@@ -10,6 +10,8 @@ export { stands } from "./towerFloors.js";
 
 // The names of the place before the machine for ?station=. The second is what older links say.
 export const leads = ["phonograph", "victrola"];
+// That of the telescope two floors below.
+export const eyepiece = "telescope";
 
 // What shows in a window from far off: the dark by day, and in the evening the lamp behind it.
 const pane = () => new T.ShaderMaterial({

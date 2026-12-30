@@ -251,8 +251,8 @@ register("fremont-planing-mill", (kit, record, plan) => {
   }
   gap(kit, [-4.6, v - out], [6.1, v - out], 8.6, { wide: 2.2, high: 2.3 });
   pipe(kit, [-2.2, v - 4.7], 2.6, 20, { wide: 0.95, guys: 6, low: 3 });
-  // Lumber as it came from the planers, thrown up in heaps at the lake side.
-  for (const [u, y, t] of [[-7, d / 2 + 3.4, 2.4], [6, d / 2 + 3.2, 2.7]]) lumber(kit, [u, y], { high: t });
+  // Lumber as it came from the planers, thrown up in heaps at the lake side, beyond the track.
+  for (const [u, y, t] of [[-7, d / 2 + 7.4, 2.4], [6, d / 2 + 7.2, 2.7]]) lumber(kit, [u, y], { high: t });
 });
 
 register("fremont-depot", (kit, record, plan) => {

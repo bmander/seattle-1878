@@ -263,6 +263,16 @@ def schedule(cp):
  (423,'Sash and door works',m+9,n+15.75,18,19.7,0,-51.16,-42.42,z,22,'factory','AT AQ AU',[35,39,40,52],'The sign ends, the eave and the smokestack are anchored. AQ of 1883 and a stereo view of the coal wharf, labelled about 1878, both show the north gable at the smokestack, with a lean-to under it. In the stereo view the south end is a gable as well. AT of October 1880 and AQ show a hipped addition of six metres there, so the addition appears only with the later photographs. The openings are interpreted. W, taken before the fire of July 1879, has open bay here, so it is older than the works that the print of 1878 draws.'),
  ]
 
+def kerb(t,x,y,z,r,n=24):
+ """The ring of squared timber on the planks, in which a turntable turns."""
+ for i in range(n):
+  a,b=2*pi*i/n,2*pi*(i+.96)/n
+  low,top=[[(x+(r+o)*cos(q),y+(r+o)*sin(q),h) for q,o in ((a,.04),(b,.04),(b,.3),(a,.3))] for h in (z,z+.07)]
+  t.chunk(x,y,1)
+  for j in range(4):t.face(22,low[j-1],low[j],top[j],top[j-1])
+  t.face(22,*top)
+ t.chunk()
+
 def build(t,frame,register,barrier,cp,g):
  # Windows and pickets draw from their own numbers. The plants below keep
  # the draws they had before the yard was redrawn from AS.
@@ -341,9 +351,11 @@ def build(t,frame,register,barrier,cp,g):
    pole(22,(u+.2,v,z+.12),(A+.2,D,z+.12),.16,None,4)
   stop((u+A)/2,(v+D)/2,abs(A-u)+.1,abs(D-v)+.1)
  # Narrow-gauge track. Rails three feet apart, laid along a smooth line.
- from seattle.builders.railways import CROSSOVER,LEAD,SIDING,THROUGH,beside,smooth,wharf_track
+ from seattle.builders.railways import CROSSOVER,FORK,LEAD,LOW,LOW_SIDES,NORTH,SIDING,TABLE,THROUGH,low_tracks,smooth,wharf_track,yard_1878
  def track(line,ties=True,owner='rails:king'):
   with t.owners.of(owner):iron(line,ties)
+ # What AS and AQ show where the scene of 1878 has the switches of railways.py.
+ LATER_RAILS='rails:king-later'
  def iron(line,ties=True):
   for (u,v,H),(A,D,K) in zip(line,line[1:]):
    length=hypot(A-u,D-v)
@@ -378,12 +390,15 @@ def build(t,frame,register,barrier,cp,g):
  track([p for p in way if p[0]>-227.1])
  # A switch, then two tracks to the end.
  for side in (-1,1):track(wharf_track(way,side))
- lower=low_way()
  for q in planned['low']:deck(*q)
  # Three tracks on the low deck, joined at the yard. Their number is from AQ.
- for l in (-3.2,0,3.2):
-  line=beside([(*p,z) for p in lower],[l]*len(lower))
-  track(smooth([(-24,-376.6 if l<0 else -374.6,z),(-44,-370.2+l*.5,z)]+line[:1],5)[:-1]+line,False)
+ # In the yard they cross the high track, whose planks have begun to climb there, and one another.
+ # The south one runs into the legs of the high track where that grows wide for its two tracks.
+ for side,line in low_tracks().items():
+  _,_,first,last=LOW_SIDES.get({-1:'low-north',1:'low-south'}.get(side),(0,0,LOW,None))
+  track(smooth([(-24,-376.6 if side<0 else -374.6,z),(-44,-370.2+side*1.6,z)]+line[:1],5)[:-1]+line[:first+1],False,LATER_RAILS)
+  track(line[first:last],False)
+  if last:track(line[last-1:],False,LATER_RAILS)
  # The raised coal track of AS. It climbs from the yard beside the pool and
  # ends in the air above the plank street. AQ of 1883 shows it as well.
  # No source tells whether it stood in 1878.
@@ -394,7 +409,8 @@ def build(t,frame,register,barrier,cp,g):
   box(22,89.7,-367.9,-49.1,.3,2.6,.35)
   # The surveyed foot of the ramp, a short timber between the rails.
   box(22,a,b,h-.1,.36,.36,.14)
- track([(-24,-370.4,z),*ramp],False)
+ track([(-24,-370.4,z),ramp[0]],False,LATER_RAILS)
+ track(ramp,False)
  # Caps of the piles show along the south side of the ramp.
  with t.owners.of('wharf:king'):
   for (u,v,H),(A,D,K) in zip(ramp,ramp[1:]):
@@ -404,12 +420,12 @@ def build(t,frame,register,barrier,cp,g):
     for k in range(max(1,ceil((W-z-.3)/.62))):box(16,U,V-.1,W-.55-.62*k,.3,3.1,.3)
   lod()
  # Yard tracks and switches, traced from AS on the level of the deck.
- for line in [
-  [(-2,-374.6),(32,-373.7),(100,-372.6),(161,-375.3)],
-  THROUGH,
-  [(2.5,-381.1),(11.4,-380.3),(21.6,-378.9),(35.5,-377.3),(53.5,-376.3),(64.2,-374.4),(73.9,-373.1),(93.5,-372.7)],
-  SIDING]:
-  track(smooth([(*p,z) for p in line]),False)
+ north=smooth([(*p,z) for p in NORTH])
+ track(north[:FORK+1],False,LATER_RAILS)
+ track(north[FORK:],False)
+ track(smooth([(*p,z) for p in THROUGH]),False)
+ track(smooth([(*p,z) for p in [(2.5,-381.1),(11.4,-380.3),(21.6,-378.9),(35.5,-377.3),(53.5,-376.3),(64.2,-374.4),(73.9,-373.1),(93.5,-372.7)]]),False,LATER_RAILS)
+ track(smooth([(*p,z) for p in SIDING]),False)
  # Two tracks leave the deck on a pier of their own at the lower right of AS, and the siding goes on beside the lumber.
  for line in [[(-20,-375.4),(-12.6,-378.3),(-5.7,-380.9),(1,-383.2),(9.6,-386.8),(15.1,-389),(33,-396.4)],
   [(-12.6,-380.8),(-8.3,-382.9),(-2.5,-385.2),(4.5,-387.4),(12,-390.4),(26,-396.4)],
@@ -424,10 +440,25 @@ def build(t,frame,register,barrier,cp,g):
  track(smooth([(*p,z) for p in [*LEAD,*first[:2]]])[:-2],False,'rails:king-lead')
  # The crossover that lets a coal train out past the siding. Its place is a guess.
  track(smooth([(*p,z) for p in CROSSOVER]),False,'rails:king-lead')
+ # What joins these tracks in 1878, and the turntable. All of it is a guess, see railways.py.
+ ours,middle=yard_1878()
+ for row in ours.values():
+  if row['lay']:track(row['lay'],False,'rails:yard')
+ with t.owners.of('rails:yard'):
+  kerb(t,x+middle[0],y+middle[1],z,TABLE)
+  # Timber across the rails where a track ends.
+  for name,end in (('siding',-1),('through',-1),('low',-1),('low-north',-1),('low-south',-1)):
+   (a,b,h),(c,d,_)=ours[name]['points'][end],ours[name]['points'][end-1]
+   long=hypot(a-c,b-d);dx,dy=(a-c)/long,(b-d)/long
+   lod(a,b)
+   for l in (-.62,.62):pole(39,(a-dy*l,b+dx*l,h-.1),(a-dy*l,b+dx*l,h+.95),.13,None,4)
+   pole(23,(a-dy*.95,b+dx*.95,h+.72),(a+dy*.95,b-dx*.95,h+.72),.17,None,4)
+ lod()
  # The railway leaves the yard over the flats, beyond the walk, in beacon.py.
  # The covered car of AS on the north track.
- U,V,w,d=king.car(box,F,pole,p,z)
- stop(U,V,w,d)
+ with t.owners.of('car:king'):
+  U,V,w,d=king.car(box,F,pole,p,z)
+  t.block(x+U,y+V,w,d)  # and not stop(), which would be in the way before the car is there
  # Evidence-specific elevations, measured roofs and different openings
  # for the houses, sheds and industrial structures.
  for sid,title,U,V,w,d,spin,fl,ridge,eave,wall,kind,frames,controls,note in schedule(cp):

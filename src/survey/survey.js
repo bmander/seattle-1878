@@ -761,7 +761,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     true,
   );
   return {
-    // The hour of the sun on the model, or null for the still evening.
+    // The hour of the sun on the model, or null for that of the scene.
     get hour() { return active && lit ? hour() : null; },
     open,
     close,

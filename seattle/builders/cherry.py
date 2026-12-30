@@ -505,7 +505,7 @@ def build(t):
    offset=5.5 if a==-305 and side==1 else 6.41 if a==-111 and side==-1 else 8.33
    t.street.walk('Cherry',side,a,b,1.33,offset)
  # Stacked boards along the southern margin, and the light farm wagon
- # suggested by the cart in Q. Parked off the line of the guide.
+ # suggested by the cart in Q. Parked between the roadway and the south walk.
  x,y=-180.4,-511.95
  frame(x,y,0,1);t.block(x,y,4.9,1.41)
  for i in range(9):
@@ -532,7 +532,7 @@ def build(t):
    for i in [-1.16,0,1.16]:B(22,x+i,y+s*.763,h+.83,.096,.073,.7)
    L(22,(x-1.44,y+s*.54,h+.73),(x-3.4,y+s*.57,h-3.4*grade+.11),.059,None,4)
   B(16,x-.96,y,h+1.47,.47,1.66,.109)
- wagon(-248.4,-508.79)
+ wagon(-248.4,-511.4)
  # Gates in the low paling line in front of the hipped house.
  for x in (-211.4,-209.4):
   y=t.street.edge("Cherry",-1,x)[1];z=land(x,y)

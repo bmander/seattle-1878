@@ -107,7 +107,8 @@ register("cove-house", (kit, record, plan) => {
     kit.quad(p(0.1, 0, 0.03), p(l - 0.1, 0, 0.03), p(l - 0.1, see.posts, 0.03), p(0.1, see.posts, 0.03), "plain/black");
     for (let i = 0; i <= n; i++) kit.bar(p, 0.02 + ((l - 0.3) * i) / n, 0.26 + ((l - 0.3) * i) / n, -0.2, see.posts, 0.16, "timber/weathered");
   }
-  for (const [u, v, wide, high, on] of record.stack ?? []) kit.stack([u, v], Math.min(0, kit.ground(u, v)) - 0.3, high, { wide, skin: on });
+  // Turned so that no guy hangs over the tracks beside the plant.
+  for (const [u, v, wide, high, on] of record.stack ?? []) kit.at({ at: [u, v], turn: 60 }, () => kit.stack([0, 0], Math.min(0, kit.ground(0, 0)) - 0.3, high, { wide, skin: on }));
   // The nearer stack is not in EU of about 1890.
   if (see.later) { const [u, v, wide, high] = see.later; kit.during(1892, 3000, () => kit.stack([u, v], Math.min(0, kit.ground(u, v)) - 0.3, high, { wide, skin: "iron" })); }
   for (const l of see.lanterns ?? []) lantern(kit, l);

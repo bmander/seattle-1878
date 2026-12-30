@@ -193,31 +193,44 @@ when.to(day(1889, 6, 6) + 0.5);
 for (let i = 0; i < 2000 && daylight.step(1 / 60); i++);
 assert.equal(light.other.value, 1);
 assert.ok(light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
-// Photographs are compared in the evening whatever the hour.
-daylight.step(1 / 60, true);
-assert.equal(light.other.value, 0);
+// Photographs are compared in the light of the hour, which is there with the first frame even
+// from one to another that is years away.
+{
+  const { hour } = when, [one, other] = [{}, {}];
+  for (const [photo, year] of [[one, 1882.74], [other, 1892.55]]) {
+    when.set(year);
+    near(when.hour, hour, 0.01, "Noon stays noon");
+    daylight.step(1 / 60, photo);
+    assert.ok(light.other.value === 1 && !daylight.hurried && light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
+    assert.ok(!daylight.step(1 / 60, photo), "It stays as it is");
+  }
+  when.to(Math.floor(when.at) + 1 / 24);
+  daylight.step(1 / 60, one);
+  assert.ok(light.starLight.value > 0.5 && light.night.value > 0.5, "By night it is dark in a photograph as well");
+}
 // Or in the sun that their shadows tell, at once and under a clear sky, though the day was grey.
 const { cameras } = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), told = Object.entries(cameras).filter(([, q]) => q.hour !== undefined);
-const grey = day(1878, 5, 1) + 0.5;
+const shot = {}, grey = day(1878, 5, 1) + 0.5;
 assert.ok(weatherAt(grey).cloud > 0.4);
-daylight.step(1 / 60, true, grey);
+daylight.step(1 / 60, shot, grey);
 assert.ok(light.other.value === 1 && light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
-assert.ok(!daylight.step(1 / 60, true, grey), "The sun of a photograph stands still");
+assert.ok(!daylight.step(1 / 60, shot, grey), "The sun of a photograph stands still");
 // The bearing and the height that the shadows gave, from docs/research.
 for (const [letter, az, alt] of [["JD", 255, 37], ["BE", 214, 30], ["BU", 282, 18]]) {
   const { best, hour } = cameras[letter], sun = sunAt(dayOf(best), hour);
   near(sun.az, az, 4, letter);
   near(sun.alt, alt, 4, letter);
-  daylight.step(1 / 60, true, dayOf(best) + hour / 24);
+  daylight.step(1 / 60, shot, dayOf(best) + hour / 24);
   near(Math.asin(light.sunWay.value.y) * 180 / Math.PI, sun.alt, 0.01, letter);
 }
 for (const [letter, { hour, hours: [a, b] }] of told) assert.ok(a <= hour && hour <= b && b - a < 6 && sunAt(dayOf(cameras[letter].best), hour).alt > 0, letter);
 assert.equal(oclock(tens(15.65)), "3:40 pm");
-daylight.step(1 / 60, true);
-assert.equal(light.other.value, 0);
-daylight.step(1 / 60, false);
-assert.equal(light.other.value, 1);
+// Without it the light of the hour is back, night as it is.
+daylight.step(1 / 60, shot);
+assert.ok(light.starLight.value > 0.5 && light.night.value > 0.5);
 when.rest();
+daylight.step(1 / 60, {});
+assert.equal(light.other.value, 0, "The evening of a photograph is the painted one");
 still("Back again");
 
 // The light follows the passing time in small steps that nobody sees, and holds still between them.

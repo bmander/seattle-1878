@@ -11,7 +11,7 @@ import { distance as toPower } from "../power/powerFloors.js";
 import { stations } from "../power/powerPlan.js";
 import { inventory } from "../inventory.js";
 import { when } from "../time.js";
-import { covers as shades, stands as rowStands, leads as cylinders } from "../phonograph/darkDoors.js";
+import { covers as shades, stands as rowStands, leads as cylinders, eyepiece } from "../phonograph/darkDoors.js";
 import { distance as toTower } from "../phonograph/towerFloors.js";
 import { cover as shut, spots as sittings, stands as studioStands } from "../studio/darkDoor.js";
 import { distance as toStudio } from "../studio/studioFloors.js";
@@ -51,9 +51,13 @@ export function doors(driver) {
       load: () => import("../hotel/visiting.js"), make: ({ visiting }) => ({ hotel: visiting({ ...driver, dark: hotels }) }),
     },
     {
-      name: "phonograph", has: (id) => cylinders.includes(id),
+      name: "phonograph", has: (id) => cylinders.includes(id) || id === eyepiece,
       needed: near(rowStands, toTower, ROOM), meanwhile: show(towers, rowStands),
-      load: () => import("../phonograph/listening.js"), make: ({ listening }) => ({ phonograph: listening({ ...driver, dark: towers }) }),
+      load: () => Promise.all([import("../phonograph/listening.js"), import("../phonograph/stargazing.js")]),
+      make([{ listening }, { stargazing }]) {
+        const phonograph = listening({ ...driver, dark: towers });
+        return { phonograph, telescope: stargazing(driver, phonograph) };
+      },
     },
     {
       name: "studio", has: (id) => Object.hasOwn(sittings, id),

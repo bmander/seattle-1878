@@ -16,9 +16,11 @@ export function easedZoom(zoom, target, dt) {
   return Math.abs(gap) < 0.001 || dt > 0.12 ? target : zoom * Math.exp(gap * (1 - Math.exp(-dt * 21)));
 }
 
+// How much larger a pose shows things than the bare eye does. glass is a telescope that it looks through.
+export const enlarged = ({ zoom = 1, glass }) => zoom * (glass?.power ?? 1);
 // Yaw and pitch after a drag by so many pixels.
-export function dragged({ yaw, pitch, zoom }, dx, dy, high) {
-  const k = 1.68 / (Math.max(385, high) * zoom);
+export function dragged(pose, dx, dy, high) {
+  const { yaw, pitch } = pose, k = 1.68 / (Math.max(385, high) * enlarged(pose));
   return [yaw + dx * k, Math.max(-1.3, Math.min(1.32, pitch + dy * k))];
 }
 // Radians a second with an arrow key.

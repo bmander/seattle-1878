@@ -226,6 +226,7 @@ export class Traffic {
       return block ? block[2] : null;
     }
     const last = way > 0 ? high >= state.route.length - 1 : low <= 1;
+    const front = this.extent(car)[way > 0 ? 1 : 0];
     let same = 0;
     for (const c of state.cars) {
       if (c === car || !c.machine) continue;
@@ -236,6 +237,8 @@ export class Traffic {
       const far = dir > 0 ? low - h : l - high;
       if (!inside && dir !== way && ((c.aboard && abs(c.machine.v) > 0.3 && far > 0 && far < FAR) || c.granted === zone)) return c;
       if (!inside && last && c.granted === zone) return c;
+      // The one in front goes first, or the two would wait for each other.
+      if (!inside && last && dir === way && (way > 0 ? l > front : h < front)) return c;
       if (!inside && dir === way && c.granted === zone) same++;
     }
     if (last) return null;

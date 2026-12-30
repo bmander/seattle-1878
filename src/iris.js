@@ -1,7 +1,7 @@
 // The iris of the eye that walks. By moonlight it stands wide open: the town shows a little more
 // than it would, and the moon is a white disc whose face is lost in its own light. When one zooms
 // in on the moon it closes, the night around it sinks into the dark and the seas and craters come out.
-// By day, in the still evening and in photographs it changes nothing.
+// By day and in the still evening it changes nothing, and no moon in a photograph closes it.
 import * as T from "three";
 import { MOON_SIZE, light } from "./daylight.js";
 import { smooth } from "./maths.js";

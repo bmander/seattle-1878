@@ -17,7 +17,7 @@ HERE = DATA/'later/ground'
 KNOWN = json.loads((HERE/'instreet.json').read_text())
 KINDS = {'street', 'rail', 'deck', 'fill', 'cleared', 'forest', 'park', 'cemetery', 'orchard', 'water', 'yard', 'fence', 'board fence', 'growth', 'plants', 'bare', 'wild', 'pole line', 'wall'}
 STYLES = {'low pickets', 'pickets', 'boards', 'low boards', 'rails', 'hedge'}
-SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump', 'street', 'stone', 'grass', 'fern', 'bramble', 'weeds'}
+SORTS = {'tree', 'shrub', 'fir', 'snag', 'stump', 'street', 'stone', 'mast', 'grass', 'fern', 'bramble', 'weeds'}
 
 
 def bounds(r, bad):

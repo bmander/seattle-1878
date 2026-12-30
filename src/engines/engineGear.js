@@ -16,7 +16,7 @@ export function gearLines(e) {
   return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, stemZ, combo, link };
 }
 
-export function gear(e, add, drive, trail) {
+export function gear(e, add, drive, trail, guide) {
   const { spec, look, r } = e, g = gearLines(e), { stroke, arm, bore, cyl, pin, long, stemZ, combo } = g;
   const wheelsets = [], follow = [];
   look.axles.forEach((s, i) => {
@@ -37,12 +37,19 @@ export function gear(e, add, drive, trail) {
     w.rod("iron", [s, -0.46, r], [s, 0.46, r], 0.052);
     wheelsets.push(add(w, "axle" + i, drive));
   });
-  for (const s of look.truck ?? []) {
-    const w = shop([s, 0, TRUCK]);
+  const small = look.small ?? TRUCK;
+  const roller = (s, name, parent) => {
+    const w = shop([s, 0, small]);
     w.open = 6;
-    for (const side of both) w.wheel(look.rim, [s, side * 0.5, TRUCK], TRUCK, side, { arms: 0 });
-    w.rod("iron", [s, -0.46, TRUCK], [s, 0.46, TRUCK], 0.046);
-    follow.push(add(w, "trailer" + s, trail));
+    for (const side of both) w.wheel(look.rim, [s, side * 0.5, small], small, side, { arms: 0 });
+    w.rod("iron", [s, -0.46, small], [s, 0.46, small], 0.046);
+    follow.push(add(w, name + s, parent));
+  };
+  for (const s of look.truck ?? []) roller(s, "trailer", trail);
+  if (e.road && trail) add(rearTruck(e), "trailing", trail);
+  if (guide) {
+    look.guides.forEach((s) => roller(s, "leader", guide));
+    add(guideTruck(e), "guide", guide);
   }
   if (e.bogie) {
     add(bogieFrame(e), "truck", drive);
@@ -101,7 +108,8 @@ export function gear(e, add, drive, trail) {
     if (look.walschaerts) walschaerts(e, g, side, parts, add, drive);
     else {
       // The eccentrics are out of sight between the frames. A rocker brings their motion out.
-      const drop = stemZ - r - 0.1, rocker = shop([combo, 0, stemZ - drop]);
+      // Where a wheel stands in its way it hangs from above.
+      const drop = look.over ? -0.15 : stemZ - r - 0.1, rocker = shop([combo, 0, stemZ - drop]);
       rocker.open = 7;
       rocker.cut("steel", "l", order(o - side * 0.05, o - side * 0.026), bar([combo, stemZ - drop], [combo, stemZ], 0.042, 0.032), { bevel: 0.004 });
       rocker.rod("iron", [combo, side * 0.36, stemZ - drop], [combo, o - side * 0.02, stemZ - drop], 0.03);
@@ -116,7 +124,7 @@ export function gear(e, add, drive, trail) {
   return (loco) => {
     const { theta, ctl } = loco;
     for (const w of wheelsets) w.rotation.z = -theta;
-    for (const w of follow) w.rotation.z = -loco.s / TRUCK;
+    for (const w of follow) w.rotation.z = -loco.s / (e.road ? small * e.k : TRUCK);
     for (const p of ways) {
       const a = -theta + quarter(p.side), u = arm * cos(a), v = arm * sin(a);
       p.couple.position.set(pin - base + u, r + v, 0);
@@ -251,7 +259,7 @@ function cylinders(e, g) {
       k.turned("brass", [c - 0.04, p, r - 0.17], [c - 0.04, p, r + 0.12], [[0, 0.02], [0.1, 0.036], [0.3, 0.036], [0.36, 0.026], [0.6, 0.026], [0.66, 0.038], [0.9, 0.038], [1, 0.02]], 16, 1);
     }
   }
-  if (look.pilot) pilot(k, e, front);
+  if (look.pilot && e.bogie) pilot(k, e, front);
   return k;
 }
 
@@ -313,9 +321,33 @@ function bogieFrame(e) {
 function rearTruck(e) {
   const { look } = e, t = shop(), [a, c] = look.truck, mid = (a + c) / 2;
   t.open = 6;
-  sideFrames(t, c, a, 0.66);
-  t.block("frame", [mid - 0.16, mid + 0.16], [-0.62, 0.62], [0.4, 0.58], 0.014);
-  t.turned("iron", [mid, 0, 0.58], [mid, 0, e.deck - 0.24], [[0, 0.24], [0.4, 0.2], [1, 0.2]], 20, 3);
+  sideFrames(t, c, a, 0.66, look.small);
+  const top = e.road ? look.small + 0.2 : 0.58;
+  t.block("frame", [mid - 0.16, mid + 0.16], [-0.62, 0.62], [e.road ? look.small + 0.07 : 0.4, top], 0.014);
+  t.turned("iron", [mid, 0, top], [mid, 0, e.road ? look.trail : e.deck - 0.24], [[0, 0.24], [0.4, 0.2], [1, 0.2]], 20, 3);
+  return t;
+}
+// The wheels before the drivers, that lead her into a curve. One pair swings on a long fork from a pin
+// behind it, two pairs turn about a pin between them.
+function guideTruck(e) {
+  const { look, r } = e, { guides, small: q } = look, t = shop(), [a] = guides, c = guides.at(-1), mid = (a + c) / 2, two = guides.length > 1;
+  t.open = 5;
+  for (const side of both) {
+    const l = side * 0.4, at = order(l - 0.024, l + 0.024);
+    for (const s of guides) t.block("iron", [s - 0.075, s + 0.075], order(l - 0.045, l + 0.045), [q - 0.09, q + 0.08], 0.012);
+    if (two) {
+      // A bar rests on both boxes, with a spring under it.
+      t.cut("frame", "l", at, [[c - 0.13, q + 0.06], [c + 0.17, q + 0.06], [mid - 0.13, q - 0.06], [mid + 0.13, q - 0.06], [a - 0.17, q + 0.06], [a + 0.13, q + 0.06], [a + 0.13, q + 0.14], [c - 0.13, q + 0.14]], { bevel: 0.006 });
+      t.spring("worn", [mid, l, q + 0.2], 0.55, { sag: 0.05, leaves: 5 });
+    } else {
+      t.cut("frame", "l", at, rect(a - 0.16, a + 0.16, q + 0.06, q + 0.13), { bevel: 0.006 });
+      // Down the fork to its pin, which sits on a cross bar of the frame.
+      t.pipe("frame", [[a - 0.12, l, q + 0.08], [a - 0.42, l * 0.75, q + 0.02], [a - look.fork, side * 0.05, q + 0.02]], 0.03, { bend: 0.1 });
+    }
+  }
+  t.block("frame", [mid - 0.11, mid + 0.11], [-0.42, 0.42], [q + 0.06, q + 0.17], 0.012);
+  t.turned("iron", [mid, 0, q + 0.16], [mid, 0, max(r + 0.12, q + 0.26)], [[0, 0.14], [0.5, 0.11], [1, 0.16]], 18, 3);
+  if (!two) t.turned("iron", [a - look.fork, 0, q - 0.05], [a - look.fork, 0, q + 0.09], [[0, 0.06], [0.7, 0.06], [1, 0.045]], 14, 1);
   return t;
 }
 // Arch bars and journal boxes on both sides of a truck. Coaches have the same.
@@ -358,7 +390,7 @@ export function gearTrim(e) {
     for (const x of both) f.rod("iron", [s + x * (half - 0.015), side * 0.355, r + 0.14], [s + x * (half - 0.015), side * 0.355, z + 0.1], 0.012);
   }
   // Brake blocks hang behind the wheels on straps, joined by a beam.
-  const braked = bogie ? [] : look.axles;
+  const braked = bogie || look.unbraked ? [] : look.axles;
   for (const s of braked) {
     shoe(f, s, r, -1, r + 0.42);
     f.rod("worn", [s - 0.5 * r, 0, r - 0.12], [Math.max(e.cabBack + 0.4, s - r - 0.5), 0, r - 0.12], 0.012);
@@ -369,7 +401,8 @@ export function gearTrim(e) {
 export function trailTrim(e) {
   const f = shop();
   f.open = 5;
-  for (const [s, way] of [[e.look.truck[1], 1], [e.look.truck[0], -1]]) shoe(f, s, TRUCK, way, TRUCK + 0.3);
+  const q = e.look.small ?? TRUCK;
+  for (const [s, way] of [[e.look.truck[1], 1], [e.look.truck[0], -1]]) shoe(f, s, q, way, q + (e.road ? 0.14 : 0.3));
   return f;
 }
 const spacing = (axles) => (axles[0] - axles.at(-1)) / (axles.length - 1);

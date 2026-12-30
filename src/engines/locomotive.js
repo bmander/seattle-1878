@@ -22,21 +22,30 @@ export class Locomotive {
     this.line = line;
     this.area = (PI * spec.bore ** 2) / 4;
     this.crank = spec.stroke / 2;
-    this.yard = null; // see yard.js. Without one she has a single track and a single string of cars.
+    // The yard that she works in, see yard.js, or her road through the network, see src/rails/road.js.
+    // Without one she has a single track and a single string of cars.
+    this.yard = null;
     this.reset();
   }
   reset() {
     const { spec } = this;
-    this.ctl = fresh();
-    this.bounds = spec.limits; // the free road. Trains on the track ahead shorten it.
-    this.wet = spec.wet;
+    this.bounds = spec.limits ?? [0, this.line.length]; // the free road. Trains on the track ahead shorten it.
+    this.wet = spec.wet ?? [];
     this.held = false; // on a table that turns
     this.meets = { ahead: null, behind: null }; // cars that stand on her road
-    // The cars that she holds, from the engine outward. load runs from 0, empty, to 1.
-    this.behind = Array.from({ length: spec.cars.count }, (_, id) => ({ id, load: spec.cars.load ? 1 : 0 }));
+    // The cars that she holds, from the engine outward. load runs from 0, empty, to 1. Those that are
+    // not all alike have a length, a gap, a mass and a tare of their own.
+    this.behind = Array.from({ length: spec.cars?.count ?? 0 }, (_, id) => ({ id, load: spec.cars.load ? 1 : 0 }));
     this.before = [];
     this.weigh();
-    this.s = spec.front; // the front coupler, metres along the line
+    this.s = spec.front ?? spec.length; // the front coupler, metres along the line
+    this.mend();
+    this.yard?.reset(this);
+  }
+  // As she leaves the shops, with steam up and her cars tied down, on the spot where she stands.
+  mend() {
+    const { spec } = this;
+    this.ctl = fresh();
     this.v = 0;
     this.rim = 0; // speed of the driving wheels at the tread
     this.theta = 0.6;
@@ -61,7 +70,7 @@ export class Locomotive {
     this.hands = { t: 0, charge: 0, wait: 2 };
     this.brakes = 1; // of the cars, wound by the brakemen
     this.brakesTo = 1;
-    this.coupled = true;
+    this.coupled = !this.yard || this.behind.length > 0;
     this.rake = { s: this.s - spec.length, v: 0 };
     this.toots = [];
     this.tooting = 0;
@@ -70,12 +79,23 @@ export class Locomotive {
     this.travelled = 0;
     this.events = [];
     this.left = 0;
-    this.yard?.reset(this);
   }
-  // Weights of the cars behind and before her, when some come, go or are filled.
+  // Weights and places of the cars behind and before her, when some come, go or are filled.
   weigh() {
-    const { cars } = this.spec, empty = cars.tare ?? cars.mass;
-    const mass = (car) => empty + (cars.mass - empty) * car.load;
+    const common = this.spec.cars ?? {};
+    const mass = (car) => { const full = car.mass ?? common.mass, empty = car.tare ?? common.tare ?? full; return empty + (full - empty) * car.load; };
+    // Metres from her coupler to the middle of each car, and to the far end of the last one.
+    const string = (cars) => {
+      let far = 0, gap = this.gap;
+      const middles = cars.map((car) => {
+        const long = car.length ?? common.length, own = car.gap ?? common.gap;
+        far += (gap + own) / 2 + long;
+        gap = own;
+        return far - long / 2;
+      });
+      return { middles, far, gap };
+    };
+    this.strings = [string(this.behind), string(this.before)];
     this.masses = [this.behind.map(mass), this.before.map(mass)];
     [this.trainMass, this.leadMass] = this.masses.map((m) => m.reduce((a, b) => a + b, 0));
   }
@@ -101,16 +121,17 @@ export class Locomotive {
   get cutoff() { return abs(this.ctl.reverse) < 0.05 ? 0 : 0.1 + 0.74 * abs(this.ctl.reverse); }
   get moving() { return abs(this.v) > 0.02 || abs(this.rim) > 0.02; }
   get turns() { return this.rim / (2 * PI * this.spec.drivers); }
-  get cars() { return this.spec.cars; }
-  get each() { return this.cars.length + this.cars.gap; }
-  get rakeLength() { return this.behind.length * this.each; }
+  // Metres between two couplers that hold each other, half of it on either side.
+  get gap() { return this.spec.gap ?? this.spec.cars?.gap ?? 0.7; }
+  long(car) { return car.length ?? this.spec.cars.length; }
+  get rakeLength() { return this.strings[0].far; }
   // Where the middle of each car is, the nearest to the engine first.
-  placesBehind() { return this.behind.map((_, i) => this.rake.s - this.cars.gap - this.cars.length / 2 - i * this.each); }
-  placesBefore() { return this.before.map((_, i) => this.s + this.cars.gap + this.cars.length / 2 + i * this.each); }
+  placesBehind() { return this.strings[0].middles.map((d) => this.rake.s - d); }
+  placesBefore() { return this.strings[1].middles.map((d) => this.s + d); }
   // Whether there are brakemen to hear the whistle.
   get crewed() { return this.coupled || this.before.length > 0; }
   // The front of whatever she pushes.
-  get nose() { return this.s + this.before.length * this.each; }
+  get nose() { return this.s + this.strings[1].far; }
   get tail() { return this.rake.s - this.rakeLength; }
   // The hind end of whatever moves with the engine.
   get rear() { return this.coupled ? this.tail : this.s - this.spec.length; }
@@ -162,7 +183,9 @@ export class Locomotive {
   }
 
   atWater() {
-    const { spec, line, yard } = this, stands = [...spec.limits, spec.front];
+    const { spec, line, yard } = this;
+    if (yard?.water) return yard.water();
+    const stands = [...spec.limits, spec.front];
     if (!yard) return stands.some((s) => abs(s - this.s) < 25 || abs(s - this.tail) < 25);
     const [x, y] = line.at(this.s);
     return stands.some((u) => { const [a, b] = yard.tracks[0].at(u); return Math.hypot(a - x, b - y) < 40; });
@@ -319,19 +342,19 @@ export class Locomotive {
   }
 
   // The hill pulls on each vehicle where it stands.
-  hill(front, length, mass) {
-    return -mass * g * this.line.grade(front - length / 2, max(9, length / 2));
+  hill(middle, length, mass) {
+    return -mass * g * this.line.grade(middle, max(9, length / 2));
   }
   load() {
-    const { cars, each, masses: [masses] } = this;
+    const { behind, masses: [masses], strings: [{ middles }] } = this;
     let pull = 0;
-    for (let i = 0; i < masses.length; i++) pull += this.hill(this.rake.s - i * each, cars.length, masses[i]);
+    for (let i = 0; i < masses.length; i++) pull += this.hill(this.rake.s - middles[i], this.long(behind[i]), masses[i]);
     return pull;
   }
   loadBefore() {
-    const { cars, each, masses: [, masses] } = this;
+    const { before, masses: [, masses], strings: [, { middles }] } = this;
     let pull = 0;
-    for (let i = 0; i < masses.length; i++) pull += this.hill(this.s + (i + 1) * each, cars.length, masses[i]);
+    for (let i = 0; i < masses.length; i++) pull += this.hill(this.s + middles[i], this.long(before[i]), masses[i]);
     return pull;
   }
   drag(mass, v, at) {
@@ -359,7 +382,7 @@ export class Locomotive {
     }
     const hold = grip * spec.adhesive * g;
     const train = this.coupled ? this.trainMass : 0, lead = this.leadMass, M = spec.mass + train + lead;
-    const pull = this.hill(this.s, spec.length, spec.mass) + (this.coupled ? this.load() : 0) + (lead && this.loadBefore());
+    const pull = this.hill(this.s - spec.length / 2, spec.length, spec.mass) + (this.coupled ? this.load() : 0) + (lead && this.loadBefore());
     const shoes = min(0.17, grip * 0.92) * spec.braked * g * ctl.brake ** 1.2;
     const carShoes = this.brakes * this.trainMass * g * 0.085;
     const resist = this.stiffness() + shoes +
@@ -449,9 +472,10 @@ export class Locomotive {
   }
   // Cars that stand by themselves on her road couple to whatever comes up to them.
   touch() {
-    const { yard, spec: { mass, cars: { gap } } } = this, way = sign(this.v);
+    const { yard, spec: { mass } } = this, way = sign(this.v);
     const met = way > 0 ? this.meets.ahead : way < 0 ? this.meets.behind : null;
     if (!met) return;
+    const mine = this.strings[way > 0 ? 1 : 0].gap, gap = (mine + (met.gap ?? mine)) / 2;
     const over = way > 0 ? this.nose + gap - met.s : this.rear - gap - met.s;
     if (over * way < 0) return;
     const hit = abs(this.v), held = mass + this.leadMass + (this.coupled ? this.trainMass : 0);
@@ -474,10 +498,11 @@ export class Locomotive {
   }
   // Leave cars standing: all behind the engine, or if there are none, all before her.
   // With last, only the one at the far end.
-  setOut(last = false) {
-    const { yard } = this, back = this.coupled, cars = back ? this.behind : this.before;
+  // A number leaves so many with her, and back says on which side.
+  setOut(last = false, back = this.coupled) {
+    const { yard } = this, cars = back ? this.behind : this.before;
     if (!yard || !cars.length || abs(this.v) > 0.3) return 0;
-    const from = last ? cars.length - 1 : 0, places = back ? this.placesBehind() : this.placesBefore();
+    const from = typeof last === "number" ? last : last ? cars.length - 1 : 0, places = back ? this.placesBehind() : this.placesBefore();
     this.v = this.rim = this.rake.v = 0;
     const left = cars.splice(from);
     this.coupled = this.behind.length > 0;

@@ -383,7 +383,9 @@ def build(t):
    if -221<u<-198 and v<360 or -125<u<-103 and v<302:
     h*=.35
     if abs(u+205.4)<.8 or abs(u+218.64)<.8 or abs(v-273.48)<.88:continue
-   F(m,(u-.068,v,z-.075),(u+.068,v+.055,z-.044),(u+lean,v+.094,z+h),leaf=trees.leaf('grass',u,v,0) if m in (37,38) else (0,0))
+   # The browns of old were spikes from near by. They are grass too, in the ink that keeps their owners.
+   # Their feet stand away from the lean, so that each covers the place it had and owners.py groups them as before.
+   trees.blade(t,39 if m==23 else m,u-(.045 if lean>0 else -.045),v+.024,z-.06,(u+lean,v+.094,z+h))
  reset()
 
  # Bake soft contact darkening onto the terrain vertices using the

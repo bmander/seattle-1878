@@ -38,7 +38,7 @@ const ARRIVED = 0.05; // metres
 const CAB = [1.3, 0]; // where one stands on climbing up
 const WIDE = 1.36; // metres from the middle of the track that a train takes up
 
-export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, sound, api, fleet, tracks }) {
+export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, sound, api, fleet, tracks, rails = () => null }) {
   const records = [...new Set(tracks.map((t) => t.record))], deck = (x, y) => terrain().height(x, y);
   const plan = laid(records, deck), works = new Express(plan), { spec, line } = plan;
   const voices = engineSounds(sound), steam = engineSteam(viewer.scene), guide = new Guide();
@@ -65,6 +65,14 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     };
     place(0, works.s - mine[0].spec.long / 2, 2);
     cars.forEach(([, long, half, gap], i) => { place(i + 1, back - gap - long / 2, half); back -= gap + long; });
+  }
+  // For the engines that others drive she is a train in the way, and what they have left on her road is in hers.
+  const guests = () => (stands(when.now) ? spots.map((pose, i) => ({ pose, length: i ? cars[i - 1][1] : spec.length, wide: 2 * WIDE })) : []);
+  function shorten() {
+    const town = rails(), [low, high] = spec.limits;
+    town?.guest(guests);
+    const [from, to] = town?.free(line, works.tail, works.nose, 2 * WIDE) ?? [low, high];
+    works.bounds = [max(low, from), min(high, to)];
   }
   mine.forEach((q, i) => { q.own = () => (stands(when.now) ? spots[i] : null); });
   // Whether a spot in the town is under the train.
@@ -550,7 +558,9 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
       if (aboard) { if (trail.length && !works.wrecked) onward(dt); ride(dt); grips.step(); mark(); }
       if (now >= tick) {
         tick = now + (viewer.software ? 400 : aboard ? 90 : 140);
-        const loud = aboard && warning(works);
+        shorten();
+        const room = works.bounds[1] - works.nose, shut = works.bounds[1] < spec.limits[1] && works.v > 0.5 && room < 40 + works.v ** 2 / 0.7;
+        const loud = aboard && (warning(works) || (shut ? "There are cars on the road ahead! Shut off, and put the air on." : ""));
         if (loud) say(loud, 1.2);
         word();
         if (aboard) { advise(); timed(); calls.make(outside(seat) ? "Leave her" : "Climb down", climbDown, true); if (clock > saved) { saved = clock + 10; keep(); } } else calls.make(atHer() ? "Drive the engine of the Northern Pacific" : "", board, true);

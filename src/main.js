@@ -16,7 +16,7 @@ import { funnels } from "./survey/funnels.js";
 import { advance, spare, until, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
-import { MOVES, TURN, dragged, easedZoom, wheeled, zoomed } from "./lens.js";
+import { MOVES, TURN, dragged, easedZoom, enlarged, wheeled, zoomed } from "./lens.js";
 import { metres, smooth } from "./maths.js";
 import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
@@ -124,8 +124,9 @@ function flyTo(target, animate) {
     ? { from: from.clone(), t: null, duration: 540 + Math.min(650, distance * 5) }
     : null);
 }
-function setZoom(value) {
-  zoomTarget = zoomed(value);
+function setZoom(value, pinch) {
+  // A telescope has its own ways to come closer and go back.
+  zoomTarget = pose.glass && !pose.photo ? pose.glass.draw(value, pinch) : zoomed(value);
 }
 // The height at which one stands. Until the streets and wharves of later years are there, one
 // waits for them above the water and not on the bed of the bay.
@@ -143,6 +144,8 @@ function position(x, y) {
   dirty = changed = true;
 }
 function rotate(yaw, pitch) {
+  // A telescope turns only as far as its window lets it.
+  if (pose.glass && !pose.photo) [yaw, pitch] = pose.glass.turn(yaw, pitch);
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
@@ -243,10 +246,10 @@ function enter(q, hour) {
   stand({ at, look: [heading(q), q.tilt], lens: { least: Math.max(48, q.fov), tangent: 0 } });
   flyTo(new Vector3(pose.x, pose.z + 1.67, -pose.y), true);
 }
-// The light and the leaves of the hour. A photograph has the still evening of May, or its own sun.
+// The light and the leaves of the hour. A photograph has the hour of the scene and the leaves of May, or its own sun and leaves.
 function relight(beat) {
   const hour = pose.photo ? comparison.hour : null;
-  return daylight.step(beat, !!pose.photo, hour === null ? null : Math.floor(when.at) + hour / 24);
+  return daylight.step(beat, pose.photo, hour === null ? null : Math.floor(when.at) + hour / 24);
 }
 let aboutPrecision = null;
 function openMap(more = {}) {
@@ -322,7 +325,7 @@ function atHour(hour) {
 }
 function queueView() {
   if (waiting()) return;
-  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : when.hour);
+  const hash = viewHash(pose.photo ? behind.pose : pose, aspect(), pose.photo ? behind.year : when.goal, when.evening ? null : pose.photo ? behind.hour : when.hour);
   if (hash === pendingHash) return;
   pendingHash = hash;
   // Limit history writes during continuous movement, including the last
@@ -478,7 +481,7 @@ function frame(now) {
   if (workplaces.step(dt, now)) invalidate();
   if (!pose.photo && !reducedMotion.matches && ferries?.step(pose)) invalidate();
   if (free && turn) {
-    rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
+    rotate(pose.yaw + (turn * dt * TURN) / enlarged(pose), pose.pitch);
   }
   if (!travelling && (f || r)) {
     const c = Math.cos(pose.yaw),
@@ -622,8 +625,10 @@ function wire() {
   canvas.addEventListener(
     "wheel",
     (e) => {
-      if (flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+      if (pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
       if (!e.deltaY) return;
+      // A wheel that still runs on from before belongs to the pull that has brought the eye here.
+      if (flight) return pose.glass?.rest();
       e.preventDefault();
       setZoom(wheeled(zoomTarget, e, canvas.clientHeight));
     },
@@ -635,9 +640,9 @@ function wire() {
     crosshair,
     aim: cameras.aim,
     zoom: () => pose.zoom,
-    setZoom(value) {
+    setZoom(value, pinch) {
       // Track finger spacing directly. Wheel and reset still ease in.
-      setZoom(value);
+      setZoom(value, pinch);
       pose.zoom = zoomTarget;
       invalidate();
     },
@@ -958,6 +963,8 @@ async function init() {
       // Where one stands without having walked there.
       spot: (x, y) => (spotted = [x, y]),
       fly: () => glide(20),
+      // The same without the leap: the eye goes to a glass and back.
+      lean: () => glide(20, { rise: 0 }),
       zoom(value) {
         setZoom(value);
         pose.zoom = zoomTarget;
@@ -1010,7 +1017,7 @@ async function init() {
     (q,fly) => {
       keys.clear();
       input.reset();
-      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, site: inspector.site, passed: 0 };
+      if (!pose.photo) behind = { pose: { ...pose }, year: when.goal, hour: when.hour, site: inspector.site, passed: 0 };
       hours.stop();
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
@@ -1240,7 +1247,9 @@ async function grow() {
   if (crossings) ferries = earth.createFerries({ viewer, when, fleet, ...crossings });
   const lines = await cars;
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
-  earth.doors({ ...driver, fleet, tracks: ground.plan.tracks }).forEach(workplaces.expect);
+  // The engines and cars of the later years, on whatever tracks lie at the date.
+  workplaces.open("rails", driving(driver, earth.laterTrains({ ...driver, fleet, records: ground.records, bed: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) })));
+  earth.doors({ ...driver, rails: () => workplaces.get("rails")?.town, fleet, tracks: ground.plan.tracks }).forEach(workplaces.expect);
   // The rails take a tenth of a second, which no single picture has.
   const rails = tramway && spare.through(tramway.town.ahead(when.now, pose.x, pose.y, pose.zoom));
   await workplaces.due(params.has("photo") ? null : params.get("station"));

@@ -118,7 +118,7 @@ export function* laying(line, byId, year, height) {
 }
 
 // Gives each point the height of its rail.
-function* level(points, height) {
+export function* level(points, height) {
   for (const [i, p] of points.entries()) {
     if (i % 8 === 7) yield;
     const [x, y, own] = p, found = height(x, y);

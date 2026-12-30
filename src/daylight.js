@@ -151,10 +151,11 @@ export function skyUnder(alt, after, w, share = 1) {
   q.stars *= 1 - 0.45 * smooth(0.5, 1, w.cloud);
   return under(q, w, share);
 }
-// What a day and an hour show, with the weather of that hour. The still evening has its own
+// What a day and an hour show, with the weather of that hour or another. The still evening has its own
 // clouds, and the night keeps some stars. so() keeps the sky away from both.
-export function skyOf(at, still = false, pace = 0, w = still ? CLEAR : weatherAt(at)) {
+export function skyOf(at, still = false, pace = 0, weather = null) {
   const day = Math.floor(at), hour = still ? HOUR : (at - day) * 24, sun = sunAt(still ? dayOf(WALK) : day, hour), after = hour >= 12;
+  const w = still ? CLEAR : weather ?? weatherAt(at);
   return Object.assign(skyUnder(sun.alt, after, w, 1 - smooth(0.25, 1.1, pace)), { sun, after, hour, day, cover: w.cloud });
 }
 // How many of the windows that are lit in the evening still are, or are again.
@@ -185,8 +186,8 @@ export const light = {
 export const MOON_SIZE = 0.0088;
 // The moon lights what the sun has left. Its light is more than nature gives, as in a painting.
 const MOON = [0.135, 0.178, 0.262];
-function target(at, still, pace = 0, w = undefined) {
-  const q = skyOf(at, still, pace, w), { sun, hour, day, cover } = q, moon = moonAt(day, hour);
+function target(at, still, pace = 0, weather = null) {
+  const q = skyOf(at, still, pace, weather), { sun, hour, day, cover } = q, moon = moonAt(day, hour);
   q.awake = still ? 1 : awake(hour);
   // The still evening has no moon. As it goes by, the moon comes up little by little.
   const own = still ? 0 : q.after ? smooth(0, 1, abs(sun.alt - DUSK)) : 1;
@@ -215,7 +216,8 @@ function target(at, still, pace = 0, w = undefined) {
 
 // The numbers follow the time a little late, and the more so the faster it goes. Whoever
 // throws the days past sees them run into one light and no flashes, see sunTrail.js.
-let key = "", done = false, photographed = false, rate = 0, was = when.at, shown = when.at;
+// own: whether that photograph stands in its own sun.
+let key = "", done = false, photographed = null, own = false, rate = 0, was = when.at, shown = when.at;
 const ways = { sunWay: new Vector3(), moonWay: new Vector3(), beamWay: new Vector3() };
 function put(q, k) {
   const near = (u, to) => (k === 1 || abs(to - u) < 1e-4 ? to : u + (to - u) * k);
@@ -248,25 +250,27 @@ export const daylight = {
   patience: 5,
   // Whether the hours run past faster than that.
   get hurried() { return rate > 2e-3; },
-  // Follows the time by one frame. Photographs are compared in the still evening, whatever
-  // the hour and the weather. The evening of another date is still only if that date was fair.
-  // With sun, the time of a photograph whose shadows tell it, that sun shines on the model out
-  // of a clear sky, for where shadows fell the sun was out. True as long as something changes.
-  step(dt, photo = false, sun = null) {
-    const sunny = photo && sun !== null, view = sunny ? "sun" : photo;
-    const at = sunny ? sun : when.at, still = !sunny && (photo || when.evening && fair(weatherAt(at)));
+  // Follows the time by one frame. The evening of another date is still only if that date was
+  // fair. A photograph is compared in the light of the hour, but under a clear sky: its day is
+  // seldom known, and rain or fog would hide the town. With sun, the time of a photograph whose
+  // shadows tell it, that sun shines on the model instead. True as long as something changes.
+  step(dt, photo = null, sun = null) {
+    const sunny = !!photo && sun !== null, at = sunny ? sun : when.at, still = !sunny && when.evening && (!!photo || fair(weatherAt(at)));
     // While the years run past, the light stays as it is and turns to the season at the end.
     if (when.now !== when.goal && key && !photo) return false;
     const now = still ? "evening" : at.toFixed(6), gone = abs(at - was) / max(dt, 0.004);
     was = at;
     // A leap over years counts as no faster than days that run past, or its light would come late.
-    rate = key && !sunny ? max(min(gone, 4), rate * exp(-dt / 0.3)) : 0; // The first date is no trip.
-    if (done && view === photographed && (now === key || !still && abs(at - shown) < this.patience / 86400)) return false;
-    const jump = !key || sunny || view !== photographed;
+    rate = key ? max(min(gone, 4), rate * exp(-dt / 0.3)) : 0; // The first date is no trip.
+    if (done && photo === photographed && sunny === own && (now === key || !still && abs(at - shown) < this.patience / 86400)) return false;
+    // Into a photograph, out of it, on to the next one or into its own sun the light is there at once.
+    const jump = !key || sunny || photo !== photographed || sunny !== own;
+    if (jump) rate = 0;
     key = now;
     shown = at;
-    photographed = view;
-    const q = target(at, still, rate, sunny ? CLEAR : undefined), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.9 * smooth(0.25, 1.2, rate))));
+    photographed = photo;
+    own = sunny;
+    const q = target(at, still, rate, photo && CLEAR), gap = put(q, jump ? 1 : 1 - exp(-dt / (0.045 + 0.9 * smooth(0.25, 1.2, rate))));
     light.other.value = +!(still && gap < 1e-3);
     done = gap < 1e-3 && rate < 0.3;
     if (done) put(q, 1);
