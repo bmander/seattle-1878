@@ -24,18 +24,12 @@ const ROWS = [
   all.map((q) => [q.group, q.gap, q.casing, q.deep]),
   all.map((q) => [q.across, q.up, q.hood, q.kind]),
 ];
-let drawnUp = null;
-function table() {
-  if (drawnUp) return drawnUp;
-  const data = new Float32Array(4 * WIDE * ROWS.length);
-  ROWS.forEach((row, j) => row.forEach((list, i) => data.set(list, 4 * (j * WIDE + i))));
-  drawnUp = new T.DataTexture(data, WIDE, ROWS.length, T.RGBAFormat, T.FloatType);
-  drawnUp.needsUpdate = true;
-  return drawnUp;
-}
+const vocabulary = new T.DataTexture(new Float32Array(4 * WIDE * ROWS.length), WIDE, ROWS.length, T.RGBAFormat, T.FloatType);
+ROWS.forEach((row, j) => row.forEach((list, i) => vocabulary.image.data.set(list, 4 * (j * WIDE + i))));
+vocabulary.needsUpdate = true;
 const tables = `
 uniform highp sampler2D vocabulary;
-vec3 painted(int i){return texelFetch(vocabulary,ivec2(i,0),0).rgb;}
+vec3 painted(int i){return texelFetch(vocabulary,ivec2(min(i,${Object.keys(PAINTS).length - 1}),0),0).rgb;}
 vec4 windowed(int i,int row){return texelFetch(vocabulary,ivec2(i,row),0);}
 `;
 const S = (name) => `${surface(name)}`;
@@ -266,7 +260,7 @@ void main(){
  vec2 q=wall.xy,fw=max(fwidth(q),vec2(1.e-4));
  float W=wall.z,H=wall.w,seed=kind.w,house=floor(seed/8.);
  int trimByte=int(kind.z+.5);
- vec3 paint=painted(min(int(kind.y+.5),${Object.keys(PAINTS).length - 1})),trim=painted(trimByte&31);
+ vec3 paint=painted(int(kind.y+.5)),trim=painted(trimByte&31);
  int foot=trimByte>>5;
  float ao=1.,relief=1.;
  // What is seen of a face is paint in the light of the dusk, share solid, and extra.
@@ -357,7 +351,7 @@ void main(){
   float brace=under(abs(fract((q.x+q.y*1.25)/9.6)-.5)*7.6-.09,fw.x)*.8*step(-3.6,q.y)*step(q.y,-.5);
   float cap=span(q.y,-.42,-.05,fw.y);
   paint=mix(paint*.045,paint*.34,far);
-  paint=mix(paint,painted(min(int(kind.y+.5),${Object.keys(PAINTS).length - 1}))*round*(.8+.4*noise(vec2(q.x*9.,q.y*1.3))),max(f,max(brace*.7,cap)));
+  paint=mix(paint,painted(int(kind.y+.5))*round*(.8+.4*noise(vec2(q.x*9.,q.y*1.3))),max(f,max(brace*.7,cap)));
   paint*=1.-.5*smoothstep(-53.4,-54.6,at.z);
  }else{
   bool upright=W>0.;
@@ -723,7 +717,7 @@ export function facade(uniforms = {}, screens = true) {
       now: { value: 40950 },
       visibility: { value: 0 },
       glyphs: { value: null },
-      vocabulary: { value: table() },
+      vocabulary: { value: vocabulary },
       seaPass: { value: 0 },
       ...tide,
       ...headlamp,

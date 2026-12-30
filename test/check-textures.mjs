@@ -20,12 +20,12 @@ const ROWS = { mat2: 2, mat3: 3, mat4: 4 }, bare = (text) => text.replace(/\/\*[
 const uniforms = (text) => [...bare(text).matchAll(/uniform\s+(?:(?:highp|mediump|lowp)\s+)?(\w+)\s+([^;]+);/g)].flatMap(([, type, names]) => names.split(",").map((name) => [type, ...name.trim().split(/[[\]]/)]));
 const textures = (text) => new Set(uniforms(text).filter(([type]) => type.includes("sampler")).map(([, name]) => name));
 const vectors = (text) => new Map(uniforms(text).filter(([type]) => !type.includes("sampler")).map(([type, name, many = 1]) => [name, (ROWS[type] ?? 1) * many])).values().reduce((sum, n) => sum + n, 0);
-// A table of constants, also one whose type or length is filled in by the code around it.
-const TABLE = /\bconst\s+(?:(?:highp|mediump|lowp)\s+)?(?:float|u?int|bool|[iub]?vec|mat)(?:[2-4]|\$\{[^}]*\})?\s*(?:\w|\$\{[^}]*\})*\s*\[/;
+// A table of constants, or a list written out without a name, also one whose type or length is filled in by the code around it.
+const TABLE = /\bconst\s+(?:(?:highp|mediump|lowp)\s+)?(?:float|u?int|bool|[iub]?vec|mat)(?:[2-4]|\$\{[^}]*\})?\s*(?:\w|\$\{[^}]*\})*\s*\[|\b(?:float|u?int|bool|[iub]?vec[2-4]|mat[2-4])\s*\[\s*(?:\d+|\$\{[^}]*\})?\s*\]\s*\(/;
 
 assert.deepEqual([...textures("uniform sampler2D a,b;// uniform sampler2D c;\nuniform highp sampler2DArray d;uniform vec3 e;")], ["a", "b", "d"]);
 assert.equal(vectors("uniform mat4 a;uniform highp vec3 b[48],c;uniform sampler2D d;uniform mat4 a;"), 53);
-for (const text of ["const vec4 WINA[43]=", "const float a[3]=", "const vec${rows[0].length} ${name}[${rows.length}]="]) assert.match(text, TABLE);
+for (const text of ["const vec4 WINA[43]=", "const float a[3]=", "vec2 a[4]=vec2[4](", "float[](1.,2.)", "const vec${rows[0].length} ${name}[${rows.length}]="]) assert.match(text, TABLE);
 for (const text of ["const float a=b[2];", "const vec4 AWAY=vec4(2.);", "const [a, b] = c;"]) assert.doesNotMatch(text, TABLE);
 
 const of = (name, { vertexShader, fragmentShader }) => ({ [name + ", corners"]: vertexShader, [name]: fragmentShader });
@@ -56,9 +56,11 @@ for (const file of readdirSync("src", { recursive: true })) if (/\.m?js$/.test(f
 
 // A program that was not taken has a reason, and one that was has none. Nor has any on a card that is lost.
 {
+  // And none that is gone already. The browser throws if it is asked for one.
+  assert.equal(why({ isContextLost: () => false, getProgramParameter() { throw TypeError(); } }, {}), null);
   const gl = (linked, lost, text) => ({ isContextLost: () => lost, getProgramParameter: () => linked, getProgramInfoLog: () => text, getShaderInfoLog: () => "" });
-  assert.equal(why(gl(true, false, "a warning"), {}), null);
-  assert.equal(why(gl(false, true, ""), {}), null);
-  assert.equal(why(gl(false, false, " too many \n"), {}), "too many");
-  assert.ok(why(gl(false, false, ""), {}));
+  assert.equal(why(gl(true, false, "a warning"), { program: 1 }), null);
+  assert.equal(why(gl(false, true, ""), { program: 1 }), null);
+  assert.equal(why(gl(false, false, " too many \n"), { program: 1 }), "too many");
+  assert.ok(why(gl(false, false, ""), { program: 1 }));
 }

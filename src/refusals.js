@@ -6,21 +6,22 @@
 const NOTE = "position:fixed;z-index:9999;left:8px;right:8px;bottom:8px;max-height:60%;overflow:auto;margin:0;padding:10px;background:#000d;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap;user-select:text";
 
 export function why(gl, { program, vertexShader, fragmentShader }) {
-  if (gl.isContextLost() || gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  // Three.js takes the program away when its material goes or changes meanwhile.
+  if (!program || gl.isContextLost() || gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   const words = [gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertexShader), gl.getShaderInfoLog(fragmentShader)];
   return words.map((text) => text?.trim()).filter(Boolean).join("\n") || "It gives no reason.";
 }
 
-export function refusals(gl, search = globalThis.location?.search ?? "") {
-  const met = new WeakSet(), note = new URLSearchParams(search).get("debug") === "shaders" ? document.body.appendChild(document.createElement("pre")) : null, bad = [];
-  let count = 0;
-  const allowed = () => {
-    const card = gl.getExtension("WEBGL_debug_renderer_info");
-    return [card && gl.getParameter(card.UNMASKED_RENDERER_WEBGL),
+export function refusals(gl) {
+  const met = new WeakSet(), bad = [];
+  let count = 0, note = null, card = "";
+  if (new URLSearchParams(location.search).get("debug") === "shaders") {
+    const names = gl.getExtension("WEBGL_debug_renderer_info");
+    card = [names && gl.getParameter(names.UNMASKED_RENDERER_WEBGL),
       ...["MAX_TEXTURE_IMAGE_UNITS", "MAX_VERTEX_TEXTURE_IMAGE_UNITS", "MAX_COMBINED_TEXTURE_IMAGE_UNITS", "MAX_FRAGMENT_UNIFORM_VECTORS", "MAX_VERTEX_UNIFORM_VECTORS", "MAX_VARYING_VECTORS"].map((name) => `${name} ${gl.getParameter(gl[name])}`)].filter(Boolean).join("\n");
-  };
-  const card = note && allowed();
-  if (note) note.style.cssText = NOTE;
+    note = document.body.appendChild(document.createElement("pre"));
+    note.style.cssText = NOTE;
+  }
   return (program) => {
     if (met.has(program)) return; // Many materials share one.
     met.add(program);
