@@ -11,7 +11,7 @@ The scene had about 2,200 buildings here from the Sanborn sheets of 1893, and ha
 | Picture | Date | x, y, z | Uncertain by | Lens | Fitted marks | Held back |
 |---|---|---|---|---|---|---|
 | JC, McDonald | about 1893 | 341.2, 2536.5, 25.3 | 0.3, 0.4, 0.4 m | 45.1° | 2.5, 2.0 | 2.6, 4.3 |
-| JD, McDonald | summer, about 1892 | 0.0, 2673.1, 40.8 | 0.4, 1.2, 0.5 m | 39.5° | 4.3, 2.2 | 5.7, 4.0 |
+| JD, McDonald | August, about 1892 | 0.0, 2673.1, 40.8 | 0.4, 1.2, 0.5 m | 39.5° | 4.3, 2.2 | 5.7, 4.0 |
 | JE, McDonald | about 1895 | 1.4, 2689.9, 47.1 | 2.5, 3.4, 0.9 m | 44.1° | 2.3, 1.0 | 3.6, 2.4 |
 | JF, Andrews | 1896 | 44.4, 2583.7, 15.5 | 0.6, 2.5, 0.9 m | 34.7° | 2.4, 1.4 | 3.9, 3.0 |
 | JG, La Roche | winter of 1890 to 1891 | 772.9, 1833.2, -44.9 | 1.4, 1.6, 1.0 m | 60.8° | 1.9, 1.4 | 10.0, 0.2 |
@@ -41,15 +41,17 @@ Thomas Street climbs 1.7 m along the side of the grocery in JH and another metre
 
 ## The dates
 
-JD is of a summer afternoon, most likely of 1892.
+JD is of an afternoon of early August, most likely of 1892.
 
 * The Sarah B. Yesler, which opened in October 1892, stands with its roof on.
 * The house QA0258 and the shed QA0266 are on the sheet of 1893. In JD rows of a garden and brush are in their places, and both lie open to the camera. Koch has open ground there in 1891. So they were built between JD and the sheet. The other reading, that both came and went within two or three years, needs more to be true.
 * A house of two storeys by the Children’s Home stands in JF of 1896 and not in JD.
 * A. J. McDonald is in the city directory in 1892 and 1893 alone.
-* The trees are in full leaf. The shadows of the poles by the car and the shadow of the Sarah B. Yesler across the street put the sun at about 255° and 35° to 45° high, so between May and the middle of August, from three to four by the sun.
+* The shadows on the white house QA0188 put the sun at 255° ± 3° and 37° ± 1.5° high. The eave of the porch throws its shadow on the west wall, from pixel (647, 900) to (688, 881). The north edge of the porch roof throws one on the wall of the main block, at x = 592 beside the corner at 600. The corner of the wing throws one on the roof of the porch. The walls are taken to run by the compass. The fit misses its marks by less than two pixels, and with either the second or the third shadow left out the sun moves by about a degree.
+* The shadow of the Sarah B. Yesler across Second Avenue, whose tip is at (1765, 588), puts the sun 29° to 36° high, best about 35°. It says little of the bearing.
+* So it was between half past three and ten to four by the sun, and either between the end of April and May 25 or between July 18 and the middle of August. The best days are about May 8 and August 3. The shadows cannot tell the two apart. August is a judgement: the trees are in dense leaf, and a hotel with its roof on fits better two months before its opening than five.
 
-MOHAI writes 1896 and Dorpat about 1895. Nothing in the picture asks for a year so late. The summer of 1893, before the sheet was drawn, is possible too.
+MOHAI writes 1896 and Dorpat about 1895. Nothing in the picture asks for a year so late. May of 1893, just before the sheet was drawn, is possible too.
 
 ## What is a guess
 

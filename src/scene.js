@@ -576,7 +576,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     const u = material.uniforms, standing = standingNow();
     u.seaPass.value = 0;
     camera.updateMatrixWorld();
-    shadows.update(renderer, camera, standing, { moving: !!moving || view.hurried, live: view.live });
+    shadows.update(renderer, camera, standing, { moving: !!moving || view.hurried, live: view.live, photo: !!pose.photo && !flight });
     const air = light.other.value ? own.setRGB(...light.skyLow.value) : sky;
     if (!view.calm) u.seaTime.value = performance.now() * 0.00037;
     if (!flight && !pose.photo && ((pose.x < -370 && pose.y < -282) || (onStrand(pose) && pose.x < -345))) {

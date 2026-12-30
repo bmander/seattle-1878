@@ -51,13 +51,19 @@ The scene begins just after sunset, in the light it was painted for. From then o
 
 * `src/sun.js` finds the sun, the moon with its phase and the turn of the stars for the latitude of Seattle. The clock goes by the sun, so that noon is when it stands highest.
 * `src/daylight.js` has the skies by the height of the sun, one table for the morning and one for the afternoon. The shaders still mix their colours for the evening and multiply them by the light of the hour. Lamps and lit windows are kept apart from that. In the evening itself every shader goes its old way. As the time goes by, the light follows it every five seconds, and the rest of a still picture does not move.
-* `src/sunShade.js` draws the shadows of the sun and the moon into two maps, a fine one around the eye and a coarse one of the town. They are drawn again only when the light, the date or the place changes.
+* `src/sunShade.js` draws the shadows of the sun and the moon into two maps, a fine one around the eye and a coarse one of the town. For a photograph both lie before the eye, and the coarse one covers less and is finer. They are drawn again only when the light, the date or the place changes.
 * `src/stars.js` draws the 1,659 stars down to magnitude 5.2. `python3 -m seattle.tools.stars` makes the file.
 * `src/moon.js` draws the moon with its seas and craters, lit from where the sun stands at that hour, so that it has the phase of the date and leans as it does over Seattle. The earth lights the dark part a little, most of all beside a thin crescent. `python3 -m seattle.tools.moon` makes the picture from NASA’s maps, and one four times as large that the page fetches only for the [telescope](phonograph.md#the-telescope). The moon is drawn about twice as large as the real one, and its libration is left out. The evening of the first scene has none.
 * `src/iris.js` is the iris of the eye. Wide in the moonlight it stands open: the town shows a little brighter, and the moon is a white disc washed out by its own light. Zoom in on the moon and the iris closes, the night around it sinks into the dark and the seas and craters come out. It closes in about a second and takes longer to open. The graphics card looks at the depths of each such picture where the moon stands, so a moon behind a roof does not count. By day and in the evening of the first scene the iris does nothing, and no moon in a photograph closes it.
 * `src/ribbon.js` is the magnifier. `node test/check-hours.mjs` tests all of this.
 
-The colours are chosen by eye. The moon gives more light than a real one. The weather of the hour changes them, see below. The windows go dark one after another before midnight and some light up before dawn. The birds, the hammering and the pianos keep to their hours. The mill works through the night. A photograph is compared in the light of the hour from which one comes to it, on its own date: noon stays noon and an evening an evening. `?off=shade` leaves out the shadows, to compare.
+The colours are chosen by eye. The moon gives more light than a real one. The weather of the hour changes them, see below. The windows go dark one after another before midnight and some light up before dawn. The birds, the hammering and the pianos keep to their hours. The mill works through the night. A photograph is compared in the light of the hour from which one comes to it, on its own date: noon stays noon and an evening an evening, unless one asks for [its own sun](#the-hour-of-a-photograph). `?off=shade` leaves out the shadows, to compare.
+
+### The hour of a photograph
+
+Where shadows tell the hour of a photograph, two buttons show with it. The one with the sun, beside the slider from the model to the photograph, lights the model as the sun stood then, with the leaves of that date. The shadows of the model lie beside those of the picture, so one can see how well the hour fits. The sky is clear, whatever the weather of the scene, for the sun was out. It stays on for the next photograph, and `&sun=1` in a link turns it on. **Walk here** leads out into the scene on the date and at the hour of the photograph, where its camera stood and with its view, in the weather that the scene has for that hour. Where the camera stood 5 m or more above the ground, on a roof or a tower, the button says **Walk below**. **Scene** goes back to where one was before, as always.
+
+The hour stands as `hour` with its bounds `hours` in `data/chronology/cameras.json`, by the sun, and `why` says how it is known. BE, BU and JD have one so far. The others show neither button. `relight` and `enter` in `src/main.js` and `sunlight` in `src/survey/survey.js` do this, and `node test/check-hours.mjs` tests the light.
 
 ### The seasons
 
@@ -69,7 +75,7 @@ Trees, brush and grass follow the date on the slider. The town was painted for t
 * The bare boughs are a second atlas in `src/horizon.js`, drawn from the same seed as the crowns in leaf.
 * `node test/check-season.mjs` tests this.
 
-The dates are the usual ones at Puget Sound and do not follow the weather of each year. The colours are chosen by eye. No fallen leaves lie on the ground. Photographs are always compared in the leaves of May, whatever their month. While more than about one year goes by in a second the seasons run together, for the reason given below for the sun. `?off=season` leaves them out, to compare.
+The dates are the usual ones at Puget Sound and do not follow the weather of each year. The colours are chosen by eye. No fallen leaves lie on the ground. Photographs are compared in the leaves of May, whatever their month, except in their own sun. While more than about one year goes by in a second the seasons run together, for the reason given below for the sun. `?off=season` leaves them out, to compare.
 
 ### The weather
 
