@@ -15,15 +15,16 @@ const FINE = 130, SOON = 260; // metres within which an engine is drawn bolt by 
 const PIN = 2.7, STAND = 2.4, RIM = 1.6; // metres from which one can reach a coupling, a stand and the poles of a table
 const AGAIN = 0.4; // seconds after which an engine looks out anew for what else moves
 
-// engines: [{ spec, home, model }]. spec.length is without the tender, and home the place of the middle of both.
-export function shunting({ scene, material, height, network, engines }) {
+// engines: [{ spec, home, model }]. One that comes with a model has no other form, and always shows it. spec.length is without the tender, and home the place of the middle of both.
+export function shunting({ scene, trains = scene, material, height, network, engines }) {
   const works = railModel(network, material);
   scene.add(works.group);
+  let shown = true;
   const list = engines.map(({ spec: own, home, model = null }) => {
     const { tender } = own, long = tender ? tender.gap + tender.length : 0;
     const spec = { ...own, body: own.length, length: own.length + long, mass: own.mass + (tender?.mass ?? 0), yard: true, wet: own.wet ?? [], cars: undefined };
     const loco = new Locomotive(spec, new Line([[0, 0, 0], [spec.length, 0, 0]])), yard = new Road(network, loco, home);
-    const train = { spec, loco, yard, network, model: null, making: null, aboard: false, far: Infinity, yaw: 0, trestle: 0, fine: false,
+    const train = { spec, loco, yard, network, model: null, making: null, aboard: false, far: Infinity, yaw: 0, trestle: 0, alone: !!model, fine: !!model,
       get blocked() { const [behind, ahead] = yard.halt; return { ahead: ahead.kind, behind: behind.kind }; } };
     if (model) take(train, model);
     return train;
@@ -33,7 +34,7 @@ export function shunting({ scene, material, height, network, engines }) {
     train.making = null;
     model.group.visible = train.fine;
     model.group.userData.train = train;
-    scene.add(model.group);
+    trains.add(model.group);
     put(train, 0, 1);
   }
   const wants = (t) => !t.model && t.far < SOON;
@@ -118,16 +119,17 @@ export function shunting({ scene, material, height, network, engines }) {
     list, network, works, ready, put, bounds, restart, nearest, fills, reach, bodies,
     find: (key) => list.find((t) => t.spec.key === key),
     take: () => network.take(),
-    show(on) {
-      const changed = works.group.visible !== on;
-      works.group.visible = on;
+    show(on, rails = on) {
+      const changed = works.group.visible !== rails || on !== shown;
+      shown = on;
+      works.group.visible = rails;
       for (const t of list) if (t.model) t.model.group.visible = on && t.fine;
       return changed;
     },
     detail(x, y, zoom) {
       let changed = works.detail(x, y, zoom);
       for (const t of list) {
-        const fine = !!t.model && (t.aboard || t.far < FINE * zoom);
+        const fine = !!t.model && (t.alone || t.aboard || t.far < FINE * zoom);
         if (fine !== t.fine) {
           t.fine = fine;
           if (t.model) t.model.group.visible = fine;
@@ -149,7 +151,7 @@ export function shunting({ scene, material, height, network, engines }) {
         if (clock <= 0) {
           bounds(t);
           const [x, y, z] = t.loco.line.at(t.loco.s - t.spec.length / 2), ground = height(x, y);
-          t.trestle = !Number.isFinite(ground) || ground < z - 1.3 ? 1 : 0;
+          t.trestle = !Number.isFinite(ground) || ground < z - 1.3 || t.alone && ground > z - 0.05 ? 1 : 0;
         }
         t.loco.step(dt);
         put(t, time, dt);

@@ -22,6 +22,7 @@ export class Network {
   // engines are looked after.
   constructor({ tracks, tables = [], water = [] }, { joints = [], switches = [], spokes = [] } = {}) {
     this.water = water;
+    this.wet = []; // where the rail is slippery: { track, from, to, by }
     const lines = tracks.map(({ points }) => points.map((p) => [...p])), tip = (track, end) => lines[track].at(end ? -1 : 0);
     // The ends lie a few inches apart in the records. Here they are one.
     // Where a narrow track goes on as the third rail of a wide one they lie beside each other, and stay so.

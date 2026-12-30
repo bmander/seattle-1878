@@ -49,7 +49,7 @@ export function railModel(network, material) {
   function build({ table }) {
     const at = new T.Group(), [x, y] = table.at;
     at.position.set(x, table.level, -y);
-    put(at, kerb(table.radius), "Kerb");
+    if (!table.drawn) put(at, kerb(table.radius), "Kerb");
     group.add(at);
     return { at, mesh: put(at, deck(table.radius, HALF[table.gauge] ?? HALF.standard), "Table") };
   }

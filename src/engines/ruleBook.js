@@ -41,6 +41,14 @@ function curveLimit(spec, line) {
 }
 
 // --- What differs from engine to engine. ---
+// The yard at King Street, for both engines of the coal road.
+const king = (own) => `
+      <p>${own}</p>
+      <ol><li><strong>The plan</strong> beside the panel has all the tracks. The gold line is the way that the switches are set for you. A click on a switch throws it, and so does ${kbd("T")} for the next one on the side that the Johnson bar points to. You can also climb down and throw it by hand. No switch moves under a train.</li>
+      <li><strong>Picking up.</strong> Run up to a car at a walk. At less than 6 miles an hour the couplings meet and hold. The coal cars on the low deck are loaded, those on the north track are empty, and there is a flat car on the through track.</li>
+      <li><strong>Setting out.</strong> Stand still. ${kbd("Q")} leaves all the cars, ${kbd("Z")} only the last one. To part a train in the middle, climb down, walk to the coupling, and pull the pin there. The cars stay with their brakes tied down.</li>
+      <li><strong>The turntable</strong> lies at the end of a track of its own beyond the through track. Leave the cars behind. All of her has to stand on it, and still. ${kbd("R")} turns her end for end.</li>
+      <li><strong>The other engine.</strong> Climb down, walk over to it, and climb up. What one of them has left, the other may take.</li></ol>`;
 const roster = "http://www.pacificng.com/template.php?page=roads%2Fwa%2Fsct%2Froster.htm";
 const books = {
   bode: {
@@ -117,9 +125,10 @@ const books = {
       <p>Down from the high coal wharf, through the yard, and out on the trestle to Beacon Hill. Rather more than a mile, and ${yards(yardsTo(1))} to the last yard of it.</p>
       <ul><li><strong>The grade.</strong> The first few yards fall 1 in 26. It is over ${yards(ahead(320))} from where you stand, and dead level after that all the way.</li>
       <li><strong>The sharp curves</strong> lie ${yards(ahead(440))} to ${yards(ahead(515))} ahead, where the yard bends out to the trestle. They are only ${round(limit.radius / FOOT)} feet in radius. Above ${round(limit.mph)} miles an hour she goes over. <strong>Take them at 8.</strong></li>
-      <li><strong>The passenger train.</strong> It stands on the first trestle, ${yards(ahead(612))} ahead, not far past the curves. Until it has come into the siding you cannot get by, and it will not move by itself. Climb down, take the engine <em>Seattle</em>, and bring it in.</li>
+      <li><strong>The passenger train.</strong> It stands on the first trestle, ${yards(ahead(612))} ahead, not far past the curves. Until it has come into the siding you cannot get by, and it will not move by itself. Climb down, take the engine <em>Seattle</em>, and bring it in. Then have the siding switch thrown back for the main line, ${kbd("T")}.</li>
       <li><strong>The trestle.</strong> The other curves are wide, and she will take them as fast as she can go, which is a little over 20.</li></ul>
       <p><strong>Backing home</strong> she pushes the empties up the grade to the wharf without trouble if you give her sand and a good fire. The wharf end is ${yards(ahead(76, true))} behind your starting place, so mind the tail of the train.</p>`,
+    yards: () => king("The passenger train needs the siding first. After that the whole yard is yours."),
     stalls: ["She goes faster down the grade, brake hard on", "The wheel holds the rear truck only.", `One short whistle, ${kbd("Space")}, for the brakemen. In need, bar full back, ${kbd("←")}, and some steam.`],
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Seven or eight seconds",
@@ -150,9 +159,10 @@ const books = {
     road: ({ ahead, yardsTo, limit }) => `
       <p>All of it is level. Ahead it is only ${yards(yardsTo(1))}: off the trestle, round into the yard, and up the siding to the block.</p>
       <ul><li><strong>The sharp curve</strong> lies ${yards(ahead(1515))} to ${yards(ahead(1580))} ahead. It is only ${round(limit.radius / FOOT)} feet in radius. At ${round(limit.mph)} miles an hour she leaves the rails. <strong>Take it at 8.</strong> At that speed nobody spills a cup.</li>
-      <li><strong>The siding.</strong> Go well up toward the block. Stop within about a hundred feet of it (30 m), and your last coach stands clear of the main track. Then the coal train can go by. That is the <em>A. A. Denny</em>, waiting on the high wharf for you.</li>
+      <li><strong>The siding.</strong> The switchman has set the switch for you. Go well up toward the block. Stop within about a hundred feet of it (30 m), and your last coach stands clear of the main track. Then the coal train can go by. That is the <em>A. A. Denny</em>, waiting on the high wharf for you.</li>
       <li><strong>Backing out</strong> to Beacon Hill you have ${yards(ahead(90, true))} of level trestle behind you and nothing in the way, if the coal train is not out there. You push the coaches ahead of you and see little, so ring and go slowly.</li></ul>
       <p>She has no hill to climb anywhere. What needs care on this road is the stopping.</p>`,
+    yards: () => king("Once your passengers are in, she is the yard engine. To get away from the coaches, stop them some fifty yards short of the block and pull the pin. Run on to the block, have the two switches of the <em>ladder</em> thrown, and back out by it to the main line. Then make up a coal train for the <em>A. A. Denny</em>, or whatever else you like."),
     stalls: ["She will not start", "Brakes still on, bar in the middle, or the throttle barely open.", `Two short whistles, ${kbd("Space")} ${kbd("Space")}. Wheel off, ${kbd("V")}. Bar full forward, ${kbd("→")}.`],
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped. The trestle is wet with spray.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Ten to fifteen seconds",

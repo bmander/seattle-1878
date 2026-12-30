@@ -175,7 +175,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const { spec, loco, yard } = aboard, { openManual } = await import("./ruleBook.js");
     if (aboard?.spec !== spec) return;
     // An engine that goes wherever there are rails has the road before her that the switches make.
-    const road = spec.limits ? spec : { ...spec, front: loco.s, limits: [0, loco.line.length], ends: ["behind you", "ahead of you"] };
+    const road = aboard.paper ?? (spec.cars ? spec : null) ?? { ...spec, front: loco.s, limits: [0, loco.line.length], ends: ["behind you", "ahead of you"] };
     openManual(road, { line: aboard.line ?? loco.line, yard: yard?.plan, onClose: api.invalidate });
   };
 
@@ -312,10 +312,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       table: train.yard?.busy ? "The table is turning." : "The table lies toward another track. Have it brought round. (T)",
     })[kind] ?? end;
     if (v < 0.05) {
-      if (train.yard && high - loco.nose < 1.5 && ctl.reverse > 0.05) return stop(ahead, "This is the end of the track. Bring the Johnson bar back. (←)");
-      if (train.yard && loco.rear - low < 1.5 && ctl.reverse < -0.05) return stop(behind, "This is the end of the track. Put the bar forward. (→)");
-      if (high - loco.s < 1.5 && ctl.reverse > 0.05) return ahead ? "There is a train on the road ahead. She can go no farther until it moves." : `This is ${spec.ends[1]}. Bring the Johnson bar back to return. (←)`;
-      if (loco.rear - low < 1.5 && ctl.reverse < -0.05) return behind ? "There is a train standing behind." : `This is ${spec.ends[0]}. Put the bar forward to run back. (→)`;
+      if (high - loco.nose < 1.5 && ctl.reverse > 0.05) return stop(ahead, "This is the end of the track. Bring the Johnson bar back. (←)");
+      if (loco.rear - low < 1.5 && ctl.reverse < -0.05) return stop(behind, "This is the end of the track. Put the bar forward. (→)");
       if (loco.crewed && loco.brakesTo) return "The brakemen are holding the cars. Give two short whistles to let them off. (2)";
       if (ctl.brake > 0.05) return "Now ease off the engine brake. (hold V)";
       if (abs(ctl.reverse) < 0.4) return "Put the Johnson bar right over, forward or back. (→ or ←)";
@@ -328,7 +326,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     const met = loco.v > 0 ? loco.meets.ahead : loco.meets.behind, gap = met && max(0, loco.v > 0 ? met.s - loco.nose : loco.rear - met.s);
     if (met && gap < 20 + (v * v) / 0.75) return v > 2.2 ? `Cars on the track, ${round(gap / YARD / 5) * 5} yards. Slow to a walk.` : `The cars are ${round(gap / YARD)} yards off. Gently now.`;
     if (room < 25 + (v * v) / 0.75 && v > 0.8)
-      return `${train.yard && (loco.v > 0 ? ahead : behind) !== "end" ? { switch: "A switch set against her", foul: "A car foul of the track", rope: "The rope is out", table: "The table", pit: "The pit", train: "A train on the road" }[loco.v > 0 ? ahead : behind] : !train.yard && (loco.v > 0 ? ahead : behind) ? "A train on the road" : loco.v > 0 ? "The end of the road" : "The other end"}, ${round(room / YARD / 5) * 5} yards. ${ctl.throttle > 0.02 ? "Shut off. (↓) " : ""}${loco.crewed && !loco.brakesTo ? "Whistle for brakes. (1)" : ""}`;
+      return `${(loco.v > 0 ? ahead : behind) !== "end" ? { switch: "A switch set against her", foul: "A car foul of the track", rope: "The rope is out", table: "The table", pit: "The pit", train: "A train on the road" }[loco.v > 0 ? ahead : behind] : loco.v > 0 ? "The end of the road" : "The other end"}, ${round(room / YARD / 5) * 5} yards. ${ctl.throttle > 0.02 ? "Shut off. (↓) " : ""}${loco.crewed && !loco.brakesTo ? "Whistle for brakes. (1)" : ""}`;
     const bend = sharpest(train);
     if (v > bend * 0.9) return "There is a sharp curve ahead. Slow down.";
     if (ctl.cocks && loco.condensate < 0.06 && loco.cylinders > 105) return "Dry steam at the cocks. Shut them. (C)";

@@ -35,6 +35,10 @@ export class Road {
     this.stops = stops;
     this.marks = [...new Set(met)].map((sw) => ({ sw, s: this.blades(sw) })).filter((m) => m.s !== null).sort((a, b) => a.s - b.s);
     this.was = null;
+    loco.wet = network.wet.flatMap(({ track, from, to, by }) => path.parts.flatMap((part) => {
+      const a = max(from, min(part.a, part.b)), b = min(to, max(part.a, part.b)), p = part.track === track && a < b ? path.find(track, a) : null, q = p === null ? null : path.find(track, b);
+      return q === null ? [] : [[min(p, q), max(p, q), by]];
+    }));
     this.meet();
   }
   // Where a switch lies on the road, or the edge of a table before it.
