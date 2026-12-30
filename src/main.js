@@ -1187,16 +1187,19 @@ async function init() {
   reveal();
   viewer.rest();
   arrive();
-  if (!raised) {
-    await pause();
-    await furnish();
-    // Of a later year one sees the streets and houses, and hardly the engines.
-    if (when.goal < FROM) await ride().then(more);
-    else await more().then(ride);
-  } else if (!grown) await more();
-  at("Matching the photographs");
-  await sight();
-  furnished = true;
+  try {
+    if (!raised) {
+      await pause();
+      await furnish();
+      // Of a later year one sees the streets and houses, and hardly the engines.
+      if (when.goal < FROM) await ride().then(more);
+      else await more().then(ride);
+    } else if (!grown) await more();
+    at("Matching the photographs");
+    await sight();
+  } finally {
+    furnished = true; // Nobody waits for what did not come.
+  }
 }
 // Links to something that stands, hangs or runs in the town.
 const LEADS = ["photo", "spot", "map", "site", "engine", "station", "car", "outline", "mark"];
