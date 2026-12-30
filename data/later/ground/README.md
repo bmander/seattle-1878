@@ -77,6 +77,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   and the fences on Terry in DR and DS.
 - `yards-cherry-terry-1891.json`: fences, trees, poles and yards about Cherry, Terry and Boren, read from photograph DT, and the
   raised lot of the Haller house with its stone wall. The paths are in `streets.json`, two board fences in `fences.json`.
+- `yards-denny-school.json`: the ground of the Denny School before and after 1891, from photographs LA to LD, with the
+  planks that hold its yard, the street trees and two poles.
 - `yards-water-tower.json`: the slope between Seventh and Ninth with its fences and stumps, from photograph CL, the belt of firs
   in DR, thickets and weeds in DT, and the lawn of the Campbell house in HD.
 - `yards-marion-terry-1891.json`: fences, firs, poles and open lots about Marion, Terry and Columbia, read from

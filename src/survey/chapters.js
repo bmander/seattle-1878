@@ -81,6 +81,7 @@ export const titles = {
   "after-the-fire": "After the fire · Second Avenue and the slope above Columbia Street",
   "fremont-1903": "Fremont and Edgewater in 1903",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
+  "denny-school": "The Denny School",
   "water-tower": "The houses seen from the water tower",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
   "gas-cove": "The gas cove and the houses under Beacon Hill",
@@ -104,6 +105,7 @@ export function chapters(site) {
   const add = (...names) => result.push(...names);
   if (site.record) return ["glover-print"];
   if (/^(MT00(06|08|09|10)|YT0(248|442|729)|CT000\d|FH0(171|179|305|332|435|476|483|484|493|496|498|509|525)|LC0016|VT0002)$/.test(id)) add("water-tower");
+  if (/^(LH001[12]|BN0410|BN0661)$/.test(id)) add("denny-school");
   if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
   if (id === "S218") add("little-white-church");

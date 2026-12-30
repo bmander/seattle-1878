@@ -129,6 +129,14 @@ export const WINDOWS = {
   daythree: w(1.42, 3.12, 1.12, 0, 3, 0.42, 0, 0.2, 3, 2, 2),
   daylow: w(1.25, 1.3, 0.15, 0, 2, 0.38, 0, 0.2, 3, 1, 0),
   daylowthree: w(1.42, 1.3, 0.15, 0, 3, 0.42, 0, 0.2, 3, 1, 0),
+  // The Denny School: round heads on the ground floor, segments above, one, two or three together.
+  // The hoods over them are in its model.
+  dennyone: w(1.0, 2.85, 1.3, 2, 1, 0, 0.11, 0.08, 1, 1, 0),
+  dennytwo: w(0.78, 2.85, 1.3, 2, 2, 0.3, 0.11, 0.08, 1, 1, 0),
+  dennythree: w(0.75, 2.85, 1.3, 2, 3, 0.255, 0.11, 0.08, 1, 1, 0),
+  dennyupone: w(1.0, 2.85, 1.3, 1, 1, 0, 0.11, 0.08, 1, 1, 0),
+  dennyuptwo: w(0.78, 2.85, 1.3, 1, 2, 0.3, 0.11, 0.08, 1, 1, 0),
+  dennyupthree: w(0.75, 2.85, 1.3, 1, 3, 0.255, 0.11, 0.08, 1, 1, 0),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));
