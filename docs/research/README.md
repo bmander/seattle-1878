@@ -177,6 +177,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Yesler's College and the corner of Second and Seneca](yeslers-college.md)
 - [The hillside of cabins below Front Street, and Kikisoblu's home](kikisoblu-hillside.md)
 - [The hillside from the bay, and the Hotel York](waterfront-cabins.md)
+- [The railways, 1879 to 1903](railways.md)
 - [Street railways, 1888 to 1893](street-railways.md)
 - [Brick and stone in the streets, 1893 to 1903](street-paving.md)
 - [The boats to West Seattle, 1876 to 1903](west-seattle-ferries.md)
