@@ -56,6 +56,7 @@ A photograph gives no lengths by itself. The scale comes from the map of 1888 an
 Heights are above the ground floor, which lies at -50.28 m of the scene.
 
 * **The plan.** The front on Mill Street is 21 m long up to the corner, that on Front Street 30.5 m. The map draws the second 2.6 m longer.
+* **The direction.** The front on Front Street runs as on the map of 1888. The fit of this page had the building turned 0.8 degrees too far to the west, which put Frye's Opera House in the wrong place in DW. [The page of Mill Street](mill-street.md) tells how that came out.
 * **The bays.** Two on each street, 4.8 m wide at the wall and 1.23 m deep. On Mill Street their middles are 13.3 and 23.1 m from the point where the two fronts would cross, on Front Street 12.3 and 25.0 m. The map has the two on Front Street 9.4 m apart, the photographs 12.7 m.
 * **The corner.** An eight-sided bay, 3.16 m across, hangs over the door of the bank. The wall with the door runs along a chord of it, so five faces stand free. That wall looks almost straight along Commercial Street. All the pictures of it are from one side, so its direction is only good to about ten degrees.
 * **The shelves.** The one at the sills is at 5.67 m, the belt at 10.13 m, the lip of the main cornice at 15.12 m. It reaches out 0.75 m.
