@@ -430,13 +430,14 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
   let shared = false;
   const near = off("order") ? null : townFirst(renderer, scene);
-  function renderWorld(eye) {
+  if (near) send(near.looks);
+  function renderWorld(eye, read = true) {
     stretch.value = 1;
     // With one range of depth the woods stand before the town, and little of them is hidden.
     if (near && !shared) {
       // The mirror of the bay is too small to gain by depths that go first.
       stretch.value = near.stretch;
-      near(eye, (eye) => landscape(renderer, eye, false, true), eye === camera && depths ? (eye) => depths(renderer, eye) : null, off("samples"));
+      near(eye, (eye) => landscape(renderer, eye, false, true), eye === camera && depths ? (eye) => depths(renderer, eye) : null, { blend: off("samples"), read });
       scene.userData.chosen = null;
       return;
     }
@@ -579,13 +580,14 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
       u.seaPass.value = -1;
       renderer.setRenderTarget(tide);
       renderer.setClearColor(air);
-      renderWorld(mirror);
+      renderWorld(mirror, false);
       u.reflection.value = tide.texture;
       u.seaPass.value = 1;
     }
     renderer.setRenderTarget(surface);
     renderer.setClearColor(air);
-    renderWorld(camera);
+    // In motion only the iris asks for depths. Rain and snow fall nearer than the hills.
+    renderWorld(camera, !moving || light.night.value > 0);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
     if (!flight) watch.look(renderer, camera, !!pose.photo, surface.depthTexture, !!moving);

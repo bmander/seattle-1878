@@ -54,14 +54,16 @@ export function townFirst(renderer, scene) {
   let between = null;
   turn.onBeforeRender = () => between?.();
   // landscape(eye) draws it, and depths(eye) those of the near town. blend: whether three.js blends
-  // the samples of the edges after every pass, and not only after the last.
-  return Object.assign((eye, landscape, depths, blend) => {
+  // the samples of the edges after every pass, and not only after the last. read: whether a shader
+  // asks for the depths of the finished picture.
+  return Object.assign((eye, landscape, depths, { blend = false, read = true } = {}) => {
     const surface = renderer.getRenderTarget(), { samples } = surface, { autoClear } = renderer;
     const sampled = (on) => { if (!blend) surface.samples = on ? samples : 0; };
     between = () => {
       sampled(false);
+      const { opaque, transparent } = renderer.renderLists.get(scene, 0);
       // What has no colour comes first in the list of this picture, see renderOrder.
-      for (const { object, material } of renderer.renderLists.get(scene, 0).opaque) {
+      for (const { object, material } of opaque) {
         if (material.colorWrite) break;
         list.push(object);
       }
@@ -74,8 +76,8 @@ export function townFirst(renderer, scene) {
       if (list.length) renderer.render(farthest, eye);
       landscape(eye);
       gl.depthRange(0, PART);
-      // They still hide the smoke behind them.
-      if (list.length) renderer.render(blind, eye);
+      // They still hide the smoke behind them, if there is any besides the turn itself.
+      if (list.length && (read || transparent.length > 1)) renderer.render(blind, eye);
       list.length = 0;
       sampled(true);
     };
