@@ -16,6 +16,7 @@ const { abs, hypot, max, min, PI } = Math, degrees = (a) => (a * 180) / PI;
 // What may stand alone, and why. Everything else of one gauge is one piece.
 const ALONE = {
   VY0102: "two rails in the cut of Third Avenue in a photograph of 1903, for the wagons that carried the earth away",
+  "T-horn-1884-n": "the map of 1884 has this end of the Ram's Horn by itself, and the ground between is still a blacksmith's",
 };
 // Steeper than an engine likes, but known or measured.
 const STEEP = {

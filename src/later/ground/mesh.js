@@ -1,5 +1,6 @@
 // One square of the plan as arrays for the screen: faces, square timbers and round
 // posts, each with the dates of its life.
+import { ASIDE } from "../../rails/topology.js";
 import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
 import { SEAM, EDGE, CUT, box, slice, area } from "./clip.js";
@@ -432,7 +433,7 @@ export function* steps(square, plan, note) {
     rails(track, from, to, k);
   }
   function rails(track, from, to, k) {
-    const { record } = track, wide = record.wide ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
+    const { record } = track, wide = record.wide ?? (record.third ? 1.435 : null) ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
       if (track.level === null) return null;
@@ -450,6 +451,8 @@ export function* steps(square, plan, note) {
     const { hand = 0 } = track, half = ([, , , , i, t]) => (track.apart[i] + (track.apart[i + 1] - track.apart[i]) * t) / 2;
     const keep = (c, o) => (hand > 0 ? max(o, -half(c)) : hand < 0 ? min(o, half(c)) : o), room = hand ? min(half(a), half(b)) : 9;
     const lines = [-wide / 2, wide / 2].filter((o) => o * hand >= 0 || room > wide / 2);
+    // Cars of both gauges share the rail on the right, and the narrow ones have a rail of their own between the two.
+    const third = record.third ? 0.914 / 2 - ASIDE : null;
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
       const paved = found && !["walk", "track", "fill", "yard", "bank"].includes(found.zone.kind) && (own === null || abs(found.z - own) < 0.8);
       if (paved) {
@@ -466,6 +469,7 @@ export function* steps(square, plan, note) {
           }
           fan(first, cell.length / 3);
         }
+        if (third !== null) beam([...across(a, third), found.zone.z(a[0], a[1]) - 0.035], [...across(b, third), found.zone.z(b[0], b[1]) - 0.035], 0.06, 0.13, P.rail, start, end, "mid");
         if (record.gauge === "electric" && k % 12 === 6) trolley(m, found.zone, start, end, track, hand, 2 * room);
         continue;
       }
@@ -475,7 +479,7 @@ export function* steps(square, plan, note) {
       const za = rest(a, from), zb = rest(b, to), zm = (za + zb) / 2;
       const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
       const place = (c, o, z) => [...across(c, o), z];
-      for (const o of lines) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
+      for (const o of third === null ? lines : [...lines, third]) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
       const n = record.piles === false ? 0 : max(1, round((to - from) / 0.62));
       for (let i = 0; i < n; i++) {
         const s = from + ((i + 0.5) * (to - from)) / n, c = track.at(s), [x, y, u, v] = c, z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);
