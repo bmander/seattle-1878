@@ -432,6 +432,15 @@ export function* steps(square, plan, note) {
     yield;
     rails(track, from, to, k);
   }
+  function near(track, s, [x, y]) {
+    const [a, b] = track.at(s);
+    return ["standard", "narrow"].includes(track.record.gauge) && hypot(a - x, b - y) < 3.2;
+  }
+  function layer(id) {
+    let sum = 0;
+    for (const c of id) sum += c.charCodeAt(0);
+    return sum % 5;
+  }
   function rails(track, from, to, k) {
     const { record } = track, wide = record.wide ?? (record.third ? 1.435 : null) ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
@@ -461,15 +470,17 @@ export function* steps(square, plan, note) {
         const poly = corners.flatMap(([x, y]) => [x, y, SEAM]), year = end === Infinity ? start + 0.01 : (start + end) / 2;
         const l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l;
         const look = [record.gauge === "cable" ? M.cable : M.street, round(wide * 100), found.zone.mat, 7];
+        // Where tracks meet, the planks of one lie on those of the other, and the rails of all lie on top.
+        const steam = record.gauge === "standard" || record.gauge === "narrow", busy = steam && square.tracks.some(([t, f, e]) => t !== track && t.start < track.end && track.start < t.end && near(t, (f + e) / 2, m)), up = busy ? 0.02 + 0.004 * layer(record.id) : 0.02;
         for (const cell of found.zone.body ? [poly] : drape(poly, ground.lines)) {
           const first = faces.count;
           for (let i = 0; i < cell.length; i += 3) {
             const x = cell[i], y = cell[i + 1];
-            point(x, y, found.zone.z(x, y) + 0.02, from + (x - a[0]) * u + (y - a[1]) * v, (y - a[1]) * u - (x - a[0]) * v, look, start, end);
+            point(x, y, found.zone.z(x, y) + up, from + (x - a[0]) * u + (y - a[1]) * v, (y - a[1]) * u - (x - a[0]) * v, look, start, end);
           }
           fan(first, cell.length / 3);
         }
-        if (third !== null) beam([...across(a, third), found.zone.z(a[0], a[1]) - 0.035], [...across(b, third), found.zone.z(b[0], b[1]) - 0.035], 0.06, 0.13, P.rail, start, end, "mid");
+        for (const o of [...(busy ? lines : []), ...(third === null ? [] : [third])]) beam([...across(a, o), found.zone.z(a[0], a[1]) - 0.02], [...across(b, o), found.zone.z(b[0], b[1]) - 0.02], 0.06, 0.13, P.rail, start, end, "mid");
         if (record.gauge === "electric" && k % 12 === 6) trolley(m, found.zone, start, end, track, hand, 2 * room);
         continue;
       }
