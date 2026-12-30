@@ -819,6 +819,7 @@ void main(){
 export const finish = `
 uniform sampler2D capture;
 uniform sampler2D sceneDepth;
+uniform float stretch;
 uniform mat4 invProjection;
 uniform bool shadeContacts;
 uniform vec2 pixel;
@@ -833,7 +834,7 @@ vec3 tap(vec2 q){vec3 c=texture2D(capture,q).rgb*daylight;return aperture==1.?c:
 // Short-range contact shade for recessed openings, porches and foundations.
 // Use the actual camera projection, including the principal-point shift in a crop.
 vec3 viewAt(vec2 uv){
- vec4 v=invProjection*vec4(uv*2.-1.,texture2D(sceneDepth,uv).r*2.-1.,1.);
+ vec4 v=invProjection*vec4(uv*2.-1.,min(1.,texture2D(sceneDepth,uv).r*stretch)*2.-1.,1.);
  return v.xyz/v.w;
 }
 // Steam in front of a wall hides its shade as well. The alpha tells how clear it is.
