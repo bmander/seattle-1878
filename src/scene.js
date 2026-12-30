@@ -1,4 +1,4 @@
-import { pictureSize, walkFov } from "./lens.js";
+import { pictureSize, walkFov, enlarged } from "./lens.js";
 import { readMeshes } from "./meshes.js";
 import { photoLens, travel } from "./survey/photoGeometry.js";
 import { roadStrips } from "./roads.js";
@@ -494,7 +494,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   function aim(pose, flight = null, cameras = null) {
     // Scale the walking lens.
     // Survey frames use their own calibrated projection and crop.
-    camera.zoom = !pose.photo ? (pose.zoom ?? 1) : 1;
+    camera.zoom = !pose.photo ? enlarged(pose) : 1;
     camera.clearViewOffset();
     camera.aspect = canvas.clientWidth / (canvas.clientHeight || 1);
     // Every photograph shows the town of its date, see lives.js. Only ships, which come
@@ -535,7 +535,13 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
       camera.near = ["F", "S", "AS"].includes(q.letter) ? 4 : !cut ? 0.15 : q.near ?? (material.uniforms.schoolCut.value ? 18 : 0.15);
     } else {
       camera.near = 0.075;
-      camera.position.set(pose.x, pose.z + 1.67, -pose.y);
+      // Through a telescope the eye is where its glass is, and one stands behind it.
+      if (pose.glass) {
+        camera.position.set(...pose.glass.at);
+        // It has to get there through the room.
+        if (!flight) camera.near = pose.glass.near ?? camera.near;
+      }
+      else camera.position.set(pose.x, pose.z + 1.67, -pose.y);
       camera.rotation.set(pose.pitch, pose.yaw - Math.PI / 2, pose.roll ?? 0, "YXZ");
       camera.fov = walkFov(camera.aspect);
     }
@@ -554,7 +560,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
         (panorama || (pose.x > -330 && pose.y > -325) || onStrand(pose)) && !(clearCupola && m.name === "Woodland");
     camera.updateProjectionMatrix();
     if (flight) travel(camera, flight);
-    cameras?.draw(!!pose.photo || !!flight);
+    cameras?.draw(!!pose.photo || !!flight || !!pose.glass);
     (view.later ?? view.streets)?.update?.(pose, camera);
   }
   // moving: false, or true, or the share of the usual size in motion.
@@ -591,6 +597,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     renderer.setRenderTarget(surface);
     renderer.setClearColor(air);
     renderWorld(camera);
+    if (!flight && !pose.photo) pose.glass?.veil?.(renderer, camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
     if (!flight) watch.look(renderer, camera, !!pose.photo, surface.depthTexture, !!moving);

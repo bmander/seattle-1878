@@ -60,7 +60,7 @@ export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, tr
       points.set(e.pointerId, e);
       if (points.size === 2) {
         const [a, b] = points.values();
-        setZoom(pinch.zoom * distance(a, b) / pinch.span);
+        setZoom(pinch.zoom * distance(a, b) / pinch.span, pinch);
       }
       return;
     }
