@@ -122,7 +122,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 
 ## In the scene
 
-`node test/check-ground.mjs` counted 36,505 plants before and 39,609 after, with those that the rule strews. The most triangles in view went from 911 to 915 thousand, in 1902. With the brush on Beacon Hill and the other two parts of the foliage it counts 59,036 plants, and 913 thousand triangles at most, still in 1902. Each plant given one by one was checked against the ground of the plan through its whole life: none stands on a street, a walk or a deck. Two trees beside Sixth sink by about 1 m after 1889, when the yards there are filled.
+`node test/check-ground.mjs` counted 36,505 plants before and 39,609 after, with those that the rule strews. The most triangles in view went from 911 to 915 thousand, in 1902. With the brush on Beacon Hill and the other two parts of the foliage it counts 60,236 plants, and 913 thousand triangles at most, still in 1902. Each plant given one by one was checked against the ground of the plan through its whole life: none stands on a street, a walk or a deck. Two trees beside Sixth sink by about 1 m after 1889, when the yards there are filled.
 
 ## What is a guess
 
