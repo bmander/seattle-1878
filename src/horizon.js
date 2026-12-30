@@ -107,8 +107,12 @@ vec3 clearLight(){return mix(vec3(1.),mix(vec3(1.),vec3(4.1,3.7,3.2),printLight)
 // How far a place in the town has passed from its own haze into the mist of the hills and the
 // bay. All that is farther off must share one air, or the town pales into a band before the
 // water and the shore shows through it as a stripe. The two are alike at about 100 m. The
-// panoramas (visibility) and the height of the print have clear air of their own.
-float beyond(float depth,float visibility){return (1.-visibility)*(1.-clearAir())*smoothstep(50.,150.,depth);}
+// height of the print has clear air of its own. The panoramas (visibility) have it as well, but
+// only for the first kilometre: farther off the haze of the town swallowed what stood on its old
+// grid, as the Hotel Denny from Queen Anne Hill, and left the houses around it clear.
+float beyond(float depth,float visibility){
+ return (1.-clearAir())*mix(smoothstep(50.,150.,depth),smoothstep(1100.,1700.,depth),visibility);
+}
 // How much of a colour the mist takes over a distance.
 float veil(float d){return .097+.51*(1.-exp(-d*.00057))+.117*(1.-exp(-d*.000041));}
 #endif
