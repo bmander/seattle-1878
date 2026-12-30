@@ -8,6 +8,7 @@ import { clamp, wrap } from "../maths.js";
 import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
+import { trackBoard } from "../rails/board.js";
 import { refusals } from "../rails/words.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, and the steps in it.
@@ -67,6 +68,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     at = now;
     if (at) panel(aboard);
     else clearPanel(me);
+    if (at && aboard.yard) plan.open(aboard);
+    else plan.close();
   }
   function release() {
     held.clear();
@@ -140,6 +143,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       make("div", { className: "cabBody" }, rows.slides, rows.switches));
     refresh();
   }
+  const plan = trackBoard({ say: (text) => say(text), stir: api.invalidate });
   // What to do next, chalked up by the crew.
   function slate() {
     const text = make("span");
@@ -157,6 +161,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function refresh() {
     const { loco } = aboard;
     if (aboard.yard) yardGauges(aboard);
+    plan.show();
     for (const c of controls) inputs.get(c.id)?.(value(c.id));
     inputs.get("read-steam")(`${round(loco.pressure / psi)}`);
     inputs.get("read-water")(loco.level <= 0 ? "empty" : loco.level >= 1 ? "full" : `${round(loco.level * 100)}%`);
