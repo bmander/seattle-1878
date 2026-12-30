@@ -10,24 +10,34 @@ const order = (a, b) => (a < b ? [a, b] : [b, a]);
 // The measures that several parts share.
 export function measures(spec) {
   const { look } = spec, { floor: F, back: bh, half: W } = look, [C, R, front] = look.boiler;
-  const [cabBack, cabFront] = look.cab, deck = F - 0.06, eaves = F + 2.02, ridge = F + 2.26, over = 0.13;
+  // low is how much lower the cab is than usual, wagon how much wider the boiler is over the firebox, from where to where.
+  const low = look.tall ? 2.02 - look.tall : 0, [more, from, to] = look.wagon ?? [0.05, look.waist ?? bh + 0.95];
+  const [cabBack, cabFront] = look.cab, deck = F - 0.06, eaves = F + 2.02 - low, ridge = F + 2.26 - low, over = 0.13;
   const e = {
-    spec, look, F, W, C, R, bh, front, cabBack, cabFront, deck, eaves, ridge, over,
-    L: spec.length, r: spec.drivers, Rb: R + 0.05, waist: look.waist ?? bh + 0.95,
-    main: look.main, bogie: !!look.truck, crown: {}, wood: look.cab_paint,
+    spec, look, F, W, C, R, bh, front, cabBack, cabFront, deck, eaves, ridge, over, low,
+    L: spec.length, r: spec.drivers, Rb: R + more, waist: look.waist ?? bh + 0.95,
+    // A road engine is one of the eighties: a stiff frame, a beam and a pilot of its own, and guiding wheels before it.
+    main: look.main, bogie: !!look.truck && !look.road, road: !!look.road, crown: {}, wood: look.cab_paint,
     // The roof over a point across the cab, and how high the boiler stands there.
     roof: (l) => eaves - 0.03 + (ridge - eaves + 0.03) * (1 - (l / (W + over)) ** 2),
     shell: (l, r = R) => C + sqrt(max(0, r * r - l * l)),
+    // How wide the boiler is at a place along it.
+    hull: (s) => (!look.wagon ? (s < e.waist ? e.Rb : R) : s < from ? e.Rb : s > to ? R : e.Rb + ((R - e.Rb) * (s - from)) / (to - from)),
   };
+  e.taper = [from, to ?? from + 0.2];
   e.beam = look.pilot ? e.L - 0.78 : e.L - 0.2;
   // An engine without a bunker has her coal behind her, and beams of her own. gauge is how many times as
   // wide as on the narrow gauge the wheels stand, and board how high the running boards lie.
   e.k = look.gauge ?? 1;
   e.board = look.board ?? deck;
   e.boards = look.boards ?? e.L - 0.36;
-  e.windows = look.windows.map(([a, b]) => arched(a, b, F + 1.0, F + 1.9, 0.07));
-  e.door = arched(...look.door, deck + 0.001, F + 1.9, 0.09);
-  e.frontWindows = both.map((side) => arched(...order(side * 0.17, side * (W - 0.14)), F + 1.26, F + 1.86, 0.06));
+  e.windows = look.windows.map(([a, b]) => arched(a, b, F + 1.0, F + 1.9 - low, 0.07));
+  // Whoever has a tender behind her has no door. One comes in from the back.
+  e.door = look.door ? arched(...look.door, deck + 0.001, F + 1.9 - low, 0.09) : null;
+  e.spans = look.door ? [[cabBack + 0.05, look.door[0] - 0.09], [look.door[1] + 0.09, cabFront - 0.05]] : [[cabBack + 0.05, cabFront - 0.05]];
+  e.way = look.door ?? look.step;
+  const [inner, sill] = look.peep ?? [0.17, 1.26];
+  e.frontWindows = both.map((side) => arched(...order(side * inner, side * (W - 0.14)), F + sill, F + 1.86 - low, 0.06));
   const [lampS, lampLong, lampHalf, lampHigh] = look.lamp;
   e.lamp = { s: lampS, long: lampLong, half: lampHalf, z: C + R + 0.06, high: lampHigh };
   return e;
@@ -78,16 +88,16 @@ export function body(e) {
   } else
     for (const side of both) {
       // Bar frames: an upper and a lower rail, and pedestals for the axle boxes.
-      const [s0, s1] = [0.36, look.cylinder + 0.5], z0 = r - 0.2, z1 = r + 0.16, ends = [...look.axles].sort((x, y) => x - y);
+      const [s0, s1] = [look.frame ?? 0.36, look.cylinder + 0.5], z0 = r - 0.2, z1 = r + 0.16, ends = [...look.axles].sort((x, y) => x - y);
       const open = [];
       [s0 + 0.02, ...ends, s1 - 0.02].forEach((s, i, all) => {
         if (i) open.push(rect(all[i - 1] + (i === 1 ? 0.06 : 0.17), s - (i === all.length - 1 ? 0.06 : 0.17), z0 + 0.075, z1 - 0.085, 0.03));
       });
       b.cut("frame", "l", order(side * 0.32 * k, side * 0.4 * k), rect(s0, s1, z0, z1, 0.03), { holes: open.filter((q) => q[0][0] - q[8][0] > 0.08), bevel: 0.007 });
-      if (z1 < deck - 0.02) b.box("frame", [0.32, cabFront], order(side * 0.34 * k, side * 0.4 * k), [z1, deck - 0.02]);
+      if (z1 < deck - 0.02) b.box("frame", [look.tail ?? 0.32, cabFront], order(side * 0.34 * k, side * 0.4 * k), [look.trail ?? z1, deck - 0.02]);
     }
   b.open = 8;
-  const deckFrom = bogie ? 0.04 : 0.26;
+  const deckFrom = bogie ? 0.04 : look.tail ?? 0.26;
   b.block("frame", [deckFrom, cabFront + (bogie ? 0.12 : 0)], [-W + 0.012, W - 0.012], [deck - 0.1, deck - 0.02], 0.008);
   b.box("floor", [deckFrom, cabFront + (bogie ? 0.12 : 0)], [-W - 0.02, W + 0.02], [deck - 0.02, deck]);
   for (const side of both) b.block("worn", [deckFrom - 0.01, cabFront + (bogie ? 0.14 : 0)], order(side * (W + 0.02), side * (W + 0.034)), [deck - 0.045, deck + 0.004], 0.005);
@@ -98,17 +108,19 @@ export function body(e) {
     for (let s = cabFront + 0.35; s < boards - 0.14; s += 0.75) b.cut("iron", "s", [s, s + 0.03], [[side * 0.4, board - 0.05], [side * (W - 0.14), board - 0.05], [side * 0.4, board - 0.3]]);
   }
   // Beams. The front one of the bogie engine turns with the wheels: see engineGear.js.
-  const beams = bogie ? [[0.0, 1]] : look.bunker ? [[0.2, 1], [L - 0.2, -1]] : [];
+  const beams = bogie ? [[0.0, 1]] : e.road ? [] : look.bunker ? [[0.2, 1], [L - 0.2, -1]] : [];
   for (const [s, way] of beams) {
     b.block(bogie ? "frame" : "red", order(s + way * 0.02, s + way * 0.17), [-0.94, 0.94], bogie ? [deck - 0.36, deck - 0.09] : [0.5, 0.8], 0.012);
   }
 
+  if (e.road) frontEnd(b, e);
+
   // --- Boiler. Its jacket is of planished iron, in sheets under brass bands. ---
   const long = front - bh;
-  b.turned("jacket", [bh, 0, C], [front, 0, C], [[0, Rb], [(waist - bh) / long, Rb], [(waist + 0.2 - bh) / long, R], [1, R]], 44);
+  b.turned("jacket", [bh, 0, C], [front, 0, C], [[0, Rb], [(e.taper[0] - bh) / long, Rb], [(e.taper[1] - bh) / long, R], [1, R]], 44);
   const sheets = Math.max(2, Math.round((front - waist - 0.25) / 1.15));
   for (const s of [cabFront + 0.05, waist - 0.02, ...Array.from({ length: sheets + 1 }, (_, i) => waist + 0.24 + ((front - 0.05 - waist - 0.24) * i) / sheets)]) {
-    const q = s < waist ? Rb : R;
+    const q = e.hull(s);
     b.turned(look.bands ?? "brass", [s - 0.025, 0, C], [s + 0.025, 0, C], [[0, q - 0.004], [0.12, q + 0.007], [0.88, q + 0.007], [1, q - 0.004]], 44);
   }
   b.turned("black", [front, 0, C], [look.smoke, 0, C], [[0, R + 0.004], [0, R + 0.02], [0.985, R + 0.02], [1, R + 0.012]], 44);
@@ -124,9 +136,9 @@ export function body(e) {
   b.open = 8;
 
   // --- Domes and stack. ---
-  const onTank = look.saddle ? R + 0.23 : R, [domeS, domeW, domeH] = look.dome;
+  const onTank = look.saddle ? R + 0.23 : e.road ? e.hull(look.dome[0]) : R, [domeS, domeW, domeH] = look.dome;
   e.crown.dome = dome(b, e, domeS, domeW, domeH, look.dome_paint, onTank);
-  if (look.sand) dome(b, e, look.sand[0], look.sand[1], look.sand[2], look.dome_paint, R);
+  if (look.sand) dome(b, e, look.sand[0], look.sand[1], look.sand[2], look.sand_paint ?? look.dome_paint, R);
   const [kind, at, top, pipe, wide, lip] = look.stack, foot = C + R + 0.02;
   skirt(b, "black", e, at, pipe * 1.03, pipe * 1.65, foot + 0.09);
   b.turned(bogie ? "black" : "brass", [at, 0, foot + 0.07], [at, 0, foot + 0.12], [[0, pipe], [0.2, pipe + 0.02], [0.8, pipe + 0.02], [1, pipe]], 32);
@@ -148,7 +160,7 @@ export function body(e) {
   e.lamp.r = lens * 0.9;
   e.lamp.mid = lz + high / 2;
   b.turned("brass", [ls + ll / 2, 0, e.lamp.mid], [ls + ll / 2 + 0.06, 0, e.lamp.mid], [[0, lens * 1.03], [0.5, lens * 1.03], [0.7, lens * 1.1], [1, lens * 1.04], [1, lens * 0.92], [0.6, lens * 0.9]], 32);
-  if (bogie) for (const side of both) {
+  if (bogie || look.hung) for (const side of both) {
     // It hangs out before the smokebox on two scrolls, as in the photograph.
     const l = side * (lh - 0.04), s0 = look.smoke + 0.02;
     b.pipe("iron", [[s0, l, lz - 0.55], [s0 + 0.02, l, lz - 0.36], [s0 + 0.2, l, lz - 0.25], [ls + ll / 2 - 0.02, l, lz - 0.2], [ls + ll / 2 + 0.02, l, lz - 0.05]], 0.026, { bend: 0.16 });
@@ -159,7 +171,7 @@ export function body(e) {
     for (const way of both) b.pipe("iron", [[ls + way * ll * 0.45, l, z], [ls + way * ll * 0.12, l, (z + lz) / 2], [ls + way * ll * 0.42, l, lz - 0.04]], 0.015, { bend: 0.08 });
   }
   // The stand of the bell. The bell itself swings.
-  const bs = look.bell, bz = C + onTank * (abs(bs - (cabFront + front) / 2) < (front - cabFront) / 2 && look.saddle ? 1 : R / onTank), size = look.bell_size ?? 1;
+  const bs = look.bell, bz = e.road ? C + e.hull(bs) : C + onTank * (abs(bs - (cabFront + front) / 2) < (front - cabFront) / 2 && look.saddle ? 1 : R / onTank), size = look.bell_size ?? 1;
   e.bell = { s: bs, z: bz + 0.42 * size + 0.02, size };
   b.turned("iron", [bs, 0, bz - 0.03], [bs, 0, bz + 0.06], [[0, 0.17 * size], [0.5, 0.15 * size], [0.7, 0.07], [1, 0.05]], 20, 3);
   b.pipe("iron", [[bs, -0.19 * size, e.bell.z], [bs, -0.2 * size, bz + 0.12], [bs, 0, bz + 0.05], [bs, 0.2 * size, bz + 0.12], [bs, 0.19 * size, e.bell.z]], 0.02 * size, { bend: 0.12 });
@@ -181,14 +193,16 @@ export function body(e) {
   }
   if (look.bunker) bunker(b, e);
   // --- The cab. ---
-  for (const side of both) b.cut(wood, "l", [side * (W - 0.045), side * W], rect(cabBack, cabFront, deck, eaves), { holes: [e.door, ...e.windows], back: "ash" });
+  for (const side of both) b.cut(wood, "l", [side * (W - 0.045), side * W], rect(cabBack, cabFront, deck, eaves), { holes: [...(e.door ? [e.door] : []), ...e.windows], back: "ash" });
+  // Its sides may hang down over the edge of the deck.
+  if (look.skirt) for (const side of both) b.cut(wood, "l", [side * (W - 0.045), side * W], rect(cabBack, cabFront, deck - look.skirt, deck - 0.02), { back: "ash" });
   const gable = Array.from({ length: 13 }, (_, i) => { const l = W - (i * 2 * W) / 12; return [l, e.roof(l)]; });
   b.cut(wood, "s", [cabFront - 0.045, cabFront], [[-W, deck], [W, deck], ...gable], { holes: [...e.frontWindows, disc(0, C, Rb + 0.012, 36)], back: "ash" });
-  b.cut(wood, "s", [cabBack, cabBack + 0.045], [[-W, F + 1.9], ...arched(-W + 0.1, W - 0.1, F + 1.8, F + 1.98, 0.08).slice(2).reverse(), [W, F + 1.9], ...gable], { edge: wood });
+  b.cut(wood, "s", [cabBack, cabBack + 0.045], [[-W, F + 1.9 - e.low], ...arched(-W + 0.1, W - 0.1, F + 1.8 - e.low, F + 1.98 - e.low, 0.08).slice(2).reverse(), [W, F + 1.9 - e.low], ...gable], { edge: wood });
   for (const side of both) b.block(wood, [cabBack, cabBack + 0.07], order(side * W, side * (W - 0.09)), [deck, eaves], 0.008);
   // A low gate of iron holds the coal back from the footplate.
   if (look.bunker) b.cut("iron", "s", [cabBack - 0.02, cabBack], rect(-W + 0.05, W - 0.05, deck, F + 0.95), { holes: [arched(-0.3, 0.3, F + 0.02, F + 0.55, 0.12)], bevel: 0.004 });
-  const n = 18, [r0, r1] = [cabBack - look.hood, cabFront + 0.24];
+  const n = 18, [r0, r1] = [cabBack - look.hood, cabFront + (look.brow ?? 0.24)];
   const arch = (lift) => Array.from({ length: n + 1 }, (_, i) => { const l = (W + e.over) * (1 - (2 * i) / n); return [l, e.roof(l) + lift]; });
   b.cut("roof", "s", [r0, r1], [...arch(0.05), ...arch(0.012).reverse()], { bevel: 0.006 });
   b.open = 3;
@@ -220,11 +234,47 @@ function bunker(b, e) {
   b.surface(look.bunker_paint, [0, 0.33, 0.66, 1].map((t) => both.map((side) => [f0 - 0.09 * t * t, side * (W - 0.04 + 0.075 * t * t), walls - 0.01 + 0.13 * t])));
   b.rod("worn", [f0 - 0.09, -W - 0.035, walls + 0.12], [f0 - 0.09, W + 0.035, walls + 0.12], 0.012);
   fuel(b, e, walls);
+  if (!look.well) return;
+  // Behind the coal the box is a tank for water, with a lid to fill it by.
+  const s1 = f0 + look.well;
+  b.box(look.bunker_paint, [f0 + 0.03, s1], [-W + 0.06, W - 0.06], [walls - 0.05, walls]).box(look.bunker_paint, [s1 - 0.03, s1], [-W + 0.06, W - 0.06], [walls, walls + 0.12]);
+  b.turned("black", [f0 + look.well / 2, 0, walls], [f0 + look.well / 2, 0, walls + 0.16], [[0, 0.22], [0.7, 0.22], [0.72, 0.24], [0.88, 0.24], [1, 0.18]], 24, 3);
+}
+
+// The front of a road engine: the frames run on to a beam, with a deck over them, and under it either a
+// pilot of slats, whose toe is the foremost part of her, or a board on which a switchman stands.
+function frontEnd(b, e) {
+  const { look, W, k, r, L } = e, s = look.beam, half = W - 0.12, [z0, z1] = [0.8, 1.08];
+  b.open = 8;
+  b.block("red", [s - 0.12, s + 0.08], [-half, half], [z0, z1], 0.014);
+  for (const side of both) b.block("frame", [look.cylinder + 0.3, s - 0.1], order(side * 0.32 * k, side * 0.4 * k), [min(r + 0.02, z0), z1 - 0.12], 0.01);
+  b.block("frame", [look.smoke + 0.04, s - 0.1], [-half * 0.62, half * 0.62], [z1 - 0.03, z1], 0.006);
+  if (!look.pilot) {
+    b.block("oak", [s + 0.1, L], [-1.1, 1.1], [0.3, 0.35], 0.008);
+    for (const l of [-0.85, 0.85]) b.pipe("iron", [[s + 0.09, l, z0 + 0.1], [s + 0.09, l, 0.29], [L - 0.04, l, 0.29]], 0.022, { bend: 0.06 });
+  } else {
+    const n = 11, wide = half - 0.08, toe = (t) => [s + 0.2 + (L - s - 0.23) * (1 - abs(t)), wide * t, 0.14], up = (t) => [s + 0.1, wide * 0.9 * t, z0 + 0.05];
+    for (let i = -n; i <= n; i++) {
+      const t = i / n, [p, q] = [toe(t), up(t)], w = 0.03;
+      b.shade = i % 2 ? 0.85 : 1.05;
+      b.along = "s";
+      // A slat is a board that lies in the slope of the pilot.
+      const at = (o, x, d) => [o[0] + d * 0.6, o[1] + x, o[2] + d], c = [[-w, 0.02], [w, 0.02], [w, -0.02], [-w, -0.02]];
+      c.forEach(([x, d], j) => { const [y, f] = c[(j + 1) % 4]; b.face("red", at(p, x, d), at(p, y, f), at(q, y, f), at(q, x, d)); });
+      b.face("red", ...c.map(([x, d]) => at(p, x, d)));
+    }
+    b.shade = 1;
+    b.along = null;
+    b.pipe("iron", Array.from({ length: 5 }, (_, i) => toe(-1 + i / 2)), 0.03, { bend: 0.03 });
+    b.block("red", [s + 0.08, s + 0.15], [-wide * 0.94, wide * 0.94], [z0 - 0.02, z0 + 0.1], 0.012);
+  }
+  // A beam behind, where cars couple to her tank.
+  if (look.bunker) b.block("frame", [look.tail - 0.08, look.tail + 0.06], [-W + 0.1, W - 0.1], [0.74, 1.02], 0.012).block("frame", [look.tail, look.bunker[1]], [-0.3, 0.3], [look.trail, e.deck - 0.1], 0.01);
 }
 
 // Coal or cordwood behind the crew.
 function fuel(b, e, walls) {
-  const { spec, look, F, W, cabBack, deck } = e, [f0] = look.bunker, random = randomSeries(spec.key.length * 97 + 5);
+  const { spec, look, F, W, cabBack, deck } = e, f0 = look.bunker[0] + (look.well ?? 0), random = randomSeries(spec.key.length * 97 + 5);
   b.open = 7;
   if (spec.fuel.name !== "coal") {
     for (let row = 0; row < 10; row++)
@@ -251,7 +301,7 @@ function fuel(b, e, walls) {
 // Couplers, steps, handrails, pipes, bolts: what one sees from the platform.
 export function trim(e) {
   const { spec, look, F, W, C, R, bh, front, cabBack, cabFront, deck, L, r, waist, bogie, Rb } = e, b = shop();
-  const ends = look.bunker ? [[0.2, -1], [L - 0.2, 1]] : [], couplers = bogie ? [[0.0, -1, deck - 0.22]] : ends.map(([s, way]) => [s, way, 0.64]);
+  const ends = look.bunker && !e.road ? [[0.2, -1], [L - 0.2, 1]] : [], couplers = bogie ? [[0.0, -1, deck - 0.22]] : ends.map(([s, way]) => [s, way, 0.64]);
   for (const [s, way, z] of couplers) coupler(b, s, way, z, 0.2);
   if (!bogie) for (const [s, way] of ends) {
     b.studs("worn", [-0.78, -0.62, -0.4, 0.4, 0.62, 0.78].flatMap((l) => [[s - way * 0.02, l, 0.58], [s - way * 0.02, l, 0.72]]), [way, 0, 0], 0.017, 0.8);
@@ -262,18 +312,20 @@ export function trim(e) {
       b.block("oak", order(s, s + way * 0.17), order(side * 0.3, side * 0.88), [0.2, 0.235], 0.006);
       for (const l of [0.36, 0.82]) b.pipe("iron", [[s - way * 0.05, side * l, 0.52], [s - way * 0.03, side * l, 0.21], [s + way * 0.16, side * l, 0.19]], 0.013, { bend: 0.04 });
     }
-  } else {
+  }
+  if (e.road) frontTrim(b, e);
+  if (bogie) {
     b.studs("worn", [-0.78, -0.5, -0.25, 0.25, 0.5, 0.78].map((l) => [0.02, l, deck - 0.22]), [-1, 0, 0], 0.018, 0.8);
     for (const l of [-0.84, 0.84]) b.pipe("worn", [[0.02, l, deck - 0.14], [-0.05, l, deck - 0.16], [-0.05, l, deck - 0.6], [0.02, l, deck - 0.62]], 0.012, { bend: 0.03 });
   }
   // Steps under the door, and grab irons beside it.
-  const [d0, d1] = look.door, mid = (d0 + d1) / 2;
+  const [d0, d1] = e.way, mid = (d0 + d1) / 2;
   for (const side of both) {
     const l = side * (W - 0.02);
     for (const s of [mid - 0.17, mid + 0.17]) b.cut("iron", "s", [s - 0.006, s + 0.006], [[l - 0.025, deck - 0.05], [l + 0.025, deck - 0.05], [l + side * 0.03 + 0.025, 0.4], [l + side * 0.03 - 0.025, 0.4]]);
     b.block("worn", [mid - 0.2, mid + 0.2], order(l - side * 0.07, l + side * 0.12), [0.4, 0.425], 0.006);
     if (deck > 1) b.block("worn", [mid - 0.18, mid + 0.18], order(l - side * 0.05, l + side * 0.09), [0.72, 0.742], 0.006);
-    for (const s of [d0 - 0.045, d1 + 0.045]) rail(b, "brass", [[s, side * (W + 0.05), F + 0.1], [s, side * (W + 0.05), F + 1.0]], [0, side, 0], 0.013, 0.05);
+    for (const s of look.door ? [d0 - 0.045, d1 + 0.045] : [cabBack + 0.02]) rail(b, "brass", [[s, side * (W + 0.05), F + 0.1], [s, side * (W + 0.05), F + 1.0]], [0, side, 0], 0.013, 0.05);
   }
   sides(b, e);
   roofing(b, e);
@@ -296,10 +348,10 @@ export function trim(e) {
   const plateS = front + (look.smoke - front) * 0.42;
   for (const side of both) b.turned("brass", [plateS, side * (R + 0.012), C], [plateS, side * (R + 0.03), C], [[0, 0.135], [0.7, 0.135], [1, 0.12], [0.8, 0.11], [0.8, 0]], 30);
   // Handrails on knobs.
-  const railZ = C + R * 0.72, railL = R * 0.74 + 0.05;
+  const big = look.wagon ? Rb : R, railZ = C + big * 0.72, railL = big * 0.74 + 0.05;
   for (const side of both) {
     if (look.saddle) rail(b, "brass", [[cabFront + 0.12, side * (R + 0.29), C + 0.3], [front - 0.18, side * (R + 0.29), C + 0.3]], [0, side, 0], 0.012, 0.05);
-    else rail(b, "brass", [[cabFront, side * railL, railZ], [look.smoke - 0.06, side * railL, railZ]], [0, side * 0.72, 0.7], 0.013, 0.05);
+    else rail(b, "brass", [[cabFront, side * railL, railZ], [look.smoke - 0.06, side * railL, railZ]], [0, side * 0.72, 0.7], 0.013, 0.05 + big - R);
     if (look.saddle) rail(b, "brass", [[front + 0.06, side * (railL + 0.02), railZ], [look.smoke - 0.05, side * (railL + 0.02), railZ]], [0, side * 0.72, 0.7], 0.012, 0.05);
   }
   // Rivets up the stack.
@@ -330,7 +382,7 @@ export function trim(e) {
     const drop = [s, l + side * 0.065, z - 0.12];
     if (bogie) b.pipe("copper", [drop, [s, drop[1], C - 0.38], [cabFront - 0.1, drop[1] + side * 0.02, C - 0.38], [cabFront - 0.1, drop[1] + side * 0.02, deck]], 0.027, { bend: 0.1 });
     else if (f.kind === "pump") b.pipe("copper", [drop, [s, side * 0.62, deck + 0.04], [s - 0.05, side * 0.62, deck - 0.2], [look.cylinder - 0.62, side * 0.62, r + 0.1]], 0.02, { bend: 0.08 });
-    else b.pipe("copper", [drop, [s, drop[1], deck + 0.06], [cabFront - 0.05, drop[1], deck + 0.06]], 0.02, { bend: 0.06 });
+    else { const low = e.road ? e.board - 0.14 : deck + 0.06; b.pipe("copper", [drop, [s, drop[1], low], [cabFront - 0.05, drop[1], low]], 0.02, { bend: 0.06 }); }
   }
   if (bogie) for (const side of both) {
     // The blast pipe of the blower, a long thin line under the rail.
@@ -378,6 +430,27 @@ export function trim(e) {
   return b;
 }
 
+// What one sees near by at the front of a road engine, and at the back of her tank.
+function frontTrim(b, e) {
+  const { look, W, C, R, L } = e, s = look.beam, half = W - 0.12;
+  coupler(b, s + 0.08, 1, 0.94, look.pilot ? 0.28 : 0.3);
+  b.studs("worn", [-0.92, -0.7, -0.4, 0.4, 0.7, 0.92].flatMap((q) => [[s + 0.08, q * half, 0.86], [s + 0.08, q * half, 1.02]]), [1, 0, 0], 0.02, 0.7);
+  for (const side of both) {
+    // Stays from the smokebox down to the beam, and a flag staff on either end of it.
+    b.rod("worn", [look.smoke + 0.03, side * R * 0.62, C - R * 0.66], [s - 0.02, side * half * 0.5, 1.07], 0.02, 0.02, 8);
+    b.turned("steel", [s - 0.02, side * (half - 0.09), 1.08], [s - 0.02, side * (half - 0.09), 1.62], [[0, 0.03], [0.06, 0.03], [0.08, 0.013], [0.93, 0.011]], 10).ball("brass", [s - 0.02, side * (half - 0.09), 1.63], 0.024, 6);
+    if (look.pilot) b.rod("iron", [s, side * half * 0.4, 0.82], [s + 0.2 + (L - s - 0.23) * 0.6, side * half * 0.36, 0.17], 0.02, 0.02, 8);
+  }
+  // The bar to couple with lies on the slope of the pilot until it is wanted.
+  if (look.pilot) b.pipe("iron", [[s + 0.2, 0, 0.94], [s + 0.42, 0, 0.86], [L - 0.14, 0, 0.27]], 0.035, { bend: 0.1 }).ring("iron", [L - 0.12, 0, 0.27], [0, 1, 0], 0.06, 0.02, 16, 6);
+  if (!look.bunker) return;
+  const t = look.tail - 0.08;
+  coupler(b, t, -1, 0.88, t - 0.02);
+  b.studs("worn", [-0.92, -0.6, -0.3, 0.3, 0.6, 0.92].map((q) => [t, q * (W - 0.1), 0.88]), [-1, 0, 0], 0.02, 0.7);
+  for (const side of both) for (const x of [0.36, 0.78]) b.pipe("iron", [[t + 0.02, side * x * W, 0.76], [t - 0.02, side * x * W, 0.32], [t - 0.22, side * x * W, 0.32]], 0.014, { bend: 0.04 });
+  for (const side of both) b.block("oak", [t - 0.24, t - 0.02], order(side * 0.3, side * (W - 0.12)), [0.33, 0.365], 0.006);
+}
+
 // Where the whistle and the safety valve stand.
 export function fittings(e) {
   const [s, w] = e.look.dome, z = e.crown.dome - 0.004;
@@ -409,14 +482,13 @@ export function coupler(b, s, way, z, reach) {
 // Mouldings, panels and stripes on the sides of the cab.
 function sides(b, e) {
   const { look, F, W, deck, cabBack, cabFront, eaves, wood, bogie } = e, trimmed = look.trim ?? wood;
-  const [d0, d1] = look.door;
   // The spans of wall on both sides of the door carry a panel each.
-  const spans = [[cabBack + 0.05, d0 - 0.09], [d1 + 0.09, cabFront - 0.05]].filter(([a, c]) => c - a > 0.2);
+  const spans = e.spans.filter(([a, c]) => c - a > 0.2);
   e.panels = spans;
   for (const side of both) {
     const l = side * W;
     for (const w of e.windows) b.moulding(trimmed, "l", l, side, grow(w, 0.032), 0.032, 0.015);
-    b.moulding(trimmed, "l", l, side, grow(e.door, 0.032), 0.032, 0.013);
+    if (e.door) b.moulding(trimmed, "l", l, side, grow(e.door, 0.032), 0.032, 0.013);
     for (const s of [cabBack, cabFront]) b.block(trimmed, order(s, s + (s === cabBack ? 0.045 : -0.045)), order(l, l + side * 0.014), [deck, eaves - 0.09], 0.006);
     for (const [a, c] of spans) {
       b.block(trimmed, [a - 0.02, c + 0.02], order(l, l + side * 0.04), [F + 0.93, F + 0.965], 0.01);
@@ -442,7 +514,7 @@ const grow = (ring, d) => {
   return ring.map(([a, c]) => [mx + (a - mx) * (1 + (2 * d) / (x1 - x0)), my + (c - my) * (1 + (2 * d) / (y1 - y0))]);
 };
 function roofing(b, e) {
-  const { look, W, cabBack, cabFront, eaves } = e, [r0, r1] = [cabBack - look.hood, cabFront + 0.24];
+  const { look, W, cabBack, cabFront, eaves } = e, [r0, r1] = [cabBack - look.hood, cabFront + (look.brow ?? 0.24)];
   // Seams of the tin, a hatch that slides, and a gutter over the door.
   for (let s = r0 + 0.42; s < r1 - 0.2; s += 0.5) {
     const n = 14, arch = (lift) => Array.from({ length: n + 1 }, (_, i) => { const l = (W + e.over - 0.01) * (1 - (2 * i) / n); return [l, e.roof(l) + lift]; });
@@ -452,7 +524,7 @@ function roofing(b, e) {
   b.block(e.wood, [m - 0.3, m + 0.3], [-0.34, 0.34], [z, z + 0.09], 0.01);
   b.block("roof", [m - 0.36, m + 0.26], [-0.39, 0.39], [z + 0.09, z + 0.115], 0.01);
   for (const side of both) {
-    const [d0, d1] = look.door;
+    const [d0, d1] = look.door ?? [look.windows[0][0], look.windows.at(-1)[1]];
     b.pipe("roof", [[d0 - 0.12, side * (W + e.over + 0.005), eaves + 0.005], [(d0 + d1) / 2, side * (W + e.over + 0.005), eaves + 0.045], [d1 + 0.12, side * (W + e.over + 0.005), eaves + 0.005]], 0.012, { bend: 0.1 });
   }
 }
