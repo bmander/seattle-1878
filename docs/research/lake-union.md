@@ -11,11 +11,15 @@ The scene had about 2,200 buildings here from the Sanborn sheets of 1893, and ha
 | Picture | Date | x, y, z | Uncertain by | Lens | Fitted marks | Held back |
 |---|---|---|---|---|---|---|
 | JC, McDonald | about 1893 | 341.2, 2536.5, 25.3 | 0.3, 0.4, 0.4 m | 45.1° | 2.5, 2.0 | 2.6, 4.3 |
-| JD, McDonald | about 1895 | -4.6, 2645.8, 37.0 | 0.4, 3.9, 1.3 m | 43.4° | 1.9, 1.2 | 2.6, 3.0 |
+| JD, McDonald | summer, about 1892 | 0.0, 2673.1, 40.8 | 0.4, 1.2, 0.5 m | 39.5° | 4.3, 2.2 | 5.7, 4.0 |
 | JE, McDonald | about 1895 | 1.4, 2689.9, 47.1 | 2.5, 3.4, 0.9 m | 44.1° | 2.3, 1.0 | 3.6, 2.4 |
 | JF, Andrews | 1896 | 44.4, 2583.7, 15.5 | 0.6, 2.5, 0.9 m | 34.7° | 2.4, 1.4 | 3.9, 3.0 |
 | JG, La Roche | winter of 1890 to 1891 | 772.9, 1833.2, -44.9 | 1.4, 1.6, 1.0 m | 60.8° | 1.9, 1.4 | 10.0, 0.2 |
 | JH, unknown | about 1902 | 534.7, 1419.9, -38.6 | 2.4, 2.9, 0.8 m | 41.5° | 1.3 across | 5.5 across |
+
+JD was first fitted to houses within 370 m alone, and its lens came out 4° too wide: the dome of the court house was 73 of the 1,972 pixels of the scan off, and the Clarendon Hotel 80. The fit now also has the tips of the court house and the Hotel Denny, the Denny School, the Hull Building, a church and cottages beyond the swale, and the corner of the Sarah B. Yesler. All of those, and six more that were held back, come out within two pixels across. The camera went 27 m up the hill. What is left is in the foreground: the house QA0188, 150 m away, is 7 to 19 px from its corners on the sheet, which is one or two metres, and the houses of the swale up to 7 px. The sheet is trusted to a metre there and not to half of one.
+
+JF has the same fault in a smaller way. Its lens of 34.7° puts the court house about 23 px of a picture 900 wide too far left. A trial with distant marks gave 37.5°, but then the near corners were up to 12 px off. JC and JE have not been tried against anything far away.
 
 In JG the held marks are far off across because of one of them, the second stack, 12.9 px away from its place on the sheet. The model has the stack where the picture shows it. In JH only two marks have a height, so the fit says little up and down. The tower of the Hotel Denny, 1 km away, comes out 6.7 px off across.
 
@@ -37,7 +41,15 @@ Thomas Street climbs 1.7 m along the side of the grocery in JH and another metre
 
 ## The dates
 
-QA0258 is on the sheet of 1893 and a garden lies in its place in JD, so it went between 1893.5 and 1896.9.
+JD is of a summer afternoon, most likely of 1892.
+
+* The Sarah B. Yesler, which opened in October 1892, stands with its roof on.
+* The house QA0258 and the shed QA0266 are on the sheet of 1893. In JD rows of a garden and brush are in their places, and both lie open to the camera. Koch has open ground there in 1891. So they were built between JD and the sheet. The other reading, that both came and went within two or three years, needs more to be true.
+* A house of two storeys by the Children’s Home stands in JF of 1896 and not in JD.
+* A. J. McDonald is in the city directory in 1892 and 1893 alone.
+* The trees are in full leaf. The shadows of the poles by the car and the shadow of the Sarah B. Yesler across the street put the sun at about 255° and 35° to 45° high, so between May and the middle of August, from three to four by the sun.
+
+MOHAI writes 1896 and Dorpat about 1895. Nothing in the picture asks for a year so late. The summer of 1893, before the sheet was drawn, is possible too.
 
 ## What is a guess
 

@@ -915,7 +915,7 @@ async function init() {
     (year, site) => pose.photo ? goBefore(site, year) : when.set(year, { animate: true }),
     async (site) => {
       await sight();
-      if (!site.later && site.life && span(site.life)[1] <= REBUILT) await burnt.ask();
+      if (!site.later?.id && site.life && span(site.life)[1] <= REBUILT) await burnt.ask();
       return sightedBy(site, photos, (site, photo) => outline.trace(site, photo, 120));
     }, {
       go: (site) => goBefore(site),

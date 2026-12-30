@@ -212,7 +212,7 @@ export function outlines(meshes, inventory, ground, later = () => null) {
   function trace(site, photo, detail) {
     const now = version();
     if (kept.site !== site || kept.now !== now)
-      kept = { site, now, faces: site.later ? later(site.id) : buildingFaces(site, inventory(), meshes(), ground) };
+      kept = { site, now, faces: site.later?.id ? later(site.id) : buildingFaces(site, inventory(), meshes(), ground) };
     if (!kept.faces) return (kept = {}), null;
     return silhouette(photo, kept.faces, detail);
   }

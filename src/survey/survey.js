@@ -223,7 +223,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     svg.toggleAttribute("hidden", !(on && outline));
     name.hidden = !on;
     if (!on) return;
-    const other = picked === idx || listed(subject).has(idx) ? "" : when(subject, q) || "hidden";
+    const other = picked === idx ? "" : when(subject, q) || (listed(subject).has(idx) ? "" : "hidden");
     name.textContent = subject.name + (!outline ? " · outside this photograph" : { before: " · not built yet", after: " · gone by then", hidden: " · probably hidden" }[other] ?? "");
     name.classList.toggle("away", !outline);
     name.style.left = name.style.top = "";
