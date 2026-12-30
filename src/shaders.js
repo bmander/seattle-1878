@@ -1,6 +1,6 @@
 import { beam } from "./headlamp.js";
 import { cut, DEEP, ditch, firstGLSL } from "./clearing.js";
-import { openedGLSL } from "./first/woods.js";
+import { GONE, openedGLSL } from "./first/woods.js";
 import { grass } from "./grass.js";
 import { air, wild } from "./horizon.js";
 import { afloatGLSL } from "./afloat.js";
@@ -72,11 +72,13 @@ bool present(float depth,out int k){
  }
  // AD school study. Preserve the terrain so the base of the wall remains legible.
  if(schoolCut && k!=41 && k!=45 && (at.x < -100. || at.y < -177.5))return false;
- // The ground and the boardwalks of 1878 give way to the later streets.
- if(at.y>-945.&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:((k>=37&&k<=40)||(k==22&&props.w>29.5))?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
+ // The ground and the boardwalks of 1878 give way to the later streets. The mark 128 of a plant
+ // says that a photograph shows it, see planting() in scene.js.
+ if(at.y>-945.&&!(props.x>127.5&&props.x<191.5&&(k==22&&abs(props.w-18.)<.5||k>=37&&k<=40||k==52||k==53))&&dugAway(at,k==41?${DEEP}.:((k>=25&&k<=27)||k==43||k==46||k==48||k==49||k==55||k==62||k==63)?5.:((k>=37&&k<=40)||(k==22&&props.w>29.5))?1.1:(k==16&&abs(props.w-16.)<.5)?2.9:.23))return false;
  if(k==45 || at.z<tideline || ajar(at))return false;
- // Before the town was graded and filled another ground lay here, with nothing planted.
- if((bare>.5||(k>=37&&k<=40)||k==52||k==53)&&firstGround(at.xy))return false;
+ // Before the town was graded and filled another ground lay here, with nothing planted but
+ // what a photograph shows.
+ if(((bare>.5||(k>=37&&k<=40)||k==52||k==53)&&props.x<127.5)&&firstGround(at.xy))return false;
  // The leaves of the solid crowns come and fall, see season.js.
  if(k>=37&&k<=40&&!inLeaf(props.yz))return false;
  return true;
@@ -363,7 +365,7 @@ void main(){
   road=lawn?(k==25?1.-smoothstep(90.,179.,props.y+22.*grit):0.):max(road,smoothstep(.45,.95,use.r+.28*patches));
   // Before the forest was cut there was no street.
   float settledBy=1.;
-  if(today<1873.){settledBy=settling(at.xy);road*=settledBy;}
+  if(today<${GONE}){settledBy=settling(at.xy);road*=settledBy;}
   float swale=settledBy-settledBy*smoothstep(.08,.71,abs(dist-6.86+patches*.7));
   float worn=smoothstep(1.,4.86,width);
   // Uneven paired wagon ruts fade out across patches of unbroken turf.

@@ -48,7 +48,7 @@ export const thingSpan = ([start, end]) => [start ?? -Infinity, end === null || 
 const town = ([x, y]) => (x > -342 && x < 265 && y > -940 && y < 740) || (x > -560 && x <= -342 && y > -940 && y < -590);
 function settled(id, { at, life = [null, null] }, trunk) {
   if (!at || !/^(yard|fence|tree)@/.test(id) || !town(at) || !(life[0] === null || (life[0] < 1860 && trunk(at)))) return thingSpan(life);
-  const [x, y] = at, start = Math.max(1865, opened(x, y) + 1.5) + (Math.abs(x * 7.31 + y * 3.77) % 3);
+  const [x, y] = at, start = Math.min(1878, Math.max(1865, opened(x, y) + 1.5) + (Math.abs(x * 7.31 + y * 3.77) % 3));
   return thingSpan([life[1] === null ? start : Math.min(start, life[1] - 1), life[1]]);
 }
 
@@ -80,8 +80,8 @@ export const lives = {
   id: (i) => ids[i] || null,
   // An owner for all trees that fall in one year, and that stood from another on.
   until(year, from = -Infinity) {
-    if (!Number.isFinite(year)) return 0;
-    const last = Math.round(year * 100) / 100, key = `${from},${last}`;
+    if (!(year < EVER) && !(from > -EVER)) return 0;
+    const last = year < EVER ? Math.round(year * 100) / 100 : Infinity, key = `${from},${last}`;
     if (!trees.has(key)) {
       trees.set(key, count);
       put(count++, [from, last]);
@@ -126,23 +126,66 @@ bool standing(float owner){
 
 // Trees fall when a house takes their place or a hill is cleared. Each answer to
 // felling.add() is a year for a spot, or null where the tree stays.
-let falls = [], stands = [], woods = new Map(), planted = false;
+let falls = [], stands = [], woods = new Map(), planted = false, come = new Map(), known = new Map();
+// Stumps come with the axe, and what was planted or grew up some time after it. The firs and the
+// dead trunks of the rule are left from the forest and were always there. To half a year, so that
+// many share an owner.
+function came(kind, x, y) {
+  if (kind === "Fir" || kind === "Snag") return -Infinity;
+  const cut = opened(x, y);
+  return Math.round(2 * (kind === "Stump" || kind === "Log" ? cut : Math.min(1878, Math.max(1865, cut + 1.5) + (Math.abs(x * 7.31 + y * 3.77) % 3)))) / 2;
+}
 export const felling = {
   version: 0,
   load(city) {
-    const cut = new Map(), { foliage = [], campus = [] } = city.felled ?? {};
+    const cut = new Map(), { foliage = [], campus = [], since = [] } = city.felled ?? {};
     for (const [i, year] of foliage) cut.set(`${city.foliage[i][1]},${city.foliage[i][2]}`, year);
     for (const [x, y, year] of campus) cut.set(`${x},${y}`, year);
+    // The first years. planted.py has those of the plants that a photograph shows, and the last
+    // years in which one shows a place without the plants that a rule put there.
+    const shown = city.sown?.length ?? 0;
+    come = new Map();
+    // A last year from a photograph holds. The bake has shortened it where a house or a street
+    // took the spot, and no clearing of the land around it does so again.
+    known = new Map(city.sown?.flatMap(([, end], i) => {
+      const [, x, y] = city.foliage[i], key = `${x},${y}`;
+      return end === null ? [] : [[key, cut.get(key)]];
+    }));
+    for (const [i, [kind, x, y]] of (city.foliage ?? []).entries()) if (i >= shown) come.set(`${x},${y}`, came(kind, x, y));
+    for (const [i, year] of since) {
+      const [, x, y] = city.foliage[i], key = `${x},${y}`;
+      come.set(key, i < shown ? year : Math.max(year, come.get(key)));
+    }
     // What was added before there was a town counts from the first tree on.
     const before = planted ? [] : falls;
     planted = true;
     stands = [];
     woods = new Map();
-    falls = [...before, (x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`)];
+    // Of the trees that the page plants itself none is left where a photograph shows open ground.
+    const open = (city.open ?? []).map(([year, ...ring]) => {
+      const xs = ring.filter((_, i) => i % 2 === 0), ys = ring.filter((_, i) => i % 2);
+      return { year, xs, ys, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+    });
+    const bare = (x, y) => {
+      let year = null;
+      if (!come.has(`${x},${y}`)) for (const { year: from, xs, ys, box: [a, b, c, d] } of open) {
+        if (x < a || x > c || y < b || y > d || year <= from && year !== null) continue;
+        let within = false;
+        for (let i = 0, j = xs.length - 1; i < xs.length; j = i++)
+          if (ys[i] > y !== ys[j] > y && x < ((xs[j] - xs[i]) * (y - ys[i])) / (ys[j] - ys[i]) + xs[i]) within = !within;
+        if (within) year = from;
+      }
+      return year;
+    };
+    falls = [...before, (x, y) => cut.get(`${x},${y}`), (x, y) => woods.get(`${x},${y}`), bare];
   },
   // The year for one tree. It has to be told before the tree is drawn.
   until: (x, y, year) => woods.set(`${x},${y}`, year),
-  year: (x, y) => Math.min(EVER, ...falls.map((fn) => fn(x, y) ?? EVER)),
+  year: (x, y) => known.get(`${x},${y}`) ?? Math.min(EVER, ...falls.map((fn) => fn(x, y) ?? EVER)),
+  since(x, y) {
+    const from = come.get(`${x},${y}`) ?? -Infinity;
+    return Math.min(from, felling.year(x, y) - 1);
+  },
   add(fn) {
     falls.push(fn);
     felling.version++;
@@ -159,8 +202,8 @@ export const felling = {
       let at = 0;
       for (const [x, y, n] of rows) {
         yield;
-        const year = felling.year(x, y);
-        owner.array.fill(year < Math.min(to, EVER) ? lives.until(year, first) : whole, at, (at += n));
+        const year = felling.year(x, y), since = Math.max(first, felling.since(x, y));
+        owner.array.fill(year < Math.min(to, EVER) || since > first ? lives.until(Math.min(year, to), since) : whole, at, (at += n));
       }
       owner.needsUpdate = true;
     };
@@ -169,12 +212,14 @@ export const felling = {
   },
   // Cards with one place each, as [x, z, -y, height].
   cards(geometry, items) {
-    const end = new T.InstancedBufferAttribute(new Float32Array(items.length / 4), 1);
-    geometry.setAttribute("end", end);
+    const end = new T.InstancedBufferAttribute(new Float32Array(items.length / 2), 2);
+    geometry.setAttribute("life", end);
     const update = function* () {
-      for (let i = 0; i < end.array.length; i++) {
+      for (let i = 0; i < items.length / 4; i++) {
         if (i % 50 === 0) yield;
-        end.array[i] = felling.year(items[4 * i], -items[4 * i + 2]);
+        const x = items[4 * i], y = -items[4 * i + 2];
+        end.array[2 * i] = Math.max(-EVER, felling.since(x, y));
+        end.array[2 * i + 1] = felling.year(x, y);
       }
       end.needsUpdate = true;
     };
