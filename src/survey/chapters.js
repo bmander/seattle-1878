@@ -74,6 +74,7 @@ export const titles = {
   "south-peninsula": "South peninsula · Jackson and King streets",
   "felker-house": "Felker House on Jackson Street · S406",
   "sammis-studio": "Inside the gallery of Sammis, 1864",
+  "foliage-early": "Forest, brush and gardens before 1884",
   "lake-union": "Lake Union, its mill and the foot of Queen Anne Hill",
   "beacon-hill": "Beacon Hill · looking across the southern flats",
   "beacon-panorama": "Beacon Hill · the panorama of 1885",
@@ -170,5 +171,6 @@ export function chapters(site) {
   if (["Denny Hill","Pike valley"].includes(district) && !["S698","S273","S274","S439","S440"].includes(id))
     add("hill-houses","denny-hill-south");
   if (["Union & University","Campus"].includes(district)) add("campus-gardens","union-street");
+  if (["Beacon Hill","Campus"].includes(district)) add("foliage-early");
   return result;
 }

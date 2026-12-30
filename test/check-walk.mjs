@@ -790,7 +790,12 @@ await check("the far country and the plants", async () => {
       return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
     }, false);
     const near = (x, y) => [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(([a, b]) => [x + a, y + b]);
-    const placed = (kind, x, y) => yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
+    // planting.json has what a photograph shows with its years, here as the rows sown first.
+    const sown = JSON.parse(fs.readFileSync("data/planting.json"));
+    for (const row of sown) assert(row.sources?.some((s) => /^photograph /.test(s)), row.id + " names no photograph");
+    const planted = map.foliage.slice(0, map.sown.length);
+    for (const [, x, y] of planted) assert(sown.some((r) => (r.at ?? []).some(([a, b]) => Math.hypot(a - x, b - y) < 0.45)), "No record of the plant at " + [x, y]);
+    const placed = (kind, x, y) => planted.some((p) => p[1] === x && p[2] === y) || yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
       yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
       yards.groups.some((g) => g.mix.some(([k]) => k === kind) && near(x, y).some((p) => within(...p, g.ring)));
     for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough, ...yards.debris]) assert(row.photo);

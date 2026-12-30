@@ -118,7 +118,7 @@ def plants(t, made):
     sightline of every point measured in a photograph."""
     from seattle.builders.fences import book as fences, ground
     from seattle.builders.foliage import Index, gap, inside
-    from seattle.builders import coal_wharf
+    from seattle.builders import coal_wharf, planted
     from seattle.maps import glover
     height = ground(t)
     round_box = lambda r, m: (min(r[0][0], r[1][0])-m, min(r[0][1], r[1][1])-m, max(r[0][0], r[1][0])+m, max(r[0][1], r[1][1])+m)
@@ -137,12 +137,14 @@ def plants(t, made):
     photos = json.loads((PUBLIC/'survey/controls.json').read_text())['photos']
     seen = Index([(p['cam'], m['xyz']) for p in photos for m in p['marks']], lambda r: round_box(r, 5))
     taken, rows = {}, []
-    for _, x, y, _, h, _ in made:
+    for _, x, y, _, h, *_ in made:
         taken.setdefault((floor(x/8), floor(y/8)), []).append((x, y, 1))
     for x, y, *_ in trees.campus():
         taken.setdefault((floor(x/8), floor(y/8)), []).append((x, y, 1))
 
     def plant(kind, x, y, h, turn):
+        if planted.closed(x, y, kind):
+            return
         wide = CROWN[kind]*h if kind != 'Log' else h/2
         if any(abs(x-a) < w/2+.5+wide*.8 and abs(y-b) < d/2+.5+wide*.8 for a, b, w, d in built.near(x, y)):
             return

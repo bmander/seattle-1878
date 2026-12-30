@@ -43,6 +43,8 @@
 
 **Alki Point** has a ground of its own, from the surveys of 1854 and 1894 and the heights of today. [Its page](research/alki.md) has the sources. `seattle/tools/alki.py` makes the ground, `src/alki/` draws it and its forest, and `src/later/landmarks/alki.js` has the first cabin, the mill, the Maynard house, the hotel of logs and the draw on Spokane Avenue.
 
+**What grew in the town** was read from all dated photographs, 212 of them, for what stands in them and for what does not. The plants before 1884 are in `data/planting.json` ([the page](research/foliage-early.md)), the later ones in `yards-foliage-north.json` ([north](research/foliage-north.md)) and `yards-foliage-south.json` ([south](research/foliage-south.md)). Where a mass is too thick for single trees to be told apart, its outline is measured and filled, and `guessed` says so. A plant goes with the ground that is cut away under it, unless a later photograph still shows it.
+
 **The home of Dexter Horton** at Third and Seneca, with its walls, its fence and both streets, is fitted to BQ of about 1888 and EJ of about 1885. EJ is by Theodore Peiser and shows a family on the veranda. `seattle/fits/fit_horton.py` solves both cameras together with the house, and `seattle/builders/horton.py` draws it into the mesh of the campus. [Its page](research/horton-home.md) has the measurements, the date and the guesses.
 
 **The City Hall, called the Katzenjammer Castle,** is fitted to six photographs, EO of 1882 to ET of about 1902. `seattle/fits/fit_city_hall.py` solves them together with the sizes, and `src/later/landmarks/city-hall.js` has the court house of 1882 and what the city built against it, in three states. [Its page](research/city-hall.md) has the measurements, the dates and the guesses.

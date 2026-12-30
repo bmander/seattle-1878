@@ -51,6 +51,7 @@ them and the ground.
 |---|---|
 | `data/chronology/<part>.json` | lives of what the 1878 model already holds, by site id, and of all 168 photographs in `data/chronology/cameras.json` |
 | `data/chronology/seen.json` | dated buildings that stand in a photograph, are not there yet or are gone |
+| `data/planting.json` | plants and open ground that photographs before 1884 show, with their years. `seattle/builders/planted.py` describes the form. [foliage-early.md](research/foliage-early.md) tells how they were read |
 | `data/later/records/<district>.json` | buildings raised after 1878, one record a line |
 | `data/later/records/landmarks-early.json` | buildings of the 1860s on Commercial Street that photographs show and the 1878 model does not hold |
 | `data/later/records/landmarks-1851.json` | Dzidzilalich, and the houses of mats to 1855. [dzidzilalich.md](research/dzidzilalich.md) gives the source of each detail |
@@ -185,7 +186,7 @@ What grew and stood in the yards is in `data/later/ground/yards.json` and in fil
     {"id": "G-spring-615", "kind": "plants", "sort": "tree", "at": [[x, y, height], [x, y, height, width], …], "built": […], "gone": […], "why": …, "sources": […]}
     {"id": "O-madison-spring", "kind": "bare", "outline": [x, y, …], "start": 1884.5, "built": […], "gone": […], "why": …, "sources": […]}
 
-A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, snag (a dead trunk) or stump. Heights are those of the picture.
+A `sort` is tree (round, as a fruit tree), street (a round crown on a bare stem), shrub, fir, mast (a fir of the old wood with a bare trunk, its boughs on the upper 0.58 of its height), snag (a dead trunk) or stump. Heights are those of the picture.
 `bare` is for ground that a photograph shows well enough to say what grew on it. From its `start` the trees of
 1878 are gone there, dead trunks too, and the rule that plants and fences the yards of later houses leaves it alone,
 but for houses built after its `end`. Give what the

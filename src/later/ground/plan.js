@@ -589,6 +589,16 @@ export function* planning(records, ground, known = null) {
   function earth(x, y, year) {
     return land(x, y, year, ground.ground(x, y));
   }
+  // The years between a and b in which a yard is levelled or a street is cut at a place, or ends.
+  function changes(x, y, a, b) {
+    const found = new Set(), put = (o) => [o.start, o.end].forEach((t) => t > a && t < b && found.add(t));
+    for (const yard of terraces) if (yard.start < b && yard.end > a && yard.covers(x, y)) put(yard);
+    for (const way of cuts) {
+      const { start, end, box: [l, s, r, t], half } = way, room = half + BANK;
+      if (start < b && end > a && x > l - room && x < r + room && y > s - room && y < t + room) put(way);
+    }
+    return [...found].sort((p, q) => p - q);
+  }
   // The same, or the bed of the bay.
   function foot(x, y, year) {
     return land(x, y, year, ground.bottom(x, y));
@@ -727,7 +737,7 @@ export function* planning(records, ground, known = null) {
     }
     return (zone.pieces = list);
   }
-  return { zones, ways, tracks, others, terraces, corners, top, earth, foot, phases, pieces, index, ground, trenches, beside, joined, walling, curved, cuts, measured };
+  return { zones, ways, tracks, others, terraces, corners, top, earth, changes, foot, phases, pieces, index, ground, trenches, beside, joined, walling, curved, cuts, measured };
 }
 
 // Whether a street is open underneath here: all of it, or from where to where along its line.
