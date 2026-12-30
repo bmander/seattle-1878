@@ -4,7 +4,9 @@ import { assembled, buildEngine } from "./engineModel.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
+import { lives } from "../lives.js";
 import { wrap } from "../maths.js";
+import { evening, when } from "../time.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
 
@@ -175,7 +177,24 @@ export function trains(scene, place, height) {
     return changed;
   }
   return {
-    list, group: all, put, bounds, restart, detail,
+    list, put, bounds, restart, detail,
+    // Whether the trains are there at the date. They go with their year.
+    here: () => evening(when.now),
+    // Whether any of it shows now. The tracks and what belongs to them were there longer.
+    show(on, rails) {
+      const changed = all.visible !== on;
+      all.visible = on;
+      for (const { works } of list) if (works) works.group.visible = rails && lives.alive(lives.number("rails:pike"));
+      return changed;
+    },
+    // What a hand can reach from here, see src/rails/shunting.js.
+    reach(x, y) {
+      for (const { works, yard } of list) {
+        const sw = works?.within(x, y, 2.4);
+        if (sw) return { far: 0, text: `Throw the switch for the ${yard.to(sw, 1 - sw.set)}`, act: () => (yard.throw(sw) ? "There is something standing on the switch." : `Set for the ${yard.to(sw)}.`) };
+      }
+      return null;
+    },
     find: (key) => list.find((t) => t.spec.key === key),
     // Whether a walker at this place would stand in a train.
     fills(x, y, z) {

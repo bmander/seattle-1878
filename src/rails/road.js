@@ -10,7 +10,7 @@ export class Road {
   // home is where the story begins: { track, u, way, behind, before }, with the place of the middle of the
   // engine, and her cars from the engine outward. A car is { length, gap, mass, tare, base, load, flip }.
   constructor(network, loco, home) {
-    Object.assign(this, { network, loco, home, gauge: network.tracks[home.track].gauge });
+    Object.assign(this, { network, loco, home, gauge: loco.spec.gauge ?? network.tracks[home.track].gauge });
     network.roads.push(this);
     loco.yard = this;
     loco.reset();
@@ -18,6 +18,7 @@ export class Road {
   reset(loco) {
     loco.behind = [...(this.home.behind ?? [])];
     loco.before = [...(this.home.before ?? [])];
+    for (const car of [...loco.behind, ...loco.before]) Object.assign(car, { road: this, pose: null });
     loco.coupled = loco.behind.length > 0;
     loco.weigh();
     this.lay(this.home);
@@ -27,7 +28,7 @@ export class Road {
   take() { return []; } // the network tells its own news
 
   lay(place) {
-    const { loco, network } = this, { path, met, stops } = network.road(place);
+    const { loco, network } = this, { path, met, stops } = network.road(place, this.gauge);
     this.path = loco.line = path;
     loco.s = path.find(place.track, place.u) + loco.spec.length / 2;
     loco.rake.s = loco.s - loco.spec.length;
@@ -64,9 +65,9 @@ export class Road {
 
   // Which cars she can couple to on her road, and what stands foul of it.
   meet() {
-    const { path, loco, network } = this, middle = loco.s - loco.spec.length / 2, mine = this.gauge === "narrow" ? 2 : 2.8;
+    const { path, loco, network } = this, middle = loco.s - loco.spec.length / 2;
     let low = 0, high = path.length;
-    const stops = [...this.stops], wide = max(...[loco.spec, ...loco.behind, ...loco.before].map((c) => c.wide ?? mine));
+    const stops = [...this.stops], wide = max(...[{ gauge: this.gauge, ...loco.spec }, ...loco.behind, ...loco.before].map((c) => network.wide(c)));
     loco.meets = { ahead: null, behind: null };
     const bodies = [];
     for (const cut of network.cuts) {
@@ -76,7 +77,7 @@ export class Road {
         const b = cut.cars.reduce((m, c, i) => (at[i] + c.length / 2 > m.s ? { cut, s: at[i] + c.length / 2, gap: c.gap } : m), { s: -Infinity });
         if (a.s > middle) { if (!loco.meets.ahead || a.s < loco.meets.ahead.s) loco.meets.ahead = a; }
         else if (!loco.meets.behind || b.s > loco.meets.behind.s) loco.meets.behind = b;
-      } else for (const car of cut.cars) bodies.push(["foul", { pose: car.pose, length: car.length, wide: car.wide ?? mine }]);
+      } else for (const car of cut.cars) bodies.push(["foul", { pose: car.pose, length: car.length, wide: network.wide(car) }]);
     }
     for (const v of network.vehicles(this)) if (v.road) bodies.push(["train", v]);
     // On another track, but perhaps too near to pass.
@@ -107,7 +108,7 @@ export class Road {
     const { path, network } = this;
     cars.forEach((car, i) => {
       const { track, u, way } = path.spot(places[i]);
-      Object.assign(car, { track, u, dir: way * (car.flip ?? 1), pose: network.lie(path, places[i], car, car.flip) });
+      Object.assign(car, { road: null, track, u, dir: way * (car.flip ?? 1), pose: network.lie(path, places[i], car, car.flip) });
     });
     this.was = null;
     // They stand coupled to whatever they touch.
@@ -126,7 +127,7 @@ export class Road {
     const { path, loco, network } = this, middle = loco.s - loco.spec.length / 2, far = (c) => abs(path.find(c.track, c.u) - middle);
     network.cuts = network.cuts.filter((c) => c !== cut);
     const cars = [...cut.cars].sort((a, b) => far(a) - far(b));
-    for (const car of cars) car.flip = car.dir * path.spot(path.find(car.track, car.u)).way;
+    for (const car of cars) Object.assign(car, { flip: car.dir * path.spot(path.find(car.track, car.u)).way, road: this, pose: null });
     this.was = null;
     this.meet();
     return cars;
@@ -169,7 +170,7 @@ export class Road {
     return hypot(a - x, b - y) < 25 || network.water.some(([p, q]) => hypot(p - x, q - y) < 40);
   }
   // The words for what a switch is set to.
-  to(sw, set = sw.set) { return sw.names[set]; }
+  to(sw, set = sw.set) { return sw.kind === "table" ? "another track" : sw.names[set]; }
   get busy() { return this.network.busy; }
   step() { return false; } // the network is stepped once for all engines
 

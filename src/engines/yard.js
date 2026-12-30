@@ -221,6 +221,7 @@ export class Yard {
     this.say("switch", sw);
     return null;
   }
+  to(sw, set = sw.set) { return set ? "siding" : "line"; }
   // The switch that she comes to next. way is 1 ahead, -1 behind and 0 for the nearer.
   next(way) {
     const { loco } = this, open = this.marks.filter((m) => !this.occupied(m.sw)).map((m) => ({ ...m, far: m.s > loco.s - loco.spec.length / 2 ? m.s - loco.nose : m.s - loco.rear }));

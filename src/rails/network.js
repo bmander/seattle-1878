@@ -1,5 +1,6 @@
 import { Line } from "../engines/rails.js";
 import { wrap } from "../maths.js";
+import { ASIDE } from "./topology.js";
 import { Path } from "./track.js";
 // All tracks of one date that hang together, with their switches, their turntables and the cars that
 // stand on them. Any number of engines work on it, each on a road of its own, see road.js. How the
@@ -23,12 +24,15 @@ export class Network {
     this.water = water;
     const lines = tracks.map(({ points }) => points.map((p) => [...p])), tip = (track, end) => lines[track].at(end ? -1 : 0);
     // The ends lie a few inches apart in the records. Here they are one.
+    // Where a narrow track goes on as the third rail of a wide one they lie beside each other, and stay so.
+    const third = (i) => !!tracks[i].third, mixed = (i, j) => third(i) !== third(j) && (third(i) ? tracks[j] : tracks[i]).gauge === "narrow";
     for (const { a, b } of joints) {
+      if (mixed(a[0], b[0])) continue;
       const p = tip(...a), q = tip(...b), mean = p.map((v, i) => (v + q[i]) / 2);
       for (const e of [p, q]) mean.forEach((v, i) => (e[i] = v));
     }
-    for (const { track, at, branch, end } of switches) new Line(lines[track]).at(at, tip(branch, end));
-    this.tracks = lines.map((points, i) => Object.assign(new Line(points), { id: tracks[i].id, name: tracks[i].name ?? tracks[i].id, gauge: tracks[i].gauge ?? "standard" }));
+    for (const { track, at, branch, end } of switches) if (!mixed(track, branch)) new Line(lines[track]).at(at, tip(branch, end));
+    this.tracks = lines.map((points, i) => Object.assign(new Line(points), { id: tracks[i].id, name: tracks[i].name ?? tracks[i].id, gauge: tracks[i].gauge ?? "standard", third: third(i) }));
     this.links = this.tracks.map(() => [null, null]);
     for (const { a, b } of joints) {
       this.links[a[0]][a[1]] = { to: b };
@@ -126,12 +130,12 @@ export class Network {
     }
   }
   // The whole road through a place, from behind it to before it.
-  road({ track, u, way }) {
+  road({ track, u, way }, gauge = null) {
     const back = this.walk(track, u, -way), front = this.walk(track, u, way), k = back.parts.length;
     const parts = [...back.parts.map(({ track, a, b }) => ({ track, a: b, b: a })).reverse(), ...front.parts];
     // The two pieces that meet at the place are one.
     parts.splice(k - 1, 2, { track, a: parts[k - 1].a, b: parts[k].b });
-    return { path: new Path(this.tracks, parts), met: [...back.met, ...front.met], stops: [back.stop, front.stop] };
+    return { path: new Path(this.tracks, parts, gauge === "narrow" ? (line) => (line.third ? ASIDE : 0) : null), met: [...back.met, ...front.met], stops: [back.stop, front.stop] };
   }
 
   // --- Cars that stand. ---
@@ -153,7 +157,7 @@ export class Network {
       sw.set = +all.some((c) => c.track === sw.branch && (sw.end ? length - c.u : c.u) - c.length / 2 < BLADES.at(-1));
     }
     for (const car of strings.flat()) {
-      const { path } = this.road({ track: car.track, u: car.u, way: 1 });
+      const { path } = this.road({ track: car.track, u: car.u, way: 1 }, car.gauge);
       car.pose = this.lie(path, path.find(car.track, car.u), car, car.dir);
     }
   }
@@ -207,10 +211,10 @@ export class Network {
   // --- What stands in the way of what. ---
   // Everything on wheels, as { pose, length, wide, road or cut }.
   *vehicles(but = null) {
-    for (const cut of this.cuts) for (const car of cut.cars) yield { pose: car.pose, length: car.length, wide: car.wide ?? WIDE[this.tracks[car.track].gauge], cut };
+    for (const cut of this.cuts) for (const car of cut.cars) yield { pose: car.pose, length: car.length, wide: this.wide(car), cut };
     for (const road of this.roads) {
       if (road === but || !road.path) continue;
-      for (const [one, { pose, length }] of road.poses()) yield { pose, length, wide: (one.spec ?? one).wide ?? WIDE[road.gauge], road };
+      for (const [one, { pose, length }] of road.poses()) yield { pose, length, wide: this.wide(one.spec ?? one), road };
     }
   }
   // Points along the middle of a vehicle, no farther apart than this.
@@ -222,6 +226,7 @@ export class Network {
     }
     return out;
   }
+  wide({ wide, gauge }) { return wide ?? WIDE[gauge] ?? WIDE.standard; }
   room(a, b) { return (a + b) / 2 + APART; }
   occupied(sw) {
     if (sw.kind === "table") return this.blocked(sw) !== null;
@@ -328,6 +333,7 @@ export class Network {
   }
   get busy() { return this.tables.some((t) => t.turning); }
 
+  poseOf(car) { return car.pose ?? car.road?.poses().get(car)?.pose ?? null; }
   // The nearest place on any track of a gauge, or on one of them: { track, u, far, dir }.
   nearest(x, y, { gauge = null, id = null } = {}) {
     let best = null;

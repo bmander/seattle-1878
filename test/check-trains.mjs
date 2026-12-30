@@ -1,0 +1,92 @@
+// Tests of the trains after 1878 on their network: that every engine and car on record finds its track at each
+// date, stands where the record has it, and can be moved about.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import "./kit/page.mjs";
+import { lay } from "../src/clearing.js";
+import { Line } from "../src/engines/rails.js";
+import { Locomotive } from "../src/engines/locomotive.js";
+import { model } from "../src/later/fleet/models.js";
+import { setOut } from "../src/later/fleet/place.js";
+import { read } from "../src/later/ground/bake.js";
+import { base } from "../src/later/ground/base.js";
+import { unpack as unpackKnown } from "../src/later/ground/known.js";
+import { unpack } from "../src/later/ground/pack.js";
+import { plan as draw } from "../src/later/ground/plan.js";
+import { LOWER } from "../src/mill.js";
+import { dated, marshal, networkOf } from "../src/rails/later.js";
+import { Road } from "../src/rails/road.js";
+import { specs } from "../src/rails/engineSpecs.js";
+import { whole } from "../src/spare.js";
+import { bedOf } from "../src/streetcars/route.js";
+import { evening, span } from "../src/time.js";
+import fleetFile from "../data/later/fleet.json" with { type: "json" };
+import { check, finish, log, near } from "./kit/check.mjs";
+import { town1878 } from "./town1878.mjs";
+
+const { abs, hypot, max, min } = Math;
+const unzipped = (name) => new Uint8Array(gunzipSync(readFileSync("dist/later/" + name)));
+const { city, town } = town1878(LOWER), ground = base(town, city), { records: packed, field } = unpack(unzipped("ground.gz")), plan = draw(packed, ground, unpackKnown(unzipped("known.gz")).measured);
+lay(field);
+const bed = bedOf(plan, (x, y) => town.height(x, y)), records = read("data/later/ground");
+const fleet = fleetFile.fleet.filter((r) => r.rail && r.cars);
+const things = fleet.flatMap((record) => setOut(record, (name) => model(name).spec).map((c) => ({ record, name: c.name, spec: model(c.name, record.spec).spec, more: record.spec, at: c.at, turn: c.turn })));
+
+// One date in each stretch of time in which nothing changes.
+const changes = [...new Set([...records.filter((r) => r.kind === "rail" || r.kind === "turntable"), ...fleet].flatMap((r) => span(r)).filter((d) => d > 1879.5 && d < 1905))].sort((a, b) => a - b);
+const keys = new Set(), dates = [1879.6, ...changes.map((d) => d + 1e-4)].filter((d) => !evening(d) && !keys.has(dated(records, fleet, d).key) && keys.add(dated(records, fleet, d).key));
+const at = (date) => {
+  const of = dated(records, fleet, date), network = whole(networkOf(of, date, bed)), found = marshal(network, of.trains, things);
+  const trains = found.engines.map(({ spec, home, record, thing }) => {
+    const long = spec.tender ? spec.tender.gap + spec.tender.length : 0, whole_ = { ...spec, body: spec.length, length: spec.length + long, mass: spec.mass + (spec.tender?.mass ?? 0) };
+    const loco = new Locomotive(whole_, new Line([[0, 0, 0], [50, 0, 0]]));
+    return { loco, road: new Road(network, loco, home), record, thing };
+  });
+  return { ...of, network, ...found, engines: trains };
+};
+const towns = new Map(dates.map((d) => [d, null])), town_ = (d) => towns.get(d) ?? towns.set(d, at(d)).get(d);
+log(dates.map((d) => d.toFixed(2)).join(" "));
+
+await check("every engine and car on record stands on a track of its gauge", () => {
+  const all = [];
+  for (const d of dates) { const { astray, pairs, engines, rails } = town_(d); log(d.toFixed(2), rails.length, "tracks", engines.map((e) => e.record.id).join(), pairs.length, "cars"); all.push(...astray.map((id) => `${id} in ${d.toFixed(2)}`)); }
+  assert.deepEqual(all, []);
+});
+await check("and on the network it stands where the record has it", () => {
+  const far = [];
+  for (const d of dates) {
+    const { pairs, engines, network } = town_(d);
+    for (const [thing, car] of pairs) { const { x, y } = network.poseOf(car), off = hypot(x - thing.at[0], y - thing.at[1]); if (off > 2.5) far.push(`${thing.record.id} ${thing.name} ${off.toFixed(1)} m in ${d.toFixed(2)}`); }
+    for (const { loco, thing, record } of engines) { const [x, y] = loco.line.at(loco.s - loco.spec.body / 2), off = hypot(x - thing.at[0], y - thing.at[1]); if (off > 0.5) far.push(`${record.id} ${off.toFixed(1)} m in ${d.toFixed(2)}`); }
+  }
+  assert.deepEqual(far, []);
+});
+await check("no two of them stand in one place", () => {
+  const bad = [];
+  for (const d of dates) {
+    const { network } = town_(d), all = [...network.vehicles()].map((v) => [v, network.body(v, 2)]);
+    all.forEach(([v, a], i) => all.slice(i + 1).forEach(([w, b]) => {
+      if (hypot(v.pose.x - w.pose.x, v.pose.y - w.pose.y) < (v.length + w.length) / 2 && a.slice(1, -1).some((p) => b.slice(1, -1).some((q) => hypot(p[0] - q[0], p[1] - q[1]) < 1.4 && abs(p[2] - q[2]) < 2))) bad.push(`${d.toFixed(2)}: ${v.pose.x.toFixed()} ${v.pose.y.toFixed()}`);
+    }));
+  }
+  assert.deepEqual(bad, []);
+});
+await check("the rails are smooth enough to run on, and join without a step", () => {
+  const bad = [];
+  for (const d of dates) for (const { road, record } of town_(d).engines) {
+    const { path } = road, { points } = path;
+    for (let i = 1; i < points.length; i++) { const l = path.arc[i] - path.arc[i - 1], rise = abs(points[i][2] - points[i - 1][2]); if (rise > 0.1 * l + 0.04) bad.push(`${d.toFixed(2)} ${record.id}: ${rise.toFixed(2)} m on ${l.toFixed(2)} at ${points[i].slice(0, 2).map((v) => v.toFixed())} ${road.network.tracks[path.spot(path.arc[i] - 0.01).track].id}`); }
+  }
+  assert.deepEqual([...new Set(bad)], []);
+});
+await check("each engine gets away from where she stands, with her cars or without", () => {
+  const stuck = [];
+  for (const d of dates) for (const { loco, road, record } of town_(d).engines) {
+    const free = [loco.rear - loco.bounds[0], loco.bounds[1] - loco.nose];
+    log(d.toFixed(2), record.id, "free", free.map((v) => v.toFixed()).join(" and "), road.halt.map((h) => h.kind).join(), "road", road.path.length.toFixed());
+    if (max(...free) < 40) stuck.push(`${record.id} ${free.map((v) => v.toFixed())} in ${d.toFixed(2)}`);
+  }
+  assert.deepEqual(stuck, []);
+});
+finish("The later trains");
