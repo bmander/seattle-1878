@@ -24,7 +24,7 @@ export function shunting({ scene, trains = scene, material, height, network, eng
     const { tender } = own, long = tender ? tender.gap + tender.length : 0;
     const spec = { ...own, body: own.length, length: own.length + long, mass: own.mass + (tender?.mass ?? 0), yard: true, wet: own.wet ?? [], cars: undefined };
     const loco = new Locomotive(spec, new Line([[0, 0, 0], [spec.length, 0, 0]])), yard = new Road(network, loco, home);
-    const train = { spec, loco, yard, network, model: null, making: null, aboard: false, far: Infinity, yaw: 0, trestle: 0, alone: !!model, fine: !!model,
+    const train = { spec, own, loco, yard, network, model: null, making: null, aboard: false, far: Infinity, yaw: 0, trestle: 0, alone: !!model, fine: !!model,
       get blocked() { const [behind, ahead] = yard.halt; return { ahead: ahead.kind, behind: behind.kind }; } };
     if (model) take(train, model);
     return train;
@@ -43,7 +43,7 @@ export function shunting({ scene, trains = scene, material, height, network, eng
     work(until) {
       const train = list.filter(wants).sort((a, b) => a.far - b.far)[0];
       if (!train) return;
-      train.making ??= assembled(train.spec);
+      train.making ??= assembled(train.own);
       do {
         const step = train.making.next();
         if (step.done) return take(train, step.value);
@@ -52,7 +52,7 @@ export function shunting({ scene, trains = scene, material, height, network, eng
   });
   // The engine of a train, drawn at once if nobody has done so yet.
   function ready(train) {
-    if (!train.model) take(train, whole(train.making ?? assembled(train.spec)));
+    if (!train.model) take(train, whole(train.making ?? assembled(train.own)));
     train.fine = train.model.group.visible = true;
   }
 

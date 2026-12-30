@@ -91,6 +91,45 @@ await check("each engine gets away from where she stands, with her cars or witho
   }
   assert.deepEqual(stuck, []);
 });
+await check("every engine runs with her cars, leaves one and fetches it again", () => {
+  const seen = new Set(), trouble = [];
+  for (const d of dates) {
+    const { network, engines } = at(d);
+    for (const { loco, road, record } of engines) {
+      if (seen.has(record.id)) continue;
+      seen.add(record.id);
+      const tell = (what) => trouble.push(`${record.id} in ${d.toFixed(2)}: ${what}`);
+      const free = () => [loco.rear - loco.bounds[0], loco.bounds[1] - loco.nose], way = free()[1] >= free()[0] ? 1 : -1;
+      const go = (way, far, until = () => false) => {
+        const from = loco.s;
+        for (let i = 0; i < 30 * 240 && (loco.s - from) * way < far && !until() && !loco.wrecked; i++) {
+          const v = loco.v * way;
+          Object.assign(loco.ctl, { reverse: way, brake: v > 2 ? 0.6 : 0, cocks: true, throttle: v < 0.3 ? 1 : v < 1.6 ? 0.6 : 0, sand: true });
+          loco.brakesTo = 0;
+          loco.step(1 / 30);
+          if (i % 12 === 0) road.meet();
+        }
+        for (let i = 0; i < 1200 && loco.v; i++) { Object.assign(loco.ctl, { throttle: 0, brake: 1 }); loco.brakesTo = 1; loco.step(1 / 30); }
+        if (loco.wrecked) tell("wrecked, " + loco.wrecked);
+        return (loco.s - from) * way;
+      };
+      const cars = () => loco.behind.length + loco.before.length;
+      if (go(way, 15) < 14) tell("she did not move");
+      if (!cars()) continue;
+      // On the coal trestle no engine of the time pushes a whole train up again.
+      const back = loco.behind.length > 0, rake = back ? loco.behind : loco.before;
+      if (rake.length > 4 && Math.max(...[0, 20, 40, 60].map((q) => abs(loco.line.grade(loco.rear + q)))) > 0.03) loco.setOut(4, back);
+      const many = cars();
+      // The last car of the longer end stays, and she comes back for it.
+      loco.setOut(back ? loco.behind.length - 1 : loco.before.length - 1, back);
+      if (cars() !== many - 1) tell(`${cars()} cars of ${many} after leaving one`);
+      const off = back ? 1 : -1;
+      const gone = go(off, 8);
+      if (go(-off, 30, () => cars() >= many) > gone + 4 || cars() < many) tell(`${cars()} cars of ${many} after coming back`);
+    }
+  }
+  assert.deepEqual(trouble, []);
+});
 await check("the express has a free road once the others have cleared it", () => {
   const deck = (x, y) => { const z = bed(x, y, 1891); return z; }, { line, home, cove } = laidExpress(records, deck), foul = [];
   for (const d of dates.filter(stands)) {
