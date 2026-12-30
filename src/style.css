@@ -1626,65 +1626,64 @@ main.photo #activeFits{display:none}
 .waiting #world {
   visibility: hidden;
 }
-/* How much of the walk has come. Once it shows, a small line above its controls. */
+/* What a visit waits for until the walk answers at once: a ring, and beside it what goes on. */
 #load {
   --share: 0;
   position: absolute;
   z-index: 4;
   left: 50%;
   bottom: calc(var(--foot, 90px) + 14px);
-  width: min(190px, 70%);
-  color: #f7f5ee;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  padding: 9px 14px 6px;
-  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: max-content;
+  max-width: 88%;
+  box-sizing: border-box;
+  padding: 8px 18px 8px 9px;
+  border-radius: 24px;
   background: #101720d0;
+  color: #f7f5ee;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   transform: translateX(-50%);
   pointer-events: none;
 }
 #load[hidden],
-main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden]), #guide:not([hidden])) #load {
+main:not(.waiting):has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden]), #guide:not([hidden])) #load {
   display: none;
 }
 .waiting #load {
   bottom: max(9%, env(safe-area-inset-bottom) + 24px);
-  width: min(420px, 80%);
-  font-size: 15px;
 }
 #load i {
-  display: block;
   position: relative;
-  height: 3px;
-  margin-bottom: 7px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: #63747f;
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+#load i::before,
+#load i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 4.5px), #000 calc(100% - 4px));
+  mask: radial-gradient(closest-side, #0000 calc(100% - 4.5px), #000 calc(100% - 4px));
 }
 #load i::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--gold);
-  transform: scaleX(var(--share));
-  transform-origin: left;
-  transition: transform 0.3s;
+  background: conic-gradient(var(--gold) calc(var(--share) * 1turn), #63747f 0);
 }
-/* All is there and nothing to count yet. The compositor moves this also while the page is busy. */
-#load.busy i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #fff0, #fffc, #fff0) no-repeat;
+/* The compositor moves this also while the page is busy. */
+#load i::after {
+  background: conic-gradient(#fff0 70%, #fffc);
   animation: loadBusy 1.4s linear infinite;
 }
 @keyframes loadBusy {
   from {
-    transform: translateX(-100%);
+    transform: rotate(0turn);
   }
   to {
-    transform: translateX(100%);
+    transform: rotate(1turn);
   }
 }
 @keyframes loadPulse {
@@ -1694,11 +1693,10 @@ main:has(.hud[hidden], #survey:not([hidden]), #cab:not([hidden]), #guide:not([hi
 }
 @media (prefers-reduced-motion: reduce) {
   #entry,
-  .hud,
-  #load i::before {
+  .hud {
     transition: none;
   }
-  #load.busy i::after {
+  #load i::after {
     background: #fff8;
     animation: loadPulse 2.4s ease-in-out infinite;
   }
