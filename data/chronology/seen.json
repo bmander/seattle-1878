@@ -159,7 +159,7 @@
 "GV": {"there": ["LC0018", "UN0002", "PK0251", "UN0364", "LH0019", "S872"], "note": "The house with the deck on its roof is in front, the house at Pike and Fourth behind it."},
 "IQ": {"there": ["LK0011", "LK0012", "LK0013", "LK0014", "LK0015", "LK0006", "XA0005", "XA0020", "XA0021", "XA0022", "XA0023"], "not yet": ["LK0010", "LK0016", "LK0017"], "note": "The roofs of Front Street. The hall at the right in front is the Masonic Hall."},
 "IM": {"there": ["PK0616", "PK0647", "PK0650", "PK0921", "S846"], "not yet": ["LH0008"], "note": "The first Central School is gone. The Clayton House PK0461 is not there either, which the map of 1888 has."},
-"IN": {"there": ["LH0007", "S1243", "S1244", "UN0496", "UN0505", "UN0538", "UN0546"]},
+"IN": {"there": ["LH0007", "LH0020", "UN0496", "UN0505", "UN0529", "UN0534", "UN0538", "UN0546", "UN0690", "UN0692", "UN0706", "UN0708", "UN0721", "VZ0007", "VZ0008", "FH0376", "FH0391"], "not yet": ["UN0701"]},
 "CY": {"there": ["LC0005", "LX0002", "LX0003", "LX0004", "LB0036", "LC0008", "LH0025", "PK0502", "UN0001", "UN0173", "PK0648", "VY0001", "VY0003", "VY0005", "VY0006", "VY0007", "VY0008", "VY0009", "VY0013", "VY0014", "VY0019", "VY0025", "VY0026", "VY0028"], "gone": ["LH0029", "LC0018", "S691", "S690", "UN0196", "UN0341", "UN0363", "PK0902"], "note": "The signs name the Plaza House and the Abbott. The long back of the engine house has taken the place of the short one. Bare ground lies between Union Street and Plymouth Church, where the Federal Building was begun by June 1904."},
 "GE": {"there": ["PK0418", "PK0357", "PK0161", "PK0324", "PK0336"], "note": "The whole plate of which DD is the left part."},
 "GF": {"there": ["PK0418"]},
