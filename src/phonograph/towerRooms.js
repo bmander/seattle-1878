@@ -5,7 +5,8 @@ import { balustrade, frame, leaf, lining, newel, piece, plaster, side, toned, WO
 import { bracketed, clockHands, cradle, crate, cushion, dial, drawers, framed, hatBox, hats, mirror, oilLamp, set, spyglass, vase, wheel } from "./furnish.js";
 import { boarded, corners, curtains, deck, flight, fronted, pane, papered, sash, skirting, spandrel } from "./joinery.js";
 import { sheets } from "./surfaces.js";
-import { arch, attic, bellAt, bench, boards, chest, flights, front, gate, hall, hatch, hatStand, high, lamps, landing, levels, oculus, parlour, rows, telescope, tower, upper, windows } from "./towerPlan.js";
+import { arch, attic, bellAt, bench, boards, chest, flights, front, gate, hall, hatch, hatStand, high, lamps, landing, levels, oculus, parlour, rows, tower, upper, windows } from "./towerPlan.js";
+import { ABOVE, pivot } from "./sighting.js";
 import { when } from "../time.js";
 // The rooms on the way up: the hall behind the front door, the landing over it, the attic, the
 // inside of the tower and the little room under its bell. The parlour is in parlour.js. All of
@@ -256,11 +257,14 @@ export function buildTower(kit) {
   toned(b, 0.8, () => piece(b, WOOD, seat.put, [0, sw], [0, t1 - t0], [z + 0.32, z + 0.35]));
   for (let i = 0; i < 2; i++) cushion(b, "plush", seat.put, [0.02 + (i * sw) / 2, (i + 1) * (sw / 2) - 0.01], [0.02, t1 - t0 - 0.01], [z + 0.345, z + 0.43], { square: 0.16 });
   cushion(b, "moss", (x, y, h) => seat.put(x, y + (h - z) * -0.3, h), [sw - 0.42, sw - 0.05], [0.18, 0.29], [z + 0.42, z + 0.75], { square: 0.3 });
-  const eye = set([(telescope[0] + telescope[1]) / 2 - 0.09, (telescope[2] + telescope[3]) / 2, z], 2);
-  spyglass(b, eye, 1.3, -0.07);
+  // stargazing.js turns its tube.
+  const tube = lining(), node = kit.pivot(...pivot, kit.moving());
+  spyglass(b, tube, set([pivot[0], pivot[1], z], 2), pivot[2] - z, ABOVE);
+  kit.add(tube, "Telescope", node);
   sheet.face("rug", [[X(-0.55), Y(-0.95), z + 0.005], [X(1.3), Y(-0.95), z + 0.005], [X(1.3), Y(0.4), z + 0.005], [X(-0.55), Y(0.4), z + 0.005]], [[0, 0], [0, 1], [1, 1], [1, 0]]);
   for (const i of [3, 5]) bracketed(b, o, lamps[i].slice(0, 3), X(P) - lamps[i][0]);
   kit.add(b, "Tower"), kit.clear(o, "Glass of the tower"), sheet.done("Tower");
+  return { telescope: node };
 }
 
 // --- The little room under the bell. ---

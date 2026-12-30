@@ -80,14 +80,18 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
     return true;
   }
 
-  // --- Coming to the machine, and going away from it. The record plays on. ---
-  // By a link or a click one is there at once.
-  function go() {
-    if (pose.photo || !stands()) return;
+  // The whole house at once, for whoever comes by a link.
+  function raise() {
     model ??= towerModel(viewer.scene, api.invalidate, floors.doors);
     while (model.grow());
     restock();
     model.show(machine, clock, 1, there);
+  }
+  // --- Coming to the machine, and going away from it. The record plays on. ---
+  // By a link or a click one is there at once.
+  function go() {
+    if (pose.photo || !stands()) return;
+    raise();
     api.still();
     api.fly();
     Object.assign(pose, { x: home[0], y: home[1], z: FLOOR + stand.at[2], yaw: angle + Math.PI / 2 + stand.turn, pitch: stand.pitch });
@@ -208,7 +212,7 @@ export function listening({ viewer, terrain, pose, canvas, reducedMotion, sound,
   }
 
   return {
-    machine, go, leave, key, stands, extend: floors.extend,
+    machine, go, raise, leave, key, stands, extend: floors.extend,
     get model() { return model; },
     get aboard() { return at; },
     get lively() { return near && !viewer.software; },

@@ -3,25 +3,42 @@
 // rises to the east. python3 -m seattle.tools.moon makes it. The moon always turns the same side
 // to us. Its rocking by some degrees, the libration, is left out.
 import * as T from "three";
+import { picture } from "./bytes.js";
 import { MOON_SIZE } from "./daylight.js";
+import { MOON_CLOSE } from "./files.js";
 import { developedGLSL, iris } from "./iris.js";
 
 // Until the picture has come the moon is evenly grey and smooth.
 const plain = new T.DataTexture(new Uint8Array([190, 190, 190, 255, 128, 128, 128, 255]), 2, 1);
 plain.needsUpdate = true;
+let asked = null;
 export const moon = {
-  uniforms: { moonMap: { value: plain }, ...iris.uniforms },
-  // bitmap: the picture. Its first row is the north.
-  show(bitmap) {
+  uniforms: { moonMap: { value: plain }, moonFine: { value: 1 }, ...iris.uniforms },
+  // bitmap: the picture. Its first row is the north. fine: how many times as large it is as SIZE says.
+  show(bitmap, fine = 1) {
+    // The small one may come after the large one.
+    if (fine < this.uniforms.moonFine.value) return;
     const map = new T.Texture(bitmap);
     map.flipY = false;
     map.needsUpdate = true;
+    this.uniforms.moonMap.value.dispose();
     this.uniforms.moonMap.value = map;
+    this.uniforms.moonFine.value = fine;
+  },
+  // Fetches the large picture for the telescope, once. Without it the small one stays.
+  near(done) {
+    asked ??= picture(MOON_CLOSE).then((face) => { this.show(face, CLOSE); done?.(); }).catch((error) => {
+      console.warn("The moon stays small:", error);
+      asked = null;
+    });
+    return asked;
   },
 };
 
 // The side of a square and the radius of the moon in it, in pixels, as in moon.py.
 export const SIZE = 256, DISC = 124;
+// So many times as large is the picture for the telescope.
+export const CLOSE = 4;
 // The slope that the second square shows as white. Black is as much downhill, and grey is level.
 export const SLOPES = 0.35;
 // How much steeper than they are the slopes are drawn, so that the craters show from so far away.
@@ -30,6 +47,7 @@ export const moonGLSL = developedGLSL + `
 uniform float opening;
 uniform mat3 heaven;
 uniform sampler2D moonMap;
+uniform float moonFine;
 uniform vec3 moonWay;
 uniform vec2 moonFace;
 // The sky with the moon before it. v is a direction, and still is 1 unless the days run past.
@@ -53,7 +71,7 @@ vec3 moonOn(vec3 col,vec3 v,float still){
   vec2 to=normalize(vec2(dot(sunWay,right),dot(sunWay,up))+vec2(1e-6,0.))*sqrt(max(0.,1.-back*back));
   vec2 uv=vec2(.25,.5)+at*vec2(${DISC / SIZE / 2},${-DISC / SIZE});
   // Somewhat sharper than one point of the picture for one of the screen.
-  float lod=max(0.,log2(wide*${0.6 * DISC}));
+  float lod=max(0.,log2(wide*moonFine*${0.6 * DISC}));
   float pale=textureLod(moonMap,uv,lod).r,rise=(textureLod(moonMap,uv+vec2(.5,0.),lod).r-${128 / 255})*${2 * RELIEF * SLOPES};
   // Ground that rises to the east looks west. Low light shows that, and high light hides it.
   vec3 n=normalize(vec3(at,z)-rise*vec3(max(.05,z),0.,-at.x));
