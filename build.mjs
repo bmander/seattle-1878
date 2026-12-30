@@ -31,7 +31,7 @@ import { address } from "./src/bytes.js";
 import { lives } from "./src/lives.js";
 import { meshFiles, packTown } from "./src/pack.mjs";
 import { unpack as unpackTables } from "./src/tables.js";
-import { FIRST, MILLED, REBUILT } from "./src/years.js";
+import { FIRST, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
 import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, HARRIS, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
@@ -291,7 +291,7 @@ write(dir + "copyright.html", copyright(read("docs/copyright.md", "utf8"), read(
 // more. The first picture of the walk waits for some, and the rest comes after those.
 {
   const { at: [x, y], look: [yaw] } = threshold;
-  const mill = without("src/mill/order.js"), town1893 = without("src/later/all.js");
+  const town1893 = without("src/later/all.js");
   // Servers pack scripts on the way. The viewer counts with all that it cannot start without.
   const sent = (rows) => rows.map(([file, ...when]) => {
     const name = file.split("?")[0];
@@ -309,9 +309,8 @@ write(dir + "copyright.html", copyright(read("docs/copyright.md", "utf8"), read(
       ...[...LATER_FILES, knownFile(streets.known)].map((f) => [f, FROM]),
       ...tilesFrom(town, { x, y, yaw }).map(({ id, from, until }) => [tileFile(id), Math.max(FIRST, from), 1, ...until < Infinity ? [until] : []]),
       ...streetsFrom(streets.squares, SQUARE, [x, y]).map((name) => [streetFile(name, streets.version), FROM, 1]),
-      // What both need is listed once.
-      ...mill.map((file) => [file, MILLED[0], ...town1893.includes(file) ? [] : [0, MILLED[1]]]),
-      ...town1893.filter((file) => !mill.includes(file)).map((file) => [file, FROM]),
+      // The mill and the engines come when somebody is near, like all other insides.
+      ...town1893.map((file) => [file, FROM]),
     ]),
   };
   // The photograph of the opening: a small one for the page itself, and a sharp one.

@@ -62,12 +62,13 @@ export function lagged(sh, points, r, { bend = 0.16, seam = [0, 0, -1], every = 
   return sh;
 }
 
-export function engine(f, kit, q) {
+export function* engine(f, kit, q) {
   const { s0, l0, z, side, k, bore, stroke, rod, cyl: [c0, c1], chest, ecc, bearings, wheel, floor = 0, bed, edge = 0.44 * q.k, gov, valve, paint, trim } = q;
   const arm = stroke / 2, Y = (y) => l0 + side * y, YY = (a, b) => order(Y(a), Y(b)), lag = bore / 2 + 0.085 * k, mid = (c0 + c1) / 2, shaft = 0.085 * k, R = arm + 0.13 * k;
   const out = [0, -side, 0], into = [0, side, 0], slide = 0.165 * k, throwE = 0.055 * k, sheave = shaft + throwE + 0.03 * k, stemAt = c0 - 0.62 * k - 0.05, reach = stemAt - s0;
   const pinBack = s0 + rod - arm, pinAhead = s0 + rod + arm;
 
+  yield;
   // --- What stands still and shows from afar. ---
   let b = bench();
   // Bed of cast iron on two sleepers, a box with ribs, open where the crank goes round.
@@ -82,6 +83,7 @@ export function engine(f, kit, q) {
   for (const s of [s0 - 0.2 * k, s0 + 1.5 * k, c0 + 0.1 * k, c1 - 0.1 * k]) for (const y of sleepers) timber(b, about(s, 0.15), about(Y((y[0] + y[1]) / 2), 0.15), [DECK, floor - 0.02], "floor");
   for (const s of [s0 - 0.2 * k, c1 - 0.1 * k]) timber(b, about(s, 0.12), YY(-0.5 * k, 0.62 * k), [DECK + 0.02, DECK + 0.3], "floor");
   b.shade = 1;
+  yield;
   // Cylinder: flanges, feet, the chest beside it.
   b.turned("cast", [c0, l0, z], [c1, l0, z], [[0.03, lag - 0.02], [0.97, lag - 0.02]], 36);
   for (const [s, w] of [[c0, -1], [c1, 1]]) {
@@ -96,12 +98,14 @@ export function engine(f, kit, q) {
     b.cut(paint, "s", about(m, 0.05 * k), [...f0.map(([y, h]) => [Y(y), h]), ...saddle, ...[...f0].reverse().map(([y, h]) => [Y(-y), h])], { bevel: 0.006 * k });
     skirt(b, paint, "z", bed - 0.002, 1, rounded([[m - 0.085 * k, Y(-0.29 * k)], [m + 0.085 * k, Y(-0.29 * k)], [m + 0.085 * k, Y(0.29 * k)], [m - 0.085 * k, Y(0.29 * k)]], 0.03 * k, 3), scaled([[0, 0], [0, 0.022], [-0.006, 0.028], [-0.024, 0.03]]));
   }
+  yield;
   // The chest is a casting of its own, bolted to the side. Its flange is planed.
   const [a0, a1] = chest.s, [h0, h1] = chest.z, [n0, n1] = chest.y, face = Y(n1), thick = n1 - n0, box = rounded([[a0, h0], [a1, h0], [a1, h1], [a0, h1]], 0.035 * k, 4);
   skirt(b, paint, "l", Y(n0), side, box, [[0.012 * k, -0.03 * k], [0.012 * k, 0.02 * k], [0, 0.032 * k], [-0.012 * k, 0.055 * k], [-0.012 * k, thick - 0.02 * k], [0, thick], [0.01 * k, thick + 0.006 * k], [0.01 * k, thick + 0.0295 * k]], false);
   // Ports at both ends lead from the chest into the cylinder.
   for (const x of [a0 + 0.12 * k, a1 - 0.12 * k]) b.block(paint, about(x, 0.075 * k), YY(bore / 2 + 0.02 * k, n0), about(z, 0.13 * k), 0.02 * k);
   f.put(b, q.id + "Bed");
+  yield;
   // Stuffing box, guides and what carries them.
   b = bench();
   b.turned(paint, [c0 - 0.045 * k, l0, z], [c0 - 0.115 * k, l0, z], [[0, 0.15 * k], [0.15, 0.118 * k], [0.4, 0.1 * k], [0.8, 0.098 * k], [0.8, 0.104 * k], [1, 0.104 * k]], 28, 3);
@@ -121,6 +125,7 @@ export function engine(f, kit, q) {
     // Lugs of the cylinder cover carry the ends.
     b.cut(paint, "l", about(l0, 0.052 * k), [[c0 - 0.044 * k, z + w * (slide + 0.05 * k)], [g1 - 0.12 * k, z + w * (slide + 0.05 * k)], [g1 - 0.12 * k, z + w * (slide + 0.066 * k)], [g1 - 0.05 * k, z + w * (slide + 0.085 * k)], [c0 - 0.044 * k, z + w * (slide + 0.105 * k)]], { bevel: 0.006 * k });
   }
+  yield;
   const gates = [g0 + 0.03 * k, (g0 + g1) / 2 + 0.02 * k];
   for (const s of gates) {
     // Arched frames, through which crosshead and rod pass: a web with a rib all round.
@@ -133,6 +138,7 @@ export function engine(f, kit, q) {
     skirt(b, paint, "z", bed - 0.002, 1, rounded([[s - 0.05 * k, Y(-0.285 * k)], [s + 0.05 * k, Y(-0.285 * k)], [s + 0.05 * k, Y(0.285 * k)], [s - 0.05 * k, Y(0.285 * k)]], 0.022 * k, 3), scaled([[0, 0], [0, 0.016], [-0.005, 0.021], [-0.018, 0.023]]));
     for (const w of both) b.block(paint, about(s, 0.036 * k), about(l0, 0.07 * k), order(z + w * (slide + 0.049 * k), z + w * (h + 0.022 * k)), 0.005 * k);
   }
+  yield;
   pedestal(b, paint, [s0, Y(bearings[0]), z], shaft, 0.2 * k, bed - 0.002, true, true);
   timber(b, about(s0, 0.4 * k), about(Y(bearings[1]), 0.17 * k), [floor - 0.02, z - 0.35 * k], "floor");
   b.shade = 0.8;
@@ -156,6 +162,7 @@ export function engine(f, kit, q) {
   for (const s of straps) band(b, "brass", s, [l0, z], lag + 0.001, 0.036 * k + 0.004, 0.004);
   f.put(b, q.id + "Lagging");
 
+  yield;
   // --- What turns: shaft, crank disc and the great wheel. ---
   b = bench([s0, l0, z]);
   b.turned("bright", [s0, Y(0.08 * k), z], [s0, Y(bearings[1] + 0.2 * k), z], [[0, shaft], [0.985, shaft], [1, shaft - 0.008 * k]], 32, 3);
@@ -245,6 +252,7 @@ export function engine(f, kit, q) {
     f.fine.push(onShaft(c, q.id + "RimBolts", rim));
   });
 
+  yield;
   // --- Connecting rod, crosshead and piston rod. ---
   b = bench([s0, l0, z]);
   b.turned("steel", [s0 + 0.2 * k, l0, z], [s0 + rod - 0.13 * k, l0, z], [[0, 0.05 * k], [0.02, 0.05 * k], [0.04, 0.043 * k], [0.06, 0.046 * k], [0.36, 0.057 * k], [0.7, 0.047 * k], [0.94, 0.038 * k], [0.965, 0.036 * k], [0.985, 0.042 * k], [1, 0.042 * k]], 24, 1);
@@ -300,6 +308,7 @@ export function engine(f, kit, q) {
   b.rod("steel", [pin + 0.2 * k, l0, z], [pin + (c0 - s0) - (rod - arm) + 0.08 * k, l0, z], 0.033 * k, 0.033 * k, 24);
   const head = f.put(b, q.id + "Crosshead");
 
+  yield;
   // --- Valve gear: strap and rod of the eccentric, and the valve rod in its guide. ---
   b = bench([s0, l0, z]);
   const ye = Y(ecc);
@@ -409,6 +418,7 @@ export function engine(f, kit, q) {
     return c;
   });
 
+  yield;
   // --- Steam: governor, stop valve, oiler, drains, exhaust. ---
   const gy = Y(gov.y), top = chest.z[1], [gs, gz] = [gov.s, gov.z], sk = gov.k;
   f.later(q.id + "Steam", () => {
@@ -519,6 +529,7 @@ export function engine(f, kit, q) {
   for (const x of [c0 + 0.09 * k, c1 - 0.09 * k]) link.block("worn", about(x, 0.009), about(cy, 0.012), [cz - 0.035 * k, cz + 0.012], 0.002);
   const pull = f.put(link, q.id + "CocksRod");
 
+  yield;
   // --- What is left after a wreck. Made when it happens. ---
   const ruins = {};
   let piston = null;

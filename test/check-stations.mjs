@@ -8,6 +8,7 @@ import { stations as mill } from "../src/mill/millPlan.js";
 import { stations as power } from "../src/power/powerPlan.js";
 import { stations as exchange } from "../src/exchange/exchangePlan.js";
 import { AWAY, NEAR, atLevers, clearPanel, keyboard, offers, reach, showPanel } from "../src/machinery/post.js";
+import { until } from "../src/spare.js";
 import { when } from "../src/time.js";
 import { workplaces } from "../src/workplaces.js";
 import "./kit/page.mjs";
@@ -106,6 +107,15 @@ await check("through the mill on foot", async () => {
   const walk = (a, b, z, yaw = 0) => { Object.assign(pose, { x: ox + a * c - b * s, y: oy + a * s + b * c, z, yaw: angle + yaw }); for (let i = 0; i < 30; i++) hands.step(1 / 30, (now += 500)); };
   const [saw, edger] = ["saw", "edger"].map((id) => mill.find((q) => q.id === id)), { FLOOR } = await import("../src/mill/millPlan.js");
   const to = ({ at: [a, b, z], look }) => walk(a, b, z + FLOOR, look[0]), shows = () => (nodes.cab.hidden ? null : hands.aboard?.id);
+  // The machines are drawn for those who come near, and are at work whether they are drawn or not.
+  const { mill: works } = hands;
+  walk(-600, 0, FLOOR);
+  assert(!hands.model && works.main.turns > 0, "nobody draws them for one so far off");
+  walk(-250, 0, FLOOR);
+  await until(() => hands.model, 20000);
+  assert(!hands.model.group.visible, "but they are made before one can see them");
+  for (let i = 0; i < 500 && !hands.model.ready; i++) walk(26, 3, FLOOR);
+  assert(hands.model.ready && hands.model.group.visible && hands.mill === works);
   walk(26, 3, FLOOR);
   assert.equal(shows(), null, "between two places there is nothing to work at");
   to(saw);
@@ -125,5 +135,38 @@ await check("through the mill on foot", async () => {
   assert.equal(shows(), null);
   assert(hands.mill.crew.saw, "out of the mill, and the crew has it again");
   assert.equal(zooms, 0);
+});
+await check("a link to a place of the mill waits for the machines", async () => {
+  when.set(1878.5);
+  const city = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), { working } = await import("../src/mill/working.js");
+  const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0 }, sound = new Proxy(() => sound, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : sound), apply: () => sound });
+  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {} }, city, terrain: () => ({ valid: () => false, height: () => NaN }), pose, canvas, reducedMotion: { matches: false }, sound,
+    api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() {}, rotate() {} } });
+  await hands.show("saw");
+  assert(hands.model.ready && hands.aboard?.id === "saw" && hypot(pose.x - city.waterfront.origin[0], pose.y - city.waterfront.origin[1]) < 80);
+  hands.leave();
+});
+await check("a link to an engine waits for her cab", async () => {
+  when.set(1878.5);
+  const city = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), { driving } = await import("../src/engines/driving.js");
+  const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0, zoom: 1 }, terrain = { vehicles: (x) => x === 1 }, ground = { valid: () => true, height: () => 5 };
+  const viewer = { scene: new T.Scene(), software: true, terrain, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => true, headlight() {} };
+  const cabs = driving({ viewer, city, terrain: () => ground, pose, canvas, reducedMotion: { matches: true }, sound: () => null,
+    api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() {}, rotate() {}, stand() {} } });
+  cabs.step(0.05, 1000);
+  assert(cabs.town.list.every((t) => !t.model.cab && !t.coming), "nobody is near any of them");
+  assert(terrain.vehicles(1, 0), "what else stands in one's way still does");
+  const { loco } = cabs.town.find("denny"), s = loco.s, wait = cabs.show("denny");
+  assert(!cabs.aboard);
+  await wait;
+  assert.equal(cabs.aboard, cabs.town.find("denny"));
+  assert(cabs.aboard.model.cab && cabs.aboard.loco === loco && loco.s === s && hypot(pose.x - 5000, pose.y - 5000) > 1000);
+  cabs.step(0.05, 2000);
+  cabs.leave(true);
+  // Whoever is somewhere else by then is not called back.
+  const other = cabs.show("bode");
+  cabs.leave(true);
+  await other;
+  assert(!cabs.aboard && cabs.town.find("bode").model.cab);
 });
 finish("The places");
