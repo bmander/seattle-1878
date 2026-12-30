@@ -102,6 +102,7 @@ let viewer,
   running = false,
   grown = false,
   raised = false, // whether the town of 1878 stands
+  furnished = false, // whether the engines and all else are there that follow the first picture
   looks = 0, // how often the walk has gone over what it needs around the eye
   watch;
 // The steps of the size in motion, see pace.js. A ride begins at the full size of
@@ -710,8 +711,8 @@ function wire() {
   };
   if (params.get("ui") === "0") ui();
 }
-// Long work. Once the walk shows it goes on between the pictures. Before that it leaves the page a moment now and then, for the bar.
-const pause = () => new Promise((done) => setTimeout(done));
+// Long work. Once the walk shows it goes on between the pictures. Before that it leaves the page a moment now and then, for the words of the entry.
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 async function made(work) {
   if (shown) return spare.through(work, { urgent: true });
   for (;; await pause()) {
@@ -726,28 +727,44 @@ function reveal() {
   entry?.shows(canvas, keys);
   queueView();
 }
+const PATIENCE = 5000, STOP = 200, CALM = 5; // Milliseconds, and looks at the clock.
+// Until the page has answered for half a second without a stop. Where each picture takes long, as
+// without a graphics card, it never does, and nobody waits for that for ever.
+async function quiet() {
+  const end = performance.now() + PATIENCE;
+  for (let calm = 0, last = performance.now(); calm < CALM && last < end;) {
+    await pause(100);
+    const now = performance.now();
+    calm = now - last < STOP ? calm + 1 : 0;
+    last = now;
+  }
+}
 // The rest comes before one's eyes, the nearest first, in short slices between the pictures.
-// The entry hears how far it is, and in the end that all stands.
+// The entry hears what goes on, and in the end that the walk answers at once: all stands, the
+// engines are there, the card has its shaders and the page stands still for nothing any more.
 async function arrive() {
-  const next = () => new Promise((done) => setTimeout(done, 100)), end = performance.now() + 180000;
+  const end = performance.now() + 180000;
   // Without a graphics card pictures are few, and each leaves more time.
   spare.share = viewer.software ? 160 : 8;
-  let looked = looks, most = 1;
-  for (let calm = 0; calm < 2 && performance.now() < end; await next()) {
+  let looked = looks;
+  for (let calm = 0; calm < 2 && performance.now() < end; await pause(100)) {
     const town = when.goal < FROM ? null : later, left = streamer.stats.waiting + (town?.left(Infinity) ?? 0), there = grown && raised && burnt.settled && !left && (town?.settled(Infinity) ?? true);
-    if (grown) entry?.built(1 - left / (most = Math.max(most, left)));
+    const ready = there && viewer.ready();
+    entry?.town({ raised, grown, furnished, ready, left });
     // Ships and cars are made with the next picture, so there has to be one.
     if (grown && !there && !left) invalidate();
     // It counts that nothing is missing after another look.
-    if (!there) calm = 0;
+    if (!furnished || !ready) calm = 0;
     else if (!dirty || looks > looked) calm++;
     looked = looks;
   }
   spare.share = viewer.software ? 40 : undefined;
+  entry?.doing("rest");
+  // Some hundredths of a second at once, which no picture has while the town is being built.
+  await Promise.race([sounds.start(), pause(PATIENCE)]);
+  await quiet();
   document.querySelector("main").classList.remove("building");
   entry?.done();
-  // Some hundredths of a second at once, which no picture has while the town is being built.
-  sounds.start();
 }
 // The town with all its parts, ready for the scene.
 function* wholeTown(base, gone) {
@@ -812,6 +829,7 @@ async function init() {
   // A photograph from before REBUILT and a list of photographs look at the town of earlier
   // years, and a fit of one's own goes by the corners of all of it.
   if (city.fitGeometry || params.get("spot") === "1" || params.has("photo") && !(city.cameras?.[params.get("photo").toUpperCase()]?.best >= REBUILT)) back = true;
+  entry?.doing("ground");
   viewer = await made(createViewer(canvas, painted, grounds, shore, ranges, probe, roads, slope, city, flats, point));
   const district=city.place.millPhases;
   Object.assign(pose,millSettings(params,district));
@@ -819,6 +837,7 @@ async function init() {
   $("millGrade").value=pose.lowGrade?"low":"high";
   // The walk begins with the ground of the town and what is on it for good. Of the houses most
   // follow, see furnish() below.
+  entry?.doing("houses");
   block = await made(wholeTown(base, null));
   viewer.scene.add(block.group);
   const dawn = async () => {
@@ -1080,6 +1099,7 @@ async function init() {
   // The town of 1878, in the order in which one misses it, and then the engines. Each part joins
   // the scene when the card has its programs, or the next picture would wait for them.
   async function furnish() {
+    entry?.says("Finishing the houses of 1878");
     if (!viewer.first) {
       await dawn();
       terrains.clear();
@@ -1098,6 +1118,7 @@ async function init() {
     invalidate();
   }
   async function ride() {
+    entry?.says("Readying the engines");
     await made(engines());
     const railway = workplaces.open("railway", driving(driver));
     workplaces.opened();
@@ -1141,21 +1162,27 @@ async function init() {
     lead();
     if (entry && leadsLater()) await more();
   }
-  await until(viewer.ready, SHADERS);
+  await until(() => (entry?.card(viewer.left()), viewer.ready()), SHADERS);
   last = performance.now();
   // Here the first live picture is possible, of the sky, the ground, the water and the hills.
   frame(last);
   reveal();
   viewer.rest();
   arrive();
-  if (!raised) {
-    await pause();
-    await furnish();
-    // Of a later year one sees the streets and houses, and hardly the engines.
-    if (when.goal < FROM) await ride().then(more);
-    else await more().then(ride);
-  } else if (!grown) more();
-  sight();
+  try {
+    if (!raised) {
+      await pause();
+      await furnish();
+      // Of a later year one sees the streets and houses, and hardly the engines.
+      if (when.goal < FROM) await ride().then(more);
+      else await more().then(ride);
+    } else if (!grown) await more();
+    entry?.says("Matching the photographs");
+    await sight();
+  } finally {
+    entry?.says("card");
+    furnished = true; // Nobody waits for what did not come.
+  }
 }
 // Links to something that stands, hangs or runs in the town.
 const LEADS = ["photo", "spot", "map", "site", "engine", "station", "car", "outline", "mark"];
@@ -1163,6 +1190,7 @@ const leadsLater = () => !params.has("photo") && (params.has("car") || params.ha
 // Ground, houses and all that floats and rolls after 1878. build.mjs sees whether they are there.
 async function grow() {
   if (!LATER) return;
+  entry?.says(when.goal < FROM ? "Planning the town after 1878" : `Planning the town of ${Math.floor(when.goal)}`);
   const earth = await import("./later/all.js"), old = terrain.raw;
   // These come while the town is being made.
   const ships = earth.records(), boats = earth.ferries().catch((error) => console.warn("No ferries", error)), cars = earth.streetcars().catch((error) => console.warn("No street cars", error));
@@ -1193,6 +1221,7 @@ async function grow() {
   fleet.settle();
   // Its shaders have to be there before it shows. The next picture would wait for them.
   viewer.prepare();
+  entry?.says("card");
   await until(viewer.ready, SHADERS);
   later = viewer.later = earth.join(ground, town, fleet);
   terrains.clear();

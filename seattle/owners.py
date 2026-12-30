@@ -343,8 +343,14 @@ def packed(numbers):
     return np.stack([numbers[at], np.diff(np.r_[at, len(numbers)])], 1).ravel().tolist()
 
 
+# Fences in the ground of the campus that later photographs contradict: thing, inks, and the box that holds it
+RAILS = [('fence:campus:seneca', (20, 23), (-12.3, -45.3, 99.3, -44.7)), ('fence:campus:paddock', (4,), (33.7, -41.3, 77.3, -12.7))]
+
+
 def campus(town):
-    """Owners of the two meshes of the University in grounds.bin, which town.py does not bake."""
+    """Owners of the meshes of the University in grounds.bin, which town.py does not bake.
+
+    For a building the name of its tile, for the ground a number for each vertex."""
     import gzip
     import json
     raw = gzip.decompress((PUBLIC/'grounds.bin').read_bytes())
@@ -355,9 +361,15 @@ def campus(town):
         v = np.frombuffer(raw, 'u1', 10*n, end).reshape(10, n).astype(float)
         d = np.frombuffer(raw, 'u1', 4*k, end+10*n).reshape(4, k).T.copy().view('<i4').ravel()
         end += 10*n+4*k
-        if part['name'] == 'land':
-            continue
         xyz = (v[:6:2]+v[1:6:2]*256).T*part['step']+part['origin']
+        if part['name'] == 'land':
+            own = np.zeros(n, int)
+            for key, ink, (x0, y0, x1, y1) in RAILS:
+                x, y, _ = xyz.T
+                rail = np.isin(v[6], ink) & (x > x0) & (x < x1) & (y > y0) & (y < y1)
+                own[rail] = town.thing(key, *xyz[rail].mean(0)[:2])
+            out['land'] = own
+            continue
         name = 'campus '+part['name']
         town.tile(name, np.c_[xyz, v[6:].T], np.cumsum(d), [(0, None)])
         out[part['name']] = name
@@ -394,6 +406,6 @@ def assign(t, sites, early):
     signs = {name: [town.number.get(t.owners.boards.get((name, n))) or town.place(s[1], s[2], reach=8) for n, s in enumerate(d[2])] for name, d in t.bins.items() if d[2]}
     info = dict(owners=[k or '' for k in town.ids], things=town.table(), obstacleOwners=packed(spots),
                 rowOwners={name: packed([town.number.get(k, 0) for k in rows]) for name, rows in marks.lists.items()},
-                campusOwners={part: packed(vertices.pop(name)) for part, name in grounds.items()})
+                campusOwners={part: packed(vertices.pop(rows) if isinstance(rows, str) else rows) for part, rows in grounds.items()})
     print(len(town.ids)-1, 'owners,', len(town.things), 'of them things beside the buildings')
     return vertices, signs, info

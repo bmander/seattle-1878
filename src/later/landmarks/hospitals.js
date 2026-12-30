@@ -4,7 +4,6 @@
 // providence-hospital-1882: the first new house beside the older one, three floors in an
 //   L with a small tower. Plan off the Sanborn map of 1884. Its look is a guess after the
 //   later building, of which it became the north half.
-// providence-hospital-1887: both wings and the great tower. Plan off the map of 1888.
 // providence-hospital: longer wings at the back, map of 1893. The front follows two
 //   photographs in the Museum of History and Industry and two shown by Paul Dorpat, one
 //   of them from the south with the verandas. The colours follow a tinted lantern slide.
@@ -131,19 +130,6 @@ register("providence-hospital-1882", (raw) => raised(raw, 1.9, [-7, -21], [[-25.
 const annex = (kit, wall, rects) => {
   for (const [r, z] of rects) volume(kit, r, 0, z, { ...wall, storeys: 2, first: 3.4 }, { roof: "gable", ridge: r[2] - r[0] > r[3] - r[1] ? "across" : "in", rise: 2.4, trim });
 };
-register("providence-hospital-1887", (raw) => raised(raw, 1.9, [2, -22], [[-29.5, -19], [34.5, -19.5], [34.5, 10.5], [-29.5, 11]], (kit) => {
-  const { wall, range, dome, entrance, galleries } = kitOf(kit);
-  range([-29.5, -19, -19, 11], wall, ["front", "right", "back", "left"]);
-  range([24, -19.5, 32.4, 10.5], wall, ["front", "right", "back", "left"]);
-  range([-19, -17, 24, -0.5], { front: wall, back: wall }, ["front", "back"]);
-  dome(-12, -8.3, -19, -15.5);
-  dome(11.5, 15.2, -19, -15.5);
-  dome(-0.4, 4, -19.8, -14.8, true);
-  entrance(-0.4, 4, -19.8);
-  galleries(32.4, 34.5, -19.5, 10.5);
-  annex(kit, wall, [[[-16, 16, -3.5, 25], 6.6]]);
-  chimneys(kit, [[-24, 2], [-14, -6], [-5, -6], [8, -6], [18, -6], [28, 2]]);
-}));
 register("providence-hospital", (raw) => raised(raw, 1.9, [4, -22], [[-28, -18], [36.5, -19], [36.5, 26.5], [-28, 19.5]], (kit) => {
   const { wall, none, range, dome, entrance, galleries } = kitOf(kit);
   range([-28, -18, -16, 19.5], wall, ["front", "right", "back", "left"]);

@@ -305,7 +305,7 @@ function nearWood(stock, stand, material, scene) {
 
 // What the town is painted with. Its pictures and tables come later.
 export function* paint(canvas) {
-  const scene = new T.Scene(), { renderer, software, target, trial, send, fill, ready, rest } = easel(canvas, off("chip"));
+  const scene = new T.Scene(), { renderer, software, target, trial, send, fill, left, ready, rest } = easel(canvas, off("chip"));
   yield;
   const field = yield* streets();
   const material = new T.ShaderMaterial({
@@ -363,7 +363,7 @@ export function* paint(canvas) {
   const corners = batch(new Float32Array(9), new Uint8Array(12), new Uint32Array(3), material, new Uint16Array(3));
   send([corners, ...depths ? [new T.Mesh(corners.geometry, depths.look)] : []]);
   send([whole({ ...uniforms, capture: { value: trial.texture }, sceneDepth: { value: trial.depthTexture } }, finish)], { surface: null });
-  return { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms };
+  return { renderer, software, target, send, fill, left, ready, rest, scene, material, depths, pass, uniforms };
 }
 // A pass over the whole picture.
 const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
@@ -372,7 +372,7 @@ const whole = (uniforms, fragmentShader) => new T.Mesh(new T.PlaneGeometry(2, 2)
 }));
 // Makes the walk in steps for spare.js, so that the page goes on while it does.
 export function* createViewer(canvas, painted, campus, shore, ranges, probe, roads, slope, city, flats, point) {
-  const { renderer, software, target, send, fill, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
+  const { renderer, software, target, send, fill, left, ready, rest, scene, material, depths, pass, uniforms } = painted, strandBounds = city.strand.bounds;
   lives.load(city);
   felling.load(city);
   const camera = new T.PerspectiveCamera(45, 1, 0.25, 650);
@@ -674,6 +674,6 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   // view.streets are what there is of the streets around them.
   // calm: only the light has moved on, and the waves of a still picture stay where they are.
   // live and hurried are for the shadows: machines at work, and hours or years that run past.
-  const view = { live: false, hurried: false, calm: false, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, ready, rest, resize, scene, far, camera, renderer, terrain, software, first: null, streets: null, later: null };
+  const view = { live: false, hurried: false, calm: false, forest, headlight, material, aim, draw, fall, get falling() { return !!wetted; }, prepare, left, ready, rest, resize, scene, far, camera, renderer, terrain, software, first: null, streets: null, later: null };
   return view;
 }

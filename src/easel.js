@@ -37,6 +37,8 @@ export function easel(canvas, lowPower) {
   // Meshes whose corners the card does not have yet. A first picture would wait for all of them.
   const loads = [], loading = [], filled = new WeakSet();
   let busy = false, resting = false, patience = PATIENCE, asked = 0;
+  // How much the card still has to do.
+  const left = () => batches.length + loads.length + loading.length;
   const mark = () => {
     const sign = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
@@ -143,13 +145,13 @@ export function easel(canvas, lowPower) {
     else i++;
     while (loading.length && passed(loading[0])) loading.shift();
     while (loading.length < WIDE && loads.length && performance.now() < until) load();
-    busy = batches.length > 0 || loads.length > 0 || loading.length > 0;
+    busy = left() > 0;
     if (busy) setTimeout(step, OFTEN);
   }
   // Whether the card has done all of it, as far as the browser can tell. A picture before that
   // waits for the card, and the whole page with it.
   return {
-    renderer, software, target, trial, send, fill, ready: () => !batches.length && !loads.length && !loading.length,
+    renderer, software, target, trial, send, fill, left, ready: () => !left(),
     rest() {
       resting = true;
       for (const [meshes, surface] of idle.splice(0)) send(meshes, { surface, wait: true });
