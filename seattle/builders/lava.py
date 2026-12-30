@@ -246,8 +246,9 @@ def build(t,frame,register,barrier,cp,glass,entry,lettering):
 
 def yard(t,frame,barrier):
  B,L=t.box,t.pole
- # Loose shafts, wheel and cart boxes in the wheelwright's yard in P.
- for u,v,yaw,bed in [(92.22,-132.2,-.65,True),(92.04,-114.92,.42,False),(100.63,-72.5,-.2,True),(94.85,-55.6,.06,True)]:
+ # Loose shafts, wheel and cart boxes in the wheelwright's yard in P. Their places are
+ # guesses. They stand at the sides of South Second and leave the roadway open.
+ for u,v,yaw,bed in [(92.22,-132.2,-.65,True),(92.04,-114.92,.42,False),(107.4,-72.5,-.2,True),(93.2,-55.6,.06,True)]:
   x,y=frame(u,v,yaw,1)
   z=-51.52
   barrier(x,y,1.89,2.56)
@@ -268,7 +269,7 @@ def yard(t,frame,barrier):
   if bed:
    B(16,x,y,z+.69,1.47,2.44,.126)
    B(13,x,y+1.16,z+.8,1.44,.065,.55)
- x,y=frame(104.92,-83.15,-1.335,1)
+ x,y=frame(107.4,-62,-.12,1)
  barrier(x,y,2.35,6.57)
  rng=Random(73)
  for i in range(6):
