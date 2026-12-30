@@ -168,7 +168,7 @@ the records side by side.
     {"id": "C-first-hill", "kind": "cleared", "outline": […], …}
 
 Kinds: street (surface plank, dirt, brick, path), deck, rail (`gauge` standard, narrow, cable,
-electric), wall, fill, yard, fence, board fence, growth, cleared, water, pole line. `level` is a number, or a list with one
+electric), turntable, wall, fill, yard, fence, board fence, growth, cleared, water, pole line. `level` is a number, or a list with one
 height for each point of the line. Without it the thing lies on the ground. A yard is cut and
 filled to its `level`, and its `bank` says how many metres its slopes run for each metre of height. A street with a
 `level` is only filled, and goes over ground that stands above it. With a `bank` it is cut to its level too, and earth slopes up from its
@@ -179,6 +179,8 @@ level, and returns to the old ground over the last `fade` metres inside its outl
 and stumps inside its outline. A `growth` has a
 `style`, tree or shrub, and `plants`, a list of [x, y, height]. A street with `trestle` is open
 underneath and gets a rail, all of it or, with two numbers, from where to where in metres along its line. One with `crossings` false has no planks from its walks over the streets that it meets. One with `rail`, from where to where in metres along its line, has two rails on posts there, along each edge that stands half a metre or more above the lots. A deck with `stairs` is one flight between its two levels. `unpaved`, from where to where in metres along the line, is a stretch of earth in a planked street, between two points of the line. `paved` is a list of what was laid on a street later, each with its `surface` (brick), dates, `why` and sources. `along`, from where to where in metres along the line, and `across`, in metres to the left of it, say which part. Without them it is the whole roadway. It lies at the height of the street, on top of the streets that cross it. A `wall` has its top at `level`, or `height` metres above the ground beside it, and is `width` thick. With `surface` stone it has two faces and a coping, and `posts` are places of square piers, in metres along its line. A `pole line` with `high` has a pole at each point of its line, as high as its number says. A rail with `arms` hangs its wires from one pole between two tracks, with a bracket to either side. `wide` is the distance between the rails in metres, where it is measured. A trestle street with `open` left or right, looking along its line, has no rail on that side. `bents` is how far apart its rows of piles stand, in metres, and `braced` from where to where they have crossed boards, in metres along the line.
+
+The tracks of the steam railways are laid by a tool. One changes their reading in `data/later/traced/rails.json` and runs `python3 -m seattle.tools.lay_rails`, which writes `line` and `level`. A rail with `third` true has a third rail for narrow cars beside its right one, and one with `house` ends in that engine house. A `turntable` has `at`, `radius`, `level` and `gauge`. See [the notes on the railways](research/railways.md).
 
 What grew and stood in the yards is in `data/later/ground/yards.json` and in files beside it named `yards-<part>.json`:
 

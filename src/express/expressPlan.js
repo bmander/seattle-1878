@@ -19,7 +19,6 @@ function road(records, ground = () => null) {
     const { line, level } = records.find((r) => r.id === id);
     return line.map(([x, y], i) => [x, y, Array.isArray(level) ? level[i] : level]);
   });
-  parts[0].reverse();
   for (const part of parts) {
     // Each goes on from where the last one ends. What lies before that is a road of its own.
     const last = list.at(-1);
