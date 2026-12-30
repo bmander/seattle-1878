@@ -127,6 +127,8 @@ Eight trees read in the two stand on the brow until the grading, and W of 1878 s
   now come after 1876, a guess between BL and the views of 1878.
 - **The fir on Front Street.** The model had a round tree. G shows a pointed top and boughs in layers, about 24 metres tall.
   It was corrected in its own line of `data/glover/ground_yards.json`.
+- **The ground under the slash.** The later town's ground is up to ten metres lower at Virginia Street than that of 1878.
+  The trunks and stumps of 1880 to 1886 lie on the ground of 1881 and 1882. The heights are in `foot`.
 - **Roadways.** Twenty-four single trees fell into a roadway of 1878 by up to four metres, most of them trees that were gone
   before the street came. They stand beside it now, which is within the error of the reading, and their records say so.
 
