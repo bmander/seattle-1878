@@ -28,7 +28,8 @@ from seattle.fits import fit_yesler_leary as leary
 from seattle.free_camera import axes, entry, spread
 from seattle.paths import DATA
 
-# The Yesler-Leary Building as fit_yesler_leary prints it.
+# The Yesler-Leary Building as fit_yesler_leary prints it, before fit_mill_street turned it by 0.8 degrees. The two
+# cameras here are held by the hotel as well and were not turned with it.
 LEARY = SimpleNamespace(
     px=-329.506, py=-588.846, mill=148.731, front=90.611, m1=13.262, m2=23.086, f1=12.268, f2=25.016, end=33.584, half=1.161, base=2.412, halff=1.055,
     basef=2.435, out=1.227, stand=0.318, hx=1.576, hy=1.075, gm=5.477, gf=3.057, head=-46.463, west=26.447, wall=26.692, depth=29.387, ox=-331.835,
