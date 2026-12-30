@@ -1,6 +1,6 @@
 # What grew south of Marion Street, 1884 to 1903
 
-I looked through 86 photographs of the ground south of y = -250 for trees, brush, hedges and stumps, and compared the ones that show any with the scene. This page has one line for each, then what was measured, what is a guess and what is open. The records are in `data/later/ground/yards-foliage-south.json`: 43 groups with 447 plants given one by one, and 18 areas of brush and low growth that are filled by rule.
+I looked through 86 photographs of the ground south of y = -250 for trees, brush, hedges and stumps, and compared the ones that show any with the scene. This page has one line for each, then what was measured, what is a guess and what is open. The records are in `data/later/ground/yards-foliage-south.json`: 43 groups with 447 plants given one by one, and 23 areas of brush and low growth that are filled by rule.
 
 ## The photographs
 
@@ -9,11 +9,11 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | EB | 1884.8 | The first street car | Nothing grows in the street. |  |
 | ED | 1885.0 | Mill Street in deep snow | A bare tree at the north side of Mill Street, against the sky. | `WC0025` |
 | IQ | 1885.5 | Front Street from the roof of the Occidental Hotel | Rows of small firs along Front Street, set up for the Fourth of July. A decoration, not a planting. Trees far off on the hill. |  |
-| JX | 1886.3 | King Street wharf · the yard and the hill | A few firs on the sky line of Beacon Hill, and more at the right edge. Leafy trees between the yards, which the scene has already. | `WC0001`, `WC0003`, `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057` |
-| JT | 1886.0 | Washington Street · the academy | Tall firs along the whole brow of Beacon Hill, brush on its slope, open lots before the houses. | `WC0001`, `WC0002`, `WC0003`, `WC0004`, `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0061` |
+| JX | 1886.3 | King Street wharf · the yard and the hill | A few firs on the sky line of Beacon Hill, and more at the right edge. Leafy trees between the yards, which the scene has already. | `WC0001`, `WC0003`, `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0065` |
+| JT | 1886.0 | Washington Street · the academy | Tall firs along the whole brow of Beacon Hill, brush on its slope, open lots before the houses. | `WC0001`, `WC0002`, `WC0003`, `WC0004`, `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0065`, `WC0066` |
 | DU | 1886.8 | The Yesler-Leary Building | Nothing. |  |
 | JW | 1887.0 | Jackson Street · Academy of the Holy Names | Shrubs along the academy, a clipped evergreen, a planted strip behind the fence, brush and torn stumps on the bank. | `WC0005`, `WC0006`, `WC0007`, `WC0008`, `WC0009` |
-| CS | 1887.5 | Oxen and a train of logs on the trestle | The wood behind the brow of Beacon Hill, and five or six single firs to the left of it. The slope before it is dark with low growth. | `WC0001`, `WC0002`, `WC0003`, `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057` |
+| CS | 1887.5 | Oxen and a train of logs on the trestle | The wood behind the brow of Beacon Hill, and five or six single firs to the left of it. The slope before it is dark with low growth. | `WC0001`, `WC0002`, `WC0003`, `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0066` |
 | DX | 1887.6 | Mill Street east, along the Yesler-Leary Building | Nothing. |  |
 | JU | 1887.9 | Jackson Street · down to the bay | One bushy evergreen, a few bushes and pale stumps on stony open lots. | `WC0010`, `WC0011`, `WC0012` |
 | DY | 1887.9 | The Yesler-Leary Building and Front Street | Nothing. |  |
@@ -55,11 +55,11 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | KA | 1902.5 | First Avenue South from Main Street | Nothing. |  |
 | KG | 1903.2 | South Second Street from Yesler Way | An iron fence and a low hedge about the same triangle. See below. |  |
 | FF | 1903.2 | Spokane Avenue and Grant Street on their trestles | Nothing. |  |
-| BX | 1884.2 | Beacon Hill · the railway trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059` |
+| BX | 1884.2 | Beacon Hill · the railway trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059`, `WC0060`, `WC0061`, `WC0062`, `WC0063` |
 | EG | 1884.6 | The Stetson and Post Block from Marion Street | A shrub and a tree at the house north of the block. They stand north of y = -250. |  |
 | EF | 1884.7 | The Stetson and Post Block | The fir is recorded. Vines climb the block, for which there is no sort. |  |
-| CH | 1885.5 | Beacon Hill · Peiser's panorama, the bay and the trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0060` |
-| CG | 1885.5 | Beacon Hill · Peiser's panorama, the town | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059`, `WC0060` |
+| CH | 1885.5 | Beacon Hill · Peiser's panorama, the bay and the trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0064` |
+| CG | 1885.5 | Beacon Hill · Peiser's panorama, the town | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059`, `WC0060`, `WC0061`, `WC0062`, `WC0063`, `WC0064` |
 | CE | 1885.6 | First Hill · over the town to Denny Hill | Orchard, gardens and a band of trees beside Sixth, in full leaf. Young firs before the camera. | `WC0014`, `WC0015`, `WC0016`, `WC0017`, `WC0018`, `WC0019`, `WC0020`, `G-cherry-orchard-1891`, `G-cherry-orchard`, `G-jefferson-shrubs` |
 | EH | 1885.6 | The second house of the Stetson and Post Block | As EF. |  |
 | CD | 1885.9 | Waterfront from the bay · the Opera House | Dark trees behind the church and up the slope. The trees of CA stand there. |  |
@@ -101,7 +101,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 
 `WC0001` and `WC0002` are of the sort `mast`, a fir on a bare trunk, after CS.
 
-**The slope of Beacon Hill.** CG and CH of 1885 were taken on the slope itself and show it from close by. It is slash: stumps, fallen logs, and between them low dark growth from the knee to about 2 m. BX has the same a year earlier, and AU has it near its camera in 1882. CS, JX and JT see the slope from the town after CG, and it is still dark there. So the tone of CS is growth and not the plate, and it did not first come up between 1885 and 1887. Nine areas hold it (`WC0053` to `WC0061`). The upper slope, from the academy to the brow, has the most. The lower slope toward the bay is grass with small tufts, and the smooth strip of meadow in the middle of CG is left open, as are the paths of CG and the swept yard by its nearest house. The knoll east of the crest has a finer growth in JT. The brush ends in 1888.5, with the record that keeps this slope open, when the streets are graded.
+**The slope of Beacon Hill.** CG and CH of 1885 were taken on the slope itself and show it from close by. It is slash: stumps, fallen logs, and between them low dark growth from the knee to about 2 m. BX has the same a year earlier, and AU has it near its camera in 1882. CS, JX and JT see the slope from the town after CG, and it is still dark there. So the tone of CS is growth and not the plate, and it did not first come up between 1885 and 1887. The low growth covers most of the ground in all of them, with little bare earth between. `WC0053` to `WC0066` hold it, cut along the paths and the streets. The upper slope, from the academy to the brow, has the most. The lower slope toward the bay is grass with small tufts, and the smooth strip of meadow in the middle of CG is left open, as are the paths of CG and the swept yard by its nearest house. The knoll east of the crest has a finer growth in JT. South of the academy JT shows the same scrub going on along the west slope. The brush ends in 1888.5, with the record that keeps this slope open, when the streets are graded.
 
 **Yesler Terrace.** CE and CM look over the same yards from nearly the same place, one in leaf and one bare. The orchard on Cherry was recorded from DA of 1891. Its 64 trees fall on the orchard of CE and CM too, so it now begins in 1884, and the thinner orchard that stood for it before is gone. Its record keeps three larger trees that stand west of the orchard. The bushes before 622 Jefferson are firs.
 
@@ -122,7 +122,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 
 ## In the scene
 
-`node test/check-ground.mjs` counted 36,505 plants before and 39,609 after, with those that the rule strews. The most triangles in view went from 911 to 915 thousand, in 1902. Each plant given one by one was checked against the ground of the plan through its whole life: none stands on a street, a walk or a deck. Two trees beside Sixth sink by about 1 m after 1889, when the yards there are filled.
+`node test/check-ground.mjs` counted 36,505 plants before and 39,609 after, with those that the rule strews. The most triangles in view went from 911 to 915 thousand, in 1902. With the brush on Beacon Hill and the other two parts of the foliage it counts 59,036 plants, and 913 thousand triangles at most, still in 1902. Each plant given one by one was checked against the ground of the plan through its whole life: none stands on a street, a walk or a deck. Two trees beside Sixth sink by about 1 m after 1889, when the yards there are filled.
 
 ## What is a guess
 
