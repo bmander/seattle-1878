@@ -55,6 +55,7 @@ A record. Only the first group is required. Metres, in the frame of town.py.
      "chimneys": 1, "paint": 2, "trim": 4, "columns": 2,
      "steps": "front",            the way down from a high porch leads forward and not to its nearer side,
                                   and a shed has steps and no ramp. Both keep a sidewalk open.
+                                  "right" or "left", as one faces the house: they lead to that side
                                   A number: the platform of a shop is that deep and meets the
                                   boards of the street without steps
      "title": "GROCERIES",        lettering read in a source

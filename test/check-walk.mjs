@@ -256,11 +256,18 @@ await check("the sounds of the evening", () => {
 // The roadway lies even across where street_ends in grades.json sets it. Only
 // the banks beside it may be steep.
 await check("no street end is steep across", () => {
+  // The axis is one x, or points from south to north.
+  const middle = (axis, y) => {
+    if (!Array.isArray(axis)) return axis;
+    const next = axis.findIndex((p) => p[1] >= y), i = next < 0 ? axis.length - 1 : Math.max(1, next);
+    const [[a, b], [c, d]] = [axis[i - 1], axis[i]];
+    return a + (c - a) * Math.min(1, Math.max(0, (y - b) / (d - b)));
+  };
   for (const [name, q] of Object.entries(JSON.parse(fs.readFileSync("data/grades.json")).street_ends.roads)) {
     const [low, high] = [q.profile[0][0] + q.ends, q.profile.at(-1)[0] - q.ends];
     for (let y = low; y <= high; y += 2)
       for (let d = -q.half; d < q.half - 1; d += 2)
-        assert(Math.abs(world.height(q.axis + d + 2, y) - world.height(q.axis + d, y)) < 0.5, `${name} is steep across at ${[q.axis + d, y]}`);
+        assert(Math.abs(world.height(middle(q.axis, y) + d + 2, y) - world.height(middle(q.axis, y) + d, y)) < 0.5, `${name} is steep across at ${[middle(q.axis, y) + d, y]}`);
   }
 });
 // Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
