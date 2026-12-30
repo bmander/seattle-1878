@@ -25,7 +25,8 @@ def build(t):
     box(20,X,y+i*.565,z+.047,1,.07,.1)
     box(20,X,y+i*.565,z+1-j*.36,1,.07,.12)
     pole(22,(X-.47,y+i*.61,z+.07),(X+.47,y+i*.61,z+1-j*.36),.09,.09,4)
- for x,y in [(-323,-426),(-311,-493),(-386,-561),(-430,-553)]:
+ # The first stands at the edge of the planks on Front, clear of them.
+ for x,y in [(-320.95,-426),(-311,-493),(-386,-561),(-430,-553)]:
   z=land(x,y);chunk(x,y,2);block(x,y,2.45,4.8)
   box(22,x,y,z+.62,1.86,2.95,.18)
   for a in [-1,1]:

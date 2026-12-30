@@ -278,6 +278,8 @@ def settle(key, row, made, frame, ground):
                 ways = [flight(None, [m-wide/2, m+wide/2], edge, top, frame, ground, free)]
                 if deck and row.get('steps') != 'front' and not (ways[0] and ways[0]['steps'] < 9):
                     ways += [flight([r, base-deep, 90], [.05, deep], 0, top, frame, ground, free), flight([l, base, -90], [.05, deep], 0, top, frame, ground, free)]
+                    if row.get('steps') in ('right', 'left'):
+                        ways = [ways[-2 if row['steps'] == 'right' else -1]]
                 ways = [w for w in ways if w is not None]
                 if ways:
                     best = min(ways, key=lambda w: w.get('steps', 0))

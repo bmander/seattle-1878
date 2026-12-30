@@ -197,11 +197,21 @@ def surface(x,y):
  h=cross_street(x,y,level_road(x,y,h))
  return float(gulch.grade(x,y,h)) if x>-40 and -740<y<-480 else h
 # Streets that would lie in a trough or on a side slope that no source has.
+# axis is one x, or [[x, y], ...] from south to north for a street that bends.
+# sides, [y, road's edge and foot of the bank west, the same east] in metres from
+# the axis, stands for half and ease where the banks change along the street.
 def level_road(x,y,h):
  for q in grades["street_ends"]["roads"].values():
   ys,zs,cross=zip(*q["profile"])
-  d=x-q["axis"];ease=q["ease"][d>0]
-  w=min(1,(q["half"]+ease-abs(d))/ease,(y-ys[0])/q["ends"],(ys[-1]-y)/q["ends"])
+  if not ys[0]<y<ys[-1]:continue
+  axis=q["axis"]
+  if isinstance(axis,list):axis=float(np.interp(y,*zip(*((b,a) for a,b in axis))))
+  d=x-axis
+  if "sides" in q:
+   at,*sides=zip(*q["sides"])
+   edge,foot=(float(np.interp(y,at,v)) for v in sides[2*int(d>0):][:2]);ease=foot-edge
+  else:edge,ease=q["half"],q["ease"][int(d>0)]
+  w=min(1,(edge+ease-abs(d))/ease,(y-ys[0])/q["ends"],(ys[-1]-y)/q["ends"])
   if w>0:h+=w*w*(3-2*w)*(float(np.interp(y,ys,zs))+d*float(np.interp(y,ys,cross))-h)
  return h
 # Columbia and Cherry, graded evenly from the bay to Fifth.
@@ -209,7 +219,7 @@ graded=[(q,*np.array(q.get("axis") or next(r["points"] for r in streets["roads"]
         for name,q in grades["cross_streets"]["roads"].items()]
 def cross_street(x,y,h):
  for q,east,north,at,zs,cross in graded:
-  if not (at[0]<x<at[-1] and north[-1]-20<y<north[0]+20):continue
+  if not (at[0]<x<at[-1] and min(north)-20<y<max(north)+20):continue
   d=y-np.interp(x,east,north);ease=q["ease"][int(d>0)]
   w=min(1,(q["half"]+ease-abs(d))/ease,(x-at[0])/q["ends"],(at[-1]-x)/q["ends"])
   if w>0:h+=w*w*(3-2*w)*(float(np.interp(x,at,zs))+d*float(np.interp(x,at,cross))-h)
