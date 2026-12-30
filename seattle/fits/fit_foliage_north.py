@@ -47,6 +47,7 @@ def land(points, year):
     only where the page has built it, and what is built depends on the picture shown last."""
     return json.loads(ask(eval=f"""(() => {{
       const later = study.viewer.later.ground, sea = {SEA};
+      study.when.set({year});
       return {json.dumps(np.round(points, 3).tolist())}.map(([x, y]) => {{
         const found = later.top(x, y, {year});
         return found && found.z > sea ? found.z : study.terrain.height(x, y);
@@ -166,12 +167,30 @@ def clear(town, desk, p, start, end):
     return None
 
 
-def shares(town, r):
+def still(at, start, end, year):
+    """For each plant the years about its picture in which the ground under it stays as it is. The scene
+    sets a plant on the ground of its first year, so it would hang in the air after the ground was cut."""
+    a, b = max(start, 1883), min(end, 1904)
+    turns = json.loads(ask(eval=f"""(() => {{
+      const {{ plan }} = study.viewer.later.ground, a = {a}, b = {b}, year = {min(max(year, a+.02), b-.02)};
+      return {json.dumps([p[:2] for p in at])}.map(([x, y]) => {{
+        const now = plan.earth(x, y, year), same = (t) => Math.abs((plan.earth(x, y, t) ?? now) - now) < 0.4;
+        let from = null, to = null;
+        for (let t = year; t > a + 0.01; t -= 0.05) if (!same(t)) {{ from = t + 0.05; break; }}
+        if (from === null && !same(a + 0.01)) from = a + 0.05;
+        for (let t = year; t < b; t += 0.05) if (!same(t)) {{ to = t - 0.05; break; }}
+        return [from, to];
+      }});
+    }})()""")) if at else []
+    return [(start if u is None else round(u, 2), end if v is None else round(v, 2), u is not None or v is not None) for u, v in turns]
+
+
+def shares(town, r, year):
     """The record, and one more for each time at which houses take or leave the ground of some of its plants."""
     start, end, parts = r.get('start') or 0, r.get('end') or 9999, {}
-    for p in r['at']:
-        a, b, by = start, end, []
-        for name, u, v in sorted(standing(town, p, start, end), key=lambda h: h[1]):
+    for p, (a, b, cut) in zip(r['at'], still(r['at'], start, end, year)):
+        by = ['the ground'] if cut else []
+        for name, u, v in sorted(standing(town, p, a, b), key=lambda h: h[1]):
             if u-a > b-v:
                 b, by = min(b, u), by+[name]
             else:
@@ -185,7 +204,10 @@ def shares(town, r):
     for n, ((a, b), (at, by)) in enumerate(sorted(parts.items(), key=lambda q: (bool(q[1][1]), q[0]))):
         q = dict(r, at=at)
         if by:
-            q['why'] += f" The ground is that of {', '.join(sorted(by))} at another time."
+            if by-{'the ground'}:
+                q['why'] += f" The ground is that of {', '.join(sorted(by-{'the ground'}))} at another time."
+            if 'the ground' in by:
+                q['why'] += ' The ground was cut or filled here at another time.'
             if a > start:
                 q.update(start=a, built=[a, max(a, (r.get('built') or [a, a])[1])])
             if b < end:
@@ -219,7 +241,7 @@ def rows():
             for q in m.get('fill', []):
                 at += [p for p in mass(q) if not standing(town, p, *span)]
             r['at'] = at
-            out += shares(town, r)
+            out += shares(town, r, desks[m['photo']].year if m.get('photo') in desks else Desk(m['photo']).year if m.get('photo') else sum(span)/2)
         else:
             out.append(r)
     return out

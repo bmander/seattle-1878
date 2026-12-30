@@ -135,3 +135,8 @@ None were looked for. JP and JO would gain most from a second view of the bank a
 
 The ground under a plant is asked of the plan of the later ground, in the year of the picture. The walk of the photo desk has that
 ground only where the page has built it, and elsewhere the ground of 1878.
+
+The scene sets a plant on the ground of its first year. Where the ground was cut or filled later, the plant would hang in the air or be
+buried. So a plant here lives only through the years about its picture in which its ground stays within 0.4 m. On the brow of Denny Hill
+that is from 1889.8 on. Of the older records, `G-bay-view-thicket` and `G-bay-view-wood` in the south have ground that sinks by up to
+11 m in 1902, and smaller steps are under `G-ninth-*`, `G-wt-*`, `G-north-thicket`, `G-sixth-orchard` and `P-pike-slope-*`.
