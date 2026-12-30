@@ -19,6 +19,7 @@ const order = [
   { name: "exchange", title: "The Telephone Exchange" },
   { name: "telegraph", ride: true, rests: true },
   { name: "hotel", title: "The Hotel Denny", rests: true },
+  { name: "telescope", ride: true, title: "The Stetson and Post Block", rests: true },
   { name: "phonograph", title: "The Stetson and Post Block" },
   { name: "studio", title: "Sammis’s Gallery", rests: true },
 ];

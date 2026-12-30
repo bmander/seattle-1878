@@ -56,6 +56,24 @@ main:has(#cab:not([hidden])) footer,
 .photo #aboard {
   display: none !important;
 }
+/* What the tube of the telescope leaves of the view. At it there is nothing else on the page. */
+#eyepiece {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle closest-side, #0000 91%, #04030380 94%, #040303 97%);
+  pointer-events: none;
+}
+#eyepiece.along {
+  background: none;
+}
+.photo #eyepiece,
+main:has(#eyepiece:not([hidden])) :is(.hud, #fade, #errand, #aboard, #crosshair) {
+  display: none;
+}
+main:has(#eyepiece:not([hidden])) #cabWord {
+  top: auto;
+  bottom: max(28px, env(safe-area-inset-bottom));
+}
 #cabTip {
   position: absolute;
   z-index: 5;

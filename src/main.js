@@ -16,7 +16,7 @@ import { funnels } from "./survey/funnels.js";
 import { advance, spare, until, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
-import { MOVES, TURN, dragged, easedZoom, wheeled, zoomed } from "./lens.js";
+import { MOVES, TURN, dragged, easedZoom, enlarged, wheeled, zoomed } from "./lens.js";
 import { metres, smooth } from "./maths.js";
 import { buildingInspector } from "./survey/inspector.js";
 import { BEFORE, FRONTAGE, LOWER, millPhase, millSettings } from "./mill.js";
@@ -124,8 +124,9 @@ function flyTo(target, animate) {
     ? { from: from.clone(), t: null, duration: 540 + Math.min(650, distance * 5) }
     : null);
 }
-function setZoom(value) {
-  zoomTarget = zoomed(value);
+function setZoom(value, pinch) {
+  // A telescope has its own ways to come closer and go back.
+  zoomTarget = pose.glass && !pose.photo ? pose.glass.draw(value, pinch) : zoomed(value);
 }
 // The height at which one stands. Until the streets and wharves of later years are there, one
 // waits for them above the water and not on the bed of the bay.
@@ -143,6 +144,8 @@ function position(x, y) {
   dirty = changed = true;
 }
 function rotate(yaw, pitch) {
+  // A telescope turns only as far as its window lets it.
+  if (pose.glass && !pose.photo) [yaw, pitch] = pose.glass.turn(yaw, pitch);
   Object.assign(pose, { yaw, pitch });
   dirty = true;
 }
@@ -459,7 +462,7 @@ function frame(now) {
   if (workplaces.step(dt, now)) invalidate();
   if (!pose.photo && !reducedMotion.matches && ferries?.step(pose)) invalidate();
   if (free && turn) {
-    rotate(pose.yaw + (turn * dt * TURN) / pose.zoom, pose.pitch);
+    rotate(pose.yaw + (turn * dt * TURN) / enlarged(pose), pose.pitch);
   }
   if (!travelling && (f || r)) {
     const c = Math.cos(pose.yaw),
@@ -603,8 +606,10 @@ function wire() {
   canvas.addEventListener(
     "wheel",
     (e) => {
-      if (flight || pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+      if (pose.photo || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
       if (!e.deltaY) return;
+      // A wheel that still runs on from before belongs to the pull that has brought the eye here.
+      if (flight) return pose.glass?.rest();
       e.preventDefault();
       setZoom(wheeled(zoomTarget, e, canvas.clientHeight));
     },
@@ -616,9 +621,9 @@ function wire() {
     crosshair,
     aim: cameras.aim,
     zoom: () => pose.zoom,
-    setZoom(value) {
+    setZoom(value, pinch) {
       // Track finger spacing directly. Wheel and reset still ease in.
-      setZoom(value);
+      setZoom(value, pinch);
       pose.zoom = zoomTarget;
       invalidate();
     },
@@ -939,6 +944,8 @@ async function init() {
       // Where one stands without having walked there.
       spot: (x, y) => (spotted = [x, y]),
       fly: () => glide(20),
+      // The same without the leap: the eye goes to a glass and back.
+      lean: () => glide(20, { rise: 0 }),
       zoom(value) {
         setZoom(value);
         pose.zoom = zoomTarget;

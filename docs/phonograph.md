@@ -15,7 +15,7 @@ Seattle had met the first kind by then: in 1878 the Western Union showed a phono
 
 ## On the way up
 
-The first door in the hall is that of the front parlour, whose bay is the foot of the tower. There is a fire, a parlour organ, and a table with a glass for looking at views. The clocks here and in the hall keep the hour of the scene. In the small bedroom a window looks out over the porch, and in the tower room a telescope and a bench stand at the windows over the harbor. The windows on the street are real openings, so one sees the town through them, and the curtains and the lamps from the street.
+The first door in the hall is that of the front parlour, whose bay is the foot of the tower. There is a fire, a parlour organ, and a table with a glass for looking at views. The clocks here and in the hall keep the hour of the scene. In the small bedroom a window looks out over the porch, and in the tower room a [telescope](#the-telescope) and a bench stand at the windows over the harbor. The windows on the street are real openings, so one sees the town through them, and the curtains and the lamps from the street.
 
 The pictures on the walls are photographs of Seattle that were taken by 1882:
 
@@ -30,6 +30,32 @@ The pictures on the walls are photographs of Seattle that were taken by 1882:
 | Stairs | From near Second and Pike toward the university | the Peterson brothers, 1878 (BT) |
 
 The letters are those of the [photographs of the scene](evidence.md). The files in `public/tower/` are small crops of them, toned brown. In the first year of the house three of the pictures are too early.
+
+## The telescope
+
+Step up behind the telescope in the tower room and press E to look through it. `?station=telescope` leads there at once. It is an ordinary day telescope and shows whatever one points it at: the ships at anchor, the wharves, the windows across the street, the firs on the far shore, and the moon on a night when it stands before the window.
+
+There is no panel, and nothing else on the page while one is at it. A drag turns the tube on its stand. The wheel, or two fingers on a phone, takes the eye closer and back:
+
+1. **Along the tube**, with the bare eye above it. The glass shows so little at once that one finds a thing this way first. Turn the tube until the bead on its far end lies on what you want to see, and scroll in.
+2. **Through the glass**, at its least power. Scroll in further to draw the eyepiece out for more.
+3. **Back**: scroll out until the eyepiece stops, and once more to look along the tube, and once more to step back into the room. The tube stays as you leave it.
+
+One long pull ends at each stop, and the next one goes on from there. A click says once more how it goes. The keys do the same:
+
+| | |
+|---|---|
+| The arrows or W, A, S and D | turn the tube |
+| V | sights along the tube, or looks through the glass again |
+| X and Z | draw the eyepiece out for more power, or push it in |
+| . and , | let an hour go by, or go back by one |
+| E or Escape | steps back |
+
+**What it can do** goes by its size. The tube in the room is 86 cm long with an object glass of about 6 cm, or two and a quarter inches. We give it a *pancratic* eyepiece, one that slides in its tube for more power, and which enlarges between 20 and 40 times. That is our estimate of what a glass of this kind could do, and not taken from one instrument. It shows two or three degrees at once at the least power, and half of that at the most. Like all telescopes for use on land it shows things upright.
+
+**The window** looks southwest, and its frame lets the tube turn 43° to either side and up to 54° high. So the moon comes into it in the later part of its way: a young one in the evening, a full one after midnight, and none at all for some days of every month. The earth turns, so whatever is in the sky drifts out of the glass within some minutes.
+
+The scene draws the moon about twice as large as the real one, [on foot as well](walk.md), and so it is twice as large in the glass. The eyepiece is always in focus, and what the real one would add of color fringes and trembling air is left out.
 
 ## At the machine
 
@@ -71,6 +97,6 @@ The drum and the case have the sizes that museums and collectors give, 4 inches 
 
 ## How it is made
 
-Everything is in `src/phonograph/`. The household studies in `families.js` share the main geometry but have separate furnishings, finishes and drawings. In `slidingDoors.js` each pair of doors has one opening width used by the mesh, walking test and lamplight. `towerPlan.js` has the place of every room, stair and thing in metres, and `towerFloors.js` makes the floors one walks on from it. `residencePlan.js` derives the room boundaries from the 1880 sizes. `residences.js` and `household.js` build the rooms beyond the hall and their contents. `towerRooms.js`, `parlour.js` and `phonographs.js` build what one sees, out of the walls, stairs and windows of `joinery.js` and the furniture of `furnish.js`. `surfaces.js` has what they are made of: the boards and bricks are drawn in the shader, so that their joints stay even from far off, and the papers, carpets and curtains on canvases that repeat. `towerPaint.js` lights it, with the light of `machinery/lamplit.js` that the Hotel Denny has too. `darkDoors.js` closes the openings of the shell while nobody is near. `machine.js` is both machines without a screen: the hand or the spring, the speed, and the point in the groove. `music.js` turns the recording as fast as the cylinder turns. `listening.js` puts all of it together, and `records.js` is the list, with the day from which each record is there. To add a cylinder, put an mp3 beside the others, a line at its date into the list, and one into the credits.
+Everything is in `src/phonograph/`. The household studies in `families.js` share the main geometry but have separate furnishings, finishes and drawings. In `slidingDoors.js` each pair of doors has one opening width used by the mesh, walking test and lamplight. `towerPlan.js` has the place of every room, stair and thing in metres, and `towerFloors.js` makes the floors one walks on from it. `residencePlan.js` derives the room boundaries from the 1880 sizes. `residences.js` and `household.js` build the rooms beyond the hall and their contents. `towerRooms.js`, `parlour.js` and `phonographs.js` build what one sees, out of the walls, stairs and windows of `joinery.js` and the furniture of `furnish.js`. `surfaces.js` has what they are made of: the boards and bricks are drawn in the shader, so that their joints stay even from far off, and the papers, carpets and curtains on canvases that repeat. `towerPaint.js` lights it, with the light of `machinery/lamplit.js` that the Hotel Denny has too. `darkDoors.js` closes the openings of the shell while nobody is near. `machine.js` is both machines without a screen: the hand or the spring, the speed, and the point in the groove. `music.js` turns the recording as fast as the cylinder turns. `sighting.js` has the measures of the telescope and `stargazing.js` what one does with it: `pose.glass` tells the camera where the glass is and how much it enlarges. `listening.js` puts all of the phonograph together, and `records.js` is the list, with the day from which each record is there. To add a cylinder, put an mp3 beside the others, a line at its date into the list, and one into the credits.
 
-`node test/check-phonograph.mjs` walks up from both streets, looks for things that stick out of the walls, plays a cylinder and the foil to their ends, lets the spring run down, makes sure that nothing is there before its time, and checks the files.
+`node test/check-phonograph.mjs` walks up from both streets, looks for things that stick out of the walls, plays a cylinder and the foil to their ends, lets the spring run down, makes sure that nothing is there before its time, and checks the files. `node test/check-telescope.mjs` looks through the telescope.
