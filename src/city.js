@@ -442,6 +442,23 @@ export function extend(terrain, info, phase=0) {
     }
     return null;
   }
+  // The earth of the peninsula and of the flat north of it, without what stands on them.
+  function spit(u, v) {
+    const {us,vs,grid}=v< -242?place.peninsula:place.peninsula.north;
+    if(u<us[0] || u>us.at(-1) || v<vs[0] || v>vs.at(-1)) return -Infinity;
+    const i=bin(us,u), j=bin(vs,v);
+    const a=(u-us[i])/(us[i+1]-us[i]), b=(v-vs[j])/(vs[j+1]-vs[j]);
+    const lo=grid[j], hi=grid[j+1];
+    return lo[i]*(1-Math.max(a,b))+hi[i+1]*Math.min(a,b)
+        +lo[i+1]*Math.max(0,a-b)+hi[i]*Math.max(0,b-a);
+  }
+  // Its height at a place in the scene, or null.
+  function peninsula(x, y) {
+    const [u,v]=local(x,y);
+    if (!(v < -242 || (v < -184 && u < -41) || (u>40 && v< -205))) return null;
+    const z=spit(u,v);
+    return z < -54.45 ? null : z;
+  }
   function ground(x, y) {
     const planked = bridge(x, y);
     if (planked !== null) return planked;
@@ -510,15 +527,7 @@ export function extend(terrain, info, phase=0) {
         if(along>=0 && along<=len && Math.abs((v-b)*dx-(u-a)*dy)<=r)
           top=Math.max(top,z+rise*along);
       }
-      const {us,vs,grid}=v< -242?point:point.north;
-      if(u>=us[0] && u<=us.at(-1) && v>=vs[0] && v<=vs.at(-1)){
-        const i=bin(us,u), j=bin(vs,v);
-        const a=(u-us[i])/(us[i+1]-us[i]), b=(v-vs[j])/(vs[j+1]-vs[j]);
-        const lo=grid[j], hi=grid[j+1];
-        const h=lo[i]*(1-Math.max(a,b))+hi[i+1]*Math.min(a,b)
-            +lo[i+1]*Math.max(0,a-b)+hi[i]*Math.max(0,b-a);
-        top=Math.max(top,h);
-      }
+      top=Math.max(top,spit(u,v));
       return top < -54.45 ? null : top;
     }
     if (!early && u>145 && u<168) {
@@ -818,5 +827,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, bay, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf };
+  return { height, valid, bay, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf, peninsula };
 }

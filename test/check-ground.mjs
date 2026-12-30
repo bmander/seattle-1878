@@ -222,6 +222,22 @@ for (year of [1884.6, 1888.27, 1890.95]) {
     }
   }
 }
+// Nobody walks under the land that is drawn. Old land is taken away for a street or a yard only where the
+// trenches reach, and for a wharf nowhere. The peninsula at Jackson Street is land, and not the bay.
+if (!sample) {
+  for (const [x, y] of [[-522.4, -810.8], [-480, -780], [-560, -860]]) assert(ground.ground(x, y) > -52, `The peninsula is land at ${[x, y]}`);
+  let banks = 0;
+  for (year of [1882.6, 1885.6, 1888.6, 1891, 1893.2])
+    for (let x = -800; x < -300; x += 4) for (let y = -1000; y < 500; y += 4) {
+      const zone = world.surface(x, y)?.zone;
+      if (!zone || (x > TRENCH.x && !(zone.kind === "deck" && zone.record.piles))) continue;
+      const land = plan.earth(x, y, year);
+      if (land === null) continue;
+      banks++;
+      if (world.height(x, y) < land - 0.15) fault("under the land", `${(land - world.height(x, y)).toFixed(2)} m at ${x}, ${y} in ${year} on ${zone.record.id}`);
+    }
+  console.log(`${banks} places by the shore where one stands on the land and not below it`);
+}
 // Off the end of a wharf there is only the bay.
 year = 1890.95;
 let ends = 0;
@@ -344,7 +360,7 @@ console.log(`Walked ${Math.round(walked / 1000)} km, looked for holes at ${looke
 for (const [kind, list] of faults) console.log(`${kind}: ${list.length}\n  ${[...new Set(list)].slice(0, +(process.env.SHOW ?? 6)).join("\n  ")}`);
 // A round number with some room over what there is, not one measured on a graphics card.
 assert(worst < 1e6, `Too much to draw: ${worst} triangles in ${on.toFixed(2)}`);
-assert(!["no height", "off a wharf", "cut"].some((k) => faults.has(k)));
+assert(!["no height", "off a wharf", "cut", "under the land"].some((k) => faults.has(k)));
 const share = (kind) => (faults.get(kind)?.length ?? 0) / looked;
 assert(share("hole") < 0.004 && share("drawn elsewhere") < 0.03, "Streets and faces do not agree");
 assert((faults.get("step")?.length ?? 0) <= walked / 400, "Too many steps in the streets");

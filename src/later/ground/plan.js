@@ -699,6 +699,9 @@ export function* planning(records, ground, known = null) {
       if (z === zone || !(z.start <= day && day < z.end) || (best && z.rank < best.rank) || !holds(z.poly, x, y)) continue;
       best = z, high = z.z(x, y);
     }
+    // What is cut out of a street splits the rest of it along the whole line of the cut. Past the
+    // cut the street goes on beyond the edge, and what lies there is hidden under it.
+    if (best && best.rank < zone.rank && holds(zone.poly, x, y) && high < zone.z(x, y) + 0.7) return null;
     return best && high;
   }
 
