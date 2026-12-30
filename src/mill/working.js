@@ -17,7 +17,7 @@ import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
-import { spare, until } from "../spare.js";
+import { drawable, missed, spare } from "../spare.js";
 import { day, evening, when } from "../time.js";
 import { workplaces } from "../workplaces.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
@@ -37,10 +37,8 @@ const greetings = {
   trim: ["Work the swing saw", "Here the boards get their length and go to the pile."],
 };
 const RUN = 88, SEEN = 50, CLOSE = 9, GONE = 14; // metres from the hall: at work, seen to move, drawn in every frame, and out of the mill for good
-const SHADERS = 20000; // milliseconds that the machines wait for their shaders at most
 const SLICE = 8; // milliseconds of each frame for a drawing that somebody waits for
 const DAYS = 0.012; // of a year, near enough to the days of an order
-const AGAIN = 30000; // milliseconds after which a drawing that did not come is fetched anew
 
 export function working({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const { origin: [ox, oy], angle } = city.waterfront, ca = cos(angle), sa = sin(angle);
@@ -100,15 +98,11 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     model = millModel(viewer.scene, city.waterfront);
     model.group.visible = false;
     spare.wake();
-  }, (error) => {
-    console.warn("The machines of the mill did not come:", error);
-    setTimeout(() => (coming = null), AGAIN);
-  });
+  }, missed("The machines of the mill", () => (coming = null)));
   function dress() {
     return dressing ??= (async () => {
       model.show(mill, clock, 0);
-      viewer.prepare();
-      await until(viewer.ready, SHADERS);
+      await drawable(viewer);
       dressed = true;
       api.invalidate();
     })();
@@ -460,7 +454,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
         if (!model) return false;
         model.grow(performance.now() + SLICE);
         if (model.ready) dress();
-        return !model.ready;
+        return false; // None of it shows yet.
       }
       if (document.querySelector("dialog[open]")) { sounds(0, far); return false; }
       clock += dt;

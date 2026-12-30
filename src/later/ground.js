@@ -24,9 +24,9 @@ import { dayOf } from "./ground/compact.js";
 import { living } from "./ground/living.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
-import { spare, whole } from "../spare.js";
+import { drawable, spare, whole } from "../spare.js";
 import { spent } from "../passing.js";
-import { begin, clear, drawable, prepare } from "./begin.js";
+import { begin, clear, prepare } from "./begin.js";
 import { glance } from "./glance.js";
 
 // Metres from the eye to the edge of a square: built, thrown away, small things seen,
@@ -183,7 +183,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   canvas?.addEventListener("webglcontextlost", lost);
 
   // The squares within reach that do not stand yet, the first to be made last.
-  const drawn = drawable(viewer, Object.values(looks));
+  const drawn = drawable(viewer, Object.values(looks), 5000);
   let wanted = [], gone = false;
   const view = glance();
   // Whether a square has anything at the date, or at the one to which the years glide.

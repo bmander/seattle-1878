@@ -5,7 +5,7 @@ import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
 import { wrap } from "../maths.js";
-import { spare, until, whole } from "../spare.js";
+import { missed, spare, until, whole } from "../spare.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
 
@@ -16,7 +16,6 @@ import { yardModel } from "./yardModel.js";
 const ROOM = 2.15; // metres from centre line to centre line that two trains need
 const NEAR = 32; // metres within which a car is drawn bolt by bolt
 const COMING = 260; // metres from which the engine herself is made. See test/check-near.mjs
-const AGAIN = 30000; // milliseconds after which one that did not come is fetched anew
 const { atan2, cos, hypot, max, sin } = Math;
 
 // Set a vehicle on the line by the two points that it turns on, as distances
@@ -90,10 +89,7 @@ export function trains(scene, place, height, { ready = async () => {} } = {}) {
       train.model = model;
       group.visible = true;
       put(train);
-    }).catch((error) => {
-      console.warn(`${train.spec.name} did not come:`, error);
-      setTimeout(() => (train.coming = null), AGAIN);
-    });
+    }).catch(missed(train.spec.name, () => (train.coming = null)));
   }
   function put(train, time = 0, dt = 0) {
     const { spec, loco, model, cars, carPivots, yard } = train, { line } = loco;

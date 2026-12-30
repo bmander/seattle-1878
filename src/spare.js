@@ -112,3 +112,16 @@ export const whole = (work) => advance(work).value;
 export async function until(so, most) {
   for (const end = performance.now() + most; !so() && performance.now() < end;) await new Promise((done) => setTimeout(done, 20));
 }
+// Has the graphics card make the programs of new materials, and waits until it has them. Without
+// that the first picture with one of them would hold up the page.
+export const SHADERS = 20000; // milliseconds that anything waits for them at most
+export async function drawable(viewer, looks, most = SHADERS) {
+  viewer.prepare?.(looks);
+  await until(() => viewer.ready?.() !== false, most);
+}
+// For a piece of the code that did not come. Some time later free() lets it be fetched anew.
+const AGAIN = 30000; // milliseconds
+export const missed = (name, free) => (error) => {
+  console.warn(`${name} did not come:`, error);
+  setTimeout(free, AGAIN);
+};

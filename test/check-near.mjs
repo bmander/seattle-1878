@@ -13,7 +13,7 @@ import { trains } from "../src/engines/trains.js";
 import { DRAWN, MADE, millworks, order, places, toMill } from "../src/mill/millDates.js";
 import { stations } from "../src/mill/millPlan.js";
 import { landmarks } from "../src/places.js";
-import { whole } from "../src/spare.js";
+import { until, whole } from "../src/spare.js";
 import { when } from "../src/time.js";
 import "./kit/page.mjs";
 import { check, finish, near, notes } from "./kit/check.mjs";
@@ -27,7 +27,6 @@ const bytes = (group) => {
   return sum;
 };
 const meshes = (group) => { const all = []; group.traverse((m) => m.isMesh && all.push(m)); return all; };
-const until = async (so) => { for (let i = 0; i < 1500 && !so(); i++) await new Promise((done) => setTimeout(done, 10)); assert(so(), "It never came"); };
 
 await check("an engine from afar has the size, the trucks and the light of the engine herself", () => {
   let far = 0, all = 0;
@@ -60,7 +59,7 @@ await check("the engine takes her place without a move", async () => {
   assert.equal(train.coming, null, "nobody asks for her from 700 m");
   town.approach(3);
   assert(train.coming, "but with a glass one does");
-  await until(() => train.model !== model);
+  await until(() => train.model !== model, 15000);
   assert(train.model.cab && train.model.places && train.model.group.userData.train === train);
   assert.equal(model.group.parent, null, "there is only one of her");
   assert.equal(state(), was);

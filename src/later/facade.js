@@ -9,9 +9,6 @@ import { beam, headlamp } from "../headlamp.js";
 import { ROOTS, SEA, tide, tideGLSL } from "../tide.js";
 import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, surface, windowStyle } from "./styles.js";
 
-// A life is a pair of 16 bit years: thousandths of a year from 1850.
-export const packYear = (y) => Math.max(0, Math.min(65535, Math.round((y - 1850) * 1000)));
-
 const f = (v) => (Number.isInteger(v) ? v + "." : String(v));
 // The paints, and below them what each window is, a row for each four numbers. They lie in a texture and
 // not in the text of the shader. As tables of constants they took most of what a graphics card promises

@@ -9,15 +9,15 @@ import { clamp, wrap } from "../maths.js";
 import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
-import { until } from "../spare.js";
+import { drawable } from "../spare.js";
 import { evening, when } from "../time.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, and the steps in it.
 // There the levers are a place to work at like any in a house, with hands on them, the panel for
 // touch and eye, and what the crew has to say.
-const { abs, min, max, sin, round } = Math;
+const { abs, min, max, sin, round, hypot } = Math;
 const $ = (id) => document.getElementById(id);
-const SHADERS = 20000; // milliseconds that an engine waits for her shaders at most
+const STRAY = 10; // metres that one may walk on until she has her cab, and still get aboard
 const wrecks = {
   head: ["A cylinder head is gone", "Water does not squeeze. It gathered in the cold cylinders and the piston drove it through the front cover. Open the cylinder cocks before you start, and leave them open until dry steam blows."],
   track: ["Off the road", "She took the curve too fast and left the rails. Shut off early, and call the brakemen before the curve, not in it."],
@@ -28,8 +28,7 @@ const wrecks = {
 export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }) {
   const town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y), {
     async ready() {
-      viewer.prepare();
-      await until(viewer.ready, SHADERS);
+      await drawable(viewer);
       api.invalidate();
     },
   });
@@ -49,12 +48,14 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     api.invalidate();
   }
   // From afar, or by a link, one waits until she has a cab.
-  async function board(train) {
+  // Whoever has walked on from the place where it was offered stays there.
+  async function board(train, from) {
     if (pose.photo || !evening(when.now)) return;
     awaited = train;
     if (!train.model.cab) await town.fetch(train, true);
     if (awaited !== train) return;
     awaited = null;
+    if (from && hypot(pose.x - from[0], pose.y - from[1]) > STRAY) return;
     if (train.model.cab && !pose.photo && evening(when.now)) climb(train);
   }
   function climb(train) {
@@ -490,6 +491,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   function offer(train, passing = false) {
     const text = !train || aboard ? "" : train.sw ? `Throw the switch for the ${train.sw.set ? "line" : "siding"}` : "Climb aboard the " + train.spec.name;
-    calls.make(text, () => (train.sw ? byHand(train) : board(train)), passing);
+    calls.make(text, () => (train.sw ? byHand(train) : board(train, [pose.x, pose.y])), passing);
   }
 }

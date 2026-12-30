@@ -7,6 +7,8 @@
 // page loses the keyboard, leave(quiet), stands(year), redate(year), extend(terrain), within,
 // lively, and has(id) with show(id) for the links. What carries one can have walk(f, r, dt), for
 // steps forward and to the right in it.
+import { missed } from "./spare.js";
+
 const order = [
   { name: "railway", ride: true },
   { name: "tramway", ride: true },
@@ -26,7 +28,6 @@ const order = [
 // how near one is. rests: it stands still under the map and the list of spots, where the others
 // go on without any time. title: the headline within.
 
-const AGAIN = 30000; // Milliseconds after which a place that did not come is fetched anew.
 const open = {}; // by name, as they are made. Some come only with the later town, or never
 let all = [];
 const coming = new Set();
@@ -35,10 +36,7 @@ function fetched(place) {
     coming.delete(place);
     for (const [name, made] of Object.entries(place.make(code))) workplaces.open(name, made);
     workplaces.opened?.();
-  }, (error) => {
-    console.warn(`The ${place.name} did not come:`, error);
-    setTimeout(() => (place.under = null), AGAIN);
-  });
+  }, missed(`The ${place.name}`, () => (place.under = null)));
 }
 export const workplaces = {
   names: order.map(({ name }) => name),

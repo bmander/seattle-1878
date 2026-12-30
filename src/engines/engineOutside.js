@@ -110,7 +110,8 @@ function weld(node, material, apart) {
   };
   take(node);
   const whole = mergeGeometries(all.filter((mesh) => mesh.geometry.attributes.position.count).map((mesh) => mesh.geometry.applyMatrix4(back.clone().multiply(mesh.matrixWorld))));
-  for (const mesh of all) mesh.removeFromParent();
+  // The way she is built still knows the parts, but nobody wants their corners any more.
+  for (const mesh of all) mesh.removeFromParent(), (mesh.geometry = null);
   for (const child of [...node.children]) if (!child.isMesh && !apart.includes(child)) child.removeFromParent();
   whole.computeBoundingSphere();
   node.add(Object.assign(new T.Mesh(whole, material), { name: "outside" }));

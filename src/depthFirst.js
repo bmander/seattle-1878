@@ -31,7 +31,7 @@ export function depthFirst(scene, material) {
     // The pieces for this eye, and not those of the last picture or of the mirror. See chunks.js.
     eye.updateMatrixWorld();
     scene.onBeforeRender(renderer, scene, eye);
-    // The colours come next and need not choose again. renderWorld() in scene.js forgets it after them.
+    // The colours come next and need not choose again.
     scene.userData.chosen = eye;
     scene.traverseVisible((mesh) => {
       // The planes of leaves are all holes. A mesh in pieces is not drawn itself, and would

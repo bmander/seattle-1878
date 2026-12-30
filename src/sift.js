@@ -27,6 +27,13 @@ export function sift(count, days, at, year) {
   return { order, alive, from, to };
 }
 
+// Rows of `size` numbers in another order, or some of them.
+export function rows(array, size, order) {
+  const list = new array.constructor(size * order.length);
+  for (let i = 0, at = 0; i < order.length; i++) for (let k = size * order[i], end = k + size; k < end;) list[at++] = array[k++];
+  return list;
+}
+
 // How many of these things are drawn. Sorts only when the date has passed a first or last
 // year of them, and never before the first. The answer has the number `alive`, and what
 // else `sort` gives. For one that is not sorted yet all are drawn.
@@ -46,13 +53,9 @@ export function faces(geometry, tops = Infinity) {
   const { index, attributes: { life } } = geometry, whole = index.array, all = index.count / 3;
   let last = null;
   const sorted = (year) => {
-    const now = sift(all, life.array, (i) => whole[3 * i], (last = year)), list = new whole.constructor(3 * all);
+    const now = sift(all, life.array, (i) => whole[3 * i], (last = year)), list = rows(whole, 3, now.order);
     now.far = 0;
-    for (let i = 0; i < all; i++) {
-      const f = now.order[i];
-      for (let k = 0; k < 3; k++) list[3 * i + k] = whole[3 * f + k];
-      now.far += i < now.alive && f < tops;
-    }
+    for (let i = 0; i < now.alive; i++) now.far += now.order[i] < tops;
     now.order = null;
     return { now, list };
   };

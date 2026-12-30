@@ -8,7 +8,7 @@ import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
-import { enclose, immobile } from "./chunks.js";
+import { enclose, immobile, leftOut } from "./chunks.js";
 import { clearing, early, trench } from "./clearing.js";
 import { iris, lookout } from "./iris.js";
 import { light } from "./daylight.js";
@@ -437,20 +437,19 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     if (near && !shared) {
       stretch.value = near.stretch;
       // The mirror of the bay is too small to gain by depths that go first.
-      near(eye, (eye) => landscape(renderer, eye, false, true), eye === camera && depths ? (eye) => depths(renderer, eye) : null, { blend: off("samples"), read });
-      scene.userData.chosen = null;
+      near(eye, (eye) => landscape(renderer, eye, false), eye === camera && depths ? (eye) => depths(renderer, eye) : null, { blend: off("samples"), read });
       return;
     }
     // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.
     const surface = renderer.getRenderTarget(), { samples } = surface;
     if (!off("samples")) surface.samples = 0;
     landscape(renderer, eye, shared);
+    if (!shared) renderer.clearDepth();
     renderer.autoClear = false;
     // The mirror of the bay is too small to gain by it.
     if (eye === camera) depths?.(renderer, eye);
     surface.samples = samples;
     renderer.render(scene, eye);
-    scene.userData.chosen = null;
     renderer.autoClear = true;
   }
   const motionTarget = surfaceOf(0, !!near);
@@ -619,6 +618,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const shows = (mesh) => {
+      if (leftOut(mesh)) return false; // Its pieces show instead of it.
       for (let m = mesh; m; m = m.parent) if (!m.visible) return false;
       const { boundingSphere } = mesh.geometry;
       return !mesh.frustumCulled || !(boundingSphere?.radius >= 0) || frustum.intersectsSphere(ball.copy(boundingSphere).applyMatrix4(mesh.matrixWorld));

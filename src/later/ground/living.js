@@ -4,7 +4,7 @@
 import * as T from "three";
 import { clearing } from "../../clearing.js";
 import { passing } from "../../passing.js";
-import { dated, faces, sift } from "../../sift.js";
+import { dated, faces, rows, sift } from "../../sift.js";
 import { dayOf } from "./compact.js";
 import { room } from "./room.js";
 
@@ -26,11 +26,7 @@ function things({ geometry }) {
   const whole = lists.map((a) => a.array), days = life.array;
   let last = null;
   // One list in the order of a year. It is there only on its way to the card.
-  const sorted = (n, order) => {
-    const from = whole[n], size = lists[n].itemSize, list = new from.constructor(from.length);
-    for (let i = 0; i < all; i++) for (let k = 0; k < size; k++) list[size * i + k] = from[size * order[i] + k];
-    return list;
-  };
+  const sorted = (n, order) => rows(whole[n], lists[n].itemSize, order);
   const sorting = (year) => sift(all, days, (i) => i, year);
   lists.forEach((a, n) => passing(a, () => (last === null ? whole[n] : sorted(n, sorting(last).order))));
   const count = dated(days, (year) => {

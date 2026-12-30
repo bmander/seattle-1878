@@ -9,7 +9,7 @@ import * as T from "three";
 import { ballAbout } from "./meshes.js";
 import { lives } from "./lives.js";
 import { passing } from "./passing.js";
-import { EVER, gliding } from "./sift.js";
+import { EVER, gliding, rows } from "./sift.js";
 import { ROOTS, SEA, sea } from "./tide.js";
 import { when } from "./time.js";
 
@@ -111,12 +111,6 @@ export function numbered(faces, index) {
   }
   return { own: own.slice(0, count), links };
 }
-// The rows of some corners.
-function rows({ array, itemSize: size }, own) {
-  const list = new array.constructor(size * own.length);
-  for (let i = 0, at = 0; i < own.length; i++) for (let k = size * own[i], end = k + size; k < end;) list[at++] = array[k++];
-  return list;
-}
 // The numbers of the piece that was asked for last, for its lists are made one after another.
 let latest = {};
 
@@ -139,9 +133,14 @@ export function split(mesh, { owners = true, most } = {}) {
     // Whoever looks for what is under the pointer finds the whole mesh.
     m.raycast = () => {};
     mesh.add(m);
-    const piece = { m, g, faces, shape: -1, index: -1, position: -1, order: -1, ranges: "", from: EVER, to: -EVER };
+    const piece = { m, g, faces, shape: -1, position: -1, order: -1, ranges: null, from: EVER, to: -EVER };
     // For who hands it to the card before it is drawn.
-    m.userData.shape = () => shape(piece);
+    m.userData.shape = () => {
+      shape(piece);
+      if (piece.ranges !== null) return;
+      const spans = ranges();
+      fill(piece, Math.fround(when.now), spans, spans.join());
+    };
     return piece;
   });
   const attributes = Object.entries(geometry.attributes), version = () => attributes.reduce((sum, [, a]) => sum + a.version, source.version);
@@ -156,9 +155,9 @@ export function split(mesh, { owners = true, most } = {}) {
     if (piece.shape === now) return;
     if (piece.shape >= 0) g.dispose();
     piece.shape = now;
-    piece.index = -1;
+    piece.ranges = null;
     const { own, links } = numbers(piece);
-    for (const [name, a] of attributes) g.setAttribute(name, passing(new T.BufferAttribute(rows(a, own), a.itemSize, a.normalized), () => rows(a, numbers(piece).own)));
+    for (const [name, a] of attributes) g.setAttribute(name, passing(new T.BufferAttribute(rows(a.array, a.itemSize, own), a.itemSize, a.normalized), () => rows(a.array, a.itemSize, numbers(piece).own)));
     g.setIndex(new T.BufferAttribute(new links.constructor(0), 1));
     g.index.count = links.length;
     passing(g.index, () => sorted(piece, piece.year ?? Math.fround(when.now), ranges()).array);
@@ -259,7 +258,7 @@ export function split(mesh, { owners = true, most } = {}) {
     const { array, ...found } = sorted(piece, year, spans), { index } = piece.g;
     index.array = array;
     index.needsUpdate = true;
-    Object.assign(piece, found, { year, index: source.version, ranges: key });
+    Object.assign(piece, found, { year, ranges: key });
   }
   // Who looks for what is in view asks for the places before the first picture.
   pieces.forEach(bound);
@@ -269,7 +268,7 @@ export function split(mesh, { owners = true, most } = {}) {
       bound(piece);
       if (!(piece.m.visible = frustum.intersectsBox(piece.g.boundingBox))) continue;
       if (piece.shape !== now) shape(piece);
-      const changed = piece.index !== source.version || piece.ranges !== key, other = !(year >= piece.from && year < piece.to);
+      const changed = piece.ranges !== key, other = !(year >= piece.from && year < piece.to);
       if (changed || (other && !gliding())) fill(piece, year, spans, key);
       const count = year >= piece.from && year < piece.to ? piece.alive : piece.all;
       piece.g.setDrawRange(0, count);
@@ -305,7 +304,7 @@ export function culled(scene, { walls = null, afoot = () => false, mirror = () =
   } };
   scene.onBeforeRender = (_renderer, _scene, camera) => {
     // The pass of the depths has chosen for this very picture, see depthFirst.js.
-    if (scene.userData.chosen === camera) return;
+    if (scene.userData.chosen === camera) return void (scene.userData.chosen = null);
     frustum.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // The later ground comes a little toward the eye in depth, see shader.js there.
     frustum.planes[4].constant += 0.01 * camera.far;

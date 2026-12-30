@@ -919,9 +919,8 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     hill.renderOrder = -10;
     return hill;
   });
-  // shared: the town keeps the depths of this pass, and so its range. last: the town is there
-  // already, and has a part of the depths to itself. See townFirst.js.
-  function render(renderer, eye, shared, last = false) {
+  // shared: the town keeps the depths of this pass, and so its range.
+  function render(renderer, eye, shared) {
     camera.copy(eye);
     // Whoever has fallen in has the eye so low that the water would begin a step away.
     const over = eye.position.y - tide.tideline.value;
@@ -934,7 +933,6 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     sea.visible = world.seaPass.value >= 0;
     sea.position.y = tide.tideline.value;
     renderer.render(scene, camera);
-    if (!shared && !last) renderer.clearDepth();
   }
   // Of all this only the water of the bay moves, with the tide.
   const covers = [...cover, mud.depths, near];

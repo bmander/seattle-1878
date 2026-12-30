@@ -1,8 +1,6 @@
 // The one way to be in the town: on foot. The controls of a place show within reach of it and go
 // when one walks away, and what carries one is boarded and left as a stair is climbed.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import * as T from "three";
 import { stations as mill } from "../src/mill/millPlan.js";
 import { stations as power } from "../src/power/powerPlan.js";
@@ -13,6 +11,7 @@ import { when } from "../src/time.js";
 import { workplaces } from "../src/workplaces.js";
 import "./kit/page.mjs";
 import { check, finish } from "./kit/check.mjs";
+import { json } from "./kit/files.mjs";
 
 const { hypot } = Math;
 // --- The page, as far as the panels ask for it.
@@ -32,6 +31,11 @@ const canvas = { style: {}, addEventListener(type, f) { (listeners[type] ??= [])
 const press = (key, more) => ({ key, target: {}, preventDefault() {}, ...more });
 
 let shaders = true; // whether the card has made what was sent to it
+// What the places ask of the walk.
+const viewing = (more) => ({ scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => shaders, ...more });
+const api = { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() {}, rotate() {}, stand() {} };
+const sound = new Proxy(() => sound, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : sound), apply: () => sound });
+const city = json("public/coast/index.gz");
 await check("a place shows within reach, and goes farther off than it came", () => {
   const place = { at: [0, 0, 0], look: [0, 0] }, other = { at: [3, 0, 0], look: [0, 0] }, both = [place, other];
   assert.equal(reach([place], [NEAR - 0.1, 0, 0], 0), place);
@@ -98,12 +102,11 @@ await check("a car is a vehicle, and a machine is not", () => {
 });
 await check("through the mill on foot", async () => {
   when.set(1878.5);
-  const city = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), { working } = await import("../src/mill/working.js"), { origin: [ox, oy], angle } = city.waterfront;
+  const { working } = await import("../src/mill/working.js"), { origin: [ox, oy], angle } = city.waterfront;
   const c = Math.cos(angle), s = Math.sin(angle), pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }, none = { valid: () => false, height: () => NaN };
-  const sound = new Proxy(() => sound, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : sound), apply: () => sound });
   let zooms = 0;
-  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => shaders }, city, terrain: () => none, pose, canvas, reducedMotion: { matches: false }, sound,
-    api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() { zooms++; }, rotate() {} } });
+  const hands = working({ viewer: viewing(), city, terrain: () => none, pose, canvas, reducedMotion: { matches: false }, sound,
+    api: { ...api, zoom() { zooms++; } } });
   let now = 0;
   const walk = (a, b, z, yaw = 0) => { Object.assign(pose, { x: ox + a * c - b * s, y: oy + a * s + b * c, z, yaw: angle + yaw }); for (let i = 0; i < 30; i++) hands.step(1 / 30, (now += 500)); };
   const [saw, edger] = ["saw", "edger"].map((id) => mill.find((q) => q.id === id)), { FLOOR } = await import("../src/mill/millPlan.js");
@@ -146,21 +149,19 @@ await check("through the mill on foot", async () => {
 });
 await check("a link to a place of the mill waits for the machines", async () => {
   when.set(1878.5);
-  const city = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), { working } = await import("../src/mill/working.js");
-  const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0 }, sound = new Proxy(() => sound, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : sound), apply: () => sound });
-  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => shaders }, city, terrain: () => ({ valid: () => false, height: () => NaN }), pose, canvas, reducedMotion: { matches: false }, sound,
-    api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() {}, rotate() {} } });
+  const { working } = await import("../src/mill/working.js");
+  const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0 };
+  const hands = working({ viewer: viewing(), city, terrain: () => ({ valid: () => false, height: () => NaN }), pose, canvas, reducedMotion: { matches: false }, sound, api });
   await hands.show("saw");
   assert(hands.model.ready && hands.aboard?.id === "saw" && hypot(pose.x - city.waterfront.origin[0], pose.y - city.waterfront.origin[1]) < 80);
   hands.leave();
 });
 await check("a link to an engine waits for her cab", async () => {
   when.set(1878.5);
-  const city = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), { driving } = await import("../src/engines/driving.js");
+  const { driving } = await import("../src/engines/driving.js");
   const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0, zoom: 1 }, terrain = { vehicles: (x) => x === 1 }, ground = { valid: () => true, height: () => 5 };
-  const viewer = { scene: new T.Scene(), software: true, terrain, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => true, headlight() {} };
-  const cabs = driving({ viewer, city, terrain: () => ground, pose, canvas, reducedMotion: { matches: true }, sound: () => null,
-    api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() {}, rotate() {}, stand() {} } });
+  const viewer = viewing({ terrain, headlight() {} });
+  const cabs = driving({ viewer, city, terrain: () => ground, pose, canvas, reducedMotion: { matches: true }, sound: () => null, api });
   cabs.step(0.05, 1000);
   assert(cabs.town.list.every((t) => !t.model.cab && !t.coming), "nobody is near any of them");
   assert(terrain.vehicles(1, 0), "what else stands in one's way still does");
@@ -176,5 +177,10 @@ await check("a link to an engine waits for her cab", async () => {
   cabs.leave(true);
   await other;
   assert(!cabs.aboard && cabs.town.find("bode").model.cab);
+  // Nor is one who has walked on from where she was offered.
+  const third = cabs.town.list.find((t) => !t.model.cab), { x, y } = pose, late = cabs.board(third, [x, y]);
+  pose.x += 30;
+  await late;
+  assert(!cabs.aboard && third.model.cab && pose.x === x + 30);
 });
 finish("The places");

@@ -54,31 +54,28 @@ export function interior(group, { builders, uniforms, material, castShade, moves
     label: (texture, at, right, up, wide, high) => kit.hang(plate(material(uniforms, texture), at, right, up, wide, high)),
   };
   const shade = shading(uniforms, () => castShade(group, uniforms.shades.value, new Set(moves)));
-  let built = 0, work = null;
-  const model = {
-    group, places, grabs, hot, parts, uniforms,
-    get ready() { return built === builders.length; },
-    // One step at a time, so that no frame waits for the whole house, or as many as there is time
-    // for until some moment.
-    grow(until = -Infinity) {
-      if (model.ready) return false;
-      const [name, build] = builders[built];
-      work ??= build(kit) ?? {};
-      if (work.next) {
-        const step = advance(work, until);
-        if (!step.done) return true;
-        work = step.value ?? {};
-      }
-      const part = (parts[name] = work);
-      work = null;
-      built++;
+  let ready = false;
+  // One step at a time, so that no frame waits for the whole house.
+  const work = (function* () {
+    for (const [i, [name, build]] of builders.entries()) {
+      if (i) yield;
+      const made = build(kit), part = parts[name] = (made?.next ? yield* made : made) ?? {};
       Object.assign(places, part.places);
       grabs.push(...(part.grabs ?? []));
       group.updateMatrixWorld(true);
-      if (performance.now() < until) model.grow(until);
+    }
+    ready = true;
+  })();
+  const model = {
+    group, places, grabs, hot, parts, uniforms,
+    get ready() { return ready; },
+    // Builds one step, or as many as there is time for until some moment.
+    grow(until = -Infinity) {
+      if (ready) return false;
+      advance(work, until);
       return true;
     },
-    shade: (ms, dt) => model.ready && shade(ms, dt),
+    shade: (ms, dt) => ready && shade(ms, dt),
     detail(near) {
       for (const part of Object.values(parts)) if (part.detail?.(near)) return true;
       return false;

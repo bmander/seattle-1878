@@ -13,7 +13,7 @@ import { compass } from "./compass.js";
 import { mill, millLevel } from "./evening.js";
 import { prepareFits } from "./survey/fitWalk.js";
 import { funnels } from "./survey/funnels.js";
-import { advance, spare, until, whole } from "./spare.js";
+import { SHADERS, advance, spare, until, whole } from "./spare.js";
 import { hiding } from "./hidden.js";
 import { WALKING, aim, walkHit, landing } from "./hop.js";
 import { MOVES, TURN, dragged, easedZoom, wheeled, zoomed } from "./lens.js";
@@ -720,7 +720,6 @@ async function made(work) {
     if (step.done) return step.value;
   }
 }
-const SHADERS = 20000; // Milliseconds that a picture waits for its shaders at most.
 // The walk shows with its first picture, of the hills, the water and what of the town is there.
 function reveal() {
   shown = true;

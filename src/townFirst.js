@@ -18,17 +18,12 @@ export function surfaceOf(samples, first) {
 }
 
 export function townFirst(renderer, scene) {
-  const gl = renderer.getContext(), { stencil } = renderer.state.buffers, { setTest } = stencil;
+  const gl = renderer.getContext();
   // The hills and the far houses hide the town without a colour, and in their pixels the landscape
-  // has to show. They mark those that are theirs in the stencil. Their materials are made in many
-  // files, so it is set here for all of them.
-  let marks = false;
-  stencil.setTest = (on) => {
-    setTest(on || marks);
-    if (!marks) return;
-    stencil.setMask(255);
-    stencil.setFunc(T.AlwaysStencilFunc, 1, 255);
-    stencil.setOp(T.KeepStencilOp, T.KeepStencilOp, T.ReplaceStencilOp);
+  // has to show. They mark those that are theirs in the stencil, for one pass only.
+  const looks = new Set(), marks = (on) => {
+    for (const look of looks) Object.assign(look, { stencilWrite: on, stencilRef: 1, stencilZPass: T.ReplaceStencilOp });
+    if (!on) looks.clear();
   };
   const blind = new T.Scene(), list = [];
   blind.name = "Hidden by the landscape";
@@ -67,11 +62,12 @@ export function townFirst(renderer, scene) {
       for (const { object, material } of opaque) {
         if (material.colorWrite) break;
         list.push(object);
+        looks.add(material);
       }
       if (list.length) {
-        marks = true;
+        marks(true);
         renderer.render(blind, eye);
-        marks = false;
+        marks(false);
       }
       gl.depthRange(PART, 1);
       if (list.length) renderer.render(farthest, eye);
@@ -97,7 +93,7 @@ export function townFirst(renderer, scene) {
       surface.samples = samples;
       renderer.autoClear = autoClear;
       list.length = 0;
-      marks = false;
+      marks(false);
       between = null;
     }
   }, { stretch: 1 / PART, looks: [wipe, turn] });
