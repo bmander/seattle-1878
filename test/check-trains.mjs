@@ -16,7 +16,9 @@ import { unpack } from "../src/later/ground/pack.js";
 import { plan as draw } from "../src/later/ground/plan.js";
 import { LOWER } from "../src/mill.js";
 import { dated, marshal, networkOf } from "../src/rails/later.js";
-import { Road } from "../src/rails/road.js";
+import { along, Road } from "../src/rails/road.js";
+import { stands } from "../src/express/expressDates.js";
+import { laid as laidExpress, ROAD } from "../src/express/expressPlan.js";
 import { specs } from "../src/rails/engineSpecs.js";
 import { whole } from "../src/spare.js";
 import { bedOf } from "../src/streetcars/route.js";
@@ -88,5 +90,18 @@ await check("each engine gets away from where she stands, with her cars or witho
     if (max(...free) < 40) stuck.push(`${record.id} ${free.map((v) => v.toFixed())} in ${d.toFixed(2)}`);
   }
   assert.deepEqual(stuck, []);
+});
+await check("the express has a free road once the others have cleared it", () => {
+  const deck = (x, y) => { const z = bed(x, y, 1891); return z; }, { line, home, cove } = laidExpress(records, deck), foul = [];
+  for (const d of dates.filter(stands)) {
+    // What stands on her tracks goes away, see clearRoad() in src/express/driving.js.
+    const of = dated(records, fleet.filter((r) => !ROAD.includes(r.rail)), d), network = whole(networkOf(of, d, bed));
+    marshal(network, of.trains, things);
+    for (const v of network.vehicles()) {
+      const hits = along(line, network.body(v), v, network.room(2.72, v.wide)).filter((s) => s > home - 90 && s < cove + 40);
+      if (hits.length) foul.push(`${d.toFixed(2)}: ${v.pose.x.toFixed()} ${v.pose.y.toFixed()} at ${hits[0].toFixed()}`);
+    }
+  }
+  assert.deepEqual(foul, []);
 });
 finish("The later trains");

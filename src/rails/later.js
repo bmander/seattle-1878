@@ -7,6 +7,7 @@ import { alive, evening, when } from "../time.js";
 import { specs } from "./engineSpecs.js";
 import { Network } from "./network.js";
 import { stock } from "./rollingStock.js";
+import { along } from "./road.js";
 import { shunting } from "./shunting.js";
 import { joined, lying } from "./topology.js";
 // The railways after 1878 as one network that can be worked. The records say what lay and what stood where at a
@@ -84,7 +85,7 @@ export function marshal(network, trains, things) {
 export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   const material = carMaterial();
   let now = null; // the town of trains that is there: { key, … }
-  let coming = null, clock = 0, last = null;
+  let coming = null, clock = 0, last = null, guests = null;
   const far = (x, y, rails) => rails.reduce((least, { line }) => {
     if (line) for (let i = 1; i < line.length && least > 0; i++) {
       const [a, b] = line[i - 1], [c, d] = line[i], l = (c - a) ** 2 + (d - b) ** 2 || 1, k = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l));
@@ -95,14 +96,14 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   const things = new Map();
   function release() {
     if (!now) return;
-    for (const [thing, was] of things) Object.assign(thing, was, { own: undefined, spot: null, year: null });
+    for (const [thing, was] of things) Object.assign(thing, was, { spot: null, year: null });
     things.clear();
     now.town.dispose();
     now = null;
   }
   // From now on a thing of the fleet is where this says.
   function lead(thing, own) {
-    things.set(thing, { at: thing.at, turn: thing.turn });
+    things.set(thing, { at: thing.at, turn: thing.turn, own: thing.own });
     thing.own = () => (alive(thing.record, when.now) ? own() : null);
   }
   function* found(date, plan) {
@@ -113,6 +114,7 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   }
   function open(plan, { network, engines, pairs }) {
     release();
+    network.guests = () => guests?.() ?? [];
     const town = shunting({ scene: viewer.scene, material, height: (x, y) => terrain().height(x, y), network, engines });
     for (const [thing, car] of pairs) lead(thing, () => network.poseOf(car));
     town.list.forEach((train, i) => {
@@ -131,8 +133,9 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   }
   // What is wanted at the date from this place.
   function look(x, y) {
-    const date = when.now, late = date >= FROM && !evening(date);
-    if (last?.date !== date) last = { date, plan: late ? dated(records, fleet.things.map((t) => t.record).filter((r, i, all) => r !== all[i - 1]), date) : null };
+    const date = when.now, late = date >= FROM && !evening(date), here = fleet.things.filter((t) => !t.away || t.record.id === RECORD);
+    // Those that the express has sent out of its way are not there.
+    if (last?.date !== date || last.many !== here.length) last = { date, many: here.length, plan: late ? dated(records, here.map((t) => t.record).filter((r, i, all) => r !== all[i - 1]), date) : null };
     const { plan } = last;
     if (now && (!plan || now.key !== plan.key || far(x, y, now.rails) > GONE)) release();
     if (!plan || now || coming?.key === plan.key || far(x, y, plan.rails) > NEAR) return;
@@ -162,6 +165,20 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
     reach: (...of) => now?.town.reach(...of) ?? null,
     take: () => now?.town.take() ?? [],
     step: (...of) => now?.town.step(...of) ?? false,
+    // A train that others run on these tracks. tell() says where its cars are: [{ pose, length, wide }].
+    guest(tell) { guests = tell; },
+    // How much of a line is free for such a train, which stands from low to high: [from, to], or Infinity.
+    free(line, low, high, wide) {
+      let [from, to] = [-Infinity, Infinity];
+      for (const v of now?.town.network.vehicles() ?? []) {
+        if (v.guest) continue;
+        for (const s of along(line, now.town.network.body(v), v, now.town.network.room(wide, v.wide))) {
+          if (s > high) to = min(to, s - 1);
+          else if (s < low) from = max(from, s + 1);
+        }
+      }
+      return [from, to];
+    },
     // The engine whose form from afar somebody has clicked on.
     hit: (object) => (object.userData.fleet ? now?.town.list.find((t) => t.record === object.userData.fleet) : null),
   };

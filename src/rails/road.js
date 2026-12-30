@@ -6,6 +6,20 @@ const { abs, hypot, max, min } = Math;
 const REACH = 250; // metres from which the switchman heeds an engine
 const ON = 0.05; // metres that an engine may stick out over the edge of a table
 
+// Places on a line within so many metres of a vehicle, whose body is given as points.
+export function along(line, body, { pose: { x, y }, length }, room) {
+  const found = [], { points, arc } = line, wide = length / 2 + room;
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1], [bx, by] = points[i];
+    if (min(ax, bx) > x + wide || max(ax, bx) < x - wide || min(ay, by) > y + wide || max(ay, by) < y - wide) continue;
+    for (let s = arc[i - 1]; s < arc[i]; s += 0.5) {
+      const [a, b, z] = line.at(s);
+      if (body.some((p) => hypot(p[0] - a, p[1] - b) < room && abs(p[2] - z) < 3)) found.push(s);
+    }
+  }
+  return found;
+}
+
 export class Road {
   // home is where the story begins: { track, u, way, behind, before }, with the place of the middle of the
   // engine, and her cars from the engine outward. A car is { length, gap, mass, tare, base, load, flip }.
@@ -83,27 +97,14 @@ export class Road {
         else if (!loco.meets.behind || b.s > loco.meets.behind.s) loco.meets.behind = b;
       } else for (const car of cut.cars) bodies.push(["foul", { pose: car.pose, length: car.length, wide: network.wide(car) }]);
     }
-    for (const v of network.vehicles(this)) if (v.road) bodies.push(["train", v]);
+    for (const v of network.vehicles(this)) if (v.road || v.guest) bodies.push(["train", v]);
     // On another track, but perhaps too near to pass.
-    for (const [kind, v] of bodies) for (const s of this.near(v, network.room(wide, v.wide))) {
+    for (const [kind, v] of bodies) for (const s of along(path, network.body(v), v, network.room(wide, v.wide))) {
       if (s > loco.nose && s - 1 < high) { high = s - 1; stops[1] = { kind }; }
       if (s < loco.rear && s + 1 > low) { low = s + 1; stops[0] = { kind }; }
     }
     loco.bounds = [low, high];
     this.halt = stops;
-  }
-  // Places on the road within so many metres of a vehicle.
-  near(vehicle, room) {
-    const found = [], { path } = this, points = this.network.body(vehicle), { x, y } = vehicle.pose, wide = vehicle.length / 2 + room;
-    for (let i = 1; i < path.points.length; i++) {
-      const [ax, ay] = path.points[i - 1], [bx, by] = path.points[i];
-      if (min(ax, bx) > x + wide || max(ax, bx) < x - wide || min(ay, by) > y + wide || max(ay, by) < y - wide) continue;
-      for (let s = path.arc[i - 1]; s < path.arc[i]; s += 0.5) {
-        const [a, b, z] = path.at(s);
-        if (points.some((p) => hypot(p[0] - a, p[1] - b) < room && abs(p[2] - z) < 3)) found.push(s);
-      }
-    }
-    return found;
   }
 
   // --- Coupling and uncoupling. ---

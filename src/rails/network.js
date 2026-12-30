@@ -62,6 +62,7 @@ export class Network {
     this.roads = [];
     this.cuts = []; // cars that stand by themselves, from one end to the other: { cars: [{ track, u, dir, pose, … }] }
     this.events = [];
+    this.guests = null; // tells of trains that others run on these tracks: [{ pose, length, wide }]
   }
   say(type, detail) {
     if (this.events.length < 50) this.events.push([type, detail]);
@@ -217,6 +218,7 @@ export class Network {
       if (road === but || !road.path) continue;
       for (const [one, { pose, length }] of road.poses()) yield { pose, length, wide: this.wide(one.spec ?? one), road };
     }
+    for (const v of this.guests?.() ?? []) yield { ...v, guest: true };
   }
   // Points along the middle of a vehicle, no farther apart than this.
   body({ pose: { x, y, z, yaw, pitch }, length }, step = 1.5) {
@@ -244,7 +246,7 @@ export class Network {
     const { at: [x, y], radius: r } = table;
     for (const v of this.vehicles()) {
       if (hypot(v.pose.x - x, v.pose.y - y) > r + v.length) continue;
-      const whole = v.road ? v.road.stands(table) : v.cut.cars.every((c) => this.within(table, c));
+      const whole = v.guest ? false : v.road ? v.road.stands(table) : v.cut.cars.every((c) => this.within(table, c));
       if (whole) {
         if (v.road && abs(v.road.loco.v) > 0.02) return "moving";
         continue;
