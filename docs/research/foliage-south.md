@@ -10,7 +10,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | ED | 1885.0 | Mill Street in deep snow | A bare tree at the north side of Mill Street, against the sky. | `WC0025` |
 | IQ | 1885.5 | Front Street from the roof of the Occidental Hotel | Rows of small firs along Front Street, set up for the Fourth of July. A decoration, not a planting. Trees far off on the hill. |  |
 | JX | 1886.3 | King Street wharf · the yard and the hill | A few firs on the sky line of Beacon Hill, and more at the right edge. Leafy trees between the yards, which the scene has already. | `WC0001`, `WC0003` |
-| JT | 1886.5 | Washington Street · the academy | Tall firs along the whole brow of Beacon Hill, brush on its slope, open lots before the houses. | `WC0001`, `WC0002`, `WC0003`, `WC0004` |
+| JT | 1886.0 | Washington Street · the academy | Tall firs along the whole brow of Beacon Hill, brush on its slope, open lots before the houses. | `WC0001`, `WC0002`, `WC0003`, `WC0004` |
 | DU | 1886.8 | The Yesler-Leary Building | Nothing. |  |
 | JW | 1887.0 | Jackson Street · Academy of the Holy Names | Shrubs along the academy, a clipped evergreen, a planted strip behind the fence, brush and torn stumps on the bank. | `WC0005`, `WC0006`, `WC0007`, `WC0008`, `WC0009` |
 | CS | 1887.5 | Oxen and a train of logs on the trestle | The wood behind the brow of Beacon Hill, and five or six single firs to the left of it. | `WC0001`, `WC0002`, `WC0003` |
@@ -97,7 +97,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 
 **The brow of Beacon Hill.** The scene took the whole hill as felled from 1882 on, after AU. But AU looks north from the hill, and CS, JX and JT look at the brow from the town in 1886 and 1887. A wood of tall firs stands behind it in all three. The trees along the edge are placed one by one on that line (`WC0001`), and their tops are read in CS. The heights from CS are mostly 20 to 40 m. JT gives 35 to 45 m for the same stretch at its left end, which is more than CS and JX have there, so one of the cameras or the place of the edge is off by some way.
 
-**The eastern brow.** JT shows the wood going on to the left, over ground that is bare in JX and CS. The crest does not hide it from those two: apart from the few trees at the far left of JT, even a place 400 m behind the crest would leave 25 to 50 m of each tree above it. So the pictures are of different times, and I take JT as the oldest of the three (`WC0003`). This turns the order of the guessed years round, which are 1886.3 for JX and 1886.5 for JT.
+**The eastern brow.** JT shows the wood going on to the left, over ground that is bare in JX and CS. The crest does not hide it from those two: apart from the few trees at the far left of JT, even a place 400 m behind the crest would leave 25 to 50 m of each tree above it. So the pictures are of different times, and I take JT as the oldest of the three (`WC0003`). JT was guessed at 1886.5 and JX at 1886.3. JT is now at 1886.0, which its other evidence allows, and the firs fall between the two.
 
 **Yesler Terrace.** CE and CM look over the same yards from nearly the same place, one in leaf and one bare. The orchard on Cherry was recorded from DA of 1891. Its 64 trees fall on the orchard of CE and CM too, so it now begins in 1884, and the thinner orchard that stood for it before is gone. Its record keeps three larger trees that stand west of the orchard. The bushes before 622 Jefferson are firs.
 
@@ -129,7 +129,7 @@ Each record names it. In short: the years in which a plant came and went, the ki
 * **The triangle at Second and Yesler.** KD of 1900 shows a row of leafless shrubs in it, about 1 to 3 m high, and KG of 1903 an iron fence with a low hedge. The scene has only the planks of the crossing streets there, so the plants would stand in a street. The triangle must be drawn first.
 * **Climbing plants.** EF, EH, DV and DW show vines on walls. There is no sort for them.
 * **The bank by the academy.** The street in the scene is wider than in JW, so some shrubs stand up to 5 m from where the picture has them.
-* **The order of JT and JX**, as said above.
+* **The years of JT and JX.** Only their order is known.
 * **The slope below the Central School in EG** and the trees to the north of it belong to the part north of y = -250.
 * **Conifers of the older planting that the pictures do not show.** CE has none at pixel (1585, 600), where the scene has a tall one by the road beyond the school. EW has none at (82, 500), (133, 540) and (232, 540), where the scene has three. EP has no trees at (215, 200), where some stand in the scene at the head of Jefferson Street. None of them comes from the yard records, so they belong to the planting of 1878 or the far forest.
 * **The shape of the firs.** Those on Beacon Hill and at Leschi have bare trunks to about half their height. The sort `mast` of the part north fits them, once both parts are together.
