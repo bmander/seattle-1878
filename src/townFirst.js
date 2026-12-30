@@ -69,9 +69,9 @@ export function townFirst(renderer, scene) {
         marks = true;
         renderer.render(blind, eye);
         marks = false;
-        renderer.render(farthest, eye);
       }
       gl.depthRange(PART, 1);
+      if (list.length) renderer.render(farthest, eye);
       landscape(eye);
       gl.depthRange(0, PART);
       // They still hide the smoke behind them.
