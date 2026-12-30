@@ -206,7 +206,9 @@ def yard_1878():
 # Cars without an engine on 1 May 1878, by metres along their track to the middle of each. Glover's
 # print has a coal train on the high track and no car in the yard, so their number and place are a
 # guess: empties that wait for the mines, coal for the steamers at the low deck and a flat car.
-CARS = [('siding', 'coal', 0, (44, 48.25, 52.5, 56.75)), ('low-north', 'coal', 1, (40, 44.25)), ('through', 'flat', 0, (89,))]
+# The siding is left free, for the passenger train has to come in there. Where the empties stand the
+# north track runs so close to the through track that nothing gets past them to the turntable.
+CARS = [('north', 'coal', 0, (108, 112.25, 116.5, 120.75)), ('low-north', 'coal', 1, (40, 44.25)), ('through', 'flat', 0, (89,))]
 
 
 def network_1878(main):
