@@ -6,11 +6,14 @@ import { clamp, wrap } from "../maths.js";
 import { moon } from "../moon.js";
 import { when } from "../time.js";
 import { eyepiece } from "./darkDoors.js";
-import { beneath, eye, held as within, LEAST, MOST, out, pivot, place, REST as AIM } from "./sighting.js";
+import { ABOVE, along as onTube, BACK, held as within, LEAST, MOST, out, place, REACH, REST as AIM, toWall } from "./sighting.js";
 import { stands } from "./towerFloors.js";
+import { veil } from "./veil.js";
 import { angle, FLOOR, inside, outside } from "./towerPlan.js";
 // Looking through the telescope at the window of the tower, at the town, the bay, the hills or
 // the sky. One stands behind it, and pose.glass says where the glass is and how much it enlarges.
+//
+// It stands in the room, and sees no more than the window lets it.
 //
 // There is no panel. A drag turns the tube, and the wheel or two fingers take the eye closer and
 // back: from the room along the tube, whose bead one lays on a thing, to the glass, and there
@@ -19,6 +22,7 @@ import { angle, FLOOR, inside, outside } from "./towerPlan.js";
 const { abs, log, max, min } = Math, $ = (id) => document.getElementById(id);
 const DRIFT = 0.25; // seconds from step to step of the light meanwhile, for at such a power one sees the sky turn
 const OPEN = 1882.36; // the date of ?station=telescope, if the rule has none with the house
+const OUTSIDE = 0.45; // metres from the wall to where nothing of the window is in the way any more
 const TUG = 1.13; // how far beyond the stop one pulls before the eye goes on: less than a notch of the wheel
 const REST = 250; // milliseconds: so long the hand has to rest before the eye goes on again, or one long pull would take it all the way
 
@@ -42,10 +46,15 @@ export function stargazing({ viewer, pose, api }, house) {
 
   // --- The glass. power times the zoom of the walk is what it enlarges. ---
   const glass = {
-    at: eye, power: LEAST,
+    power: LEAST,
+    get at() { return along ? onTube(looks.yaw, looks.pitch, -BACK, ABOVE) : onTube(looks.yaw, looks.pitch, REACH); },
+    // The view begins outside of the house. What the room puts before the glass comes over it, see veil.js.
+    get near() { return along ? undefined : toWall(looks.yaw, looks.pitch, OUTSIDE) - REACH; },
+    get veil() { return along ? null : before; },
     turn(yaw, pitch) {
       [yaw, pitch] = within(yaw, pitch);
-      if (along) hold(yaw, pitch);
+      looks = { yaw, pitch };
+      point();
       return [yaw, pitch];
     },
     // What becomes of a zoom that somebody asks for. A pull beyond the stop takes the eye from
@@ -82,23 +91,18 @@ export function stargazing({ viewer, pose, api }, house) {
     api.lean();
     api.zoom(1);
     $("eyepiece").classList.toggle("along", on);
-    if (on) hold(pose.yaw, pose.pitch);
-    else point();
     say(on ? words.along() : words.glass(), 6);
   }
   // --- The tube. ---
   const tube = () => house.model?.parts.tower?.telescope;
-  function set(at, yaw, pitch) {
+  // It is on its stand, and points where one has left it.
+  function point() {
     const node = tube();
     if (!node) return;
-    node.position.set(...at);
-    node.rotation.set(-pitch, wrap(yaw - out), 0, "YXZ");
+    node.rotation.set(-looks.pitch, wrap(looks.yaw - out), 0, "YXZ");
     node.updateMatrixWorld(true);
   }
-  // It goes with the eye that looks along it. The eye is at the window, and so is the tube then.
-  const hold = (yaw, pitch) => set(beneath(yaw, pitch), yaw, pitch);
-  // Else it is on its stand, and points where one has left it.
-  const point = () => set([pivot[0], pivot[2], -pivot[1]], looks.yaw, looks.pitch);
+  const before = veil(() => house.model?.group, () => toWall(looks.yaw, looks.pitch, 0.02) - REACH);
 
   // --- Coming to it, and going away. ---
   function board() {
@@ -120,9 +124,7 @@ export function stargazing({ viewer, pose, api }, house) {
   function leave(quiet = false) {
     if (!aboard) return;
     aboard = along = false;
-    looks = { yaw: pose.yaw, pitch: pose.pitch };
     delete pose.glass;
-    point();
     if (!viewer.software) daylight.patience = patience;
     held.clear();
     calls.ride(false);
@@ -198,7 +200,7 @@ export function stargazing({ viewer, pose, api }, house) {
         if (!stands(when.now)) { leave(); return true; }
         push(controls, { held, value: () => pose.zoom, set: pull }, dt);
       }
-      if (!along) point();
+      point();
       if (now < tick) return false;
       tick = now + (viewer.software ? 250 : 80);
       near = !aboard && stands(when.now) && !!house.model?.ready && !!reach([place], [...inside(pose.x, pose.y), pose.z - FLOOR], pose.yaw - angle);

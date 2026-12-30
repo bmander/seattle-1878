@@ -53,7 +53,9 @@ One long pull ends at each stop, and the next one goes on from there. A click sa
 
 **What it can do** goes by its size. The tube in the room is 86 cm long with an object glass of about 6 cm, or two and a quarter inches. We give it a *pancratic* eyepiece, one that slides in its tube for more power, and which enlarges between 20 and 40 times. That is our estimate of what a glass of this kind could do, and not taken from one instrument. It shows two or three degrees at once at the least power, and half of that at the most. Like all telescopes for use on land it shows things upright.
 
-**The window** looks southwest, and its frame lets the tube turn 43° to either side and up to 54° high. So the moon comes into it in the later part of its way: a young one in the evening, a full one after midnight, and none at all for some days of every month. The earth turns, so whatever is in the sky drifts out of the glass within some minutes.
+**The window** is all that it can see through, for it stands in the room. Its glass is a hand’s breadth behind the panes, and so far too near to them to show them sharp. What is in the way takes light from the view instead: a bar of the window dims it and tints it brown, the lace curtains lay a haze over it, and beyond the frame the wall closes it slowly. So look for a clear pane along the tube first. The tube turns far enough to reach the other window of the tower as well, with wall between the two.
+
+They look southwest, and the moon comes past in the later part of its way: a young one in the evening, a full one after midnight, and none at all for some days of every month. On May 24, 1882, a half moon crosses the window between eight and eleven at night, behind the lace, in one clear pane and the other with the bar between them, and behind the lace again. The earth turns, so whatever is in the sky drifts out of the glass within some minutes.
 
 The scene draws the moon about twice as large as the real one, [on foot as well](walk.md), and so it is twice as large in the glass. The eyepiece is always in focus, and what the real one would add of color fringes and trembling air is left out.
 

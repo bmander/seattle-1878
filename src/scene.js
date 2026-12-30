@@ -519,7 +519,11 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     } else {
       camera.near = 0.075;
       // Through a telescope the eye is where its glass is, and one stands behind it.
-      if (pose.glass) camera.position.set(...pose.glass.at);
+      if (pose.glass) {
+        camera.position.set(...pose.glass.at);
+        // It has to get there through the room.
+        if (!flight) camera.near = pose.glass.near ?? camera.near;
+      }
       else camera.position.set(pose.x, pose.z + 1.67, -pose.y);
       camera.rotation.set(pose.pitch, pose.yaw - Math.PI / 2, pose.roll ?? 0, "YXZ");
       camera.fov = walkFov(camera.aspect);
@@ -576,6 +580,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     renderer.setRenderTarget(surface);
     renderer.setClearColor(air);
     renderWorld(camera);
+    if (!flight && !pose.photo) pose.glass?.veil?.(renderer, camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();
     if (!flight) watch.look(renderer, camera, !!pose.photo, surface.depthTexture, !!moving);

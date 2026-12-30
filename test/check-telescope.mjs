@@ -12,10 +12,10 @@ import { enlarged, walkFov, zoomed } from "../src/lens.js";
 import { gridBearing } from "../src/coords.js";
 import { filled, placed } from "../src/iris.js";
 import { CLOSE, SIZE, moon } from "../src/moon.js";
-import { ABOVE, beneath, eye, HIGH, held, LEAST, LOW, MOST, out, pivot, place, REST, SIDE } from "../src/phonograph/sighting.js";
+import { ABOVE, along as onTube, BACK, HIGH, held, LEAST, LENS, LOW, MOST, out, pivot, place, REACH, REST, SIDE, toWall } from "../src/phonograph/sighting.js";
 import { stargazing } from "../src/phonograph/stargazing.js";
 import { towerFloors } from "../src/phonograph/towerFloors.js";
-import { angle, FLOOR, inside, outside, tower, windows } from "../src/phonograph/towerPlan.js";
+import { angle, FLOOR, inside, levels, outside, tower, windows } from "../src/phonograph/towerPlan.js";
 import { dayOf, when } from "../src/time.js";
 import { weather } from "../src/weather.js";
 
@@ -24,13 +24,26 @@ weather(new Uint8Array(gunzipSync(readFileSync("public/distance/weather.gz"))));
 
 await check("the window and the glass before it", () => {
   near(((gridBearing - (out * 180) / PI) % 360 + 360) % 360, 238.3, 0.1, "The window looks southwest over the bay");
-  const [x, y] = inside(eye[0], -eye[2]);
-  assert(y < tower.mid[1] - tower.q - 0.2 && abs(x - windows.tower[1].x) < 0.01, "The glass looks from outside of the wall");
-  assert(eye[1] - FLOOR > windows.tower[1].z[0] && eye[1] - FLOOR < windows.tower[1].z[1], "At the height of the window");
   assert.deepEqual(held(out + 2, 2), [out + SIDE, HIGH]);
   assert.deepEqual(held(out - 2 + 2 * PI, -2), [out - SIDE, LOW]);
-  // The tube turns behind the wall, whichever way it looks.
-  for (const side of [-SIDE, 0, SIDE]) for (const up of [LOW, HIGH]) assert(pivot[1] - 0.42 * Math.cos(side) * Math.cos(up) > tower.mid[1] - tower.q, "The tube goes through the wall");
+  const wall = tower.mid[1] - tower.q, within = ([x, y, z]) => [...inside(x, -z), y - FLOOR];
+  // The glass and the eye stay in the room, whichever way they look.
+  for (const side of [-SIDE, 0, SIDE]) for (const up of [LOW, 0, HIGH]) {
+    const [x, y, z] = within(onTube(out + side, up, REACH)), [u, v, w] = within(onTube(out + side, up, -BACK, ABOVE));
+    assert(y - LENS > wall && abs(x - tower.mid[0]) < tower.p - LENS && z > levels.attic + 0.5, "The tube goes through the wall");
+    assert(v < tower.mid[1] + tower.q - 0.2 && abs(u - tower.mid[0]) < tower.p - 0.2 && w > levels.attic + 0.5 && w < levels.gallery - 0.3, "The eye is in the wall");
+  }
+  // Where the middle of the view goes through the wall, and which window it finds there.
+  const through = (yaw, pitch) => within(onTube(yaw, pitch, toWall(yaw, pitch)));
+  const window = (yaw, pitch) => { const [x, y, z] = through(yaw, pitch); near(y, wall, 1e-9); return windows.tower.findIndex((q) => abs(x - q.x) < q.half && z > q.z[0] && z < q.z[1]); };
+  assert.equal(window(REST.yaw, REST.pitch), 1);
+  assert.deepEqual([-0.95, -0.6, 0, 0.6].map((a) => window(out + a, 0)), [0, -1, 1, -1], "Wall between the windows and beside them");
+  // Until somebody turns it no bar is before the middle of the glass, and none before the eye above the tube.
+  const middle = (windows.tower[1].z[0] + windows.tower[1].z[1]) / 2;
+  for (const above of [0, ABOVE]) {
+    const [x, , z] = within(onTube(REST.yaw, REST.pitch, toWall(REST.yaw, REST.pitch, 0.05), above));
+    assert(x - windows.tower[1].x > 0.012 && z < middle - 0.02, `A bar at ${x}, ${z}`);
+  }
 });
 
 await check("one can stand behind it", () => {
@@ -54,8 +67,8 @@ await check("the bead lies in the middle of what the bare eye sees", () => {
   const [x, y] = outside(0, 0);
   house.position.set(x, FLOOR, -y), house.rotation.y = angle, house.add(tube);
   for (const [yaw, pitch] of [[out, 0], [out + SIDE, HIGH], [out - SIDE, LOW], [REST.yaw, REST.pitch]]) {
-    tube.position.set(...beneath(yaw, pitch)), tube.rotation.set(-pitch, yaw - out, 0, "YXZ");
-    camera.position.set(...eye), camera.rotation.set(pitch, yaw - PI / 2, 0, "YXZ");
+    tube.position.set(pivot[0], pivot[2], -pivot[1]), tube.rotation.set(-pitch, yaw - out, 0, "YXZ");
+    camera.position.set(...onTube(yaw, pitch, -BACK, ABOVE)), camera.rotation.set(pitch, yaw - PI / 2, 0, "YXZ");
     house.updateMatrixWorld(true), camera.updateMatrixWorld(true);
     // The tube of the room looks along z.
     const at = (up, z) => tube.localToWorld(new T.Vector3(0, up, z)).project(camera), bead = at(ABOVE, 0.405), end = at(0, -0.44);
@@ -131,10 +144,13 @@ await check("somebody looks through it", () => {
   rest(), wheel(-1, 20);
   assert(it.aboard && enlarged(pose) === 1 && along(), "Along the tube with the bare eye");
   api.rotate(out + 0.2, 0.1);
-  beneath(out + 0.2, 0.1).forEach((v, i) => near(tube.position.getComponent(i), v, 1e-9, "The tube goes with the eye"));
+  near(tube.rotation.y, 0.2, 1e-9, "The tube turns with the eye"), near(tube.rotation.x, -0.1, 1e-9);
+  assert.deepEqual(pose.glass.at, onTube(out + 0.2, 0.1, -BACK, ABOVE));
+  assert(!pose.glass.near && !pose.glass.veil, "The bare eye sees the room as it is");
   rest(), wheel(1, 20);
   assert(it.aboard && enlarged(pose) === LEAST && !along(), "Through the glass again");
-  near(tube.position.y, pivot[2], 1e-9, "The tube is on its stand");
+  assert.deepEqual(pose.glass.at, onTube(out + 0.2, 0.1, REACH));
+  assert(pose.glass.near > toWall(out + 0.2, 0.1) - REACH && pose.glass.veil, "The view begins beyond the window, and the room comes over it");
   // Little by little, as a pad does it.
   rest(), wheel(-0.1, 6);
   assert(!along());
@@ -142,7 +158,6 @@ await check("somebody looks through it", () => {
   assert(along());
   rest(), wheel(-1);
   assert(!it.aboard && !along() && pose.zoom === 1, "Back in the room");
-  assert.equal(tube.position.y, pivot[2]);
   run(3), nodes.aboard.onclick(), run(1);
   // Two fingers tell the whole of their way each time.
   const pinch = (...all) => { const fingers = {}; for (const v of all) api.zoom(v, fingers); };
