@@ -31,6 +31,7 @@ Object.assign(document, { querySelector: (q) => (q === "main" ? main : null), ge
 const canvas = { style: {}, addEventListener(type, f) { (listeners[type] ??= []).push(f); } };
 const press = (key, more) => ({ key, target: {}, preventDefault() {}, ...more });
 
+let shaders = true; // whether the card has made what was sent to it
 await check("a place shows within reach, and goes farther off than it came", () => {
   const place = { at: [0, 0, 0], look: [0, 0] }, other = { at: [3, 0, 0], look: [0, 0] }, both = [place, other];
   assert.equal(reach([place], [NEAR - 0.1, 0, 0], 0), place);
@@ -101,7 +102,7 @@ await check("through the mill on foot", async () => {
   const c = Math.cos(angle), s = Math.sin(angle), pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }, none = { valid: () => false, height: () => NaN };
   const sound = new Proxy(() => sound, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : sound), apply: () => sound });
   let zooms = 0;
-  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {} }, city, terrain: () => none, pose, canvas, reducedMotion: { matches: false }, sound,
+  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => shaders }, city, terrain: () => none, pose, canvas, reducedMotion: { matches: false }, sound,
     api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() { zooms++; }, rotate() {} } });
   let now = 0;
   const walk = (a, b, z, yaw = 0) => { Object.assign(pose, { x: ox + a * c - b * s, y: oy + a * s + b * c, z, yaw: angle + yaw }); for (let i = 0; i < 30; i++) hands.step(1 / 30, (now += 500)); };
@@ -114,8 +115,15 @@ await check("through the mill on foot", async () => {
   walk(-250, 0, FLOOR);
   await until(() => hands.model, 20000);
   assert(!hands.model.group.visible, "but they are made before one can see them");
+  shaders = false;
+  const wheel = works.main.theta;
   for (let i = 0; i < 500 && !hands.model.ready; i++) walk(26, 3, FLOOR);
-  assert(hands.model.ready && hands.model.group.visible && hands.mill === works);
+  walk(26, 3, FLOOR);
+  assert(hands.model.ready && !hands.model.group.visible, "no picture waits for their shaders");
+  assert.notEqual(works.main.theta, wheel, "but they are at work already");
+  shaders = true;
+  await until(() => (walk(26, 3, FLOOR), hands.model.group.visible), 5000);
+  assert(hands.model.group.visible && hands.mill === works);
   walk(26, 3, FLOOR);
   assert.equal(shows(), null, "between two places there is nothing to work at");
   to(saw);
@@ -140,7 +148,7 @@ await check("a link to a place of the mill waits for the machines", async () => 
   when.set(1878.5);
   const city = JSON.parse(gunzipSync(readFileSync("public/coast/index.gz"))), { working } = await import("../src/mill/working.js");
   const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0 }, sound = new Proxy(() => sound, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : sound), apply: () => sound });
-  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {} }, city, terrain: () => ({ valid: () => false, height: () => NaN }), pose, canvas, reducedMotion: { matches: false }, sound,
+  const hands = working({ viewer: { scene: new T.Scene(), software: true, terrain: {}, camera: new T.PerspectiveCamera(), prepare() {}, ready: () => shaders }, city, terrain: () => ({ valid: () => false, height: () => NaN }), pose, canvas, reducedMotion: { matches: false }, sound,
     api: { invalidate() {}, changed() {}, still() {}, fly() {}, forget() {}, spot() {}, zoom() {}, rotate() {} } });
   await hands.show("saw");
   assert(hands.model.ready && hands.aboard?.id === "saw" && hypot(pose.x - city.waterfront.origin[0], pose.y - city.waterfront.origin[1]) < 80);

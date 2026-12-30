@@ -17,7 +17,7 @@ import { millSteam } from "./millSteam.js";
 import { advice, readings, refusals, wrecks } from "./millWords.js";
 import { Mill } from "./millWorks.js";
 import { engineSteam } from "../machinery/steam.js";
-import { spare } from "../spare.js";
+import { spare, until } from "../spare.js";
 import { day, evening, when } from "../time.js";
 import { workplaces } from "../workplaces.js";
 // Working in Yesler's mill: the seven places where a hand can stand, the levers there,
@@ -37,6 +37,7 @@ const greetings = {
   trim: ["Work the swing saw", "Here the boards get their length and go to the pile."],
 };
 const RUN = 88, SEEN = 50, CLOSE = 9, GONE = 14; // metres from the hall: at work, seen to move, drawn in every frame, and out of the mill for good
+const SHADERS = 20000; // milliseconds that the machines wait for their shaders at most
 const SLICE = 8; // milliseconds of each frame for a drawing that somebody waits for
 const DAYS = 0.012; // of a year, near enough to the days of an order
 const AGAIN = 30000; // milliseconds after which a drawing that did not come is fetched anew
@@ -92,9 +93,9 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
 
   // The machines go on as they would, whether they are drawn or not. Their drawing is fetched when
-  // somebody comes near, and made ahead a slice at a time, with its shaders. Who comes sooner
-  // finds it growing part by part. Once made it stays.
-  let coming = null;
+  // somebody comes near, and made ahead a slice at a time. It shows once its shaders are there, so
+  // that no picture waits for them. Once made it stays.
+  let coming = null, dressing = null, dressed = false;
   const drawing = () => coming ??= import("./millModel.js").then(({ millModel }) => {
     model = millModel(viewer.scene, city.waterfront);
     model.group.visible = false;
@@ -103,15 +104,22 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
     console.warn("The machines of the mill did not come:", error);
     setTimeout(() => (coming = null), AGAIN);
   });
+  function dress() {
+    return dressing ??= (async () => {
+      model.show(mill, clock, 0);
+      viewer.prepare();
+      await until(viewer.ready, SHADERS);
+      dressed = true;
+      api.invalidate();
+    })();
+  }
   spare.add({
     waiting: () => !!model && !model.ready && evening(when.now),
     soon: () => distance() < MADE,
     far: distance,
     work(until) {
       model.grow(until);
-      if (!model.ready) return;
-      model.show(mill, clock, 0);
-      viewer.prepare();
+      if (model.ready) dress();
     },
   });
 
@@ -125,8 +133,13 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // By a link, a figure or a click one is there at once, or as soon as there is something to see.
   function go(station) {
     if (pose.photo || !evening(when.now)) return;
-    if (!model) return drawing().then(() => model && go(station));
-    model.grow(Infinity);
+    if (!dressed) {
+      return drawing().then(() => {
+        if (!model) return;
+        model.grow(Infinity);
+        return dress().then(() => go(station));
+      });
+    }
     api.still();
     api.fly();
     const [x, y] = outside(station.at[0], station.at[1]), ground = terrain().height(x, y);
@@ -426,7 +439,7 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
       const its = evening(when.now), far = distance(), here = its && !pose.photo && far < DRAWN;
       near = false;
       if (!model && its && !pose.photo && far < MADE) drawing();
-      if (model) model.group.visible = here;
+      if (model) model.group.visible = here && dressed;
       if (!here) {
         // A photograph takes nothing out of one's hands but the levers.
         if (pose.photo) part();
@@ -441,10 +454,13 @@ export function working({ viewer, city, terrain, pose, canvas, reducedMotion, so
         }
         return false;
       }
-      if (!model) return false;
-      if (model.grow(performance.now() + SLICE)) {
-        if (model.ready) model.show(mill, clock, 0);
-        return true;
+      if (!dressed) {
+        // Who is here before the machines finds them where they would be by then.
+        if (far < RUN && !reducedMotion.matches) mill.step(dt), mill.take();
+        if (!model) return false;
+        model.grow(performance.now() + SLICE);
+        if (model.ready) dress();
+        return !model.ready;
       }
       if (document.querySelector("dialog[open]")) { sounds(0, far); return false; }
       clock += dt;
