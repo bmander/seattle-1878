@@ -19,6 +19,7 @@ import { dated, marshal, networkOf } from "../src/rails/later.js";
 import { along, Road } from "../src/rails/road.js";
 import { stands } from "../src/express/expressDates.js";
 import { laid as laidExpress, ROAD } from "../src/express/expressPlan.js";
+import { withTender } from "../src/engines/engines.js";
 import { specs } from "../src/rails/engineSpecs.js";
 import { whole } from "../src/spare.js";
 import { bedOf } from "../src/streetcars/route.js";
@@ -33,7 +34,7 @@ const { city, town } = town1878(LOWER), ground = base(town, city), { records: pa
 lay(field);
 const bed = bedOf(plan, (x, y) => town.height(x, y)), records = read("data/later/ground");
 const fleet = fleetFile.fleet.filter((r) => r.rail && r.cars);
-const things = fleet.flatMap((record) => setOut(record, (name) => model(name).spec).map((c) => ({ record, name: c.name, spec: model(c.name, record.spec).spec, more: record.spec, at: c.at, turn: c.turn })));
+const things = fleet.flatMap((record) => setOut(record, (name) => model(name).spec).map((c) => ({ record, name: c.name, spec: model(c.name, record.spec).spec, at: c.at, turn: c.turn })));
 
 // One date in each stretch of time in which nothing changes.
 const changes = [...new Set([...records.filter((r) => r.kind === "rail" || r.kind === "turntable"), ...fleet].flatMap((r) => span(r)).filter((d) => d > 1879.5 && d < 1905))].sort((a, b) => a - b);
@@ -41,8 +42,7 @@ const keys = new Set(), dates = [1879.6, ...changes.map((d) => d + 1e-4)].filter
 const at = (date) => {
   const of = dated(records, fleet, date), network = whole(networkOf(of, date, bed)), found = marshal(network, of.trains, things);
   const trains = found.engines.map(({ spec, home, record, thing }) => {
-    const long = spec.tender ? spec.tender.gap + spec.tender.length : 0, whole_ = { ...spec, body: spec.length, length: spec.length + long, mass: spec.mass + (spec.tender?.mass ?? 0) };
-    const loco = new Locomotive(whole_, new Line([[0, 0, 0], [50, 0, 0]]));
+    const loco = new Locomotive(withTender(spec), new Line([[0, 0, 0], [50, 0, 0]]));
     return { loco, road: new Road(network, loco, home), record, thing };
   });
   return { ...of, network, ...found, engines: trains };
@@ -139,8 +139,8 @@ await check("an engine turns on every table and goes into the engine houses", ()
       // The table with nothing else about, and the longest engine of its gauge.
       const network = whole(networkOf(of, d, bed)), table = network.tables.find((t) => t.id === id);
       network.begin([], []);
-      const spec = specs[(gauge ?? network.tracks[table.spokes[0].track].gauge) === "narrow" ? "mogul" : "consolidation"], { gap, length, mass } = spec.tender;
-      const loco = new Locomotive({ ...spec, body: spec.length, length: spec.length + gap + length, mass: spec.mass + mass }, new Line([[0, 0, 0], [50, 0, 0]]));
+      const spec = specs[(gauge ?? network.tracks[table.spokes[0].track].gauge) === "narrow" ? "mogul" : "consolidation"];
+      const loco = new Locomotive(withTender(spec), new Line([[0, 0, 0], [50, 0, 0]]));
       const road = new Road(network, loco, { track: table.track, u: table.radius, way: 1 }), tell = (what) => trouble.push(`${id} in ${d}: ${what}`);
       const go = (way, far) => {
         const from = loco.s;

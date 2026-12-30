@@ -9,7 +9,6 @@
 //   "through"  a track runs into it or through it on its own level
 //   "over"     a track runs above it, on it          "under"  a track runs below a part of it
 import assert from "node:assert/strict";
-import { gunzipSync } from "node:zlib";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { gather, modelNames, models } from "../src/later/bundle.mjs";
 import { model } from "../src/later/fleet/models.js";
@@ -17,11 +16,12 @@ import { foot, radians } from "../src/later/fleet/place.js";
 import { read as records } from "../src/later/ground/bake.js";
 import { FENCES, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
-import { pack } from "../src/later/ground/bake.js";
 import { base } from "../src/later/ground/base.js";
+import { unpack as unpackKnown } from "../src/later/ground/known.js";
 import { plan as draw } from "../src/later/ground/plan.js";
 import { Kit, Sink, floors, raise, standing, survey } from "../src/later/town.js";
 import { lives } from "../src/lives.js";
+import { LOWER } from "../src/mill.js";
 import { FIRST, LAST, evening, span } from "../src/time.js";
 import { check, finish, loud } from "./kit/check.mjs";
 import { json, meshes, read } from "./kit/files.mjs";
@@ -37,9 +37,10 @@ const ROOM = { standard: { side: 1.7, low: 0.35, high: 4.6 }, narrow: { side: 1.
 const LEAST = 0.03; // metres that nobody sees
 
 // ---- the tracks, as short straight pieces in a grid
-const { city, town } = (await import("../src/first/town1878.mjs")).town1878();
+const { city, town } = (await import("../src/first/town1878.mjs")).town1878(LOWER);
 lives.load(city);
-const { records: ground, yards } = unpack(new Uint8Array(gunzipSync(pack(".")))), plan = draw(ground, base(town, city));
+// The ground as the build has packed it, with what it has measured. Making it anew takes a minute.
+const { records: ground, yards } = unpack(read("dist/later/ground.gz")), plan = draw(ground, base(town, city), unpackKnown(read("dist/later/known.gz")).measured);
 const height = floors(town, standing(plan, surface(unpackFirst(read("dist/first/land.gz"))).height));
 const CELL = 12, grid = new Map(), tracks = [];
 function lay(id, line, level, gauge, [start, end]) {

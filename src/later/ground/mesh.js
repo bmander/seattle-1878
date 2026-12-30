@@ -1,10 +1,11 @@
 // One square of the plan as arrays for the screen: faces, square timbers and round
 // posts, each with the dates of its life.
-import { ASIDE } from "../../rails/topology.js";
+import { gap } from "../../maths.js";
+import { ASIDE, GAUGES, railway } from "../../rails/topology.js";
 import { whole } from "../../spare.js";
 import { SEA } from "./base.js";
 import { SEAM, EDGE, CUT, box, slice, area } from "./clip.js";
-import { M, SQUARE, between, drape, middle, stilted, FROM } from "./plan.js";
+import { M, SQUARE, between, drape, grid, middle, stilted, FROM } from "./plan.js";
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
@@ -79,12 +80,12 @@ export function yearsOf({ zones, tracks, walls, fences, poles, lamps, yards }) {
 function* poles(plan) {
   const out = [];
   // Room for the cars of a railway, and for the pole.
-  const steam = plan.tracks.filter(({ record }) => ["standard", "narrow"].includes(record.gauge)).flatMap((t) => t.record.line.slice(1).map((q, i) => [...t.record.line[i], ...q, t.start, t.end]));
-  const clear = (x, y, start, end) => !steam.some(([a, b, c, d, from, to]) => {
-    if (!(from < end && to > start) || x < min(a, c) - 2 || x > max(a, c) + 2 || y < min(b, d) - 2 || y > max(b, d) + 2) return false;
-    const t = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1)));
-    return hypot(x - a - t * (c - a), y - b - t * (d - b)) < 1.95;
+  const steam = grid(30);
+  for (const { record, start, end } of plan.tracks) if (railway(record)) record.line.slice(1).forEach((q, i) => {
+    const p = record.line[i];
+    steam.add([p, q, start, end], [min(p[0], q[0]) - 2, min(p[1], q[1]) - 2, max(p[0], q[0]) + 2, max(p[1], q[1]) + 2]);
   });
+  const clear = (x, y, start, end) => !steam.at(x, y).some(([p, q, from, to]) => from < end && to > start && gap(x, y, p, q) < 1.95);
   const row = (way, side, gap, first, since, end, arms, kind, trade) => {
     const n = floor((way.length - 6) / gap);
     if (n < 1) return;
@@ -447,7 +448,7 @@ export function* steps(square, plan, note) {
   }
   function near(track, s, [x, y]) {
     const [a, b] = track.at(s);
-    return ["standard", "narrow"].includes(track.record.gauge) && hypot(a - x, b - y) < 3.2;
+    return railway(track.record) && hypot(a - x, b - y) < 3.2;
   }
   function layer(id) {
     let sum = 0;
@@ -456,7 +457,7 @@ export function* steps(square, plan, note) {
   }
   // Whether a walk begins or ends within a piece of a railway.
   function straddles(track, from, to) {
-    if (to - from < 0.5 || track.level === null || !["standard", "narrow"].includes(track.record.gauge)) return false;
+    if (to - from < 0.5 || track.level === null || !railway(track.record)) return false;
     const walk = [0.02, 0.5, 0.98].map((t) => {
       const [x, y] = track.at(from + (to - from) * t);
       return plan.phases(x, y, max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross").some(({ found }) => found?.zone.kind === "walk");
@@ -469,7 +470,7 @@ export function* steps(square, plan, note) {
       rails(track, from, half, k), rails(track, half, to, k);
       return;
     }
-    const { record } = track, wide = record.wide ?? (record.third ? 1.435 : null) ?? { standard: 1.435, narrow: 0.914, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
+    const { record } = track, wide = record.wide ?? (record.third ? GAUGES.standard : null) ?? { ...GAUGES, cable: 1.067, electric: 1.067, horse: 1.435 }[record.gauge] ?? 1.435;
     const a = track.at(from), b = track.at(to), m = track.at((from + to) / 2);
     const level = (c, s) => {
       if (track.level === null) return null;
@@ -488,13 +489,13 @@ export function* steps(square, plan, note) {
     const keep = (c, o) => (hand > 0 ? max(o, -half(c)) : hand < 0 ? min(o, half(c)) : o), room = hand ? min(half(a), half(b)) : 9;
     const lines = [-wide / 2, wide / 2].filter((o) => o * hand >= 0 || room > wide / 2);
     // Cars of both gauges share the rail on the right, and the narrow ones have a rail of their own between the two.
-    const third = record.third ? 0.914 / 2 - ASIDE : null;
+    const third = record.third ? GAUGES.narrow / 2 - ASIDE : null, every = third === null ? lines : [...lines, third];
     for (const { start, end, found } of plan.phases(m[0], m[1], max(track.start, FROM), track.end, (z) => z.kind === "road" || z.kind === "deck" || z.kind === "cross")) {
-      const steam = record.gauge === "standard" || record.gauge === "narrow";
+      const steam = railway(record);
       if (steam && own !== null && found?.zone.kind === "walk" && abs(found.z - own) < 0.8) {
         // Where a walk crosses it only the rails show, and they go up on it and down again.
         const n = 6, year = max(start, FROM) + 0.01, top = (c) => plan.top(c[0], c[1], year)?.z ?? found.z;
-        for (const o of third === null ? lines : [...lines, third]) for (let i = 0, p = null; i <= n; i++) {
+        for (const o of every) for (let i = 0, p = null; i <= n; i++) {
           const [x, y, u, v] = track.at(from + ((to - from) * i) / n), q = [x - v * o, y + u * o, 0];
           q[2] = top(q) - 0.02;
           if (p) beam(p, q, 0.06, 0.13, P.rail, start, end, "mid");
@@ -529,7 +530,7 @@ export function* steps(square, plan, note) {
       const za = rest(a, from), zb = rest(b, to), zm = (za + zb) / 2;
       const foot = ground.bottom(m[0], m[1]), high = record.trestle ? zm - foot > 0.9 : zm - foot > (bed(m) === null ? 0 : 1.8);
       const place = (c, o, z) => [...across(c, o), z];
-      for (const o of third === null ? lines : [...lines, third]) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
+      for (const o of every) beam(place(a, o, za - 0.06), place(b, o, zb - 0.06), 0.07, 0.13, P.rail, start, end, "mid");
       const n = record.piles === false ? 0 : max(1, round((to - from) / 0.62));
       for (let i = 0; i < n; i++) {
         const s = from + ((i + 0.5) * (to - from)) / n, c = track.at(s), [x, y, u, v] = c, z = za + ((zb - za) * (i + 0.5)) / n - 0.21, w = wide / 2 + 0.52 + 0.06 * chance(x, y);

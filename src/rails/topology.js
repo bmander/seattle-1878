@@ -6,13 +6,15 @@ const { abs, atan2, hypot, PI, sign } = Math;
 // Ends and points may lie so far apart, in metres, and turn by so much, in radians, and still be one track.
 export const NEAR = 0.3, STRAIGHT = (15 * PI) / 180, RADIAL = (3 * PI) / 180;
 const LEVEL = 0.5; // metres between a track and another that passes above it
-export const GAUGES = ["narrow", "standard"];
+// Metres between the rails. The street railways have gauges of their own.
+export const GAUGES = { narrow: 0.914, standard: 1.435 };
+export const railway = (r) => Object.hasOwn(GAUGES, r.gauge ?? "");
 // On a track with a third rail the narrow cars share the rail on the right hand of the line, so their
 // middle lies this far to the right of its middle.
-export const ASIDE = (1.435 - 0.914) / 2;
+export const ASIDE = (GAUGES.standard - GAUGES.narrow) / 2;
 
 // The tracks for trains and the turntables that lie at a date.
-export const lying = (records, date) => records.filter((r) => ((r.kind === "rail" && r.line?.length > 1 && (GAUGES.includes(r.gauge) || r.third)) || r.kind === "turntable") && alive(r, date));
+export const lying = (records, date) => records.filter((r) => ((r.kind === "rail" && r.line?.length > 1 && (railway(r) || r.third)) || r.kind === "turntable") && alive(r, date));
 
 export const fits = (a, b) => !!(a.third || b.third || a.gauge === b.gauge);
 
@@ -45,7 +47,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const turn = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
 const level = (p, z) => !(abs(p - z) > LEVEL); // a height that nobody knows fits any
 
-// tracks = [{ id, name, gauge, third, points: [[x, y, z], …] }], tables = [{ id, name, gauge, at: [x, y], r }].
+// tracks = [{ id, name, gauge, third, points: [[x, y, z], …] }], tables = [{ id, name, gauge, at: [x, y], radius }].
 //   joints    two ends that meet and run on in one direction, each [index of the track, 0 for its first end or 1 for its last]
 //   switches  { track, at, way, branch, end, point }. The end of the branch lies `at` metres along the main track.
 //             way is the direction along the main, +1 or -1, in which a train meets the points and can take the branch
@@ -59,7 +61,7 @@ export function joined(tracks, tables = []) {
 
   for (const end of ends) tables.forEach((table, n) => {
     const [u, v] = [end.p[0] - table.at[0], end.p[1] - table.at[1]], r = hypot(u, v);
-    if (taken.has(key(end)) || abs(r - table.r) > NEAR || !fits(table, tracks[end.t]) || turn(end.out, [-u / r, -v / r]) > RADIAL) return;
+    if (taken.has(key(end)) || abs(r - table.radius) > NEAR || !fits(table, tracks[end.t]) || turn(end.out, [-u / r, -v / r]) > RADIAL) return;
     taken.set(key(end), "table");
     spokes.push({ table: n, track: end.t, end: end.e, angle: atan2(v, u) });
   });

@@ -1,11 +1,12 @@
 import { setOnLine } from "../engines/trains.js";
+import { withTender } from "../engines/engines.js";
 import { Line } from "../engines/rails.js";
 import { Locomotive } from "../engines/locomotive.js";
 import { assembled } from "../engines/engineModel.js";
 import { spare, whole } from "../spare.js";
 import { railModel } from "./railModel.js";
 import { Road } from "./road.js";
-import { refusals } from "./words.js";
+import { refusals, thrown } from "./words.js";
 // The engines on one network and the cars that they move: where each of them is, what they run into, and what
 // somebody on foot can do beside them. Each engine is drawn bolt by bolt from near by. Until then, and from
 // afar, whoever has asked for the train draws her, see later.js. For src/engines/driving.js this is the
@@ -21,8 +22,7 @@ export function shunting({ scene, trains = scene, material, height, network, eng
   scene.add(works.group);
   let shown = true;
   const list = engines.map(({ spec: own, home, model = null }) => {
-    const { tender } = own, long = tender ? tender.gap + tender.length : 0;
-    const spec = { ...own, body: own.length, length: own.length + long, mass: own.mass + (tender?.mass ?? 0), yard: true, wet: own.wet ?? [], cars: undefined };
+    const spec = { ...withTender(own), cars: undefined };
     const loco = new Locomotive(spec, new Line([[0, 0, 0], [spec.length, 0, 0]])), yard = new Road(network, loco, home);
     const train = { spec, own, loco, yard, network, model: null, making: null, aboard: false, far: Infinity, yaw: 0, trestle: 0, alone: !!model, fine: !!model,
       get blocked() { const [behind, ahead] = yard.halt; return { ahead: ahead.kind, behind: behind.kind }; } };
@@ -109,7 +109,7 @@ export function shunting({ scene, trains = scene, material, height, network, eng
     }
     if (stand) {
       const { sw, far } = stand;
-      found.push({ far, text: `Throw the switch for ${sw.names[1 - sw.set]}`, act: () => (network.throw(sw) ? "There is something standing on the switch." : `Set for ${sw.names[sw.set]}.`) });
+      found.push({ far, text: `Throw the switch for ${sw.names[1 - sw.set]}`, act: () => thrown(network.throw(sw), sw.names[sw.set]) });
     }
     if (rim && !rim.table.turning) found.push({ far: 1.5, text: "Turn the table", act: () => refusals[network.turn(rim.table)] ?? "You lean on the pole, and the table swings." });
     return found.sort((a, b) => a.far - b.far)[0] ?? null;
@@ -163,7 +163,13 @@ export function shunting({ scene, trains = scene, material, height, network, eng
     dispose() {
       quit();
       works.dispose();
-      for (const t of list) t.model?.group.removeFromParent();
+      for (const { model } of list) if (model) {
+        model.group.removeFromParent();
+        model.group.traverse(({ geometry, material: own }) => {
+          geometry?.dispose();
+          for (const m of [own].flat()) if (m && m !== material) { m.map?.dispose(); m.dispose(); }
+        });
+      }
     },
   };
 }

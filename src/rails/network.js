@@ -1,6 +1,6 @@
 import { Line } from "../engines/rails.js";
-import { wrap } from "../maths.js";
-import { ASIDE } from "./topology.js";
+import { smooth, wrap } from "../maths.js";
+import { ASIDE, nearest } from "./topology.js";
 import { Path } from "./track.js";
 // All tracks of one date that hang together, with their switches, their turntables and the cars that
 // stand on them. Any number of engines work on it, each on a road of its own, see road.js. How the
@@ -40,8 +40,8 @@ export class Network {
       this.links[b[0]][b[1]] = { to: a };
     }
     this.switches = switches.map(({ track, at, way, branch, end }, i) => {
-      const main = this.tracks[track], u = min(main.length, max(0, at)), one = main.id, other = this.tracks[branch].id;
-      const sw = { kind: "switch", id: `${other}/${end ? "last" : "first"}`, i, track, at: u, way, branch, end, set: 0, names: [main.name, this.tracks[branch].name], ids: [one, other] };
+      const main = this.tracks[track], u = min(main.length, max(0, at));
+      const sw = { kind: "switch", id: `${this.tracks[branch].id}/${end ? "last" : "first"}`, i, track, at: u, way, branch, end, set: 0, names: [main.name, this.tracks[branch].name] };
       sw.blades = BLADES.flatMap((d) => [main.at(u + way * d), ...(d > 0 ? [this.tracks[branch].at(end ? this.tracks[branch].length - d : d)] : [])]);
       this.links[branch][end] = { sw };
       return sw;
@@ -216,7 +216,7 @@ export class Network {
     for (const cut of this.cuts) for (const car of cut.cars) yield { pose: car.pose, length: car.length, wide: this.wide(car), cut };
     for (const road of this.roads) {
       if (road === but || !road.path) continue;
-      for (const [one, { pose, length }] of road.poses()) yield { pose, length, wide: this.wide(one.spec ?? one), road };
+      for (const [one, { pose, length }] of road.poses()) yield { pose, length, wide: this.wide(one.spec ?? one), road, engine: one === road.loco };
     }
     for (const v of this.guests?.() ?? []) yield { ...v, guest: true };
   }
@@ -312,7 +312,7 @@ export class Network {
     if (!q.t && this.roads.filter((road) => road.stands(table)).some((road) => road.settle(table, dt))) return;
     q.t = min(1, q.t + dt / q.long);
     const was = table.angle;
-    table.angle = q.from + q.by * q.t * q.t * (3 - 2 * q.t);
+    table.angle = q.from + q.by * smooth(0, 1, q.t);
     if (q.t === 1) {
       table.angle = turnOf(table.angle);
       table.turning = null;
@@ -343,12 +343,8 @@ export class Network {
     let best = null;
     this.tracks.forEach((line, track) => {
       if (line.table || (gauge && line.gauge !== gauge && !line.third) || (id && line.id !== id)) return;
-      const { points, arc } = line;
-      for (let i = 1; i < points.length; i++) {
-        const [a, b] = points[i - 1], [c, d] = points[i], l = arc[i] - arc[i - 1], t = min(1, max(0, ((x - a) * (c - a) + (y - b) * (d - b)) / (l * l || 1)));
-        const far = hypot(a + (c - a) * t - x, b + (d - b) * t - y);
-        if (far < (best?.far ?? Infinity)) best = { track, u: arc[i - 1] + t * l, far, yaw: atan2(d - b, c - a) };
-      }
+      const spot = nearest(line.points, [x, y], line.arc);
+      if (spot && spot.off < (best?.far ?? Infinity)) best = { track, u: spot.at, far: spot.off, yaw: atan2(spot.dir[1], spot.dir[0]) };
     });
     return best;
   }

@@ -342,19 +342,19 @@ export class Locomotive {
   }
 
   // The hill pulls on each vehicle where it stands.
-  hill(front, length, mass, long = length) {
-    return -mass * g * this.line.grade(front - length / 2, max(9, long / 2));
+  hill(middle, length, mass) {
+    return -mass * g * this.line.grade(middle, max(9, length / 2));
   }
   load() {
     const { behind, masses: [masses], strings: [{ middles }] } = this;
     let pull = 0;
-    for (let i = 0; i < masses.length; i++) pull += this.hill(this.rake.s - middles[i], 0, masses[i], this.long(behind[i]));
+    for (let i = 0; i < masses.length; i++) pull += this.hill(this.rake.s - middles[i], this.long(behind[i]), masses[i]);
     return pull;
   }
   loadBefore() {
     const { before, masses: [, masses], strings: [, { middles }] } = this;
     let pull = 0;
-    for (let i = 0; i < masses.length; i++) pull += this.hill(this.s + middles[i], 0, masses[i], this.long(before[i]));
+    for (let i = 0; i < masses.length; i++) pull += this.hill(this.s + middles[i], this.long(before[i]), masses[i]);
     return pull;
   }
   drag(mass, v, at) {
@@ -382,7 +382,7 @@ export class Locomotive {
     }
     const hold = grip * spec.adhesive * g;
     const train = this.coupled ? this.trainMass : 0, lead = this.leadMass, M = spec.mass + train + lead;
-    const pull = this.hill(this.s, spec.length, spec.mass) + (this.coupled ? this.load() : 0) + (lead && this.loadBefore());
+    const pull = this.hill(this.s - spec.length / 2, spec.length, spec.mass) + (this.coupled ? this.load() : 0) + (lead && this.loadBefore());
     const shoes = min(0.17, grip * 0.92) * spec.braked * g * ctl.brake ** 1.2;
     const carShoes = this.brakes * this.trainMass * g * 0.085;
     const resist = this.stiffness() + shoes +

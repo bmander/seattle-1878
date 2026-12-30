@@ -1,6 +1,14 @@
 import { Line } from "../engines/rails.js";
 const { abs, hypot, max, min } = Math;
 
+const REACH = 250; // metres from which the switchman heeds an engine
+// The mark that an engine comes to next, of { s, … } on her line. way is 1 ahead, -1 behind and 0 for the nearer.
+export function nextOf(marks, loco, way) {
+  const middle = loco.s - loco.spec.length / 2, open = marks.map((m) => ({ ...m, far: m.s > middle ? m.s - loco.nose : m.s - loco.rear }));
+  const ahead = open.filter((m) => m.far > 0).sort((a, b) => a.far - b.far)[0], behind = open.filter((m) => m.far <= 0).sort((a, b) => b.far - a.far)[0];
+  const best = way > 0 ? ahead : way < 0 ? behind : !ahead || behind && -behind.far < ahead.far ? behind : ahead;
+  return best && abs(best.far) < REACH ? best : null;
+}
 // The tracks under a train, end to end. No drawing here. aside(track) is how far to the right of the
 // middle of a track the train runs: narrow cars share one rail of a wider track with its own.
 export class Path extends Line {

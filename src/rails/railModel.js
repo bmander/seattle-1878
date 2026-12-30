@@ -1,9 +1,10 @@
 import * as T from "three";
+import { GAUGES, nearest } from "./topology.js";
 import { blades, deck, kerb, lever, onTrack, stand, target } from "../engines/yardModel.js";
 // What moves on the tracks of a network and is no train: the turntables, and the switches with their
 // stands. The rails lie in the ground already. Each is drawn when somebody first comes near it.
 const { abs, cos, hypot, min, PI, sin } = Math;
-const HALF = { narrow: 0.457, standard: 0.7175 }, OUT = { narrow: 2, standard: 2.35 }; // metres from the line to a rail, and to the foot of a stand
+const HALF = { narrow: GAUGES.narrow / 2, standard: GAUGES.standard / 2 }, OUT = { narrow: 2, standard: 2.35 }; // metres from the line to a rail, and to the foot of a stand
 const SEEN = 170, TABLE = 420; // metres from which they are drawn
 const SPOTS = [0, -1.2, 1.2, -2.4, 2.4]; // metres along the track that a stand may give way
 
@@ -16,14 +17,8 @@ export function railModel(network, material) {
     const { track, at, way, branch, end } = sw, main = network.tracks[track], side = network.tracks[branch], u = main.heading(at, 1), [x, y] = main.at(at);
     const [p, q] = side.at(end ? side.length - 14 : 14), turn = (q - y) * cos(u) - (p - x) * sin(u) > 0 ? -1 : 1, out = OUT[main.gauge];
     const free = (hand, d) => {
-      const a = x + d * cos(u) - hand * out * sin(u), b = y + d * sin(u) + hand * out * cos(u);
-      return network.tracks.reduce((least, line) => {
-        for (let i = 1; i < line.points.length; i++) {
-          const [c, e] = line.points[i - 1], [f, g] = line.points[i], l = (f - c) ** 2 + (g - e) ** 2 || 1, k = Math.max(0, min(1, ((a - c) * (f - c) + (b - e) * (g - e)) / l));
-          least = min(least, hypot(c + k * (f - c) - a, e + k * (g - e) - b));
-        }
-        return least;
-      }, Infinity);
+      const spot = [x + d * cos(u) - hand * out * sin(u), y + d * sin(u) + hand * out * cos(u)];
+      return min(...network.tracks.map((line) => nearest(line.points, spot, line.arc).off));
     };
     let best = null;
     for (const hand of [turn, -turn]) for (const d of SPOTS) {
@@ -90,7 +85,7 @@ export function railModel(network, material) {
       for (const s of stands) {
         if (hypot(s.xy[0] - x, s.xy[1] - y) > reach + 6) continue;
         const { at: [a, b] } = (s.spot ??= place(s.sw)), far = hypot(a - x, b - y);
-        if (far < reach && far < (best?.far ?? Infinity)) best = { sw: s.sw, far, at: [a, b] };
+        if (far < reach && far < (best?.far ?? Infinity)) best = { sw: s.sw, far };
       }
       return best;
     },

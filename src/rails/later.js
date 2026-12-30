@@ -1,6 +1,7 @@
 import { carMaterial } from "../engines/carModel.js";
 import { FROM } from "../later/ground/plan.js";
 import { RECORD, stands } from "../express/expressDates.js";
+import { gap } from "../maths.js";
 import { spare } from "../spare.js";
 import { level } from "../streetcars/route.js";
 import { alive, evening, when } from "../time.js";
@@ -39,7 +40,7 @@ export function dated(records, fleet, date) {
 export function* networkOf({ rails }, date, bed) {
   const tracks = [], tables = [];
   for (const r of rails) {
-    if (r.kind === "turntable") { tables.push({ id: r.id, name: r.name, at: r.at, radius: r.radius, r: r.radius, level: r.level, gauge: r.gauge, third: r.third }); continue; }
+    if (r.kind === "turntable") { tables.push(r); continue; }
     const points = yield* laid(r, date, bed);
     if (points) tracks.push({ id: r.id, name: r.name, gauge: r.gauge, third: r.third, points });
     yield;
@@ -56,13 +57,13 @@ export function marshal(network, trains, things) {
   let serial = 0;
   for (const record of trains) {
     const placed = things.filter((t) => t.record === record).map((thing) => {
-      const [x, y] = thing.at, { gauge } = thing.spec, spot = [network.nearest(x, y, { gauge, id: record.rail }), network.nearest(x, y, { gauge })].find((q, i) => q && q.far < (i ? ASTRAY : LIES));
-      return spot && { thing, track: spot.track, u: spot.u, dir: cos(thing.turn - spot.yaw) > 0 ? 1 : -1 };
+      const [x, y] = thing.at, { gauge } = thing.spec, own = network.nearest(x, y, { gauge, id: record.rail }), spot = own?.far < LIES ? own : network.nearest(x, y, { gauge });
+      return spot && (spot === own || spot.far < ASTRAY) && { thing, track: spot.track, u: spot.u, dir: cos(thing.turn - spot.yaw) > 0 ? 1 : -1 };
     });
     if (!placed.length || placed.some((p) => !p)) { astray.push(record.id); continue; }
     const at = placed.findIndex((p) => specs[p.thing.name]), cars = [];
     const car = (p) => {
-      const { name, spec, more } = p.thing, one = { id: serial++, name, length: spec.long, gap: spec.gap ?? 0.7, base: spec.base, wide: spec.wide, gauge: spec.gauge, load: 1, ...stock(name, more), track: p.track, u: p.u, dir: p.dir, flip: 1 };
+      const { name, spec } = p.thing, one = { id: serial++, name, length: spec.long, wide: spec.wide, load: 1, ...stock(name), track: p.track, u: p.u, dir: p.dir, flip: 1 };
       pairs.push([p.thing, one]);
       cars.push(one);
       return one;
@@ -72,7 +73,7 @@ export function marshal(network, trains, things) {
     // Seen from her, whichever way the train is on record.
     const seen = (p) => { const c = car(p); c.flip = cos(p.thing.turn - head.thing.turn) > 0 ? 1 : -1; return c; };
     const before = placed.slice(0, at).reverse().map(seen), behind = placed.slice(at + (tender ? 2 : 1)).map(seen);
-    heads.push({ record, spec: { ...spec, key: record.id, book: spec.key, ...(tender ? {} : { tender: undefined }), wheelbase: head.thing.spec.base }, thing: head.thing, tender: tender?.thing, head, before, behind });
+    heads.push({ record, spec: { ...spec, key: record.id, ...(tender ? {} : { tender: undefined }), wheelbase: head.thing.spec.base }, thing: head.thing, tender: tender?.thing, head, before, behind });
   }
   network.begin(strings, heads.flatMap(({ head, before, behind }) => [{ ...head, length: head.thing.spec.long }, ...before, ...behind]));
   const engines = heads.map(({ head: { track, u, dir }, before, behind, ...one }) => {
@@ -86,13 +87,11 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   const material = carMaterial();
   let now = null; // the town of trains that is there: { key, … }
   let coming = null, clock = 0, last = null, guests = null;
-  const far = (x, y, rails) => rails.reduce((least, { line }) => {
-    if (line) for (let i = 1; i < line.length && least > 0; i++) {
-      const [a, b] = line[i - 1], [c, d] = line[i], l = (c - a) ** 2 + (d - b) ** 2 || 1, k = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l));
-      least = min(least, hypot(a + k * (c - a) - x, b + k * (d - b) - y));
-    }
+  const far = (x, y, rails) => {
+    let least = Infinity;
+    for (const { line } of rails) if (line) for (let i = 1; i < line.length; i++) least = min(least, gap(x, y, line[i - 1], line[i]));
     return least;
-  }, Infinity);
+  };
   const things = new Map();
   function release() {
     if (!now) return;
@@ -106,8 +105,12 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
     things.set(thing, { at: thing.at, turn: thing.turn, own: thing.own });
     thing.own = () => (alive(thing.record, when.now) ? own() : null);
   }
-  function* found(date, plan) {
-    const network = yield* networkOf(plan, date, bed), { engines, pairs, astray } = marshal(network, plan.trains, fleet.things);
+  // In steps, for spare time. Given up as soon as nobody wants it any more.
+  function* found(date, plan, wanted) {
+    const steps = networkOf(plan, date, bed);
+    let step;
+    while (!(step = steps.next()).done) { yield; if (!wanted()) return null; }
+    const network = step.value, { engines, pairs, astray } = marshal(network, plan.trains, fleet.things);
     if (astray.length) console.warn("No track under", ...astray);
     yield;
     return { network, engines, pairs };
@@ -140,31 +143,24 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
     if (now && (!plan || now.key !== plan.key || far(x, y, now.rails) > GONE)) release();
     if (!plan || now || coming?.key === plan.key || far(x, y, plan.rails) > NEAR) return;
     const mine = (coming = { key: plan.key });
-    mine.ready = spare.through(found(date, plan)).then((all) => {
-      if (coming === mine && last.plan?.key === mine.key) open(plan, all);
+    const wanted = () => coming === mine && last.plan?.key === mine.key;
+    mine.ready = spare.through(found(date, plan, wanted)).then((all) => {
+      if (all && wanted()) open(plan, all);
     }).catch((error) => console.error("The railways", error)).finally(() => { if (coming === mine) coming = null; });
-    return;
   }
-  const none = { train: null, far: Infinity };
+  // Where there are no trains, nothing is near and nothing happens.
+  const none = { list: [], show: () => false, detail: () => false, fills: () => false, step: () => false, reach: () => null, take: () => [], find() {}, put() {}, bounds() {}, restart() {}, nearest: () => ({ train: null, far: Infinity }) };
+  const town = () => now?.town ?? none, ask = (what) => (...of) => town()[what](...of);
   return {
-    get list() { return now?.town.list ?? []; },
-    get network() { return now?.town.network ?? null; },
+    get list() { return town().list; },
     // Whether there are any trains to work at the date, near the place.
     here: () => !!now && now.key === last?.plan?.key,
     // Called before anything else in each frame.
     look(x, y, dt) { if ((clock -= dt) <= 0 || last?.date !== when.now) { clock = LOOK; look(x, y); } },
     // For a link and for the tests: once what is near this place is there.
     async near(x, y) { look(x, y); await coming?.ready; },
-    show: (on) => now?.town.show(on) ?? false,
-    ready: (train) => now.town.ready(train),
-    put: (...of) => now?.town.put(...of), bounds: (train) => now?.town.bounds(train), restart: (...of) => now?.town.restart(...of),
-    detail: (...of) => now?.town.detail(...of) ?? false,
-    find: (key) => now?.town.find(key),
-    fills: (...of) => now?.town.fills(...of) ?? false,
-    nearest: (...of) => now?.town.nearest(...of) ?? none,
-    reach: (...of) => now?.town.reach(...of) ?? null,
-    take: () => now?.town.take() ?? [],
-    step: (...of) => now?.town.step(...of) ?? false,
+    ...Object.fromEntries(["ready", "put", "bounds", "restart", "detail", "find", "fills", "nearest", "reach", "take", "step"].map((what) => [what, ask(what)])),
+    show: (on) => town().show(on),
     // A train that others run on these tracks. tell() says where its cars are: [{ pose, length, wide }].
     guest(tell) { guests = tell; },
     // How much of a line is free for such a train, which stands from low to high: [from, to], or Infinity.

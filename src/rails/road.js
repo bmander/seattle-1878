@@ -3,7 +3,7 @@
 // ahead of her, so that ahead is always where she looks. It answers to the same names as the yard of
 // the lake railway, see src/engines/yard.js, so the engine works on either. No drawing here.
 const { abs, hypot, max, min } = Math;
-const REACH = 250; // metres from which the switchman heeds an engine
+import { nextOf } from "./track.js";
 const ON = 0.7; // metres that a train may stick out over the edge of a table, for its wheels are farther in
 
 // Places on a line within so many metres of a vehicle, whose body is given as points.
@@ -39,7 +39,6 @@ export class Road {
   }
   get tracks() { return this.network.tracks; }
   get cuts() { return this.network.cuts; }
-  take() { return []; } // the network tells its own news
 
   lay(place) {
     const { loco, network } = this, { path, met, stops } = network.road(place, this.gauge);
@@ -146,12 +145,8 @@ export class Road {
   }
   // The switch that she comes to next, or a table that is not in line. way is 1 ahead, -1 behind and 0 for the nearer.
   next(way) {
-    const { loco } = this, middle = loco.s - loco.spec.length / 2;
-    const open = this.marks.filter(({ sw }) => (sw.kind === "table" ? this.stops.some((s) => s.table === sw) && !this.stands(sw) : !this.network.occupied(sw)))
-      .map((m) => ({ ...m, far: m.s > middle ? m.s - loco.nose : m.s - loco.rear }));
-    const ahead = open.filter((m) => m.far > 0).sort((a, b) => a.far - b.far)[0], behind = open.filter((m) => m.far <= 0).sort((a, b) => b.far - a.far)[0];
-    const best = way > 0 ? ahead : way < 0 ? behind : !ahead || behind && -behind.far < ahead.far ? behind : ahead;
-    return best && abs(best.far) < REACH ? best : null;
+    const open = ({ sw }) => (sw.kind === "table" ? this.stops.some((s) => s.table === sw) && !this.stands(sw) : !this.network.occupied(sw));
+    return nextOf(this.marks.filter(open), this.loco, way);
   }
   // Whether the whole train stands on a table.
   stands(table) {

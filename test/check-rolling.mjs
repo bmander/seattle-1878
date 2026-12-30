@@ -57,7 +57,7 @@ function outline(points, long) {
 
 await check("specs are whole", () => {
   assert.deepEqual(Object.keys(specs).sort(), ["american", "consolidation", "forney", "mogul"]);
-  const keys = ["key", "name", "maker", "works", "type", "bore", "stroke", "drivers", "mass", "adhesive", "braked", "length", "wet", "pressure", "grate", "boiler", "tank", "fuelLoad", "fuel", "feeds", "brake", "tip", "whistle", "bell", "cloth", "look", "gauge", "model"];
+  const keys = ["key", "name", "maker", "works", "type", "bore", "stroke", "drivers", "mass", "adhesive", "braked", "length", "pressure", "grate", "boiler", "tank", "fuelLoad", "fuel", "feeds", "brake", "tip", "whistle", "bell", "cloth", "look", "gauge", "model"];
   for (const spec of all) {
     for (const k of keys) assert(spec[k] !== undefined, `${spec.key} has no ${k}`);
     for (const k of ["line", "front", "limits", "cars"]) assert(!(k in spec), `${spec.key} has ${k}, which the network gives`);

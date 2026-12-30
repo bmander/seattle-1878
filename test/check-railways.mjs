@@ -31,7 +31,7 @@ const tracks = new Map(rails.map((r) => [r.id, { id: r.id, name: r.name, gauge: 
 const changes = [...new Set([FROM, ...[...rails, ...tables].flatMap(span).filter((d) => d > FROM && d < TO), TO])].sort((a, b) => a - b);
 const dates = changes.slice(1).map((d, i) => (changes[i] + d) / 2);
 const at = dates.map((date) => {
-  const now = lying(records, date), list = now.filter((r) => r.kind === "rail").map((r) => tracks.get(r.id)), discs = now.filter((r) => r.kind === "turntable").map((r) => ({ ...r, r: r.radius }));
+  const now = lying(records, date), list = now.filter((r) => r.kind === "rail").map((r) => tracks.get(r.id)), discs = now.filter((r) => r.kind === "turntable");
   return { date, list, discs, net: joined(list, discs) };
 });
 const say = (faults) => assert.equal([...new Set(faults)].join("\n"), "");
@@ -145,7 +145,7 @@ await check("turntables", () => {
     for (const s of spokes) if (list[s.track].rec.house) housed.add(disc.id);
     list.forEach((track, t) => {
       const near = nearest(track.points, disc.at, track.far);
-      if (near.off < disc.r + (own.has(t) ? -0.31 : 1.6) && !(abs(near.z - disc.level) > 4)) faults.push(`${date.toFixed(2)}: ${track.id} lies ${near.off.toFixed(1)} m from the middle of ${disc.id}`);
+      if (near.off < disc.radius + (own.has(t) ? -0.31 : 1.6) && !(abs(near.z - disc.level) > 4)) faults.push(`${date.toFixed(2)}: ${track.id} lies ${near.off.toFixed(1)} m from the middle of ${disc.id}`);
     });
   });
   for (const { id } of tables) {

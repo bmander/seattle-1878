@@ -143,7 +143,6 @@ export function* assembled(spec) {
     // One can lean out from the door to the last window.
     cab: { floor: F, back: cabBack, front: bh, half: W, eye: [bh - 1.02, -0.28], step: (e.way[0] + e.way[1]) / 2, lean: [(look.door ?? look.windows[0])[0], look.windows.at(-1)[1]] },
     pivots: e.bogie ? [look.axles[1], middle] : e.road && trail ? [mean(look.axles), middle] : look.guides?.length > 1 ? [mean(look.guides), mean(look.axles)] : [look.axles[0] - 0.05, look.axles.at(-1) + 0.05],
-    drive: e.bogie ? drive : null, trail,
     // All that turns under her, each with how far from her rear it stands. follow() sets them on a line
     // when she herself stands there, see setOnLine() in trains.js. A pair of guiding wheels also swings aside.
     trucks: [[e.bogie ? drive : null, look.axles[1]], [trail, middle], [guide, look.guides && mean(look.guides)]].filter(([node]) => node),

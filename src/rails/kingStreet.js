@@ -1,5 +1,6 @@
 import * as T from "three";
 import { carShape } from "../engines/carModel.js";
+import { coach, coalCar } from "../engines/engines.js";
 import { Line } from "../engines/rails.js";
 import { Network } from "./network.js";
 import { lives } from "../lives.js";
@@ -13,9 +14,9 @@ const NEAR = 32; // metres within which a car is drawn bolt by bolt
 
 // What stands on the road beside the trains. A coal car weighs some two tons, and holds four and a half.
 const kinds = {
-  coal: { kind: "coal", length: 3.7, gap: 0.55, trucks: [0], axles: [-0.85, 0.85], base: 1.7, wide: 1.95, tare: 1900, mass: 6400 },
+  coal: { ...coalCar, base: 1.7, wide: 1.95, tare: 1900, mass: 6400 },
   flat: { kind: "flat", length: 7.4, gap: 0.6, trucks: [-2.3, 2.3], axles: [-0.55, 0.55], base: 4.6, wide: 2, tare: 3600, mass: 3600 },
-  coach: { kind: "coach", length: 10.4, gap: 0.7, trucks: [-3.2, 3.2], axles: [-0.55, 0.55], base: 6.4, wide: 2.1, tare: 6900, mass: 6900 },
+  coach: { ...coach, base: 6.4, wide: 2.1, tare: 6900, mass: 6900 },
 };
 // The network, and where the engines and their cars begin: { network, engines: [{ spec, home, model, line }], cars }.
 export function coalRoad(place, engines) {
@@ -47,7 +48,7 @@ export function coalRoad(place, engines) {
 export function kingStreet({ scene, trains, material, height, place, engines, model }) {
   const road = coalRoad(place, engines), { network, cars } = road;
   const town = shunting({ scene, trains, material, height, network, engines: road.engines.map((e) => ({ ...e, model: model(e.paper) })) });
-  town.list.forEach((train, i) => Object.assign(train, { line: road.engines[i].line, paper: { ...road.engines[i].paper, yard: true } }));
+  town.list.forEach((train, i) => Object.assign(train, { line: road.engines[i].line, paper: road.engines[i].paper }));
   // One drawing for all cars of a kind, and a finer one as soon as somebody stands beside one.
   const shapes = new Map(), drawn = (one, fine) => {
     const key = one.kind + one.load + fine;

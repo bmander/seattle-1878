@@ -62,11 +62,7 @@
   opacity: 0.75;
   pointer-events: none;
 }
-#tracks .leg {
-  stroke: #fff;
-  stroke-width: 3;
-  pointer-events: none;
-}
+#tracks .leg,
 #tracks .deck {
   stroke: #fff;
   stroke-width: 3;

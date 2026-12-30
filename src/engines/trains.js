@@ -10,6 +10,7 @@ import { kingStreet } from "../rails/kingStreet.js";
 import { evening, when } from "../time.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
+import { thrown } from "../rails/words.js";
 
 // The three trains of 1878. The Bode has the railway to Lake Union to herself, with a yard at each end. The
 // two engines of the coal road share one network of tracks, see src/rails/kingStreet.js.
@@ -62,7 +63,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
   const works = yardModel(yard, material);
   // Not among the trains, since the tracks were there longer than these.
   scene.add(works.group);
-  const train = { spec, build, line, loco, model, cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
+  const train = { spec, paper: spec, build, line, loco, model, cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
   model.group.userData.train = train;
   let fine = null, fineHeap = null, clock = 0;
 
@@ -147,7 +148,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
     show(on, rails) { works.group.visible = rails && lives.alive(lives.number("rails:pike")); return false; },
     reach(x, y) {
       const sw = works.within(x, y, 2.4);
-      return sw ? { far: 0, text: `Throw the switch for the ${yard.to(sw, 1 - sw.set)}`, act: () => (yard.throw(sw) ? "There is something standing on the switch." : `Set for the ${yard.to(sw)}.`) } : null;
+      return sw ? { far: 0, text: `Throw the switch for the ${yard.to(sw, 1 - sw.set)}`, act: () => thrown(yard.throw(sw), "the " + yard.to(sw)) } : null;
     },
     fills(x, y, z) {
       const inside = (p) => hypot(p[0] - x, p[1] - y) < 1.25 && Math.abs(p[2] - (z ?? p[2])) < 3;
@@ -157,7 +158,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
       train.far = train.points.reduce((d, p) => min(d, hypot(p[0] - x, p[1] - y)), Infinity);
       return { train, far: train.far };
     },
-    take: () => [],
+    take: () => yard.take().map((event) => [...event, train]),
     step(dt, time) {
       let moved = yard.step(dt);
       if (works.show(time, dt)) moved = true;

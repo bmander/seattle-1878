@@ -4,7 +4,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { FIELD } from "../../clearing.js";
 import { FIRST, span } from "../../time.js";
-import { FROM } from "./plan.js";
+import { railway } from "../../rails/topology.js";
+import { FROM, grid as squares } from "./plan.js";
 import { YARD } from "./pack.js";
 
 const CLEARED = 45; // metres around a building or a street
@@ -166,18 +167,10 @@ export function bake(records, buildings) {
       }
   });
   // When the first train comes by here, of those that run in these years. Cars need 1.7 m to each side.
-  const rails = records.filter((r) => r.kind === "rail" && ["standard", "narrow"].includes(r.gauge)).flatMap((r) => r.line.slice(1).map((q, i) => [r.line[i], q, ...span(r)]));
-  const nearRails = new Map();
-  for (const rail of rails) {
-    const [p, q] = rail;
-    for (let a = floor((min(p[0], q[0]) - 5) / 30); a <= floor((max(p[0], q[0]) + 5) / 30); a++)
-      for (let b = floor((min(p[1], q[1]) - 5) / 30); b <= floor((max(p[1], q[1]) + 5) / 30); b++) {
-        const k = a + "," + b;
-        if (!nearRails.has(k)) nearRails.set(k, []);
-        nearRails.get(k).push(rail);
-      }
-  }
-  const train = (x, y, room, start, end) => min(Infinity, ...(nearRails.get(key(x, y)) ?? []).filter(([p, q, from, to]) => from < end && to > start && reach(x, y, p, q) < 1.7 + room).map((rail) => rail[2]));
+  const rails = records.filter((r) => r.kind === "rail" && railway(r)).flatMap((r) => r.line.slice(1).map((q, i) => [r.line[i], q, ...span(r)]));
+  const nearRails = squares(30);
+  for (const rail of rails) { const [[a, b], [c, d]] = rail; nearRails.add(rail, [min(a, c) - 5, min(b, d) - 5, max(a, c) + 5, max(b, d) + 5]); }
+  const train = (x, y, room, start, end) => min(Infinity, ...nearRails.at(x, y).filter(([p, q, from, to]) => from < end && to > start && reach(x, y, p, q) < 1.7 + room).map((rail) => rail[2]));
   const free = (x, y, room, start, end) => train(x, y, 1.2 + room, start, end) === Infinity && !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
     !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
   const yards = [];

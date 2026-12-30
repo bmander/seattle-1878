@@ -1,4 +1,4 @@
-import { Path } from "../rails/track.js";
+import { nextOf, Path } from "../rails/track.js";
 import { Line } from "./rails.js";
 // The lake railway as tracks, switches, turntables and cars that stand by themselves.
 // The engine still runs on one line at a time. It is laid from the tracks as the
@@ -13,7 +13,6 @@ const BLADES = [-2, 6]; // a switch cannot be thrown under a train that stands h
 const TURNING = 18; // seconds for half a turn
 const FILL = 4.5, DUMP = 2.4; // seconds for one car
 const ROPE = { pace: 6, ease: 0.6, wait: 3, stop: 22.3 }; // stop: from the end of the wharf
-const REACH = 250; // how far away the switchman heeds the engine
 
 export class Yard {
   constructor(railways, plan, spec) {
@@ -224,10 +223,7 @@ export class Yard {
   to(sw, set = sw.set) { return set ? "siding" : "line"; }
   // The switch that she comes to next. way is 1 ahead, -1 behind and 0 for the nearer.
   next(way) {
-    const { loco } = this, open = this.marks.filter((m) => !this.occupied(m.sw)).map((m) => ({ ...m, far: m.s > loco.s - loco.spec.length / 2 ? m.s - loco.nose : m.s - loco.rear }));
-    const ahead = open.filter((m) => m.far > 0).sort((a, b) => a.far - b.far)[0], behind = open.filter((m) => m.far <= 0).sort((a, b) => b.far - a.far)[0];
-    const best = way > 0 ? ahead : way < 0 ? behind : !ahead || behind && -behind.far < ahead.far ? behind : ahead;
-    return best && abs(best.far) < REACH ? best : null;
+    return nextOf(this.marks.filter((m) => !this.occupied(m.sw)), this.loco, way);
   }
   // The table she stands on, if she is on it and nowhere beside it.
   table() {
