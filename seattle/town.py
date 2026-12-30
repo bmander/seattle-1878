@@ -21,7 +21,7 @@ from seattle.builders import (
  baxter, bay, block28, brotherhood, brown_church, cherry, coal_wharf, columbia, cove, denny_hill, denny_home,
  fences, foliage, foreshore, former_lots, frame_house, freight, front_apron, front_signs, front_street, front_wall,
  gasworks, good_help, gulch, house5, madison, marion, methodist, mill, mill_hill, mill_row, mill_shops,
- peterson, pioneer_place, plymouth_church, scatter, schoolhouse, seawall, shed, street_furniture, terrain,
+ peterson, pioneer_place, planted, plymouth_church, scatter, schoolhouse, seawall, shed, street_furniture, terrain,
  twin_gables, union_shore, wharves, windward, yards, yesler_wharf)
 
 class Town(Pen):
@@ -203,7 +203,7 @@ def main():
  fences.build(t)
  yards.walks(t)
  with owners.of('stumps'):yards.debris(t)
- plants=foliage.build(t)
+ plants,sown=foliage.build(t)
  plants+=yards.plants(t,plants)
  print(len(plants),'plants beyond the photographs')
  fittings.save()
@@ -218,7 +218,7 @@ def main():
   wharfStair=wharf_stair,bay=shipping,pike=coal_wharf.walks(),pier=bay.pier(),
   wharves=dict(decks=wharves.DECKS,street=wharves.STREET,high=wharves.HIGH,low=wharves.LOW),
   campusCuts=[[x,y,trees.cuts()[key]] for x,y,*_ in trees.campus() if (key:=(round(x,1),round(y,1))) in trees.cuts()],
-  outskirts=glover.outskirts()|yards.outlines(),lakes=grades['outskirts']['lakes']['waters'],foliage=plants,
+  outskirts=glover.outskirts()|yards.outlines(),lakes=grades['outskirts']['lakes']['waters'],foliage=plants,sown=sown,open=planted.rings(),
   methodist=methodist_walk,columbia=columbia_walk,front=front_walk,marion=marion_walk,twins=twins,
   peterson=peterson_sky,strand=t.strand,arthur=t.arthur_entry,dennyhome=dennyhome,frontCut=front_wall.cut,
   hallDeck=hall_deck,baxterDeck=baxter_deck,madison=bayhouse,house5=fifth,stewart=t.stewart,north=t.north,

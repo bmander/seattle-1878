@@ -199,6 +199,10 @@ function flatCar(b, o, fine) {
   if (o.load === "lumber") {
     for (let i = 0; i < 5; i++) toned(b, 0.85 + 0.45 * random(), () => { b.along = "s"; b.box("split", [-h + 0.3 + random() * 0.5, h - 0.3 - random() * 0.5], [-w + 0.15, w - 0.15], [z + 0.08 + i * 0.27, z + 0.33 + i * 0.27]); b.along = null; });
     for (const side of both) for (const s of [-h * 0.75, -h * 0.25, h * 0.25, h * 0.75]) post(b, "ash", s, side * (w - 0.06), z, z + 1.7, 0.06);
+  } else if (o.load === "goods") {
+    // Pale pieces of one kind in two tiers, after photograph FG. What they are cannot be read.
+    const step = (2 * h - 0.2) / 6;
+    for (let i = 0; i < 6; i++) for (const k of [0, 1]) { const s = -h + 0.1 + (i + 0.5) * step; b.box(k ? "ash" : "split", [s - step * 0.36, s + step * 0.36], [-1.1, 1.1], [z + 0.12 + k * 1.05, z + 0.93 + k * 1.05]); }
   } else if (o.load === "logs") for (const [l, y] of [[-0.8, 0.48], [0.1, 0.52], [0.9, 0.45], [-0.35, 1.25], [0.5, 1.22]]) { b.turned("bark", [-h + 0.2 + random(), l, z + y], [h - 0.2 - random(), l, z + y], [[0, 0.46], [1, 0.4]], fine ? 12 : 7); for (const s of both) b.turned("split", [s * (h - 0.75), l, z + y], [s * (h + 0.02), l, z + y], [[0, 0.41], [1, 0.41], [1, 0]], fine ? 12 : 7); }
 }
 // Long logs on two trucks without a car between them, chained to a bunk on each.
@@ -295,7 +299,7 @@ export const rolling = {
   "box-np": { ...box, long: 10.2, tone: 0.85, lettering: "NORTHERN|PACIFIC", look: "UW laroche 125" },
   "box-plain": { ...box, long: 9.8, high: 1.95, paint: "claret", tone: 0.65, number: "1148" },
   "gondola-slse": { draw: gondola, look: "MOHAI imlsmohai 3139", gauge: "standard", long: 10.2, base: 6.8, wide: 2.65, floor: 1.15, high: 0.95, paint: "claret", load: false, lettering: "S. L. S. & E. RY." },
-  flat, "flat-lumber": { ...flat, load: "lumber" }, "flat-logs": { ...flat, load: "logs" },
+  flat, "flat-lumber": { ...flat, load: "lumber" }, "flat-logs": { ...flat, load: "logs" }, "flat-goods": { ...flat, load: "goods" },
   "log-trucks": { draw: logTrucks, look: "MOHAI imlsmohai 8527", gauge: "standard", long: 17, base: 11.4, wide: 2.9 },
   "coal-narrow": { draw: coalHopper, look: "Koch and UW prosch_washington 239, size estimated", gauge: "narrow", long: 7.6, base: 4.7, wide: 2.1, floor: 0.98, high: 0.95, r: 0.33, paint: "board", gap: 0.55 },
   "flat-narrow": { draw: flatCar, look: "build typical", gauge: "narrow", long: 8, base: 5.2, wide: 2.1, floor: 0.92, r: 0.33, load: "lumber" },

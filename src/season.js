@@ -47,9 +47,9 @@ export const sward = (day) => ({ dry: within(DRY, day), dull: Math.max(smooth(DU
 export const season = {
   // The day of the year, and how much it counts, from 0 to 1.
   uniforms: { season: { value: new Vector2(yearday(WALK), 0) } },
-  // Follows the date. Photographs are compared in the leaves of May, as in the light of that
-  // evening. Years that run past faster than about one in a second would make every tree
-  // flicker, so there the seasons run together into that same May. True if anything changed.
+  // Follows the date. Photographs are compared in the leaves of May. Years that run past
+  // faster than about one in a second would make every tree flicker, so there the seasons run
+  // together into that same May. True if anything changed.
   step(photo = false) {
     const now = this.uniforms.season.value, day = yearday(when.now), pace = when.speed / YEAR;
     const calm = (day > PAINTED[0] && day < PAINTED[1]) || photo || off("season");

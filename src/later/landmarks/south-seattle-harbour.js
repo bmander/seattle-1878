@@ -5,15 +5,12 @@
 //     ["trestle", [p, q, …], wide, deep, every]   a dark girder along a line, and with `every` a bent of piles each so many metres
 //     ["beam", p, q, wide, high, skin]   ["plane", [p, q, r, …], skin]   ["box", low, high, skin]   ["post", [u, v], z0, z1, thick, skin]
 // south-harbour-shed: the white shed on legs beside the depot. Its front, its window and its braces are read, the back is a guess.
-// south-harbour-load: two tiers of pale goods on two flat cars. What they are cannot be read.
 import { register } from "./index.js";
 import { hall } from "./works-parts.js";
 import PARTS from "../../../data/later/south-seattle-harbour.json" with { type: "json" };
 
 // The feet of the shed, below its floor.
 const LEGS = 3.2;
-// The things on the two flat cars, one beside the other.
-const PIECES = 13;
 
 register("south-harbour-read", (kit, record) => {
   for (const [kind, ...p] of PARTS[record.id]) {
@@ -51,16 +48,6 @@ register("south-harbour-shed", (kit, record, plan) => {
   kit.bar(wall, w * 0.84, w * 0.95, 0.1, high * 0.9, 0.03, "plain/weathered");
   for (const u of [-w / 2 + 0.2, -w * 0.16, w * 0.16, w / 2 - 0.2]) for (const v of [-d / 2 + 0.2, d / 2 - 0.2]) kit.post([u, v], -foot, -0.3, 0.3, "timber/pile");
   for (const [p, q] of [[-0.32, 0.3], [0.3, -0.32]]) kit.beam([p * w, -d / 2 + 0.05, -0.6], [q * w, -d / 2 + 0.05, -foot * 0.62], 0.1, 0.22, "plain/weathered");
-});
-
-register("south-harbour-load", (kit, record, plan) => {
-  // Thirteen or fourteen pale pieces in a row, in two tiers, over the length of two cars.
-  const { w, d } = plan.q, n = PIECES, tier = record.wall / 2, step = w / n;
-  for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) {
-    const u = -w / 2 + (i + 0.5) * step, z = k * tier;
-    kit.box([u - step * 0.36, -d / 2, z + 0.12], [u + step * 0.36, d / 2, z + tier - 0.12], k ? "plain/canvas" : "plain/tan");
-    kit.beam([u - step * 0.45, -d / 2 - 0.05, z + 0.1], [u + step * 0.4, -d / 2 - 0.05, z + tier - 0.1], 0.08, 0.14, "plain/brown");
-  }
 });
 
 // The white grain elevator by the bay, after FD, where it is 36 pixels wide. South is at the left of its front.

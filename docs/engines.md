@@ -2,7 +2,7 @@
 
 Three steam engines stand on their tracks this evening, and each can be driven. The page itself does not say so. Walk up to one and press E, or open [the *Geo. C. Bode*](http://127.0.0.1:3000/?engine=bode), [the *A. A. Denny*](http://127.0.0.1:3000/?engine=denny) or [the *Seattle*](http://127.0.0.1:3000/?engine=seattle). A rule book lies on the table in each cab. Click it or press U.
 
-In the cab, point at a lever and pull it, or use its key or the panel. WASD moves about the cab and leans out of the window. Shift with the arrow keys turns the head. E climbs down, but only at a stand. The fireman keeps the fire and the water until you touch either, or press Y. The brakes of the cars are wound by brakemen, who listen for the whistle: one short to put them on, two short to let them off (keys 1 and 2 do the same). The *Denny* finds the passenger train on the road ahead of her until someone has brought the *Seattle* into the siding.
+In the cab, point at a lever and pull it, or use its key or the panel. WASD moves about the cab and leans out of the window. Shift with the arrow keys turns the head. E climbs down, but only at a stand. The fireman keeps the fire and the water until you touch either, or press Y. The brakes of the cars are wound by brakemen, who listen for the whistle: one short to put them on, two short to let them off (keys 1 and 2 do the same). The *Denny* and the *Seattle* share the yard at King Street. The passenger train stands on the road ahead of the *Denny* until someone has brought it out of her way. [Work the railways](rails.md) tells about switches, cars and turntables there, and about the engines of the later years.
 
 ## Coal from Lake Union to Elliott Bay
 
@@ -31,7 +31,32 @@ The *Denny* is drawn after the broadside photograph: the wide diamond stack, pla
 
 The sounds are not recordings. `src/engines/engineVoice.js` computes them in an audio worklet from the state of the machine: each exhaust beat from the crank angle and the pressure left in the cylinder, the rail joints from the speed and the place of every axle, the whistle from the boiler pressure. The pitches of whistles and bells are estimates. `src/engines/engineSound.js` places stack, cab, running gear and dome around the listener and adds them to the evening mix.
 
-`railways.py` lays the three lines from the tracks of the town, including a crossover in the yard and the two yards of the lake railway, and `town.py` writes them into `public/coast/index.gz`. `src/engines/engineModel.js` puts the engines together from `src/engines/engineBody.js` (frame, boiler, tanks and cab), `src/engines/engineGear.js` (wheels, cylinders, rods and valve gear) and `src/engines/engineCab.js` (backhead and controls). `src/engines/carModel.js` builds the cars and `src/machinery/workshop.js` the shapes and paints. Fine parts are made and drawn only when someone is near. `src/engines/yard.js` works the switches, the tables, the cars that stand alone, the coal and the rope, and lays the line under the *Bode* anew whenever one of them changes. `src/engines/yardModel.js` draws what moves there. `src/engines/trains.js` keeps the trains from running into one another, `src/engines/driving.js` holds the controls and `src/engines/ruleBook.js` the rule books, on the pages of `src/machinery/manual.js`. `src/engines/cabControls.js` lists every control once, for the cab, the panel, the books and the tests. `node test/check-engines.mjs` drives each engine over its line without a screen. `node test/check-yards.mjs` works the yards, checks that nothing stands in the way of the trains, and makes two round trips by doing only what the slate says. Add a word from the name of a test to run just that one, or `-v` for the log of the trips.
+`railways.py` lays the three lines from the tracks of the town, including a crossover in the yard and the two yards of the lake railway, and `town.py` writes them into `public/coast/index.gz`. `src/engines/engineModel.js` puts the engines together from `src/engines/engineBody.js` (frame, boiler, tanks and cab), `src/engines/engineGear.js` (wheels, cylinders, rods and valve gear) and `src/engines/engineCab.js` (backhead and controls). `src/engines/carModel.js` builds the cars and `src/machinery/workshop.js` the shapes and paints. Fine parts are made and drawn only when someone is near. `src/engines/yard.js` works the switches, the tables, the cars that stand alone, the coal and the rope, and lays the line under the *Bode* anew whenever one of them changes. `src/engines/yardModel.js` draws what moves there. `src/engines/trains.js` gives the driver the *Bode* on her line and the two engines of the coal road on theirs (`src/rails/kingStreet.js`), `src/engines/driving.js` holds the controls and `src/engines/ruleBook.js` the rule books, on the pages of `src/machinery/manual.js`. `src/engines/cabControls.js` lists every control once, for the cab, the panel, the books and the tests. `node test/check-engines.mjs` drives each engine over its line without a screen. `node test/check-yards.mjs` works the yards, checks that nothing stands in the way of the trains, and makes two round trips by doing only what the slate says. Add a word from the name of a test to run just that one, or `-v` for the log of the trips.
+
+## The yard at King Street
+
+`network_1878()` in `railways.py` gives the tracks of the coal road in 1878 as one set, `place.tracks1878` in the index, with a turntable (`tables1878`) and loose cars (`cars1878`). `src/rails/` makes a network of them. A branch begins exactly on its main track, and the rails in the town are drawn from the same points.
+
+| Track | From where to where | Why it is there |
+| --- | --- | --- |
+| `mines` | the high wharf, the yard, the trestle to Beacon Hill | W and AS. The way over the deck is a guess, for no photograph shows it |
+| `pier` | second track at the outer end of the high wharf | drawn there before, and we know no source for it. W and AQ show a single high track |
+| `siding`, `through`, `north` | the main deck | AS of October 1880 |
+| `ladder` | from the siding back to the main line | guess |
+| `link` | from the through track to the north one | guess |
+| `low` | from the north track down the low deck | W and AQ show the low deck. Its joint with the north track is a guess |
+| `low-north`, `low-south` | beside it | the number of tracks is from AQ of 1883. Their switches are a guess |
+| `table` | from the through track to the turntable | guess |
+
+The siding, the ladder and the main line make a run-round with room for five coal cars and more. The north track ends near the turntable. There it runs only two metres from the through track, as in AS, so a car on one shuts the other. The empties that stand there have to go before an engine can get to the table.
+
+**The turntable is a guess.** No source shows how the engines were turned at Seattle in 1878. It is 12 m across, enough for the *Denny*, and lies on the lumber deck where the engine house stood by October 1880. The cars that stand about are a guess too, and so are the stop blocks. Everything that we added has the owner `rails:yard` and goes in 1880, when AS shows the yard without it.
+
+**What is left out.** The raised coal track beside the pool is drawn but belongs to no track of the list. AS and AQ show it, and no source tells whether it stood in 1878 or how it met the others. The outer end of the southern low track begins in 1880 only. The other rails of AS which cross ours have the owner `rails:king-later` and begin in 1880 as well.
+
+In two places the line of the *Denny* lies beside the drawn rails: 8 cm where the high track comes down into the yard, and up to some 20 cm in the last metres before the trestle.
+
+`node test/check-king-yard.mjs` checks that the tracks are smooth and meet exactly, that every one lies on drawn rails and every drawn rail has its track, and that nothing of 1878 stands within 1.4 m of the middle of a track up to 4.3 m over it.
 
 ## Ships and trains
 

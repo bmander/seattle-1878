@@ -10,7 +10,8 @@ import { nearRelief } from "../src/horizon.js";
 import { lakeAt } from "../src/lakes.js";
 import { plan as millPlan, stations } from "../src/mill/millPlan.js";
 import { stitch } from "../src/outland.js";
-import { gap as offLine, growth, inside, within } from "../src/outskirts.js";
+import { gap as offLine } from "../src/maths.js";
+import { growth, inside, within } from "../src/outskirts.js";
 import { nearestCorner, region } from "../src/placeName.js";
 import { findPlace, landmarks, placeNames, residences } from "../src/places.js";
 import { boardwalkPath, wharfPath, denny, cherry, path, total, point } from "../src/streetLines.js";
@@ -256,11 +257,18 @@ await check("the sounds of the evening", () => {
 // The roadway lies even across where street_ends in grades.json sets it. Only
 // the banks beside it may be steep.
 await check("no street end is steep across", () => {
+  // The axis is one x, or points from south to north.
+  const middle = (axis, y) => {
+    if (!Array.isArray(axis)) return axis;
+    const next = axis.findIndex((p) => p[1] >= y), i = next < 0 ? axis.length - 1 : Math.max(1, next);
+    const [[a, b], [c, d]] = [axis[i - 1], axis[i]];
+    return a + (c - a) * Math.min(1, Math.max(0, (y - b) / (d - b)));
+  };
   for (const [name, q] of Object.entries(JSON.parse(fs.readFileSync("data/grades.json")).street_ends.roads)) {
     const [low, high] = [q.profile[0][0] + q.ends, q.profile.at(-1)[0] - q.ends];
     for (let y = low; y <= high; y += 2)
       for (let d = -q.half; d < q.half - 1; d += 2)
-        assert(Math.abs(world.height(q.axis + d + 2, y) - world.height(q.axis + d, y)) < 0.5, `${name} is steep across at ${[q.axis + d, y]}`);
+        assert(Math.abs(world.height(middle(q.axis, y) + d + 2, y) - world.height(middle(q.axis, y) + d, y)) < 0.5, `${name} is steep across at ${[middle(q.axis, y) + d, y]}`);
   }
 });
 // Everything that is modelled can be walked to: the hills around the surveyed town, the shore and the wharves.
@@ -783,7 +791,12 @@ await check("the far country and the plants", async () => {
       return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !odd : odd;
     }, false);
     const near = (x, y) => [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(([a, b]) => [x + a, y + b]);
-    const placed = (kind, x, y) => yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
+    // planting.json has what a photograph shows with its years, here as the rows sown first.
+    const sown = JSON.parse(fs.readFileSync("data/planting.json"));
+    for (const row of sown) assert(row.sources?.some((s) => /^photograph /.test(s)), row.id + " names no photograph");
+    const planted = map.foliage.slice(0, map.sown.length);
+    for (const [, x, y] of planted) assert(sown.some((r) => (r.at ?? []).some(([a, b]) => Math.hypot(a - x, b - y) < 0.45)), "No record of the plant at " + [x, y]);
+    const placed = (kind, x, y) => planted.some((p) => p[1] === x && p[2] === y) || yards.landmarks.some((g) => g.rows.some(([, a, b]) => Math.hypot(a - x, b - y) < 0.1)) ||
       yards.trees.some(([k, a, b]) => k === kind && Math.hypot(a - x, b - y) < 0.1) ||
       yards.groups.some((g) => g.mix.some(([k]) => k === kind) && near(x, y).some((p) => within(...p, g.ring)));
     for (const row of [...yards.landmarks, ...yards.groups, ...yards.walks, ...yards.worn, ...yards.rough, ...yards.debris]) assert(row.photo);

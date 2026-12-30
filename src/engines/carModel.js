@@ -31,7 +31,7 @@ function heap(b, long, fine, random) {
 }
 export function carShape(spec, fine = true) {
   const under = spec.trucks.map((s) => spec.length / 2 + s), b = shop();
-  (spec.kind === "coal" ? coalCar : coach)(b, spec, under, fine);
+  ({ coal: coalCar, flat: flatCar }[spec.kind] ?? coach)(b, spec, under, fine);
   const [first, last] = [under[0], under.at(-1)], one = under.length === 1;
   return { shape: b, pivots: one ? [first + spec.axles[1], first + spec.axles[0]] : [last, first] };
 }
@@ -159,6 +159,44 @@ function coalCar(b, { load, length: long, axles }, [mid], fine) {
 function handWheel(b, at, r) {
   b.ring("iron", at, [0, 0, 1], r, 0.013, 28, 7).ball("iron", at, 0.03, 8);
   for (let i = 0; i < 5; i++) { const a = (i * 2 * PI) / 5; b.pipe("iron", [at, [at[0] + r * 0.5 * cos(a + 0.35), at[1] + r * 0.5 * sin(a + 0.35), at[2] - 0.012], [at[0] + r * cos(a), at[1] + r * sin(a), at[2]]], 0.009, { bend: 0.05 }); }
+}
+
+// A flat car on two trucks, for timber, rails and whatever else is long.
+function flatCar(b, { length: long, axles }, under, fine) {
+  const random = randomSeries(57), W = 0.98;
+  b.open = 5;
+  b.shade = 0.8;
+  for (const l of [-0.66, -0.22, 0.22, 0.66]) b.box("board", [0.02, long - 0.02], [l - 0.06, l + 0.06], [0.66, 0.84]);
+  b.open = 8;
+  b.along = "l";
+  const wide = fine ? 0.185 : 1.05, n = round(long / wide);
+  for (let i = 0; i < n; i++) {
+    b.shade = fine ? 0.7 + 0.5 * random() : 0.95;
+    b[fine ? "block" : "box"]("board", [(i * long) / n + (fine ? 0.004 : 0), ((i + 1) * long) / n], [-W, W], [0.84, 0.895], ...(fine ? [0.006] : []));
+  }
+  for (const s of [-0.02, long - 0.14]) b.box("board", [s, s + 0.16], [-W, W], [0.62, 0.84]);
+  b.along = null;
+  b.shade = 0.85;
+  for (const side of both) {
+    b.box("board", [0, long], order(side * (W - 0.07), side * (W + 0.02)), [0.64, 0.835]);
+    // Pockets for stakes, and the truss rods.
+    if (fine) for (let i = 0; i < 6; i++) { const s = 0.6 + (i * (long - 1.2)) / 5; b.block("iron", [s - 0.06, s + 0.06], order(side * (W + 0.02), side * (W + 0.09)), [0.67, 0.81], 0.006); }
+    b.pipe("worn", [[0.3, side * 0.45, 0.66], [long / 2 - 0.9, side * 0.45, 0.44], [long / 2 + 0.9, side * 0.45, 0.44], [long - 0.3, side * 0.45, 0.66]], 0.014, { bend: 0.08 });
+  }
+  b.shade = 1;
+  for (const middle of under) {
+    const [s0, s1] = axles.map((a) => middle + a);
+    for (const s of [s0, s1]) wheels(b, s, fine);
+    if (fine) sideFrames(b, s0, s1, 0.68);
+    else for (const side of both) b.box("iron", [s0 - 0.1, s1 + 0.1], order(side * 0.6, side * 0.72), [0.28, 0.5]);
+    b.box("iron", [middle - 0.12, middle + 0.12], [-0.66, 0.66], [0.46, 0.66]);
+  }
+  if (!fine) return void b.box("iron", [-0.2, long + 0.2], [-0.1, 0.1], [0.56, 0.72]);
+  coupler(b, 0, -1, 0.7, 0.22);
+  coupler(b, long, 1, 0.7, 0.22);
+  const staff = [long + 0.05, 0.62];
+  b.rod("worn", [...staff, 0.5], [...staff, 1.55], 0.014);
+  handWheel(b, [...staff, 1.55], 0.17);
 }
 
 // A coach with open platforms, arched windows and a clerestory. Its lamps are lit.

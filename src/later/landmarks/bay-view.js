@@ -299,7 +299,7 @@ register("bay-view-elevator", (kit, record) => {
   kit.beam(a, b, 1.6, 1.15, "boards/weathered");
   kit.fine(() => {
     for (const s of [-1, 1]) kit.beam([a[0], a[1], a[2] + 0.65], [b[0], b[1], b[2] + 0.65], 1.8, 0.08, "roof/weathered");
-    for (const x of [27.5, 34]) for (const y of [-6.1, -4.7]) kit.post(at(x, y), kit.ground(...at(x, y)) - 0.3, z(13.6), 0.2, "timber/weathered");
+    for (const x of [28.05, 34]) for (const y of [-6.1, -4.7]) kit.post(at(x, y), kit.ground(...at(x, y)) - 0.3, z(13.6), 0.2, "timber/weathered");
     kit.beam(at(21, -5.1, 11.6), at(24, -5.2, 13.6), 0.16, 0.16, "timber/weathered");
   });
 });
@@ -487,7 +487,11 @@ register("south-canal-trestle", (kit, record) => {
     for (const o of [-0.85, 0.85]) kit.beam(on(0, o, 0.55), on(l, o, 0.55), 0.1, 1.1, "boards/plank"), kit.beam(on(0, o * 0.8, -0.2), on(l, o * 0.8, -0.2), 0.22, 0.3, wood);
     const n = Math.max(1, Math.round(l / 4.2));
     for (let k = 0; k <= n; k++) {
-      const s = (l * k) / n, x = p[0] + e[0] * s, ground = kit.ground(...on(s, 0).slice(0, 2)) - 0.6, z = on(s, 0)[2], tall = z - ground;
+      let s = (l * k) / n, x = p[0] + e[0] * s;
+      // Two tracks pass at 21.4 and 25.7 m from the middle of the road. One bent stands between them, and the next ones clear of them.
+      if (x > 23.7 && x < 27.4) continue;
+      if (x > 19.4 && x < 23.7) (s = (23.68 - p[0]) / e[0]), (x = 23.68);
+      const ground = kit.ground(...on(s, 0).slice(0, 2)) - 0.6, z = on(s, 0)[2], tall = z - ground;
       // No legs in the roadway.
       if (tall < 1 || Math.abs(x) < 6.4) continue;
       for (const o of [-1, 1]) kit.beam(on(s, o * 0.9, -0.3), [...on(s, o * (0.9 + tall * 0.1)).slice(0, 2), ground], 0.26, 0.26, wood, { ends: false });

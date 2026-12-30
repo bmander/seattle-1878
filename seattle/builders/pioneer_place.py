@@ -409,6 +409,8 @@ def build_place(t):
  # Picket fence along the uphill side of the wedge, stepped to the grade.
  for j in range(26):
   a=93+j*1.72;b=36+j*.96
+  # It ends at the walk of Second. Its line would go on across the roadway.
+  if any(trees.travelled(*world(a+k*1.72,b+k*.96),4) for k in (0,1)):continue
   x,y=frame(a,b,.51)
   z=base(a,b)
   B(2,x,y,z-.24,.135,.135,1.55)
