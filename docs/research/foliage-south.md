@@ -127,4 +127,5 @@ Each record names it. In short: the years in which a plant came and went, the ki
 * **The slope below the Central School in EG** and the trees to the north of it belong to the part north of y = -250.
 * **Conifers of the older planting that the pictures do not show.** CE has none at pixel (1585, 600), where the scene has a tall one by the road beyond the school. EW has none at (82, 500), (133, 540) and (232, 540), where the scene has three. EP has no trees at (215, 200), where some stand in the scene at the head of Jefferson Street. None of them comes from the yard records, so they belong to the planting of 1878 or the far forest.
 * **The shape of the firs.** Those on Beacon Hill and at Leschi have bare trunks to about half their height. The sort `mast` of the part north fits them, once both parts are together.
+* **Close before the camera of EZ** the picture has brush in the lower right corner, and the scene has bare ground for some metres.
 * **FE** shows thin stems close to the camera, where the scene has a street.
