@@ -106,7 +106,8 @@ These are not mended here.
   before the boathouse where the scene has a beach.
 - **The firs over the pavilions in JO** have no place. JP looks over the ground behind the pavilions, and none of its trees crosses
   with them in both direction and height.
-- **A cottage** (LU0023, A Birch north of Ward, from 1887.6) stands in the foreground of JC. The picture of 1893 has only brush there.
+- **A cottage** (LU0023, A Birch north of Ward) is on the sheet of 1893, and JC shows only brush and a fence in its place.
+  It begins right after that picture.
 - **JF** was taken from the Bagley mansion (QA0189), and its camera stands behind the wall of the house in the scene.
 - **FL and IE** are the same view, and their cameras stand 25 m apart.
 - **FL and JK** can not be compared in the scene. FL's camera looks into the slope of the hill, and JK's looks from under the ground.
