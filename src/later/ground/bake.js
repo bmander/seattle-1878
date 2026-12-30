@@ -4,7 +4,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { FIELD } from "../../clearing.js";
 import { FIRST, span } from "../../time.js";
-import { FROM } from "./plan.js";
+import { railway } from "../../rails/topology.js";
+import { FROM, grid as squares } from "./plan.js";
 import { YARD } from "./pack.js";
 
 const CLEARED = 45; // metres around a building or a street
@@ -171,7 +172,12 @@ export function bake(records, buildings, dates = {}) {
         paths.get(k).push([p, q, w]);
       }
   });
-  const free = (x, y, room, start, end) => !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
+  // When the first train comes by here, of those that run in these years. Cars need 1.7 m to each side.
+  const rails = records.filter((r) => r.kind === "rail" && railway(r)).flatMap((r) => r.line.slice(1).map((q, i) => [r.line[i], q, ...span(r)]));
+  const nearRails = squares(30);
+  for (const rail of rails) { const [[a, b], [c, d]] = rail; nearRails.add(rail, [min(a, c) - 5, min(b, d) - 5, max(a, c) + 5, max(b, d) + 5]); }
+  const train = (x, y, room, start, end) => min(Infinity, ...nearRails.at(x, y).filter(([p, q, from, to]) => from < end && to > start && reach(x, y, p, q) < 1.7 + room).map((rail) => rail[2]));
+  const free = (x, y, room, start, end) => train(x, y, 1.2 + room, start, end) === Infinity && !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
     !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
   const yards = [];
   // Fences and plants that a photograph shows. They stay out of the plan of streets.
@@ -179,7 +185,11 @@ export function bake(records, buildings, dates = {}) {
     if (r.kind !== "fence" && r.kind !== "plants") continue;
     const [start, end] = span(r);
     if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
-    else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end, shown(r, [start, end], dates)]);
+    // What grew on the way of a railway was cut when the track was laid.
+    else for (const [x, y, tall, wide = 0] of r.at) {
+      const last = min(end, train(x, y, wide ? wide / 2 + 0.3 : r.sort === "stump" ? 0.5 : 0.5 * tall, start, end));
+      if (last > start) yards.push([PLANTS[r.sort], x, y, tall, wide, start, last, shown(r, [start, last], dates)]);
+    }
   }
   // Those of open ground leave room for the houses and the paths of their time.
   for (const r of records) if (r.kind === "wild") {
@@ -220,7 +230,7 @@ export function bake(records, buildings, dates = {}) {
     }
   }
 
-  const keep = "id kind name line width surface bare unpaved paved walks crossings level bank lots spots worn green above gravel fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot board gap arms ledge base band timber thick posts paint wires unwired open bents braced wide".split(" ");
+  const keep = "id kind name line width surface bare unpaved paved walks crossings level bank lots spots worn green above gravel fade walled step outline piles stairs trestle rail gauge apart built gone start end trade height high foot board gap arms ledge base band timber thick posts paint wires unwired open bents braced wide third house at radius".split(" ");
   const short = (v) => (typeof v === "number" ? round(v * 100) / 100 : Array.isArray(v) ? v.map(short) : v);
   const slim = records.filter((r) => !["cleared", "fence", "growth", "plants", "bare", "wild"].includes(r.kind)).map((r) => Object.fromEntries(keep.filter((k) => r[k] != null).map((k) => [k, ["built", "gone", "start", "end"].includes(k) ? r[k] : short(r[k])])));
   const tail = Buffer.alloc(yards.length * YARD), whole = (v) => max(-32768, min(32767, round(v)));

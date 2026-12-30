@@ -10,8 +10,8 @@ const coal = { name: "coal", heat: 21000, bed: 85, charge: 5.5, catches: 26, wor
 const wood = { name: "cordwood", heat: 14500, bed: 62, charge: 7.5, catches: 9, word: "armful", smoke: 0.65 };
 
 // The cars. Trucks from the middle of a car, axles from the middle of a truck.
-const coalCar = { kind: "coal", length: 3.7, gap: 0.55, trucks: [0], axles: [-0.85, 0.85] };
-const coach = { kind: "coach", length: 10.4, gap: 0.7, trucks: [-3.2, 3.2], axles: [-0.55, 0.55] };
+export const coalCar = { kind: "coal", length: 3.7, gap: 0.55, trucks: [0], axles: [-0.85, 0.85] };
+export const coach = { kind: "coach", length: 10.4, gap: 0.7, trucks: [-3.2, 3.2], axles: [-0.55, 0.55] };
 
 // Lengths in metres, weights in kilograms. A brake holds by its share of the weight
 // that it bears on. look is the build that engineModel.js draws, s forward from the
@@ -23,7 +23,7 @@ export const engines = [
     maker: "Baldwin Locomotive Works, Philadelphia",
     works: "No. 3603, May 1874",
     type: "0-6-0 saddle tank",
-    line: "lake", front: 1253, limits: [2.5, 1898], yard: true,
+    line: "lake", front: 1253, limits: [2.5, 1898],
     wet: [[1326, 1581, 0.09]], // dew under the firs, on the climb to Fifth
     bore: 8 * inch, stroke: 12 * inch, drivers: 15 * inch, // 30 inch wheels
     mass: 9600, adhesive: 9600, braked: 9600, length: 5.5,
@@ -107,3 +107,9 @@ export const engines = [
     },
   },
 ];
+
+// She and her tender as one machine, as the locomotive reckons with her. body is the length without the tender.
+export function withTender(spec) {
+  const { tender } = spec;
+  return { ...spec, body: spec.length, length: spec.length + (tender ? tender.gap + tender.length : 0), mass: spec.mass + (tender?.mass ?? 0) };
+}

@@ -6,7 +6,7 @@
 // stack and the boiler house in BX. The south side is a guess, nobody photographed it.
 // railway-log-pond: the logs behind their boom before that mill. The boom and its piles stand
 // where BS has them. Which log lies where is made up.
-// cove-double-shed, grand-central-1884, hall-paulson-1884, hall-paulson-shed-1884 and railway-car-shop are measured from BX and
+// cove-double-shed, grand-central-1884, hall-paulson-1884, hall-paulson-shed-1884 and railway-car-shop (in railway-engine-houses.js) are measured from BX and
 // CH together, 1.1 km away, where a pixel is 0.35 to 0.6 m. new-arlington-1884 is measured from BX.
 // docs/research/beacon-railway.md has the numbers.
 import { register } from "./index.js";
@@ -285,23 +285,6 @@ register("hall-paulson-shed-1884", (kit) => {
     for (let u = l + 3.5; u < r - 9; u += 5.4) lumber(kit, [u, y + 0.6], { long: 4.6, wide: 3.4, high: 1.4 + 0.8 * kit.rand() });
     for (let v = a + 3.5; v < e; v += 5) lumber(kit, [x + 0.6, v], { long: 4.2, wide: 3.4, high: 1.4 + 0.8 * kit.rand(), along: "v" });
   });
-});
-
-// The car shop of the Columbia & Puget Sound Railroad, after the map of 1888. BX has its gable to the cove, 7.4 m high, with a
-// dark opening in it, and the wing beside it. u runs south east along the shop.
-register("railway-car-shop", (kit) => {
-  const f = kit.facade({ on: "boards", paint: "weathered", trim: "weathered", window: "mill", foot: "posts", corners: true, bays: 0, storeys: 1 });
-  kit.body([
-    mass({ at: [0, 0], size: [51, 14.4], high: 3.3, rise: 4.1, ridge: "across", skin: "roof/weathered", trim: "weathered", over: 0.4 }),
-    mass({ at: [8, 11.3], size: [11.6, 9.4], high: 3.3, rise: 2.9, ridge: "in", skin: "roof/weathered", trim: "weathered", over: 0.4 }),
-  ], { dress: ({ side, long }) => ({ ...f, bays: side === "right" || long < 9 ? 0 : Math.round(long / 4.2) }) });
-  const [, right, back, left] = sides(-25.5, -7.2, 25.5, 7.2);
-  hole(kit, ...right, 7, 1.5, 5.4, 1.75);
-  slider(kit, ...right, 7, { wide: 5.6, high: 1.45, brace: "none" });
-  gap(kit, ...left, 4.2, { wide: 3.8, high: 3.1 });
-  gap(kit, ...left, 10.2, { wide: 3.8, high: 3.1 });
-  gap(kit, [13.8, 16], [2.2, 16], 5.8, { wide: 4, high: 3 });
-  slider(kit, ...back, 41, { wide: 3.4, high: 2.9 });
 });
 
 // The cove below Beacon Hill at the beginning of 1884: rows of piles, two narrow trestles, booms, rafts and logs. BX and CH show

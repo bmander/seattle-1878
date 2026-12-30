@@ -3,7 +3,6 @@
 // openings are measured in JX, docs/research/south-of-jackson.md has them. What the west side does not
 // show is a guess, and a comment names it.
 import { register } from "./index.js";
-import { corners } from "../build.js";
 import { door, opening } from "./church-parts.js";
 import { gap, onDeck, slider } from "./works-parts.js";
 
@@ -114,31 +113,4 @@ register("seamens-union", (kit, record) => {
   // The openings are a guess, wagons and a shed stand before them.
   door(kit, ...front, { x: w * 0.68, y: 0.05, w: 0.95, h: 2.15, trim: "weathered" });
   opening(kit, ...front, { x: w * 0.3, y: 0.95, w: 0.9, h: 1.4, bars: [2, 2], trim: "weathered" });
-});
-
-// Locomotive house of the Columbia & Puget Sound Railroad, with an iron warehouse in its south end.
-// The front is the north end, so u runs west and v south.
-register("king-street-locomotive-house", (kit, record) => {
-  onDeck(kit);
-  const [w, d] = record.size, l = w / 2, b = d / 2, eave = 3.4, rise = 2.4, wide = l + 4, end = 9 - b, side = 3.15;
-  const f = look(kit, "clapboard", "grey", "white"), top = eave + rise, path = corners([-l, -b, l, b]);
-  kit.wall([-l, -b], [wide, -b], side, f, { top: [[wide + l, side], [l, top], [0, eave]] });
-  kit.wall([wide, -b], [wide, end], side, f);
-  kit.wall([wide, end], [l, end], side, f, { top: [[4, side + (4 * (top - side)) / wide], [0, side]] });
-  kit.wall([l, end], [l, b], eave, f);
-  kit.wall(path[2], path[3], eave, f, { gable: rise });
-  kit.wall(path[3], path[0], eave, f);
-  kit.gable([-l, -b, l, b], eave, rise, { over: 0.35, trim: "white" });
-  // The slope over the wider north end.
-  const fall = (top - side) / wide;
-  kit.plane([[wide + 0.35, end + 0.2, side - 0.35 * fall], [wide + 0.35, -b - 0.35, side - 0.35 * fall], [0, -b - 0.35, top + 0.03], [0, end + 0.2, top + 0.03]], "roof/shingle");
-  // The ventilator on the ridge.
-  kit.box([-1.1, 16.4 - b, top - 0.6], [1.1, 20 - b, top + 0.75], "boards/weathered");
-  kit.gable([-1.1, 16.4 - b, 1.1, 20 - b], top + 0.75, 0.3, { over: 0.25, trim: "weathered" });
-  const west = [[l, end], [l, b]];
-  for (let x = 13.64; x < d - 0.5; x += 1.812) opening(kit, ...west, { x: x - 9, y: 1.1, w: 0.62, h: 1.12, ring: 0.08, bars: [2, 2], lit: 0.12 });
-  // The map leads six tracks in from the turntable on the east, and JX has the north end open. The size of the doors is a guess.
-  for (let i = 0; i < 6; i++) gap(kit, path[3], path[0], d - 2.4 - i * 3.6, { wide: 2.9, high: 3.15, trim: "white" });
-  gap(kit, [-l, -b], [wide, -b], l, { wide: 3.4, high: 3.6, trim: "white" });
-  slider(kit, path[2], path[3], l, { wide: 3, high: 3, skin: "grey", trim: "white" });
 });

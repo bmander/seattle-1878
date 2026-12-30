@@ -1215,7 +1215,9 @@ async function grow() {
   if (crossings) ferries = earth.createFerries({ viewer, when, fleet, ...crossings });
   const lines = await cars;
   const tramway = lines && workplaces.open("tramway", earth.riding({ ...driver, records: lines, fleet, height: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) }));
-  earth.doors({ ...driver, fleet, tracks: ground.plan.tracks }).forEach(workplaces.expect);
+  // The engines and cars of the later years, on whatever tracks lie at the date.
+  workplaces.open("rails", driving(driver, earth.laterTrains({ ...driver, fleet, records: ground.records, bed: earth.bedOf(ground.plan, (x, y) => old.height(x, y)) })));
+  earth.doors({ ...driver, rails: () => workplaces.get("rails")?.town, fleet, tracks: ground.plan.tracks }).forEach(workplaces.expect);
   // The rails take a tenth of a second, which no single picture has.
   const rails = tramway && spare.through(tramway.town.ahead(when.now, pose.x, pose.y, pose.zoom));
   await workplaces.due(params.has("photo") ? null : params.get("station"));

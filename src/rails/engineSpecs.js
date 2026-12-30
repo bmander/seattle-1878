@@ -1,0 +1,126 @@
+import { psi } from "../engines/engines.js";
+import { rolling } from "../later/fleet/rolling.js";
+// The engines that stand about in the later years, fit to be driven. Each is the near and working
+// likeness of one in src/later/fleet/rolling.js, with her wheels, domes, stack and cab at the same places.
+// The network adds what a road gives: front, limits, line and cars.
+//
+// Where the figures come from:
+// mogul: the Columbia & Puget Sound bought two moguls of the Utah & Northern in 1889, built by Brooks in
+//   1881 (Wikipedia, List of White Pass and Yukon Route locomotives and cars). Lists of the Utah & Northern
+//   give such engines cylinders of 14 by 18 inches, wheels of 41 or 42 and 45,800 pounds. We have read
+//   those lists only as extracts in a search. The rest is an estimate.
+// consolidation: the photograph MOHAI imlsmohai 8532 shows her at Interbay about 1890. The Northern Pacific
+//   later had two consolidations of this road, built in Rhode Island in 1888 (Wikipedia, Northern
+//   Pacific Railway locomotives). That she is one of them is our guess. All figures are estimates.
+// forney: the photograph MOHAI imlsmohai 8503. Her builder is not known to us. All figures are estimates.
+// american: the figures of the express, see docs/express.md, which are estimates too.
+const inch = 0.0254, gallon = 3.785, pound = 0.4536;
+const coal = (bed, charge, catches) => ({ name: "coal", heat: 21000, bed, charge, catches, word: "shovelful", smoke: 1 });
+const injectors = (rate) => [
+  { kind: "injector", name: "Right injector", key: "I", rate },
+  { kind: "injector", name: "Left injector", key: "J", rate },
+];
+// Her tender: tare is without coal and water, mass with both.
+const tender = (model, tare, mass) => ({ model, length: rolling[model].long, gap: rolling[model].gap, tare, mass });
+
+export const specs = {
+  mogul: {
+    key: "mogul", model: "mogul", gauge: "narrow",
+    name: "Coal road mogul",
+    maker: "Brooks Locomotive Works, Dunkirk",
+    works: "Of the kind built in 1881",
+    type: "2-6-0 with a tender",
+    bore: 14 * inch, stroke: 18 * inch, drivers: 20.5 * inch,
+    mass: 45800 * pound, adhesive: 17800, braked: 14500, length: 8.6,
+    pressure: 130 * psi, grate: 1.0, boiler: 1700, tank: 1200 * gallon, fuelLoad: 2700, fuel: coal(90, 7, 30),
+    feeds: injectors(0.85),
+    brake: "Hand wheel to the tender", tip: 1.75,
+    tender: tender("tender-narrow", 7300, 14500),
+    whistle: { pitch: 415, bore: 1.1 }, bell: 900,
+    cloth: "#402a1a",
+    look: {
+      road: true, tender: [0.525, 1.95],
+      floor: 1.1, tall: 1.8, skirt: 0.29, back: 2.2, cab: [0.9, 2.85], half: 1.1, boiler: [1.62, 0.53, 5.75], wagon: [0.064, 3.71, 4.43], smoke: 6.65, waist: 3.0, board: 1.35, boards: 6.5,
+      step: [0.32, 0.8], windows: [[1.06, 1.825], [1.955, 2.71]], open: 1, hood: 0.35, brow: 0.12, peep: [0.3, 1.2], dials: 1.31,
+      stack: ["diamond", 6.25, 3.6, 0.2, 0.67, 0.36], dome: [3.6, 0.31, 0.636], sand: [4.85, 0.24, 0.5], sand_paint: "black", bell: 5.55, bell_size: 1.1, lamp: [6.65, 0.48, 0.28, 0.62], hung: true,
+      axles: [5.0, 3.75, 2.5], main: 1, cylinder: 6.25, guides: [6.75], small: 0.32, fork: 1.0, unbraked: true,
+      pilot: true, beam: 7.25,
+      rim: "red", cab_paint: "walnut", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black",
+      letters: "A. A. DENNY", number: "C. & P. S.|R. R.",
+    },
+  },
+  forney: {
+    key: "forney", model: "forney", gauge: "standard",
+    name: "Lake Shore Forney",
+    maker: "The builder is not known",
+    works: "At work about 1890",
+    type: "0-4-4 Forney tank",
+    bore: 14 * inch, stroke: 20 * inch, drivers: 24.5 * inch,
+    mass: 31000, adhesive: 20500, braked: 20500, length: 9.4,
+    pressure: 135 * psi, grate: 1.15, boiler: 2100, tank: 1000 * gallon, fuelLoad: 1300, fuel: coal(95, 8, 32),
+    feeds: injectors(1.0),
+    brake: "Hand wheel to the driving wheels", tip: 2.2,
+    whistle: { pitch: 440, bore: 1.05 }, bell: 860,
+    cloth: "#23303a",
+    look: {
+      gauge: 1.5, road: true,
+      floor: 1.33, skirt: 0.37, back: 4.3, cab: [2.65, 4.65], half: 1.275, boiler: [1.95, 0.6, 7.15], wagon: [0.072, 5.59, 6.2], smoke: 8.1, waist: 4.7, board: 1.68, boards: 7.95,
+      door: [2.75, 3.22], windows: [[3.36, 3.87], [4.0, 4.51]], open: 1, hood: 0.35, brow: 0.12, peep: [0.3, 1.28], dials: 1.5,
+      stack: ["straight", 7.65, 4.2, 0.205, 0.29, 0.24], dome: [5.65, 0.31, 0.63], sand: [6.5, 0.24, 0.5], sand_paint: "black", bell: 4.98, bell_size: 1.15, lamp: [8.0, 0.48, 0.28, 0.62],
+      axles: [6.45, 4.8], main: 1, over: true, cylinder: 7.65, frame: 4.12, truck: [2.45, 1.05], small: 0.38, trail: 0.85,
+      bunker: [0.45, 2.63], well: 0.75, tail: 0.4, beam: 8.65,
+      rim: "iron", cab_paint: "black", bunker_paint: "black", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black",
+      tank_letters: "S. L. S. & E.", number: "S. L. S. & E.|RY.",
+    },
+  },
+  consolidation: {
+    key: "consolidation", model: "consolidation", gauge: "standard",
+    name: "S. V. White",
+    maker: "Rhode Island Locomotive Works, Providence",
+    works: "About 1888, as we suppose",
+    type: "2-8-0 with a tender",
+    bore: 20 * inch, stroke: 24 * inch, drivers: 24 * inch,
+    mass: 47000, adhesive: 41000, braked: 29500, length: 10.9,
+    pressure: 140 * psi, grate: 2.3, boiler: 4200, tank: 3000 * gallon, fuelLoad: 5500, fuel: coal(150, 14, 45),
+    feeds: injectors(2.2),
+    brake: "Hand wheel to the tender", tip: 2.2,
+    tender: tender("tender-slse", 12600, 29500),
+    whistle: { pitch: 311, bore: 1.3 }, bell: 700,
+    cloth: "#3b1a20",
+    look: {
+      gauge: 1.5, road: true, tender: [0.825, 2.3],
+      floor: 1.43, skirt: 0.32, back: 2.3, cab: [0.8, 3.15], half: 1.375, boiler: [2.12, 0.76, 7.15], wagon: [0.091, 4.39, 5.38], smoke: 8.45, waist: 3.3, board: 1.85, boards: 8.3,
+      step: [0.32, 0.8], windows: [[0.96, 1.9], [2.06, 3.0]], open: 1, hood: 0.35, brow: 0.12, peep: [0.72, 1.26], dials: 1.66,
+      stack: ["straight", 7.75, 4.35, 0.205, 0.29, 0.24], dome: [4.15, 0.31, 0.61], sand: [5.85, 0.24, 0.5], sand_paint: "black", bell: 6.7, bell_size: 1.2, lamp: [8.4, 0.48, 0.28, 0.62], hung: true,
+      axles: [6.35, 4.88, 3.6, 2.32], main: 2, over: true, cylinder: 7.65, guides: [8.5], small: 0.4, fork: 1.3, unbraked: true,
+      pilot: true, beam: 9.15,
+      rim: "wine", cab_paint: "walnut", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black",
+      letters: "S. V. WHITE", number: "S. L. S. & E.|RY.",
+    },
+  },
+  american: {
+    key: "american", model: "american", gauge: "standard",
+    name: "Northern Pacific American",
+    maker: "The builder is not known",
+    works: "Of the common kind of about 1880",
+    type: "4-4-0 with a tender",
+    bore: 17 * inch, stroke: 24 * inch, drivers: 31.5 * inch,
+    mass: 37500, adhesive: 26000, braked: 27000, length: 10.2,
+    pressure: 140 * psi, grate: 1.5, boiler: 3000, tank: 2800 * gallon, fuelLoad: 5000, fuel: coal(110, 11, 40),
+    feeds: injectors(1.7),
+    brake: "Hand wheel to the tender", tip: 2.2,
+    tender: tender("tender-np", 11400, 27000),
+    whistle: { pitch: 330, bore: 1.25 }, bell: 740,
+    cloth: "#5a1d17",
+    look: {
+      gauge: 1.5, road: true, tender: [0.8, 2.25],
+      floor: 1.43, skirt: 0.32, back: 2.3, cab: [0.85, 3.05], half: 1.35, boiler: [2.1, 0.66, 7.0], wagon: [0.079, 4.29, 5.22], smoke: 8.15, waist: 3.5, board: 1.83, boards: 8.0,
+      step: [0.32, 0.8], windows: [[1.01, 1.9], [2.03, 2.91]], open: 1, hood: 0.35, brow: 0.12, peep: [0.52, 1.26], dials: 1.58, low: 0.96,
+      stack: ["straight", 7.5, 4.35, 0.205, 0.29, 0.24], dome: [4.1, 0.31, 0.62], sand: [5.8, 0.24, 0.5], sand_paint: "black", bell: 6.7, bell_size: 1.15, lamp: [8.15, 0.48, 0.28, 0.62], hung: true,
+      axles: [4.9, 2.45], main: 0, cylinder: 7.45, guides: [8.15, 6.55], small: 0.38, unbraked: true,
+      pilot: true, beam: 8.65,
+      rim: "red", cab_paint: "walnut", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black",
+      letters: "N. P. R. R.", number: "N. P.|R. R.",
+    },
+  },
+};

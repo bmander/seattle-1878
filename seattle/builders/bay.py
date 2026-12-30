@@ -694,6 +694,7 @@ def build(t, place):
     bed = lambda x, y, z: z if abs(z-deck-.17) < .01 else min(z+.25, max(z-.25, ground(x, y)+.17))
     place['railways'] = railways.routes(coal, lake, woods, street, bed)
     place['yards'] = railways.YARDS
+    place |= railways.network_1878(place['railways']['mines'])
     t.rotate()
     t.home = 'outer'
     t.chunk()

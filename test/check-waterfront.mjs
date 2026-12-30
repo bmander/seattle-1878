@@ -449,7 +449,12 @@ await check("the yards and the coal wharf", () => {
   assert(!world.valid(...uv(20,-366)),"The pool is open water");
   assert(world.height(...uv(-48,-293))-world.height(...uv(-67,-300))>3.5);
   assert(!world.valid(...uv(-93,-305)));
-  assert(!world.valid(...uv(32.5,-373.7)));
+  // The covered car on the north track is known from AS of October 1880, and does not stand there before that year.
+  const year=when.now;
+  assert(world.valid(...uv(32.5,-373.7)),"No car stands there in 1878");
+  when.set(1880.8);
+  assert(!world.valid(...uv(32.5,-373.7)),"The car of 1880");
+  when.set(year);
   console.log("All peninsula and South Second starts on rendered ground. All return legs clear both ways.");
 });
 // Commercial views are not an eye-height calibration set. O is a

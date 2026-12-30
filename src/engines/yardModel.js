@@ -6,8 +6,9 @@ import { shop } from "../machinery/workshop.js";
 const { PI, cos, sin, sqrt, min, max, floor, abs } = Math;
 const both = [-1, 1], GAUGE = 0.457, STAND = 2; // metres from the line to the foot of a switch stand
 
-// A group that stands on the track and looks along it.
-function onTrack(line, u, name) {
+// The pieces of a yard, for the tables and switches of any railway: see src/rails/railModel.js. half is half
+// the gauge, and out how far from the line a stand is. A group that stands on the track and looks along it.
+export function onTrack(line, u, name) {
   const group = new T.Group(), [x, y, z] = line.at(u);
   group.name = name;
   group.position.set(x, z, -y);
@@ -16,20 +17,20 @@ function onTrack(line, u, name) {
 }
 
 // A round deck of planks on a pivot, turned by hand with two long poles.
-function deck(r) {
+export function deck(r, half = GAUGE) {
   const b = shop(), step = 0.24;
   b.along = "s";
   for (let i = 0; i * step < 2 * r - 0.02; i++) {
-    const l0 = -r + i * step, l1 = min(r, l0 + step - 0.012), far = max(abs(l0), abs(l1)), half = sqrt(max(0, r * r - far * far));
-    if (half < 0.15) continue;
+    const l0 = -r + i * step, l1 = min(r, l0 + step - 0.012), far = max(abs(l0), abs(l1)), long = sqrt(max(0, r * r - far * far));
+    if (long < 0.15) continue;
     b.shade = 0.8 + 0.4 * ((i * 7) % 5) / 5;
-    b.box("board", [-half, half], [l0, l1], [-0.17, -0.09]);
+    b.box("board", [-long, long], [l0, l1], [-0.17, -0.09]);
   }
   b.shade = 1;
   b.along = null;
   for (const side of both) {
-    const l = side * GAUGE, half = sqrt(r * r - 0.27);
-    b.box("iron", [-half, half], [l - 0.04, l + 0.04], [-0.09, 0], "worn");
+    const l = side * half, long = sqrt(r * r - half * half - 0.06);
+    b.box("iron", [-long, long], [l - 0.04, l + 0.04], [-0.09, 0], "worn");
     // The pole, in two iron straps, and a post to lean against.
     const from = [side * 1.9, side * 1.75, -0.02], to = [side * (r + 1.7), side * 2.5, 0.92];
     b.rod("oak", from, to, 0.075, 0.05, 8);
@@ -44,7 +45,7 @@ function deck(r) {
   return b;
 }
 // The kerb of squared timber that the deck turns in.
-function kerb(r) {
+export function kerb(r) {
   const b = shop(), n = 24;
   for (let i = 0; i < n; i++) {
     const [a, c] = [i, i + 0.96].map((k) => (k * 2 * PI) / n);
@@ -57,19 +58,19 @@ function kerb(r) {
 }
 
 // The stand beside a switch: a frame, a lever, and a target on a rod with a lamp.
-function stand(side) {
-  const b = shop(), l = side * STAND;
+export function stand(side, out = STAND) {
+  const b = shop(), l = side * out;
   b.box("oak", [-0.75, 0.75], [l - 0.13, l + 0.13], [-0.24, -0.06]);
   for (const k of both) b.rod("iron", [k * 0.24, l, -0.08], [k * 0.07, l, 0.82], 0.022, 0.018, 6);
   b.box("iron", [-0.1, 0.1], [l - 0.035, l + 0.035], [0.8, 0.84]);
   return b;
 }
-function lever() {
+export function lever() {
   const b = shop();
   b.rod("worn", [0, 0, 0], [0, 0, 1.02], 0.018, 0.014, 7).ball("worn", [0, 0, 1.05], 0.035, 7);
   return b;
 }
-function target() {
+export function target() {
   const b = shop();
   b.rod("iron", [0, 0, -0.1], [0, 0, 1.95], 0.016, 0.016, 7);
   // A red disc across the rod for the siding, a white bar at right angles to it for the line.
@@ -80,14 +81,14 @@ function target() {
   return b;
 }
 // The two points, tapered toward the tips, and the rod to the stand.
-function blades(way, side) {
+export function blades(way, side, half = GAUGE, out = STAND) {
   const b = shop();
   for (const k of both) {
-    const l = k * (GAUGE - 0.075), near = l - k * 0.01, far = l + k * 0.03, end = way * 3.6;
+    const l = k * (half - 0.075), near = l - k * 0.01, far = l + k * 0.03, end = way * 3.6;
     b.face("worn", [0, near, -0.005], [0, far, -0.005], [end, far, -0.005], [end, near - k * 0.03, -0.005]);
     b.face("iron", [0, near, -0.1], [0, near, -0.005], [end, near - k * 0.03, -0.005], [end, near - k * 0.03, -0.1]);
   }
-  b.rod("iron", [way * 0.3, -GAUGE, -0.12], [way * 0.3, side * (STAND - 0.05), -0.12], 0.016, 0.016, 6);
+  b.rod("iron", [way * 0.3, -side * half, -0.12], [way * 0.3, side * (out - 0.05), -0.12], 0.016, 0.016, 6);
   return b;
 }
 
