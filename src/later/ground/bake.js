@@ -165,7 +165,20 @@ export function bake(records, buildings) {
         paths.get(k).push([p, q, w]);
       }
   });
-  const free = (x, y, room, start, end) => !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
+  // When the first train comes by here, of those that run in these years. Cars need 1.7 m to each side.
+  const rails = records.filter((r) => r.kind === "rail" && ["standard", "narrow"].includes(r.gauge)).flatMap((r) => r.line.slice(1).map((q, i) => [r.line[i], q, ...span(r)]));
+  const nearRails = new Map();
+  for (const rail of rails) {
+    const [p, q] = rail;
+    for (let a = floor((min(p[0], q[0]) - 5) / 30); a <= floor((max(p[0], q[0]) + 5) / 30); a++)
+      for (let b = floor((min(p[1], q[1]) - 5) / 30); b <= floor((max(p[1], q[1]) + 5) / 30); b++) {
+        const k = a + "," + b;
+        if (!nearRails.has(k)) nearRails.set(k, []);
+        nearRails.get(k).push(rail);
+      }
+  }
+  const train = (x, y, room, start, end) => min(Infinity, ...(nearRails.get(key(x, y)) ?? []).filter(([p, q, from, to]) => from < end && to > start && reach(x, y, p, q) < 1.7 + room).map((rail) => rail[2]));
+  const free = (x, y, room, start, end) => train(x, y, 1.2 + room, start, end) === Infinity && !(paths.get(key(x, y)) ?? []).some(([p, q, w]) => reach(x, y, p, q) < w + room) &&
     !(grid.get(key(x, y)) ?? []).some((o) => o.start < end && o.end > start && abs((x - o.x) * o.c + (y - o.y) * o.s) < o.w + room + 0.6 && abs((y - o.y) * o.c - (x - o.x) * o.s) < o.d + room + 1.6);
   const yards = [];
   // Fences and plants that a photograph shows. They stay out of the plan of streets.
@@ -173,7 +186,11 @@ export function bake(records, buildings) {
     if (r.kind !== "fence" && r.kind !== "plants") continue;
     const [start, end] = span(r);
     if (r.kind === "fence") r.line.slice(1).forEach((q, i) => yards.push([RECORDED[r.style], ...r.line[i], ...q, start, end]));
-    else for (const [x, y, tall, wide = 0] of r.at) yards.push([PLANTS[r.sort], x, y, tall, wide, start, end]);
+    // What grew on the way of a railway was cut when the track was laid.
+    else for (const [x, y, tall, wide = 0] of r.at) {
+      const last = min(end, train(x, y, wide ? wide / 2 + 0.3 : r.sort === "stump" ? 0.5 : 0.5 * tall, start, end));
+      if (last > start) yards.push([PLANTS[r.sort], x, y, tall, wide, start, last]);
+    }
   }
   // Those of open ground leave room for the houses and the paths of their time.
   for (const r of records) if (r.kind === "wild") {

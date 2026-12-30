@@ -77,15 +77,28 @@ export function yearsOf({ zones, tracks, walls, fences, poles, lamps, yards }) {
 // at the kerbs of the streets with shops, and those that the records have.
 function* poles(plan) {
   const out = [];
+  // Room for the cars of a railway, and for the pole.
+  const steam = plan.tracks.filter(({ record }) => ["standard", "narrow"].includes(record.gauge)).flatMap((t) => t.record.line.slice(1).map((q, i) => [...t.record.line[i], ...q, t.start, t.end]));
+  const clear = (x, y, start, end) => !steam.some(([a, b, c, d, from, to]) => {
+    if (!(from < end && to > start) || x < min(a, c) - 2 || x > max(a, c) + 2 || y < min(b, d) - 2 || y > max(b, d) + 2) return false;
+    const t = max(0, min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1)));
+    return hypot(x - a - t * (c - a), y - b - t * (d - b)) < 1.95;
+  });
   const row = (way, side, gap, first, since, end, arms, kind, trade) => {
     const n = floor((way.length - 6) / gap);
     if (n < 1) return;
     const rest = (way.length - n * gap) / 2;
     let last = null;
     for (let k = 0; k <= n; k++) {
-      const s = rest + k * gap, [x, y, u, v] = way.at(s), a = x - v * side, b = y + u * side;
+      const s = rest + k * gap;
+      const [x, y, u, v] = way.at(s);
+      let a = x - v * side, b = y + u * side;
       const shops = trade ? busy(trade, s) : way.start, start = max(way.start, since, way.record.wires ?? 0, shops ?? Infinity);
       if (!(start < end)) continue;
+      // Where a railway crosses, a pole stands a few steps farther along the kerb.
+      const step = clear(a, b, start, end) ? 0 : [2.5, -2.5, 5, -5, 8, -8].find((o) => clear(a + u * o, b + v * o, start, end));
+      if (step === undefined) continue;
+      (a += u * step), (b += v * step);
       const found = plan.top(a, b, max(start, FROM) + 0.01);
       if (kind !== "own" && found?.zone.kind !== "walk") continue;
       const pole = { x: a, y: b, u, v, z: found?.z ?? plan.ground.bottom(a, b), start, end, arms, first, kind, high: kind === "trolley" ? 6.6 : 11 + 2.2 * chance(a, b), last };
