@@ -55,10 +55,11 @@ export function base(walked, city) {
     if (z === null || !Number.isFinite(z)) return null;
     // The walk calls all of the bay this high where no wharf is.
     if (z === -51.65 && x < xs[0] && !dock(x, y)) z = Math.min(outland.height(x, y) ?? SEA, x > -560 && y > ys[0] && y < 304 ? SEA + 0.4 : Infinity);
-    // Nor is the high deck of the coal wharf ground.
+    // Nor is a high deck ground, like that of the coal wharf. The peninsula is: it stands well
+    // above the bottom of the bay around it.
     if (x < xs[0] && !dock(x, y)) {
       const h = outland.height(x, y);
-      if (h !== null && z > h + 2) z = h;
+      if (h !== null && z > h + 2) z = walked.peninsula?.(x, y) ?? h;
     }
     if (z === null || z < SEA + 0.05 || outland.wet(x, y)) return null;
     return z - rise(x, y);

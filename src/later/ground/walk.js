@@ -13,6 +13,11 @@ export function walk(town, plan, ground, now, lies = () => true) {
     if (last && last.x === x && last.y === y && last.year === year) return last.found;
     let found = plan.top(x, y, year);
     if (found && !(found.z > SEA)) found = null;
+    // Where a wharf on piles runs in under a bank one walks on the bank, for that is what one sees.
+    if (found?.zone.kind === "deck" && found.zone.record.piles && !found.zone.record.stairs) {
+      const z = plan.earth(x, y, year);
+      if (z !== null && z > found.z) found = { zone: found.zone, z };
+    }
     // Track well above the ground is a bridge that one passes under.
     last = { x, y, year, found };
     return found;
