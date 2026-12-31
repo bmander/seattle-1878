@@ -10,6 +10,7 @@
 import { missed } from "./spare.js";
 
 const order = [
+  { name: "lakeline" }, // before the railway, since its keys come first on foot
   { name: "railway", ride: true },
   { name: "rails", ride: true },
   { name: "tramway", ride: true },
@@ -25,6 +26,7 @@ const order = [
   { name: "telescope", ride: true, title: "The Stetson and Post Block", rests: true },
   { name: "phonograph", title: "The Stetson and Post Block" },
   { name: "studio", title: "Sammis’s Gallery", rests: true },
+  { name: "courthouse", title: "The County Court House", rests: true },
 ];
 // ride: one climbs up and goes along with it, and it moves the eye. The others see by themselves
 // how near one is. rests: it stands still under the map and the list of spots, where the others
@@ -50,7 +52,8 @@ export const workplaces = {
   get: (name) => open[name],
   // A place that is fetched when somebody needs it. It has a name for the console, needed(),
   // load(), which fetches its code, and make(code), which gives what it opens, by name. It can
-  // have has(id) for the links, and meanwhile(), called every frame until it is there.
+  // have has(id) for the links, and meanwhile(), called every frame until it is there,
+  // which tells whether the picture has changed.
   expect(place) { coming.add(place); },
   // Fetches what is needed from here, and what a link names. They are open once this is done.
   due: (id) => Promise.all([...coming].filter((place) => place.needed() || id && place.has?.(id)).map(fetched)),
@@ -65,7 +68,7 @@ export const workplaces = {
   step(dt, now) {
     let moved = false;
     for (const place of coming) {
-      place.meanwhile?.();
+      if (place.meanwhile?.() === true) moved = true;
       if (!place.under && place.needed()) fetched(place);
     }
     for (const { place } of all) if (place.step(dt, now)) moved = true;

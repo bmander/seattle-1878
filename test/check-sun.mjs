@@ -8,7 +8,7 @@ import { skyOf } from "../src/daylight.js";
 import { meanSky, skies } from "../src/meanSky.js";
 import { cloud, weather } from "../src/weather.js";
 import { declination, way as wayTo } from "../src/sun.js";
-import { FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
+import { ABLAZE, FIRE, FIRST, LAST, WALK, YEAR, dusk, travel, when } from "../src/time.js";
 
 // The weather reaches from the first day to past the last, see check-weather.mjs. The clouds
 // come first in its file, in shares of the sky, and summer is the clear season.
@@ -210,7 +210,7 @@ let shown = 0;
 while (step()) assert.ok(++shown < 500, "The sky does not come to rest");
 const { exposed, rush, daylight } = sunTrail.uniforms;
 const still = () => !exposed.value && rush.value === 0 && daylight.value.toArray().every((v) => v === 1);
-assert.ok(when.now === FIRE && shown > 60 && still());
+assert.ok(when.now === ABLAZE && shown > 60 && still());
 // A date that is set at once leaves nothing on the sky, also in the middle of a trip.
 when.set(FIRST, { animate: true });
 for (let i = 0; i < 30; i++) step();

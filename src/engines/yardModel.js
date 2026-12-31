@@ -3,6 +3,7 @@ import { shop } from "../machinery/workshop.js";
 // What moves in the yards of the lake railway: the turntables, the switches with
 // their stands, the falling coal and the rope. bay.py bakes the tracks, the landing
 // with its bin, and the hoist. All of it is a guess, in the manner of the time.
+const LUMPS = 50; // in one stream of coal
 const { PI, cos, sin, sqrt, min, max, floor, abs } = Math;
 const both = [-1, 1], GAUGE = 0.457, STAND = 2; // metres from the line to the foot of a switch stand
 
@@ -113,7 +114,7 @@ export function yardModel(yard, material) {
     return { sw, arm, sign, points, now: 0, at: [at.position.x + sin(at.rotation.y) * STAND, -at.position.z - cos(at.rotation.y) * STAND, at.position.y] };
   });
   // Lumps of coal in the air, from the gate of the bin or out of the doors of a car.
-  const lumps = new T.InstancedMesh(new T.OctahedronGeometry(0.07), new T.MeshBasicMaterial({ color: 0x0b0b0d }), 70), at = new T.Object3D();
+  const lumps = new T.InstancedMesh(new T.OctahedronGeometry(0.07), new T.MeshBasicMaterial({ color: 0x0b0b0d }), 7 * LUMPS), at = new T.Object3D();
   lumps.frustumCulled = lumps.visible = false;
   group.add(lumps);
   const rope = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0x1c1712 }));
@@ -121,21 +122,21 @@ export function yardModel(yard, material) {
   rope.frustumCulled = rope.visible = false;
   group.add(rope);
 
-  function pour(line, u, from, to, time) {
+  function pour(k, line, u, from, to, time) {
     const [x, y, z] = line.at(u), a = line.heading(u, 1);
-    for (let i = 0; i < lumps.count; i++) {
+    for (let i = 0; i < LUMPS; i++) {
       const t = (time * 1.7 + i * 0.618) % 1, s = 0.7 * sin(i * 12.9), side = 0.25 * sin(i * 7.7);
       const l = from[0] + (to[0] - from[0]) * t + side * t, h = from[1] + (to[1] - from[1]) * t * t;
       at.position.set(x + s * cos(a) - l * sin(a), z + h, -(y + s * sin(a) + l * cos(a)));
       at.rotation.set(i, time * 5 + i, 0);
       at.scale.setScalar(0.6 + 0.9 * (((i * 37) % 11) / 11));
       at.updateMatrix();
-      lumps.setMatrixAt(i, at.matrix);
+      lumps.setMatrixAt(k * LUMPS + i, at.matrix);
     }
     lumps.instanceMatrix.needsUpdate = true;
   }
   return {
-    group, stands,
+    group, stands, tables,
     // Returns true while a lever or a target is still on its way.
     show(time, dt) {
       let moving = false;
@@ -148,12 +149,12 @@ export function yardModel(yard, material) {
         s.sign.rotation.y = (1 - s.now) * (PI / 2);
         s.points.position.z = -(s.now - 0.5) * 0.07;
       }
-      const { filling, rope: run, wharf } = yard;
-      const dumping = run?.phase === "dump" ? run.cars[run.i] : null;
-      lumps.visible = !!(filling || dumping);
+      const { pours, rope: run, wharf } = yard, dumping = run?.open.find((q) => q.car.load > 0 && q.car.load < 1);
       // The bin stands on the right of the line, and the bunker below the track.
-      if (filling) pour(main, filling.u, [-2.2, 3], [-0.3, 1.5], time);
-      else if (dumping) pour(wharf, dumping.w + run.d, [0, 0.5], [0, -5], time);
+      pours.forEach((q, k) => pour(k, main, q.u, [-2.2, 3], q.car ? [-0.3, 1.5] : [-1, 0], time));
+      if (dumping) pour(pours.length, wharf, dumping.w + run.d, [0, 0.5], [0, -5], time);
+      lumps.count = LUMPS * (pours.length + +!!dumping);
+      lumps.visible = lumps.count > 0;
       rope.visible = !!run;
       if (run) {
         // Out along the rollers between the rails, up to the first car.

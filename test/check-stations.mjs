@@ -7,7 +7,7 @@ import { stations as power } from "../src/power/powerPlan.js";
 import { stations as exchange } from "../src/exchange/exchangePlan.js";
 import { AWAY, NEAR, atLevers, clearPanel, keyboard, offers, reach, showPanel } from "../src/machinery/post.js";
 import { until } from "../src/spare.js";
-import { when } from "../src/time.js";
+import { decimal, fullday, when } from "../src/time.js";
 import { workplaces } from "../src/workplaces.js";
 import "./kit/page.mjs";
 import { check, finish } from "./kit/check.mjs";
@@ -25,7 +25,7 @@ const nodes = {}, listeners = {}, node = () => {
   return q;
 };
 const { createElement } = document, painter = () => createElement().getContext(), main = node();
-globalThis.HTMLElement = class {};
+Object.assign(globalThis, { HTMLElement: class {}, innerWidth: 1280, innerHeight: 720 });
 Object.assign(document, { querySelector: (q) => (q === "main" ? main : null), getElementById: (id) => (nodes[id] ??= node()), createElement: node, createElementNS: node, body: node() });
 const canvas = { style: {}, addEventListener(type, f) { (listeners[type] ??= []).push(f); } };
 const press = (key, more) => ({ key, target: {}, preventDefault() {}, ...more });
@@ -172,8 +172,10 @@ await check("a link to an engine waits for her cab", async () => {
   assert(cabs.aboard.model.cab && cabs.aboard.loco === loco && loco.s === s && hypot(pose.x - 5000, pose.y - 5000) > 1000);
   cabs.step(0.05, 2000);
   cabs.leave(true);
-  // Whoever is somewhere else by then is not called back.
+  // Whoever is somewhere else by then is not called back. The Bode has left her line by 1878.5, and a link to her
+  // goes back to a day before that.
   const other = cabs.show("bode");
+  assert.equal(fullday(when.at), "Thu 18 Oct 1877");
   cabs.leave(true);
   await other;
   assert(!cabs.aboard && cabs.town.find("bode").model.cab);
@@ -182,5 +184,47 @@ await check("a link to an engine waits for her cab", async () => {
   pose.x += 30;
   await late;
   assert(!cabs.aboard && third.model.cab && pose.x === x + 30);
+});
+await check("the lake railway closes over one's work", async () => {
+  when.set(decimal("1878-01-29"));
+  const { driving } = await import("../src/engines/driving.js"), { lineWorking } = await import("../src/lakeline/lineWork.js");
+  const pose = { x: 5000, y: 5000, z: 0, yaw: 0, pitch: 0, zoom: 1 }, ground = { valid: () => true, height: () => 5 };
+  const how = { viewer: viewing({ headlight() {} }), city, terrain: () => ground, pose, canvas, reducedMotion: { matches: true }, sound: () => null, api };
+  const cabs = driving(how), { set } = Object.getOwnPropertyDescriptor(cabs, "partner");
+  let ends = null; // what the job says to somebody on foot
+  Object.defineProperty(cabs, "partner", { set(p) { ends = p; set(p); } });
+  const line = lineWorking(how, cabs), bode = cabs.town.find("bode");
+  let now = 0;
+  const go = (n = 1) => { for (let i = 0; i < n; i++) { cabs.step(0.05, (now += 500)); line.step(0.05, now); } }, said = () => nodes.crewWord?.textContent ?? Object.values(nodes).map((q) => q.textContent).join(" ");
+  go();
+  await cabs.show("bode");
+  go(3);
+  assert.equal(fullday(when.at), "Tue 29 Jan 1878", "she is still there, and nobody is taken to another day");
+  assert(cabs.aboard === bode && line.on);
+  Object.assign(line.account, { trains: 1, tons: 3.9 });
+  const { trains, earned } = line.account;
+  when.pass(86400);
+  assert.equal(fullday(when.at), "Wed 30 Jan 1878");
+  go(3);
+  assert(!cabs.aboard && !line.on, "one is put down, and the work is over");
+  assert.match(said(), /The line is closed.*29 January 1878.*3\.9 tons/s);
+  assert.deepEqual([line.account.trains, line.account.earned], [trains, earned], "what was earned stays");
+  go(400);
+  assert.doesNotMatch(said(), /The line is closed/);
+  // At either end one can ask, and no more than that. Elsewhere, and before she came, there is nothing to ask.
+  const [x, y] = bode.yard.tracks[0].at(1850);
+  assert.equal(ends.offer(), null);
+  Object.assign(pose, { x: x + 3, y });
+  assert.match(ends.offer().act(), /closed/);
+  assert(!line.on && !line.aboard);
+  when.set(1875);
+  assert.equal(ends.offer(), null);
+  await cabs.board(bode);
+  assert(!cabs.aboard);
+  // A link to the job leads back to the autumn before.
+  line.show("lakeline");
+  go();
+  assert(line.on && fullday(when.at) === "Thu 18 Oct 1877" && !bode.gone);
+  line.end();
 });
 finish("The places");

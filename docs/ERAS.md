@@ -14,6 +14,9 @@ Order of authority: photograph, document of the time, Sanborn map, print.
 Decimal years everywhere, `1889.43` being the fire of June 6, 1889. The slider runs from
 1851.5 to 1903.5. The page opens on 1878.33, and `?year=1890.95` opens on another date.
 
+What burnt ends at `1889.43` in every record, whatever the hour. The build works out the hour from the
+place, see [the great fire, hour by hour](research/great-fire.md).
+
 A life is four bounds and, if one knows better, two best dates:
 
     "built": [1884.6, 1888.3],   not there at the first date, there at the second
@@ -34,7 +37,7 @@ Dates that decide many lives:
 | 1878.42 | Glover's print and Peterson's panorama, F |
 | 1884.6 | Sanborn map of August 1884, `data/sanborn.json` |
 | 1888.27 | Sanborn map of April 1888, `data/later/traced/1888.json` |
-| 1889.43 | the fire, `data/later/fire.json` holds its outline |
+| 1889.43 | the fire, `data/later/fire.json` holds its outline and its hours |
 | 1890.95 | Koch |
 | 1893.5 | Sanborn map of 1893, `data/later/traced/1893.json` |
 
@@ -126,7 +129,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch. A deck may have the metres between its inner rows instead of true, which are 6.4 otherwise. false on a rail: a track between the planks of a dock, without bents of its own |
 | `rails` | how a railway track passes a building: `through` it on its own level, `over` it, or `under` a part of it. `why` tells of the track. `node test/check-clearance.mjs` lets such a building stand in the way |
-| `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md) and the [Hotel Denny](research/hotel-denny.md) |
+| `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md), the [Hotel Denny](research/hotel-denny.md) and the [court house](research/king-county-court-house.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
 | `door` | left or right, the end of the front with the door of a dwelling, seen from the street |

@@ -5,6 +5,8 @@ import { clamp } from "../maths.js";
 const { abs, cos, sin, min, max, sign, PI } = Math;
 const g = 9.81;
 const STEP = 1 / 240;
+const UP = 0.62; // of her pressure, with which she can go to work
+const THIN = 0.2; // of a full bed of fuel, below which the fire wants more
 
 // Saturated steam, close enough between 1 and 12 bar.
 const boiling = (kPa) => 100 * ((kPa + 101) / 101) ** 0.25;
@@ -50,7 +52,8 @@ export class Locomotive {
     this.rim = 0; // speed of the driving wheels at the tread
     this.theta = 0.6;
     this.boiler = { water: spec.boiler, t: boiling(spec.pressure * 0.9) };
-    this.fire = { fuel: 0.72, green: 0, glow: 0.8 };
+    this.fire = { fuel: 0.72, green: 0, glow: 0.8, lit: 1 };
+    this.firingUp = false; // from a cold boiler to the first steam. The Express has a "raising" of her own
     this.feeding = [0, 0]; // water into the boiler, kg a second
     this.tank = spec.tank;
     this.bunker = spec.fuelLoad;
@@ -79,6 +82,41 @@ export class Locomotive {
     this.travelled = 0;
     this.events = [];
     this.left = 0;
+  }
+  // In the morning, with a cold boiler and nobody aboard. The water stands in the glass from the day before.
+  chill() {
+    Object.assign(this.boiler, { t: 15, water: this.spec.boiler });
+    this.fire = { fuel: 0, green: 0, glow: 0, lit: 0 };
+    this.cylinders = 15;
+    this.condensate = 0.35;
+    this.ctl.damper = 0.1;
+    this.firingUp = true;
+    this.fireman = false;
+  }
+  // A match to what lies on the grate. Answers why it does not burn, or true.
+  light() {
+    const { fire, ctl } = this;
+    if (fire.lit) return "burns";
+    if (!ctl.door) return "doorShut";
+    if (fire.fuel < 0.3) return "noWood";
+    fire.lit = 1;
+    this.say("lit");
+    return true;
+  }
+  // Why the hours cannot be left to go by while steam comes up, or nothing if they can.
+  get stays() {
+    if (this.wrecked) return "wrecked";
+    if (!this.firingUp) return "hasSteam";
+    return this.fireman ? null : !this.fire.lit ? "noFire" : this.ctl.door ? "doorOpen" : this.ctl.damper < 0.5 ? "damperShut" : this.fire.fuel < THIN ? "thinFire" : null;
+  }
+  // So many seconds more for the boiler alone, until there is steam or the fire wants wood. Tells how many went by.
+  pass(seconds) {
+    let t = 0;
+    for (; t < seconds && !this.stays; t += 0.1) {
+      if (this.fireman) this.tend(0.1);
+      this.steam(0.1);
+    }
+    return t;
   }
   // Weights and places of the cars behind and before her, when some come, go or are filled.
   weigh() {
@@ -138,11 +176,12 @@ export class Locomotive {
   get busy() { return this.moving || abs(this.rake.v) > 0.01 || this.ctl.throttle > 0; }
 
   // Shut everything that could move her. For an engine that is left alone.
-  secure() {
+  // keep: whoever has had the fire keeps it.
+  secure(keep = false) {
     Object.assign(this.ctl, { throttle: 0, brake: 1, whistle: 0, bell: false, sand: false, cocks: false, blower: 0, door: false });
     this.ctl.feeds.fill(0);
     this.brakesTo = 1;
-    this.fireman = true;
+    if (!keep) this.fireman = true;
   }
 
   step(dt) {
@@ -227,6 +266,7 @@ export class Locomotive {
       hands.t -= dt;
       if (hands.charge && hands.t < 1.1) {
         this.stoke();
+        if (!fire.lit && fire.fuel > 0.45) this.light();
         hands.charge = 0;
       }
       if (hands.t <= 0) ctl.door = false;
@@ -258,12 +298,12 @@ export class Locomotive {
     const alive = !this.wrecked || this.wrecked === "track";
     // Fire. The exhaust draws it, or the blower, or only the height of the stack.
     const blast = min(1.15, this.pipe / (spec.grate * 0.42));
-    const draft = (0.045 + 0.24 * ctl.blower * clamp(p / 300) + blast) * (0.12 + 0.88 * ctl.damper) * (ctl.door ? 0.42 : 1);
+    const draft = (0.045 + (this.firingUp ? 0.1 : 0) + 0.24 * ctl.blower * clamp(p / 300) + blast) * (0.12 + 0.88 * ctl.damper) * (ctl.door ? 0.42 : 1);
     fire.green = max(0, fire.green - (dt * (0.4 + draft) * 0.25) / spec.fuel.catches * 1.6);
     const thick = fire.fuel > 1 ? max(0.3, 1 - 1.3 * (fire.fuel - 1)) : min(1, fire.fuel / 0.42);
     const lively = thick * (1 - 0.55 * clamp(fire.green / max(0.05, fire.fuel)));
-    fire.glow += (lively * (0.35 + 0.65 * min(1, draft * 1.6)) - fire.glow) * dt * 0.5;
-    const burn = alive ? spec.grate * 0.155 * draft * lively : 0;
+    fire.glow += (fire.lit * lively * (0.35 + 0.65 * min(1, draft * 1.6)) - fire.glow) * dt * 0.5;
+    const burn = alive && fire.lit ? spec.grate * 0.155 * draft * lively : 0;
     fire.fuel = max(0, fire.fuel - (burn * dt) / spec.fuel.bed);
     const covered = clamp((this.water + 0.25) / 0.25);
     let heat = burn * spec.fuel.heat * 0.56 * covered - 9 * spec.grate * (boiler.t / 170) ** 2;
@@ -315,6 +355,8 @@ export class Locomotive {
     heat -= used * 2350;
     this.drawn = used; // kg of steam a second
     boiler.t = clamp(boiler.t + (heat * dt) / (boiler.water * 4.4), 15, 215);
+    if (this.firingUp && this.pressure > spec.pressure * UP) { this.firingUp = false; this.say("up"); }
+    if (this.firingUp && fire.lit && fire.fuel < 0.02) fire.lit = 0;
     if (this.water < -0.2 && this.fire.glow > 0.1 && !this.wrecked) this.fail("plug");
   }
   wide() {
@@ -487,13 +529,16 @@ export class Locomotive {
       this.v = this.rim = 0;
       return this.fail("track");
     }
-    const cars = yard.join(met.cut);
-    (way > 0 ? this.before : this.behind).push(...cars);
+    this.hitch(met.cut, way);
+    this.v = this.rim = this.rake.v = this.v * held / (mass + this.leadMass + this.trainMass);
+  }
+  // Cars that touch her go with her from now on, on the side of this way. Their brakes were tied down when they were left.
+  hitch(cut, way) {
+    const { yard } = this;
+    (way > 0 ? this.before : this.behind).push(...yard.join(cut));
     this.coupled = this.behind.length > 0;
     this.rake.s = this.s - this.spec.length;
     this.weigh();
-    this.v = this.rim = this.rake.v = this.v * held / (mass + this.leadMass + this.trainMass);
-    // Their brakes were tied down when they were left.
     this.brakes = this.brakesTo = 1;
     this.draw = 0;
     yard.meet();

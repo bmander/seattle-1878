@@ -1,5 +1,6 @@
 import { chance } from "../maths.js";
 import { both, oilCan, stick } from "../machinery/things.js";
+import { armful, FLAME, match } from "../machinery/firewood.js";
 import { drawing, engineMaterial, plate, shop } from "../machinery/workshop.js";
 import { pile, stations } from "./driverPlan.js";
 import { rates } from "./account.js";
@@ -100,8 +101,8 @@ export const tallyBoard = () => at([0, 0, 0], (b) => { const { s, l, z } = TALLY
 
 // --- What one carries. The shovel and the can are in machinery/wield.js. ---
 export const carried = {
-  wood: () => at([0, 0, 0], (b) => { for (let i = 0; i < 6; i++) { b.shade = 0.8 + 0.4 * chance(i, 3); const s = 0.52 + 0.075 * (i % 3) + 0.03 * (i > 2), z = -0.36 + 0.07 * (i > 2); b.rod(i % 4 ? "split" : "bark", [s, 0.2 + 0.03 * chance(i, 1), z], [s + 0.02, -0.24, z + 0.01], 0.036, 0.034, 6); } }),
-  match: () => at([0, 0, 0], (b) => { b.rod("ash", [0.42, -0.16, -0.2], [0.5, -0.11, -0.14], 0.0035, 0.003, 5); }),
+  wood: armful,
+  match,
   ring: () => at([0, 0, 0], (b) => hoop(b, [0.62, -0.08, -0.32], [-0.5, 0.1, 0.86])),
 };
-export const FLAME = [0.502, -0.109, -0.128];
+export { FLAME };

@@ -116,6 +116,16 @@ main:has(#guide:not([hidden])) #aboard {
   bottom: max(16px, env(safe-area-inset-bottom));
   transform: none;
 }
+#aboard.wanted {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  animation: hand 1.6s ease-in-out infinite;
+}
+@keyframes hand {
+  50% {
+    outline-color: #ffd69766;
+  }
+}
 #timeline.wanted #strip {
   animation: wanted 1.6s ease-in-out infinite;
 }
@@ -125,6 +135,9 @@ main:has(#guide:not([hidden])) #aboard {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #aboard.wanted {
+    animation: none;
+  }
   #timeline.wanted #strip {
     animation: none;
     box-shadow: 0 0 0 5px #ffd69766;

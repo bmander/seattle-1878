@@ -324,7 +324,7 @@ export function ribbon(rule) {
   function settle() {
     const by = !grip.hours && !grip.fine && rule.beside(yearOf(floor(when.at)), 5);
     stop();
-    if (by && by.at !== when.goal) journey(by.at);
+    if (by && dayOf(by.at) !== floor(when.at)) journey(by.at);
     mine = when.moves;
   }
   // Shift over the glass shows at once what a pull will do.

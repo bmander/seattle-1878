@@ -210,12 +210,12 @@ function walkAgain(year) {
   hours.stop();
 }
 // Stand before a building, in the year asked for or the nearest one in which it stood.
-function goBefore(site, asked = when.now) {
+function goBefore(site, asked = when.clock) {
   const all = allTown(), row = all.byId(site.id);
   if (!row) return;
   const year = during(row, asked);
   walkAgain();
-  if (when.set(year) === false) return;
+  if ((year !== when.clock || when.now !== when.goal) && when.set(year, { exact: true }) === false) return;
   const roads = [...city.roads.map(([a, b]) => [a, b]), ...(later?.ground.plan.ways ?? [])
     .filter((w) => w.record.kind === "street" && w.start <= year && year < w.end).map((w) => w.record.line)];
   const good = (x, y) => terrain.valid(x, y) && Number.isFinite(terrain.height(x, y));
@@ -242,7 +242,7 @@ function under({ cam: [x, y] }) {
 // Out into the day of a photograph whose hour is known: to its camera, with its view.
 function enter(q, hour) {
   walkAgain();
-  if (when.set(q.when.best) === false) return;
+  if (when.set(q.when.best, { exact: true }) === false) return;
   atHour(hour);
   const at = under(q);
   if (!Number.isFinite(terrain.height(...at))) return;
@@ -272,7 +272,7 @@ function openMap(more = {}) {
       when.set(year);
     },
   });
-  map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
+  map.open({ here: pose.photo ? behind.pose : pose, year: when.now === when.goal ? when.clock : when.goal, ...more });
 }
 // A short glide from where the camera is now to wherever the pose is next, or over an edge there.
 function glide(distance, edge) {
@@ -1031,7 +1031,7 @@ async function init() {
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
-      when.set(city.cameras?.[q.letter]?.best ?? WALK);
+      when.set(city.cameras?.[q.letter]?.best ?? WALK, { exact: true });
       flyTo(new Vector3(x,z,-y),fly);
       invalidate();
     },
@@ -1164,7 +1164,13 @@ async function init() {
   async function ride() {
     entry?.says("Readying the engines");
     await made(engines());
-    const railway = workplaces.open("railway", driving(driver));
+    const railway = workplaces.open("railway", driving(driver)), bode = railway.town.find("bode");
+    // The lake railway as a business, for whoever comes near her or either end of the line.
+    workplaces.expect({
+      name: "lakeline", has: (id) => id === "lakeline",
+      needed: () => railway.town.here() && (railway.aboard === bode || bode.far < 300 || bode.yard.ends.some(({ table }) => { const [x, y] = bode.yard.tracks[0].at(table); return Math.hypot(pose.x - x, pose.y - y) < 500; })),
+      load: () => import("./lakeline/lineWork.js"), make: ({ lineWorking }) => ({ lakeline: lineWorking(driver, railway) }),
+    });
     workplaces.opened();
     viewer.prepare();
     const linked = !params.has("photo");

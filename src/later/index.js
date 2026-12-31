@@ -11,6 +11,7 @@ import { createCrew } from "../crew.js";
 import { apartFrom, roomFrom } from "../files.js";
 import { finish, houses as housesFile } from "./begin.js";
 import { glance } from "./glance.js";
+import { houseDay } from "./days.js";
 import { called, footprint } from "./plan.js";
 import { immobile, showing } from "../chunks.js";
 import { faces } from "../sift.js";
@@ -115,7 +116,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         walls.get(k).push(row);
       }
   };
-  const standing = (e, year) => e.life[0] <= year && year < e.life[1], stands = (e) => standing(e, when.now);
+  const standing = (e, year) => e.life[0] <= year && year < e.life[1], stands = (e) => standing(e, when.clock);
   function inside(path, u, v) {
     let odd = false;
     for (let i = 0, j = path.length - 1; i < path.length; j = i++) {
@@ -311,8 +312,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // Called before every picture, with the camera as it will be.
   function update(pose, camera) {
     const { x, y: z, z: back } = camera.position, y = -back, joined = camera.far > 1e5;
-    smokes.update(when.now);
-    now.value = Math.max(0, Math.min(65534, (when.now - 1850) * 1000));
+    smokes.update(when.clock);
+    now.value = Math.min(65534, houseDay(when.clock));
     eye = [x, y];
     view.from(camera);
     if (waiting.length) rank(), pass();
@@ -320,7 +321,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     stream(x, y, Number.isFinite(floor) ? z - floor : 0);
     for (const c of chunks) {
       if (!c.piece) continue;
-      if (c.seen !== when.now) (c.seen = when.now), (c.lives = c.members.some(stands)), (c.waits = true);
+      if (c.seen !== when.clock) (c.seen = when.clock), (c.lives = c.members.some(stands)), (c.waits = true);
       // No house stands before the street and the ground under it.
       c.waits &&= c.lives && awaits(c.room);
       c.alive = c.lives && !c.waits;
@@ -381,6 +382,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     update, settled, left, pick, extend, group, records, ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
+    // Whether a building stands in the picture by now.
+    drawn: (id) => !!byId.get(id)?.chunk?.alive,
     // The same object each time, by which the outlines and the panel know the building again.
     site(id) {
       if (!sites.has(id) && byId.has(id)) sites.set(id, siteOf(byId.get(id).r));
