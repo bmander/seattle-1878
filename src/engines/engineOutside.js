@@ -57,11 +57,11 @@ export function* outside(spec) {
   const bell = add(sh, "bell");
 
   // --- Things that give light. ---
-  const { doorZ, doorW, doorH, lamp } = cabLines(e), lampAt = e.lamp.s + e.lamp.long / 2;
+  const { doorZ, doorW, doorH, lamp } = cabLines(e);
   const fireLight = glowMaterial([1.6, 0.42, 0.06]), lens = glowMaterial([1.5, 1.05, 0.5]);
   const firelit = new T.Mesh(oval(bh - 0.014, doorW * 1.02, doorZ, doorH * 1.02), fireLight);
-  const headlight = new T.Mesh(oval(lampAt + 0.036, e.lamp.r, e.lamp.mid, e.lamp.r), lens);
-  group.add(firelit, headlight);
+  group.add(firelit);
+  if (e.lamp) group.add(new T.Mesh(oval(e.lamp.s + e.lamp.long / 2 + 0.036, e.lamp.r, e.lamp.mid, e.lamp.r), lens));
   const lampPoint = new T.Vector3(lamp[0] - 0.05, lamp[2] + 0.03, -lamp[1]), firePoint = new T.Vector3(bh - 0.16, doorZ + 0.05, 0);
   const trucks = [[e.bogie ? drive : null, look.axles[1]], [trail, middle], [guide, look.guides && mean(look.guides)]].filter(([node]) => node);
   return {

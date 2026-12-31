@@ -39,12 +39,17 @@ export const engines = [
     ends: ["the landing on Lake Union", "the head of the incline at Front Street"],
     cloth: "#4b1d14",
     look: {
-      floor: 0.98, back: 2.2, cab: [0.7, 2.62], half: 1.02, boiler: [1.62, 0.43, 4.45], smoke: 5.02,
-      door: [0.79, 1.24], windows: [[1.38, 1.84], [1.96, 2.46]], open: 0, hood: 0.22, bunker: [0.3, 0.7],
-      stack: ["balloon", 4.74, 3.68, 0.15, 0.5, 0.33], dome: [3.3, 0.21, 0.5], bell: 4.08, lamp: [5.1, 0.32, 0.18, 0.4],
-      axles: [3.75, 2.95, 2.15], main: 1, cylinder: 4.7, saddle: true,
-      rim: "red", cab_paint: "walnut", tank_paint: "green", bunker_paint: "green", lamp_paint: "green", dome_paint: "jacket", cylinder_paint: "green",
-      letters: "GEO. C. BODE", numeral: "3", number: "BALDWIN LOCOMOTIVE WORKS|No. 3603|PHILADELPHIA · 1874",
+      // Scaled by the 30 inch wheels from the photograph of her right side when she was new. What it does not
+      // show is a guess: see docs/engines.md.
+      floor: 0.47, deck: 0.675, back: 1.66, cab: [0.37, 1.7], half: 0.72, boiler: [1.1, 0.32, 4.4], smoke: 4.86,
+      sunk: [0.385, 0.52, 1.32], step: [0.1, 0.3], windows: [[0.53, 0.99], [1.16, 1.54]], open: 0, sash: 1.75, lights: [[0.16, 0.34, 1.39], [0.46, 0.62, 1.03]],
+      rise: 0.045, eave: 0.045, hood: 0.06, brow: 0.045, frieze: 0.21, eye: [0.84, -0.14], near: 0.12, table: [0.7, 1.24, 0.42], woodbox: [0.42, 0.74, -0.66, -0.02],
+      stack: ["diamond", 4.65, 3.12, 0.125, 0.38, 0.195, [0.64, 0.81]], dome: [2.26, 0.27, 0.45], tower: [0.1, 2.75], sand: [3.55, 0.25, 0.6], bell: 2.96, bell_high: 0.53,
+      saddle: { r: 0.5, z: 1.21, low: 1.08, from: 1.76, to: 4.4, fill: 4.18, line: [1.85, 4.23, 1.15] },
+      axles: [3.9, 3.0, 2.18], main: 1, arms: 10, cylinder: 4.62, rod: 0.8, combo: 3.5, over: true, guide: "one", guards: 0.46, braked: [2.18],
+      board: 0.96, boards: 4.6, frame: 1.66, tail: 0.27,
+      rim: "red", cab_paint: "walnut", tank_paint: "green", dome_paint: "jacket", cylinder_paint: "green", chest_lid: "black", heads: "iron",
+      letters: "Geo. C. Bode.", tank_letters: "SEATTLE COAL & TRANS. Cº",
     },
   },
   {
