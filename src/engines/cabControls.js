@@ -3,8 +3,26 @@
 // id is also the name of the part that can be clicked in the cab (engineModel.js),
 // unless it is apart. rate is how fast a key moves a slide, in its range a second.
 // The crew has charge of some until a hand is put to one. head stands on the panel
-// beside the name of the engine.
+// beside the name of the engine. An engine that is worked by hand alone has no panel and no keys: there
+// one takes hold of the things themselves, and what is apart is done on the ground.
+const plain = {
+  throttle: "Lets steam from the dome to the cylinders. Draw it toward you to open.",
+  reverse: "Sets the valve gear. Push it up for ahead, pull it down for astern, and toward the middle to cut the steam off earlier in the stroke.",
+  brake: "Pull it down, and shoes press on the driving wheels. Push it up to let go. The cars have brakemen, who go by the whistle.",
+  whistle: "One short pull, and the brakemen wind down the brakes of the cars. Two, and they let them off.",
+  fuel: "Take an armful, and put it in at the fire door.",
+  match: "Take one, and hold it to the wood in the firebox.",
+};
+// Why a cold boiler does not get on, see light() and stays in locomotive.js.
+export const coldly = {
+  burns: "It burns already.", doorShut: "Open the fire door first.", noWood: "Lay the fire first, five armfuls of wood.",
+  noFire: "Nothing burns under the boiler yet.", doorOpen: "Shut the fire door first, or the draught goes over the fire.", damperShut: "Open the damper first. The fire gets no air.", thinFire: "The fire is low. Put on more wood first.",
+};
 export function cabControls(spec) {
+  const all = every(spec);
+  return spec.byHand ? all.filter((c) => !c.apart).map((c) => ({ ...c, keys: [], does: plain[c.id] ?? c.does })) : all;
+}
+function every(spec) {
   const pump = (f) => f.kind === "pump";
   return [
     { id: "throttle", name: "Throttle", keys: ["↑", "↓"], kind: "slide", range: [0, 1], rate: 0.45, does: "Lets steam from the dome to the cylinders. Pull it out to open." },
@@ -22,6 +40,7 @@ export function cabControls(spec) {
     { id: "damper", name: "Damper", keys: ["K"], kind: "switch", crew: true, does: "Lets air in under the grate. Shut it to hold her quiet." },
     { id: "door", name: "Fire door", keys: ["O"], kind: "switch", crew: true, does: "Open it to fire, and shut it again. Cold air over the fire loses steam." },
     { id: "fuel", name: spec.fuel.name === "coal" ? "Coal" : "Cordwood", keys: ["F"], kind: "press", crew: true, does: `Puts one ${spec.fuel.word} on the fire. The door has to be open.${spec.fuel.name === "coal" ? " Or click the coal to fill the scoop, and then the fire door." : ""}` },
+    ...(spec.byHand ? [{ id: "match", name: "Matches", keys: [], kind: "press", crew: true, does: "" }] : []),
     { id: "gauge", name: "Steam gauge", keys: [], kind: "read", does: "Pounds of steam. The red arc begins where the safety valve lifts." },
     { id: "glass", name: "Water glass", keys: [], kind: "read", does: "Shows the water over the crown of the firebox. Never let it out of sight." },
     { id: "tryCocks", name: "Gauge cocks", keys: [], kind: "read", does: "Three taps to prove the glass: steam at the top, water at the bottom." },

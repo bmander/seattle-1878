@@ -6,6 +6,10 @@ export { YEAR, FIRE, FIRST, LAST, MAPPED, SUMMER, WALK };
 
 // Trains, ships, smoke and the sounds of the evening belong to the time around the walk.
 export const evening = (year) => year >= 1877.5 && year < 1879.5;
+// The last coal came over the lakes on 29 January 1878. On the next day the lake railway is closed, and its engine
+// and its cars are gone. See docs/lake-line.md.
+export const CLOSED = decimal("1878-01-30");
+export const hauls = (year) => evening(year) && year < CLOSED;
 
 // The dates that decide most lives, and the marks on the slider.
 export const events = [
