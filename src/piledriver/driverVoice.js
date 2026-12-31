@@ -1,4 +1,4 @@
-import { Band, Pink, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
+import { Band, Boil, Pink, Ring, Source, TAU, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of the pile driver, sample by sample, in an audio worklet or in plain Node for the
 // tests. Nothing here is a recording. How loud each part is and what note it has are estimates.
 //
@@ -9,8 +9,9 @@ const { abs, exp, max, min, sin, tanh } = Math;
 export const outputs = ["hammer", "engine", "stack", "deck"];
 // What the voice has to know. turns are those of the engine a second, beat how hard it works,
 // steam 1 at full pressure, pop 1 while the valve lifts, pump its strokes a second, spit 1 while the drain cocks blow, haul 1 while the
-// winch heads pull, and run how fast the hammer moves in the leads, metres a second.
-export const quiet = () => ({ turns: 0, beat: 0, steam: 0, pop: 0, whistle: 0, pump: 0, spit: 0, haul: 0, run: 0 });
+// winch heads pull, run how fast the hammer moves in the leads, metres a second, and sing and boil how the
+// water does in the boiler.
+export const quiet = () => ({ turns: 0, beat: 0, steam: 0, pop: 0, whistle: 0, pump: 0, spit: 0, haul: 0, run: 0, sing: 0, boil: 0 });
 export const blows = ["blow", "clang", "sill", "catch", "ring", "wood", "shovel", "splash", "bump", "lever", "part", "burst"];
 
 export class DriverVoice extends Source {
@@ -36,6 +37,8 @@ export class DriverVoice extends Source {
     this.grit = new Band(rate, 2700, 0.8);
     this.water = [new Band(rate, 480, 0.8), new Band(rate, 1900, 0.8)];
     this.rope = new Band(rate, 520, 9);
+    this.kettle = new Boil(rate, 18780820, 0.85);
+    this.wet = new Float32Array(128);
   }
   set(state) {
     Object.assign(this.to, state);
@@ -64,6 +67,8 @@ export class DriverVoice extends Source {
     settleAll(now);
     settleAll(this);
     this.wander += (this.noise() - this.wander) * 0.02;
+    if (this.wet.length !== n) this.wet = new Float32Array(n);
+    const { wet } = this, boils = this.kettle.add(wet.fill(0), n, now.sing, now.boil);
     for (let i = 0; i < n; i++) {
       this.tick(dt);
       const white = this.noise(), pink = this.pink.run(white);
@@ -105,7 +110,7 @@ export class DriverVoice extends Source {
       stack[i] = tanh(s);
 
       // --- The deck. ---
-      let d = this.wood.run() * 0.6;
+      let d = this.wood.run() * 0.6 + (boils ? wet[i] * 0.4 : 0);
       // Iron under coal, and the lumps that fall off it.
       if (this.scrape > 0.002) { d += this.grit.run(white) * this.scrape * (0.35 + 0.65 * (abs(pink) > 0.25)); this.scrape *= 1 - dt * 5; }
       if (now.pump > 0.05) {

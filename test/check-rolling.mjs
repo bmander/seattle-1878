@@ -134,7 +134,7 @@ await check("engines are drawn whole", () => {
 await check("cab and controls", () => {
   for (const spec of all) {
     const road = onRoad(spec), built = buildEngine(spec), controls = cabControls(road), names = built.grabs.map((m) => m.name), { cab } = built;
-    assert.deepEqual(controls.filter((c) => !c.apart).map((c) => c.id).sort(), [...names].sort(), spec.key + " has a handle for each control");
+    assert.deepEqual(controls.filter((c) => !c.apart).map((c) => c.id).sort(), [...new Set(names)].sort(), spec.key + " has a handle for each control");
     built.group.updateMatrixWorld(true);
     for (const m of built.grabs) {
       const box = new t.Box3().setFromObject(m), at = box.getCenter(new t.Vector3());

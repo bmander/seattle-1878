@@ -158,6 +158,66 @@ export class Blow extends Source {
   }
 }
 
+// The water in a boiler. While it warms, bubbles break off the hot sheets and collapse again in the
+// colder water over them: that is the singing, a hard, quick rumble, loudest some degrees before it boils. Then the bubbles reach
+// the top and it goes over into a low, uneven rolling, which swells as steam is drawn off. sing and
+// boil say how much there is of either. The iron around it answers with notes of its own.
+export class Boil extends Source {
+  constructor(rate, seed, size = 1) {
+    super(rate, seed);
+    this.pink = new Pink();
+    this.size = size;
+    this.roll = [58, 115, 190].map((f, i) => [new Band(rate, f / size, 1.3), [1, 0.8, 0.5][i]]);
+    this.crash = new Band(rate, 430 / size, 0.8);
+    this.dull = new Band(rate, 800, 0.6);
+    this.shell = new Ring(rate, [[96 / size, 0.12, 1], [171 / size, 0.09, 0.8], [263 / size, 0.07, 0.6], [410 / size, 0.05, 0.4]]);
+    this.bubbles = Array.from({ length: 5 }, () => ({ left: 0, x: 0, step: 0, level: 0, fade: 0 }));
+    this.next = this.heave = this.surge = this.snap = 0;
+  }
+  add(out, n, sing, boil) {
+    if (sing < 0.003 && boil < 0.003) {
+      // Nothing is left ringing in there for later.
+      if (!this.on) return;
+      this.on = false;
+      for (const [band] of this.roll) band.a = band.b = 0;
+      for (const band of [this.crash, this.dull]) band.a = band.b = 0;
+      for (const b of this.bubbles) b.left = b.level = 0;
+      for (const q of this.shell.p) q.y1 = q.y2 = 0;
+      this.pink.a = this.pink.b = this.pink.c = this.shell.left = this.heave = this.surge = this.snap = 0;
+      return;
+    }
+    this.on = true;
+    const { rate, roll, bubbles, shell } = this, dt = 1 / rate, many = (70 * sing + 16 * boil) * dt;
+    // It never rolls evenly: it heaves, some three times a second, and slower.
+    this.heave += (this.noise() - this.heave) * min(1, 14 * n * dt);
+    this.surge += (this.noise() - this.surge) * min(1, 3 * n * dt);
+    const uneven = max(0.25, 1 + 1.1 * this.heave + 1.3 * this.surge), low = (0.2 * sing + 0.7 * boil) * uneven;
+    for (let i = 0; i < n; i++) {
+      const white = this.noise(), pink = this.pink.run(white);
+      let g = 0;
+      for (const [band, level] of roll) g += band.run(pink) * level;
+      g *= low;
+      if (abs(this.noise()) < many) {
+        // A bubble: small ones that collapse, or large ones that break at the top.
+        const small = abs(this.noise()) * (sing + boil) < sing, b = bubbles[(this.next = (this.next + 1) % bubbles.length)], r = abs(this.noise()), long = small ? 0.012 + 0.012 * r : 0.03 + 0.04 * r;
+        Object.assign(b, { left: Math.ceil(6 * long * rate), x: 0, step: (TAU * (small ? 260 + 340 * r : 210 - 110 * r) * dt) / this.size, level: (small ? 0.3 * sing : 0.3 * boil) * (0.4 + 0.6 * abs(white)), fade: exp(-1 / (long * rate)) });
+        if (small) this.snap = max(this.snap, 0.8 * sing * r);
+        if (r > 0.8) shell.hit(0.09 * (small ? sing : boil) * uneven);
+      }
+      for (const b of bubbles) if (b.left) {
+        b.x += b.step;
+        g += sin(b.x) * b.level;
+        b.level *= b.fade;
+        if (!--b.left) b.level = 0;
+      }
+      if (this.snap > 1e-4) { g += this.crash.run(white) * this.snap; this.snap *= 1 - dt * 190; }
+      this.dull.run(g + shell.run());
+      out[i] += this.dull.low;
+    }
+    return true;
+  }
+}
+
 // In an audio worklet a voice gets its state and its strokes by message. The
 // engines and the mill may share one worklet, so each has a name of its own.
 /* global registerProcessor, AudioWorkletProcessor, sampleRate */

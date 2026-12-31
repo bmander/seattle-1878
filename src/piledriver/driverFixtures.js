@@ -4,7 +4,7 @@ import { drawing, engineMaterial, plate, shop } from "../machinery/workshop.js";
 import { pile, stations } from "./driverPlan.js";
 import { rates } from "./account.js";
 import { money } from "../inventory.js";
-import { BELL, BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR,  RINGS, TALLY, WOOD } from "./driverDeck.js";
+import { BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR,  RINGS, TALLY, WOOD } from "./driverDeck.js";
 // The things on the deck that a hand takes hold of, beside the levers of the engine and the fittings
 // of the boiler, and what one carries from one place to another. Each is a drawing by itself, so that
 // it can light up, move or go. Points are in the frame of the scow, and what is carried has its own,
@@ -49,14 +49,6 @@ export const toggle = () => at(CORD, (b) => {
   b.ball("red", [s, l, z + 0.05], 0.022, 8);
 });
 
-// The bell for the hands, on a post at the bow, with a cord to strike it by.
-export const bellPost = (b) => { const [s, l, z] = BELL; b.shade = 0.9; b.block("oak", [s - 0.05, s + 0.05], [l - 0.05, l + 0.05], [0, z + 0.12], 0.012).block("oak", [s - 0.15, s + 0.15], [l - 0.15, l + 0.15], [0, 0.05], 0.01).pipe("cast", [[s - 0.04, l, z + 0.06], [s - 0.2, l, z + 0.08], [s - 0.2, l, z]], 0.013, { bend: 0.05, n: 6 }); };
-export const bell = () => at([BELL[0] - 0.2, BELL[1], BELL[2]], (b) => {
-  const [s0, l, z] = BELL, s = s0 - 0.2;
-  b.turned("brass", [s, l, z - 0.2], [s, l, z], [[0, 0.092], [0.05, 0.095], [0.1, 0.085], [0.35, 0.064], [0.75, 0.054], [0.93, 0.042], [1, 0.015]], 24, 1);
-  b.rod("cast", [s, l, z - 0.06], [s, l, z - 0.21], 0.007, 0.007, 6).ball("cast", [s, l, z - 0.21], 0.022, 10);
-  b.rod("rope", [s, l, z - 0.23], [s, l, z - 0.46], 0.008, 0.008, 6).ball("rope", [s, l, z - 0.47], 0.02, 8);
-});
 const lettered = (metal, wide, high, draw) => engineMaterial({ ...metal.uniforms, lift: { value: 0 } }, drawing(wide, high, draw));
 const written = (c, text, x, y, size, color = "#1c1712") => { c.font = `600 ${size}px Georgia, serif`; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x, y); };
 // The end of the pile line, as it comes off the winch head to starboard, with an eye to hold it by.
@@ -106,16 +98,10 @@ export const clockDial = (metal) => {
 export const clockHand = (long, wide, out) => { const [s, l, z] = CLOCK, b = shop([s, l - out, z]); b.block("soot", [s - wide, s + wide], [l - out - 0.001, l - out + 0.001], [z - 0.02, z + long], 0.0005); return b; };
 export const tallyBoard = () => at([0, 0, 0], (b) => { const { s, l, z } = TALLY; b.block("board", s, [l - 0.012, l + 0.004], z, 0.004); });
 
-// --- What one carries. ---
+// --- What one carries. The shovel and the can are in machinery/wield.js. ---
 export const carried = {
   wood: () => at([0, 0, 0], (b) => { for (let i = 0; i < 6; i++) { b.shade = 0.8 + 0.4 * chance(i, 3); const s = 0.52 + 0.075 * (i % 3) + 0.03 * (i > 2), z = -0.36 + 0.07 * (i > 2); b.rod(i % 4 ? "split" : "bark", [s, 0.2 + 0.03 * chance(i, 1), z], [s + 0.02, -0.24, z + 0.01], 0.036, 0.034, 6); } }),
-  coal: () => at([0, 0, 0], (b) => {
-    b.rod("ash", [0.28, -0.3, -0.42], [0.86, -0.17, -0.36], 0.017, 0.016, 9);
-    stick(b, "worn", [0.84, -0.17, -0.365], [1.14, -0.11, -0.36], 0.24, 0.007, [0, 0, 1]);
-    for (let i = 0; i < 34; i++) { const s = 0.9 + 0.2 * chance(i, 1), l = -0.14 + 0.19 * (chance(i, 2) - 0.5); b.lump("coal", [s, l, -0.34 + 0.05 * chance(i, 3) * (1 - 40 * (l + 0.14) ** 2)], 0.02 + 0.025 * chance(i, 4), () => chance(i, 5)); }
-  }),
   match: () => at([0, 0, 0], (b) => { b.rod("ash", [0.42, -0.16, -0.2], [0.5, -0.11, -0.14], 0.0035, 0.003, 5); }),
-  oil: () => at([0, 0, 0], (b) => oilCan(b, [0.55, -0.2, -0.36], 1.3, 0.5, "brass")),
   ring: () => at([0, 0, 0], (b) => hoop(b, [0.62, -0.08, -0.32], [-0.5, 0.1, 0.86])),
 };
 export const FLAME = [0.502, -0.109, -0.128];

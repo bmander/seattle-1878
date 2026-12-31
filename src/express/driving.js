@@ -11,6 +11,7 @@ import { closeManual, openBook } from "../machinery/manual.js";
 import { clearWreck, crew, elsewhere, keyboard, offers, wreckNote } from "../machinery/post.js";
 import { lookRound, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
+import { MEETS, THROWN, wielder } from "../machinery/wield.js";
 import { clamp, wrap } from "../maths.js";
 import { spare } from "../spare.js";
 import { dayOf, oclock, when } from "../time.js";
@@ -48,6 +49,9 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   let seen = when.at, late = 0, sped = -Infinity; // the time of the town at the last step, the seconds that went by without any use, and when somebody last moved it
   let clock = 0, tick = 0, shown = 0, look = 0, drawn = 0, saved = 0, put = null, cleared = false, stroke = 0;
   const held = new Set(), calls = offers(() => clock);
+  // The shovel and the oil can go with the cursor. This has to be here before the hands are.
+  const tools = wielder({ viewer, canvas, material: () => model.metal, near: () => model, still: () => reducedMotion.matches }), TOOLS = ["coal", "oil"], place = (id) => () => model.spot(id);
+  let threw = false; // whether the next shovelful that is heard is one's own
 
   // --- The train among the others. ---
   // Where each car is, for the fleet: the engine in one piece from afar, and the four behind her.
@@ -154,6 +158,7 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     if (!aboard) return;
     letGo();
     carry(null);
+    tools.drop();
     const here = works.s - spec.length + STEP, side = seat[1] < 0 ? -1 : 1, out = outside(seat) ? { at: [pose.x, pose.y], to: pose.yaw, far: 0 } : null;
     aboard = false;
     timed();
@@ -254,7 +259,8 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     lookRound({ pose, held, rotate: api.rotate }, dt);
     Object.assign(pose, { x: e.x, y: -e.z, z: e.y - 1.67 });
     faced = [pose.yaw, pose.pitch];
-    model.carry(hand, e, pose.yaw, pose.pitch);
+    tools.step(dt, e, pose.yaw, pose.pitch);
+    model.carry(hand, e, pose.yaw, pose.pitch, tools.shown);
   }
 
   // --- The book. ---
@@ -286,9 +292,13 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   // --- Hands on the things. ---
   const strike = (name, level = 0.8, wait = 0) => train && voices.strike(train, name, level, wait);
   const click = (loud = 0.5) => strike("latch", loud);
-  function carry(what) {
+  // given tells that it went where it belongs, and so the tool does not go back yet.
+  function carry(what, given = false) {
+    const had = hand;
     hand = what;
-    if (model?.ready) model.carry(hand, eyeAt(seat), pose.yaw, pose.pitch);
+    if (!model?.ready) return;
+    if (TOOLS.includes(what)) { if (what !== had) tools.take(what, place(what)); } else if (!given) tools.back();
+    model.carry(hand, eyeAt(seat), pose.yaw, pose.pitch, tools.shown);
   }
   const reading = ({ id }) => state(works, id);
   const valueOf = ({ id }) => +(id.startsWith("feed") ? works.ctl.feeds[+id[4]] : id === "cap" ? works.fireman : works.ctl[id]);
@@ -309,9 +319,9 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     if (!here(q)) return lead(q), false;
     if (q.crew && works.fireman && kind !== "read") { say("The fireman sees to that. Hang the cap up again, and it is yours."); return false; }
     if (kind === "read") { say(`${q.name}: ${reading(q)}.`, 3); return true; }
-    if (kind === "carry") { carry(hand === id ? null : id); click(0.3); return true; }
+    if (kind === "carry") { carry(hand === id ? null : id); if (hand === "coal") strike("scoop", 0.9, MEETS); else click(0.3); return true; }
     if (kind === "put") return bring(id, no);
-    if (hand) carry(null);
+    if (hand || tools.shown) carry(null);
     if (kind === "slide") return true;
     if (id === "book") return book(), true;
     if (id === "tryCocks") {
@@ -343,7 +353,10 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
     } else if (!wanted) return no("noCan");
     const answer = hand === "wood" ? works.lay() : hand === "match" ? works.light() : hand === "coal" ? works.coal() : works.fill(+id[3]);
     if (answer !== true) return no(answer);
-    if (hand !== "oil" || works.oil.every((x) => x > 0.9)) carry(null);
+    const last = works.oil.every((x) => x > 0.9);
+    threw = hand === "coal";
+    if (TOOLS.includes(hand)) tools.give(place(id), last);
+    if (hand !== "oil" || last) carry(null, true);
     return true;
   }
   // A slide goes by a share of its way, or without one by a notch, and from the last notch it is shut. With
@@ -437,7 +450,8 @@ export function expressDriving({ viewer, terrain, pose, canvas, reducedMotion, s
   const { say, word, hush } = crew({ clock: () => clock, mute: () => works.wrecked && aboard });
   function hear(fast) {
     for (const [what, detail] of works.take()) {
-      if (!fast) for (const [name, loud, wait] of strikesFor(what === "log" ? "stoke" : what, detail, spec)) strike(name, loud, wait);
+      if (what === "stoke" && threw) { threw = false; strike("tip", 1, THROWN); }
+      else if (!fast) for (const [name, loud, wait] of strikesFor(what === "log" ? "stoke" : what, detail, spec)) strike(name, loud, wait);
       if (what === "lit") say("It catches, and the smoke goes up the stack.", 4);
       if (what === "oil") click(0.3);
       if (what === "out") say("The fire is out. It wants wood again, and a match.", 6);

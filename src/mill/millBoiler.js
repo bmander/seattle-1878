@@ -649,6 +649,8 @@ export function* boilerHouse(kit) {
   b.shade = 1;
   const leaf = put(b, "fireDoor");
   grab("door", leaf, [F1 + 0.07, l0, door.z], [0.14, door.w + 0.12, door.h + 0.08]);
+  // The hole behind it is the same thing to the hand, wherever the door is.
+  grab("door", null, [F1 - 0.02, l0, door.z], [0.08, door.w, door.h]).userData.skin = leaf;
 
   // The pile as it was thrown down: each piece looks for a low place and comes to rest on
   // what lies there already. They are drawn from below up to the last one that is left.

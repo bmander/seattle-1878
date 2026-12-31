@@ -6,6 +6,7 @@ import * as engine from "../src/engines/engineVoice.js";
 import * as exchange from "../src/exchange/exchangeVoice.js";
 import * as house from "../src/house/houseVoice.js";
 import * as mill from "../src/mill/millVoice.js";
+import * as driver from "../src/piledriver/driverVoice.js";
 import * as power from "../src/power/powerVoice.js";
 import * as cable from "../src/streetcars/cableVoice.js";
 import * as electric from "../src/streetcars/electricVoice.js";
@@ -18,6 +19,7 @@ const rate = 8000, BLOCK = 128, TINY = 1e-150;
 const voices = {
   engine: [engine.EngineVoice, engine.quiet, 4], cable: [cable.CableVoice, cable.quiet, 4], electric: [electric.ElectricVoice, electric.quiet, 4], horse: [horse.HorseVoice, horse.quiet, 4],
   house: [house.HouseVoice, house.quiet, 4], exchange: [exchange.ExchangeVoice, exchange.quiet, 5],
+  driver: [driver.DriverVoice, driver.quiet, driver.outputs.length],
   mill: [mill.MillVoice, mill.still, mill.outputs.length], power: [power.PowerVoice, power.still, power.outputs.length],
 };
 // Every number that is not zero and yet next to nothing, by its path.

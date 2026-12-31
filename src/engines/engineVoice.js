@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Pink, Ring, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
+import { Band, Boil, Pink, Ring, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of a steam locomotive, sample by sample. Runs in an audio worklet,
 // and in plain Node for the tests. Every sound starts from what the machine does:
 // the exhaust from the angle of the cranks, the wheels from the joints in the rail,
@@ -9,12 +9,14 @@ import { Band, Pink, Ring, Source, TAU, admit, settleAll, worklet } from "../mac
 // bell, whistle and safety valve on top of the boiler.
 const { sin, exp, abs, min, max, tanh, floor } = Math;
 const JOINT = 7.3; // metres of rail between two joints
+const WATER = 0.4; // how loud the boiler rumbles in the cab
 
 // What a voice has to know. train is 1 while the cars are coupled.
 export const quiet = () => ({
   theta: 0, turns: 0, speed: 0, gear: 1, beat: 0, chest: 0, cutoff: 0, pressure: 1,
   cocks: 0, blower: 0, safety: 0, whistle: 0, injector: 0, pump: 0, door: 0, glow: 0,
   brake: 0, bend: 0, trestle: 0, knock: 0, slip: 0, wood: 0, blowdown: 0, train: 1,
+  sing: 0, boil: 0, // the water, before it boils and while it does
 });
 
 export class EngineVoice extends Source {
@@ -52,6 +54,8 @@ export class EngineVoice extends Source {
     this.shoe = [new Band(rate, 310, 3), new Band(rate, 1450, 9)];
     this.jetTone = [new Band(rate, 1750, 6), new Band(rate, 4200, 0.8)];
     this.simmer = new Band(rate, 5200, 0.7);
+    this.kettle = new Boil(rate, 18780502);
+    this.water = new Float32Array(128);
     this.scrape = new Band(rate, 1900, 1.1);
     this.rail = new Ring(rate, [[212, 0.028, 1], [517, 0.02, 0.8], [1130, 0.016, 0.55], [2420, 0.009, 0.3]]);
     this.rod = new Ring(rate, [[388, 0.045, 0.7], [842, 0.04, 0.8], [1730, 0.03, 0.55], [2870, 0.022, 0.35]]);
@@ -114,6 +118,8 @@ export class EngineVoice extends Source {
     if (now.whistle > 0.01 || this.whistleBlow > 0.01) {
       this.whistleTone[0].tune(this.pitch * (0.985 + 0.02 * p));
     }
+    if (this.water.length !== n) this.water = new Float32Array(n);
+    const { water } = this, wet = this.kettle.add(water.fill(0), n, now.sing, now.boil);
     for (let i = 0; i < n; i++) {
       this.tick(dt);
       const white = this.noise(), pink = this.pink.run(white);
@@ -209,6 +215,7 @@ export class EngineVoice extends Source {
       // In the cab.
       let c = this.iron.run() * 0.7 + this.latch.run() * 0.6;
       c += this.simmer.run(white) * 0.0045 * p;
+      if (wet) c += water[i] * WATER;
       const crackle = this.noise();
       if (now.door > 0.02) {
         if (crackle > 1 - 0.0011 * (0.4 + now.wood) * now.glow) this.snap = 0.5 + 0.5 * white;

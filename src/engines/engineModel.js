@@ -1,7 +1,7 @@
 import * as T from "three";
 import { cover, dial, lettering, needle } from "../machinery/drawings.js";
 import { cabLines, glass, fittings, tankFace, trim } from "./engineBody.js";
-import { controls, inside } from "./engineCab.js";
+import { coalAt, controls, inside, scoopHere } from "./engineCab.js";
 import { gearLines, gearTrim, trailTrim } from "./engineGear.js";
 import { outside } from "./engineOutside.js";
 import { bellSwing, psi } from "./engines.js";
@@ -66,12 +66,12 @@ export function* assembled(spec) {
   };
   // What nobody sees from the next street. Most of it is made when somebody first
   // comes near, one part in each frame.
-  const small = group.children.filter((mesh) => mesh.visible && !large.has(mesh));
+  const coal = coalAt(e), small = group.children.filter((mesh) => mesh.visible && !large.has(mesh));
   const lazy = [
-    [() => inside(e), "inside"], [() => trim(e), "trim"], [() => gearTrim(wheels), "springs", under],
+    [() => inside(e), "inside"], ...(coal ? [[() => scoopHere(e), "scoop"]] : []), [() => trim(e), "trim"], [() => gearTrim(wheels), "springs", under],
     ...(trail ? [[() => trailTrim(wheels), "brakes", trail]] : []), [() => glass(e), "glass"],
   ];
-  let near = null, swing = 0; // swing is how far the bell has come into its swing
+  let near = null, swing = 0, scoop = null; // swing is how far the bell has come into its swing
   const detail = (on) => {
     if (near !== on) for (const mesh of small) mesh.visible = on;
     near = on;
@@ -81,6 +81,7 @@ export function* assembled(spec) {
       mesh.material = engineMaterial(uniforms, null, 1, true);
       mesh.renderOrder = 1;
     }
+    if (name === "scoop") scoop = mesh;
     group.updateMatrixWorld(true);
     small.push(mesh);
     return true;
@@ -93,6 +94,12 @@ export function* assembled(spec) {
     // One can lean out from the door to the last window.
     cab: { floor: F, back: cabBack, front: bh, half: W, eye: [bh - 1.02, -0.28], step: (e.way[0] + e.way[1]) / 2, lean: [(look.door ?? look.windows[0])[0], look.windows.at(-1)[1]] },
     pivots: made.pivots, trucks: made.trucks, follow: made.follow,
+    // Where the coal is, if there is any, and the hole behind the fire door, in the town. The scoop is not in its
+    // place while somebody has it in the hand.
+    metal,
+    coal: coal && (() => group.localToWorld(v3(...coal))),
+    hearth: () => group.localToWorld(v3(bh + 0.02, 0, doorZ)),
+    lend(away) { if (scoop) scoop.visible = near && !away; },
     // Show the state of the machine.
     show(loco, time, dt) {
       const { ctl, theta } = loco;

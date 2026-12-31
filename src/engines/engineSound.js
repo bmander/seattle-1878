@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from "three";
 import { bellSwing } from "./engines.js";
 import { quiet } from "./engineVoice.js";
-import { PlacedVoice, airTop, loader, pause, voicesByKey } from "../machinery/placedVoice.js";
+import { PlacedVoice, airTop, loader, pause, voicesByKey, waters } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 export { dial } from "../machinery/placedVoice.js";
 // Places the voices of the locomotives in the evening. Each engine near enough to
@@ -73,6 +73,7 @@ function listen({ spec, loco, trestle }, state, held) {
   state.pump = min(1, pump);
   state.door = ctl.door ? 0.5 : 0; // a full 1 drowns the engine
   state.glow = loco.fire.glow;
+  waters(state, loco.boiler.t, loco.fire.glow, loco.drawn / (0.6 * spec.grate));
   state.brake = max(ctl.brake, loco.crewed ? 0.6 * loco.brakes : 0);
   state.bend = abs(loco.line.curve(loco.s - spec.length / 2));
   state.trestle = trestle;

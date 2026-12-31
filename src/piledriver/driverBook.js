@@ -30,16 +30,15 @@ const pages = () => bind([
     `<strong>Open the stop valve</strong>, the hand wheel on the pipe to starboard, once there are twenty-five pounds.`,
     `<strong>Open the throttle a quarter.</strong> She turns over, and spits water at the cocks.`,
     `<strong>Shut the cocks when they blow dry</strong>, and not before. Water does not give way. A piston that runs against it takes the cylinder head off, and a new one costs ${money(rates.head)}.`])],
-  ["move", "To move the scow", `<p>Nothing pushes her. <strong>She hangs on four lines</strong>, one from every corner, and each goes out to a cask that rides over an anchor. A line can only pull, and it is hands that pull it: two men are always aboard, and you make the third. That wants no steam. You can shift her while the boiler gets warm.</p>
+  ["move", "To move the scow", `<p>Nothing pushes her. <strong>She hangs on four lines</strong>, one from every corner, and each goes out to a cask that rides over an anchor. A line can only pull, and it is you who pulls it. That wants no steam. You can shift her while the boiler gets warm.</p>
     <p>At every corner the line comes in round two posts, the bitts. Red bands are to port and green ones to starboard, and those of the quarters have white in them. The casks have the same colours.</p>
-    ${table(["What you do", "What the line does"], [["Click the bitts", "The hands haul there. That corner goes toward its cask. You can call it out from anywhere on the deck."], [`Click them with ${kbd("Shift")}`, "They slack it off, and it runs out as far as something pulls at it."], ["Click them again", "They take a turn round the posts, and the line holds."], ["Hold the line itself", "You haul as well, where it lies coiled beside the bitts."]])}
+    ${table(["What you do", "What the line does"], [["Click the bitts", "The turns come off, and the line runs out as far as something pulls at it."], ["Click them again", "The turns go on, and the line holds."], ["Take hold of the line and pull", "It comes in by as much as you draw it toward you, and that corner goes toward its cask. Move your hand forward, and take the next stroke. The turns keep what you have won."], ["Only hold on to it", "You haul hand over hand, a little slower."]])}
     ${steps([
-    `<strong>Cast off:</strong> strike the bell at the bow. The hammer has to hang in the dogs.`,
-    `<strong>Slack off two lines:</strong> those that lie on the side from which she goes away.`,
-    `<strong>Haul in the other two.</strong> Both bow lines bring her ahead, both quarter lines astern, the two red ones to port, and the two green ones to starboard. The two men share what they have to haul.`,
-    `<strong>Lend a hand.</strong> She weighs ninety tons, and three pull more than two. Take the line of the end that lags.`,
-    `<strong>Keep her straight.</strong> When one end runs ahead of the other, hold the line that pulls it. A single line turns her.`,
-    `<strong>Make fast early.</strong> She starts slowly, and she stops slowly. Strike the bell, and the hands check all four lines round the bitts. Within two yards of the stake they bring her in over it.`])}
+    `<strong>Hang up the hammer</strong> in the dogs before you cast off.`,
+    `<strong>Let two lines run:</strong> those that lie on the side from which she goes away. Click their bitts.`,
+    `<strong>Haul in the other two.</strong> Both bow lines bring her ahead, both quarter lines astern, the two red ones to port, and the two green ones to starboard. Take one and then the other. She weighs ninety tons, and starts slowly.`,
+    `<strong>Keep her straight.</strong> A single line turns her. When one end runs ahead, haul at the other.`,
+    `<strong>Make fast early.</strong> She stops slowly, too. Put the turns on again until all four lines are fast. Within two yards of the stake she then comes in over it.`])}
     <p>Watch the lines. One that pulls comes up out of the water and stands straight, and one that is slack hangs down in it.</p>`],
   ["pile", "To drive a pile", steps([
     `<strong>Take on piles.</strong> Go to the boom, off the starboard side and inshore. Make fast, and click the nearest pile. The winch hangs it alongside. Two are a good number, and four hang there at the most.`,
@@ -53,9 +52,9 @@ const pages = () => bind([
     `<strong>Set the dogs</strong> with the cord.`,
     `<strong>Hang up the hammer.</strong> Hold the friction until it is past the dogs, and let go. They catch it. Do not go on to the block, or the line parts.`,
     `<strong>Cast off</strong>, which lets go of the pile as well.`,
-    `<strong>Go astern</strong> until the leads are clear of it: haul in both quarter lines, and slack off both bow lines. Then go to the next flag, or to the boom.`]) +
+    `<strong>Go astern</strong> until the leads are clear of it: let both bow lines run, and haul in both quarter lines. Then go to the next flag, or to the boom.`]) +
     `<p>The bents stand across the wharf, six piles in each, and the next one always farther out. So all that you have driven lies ahead of you, and the lines stay clear of it. When a bent is full, the carpenters cap it, and the skiff shifts the anchors of the two bow lines.</p>`],
-  ["crew", "Who works here", `<p>You are alone aboard, but for two hands who take the turns on the bitts, go aloft and hook the piles. At the shelter hangs a board with three tags. <strong>Turn a tag</strong>, and that man comes aboard and does his work without being told.</p>
+  ["crew", "Who works here", `<p>You are alone aboard, but for two hands who go aloft and hook the piles. At the shelter hangs a board with three tags. <strong>Turn a tag</strong>, and that man comes aboard and does his work without being told.</p>
     ${table(["Tag", "What he does", "A day"], [["Fireman", "Raises steam and keeps it", money(rates.day.fire)], ["Engineer", "Oils and starts the engine, and drives", money(rates.day.engine)], ["Foreman", "Moves the scow, and takes and pitches the piles", money(rates.day.lines)]])}
     <p>Touch what he works, and it is yours again. Then you save his wages.</p>`],
   ["scow", "About the deck", `<p>From the stern to the bow:</p>${table(["Look for", "What it is for"], [
@@ -67,7 +66,6 @@ const pages = () => bind([
     ["The grindstone", "For axes and adzes. The butts of the piles are cut square."],
     ["The winch heads", "The two spools on the ends of the drum shaft. The pile line takes three turns round the one to starboard."],
     ["The bilge pump", "A bored log. Every scow leaks a little."],
-    ["The bell", "At the bow. One stroke makes all four lines fast, and another casts them off."],
     ["The bitts", "Two posts at every corner. Turns of the line round them hold her."],
     ["Rings and a maul", "At the starboard bow. The rings go on the heads of the piles."],
     ["The rungs", "The way up to the head block, for whoever has to grease it. That is not you."]])}`],

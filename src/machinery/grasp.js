@@ -21,20 +21,29 @@ export function nearestGrab(grabs, name, eye, share = 1) {
   return best;
 }
 // What somebody has in the hands, before an eye that looks this way. homes are the things where they
-// lie and hands those that one holds, by name, and the latter are in the group hold.
-export function carryIn({ homes, hands, hold }, what, eye, yaw, pitch) {
-  for (const id in homes) homes[id].visible = id !== what;
+// lie and hands those that one holds, by name, and the latter are in the group hold. out is the tool that
+// wield.js has in the hand, or on its way back.
+export function carryIn({ homes, hands, hold }, what, eye, yaw, pitch, out = null) {
+  for (const id in homes) homes[id].visible = id !== what && id !== out;
   for (const id in hands) hands[id].visible = id === what;
-  if (!what) return;
+  if (!hands[what]) return;
   hold.position.copy(eye);
   hold.rotation.set(0, yaw, pitch);
   hold.updateMatrixWorld(true);
 }
 
+// The way in which something moves on the screen, as a direction in pixels: from a point in the town along a
+// way in it. What comes straight at the eye goes down, as a hand does that is drawn back.
+export function onScreen(camera, { clientWidth: w = 1, clientHeight: h = 1 }, at, way) {
+  const see = (k) => at.clone().addScaledVector(way, k).project(camera), a = see(-0.15), b = see(0.15);
+  const x = (b.x - a.x) * w, y = (a.y - b.y) * h, long = Math.hypot(x, y);
+  return a.z < 1 && b.z < 1 && long > 0.05 * h ? [x / long, y / long] : [0, 1];
+}
+
 // model() gives { grabs, blocks }, or null while nobody can work there. grabs are boxes by the name of their
 // thing, with userData.light(on), if it lights up under the hand, and blocks hide what is behind them. find(id) gives the thing, or
 // nothing if there is no use for it just now. use(thing, press) works it, pull(thing, more) moves a
-// slide by a share of its way, or by a notch without one, and gives a call, with Shift the other one, look(dx, dy) turns the head, and tell(thing) gives [state, what a click does].
+// slide by a share of its way, or by a notch without one, back with Shift, and draws at a line by [dx, dy] pixels, look(dx, dy) turns the head, and tell(thing) gives [state, what a click does].
 export function grasp({ viewer, canvas, model, find, use, pull, look, tell, invalidate }) {
   const ray = new T.Raycaster();
   let hover = null, lit = null, held = null, last = null, told = "", size = [0, 0];
@@ -83,10 +92,11 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
   canvas.addEventListener("pointermove", (e) => {
     if (!model()) return;
     if (held?.id === e.pointerId) {
-      mine(e);
+      mine(last = e);
       const locked = crosshair(), [dx, dy] = locked ? [e.movementX, e.movementY] : [e.clientX - held.x, e.clientY - held.y];
       held.way += Math.abs(dx) + Math.abs(dy);
       if (held.thing.kind === "slide") pull(held.thing, -dy / 190);
+      else if (held.thing.kind === "haul") pull(held.thing, [dx, dy]);
       else if (locked) look(-dx, -dy);
       else if (held.way > 6) look(dx, dy);
       // Whoever looks elsewhere has read what it is.
@@ -103,7 +113,7 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
       if (!model()) return;
       use(thing, false);
       // A slide that is only touched goes on by one notch.
-      if ((thing.kind === "slide" || thing.kind === "call") && type === "pointerup" && way < 5) pull(thing, null, e.shiftKey, e.pointerType === "touch");
+      if (thing.kind === "slide" && type === "pointerup" && way < 5) pull(thing, null, e.shiftKey);
       if (e.pointerType === "touch") { last = null; show(null); }
     }, true);
   canvas.addEventListener("pointerleave", () => { if (model() && !held) { last = null; show(null); } });
@@ -111,6 +121,8 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
     get holding() { return held?.thing ?? null; },
     // What is under the hand, if it is in reach.
     get at() { return hover?.near ? hover.thing : null; },
+    // The ray on which a hand is that holds something, or null without a pointer.
+    get aim() { return held && last ? cast(ray, last, canvas, viewer.camera).ray : null; },
     // The things move under a hand that rests, and so does whoever walks.
     step() { if (!held && last && model()) show(at(last), last); else if (held?.thing.kind === "slide") show(hover, last); },
     // What somebody points at on this ray and cannot reach.

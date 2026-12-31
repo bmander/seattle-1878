@@ -159,7 +159,7 @@ export class Locomotive {
     this.run(dt);
   }
 
-  // One charge on the fire. The door has to be open.
+  // One charge on the fire. The door has to be open. Answers whether it went in.
   stoke() {
     const { fire, spec, ctl } = this, { fuel } = spec;
     if (!ctl.door) return this.say("shut");
@@ -168,6 +168,7 @@ export class Locomotive {
     fire.fuel += fuel.charge / fuel.bed;
     fire.green += fuel.charge / fuel.bed;
     this.say("stoke");
+    return true;
   }
 
   // At either end of the road, and where she stood at first, there is water, fuel
@@ -312,6 +313,7 @@ export class Locomotive {
     this.pipe += (steamed * (ctl.cocks ? 0.75 : 1) - this.pipe) * dt * 2.5;
     boiler.water = max(spec.boiler * 0.3, boiler.water - used * dt);
     heat -= used * 2350;
+    this.drawn = used; // kg of steam a second
     boiler.t = clamp(boiler.t + (heat * dt) / (boiler.water * 4.4), 15, 215);
     if (this.water < -0.2 && this.fire.glow > 0.1 && !this.wrecked) this.fail("plug");
   }

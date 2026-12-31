@@ -1,4 +1,4 @@
-import { BELL_AT, standBy } from "./driverDeck.js";
+import { standBy } from "./driverDeck.js";
 import { LINES, lines } from "./mooring.js";
 // Everything that a hand can work on the pile driver. There is no panel: the scow, the guide, the
 // book and the tests all read this list. at is where one stands for a thing, and trade the man who
@@ -7,7 +7,7 @@ import { LINES, lines } from "./mooring.js";
 //   hold    works for as long as the hand is on it, and the eye may look elsewhere meanwhile
 //   switch  one way and back again
 //   slide   is pulled, or goes on by a notch with every click
-//   call    is what one calls out to the hands, from anywhere on the deck: 1, 0 or -1
+//   haul    is a line that comes in as one pulls at it, or hand over hand for as long as one holds it
 //   press   does something once
 //   carry   goes along in the hand. to names where it is wanted
 //   put     is a place for what one carries
@@ -36,9 +36,8 @@ export const things = [
   { id: "dogs", trade: "engine", kind: "switch", name: "Cord to the hammer dogs", at: [-0.65, 1.6], does: "Works two iron pins high in the leads. Set, they catch the hammer as it comes back. Drawn, they let it go.", states: ["drawn", "set"] },
   { id: "friction", trade: "engine", kind: "hold", name: "Friction lever", at: [-0.45, 1.6], does: "Hold it, and the drum winds the hammer up. Let go, and the hammer falls." },
   // The lines and the piles.
-  { id: "fast", trade: "lines", kind: "switch", name: "Bell", at: BELL_AT, reach: 5, does: "One stroke, and the two hands make all four lines fast. Another, and they stand by at the lines for what you call out.", states: ["cast off", "made fast"] },
-  ...LINES.map((id) => ({ id, trade: "lines", kind: "call", reach: 16, name: `Bitts of the ${lines[id].name}`, at: standBy(id), does: "Call out to the hands what to do with this line." })),
-  ...LINES.map((id) => ({ id: tug(id), trade: null, kind: "hold", name: lines[id].name.replace(/^./, (x) => x.toUpperCase()), at: standBy(id), does: "Hold it, and you haul as well, hand over hand. A turn round the bitts keeps what you win." })),
+  ...LINES.map((id) => ({ id, trade: "lines", kind: "switch", reach: 16, name: `Bitts of the ${lines[id].name}`, at: standBy(id), does: "Two posts with turns of the line round them. A click throws the turns off, and the line runs out as she goes. Another puts them on again, and it holds." })),
+  ...LINES.map((id) => ({ id: tug(id), trade: null, kind: "haul", reach: 4.5, name: lines[id].name.replace(/^./, (x) => x.toUpperCase()), at: standBy(id), does: "Take hold and pull it toward you, stroke by stroke. Or only hold on, and you haul hand over hand." })),
   { id: "take", trade: "lines", kind: "press", name: "Pile in the boom", at: [3.2, -2.5], reach: 3.9, does: "Hook it, and the winch hangs it alongside. There is room for four." },
   { id: "ring", trade: "lines", kind: "carry", to: ["butt", "ladder"], name: "Pile rings", at: [5.72, -2.28], does: "An iron ring goes on the butt of every pile, or the hammer splits it." },
   { id: "butt", trade: "lines", kind: "put", name: "Butt of the next pile", at: [6.35, -2.25], reach: 4, does: "This end will be the head. The ring goes on here." },
