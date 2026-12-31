@@ -25,6 +25,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
   photograph FJ and a picture of 1900. The fence and the flagpole are in the model.
 - `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.
+- `yards-university.json`: the clearing of the university, the drives to Denny Hall and Science Hall from the atlas of 1908,
+  and the level ground of the gymnasium. `docs/research/university-campus.md` has the evidence.
 - `yards-fremont-latona.json`: the bank and the lots south-west of the outlet as DH of about 1891 shows them, before the
   ground was graded, with the fences, the brush and the dead trunks on them, the firs left on the hill of Fremont and the
   wharf of the dry kiln. `python3 -m seattle.fits.fit_fremont_latona ground` writes the bank, `… houses` the firs.

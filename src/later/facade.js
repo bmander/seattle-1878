@@ -85,6 +85,14 @@ float under(float d,float w){return clamp(.5-d/w,0.,1.);}
 // How far p lies outside an opening of half width a and height h.
 float gate(vec2 p,float a,float h,float head){
  float side=abs(p.x)-a,low=-p.y;
+ if(head>4.5){
+  float r=.3*a;vec2 c=vec2(abs(p.x)-a+r,p.y-h+r);
+  return min(c.x,c.y)>0.?length(c)-r:max(max(side,low),p.y-h);
+ }
+ if(head>3.5){
+  float b=.78*a;
+  return p.y>h-b?(length(vec2(p.x/a,(p.y-h+b)/b))-1.)*b:max(side,low);
+ }
  if(head<.5)return max(max(side,low),p.y-h);
  if(head<1.5){
   float r=.26*a,R=(a*a+r*r)/(2.*r);
@@ -555,7 +563,7 @@ void main(){
     float chance=hash(vec2(phaseId*3.1+seed*1.3,seed*.7+floor(phaseId*.21)));
      // At a flat rate by the month nobody saved on lamps.
      float share=more.w>.5?min(1.,more.w/255.+.25*current):0.,lit=step(chance,door||wagon?share*.4:arcade?min(1.,share*1.4):share);
-    bool dark=hash(vec2(house,2.6))<.45;
+    bool dark=hash(vec2(house,2.6))<.45||C.w>5.5;
     vec3 sash=dark?mix(vec3(.022,.03,.022),vec3(.1,.022,.018),step(.75,hash(vec2(house,9.)))):trim*.86;
     // Hoods and rings first, then the hole in the wall.
     if(B.z>0.){
@@ -641,6 +649,15 @@ void main(){
      }else if(C.w>2.5&&C.w<3.5){
       body=own*.62*(1.-.4*span(abs(fract(g.x*5.)-.5),0.,.05,fw.x*5.));
       shade=1.-.6*under(abs(g.x)-.012,fw.x);
+     }else if(C.w>5.5){
+      // Casements side by side under a transom with lights of its own, or a sash whose rails meet in a broad band.
+      bool sashed=C.w>6.5;
+      float low=sashed?.46*h:C.y>.5?.655*h:h+1.,high=sashed?.6*h:low+.12,many=g.y<low?C.x:C.y;
+      float x=(g.x+a)/(2.*a)*many,d=abs(fract(x+.5)-.5)*2.*a/many;
+      frame=max(under(-gate(g,a,h,A.w)-.08,wide),span(g.y,low,high,fw.y));
+      frame=max(frame,step(.5,x)*step(x,many-.5)*span(d,-.06,.06,fw.x));
+      shade=1.-.4*span(g.y,low-.07,low,fw.y);
+      pane=glass(uv,n,V,phase,lit,0.,lines);
      }else{
       float edge=-gate(g,a,h,A.w),mid=.5*h;
       frame=under(edge-.05,wide);

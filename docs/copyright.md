@@ -63,7 +63,7 @@ Cuttings from old newspapers and directories come from the Library of Congress a
 
 ## Streets of today
 
-Some streets, a railway and a house of the later town, mostly around Latona and Brooklyn, take their lines or their place from OpenStreetMap. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Their records in `data/later/` name it among their sources.
+Some streets, a railway, a house and the halls of the university, mostly around Latona and Brooklyn, take their lines or their place from OpenStreetMap. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Their records in `data/later/` name it among their sources.
 
 ## Survey points
 

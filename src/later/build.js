@@ -402,7 +402,7 @@ export class Kit {
         if (!o.door) this.bar(p, l - c - 0.04, r + c + 0.04, o.y - 0.08, o.y, 0.09, trim);
       } else {
         if (o.hood === 2) this.bar(p, l - 0.17, r + 0.17, t, t + 0.3, 0.05, stone);
-        else if (o.head) {
+        else if (o.head && o.head < 4) {
           const mid = (o.x * 1), R = o.head > 1.5 ? o.w / 2 : ((o.w / 2) * (1 + 0.0676)) / 0.52, half = Math.asin(Math.min(1, o.w / 2 / R));
           const thick = f.on === "rustic" ? 0.4 : 0.24, middle = t - R, n = o.head > 1.5 ? 8 : 4;
           for (let i = 0; i < n; i++) {
