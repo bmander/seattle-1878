@@ -15,7 +15,8 @@ export const events = [
   { at: WALK, day: true, name: "The first scene", short: "1878", about: "1 May 1878, the evening of the first scene" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
-  { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
+  // One comes just before it starts, so that it can be seen going through the town.
+  { at: FIRE, day: true, hour: 14.5, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
   { at: 1890.95, name: "Koch’s view", short: "Koch", about: "Augustus Koch’s view, about December 1890" },
   { at: MAPPED, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893, the last source for the whole town" },
   { at: 1897 + 197.5 / 365, day: true, name: "Klondike gold", short: "1897", about: "The steamer Portland lands with gold from the Klondike, 17 July 1897" },
@@ -86,11 +87,28 @@ export function travel({ days, speed }, goal, dt) {
   return { days, speed };
 }
 
+// The day of the great fire is the only one on which the town changes by the hour. What burnt has
+// an end that is good to the minute, see later/fire.mjs, and asks when.clock. Everything else asks
+// when.now, which has only three dates on this day: before the alarm, during the fire, and FIRE
+// itself late in the evening, when all that burnt is gone. So streets, cars and ships are not laid
+// out again with every minute.
+const BURNT = dayOf(FIRE), DAYS = 365, whole = Math.floor(FIRE);
+export const ALARM = 14.75, CALM = 1889.4275, ABLAZE = 1889.4291;
+const DAWN = Math.floor((FIRE - whole) * DAYS), OVER = ((FIRE - whole) * DAYS - DAWN) * 24;
+// The year of an hour on that day, and the hour of such a year or null.
+export const yearAt = (hour) => whole + (DAWN + hour / 24) / DAYS;
+export function hourAt(year) {
+  const hour = ((year - whole) * DAYS - DAWN) * 24;
+  return hour >= 0 && hour < 24 ? hour : null;
+}
+const datedAt = (hour) => hour < ALARM ? CALM : hour < OVER - 1e-6 ? ABLAZE : FIRE;
+
 const listeners = new Set();
 let keeper = null;
 // light is how high the sun stands, before or after noon. A date that is set keeps it.
 let now = WALK, goal = WALK, light = EVENING, hour = hourOf(dayOf(WALK), EVENING), glide = null;
 let trip = { days: dusk(WALK), speed: 0 }, moves = 0, travels = 0, held = -Infinity;
+let clock = WALK, moment = null; // the date to the minute, and that of a photograph of the fire
 export const still = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const first = dayOf(SUMMER), last = dayOf(LAST);
 const bars = (day) => day !== dayOf(goal) && !!keeper?.(day);
@@ -100,27 +118,38 @@ function leaves(day) {
   if (day !== dayOf(goal)) travels++;
   return true;
 }
+function timed() {
+  if (now !== goal || dayOf(goal) !== BURNT) return now;
+  return moment ?? Math.min(FIRE, yearAt(Math.floor(hour * 60 + 1e-6) / 60));
+}
 function tell(year) {
-  if (year === now) return;
+  const before = clock, same = year === now;
   now = year;
+  clock = timed();
+  if (same && clock === before) return;
   for (const fn of listeners) fn(now);
 }
-// Sets a day and an hour in one number. Only this changes the light.
-function aim(at) {
+// Sets a day and an hour in one number. Only this changes the light. With passes the time only goes by.
+function aim(at, passes = false) {
   at = Math.max(first, Math.min(last + 1 - 1e-6, at));
   const day = Math.floor(at);
   hour = (at - day) * 24;
   light = lightAt(day, hour);
-  if (day !== dayOf(goal)) goal = Math.round(within(yearOf(day)) * 1e4) / 1e4;
+  if (day === BURNT) {
+    if (!passes || day !== dayOf(goal)) moment = null;
+    if (moment === null) goal = datedAt(hour);
+  } else if (day !== dayOf(goal)) goal = Math.round(within(yearOf(day)) * 1e4) / 1e4;
 }
 // Goes there at once.
-function turn(at) {
-  aim(at);
+function turn(at, passes) {
+  aim(at, passes);
   trip = { days: arrival(goal, light), speed: 0 };
   tell(goal);
 }
 export const when = {
   get now() { return now; },
+  // The same to the minute on the day of the great fire. The buildings ask this one.
+  get clock() { return clock; },
   // Where a trip through the years is heading.
   get goal() { return goal; },
   // The very time of a trip, in days from FIRST on, and how many of them go by in a second.
@@ -139,27 +168,35 @@ export const when = {
   // Goes to a date at once, or animated by a trip that step takes on. A trip under way
   // only gets a new goal. With reduced motion every date changes at once.
   // With passes the days go by over some work. Else it is a journey, and the answer is false if
-  // somebody bars the way.
-  set(year, { animate = false, passes = false } = {}) {
+  // somebody bars the way. On the day of the great fire the hour says what still stands. With exact
+  // the date does, like that of a photograph, until somebody sets another hour.
+  set(year, { animate = false, passes = false, exact = false } = {}) {
     if (!known(year)) return;
     if (!passes && !leaves(dayOf(within(year)))) return false;
     moves++;
     glide = null;
     goal = Math.round(within(year) * 1e4) / 1e4;
     hour = hourOf(dayOf(goal), light);
+    moment = null;
+    if (dayOf(goal) === BURNT) {
+      if (exact) moment = year;
+      else goal = datedAt(hour);
+    }
     if (animate && !still()) return;
     trip = { days: arrival(goal, light), speed: 0 };
     tell(goal);
   },
   // Goes to a time like that of at: the whole part is the day, the rest its hour. With follows
   // only the goal goes there if it is some days away, and the date comes after it as on a trip.
-  to(at, { animate = false, follows = false } = {}) {
+  // With lasts it takes so many seconds to get there, at an even pace.
+  to(at, { animate = false, follows = false, lasts = 0 } = {}) {
     if (!known(at)) return;
     if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
     const from = this.at;
     moves++;
     glide = null;
     if (follows && !still() && (now !== goal || Math.abs(at - from) > 1.5)) return aim(at);
+    if (lasts && now === goal) return void (glide = { from, to: at, t: 0, long: lasts, even: true });
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
   },
@@ -180,8 +217,8 @@ export const when = {
     if (glide) {
       glide.from += days;
       glide.to += days;
-    } else if (now !== goal) aim(this.at + days);
-    else turn(this.at + days);
+    } else if (now !== goal) aim(this.at + days, true);
+    else turn(this.at + days, true);
   },
   // No trip goes back beyond this year for now, because the page still fetches what stood before.
   // It stands there and goes on later. -Infinity lets it pass.
@@ -191,8 +228,8 @@ export const when = {
   // Takes a trip on by dt seconds.
   step(dt) {
     if (glide) {
-      const { from, to, long } = glide, t = Math.min(1, (glide.t += dt) / long);
-      turn(from + (to - from) * t * t * (3 - 2 * t));
+      const { from, to, long, even } = glide, t = Math.min(1, (glide.t += dt) / long);
+      turn(from + (to - from) * (even ? t : t * t * (3 - 2 * t)));
       if (t === 1) glide = null;
       return;
     }
@@ -201,7 +238,11 @@ export const when = {
     const before = trip.days;
     trip = travel(trip, end, dt);
     if (trip.days < held && before >= held) trip = { days: held, speed: 0 };
-    tell(trip.days === end ? goal : within(FIRST + trip.days / YEAR));
+    if (trip.days === end) return tell(goal);
+    // The hour of the arrival is no part of a date, so on the way it must not carry the date past
+    // the goal, nor back behind where it was. Else the fire would be over before one gets there.
+    const year = within(FIRST + trip.days / YEAR);
+    tell(end > trip.days ? Math.max(now, Math.min(year, goal - 1e-6)) : Math.min(now, Math.max(year, goal + 1e-6)));
   },
   // Calls fn with the date after each change. Returns a function that stops it.
   on(fn) {
@@ -261,7 +302,11 @@ export function decimal(text) {
 // One end of a life in words. A date is given as closely as it is known.
 function edge(best, [a, b] = [], open) {
   const fine = known(a) && known(b) && b - a < 0.05;
-  if (fine) return b === FIRE ? "in the fire of 6 June 1889" : "in " + month(b);
+  if (fine) {
+    const at = b === FIRE && known(best) && best < FIRE - 1e-6 ? hourAt(best) : null;
+    // To ten minutes, for no more is known of most of them.
+    return b === FIRE ? "in the fire of 6 June 1889" + (at === null ? "" : `, about ${oclock(tens(at))}`) : "in " + month(b);
+  }
   const year = (v) => Math.floor(v + 1e-9);
   const range = known(a) && known(b) ? (year(a) === year(b) ? "in " + year(a) : `between ${year(a)} and ${year(b)}`)
     : known(b) ? "by " + year(b) : known(a) ? "after " + year(a) : "";

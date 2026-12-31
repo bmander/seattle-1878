@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { weather, weatherAt } from "../src/weather.js";
 import { hourOf, lightAt, moonAt, starsAt, sunAt, sunrise, sunset, way } from "../src/sun.js";
-import { EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, tens, weekday, when, yearOf } from "../src/time.js";
+import { CALM, EVENING, FIRE, FIRST, HOUR, LAST, SUMMER, WALK, YEAR, dayOf, decimal, oclock, tens, weekday, when, yearOf } from "../src/time.js";
 import { awake, daylight, light, palette, skyOf } from "../src/daylight.js";
 import { PerspectiveCamera } from "three";
 import { filled, iris, opened, placed } from "../src/iris.js";
@@ -106,7 +106,7 @@ for (let i = 0; when.gliding; i++) { assert.ok(i < 400); when.pass(2); when.step
 when.to(walk + 0.5);
 when.set(FIRE, { animate: true });
 for (let i = 0; when.now !== when.goal; i++) { assert.ok(i < 2000); when.pass(i ? 0 : 90); when.step(1 / 60); }
-assert.equal(when.now, FIRE);
+assert.equal(when.now, CALM, "At noon nothing burns yet");
 near(when.hour * 3600, 12 * 3600 + 90, 1);
 when.to(1e9);
 when.pass(1e6);

@@ -14,7 +14,8 @@ export const SITE = { origin: [-236.8, -519.3], angle: 0, record: "LB0038" };
 // The walk on Second lies at -43.6 until the street is graded, and at -43.0 after that. One
 // floor serves both, with a step that the new walk buries.
 export const FLOOR = -43.2;
-export const HOUSE = [1879.83, 1889.43]; // the life of the house, as in its record LB0038
+// The life of the house, as in its record LB0038. It burnt on 6 June 1889 about six, see later/fire.mjs.
+export const HOUSE = [1879.83, 1889.42946];
 export const START = 1883.18, END = 1888.2, OPENED = 1883.5; // 7 March 1883. OPENED is the date of ?station=
 export const stands = (year) => year >= START && year < END;
 export const house = { s: [-5.8, 5.8], l: [-5.5, 5.5], wall: 0.15, first: 3.8, eave: 6.9 };

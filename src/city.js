@@ -125,7 +125,7 @@ function signs(meta, g) {
     m.onBeforeRender = (_renderer, _scene, camera) => {
       const cuts = g.children[0].material.uniforms;
       mat.uniforms.hiddenShop.value =
-        !lives.alive(owner, lives.uniforms.year.value) ||
+        !lives.alive(owner) ||
         (grocery && cuts.grocery.value) ||
         (cuts.streetCut.value > 0 && camera.position.distanceTo(m.position) < cuts.streetCut.value);
     };

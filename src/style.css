@@ -1460,6 +1460,15 @@ main.photo #activeFits{display:none}
   #weather svg {width:16px;height:16px}
 }
 
+/* The great fire, hour by hour. fireWatch.js shows it on that day only. */
+#fire {
+  display:flex;align-items:center;gap:6px 14px;box-sizing:border-box;width:max-content;max-width:min(620px,94vw);margin:0 auto 9px;padding:8px 9px 8px 18px;
+  background:var(--pan);border:1px solid var(--border);border-radius:18px;pointer-events:auto;
+}
+#fire[hidden] {display:none}
+#fire p {margin:0;font-size:13px;line-height:1.4;text-align:left}
+#fire button {flex:none;min-height:34px;padding:0 14px;border-radius:13px;font-size:13px;white-space:nowrap}
+
 /* The weather of the hour and the record of the day. weatherPanel.js puts it below its sign. */
 #weatherPanel {
   position:absolute;z-index:7;left:3.3%;width:min(370px,93.4vw);overflow:auto;

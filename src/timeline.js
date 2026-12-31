@@ -1,4 +1,4 @@
-import { SUMMER as FIRST, LAST, day, events, month, when, within } from "./time.js";
+import { SUMMER as FIRST, LAST, day, dayOf, events, month, when, within } from "./time.js";
 
 const MONTH = 1 / 12;
 // Above so many days a second nobody can read the months.
@@ -15,7 +15,11 @@ export const passing = () => when.speed > BLUR ? String(Math.floor(when.now + 1e
 export const step = (year, months) => within(year + months * MONTH);
 
 // Every line of dates sends the date on a trip, see time.js. It is under way for a second or so.
-export const go = (year) => when.set(year, { animate: true });
+// The fire has an hour as well, at which one comes, see events.
+export function go(year) {
+  const hour = event(year)?.at === year ? event(year).hour : undefined;
+  return hour === undefined ? when.set(year, { animate: true }) : when.to(dayOf(year) + hour / 24, { follows: true });
+}
 // Under such a line, a dot for each date worth a jump.
 export const dots = (marks, list, place) => list.map((e) => {
   const b = document.createElement("button");

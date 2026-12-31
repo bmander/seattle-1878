@@ -56,6 +56,7 @@ import { weatherGlass } from "./weatherGlass.js";
 import { weatherPanel } from "./weatherPanel.js";
 import { ribbon } from "./ribbon.js";
 import { dateline } from "./dateline.js";
+import { fireWatch } from "./fireWatch.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { REBUILT, START, START_HOUR } from "./years.js";
@@ -79,7 +80,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, diary, telling;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, diary, telling, watchFire;
 let viewer,
   driver,
   later,
@@ -210,12 +211,12 @@ function walkAgain(year) {
   hours.stop();
 }
 // Stand before a building, in the year asked for or the nearest one in which it stood.
-function goBefore(site, asked = when.now) {
+function goBefore(site, asked = when.clock) {
   const all = allTown(), row = all.byId(site.id);
   if (!row) return;
   const year = during(row, asked);
   walkAgain();
-  if (when.set(year) === false) return;
+  if ((year !== when.clock || when.now !== when.goal) && when.set(year, { exact: true }) === false) return;
   const roads = [...city.roads.map(([a, b]) => [a, b]), ...(later?.ground.plan.ways ?? [])
     .filter((w) => w.record.kind === "street" && w.start <= year && year < w.end).map((w) => w.record.line)];
   const good = (x, y) => terrain.valid(x, y) && Number.isFinite(terrain.height(x, y));
@@ -242,7 +243,7 @@ function under({ cam: [x, y] }) {
 // Out into the day of a photograph whose hour is known: to its camera, with its view.
 function enter(q, hour) {
   walkAgain();
-  if (when.set(q.when.best) === false) return;
+  if (when.set(q.when.best, { exact: true }) === false) return;
   atHour(hour);
   const at = under(q);
   if (!Number.isFinite(terrain.height(...at))) return;
@@ -272,7 +273,7 @@ function openMap(more = {}) {
       when.set(year);
     },
   });
-  map.open({ here: pose.photo ? behind.pose : pose, year: when.goal, ...more });
+  map.open({ here: pose.photo ? behind.pose : pose, year: when.now === when.goal ? when.clock : when.goal, ...more });
 }
 // A short glide from where the camera is now to wherever the pose is next, or over an edge there.
 function glide(distance, edge) {
@@ -464,6 +465,7 @@ function frame(now) {
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
   telling(dt, hours.busy, hours.fine);
+  watchFire(!!pose.photo);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -1002,6 +1004,7 @@ async function init() {
   glass = weatherGlass();
   diary = weatherPanel();
   telling = dateline();
+  watchFire = fireWatch(() => hours.stop());
   // What stands above the footer asks for its height. The panel of some controls takes its place.
   const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {
     const foot = [$("cab"), $("guide"), footer].find((q) => q.offsetHeight);
@@ -1031,7 +1034,7 @@ async function init() {
       const [x, y, z] = q.cam;
       Object.assign(pose, { x, y, z, yaw: heading(q), photo: q });
       // The town as it stood when the photograph was taken.
-      when.set(city.cameras?.[q.letter]?.best ?? WALK);
+      when.set(city.cameras?.[q.letter]?.best ?? WALK, { exact: true });
       flyTo(new Vector3(x,z,-y),fly);
       invalidate();
     },

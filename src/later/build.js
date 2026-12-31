@@ -74,7 +74,7 @@
 //   ground(u, v)                                height of the ground, below the floor negative
 //   rand(), pick(list), chance(p)               the same for a record in every run
 import { FOOTINGS, GROUNDS, SCREENS, openings, paint, surface, windowStyle } from "./styles.js";
-import { packYear } from "./ground/compact.js";
+import { packLife } from "./days.js";
 import { glyph, plainText } from "./glyphs.js";
 
 // Triangles in growing arrays, as the attributes of facade.js want them.
@@ -160,7 +160,7 @@ export class Kit {
   }
   // What draw adds stands only from one year to another within the life of the building.
   during(from, to, draw) {
-    const whole = this.life, a = packYear(from), b = packYear(to);
+    const whole = this.life, a = packLife(from), b = packLife(to);
     this.life = (Math.max(whole & 0xffff, a) | (Math.min(whole >>> 16, b) << 16)) >>> 0;
     draw();
     this.life = whole;
@@ -174,7 +174,7 @@ export class Kit {
     this.rand = chanceFrom(seed);
     this.seed = Math.floor(this.rand() * 32);
     this.count = 0;
-    this.life = (packYear(life[0]) | (packYear(life[1]) << 16)) >>> 0;
+    this.life = (packLife(life[0]) | (packLife(life[1]) << 16)) >>> 0;
     this.terrain = ground;
     this.skins.clear();
     this.frames.length = 0;

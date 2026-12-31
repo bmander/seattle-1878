@@ -220,7 +220,7 @@ const ROW = {
   // The long store of Schwabacher Brothers. Its north wall is in HK. The south one still stood in July.
   VQ0206(kit, f) {
     const way = [-0.843, 0.537], n = (s) => f.at(-384.3 + way[0] * s, -601.5 + way[1] * s), q = (s) => f.at(-389.1 + way[0] * s, -609 + way[1] * s), up = f.up;
-    kit.during(1889.43, 1889.485, () => {
+    kit.during(0, 1889.485, () => {
       broken(kit, n(37.5), n(2.4), [[0, up(-44)], [6, up(-41.7)], [35.1, up(-41.6)]], [], { thick: 0.42, foot: up(-51.5), rough: 0.15, step: 2.4, skin: RED, inside: PALE });
       for (const s of [2.8, 11.1, 18.4]) flue(kit, { at: (x, y) => [x, y], up }, ...n(s), -41.8, -40.7, 0.7);
     });
@@ -228,7 +228,7 @@ const ROW = {
     const row = [[9.35, 10.3], [10.55, 11.75], [12.2, 13.5], [14.5, 15.8], [16.9, 17.6], [18.25, 19]], end = 19.5;
     const holes = (z0, z1) => row.map(([l, r]) => ({ x: end - (l + r) / 2, w: r - l, z0: up(z0), z1: up(z1), arch: "low" }));
     // BN has it at its full length in June, with one flue over it.
-    kit.during(1889.43, 1889.485, () => {
+    kit.during(0, 1889.485, () => {
       const whole = (z0, z1) => [2.2, 4.4, 6.6, ...row.map(([l, r]) => (l + r) / 2), 21.8, 24, 26.2, 28.4].map((x) => ({ x: 30.3 - x, w: 1.1, z0: up(z0), z1: up(z1), arch: "low" }));
       broken(kit, q(30.3), q(0.2), [[0, up(-46)], [0.6, up(-42)], [1.6, up(-39)], [3.8, up(-39.2)], [4.6, up(-40.2)], [30.1, up(-40.4)]], [...whole(-45.4, -43.65), ...whole(-49.4, -47.1)], { thick: 0.42, foot: up(-51.6), rough: 0.1, step: 1.4, skin: PALE, inside: PALE });
       flue(kit, { at: (x, y) => [x, y], up }, ...q(22.8), -40.6, -39.4, 0.7);
