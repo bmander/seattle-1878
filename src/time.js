@@ -94,7 +94,7 @@ export function travel({ days, speed }, goal, dt) {
 // an end that is good to the minute, see later/fire.mjs, and asks when.clock. Everything else asks
 // when.now, which has only three dates on this day: before the alarm, during the fire, and FIRE
 // itself late in the evening, when all that burnt is gone. So streets, cars and ships are not laid
-// out again with every minute.
+// out again with every minute. Where on the ground the fire has passed already, burning.js knows.
 const BURNT = dayOf(FIRE), DAYS = 365, whole = Math.floor(FIRE);
 export const ALARM = 14.75, CALM = 1889.4275, ABLAZE = 1889.4291;
 const DAWN = Math.floor((FIRE - whole) * DAYS), OVER = ((FIRE - whole) * DAYS - DAWN) * 24;

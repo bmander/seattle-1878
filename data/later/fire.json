@@ -129,7 +129,7 @@
   "later/traced/1888.json",
   "later/traced/1893.json"
  ],
- "falls": {"why": "How many hours after it was alight a building is taken away. The Kenney Block, of brick, burned on the roof at 4:05 and its walls fell at 4:40. The frame shop of Harris and Greenus was down within half an hour.", "brick": 0.583, "frame": 0.42},
+ "falls": {"why": "How many hours after it was alight a building is taken away. The Kenney Block, of brick, burned on the roof at 4:05 and its walls fell at 4:40. The frame shop of Harris and Greenus was down within half an hour.", "brick": 0.583, "frame": 0.42, "ground": 0.67, "guessed": "The ground, that is wharves, streets and tracks: a quarter of an hour after the wooden sheds on it."},
  "reached": [
   {"at": [-340, -236], "hour": 14.6, "known": "text", "place": "Pontius Building, Front and Madison", "why": "Grant counts the start at half past two, Bagley the first alarm at 2:45.", "sources": ["Grant 1891", "Bagley 1916"]},
   {"at": [-338, -304], "hour": 15.08, "known": "text", "place": "Denny Block, Front and Marion", "why": "The whole west side from Madison to Marion was ablaze within twenty minutes of the first alarm.", "sources": ["Caldbick 2020"]},

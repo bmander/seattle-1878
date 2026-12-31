@@ -4,6 +4,7 @@
 // depth in the cell, so that nothing is left out that shows, however fast one turns.
 import * as T from "three";
 import { trench, trenchedFrom } from "./clearing.js";
+import { ABLAZE, ALARM, FIRE, yearAt } from "./time.js";
 import { floats } from "./afloat.js";
 import { lives } from "./lives.js";
 import { doorway, gated } from "./studio/doorway.js";
@@ -72,7 +73,11 @@ export function hiding(mesh) {
   }
   // The year in which a street cuts into a panel, asked only of those that matter.
   function cut(k) {
-    if (!until.has(k)) until.set(k, trenchedFrom(walls.at.subarray(12 * k, 12 * k + 12)));
+    if (!until.has(k)) {
+      const year = trenchedFrom(walls.at.subarray(12 * k, 12 * k + 12));
+      // What the great fire brought may be there from the alarm on, see burning.js.
+      until.set(k, year > ABLAZE && year <= FIRE ? yearAt(ALARM) : year);
+    }
     return until.get(k);
   }
   // The panels that look largest from about here.

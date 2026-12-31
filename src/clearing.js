@@ -1,4 +1,5 @@
 import * as T from "three";
+import { burning, burntAt, dateAt } from "./burning.js";
 import { OVER, PLAN } from "./first/land.js";
 // When the forest around the town was cut and where its later streets run, on cells
 // of 10 m. All shaders of the land share it, as they do the headlamp. Until a later
@@ -14,11 +15,12 @@ let bytes = null;
 // its height and how far inside its edge a place is, then its first and last year. Each of these is
 // kept in layers for what comes and goes at other times, see trenches() in plan.js.
 export const TRENCH = { x: -497, y: -1497, wide: 500, high: 1220, cell: 2, first: 1878, layers: 3 };
-// Both lie in one texture, the years behind the heights. The shader of the town asks for as many textures
+// Both lie in one texture, the years behind the heights, and behind those the hours at which the great
+// fire took the ground, or 99, see burning.js. The shader of the town asks for as many textures
 // as some phones allow, and draws nothing there with one more. See test/check-textures.mjs.
-const nowhere = sheets(new Float32Array(4 * TRENCH.layers).map((_, i) => (i % 2 ? -9 : 0)), 1, 1, T.FloatType);
+const nowhere = sheets(new Float32Array(4 * TRENCH.layers + 2).map((_, i) => (i % 2 ? -9 : 0)), 1, 1, T.FloatType);
 function sheets(data, wide, high, type) {
-  const m = new T.DataArrayTexture(data, wide, high, 2 * TRENCH.layers);
+  const m = new T.DataArrayTexture(data, wide, high, 2 * TRENCH.layers + 1);
   m.format = T.RGFormat, m.type = type;
   m.needsUpdate = true;
   return m;
@@ -44,7 +46,7 @@ export function patched(x, y) {
   const [n, bit] = bitOf(Math.floor(x / PATCH.size), Math.floor(y / PATCH.size)) ?? [];
   return !bit || (patches.value[n] & bit) !== 0;
 }
-export const trench = { trenches: { value: nowhere }, patches };
+export const trench = { trenches: { value: nowhere }, patches, burning };
 // How far the old land may rise above a street and still be gone. The cut of Fourth Street
 // through Denny Hill is 14 m deep.
 export const DEEP = 16;
@@ -55,11 +57,16 @@ unknown.needsUpdate = true;
 export const early = { firstDays: { value: unknown } };
 let dug = null;
 // Numbers of half the size, as the graphics card wants them. The build may have done it.
+const NEVER = T.DataUtils.toHalfFloat(99);
 export const half = (a) => (a instanceof Uint16Array ? a : Uint16Array.from(a, T.DataUtils.toHalfFloat));
 export function dig(heights, days) {
-  const both = new Uint16Array(heights.length + days.length);
+  const all = heights.length + days.length, both = new Uint16Array(all + 2 * TRENCH.wide * TRENCH.high).fill(NEVER, all);
   both.set(half(heights));
   both.set(half(days), heights.length);
+  for (let j = 0, k = all; j < TRENCH.high; j++) for (let i = 0; i < TRENCH.wide; i++, k += 2) {
+    const hour = burntAt(TRENCH.x + (i + 0.5) * TRENCH.cell, TRENCH.y + (j + 0.5) * TRENCH.cell);
+    if (hour !== null) both[k] = T.DataUtils.toHalfFloat(hour);
+  }
   const map = (trench.trenches.value = sheets(both, TRENCH.wide, TRENCH.high, T.HalfFloatType));
   map.magFilter = map.minFilter = T.LinearFilter;
   dug = { heights: reading(heights), days: reading(days) };
@@ -72,7 +79,7 @@ function cellsAt(x, y) {
   return !dug || i < 0 || j < 0 || i >= TRENCH.wide || j >= TRENCH.high ? [] : layersOf(i, j);
 }
 // Whether old ground at a height is gone for a street or a yard below it.
-export function trenched(x, y, z, deep = 5, year = clearing.today.value) {
+export function trenched(x, y, z, deep = 5, year = dateAt(x, y, clearing.today.value)) {
   const day = year - TRENCH.first;
   return patched(x, y) && cellsAt(x, y).some((k) => dug.heights(k + 1) > 0 && day >= dug.days(k) && day < dug.days(k + 1) && z > dug.heights(k) - 0.15 && z < dug.heights(k) + deep);
 }
@@ -154,6 +161,7 @@ bool firstGround(vec2 at){
 export const ditch = `
 uniform highp sampler2DArray trenches;
 uniform ivec2 patches;
+uniform vec2 burning;
 // Ground goes as far as it rises above the street, small plants to a metre, and of
 // other things what a sidewalk would cover.
 bool dugAway(vec3 at,float reach){
@@ -162,12 +170,13 @@ bool dugAway(vec3 at,float reach){
  ivec2 square=ivec2(floor(at.xy/${PATCH.size}.))-ivec2(${PATCH.west},${PATCH.south});
  int bit=square.y*${PATCH.wide}+square.x;
  if(square.x>=0&&square.x<${PATCH.wide}&&(((bit<${HALF}?patches.x:patches.y)>>(bit%${HALF}))&1)==0)return false;
+ float now=burning.x>0.&&textureLod(trenches,vec3(st,${2 * TRENCH.layers}.),0.).r<=burning.x?burning.y:today;
  for(int n=0;n<${TRENCH.layers};n++){
   vec2 street=textureLod(trenches,vec3(st,n),0.).rg;
   if(street.y<=.03||at.z<=street.x-.13||at.z>=street.x+reach)continue;
   // Heights pass smoothly from cell to cell, and years do not.
   vec2 days=texelFetch(trenches,ivec3(ivec2(st*vec2(${TRENCH.wide}.,${TRENCH.high}.)),n+${TRENCH.layers}),0).rg+${TRENCH.first}.;
-  if(today>=days.x&&today<days.y)return true;
+  if(now>=days.x&&now<days.y)return true;
  }
  return false;
 }

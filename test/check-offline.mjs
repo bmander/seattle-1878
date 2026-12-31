@@ -366,6 +366,7 @@ await check("the list of the release", async () => {
   const code = readdirSync("dist/code").map((f) => "code/" + f), tiles = readdirSync("dist/coast").map((f) => "coast/" + f);
   for (const path of ["viewer.js", "entry/photo.jpg", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, WEATHER, STARS, MOON, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
   assert(!Object.keys(files).some((path) => /^books|^survey\/(thumb|details)|\.html$/.test(path)), "Scans and pages are not");
+  for (const path of ["gallery.js", "register.js", "fit.js"]) assert(!Object.hasOwn(files, path), path + " is of another page");
   const first = [...html.matchAll(/modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
   assert.deepEqual(needs.toSorted(), ["viewer.js", ...first, ...FIRST_FILES].toSorted(), "Without these the walk cannot start");
   // The crew comes from its script to its pieces.
