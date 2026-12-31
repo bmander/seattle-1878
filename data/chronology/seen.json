@@ -190,5 +190,10 @@
 "LB": {"there": ["LH0011"], "note": "Small houses at the left edge and two sheds at the right are not identified."},
 "LC": {"there": ["LH0012"], "note": "The school with both wings."},
 "LD": {"there": ["LH0012"], "note": "The school with both wings."},
-"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."}
+"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."},
+"ME": {"there": ["LH0008"], "note": "The school with its bank, wall and saplings."},
+"MF": {"there": ["LH0008"], "note": "The school with larger trees."},
+"MG": {"there": ["LH0008"], "note": "The school with grown trees and frame rooms in the yard."},
+"MH": {"there": ["LH0008"], "note": "The school from the north-east."},
+"MI": {"there": ["LH0008"], "note": "The school with dark dials on its tower."}
 }
