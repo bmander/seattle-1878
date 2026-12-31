@@ -1,0 +1,4 @@
+{"note": "Weak. One stroke fewer gives 5:04 pm and declination +13.1. The shadow is 25 px long. The post is one corner only, so 100% says little",
+ "gnomon": [], "level": {"at": [-94.44, 355.45, -7.77], "rise": [0, -1.037]}, "posts": [{"foot": [1324, 614], "top": [1325, 585.5]}], "piece": [1270, 550, 1380, 660],
+ "shade": [{"at": [[1321, 611], [1310, 600.5]], "on": "ground"}, {"at": [[1310, 600.5], [1298, 587.5]], "on": "ground"}],
+ "sun": [{"at": [[1298, 592], [1316, 609.5], [1313, 612], [1296, 597]], "on": "ground"}, {"at": [[1287, 580], [1293.5, 580], [1293.5, 590], [1287, 590]], "on": "ground"}]}
