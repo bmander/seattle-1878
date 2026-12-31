@@ -43,6 +43,24 @@ export function measures(spec) {
   return e;
 }
 
+// Where things are in the cab.
+export function cabLines(e) {
+  // On a wide boiler the gauge stands higher, and the sand is worked from the backhead.
+  const { F, W, C, bh, Rb, look, road } = e, top = F + 0.84, dials = look.dials;
+  return {
+    doorZ: C - 0.24, doorW: 0.19, doorH: 0.145,
+    gauge: [bh - 0.05, 0, F + (dials ?? 1.44)], G: 0.115,
+    lamp: [bh - 0.12, 0.235, dials ? F + dials - 0.04 : F + 1.4],
+    sand: road ? [bh + 0.07, -0.78 * Rb, C - 0.96] : [e.cabFront, -0.36, F], low: Math.max(look.low ?? 0, Rb + 0.13),
+    glassL: -0.3, glassZ: [C - 0.06, C + 0.2],
+    feedL: (i) => (i ? 1 : -1) * (Rb + 0.09), feedZ: C - 0.1,
+    throttleZ: C + Rb * 0.62, hinge: 0.24,
+    bar: [bh - 0.16, -(W - 0.17), F + 0.02], reach: 0.36,
+    brake: [bh - 0.16, W - 0.17],
+    top, table: [bh - 1.02, bh - 0.52], tableL: [W - 0.52, W - 0.05],
+  };
+}
+
 // A dome or a stack stands on the round of the boiler with a flared skirt.
 function skirt(b, paint, e, s, inner, outer, top, r = e.R) {
   const n = 32, rows = [];
@@ -75,7 +93,7 @@ const tankRound = (e, grow = 0) => {
 };
 export const tankFace = (e) => (e.look.saddle ? e.R + 0.24 : e.look.side ? e.W - 0.08 : e.W - 0.04);
 
-export function body(e) {
+export function* body(e) {
   const { look, F, W, C, R, bh, front, cabBack, cabFront, deck, eaves, L, r, Rb, waist, bogie, wood, k, board, boards } = e, b = shop();
 
   // --- Frame, deck and beams. ---
@@ -116,6 +134,7 @@ export function body(e) {
 
   if (e.road) frontEnd(b, e);
 
+  yield;
   // --- Boiler. Its jacket is of planished iron, in sheets under brass bands. ---
   const long = front - bh;
   b.turned("jacket", [bh, 0, C], [front, 0, C], [[0, Rb], [(e.taper[0] - bh) / long, Rb], [(e.taper[1] - bh) / long, R], [1, R]], 44);
@@ -136,6 +155,7 @@ export function body(e) {
   else b.cut("black", "s", [look.cylinder - 0.2, look.cylinder + 0.2], [[-0.26, C - R * 1.12], [0.26, C - R * 1.12], [0.34, C - R * 0.7], [-0.34, C - R * 0.7]], { bevel: 0.012 });
   b.open = 8;
 
+  yield;
   // --- Domes and stack. ---
   const onTank = look.saddle ? R + 0.23 : e.road ? e.hull(look.dome[0]) : R, [domeS, domeW, domeH] = look.dome;
   e.crown.dome = dome(b, e, domeS, domeW, domeH, look.dome_paint, onTank);
@@ -151,6 +171,7 @@ export function body(e) {
     : [[0, pipe], [0.44, pipe], [0.445, pipe * 1.05], [0.47, pipe * 1.05], [0.71, wide * 0.985], [0.715, wide], [0.735, wide], [0.74, wide * 0.985], [0.95, lip], [0.955, lip * 1.07], [0.99, lip * 1.07], [1, lip]];
   b.turned("soot", [at, 0, foot], [at, 0, top], [...profile, ...inside], 40);
 
+  yield;
   // --- Headlamp, on a shelf with scrolls under it. ---
   const { s: ls, long: ll, half: lh, z: lz, high } = e.lamp;
   b.block("walnut", [ls - ll / 2 - 0.05, ls + ll / 2 + 0.05], [-lh - 0.05, lh + 0.05], [lz - 0.045, lz], 0.014);
@@ -178,6 +199,7 @@ export function body(e) {
   b.pipe("iron", [[bs, -0.19 * size, e.bell.z], [bs, -0.2 * size, bz + 0.12], [bs, 0, bz + 0.05], [bs, 0.2 * size, bz + 0.12], [bs, 0.19 * size, e.bell.z]], 0.02 * size, { bend: 0.12 });
   for (const side of both) b.turned("brass", [bs, side * 0.19 * size, e.bell.z - 0.03], [bs, side * 0.19 * size, e.bell.z + 0.13], [[0, 0.02], [0.1, 0.03], [0.3, 0.03], [0.42, 0.014], [0.6, 0.02], [0.72, 0.024], [0.86, 0.014], [1, 0]], 12);
 
+  yield;
   // --- Water. ---
   if (look.saddle) {
     const s0 = cabFront + 0.05, s1 = front - 0.1, low = C - 0.2;
@@ -192,7 +214,9 @@ export function body(e) {
     b.block("black", [look.side[0] - 0.01, look.side[1] + 0.012], [l[0] - 0.012, l[1] + 0.012], [z[1] - 0.03, z[1] + 0.012], 0.012);
     b.turned("black", [look.side[1] - 0.28, side * (W - 0.31), z[1]], [look.side[1] - 0.28, side * (W - 0.31), z[1] + 0.09], [[0, 0.14], [0.65, 0.14], [0.67, 0.152], [0.84, 0.152], [1, 0.11]], 20, 3);
   }
+  yield;
   if (look.bunker) bunker(b, e);
+  yield;
   // --- The cab. ---
   for (const side of both) b.cut(wood, "l", [side * (W - 0.045), side * W], rect(cabBack, cabFront, deck, eaves), { holes: [...(e.door ? [e.door] : []), ...e.windows], back: "ash" });
   // Its sides may hang down over the edge of the deck.

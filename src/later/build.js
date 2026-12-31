@@ -74,7 +74,7 @@
 //   ground(u, v)                                height of the ground, below the floor negative
 //   rand(), pick(list), chance(p)               the same for a record in every run
 import { FOOTINGS, GROUNDS, SCREENS, openings, paint, surface, windowStyle } from "./styles.js";
-import { packYear } from "./facade.js";
+import { packYear } from "./ground/compact.js";
 import { glyph, plainText } from "./glyphs.js";
 
 // Triangles in growing arrays, as the attributes of facade.js want them.

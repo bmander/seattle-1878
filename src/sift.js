@@ -1,5 +1,6 @@
 // What does not stand at the date never goes to the graphics card. Here faces and other
 // things of a date are sorted, so that those that stand come first, each in its old order.
+import { passing } from "./passing.js";
 import { when } from "./time.js";
 
 export const EVER = 1e9;
@@ -26,6 +27,13 @@ export function sift(count, days, at, year) {
   return { order, alive, from, to };
 }
 
+// Rows of `size` numbers in another order, or some of them.
+export function rows(array, size, order) {
+  const list = new array.constructor(size * order.length);
+  for (let i = 0, at = 0; i < order.length; i++) for (let k = size * order[i], end = k + size; k < end;) list[at++] = array[k++];
+  return list;
+}
+
 // How many of these things are drawn. Sorts only when the date has passed a first or last
 // year of them, and never before the first. The answer has the number `alive`, and what
 // else `sort` gives. For one that is not sorted yet all are drawn.
@@ -39,19 +47,22 @@ export function dated(days, sort, all) {
   };
 }
 // The faces of a geometry that has the days of each corner. The answer is how many are
-// drawn. The first `tops` faces can be drawn without the rest. Who has a copy of the index
-// in its first order gives it as `whole`.
-export function faces(geometry, tops = Infinity, whole = null) {
-  const { index, attributes: { life } } = geometry, all = index.count / 3;
-  const count = dated(life.array, (year) => {
-    whole ??= index.array.slice();
-    const now = sift(all, life.array, (i) => whole[3 * i], year);
+// drawn. The first `tops` faces can be drawn without the rest. The first order of the index stays,
+// for whoever has asked for its array before, and the sorted one is there only on its way to the card.
+export function faces(geometry, tops = Infinity) {
+  const { index, attributes: { life } } = geometry, whole = index.array, all = index.count / 3;
+  let last = null;
+  const sorted = (year) => {
+    const now = sift(all, life.array, (i) => whole[3 * i], (last = year)), list = rows(whole, 3, now.order);
     now.far = 0;
-    for (let i = 0; i < all; i++) {
-      const f = now.order[i];
-      for (let k = 0; k < 3; k++) index.array[3 * i + k] = whole[3 * f + k];
-      now.far += i < now.alive && f < tops;
-    }
+    for (let i = 0; i < now.alive; i++) now.far += now.order[i] < tops;
+    now.order = null;
+    return { now, list };
+  };
+  passing(index, () => (last === null ? whole : sorted(last).list));
+  const count = dated(life.array, (year) => {
+    const { now, list } = sorted(year);
+    index.array = list;
     index.needsUpdate = true;
     return now;
   }, { alive: all, far: all });

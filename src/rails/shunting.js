@@ -2,7 +2,6 @@ import { setOnLine } from "../engines/trains.js";
 import { withTender } from "../engines/engines.js";
 import { Line } from "../engines/rails.js";
 import { Locomotive } from "../engines/locomotive.js";
-import { assembled } from "../engines/engineModel.js";
 import { spare, whole } from "../spare.js";
 import { railModel } from "./railModel.js";
 import { Road } from "./road.js";
@@ -16,8 +15,9 @@ const FINE = 130, SOON = 260; // metres within which an engine is drawn bolt by 
 const PIN = 2.7, STAND = 2.4, RIM = 1.6; // metres from which one can reach a coupling, a stand and the poles of a table
 const AGAIN = 0.4; // seconds after which an engine looks out anew for what else moves
 
-// engines: [{ spec, home, model }]. One that comes with a model has no other form, and always shows it. spec.length is without the tender, and home the place of the middle of both.
-export function shunting({ scene, trains = scene, material, height, network, engines }) {
+// engines: [{ spec, home, model }]. One that comes with a model has no other form, and always shows it. The
+// others are drawn by assembled() of engineModel.js, which whoever has such engines brings along. spec.length is without the tender, and home the place of the middle of both.
+export function shunting({ scene, trains = scene, material, height, network, engines, assembled = null }) {
   const works = railModel(network, material);
   scene.add(works.group);
   let shown = true;

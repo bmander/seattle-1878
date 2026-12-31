@@ -7,13 +7,15 @@ import { LATER_FILES, knownFile } from "../src/files.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { base } from "../src/later/ground/base.js";
+import { compact } from "../src/later/ground/compact.js";
 import { measure } from "../src/later/ground/known.js";
 import { build, squares as sort } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
 import { planning } from "../src/later/ground/plan.js";
 import { rooms } from "../src/later/ground/room.js";
 import { reading } from "../src/later/index.js";
-import { Kit, Sink, arraysOf, cellsOf, floors, raise, shell, squares, standing, survey } from "../src/later/town.js";
+import { arraysOf, cellsOf, floors, squares, standing, survey } from "../src/later/layout.js";
+import { Kit, Sink, raise, shell } from "../src/later/town.js";
 import { LOWER } from "../src/mill.js";
 import { whole } from "../src/spare.js";
 
@@ -84,7 +86,9 @@ for (const { key, members } of some) {
 const all = sort(plan, { yards });
 const keys = [...all.keys()].filter((_, k) => k % 60 === 11);
 for (const key of keys) {
-  const square = all.get(key);
-  assert.deepEqual(await run("square", { ...order, i: square.i, j: square.j, packed: null }), rooms(build(square, plan)), "The streets of " + key);
+  const square = all.get(key), expected = rooms(build(square, plan));
+  // The crew hands its faces over as compact.js has them. check-streets.mjs holds those against metres.
+  if (expected.faces.count) expected.faces = compact(expected.faces);
+  assert.deepEqual(await run("square", { ...order, i: square.i, j: square.j, packed: null }), expected, "The streets of " + key);
 }
 console.log(`Verified ${known.measured.length} measures, ${places} places on streets, ${list.length} houses, the detail of ${some.length} cells and ${keys.length} squares of the crew.`);

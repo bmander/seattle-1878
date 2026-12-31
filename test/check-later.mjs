@@ -4,11 +4,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as T from "three";
 import { check, gather, modelNames, models } from "../src/later/bundle.mjs";
-import { Kit, Sink, floors, raise, shell, squares, survey } from "../src/later/town.js";
+import { createCrew } from "../src/crew.js";
+import { floors, squares, survey } from "../src/later/layout.js";
+import { Kit, Sink, raise, shell } from "../src/later/town.js";
 import { KINDS, ROOFS, STYLES, WALLS, footprint, frame, plan } from "../src/later/plan.js";
 import { mass, roofAt } from "../src/later/mass.js";
 import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
-import { packYear } from "../src/later/facade.js";
+import { packYear } from "../src/later/ground/compact.js";
 import { landmark, landmarkNames, landmarksTwice } from "../src/later/landmarks/index.js";
 import "./kit/page.mjs";
 
@@ -179,6 +181,15 @@ function closed(r, list, e, name) {
   assert(seen(viewer.scene).some(Boolean));
   later.dispose();
   assert(!viewer.scene.children.length && !viewer.far.children.length && !heard.size);
+  // A dropped line loses no houses.
+  let failed = 0;
+  const own = createCrew({}), crew = { ...own, call: (...how) => (failed++ ? own.call(...how) : Object.assign(Promise.reject(Error("no line")), { ahead() {}, cancel() {} })) }, old = console.error;
+  console.error = () => {};
+  const again = await createLater({ viewer, city: {}, terrain, when, records, laid: { order: {}, crew, floors: null, awaits: () => false } });
+  const { triangles } = await again.ready;
+  console.error = old;
+  assert(failed > 1 && triangles === (await later.ready).triangles && triangles > 0, "Houses are missing after an order that failed");
+  again.dispose();
   console.log("Verified picking, walking and drawing of the later town by date.");
 }
 {

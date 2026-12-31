@@ -1,4 +1,5 @@
 import { carMaterial } from "../engines/carModel.js";
+import { assembled } from "../engines/engineModel.js";
 import { FROM } from "../later/ground/plan.js";
 import { RECORD, stands } from "../express/expressDates.js";
 import { gap } from "../maths.js";
@@ -118,7 +119,7 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   function open(plan, { network, engines, pairs }) {
     release();
     network.guests = () => guests?.() ?? [];
-    const town = shunting({ scene: viewer.scene, material, height: (x, y) => terrain().height(x, y), network, engines });
+    const town = shunting({ scene: viewer.scene, material, height: (x, y) => terrain().height(x, y), network, engines, assembled });
     for (const [thing, car] of pairs) lead(thing, () => network.poseOf(car));
     town.list.forEach((train, i) => {
       const { thing, tender, record } = engines[i];

@@ -4,7 +4,6 @@ import { bytes, early, unzipped } from "../bytes.js";
 import { clearedOn, lay } from "../clearing.js";
 import { LATER_FILES, STREETS_FILE, knownFile } from "../files.js";
 import { felling, lives } from "../lives.js";
-import { until } from "../spare.js";
 
 const CITY = "later/city.gz", FILES = "later.files", held = {}; // What the page has already.
 const share = (crew, files) => crew.share(FILES, Object.assign(held, files));
@@ -48,10 +47,4 @@ export const houses = async () => (held[CITY] ? unzipped(held[CITY]) : bytes(CIT
 export function finish(crew) {
   for (const name in held) delete held[name];
   crew.share(FILES);
-}
-// Has the graphics card make the programs of new materials, and waits until it has them. Without
-// that the first picture with one of them would hold up the page.
-export async function drawable(viewer, looks) {
-  viewer.prepare?.(looks);
-  await until(() => viewer.ready?.() !== false, 5000);
 }

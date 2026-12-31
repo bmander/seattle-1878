@@ -8,14 +8,16 @@ import { clamp, wrap } from "../maths.js";
 import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
+import { drawable } from "../spare.js";
 import { trackBoard } from "../rails/board.js";
 import { refusals, thrown } from "../rails/words.js";
 import { trains } from "./trains.js";
 // Riding and driving the engines: the way up into the cab and down again, and the steps in it.
 // There the levers are a place to work at like any in a house, with hands on them, the panel for
 // touch and eye, and what the crew has to say.
-const { abs, min, max, sin, round } = Math;
+const { abs, min, max, sin, round, hypot } = Math;
 const $ = (id) => document.getElementById(id);
+const STRAY = 10; // metres that one may walk on until she has her cab, and still get aboard
 const wrecks = {
   head: ["A cylinder head is gone", "Water does not squeeze. It gathered in the cold cylinders and the piston drove it through the front cover. Open the cylinder cocks before you start, and leave them open until dry steam blows."],
   track: ["Off the road", "She took the curve too fast and left the rails. Shut off early, and call the brakemen before the curve, not in it."],
@@ -24,8 +26,14 @@ const wrecks = {
 };
 
 // town is what there is to drive: the trains of 1878, or those of later years, see src/rails/later.js.
-export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }, town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y))) {
+export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, sound, api }, town = trains(viewer.scene, city.place, (x, y) => terrain().height(x, y), {
+  async ready() {
+    await drawable(viewer);
+    api.invalidate();
+  },
+})) {
   const steam = engineSteam(viewer.scene), voices = engineSounds(sound);
+  let awaited = null; // the engine that one is about to board, until she has her cab
   let aboard = null, at = false, controls = [], held = new Set(), look = 0; // at: the levers are within reach
   const me = {};
   const calls = offers(() => clock, true), fold = folding();
@@ -39,8 +47,22 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     town.restart(train, clock);
     api.invalidate();
   }
-  function board(train) {
+  // From afar, or by a link, one waits until she has a cab. In the later years ready() makes it at once.
+  // Whoever has walked on from the place where it was offered stays there.
+  async function board(train, from) {
     if (pose.photo || !town.here()) return;
+    if (town.fetch && !train.model.cab) {
+      awaited = train;
+      await town.fetch(train, true);
+      if (awaited !== train) return;
+      awaited = null;
+      if (from && hypot(pose.x - from[0], pose.y - from[1]) > STRAY) return;
+      if (!train.model.cab || pose.photo || !town.here()) return;
+    }
+    awaited = null;
+    climb(train);
+  }
+  function climb(train) {
     if (aboard) leave(true);
     api.still();
     aboard = train;
@@ -84,6 +106,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   // Step down on the nearest ground beside the cab, or walk the ties back to some.
   function leave(quiet = false) {
+    awaited = null;
     if (!aboard) return;
     release();
     const train = aboard, { loco, spec, model } = train, { line } = loco;
@@ -394,7 +417,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     release, // hands off, when the page loses the keyboard
     get aboard() { return aboard; },
     // Whether to draw at the lower resolution while she runs.
-    show(key) { const train = town.find(key); if (train) board(train); },
+    show: async (key) => { const train = town.find(key); if (train) await board(train); },
     // A click on a train from the ground.
     pick(hit) {
       for (let o = hit?.object; o; o = o.parent) {
@@ -428,9 +451,10 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       for (const t of town.list) if (t.aboard || t.loco.busy) hear(t);
       const close = town.nearest(pose.x, pose.y);
       hearYard(aboard ?? close.train, town.take());
+      town.approach?.(pose.zoom);
       if (town.detail(pose.x, pose.y, pose.zoom * (viewer.software ? 0.4 : 1))) moved = true;
       // An engine that stands near by breathes, a few times a second.
-      const lively = close.far < 45 && !!close.train.model && !viewer.software && !reducedMotion.matches;
+      const lively = close.far < 45 && !!close.train.model?.places && !viewer.software && !reducedMotion.matches;
       if (aboard) {
         ride(dt);
         if (aboard.loco.supply(dt)) say("The crew takes on water, fuel and sand while she stands here.", 6);
@@ -445,7 +469,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         moved = true;
       }
       if (moved || steam.busy && now >= tick) {
-        const alive = town.list.filter((t) => t.model && (t.aboard || t.loco.busy || lively && t === close.train));
+        const alive = town.list.filter((t) => t.model?.places && (t.aboard || t.loco.busy || lively && t === close.train));
         steam.update(alive, min(0.1, clock - prodded), viewer.camera);
         prodded = clock;
         moved = true;
@@ -461,7 +485,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       return moved;
     },
   };
-  function sounds(dt) { voices.update(town.list.filter((t) => t.model), dt, clock); }
+  function sounds(dt) { voices.update(town.list.filter((t) => t.model?.places), dt, clock); }
   // What somebody on foot can do here: climb up, or work what is nearer than the engine.
   function atHand({ train, far }) {
     const hand = town.reach(pose.x, pose.y);
@@ -469,6 +493,6 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   function offer(what, passing = false) {
     if (!what || aboard) return calls.make("", null, passing);
-    calls.make(what.act ? what.text : "Climb aboard the " + what.spec.name, () => (what.act ? byHand(what) : board(what)), passing);
+    calls.make(what.act ? what.text : "Climb aboard the " + what.spec.name, () => (what.act ? byHand(what) : board(what, [pose.x, pose.y])), passing);
   }
 }

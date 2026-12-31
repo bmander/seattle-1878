@@ -6,15 +6,15 @@ import { hearths } from "../smoke.js";
 import * as T from "three";
 import { facade, unseen } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
-import { CELL, NEAR, arraysOf, celling, floors, keyOf, squaring, surveying } from "./town.js";
+import { CELL, NEAR, arraysOf, celling, floors, keyOf, squaring, surveying } from "./layout.js";
 import { createCrew } from "../crew.js";
 import { apartFrom, roomFrom } from "../files.js";
-import { drawable, finish, houses as housesFile } from "./begin.js";
+import { finish, houses as housesFile } from "./begin.js";
 import { glance } from "./glance.js";
 import { called, footprint } from "./plan.js";
-import { showing } from "../chunks.js";
+import { immobile, showing } from "../chunks.js";
 import { faces } from "../sift.js";
-import { spare } from "../spare.js";
+import { drawable, spare } from "../spare.js";
 import { span } from "../time.js";
 
 // What lies in a sink as a geometry of its own.
@@ -47,6 +47,7 @@ async function loadRecords() {
 const DETAIL = 170, STEP = 20;
 const BATCH = 150; // Houses in one order for shells: some hundredths of a second.
 const MARGIN = 40; // Metres by which houses may stand out of their square.
+const AGAIN = [2000, 8000, 30000]; // Milliseconds after which an order that failed is given once more, and again.
 const spot = (x, y, size) => Math.floor(x / size) * 100003 + Math.floor(y / size);
 
 // Town and landscape are drawn one after the other with depths of their own. A square
@@ -54,12 +55,12 @@ const spot = (x, y, size) => Math.floor(x / size) * 100003 + Math.floor(y / size
 // the depths of the town without colour, so that it hides the houses behind it. Only
 // what is within reach of the hand is drawn with the town.
 function pair(geometry, skin, blind, town, far) {
-  const here = new T.Mesh(geometry, skin), there = new T.Mesh(geometry, skin);
+  const here = immobile(new T.Mesh(geometry, skin)), there = immobile(new T.Mesh(geometry, skin));
   here.name = there.name = "Later";
   town.add(here);
   far.add(there);
   // Sorted by the date when it comes into view. pick() wants the faces of a building together.
-  const index = geometry.index.array.slice(), sort = faces(geometry, Infinity, index), { now } = skin.uniforms;
+  const index = geometry.index.array, sort = faces(geometry), { now } = skin.uniforms;
   // Until update() says where it is drawn, for a square may come before the walk knows its walls.
   here.visible = there.visible = false;
   for (const m of [here, there]) m.userData.cull = (view) => showing(m, view.intersectsBox(geometry.boundingBox)) && sort(Math.fround(now.value));
@@ -94,7 +95,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // one looks out through its walls, and a lining with the real windows stands before them.
   const outer = { skin: facade(shared, false), lace: facade(shared), blind: unseen(shared) };
   for (const m of Object.values(outer)) m.side = T.FrontSide;
-  const drawn = drawable(viewer, [skin, lace, blind, ...Object.values(outer)]);
+  const drawn = drawable(viewer, [skin, lace, blind, ...Object.values(outer)], 5000);
   // For the shadows. The lace has holes, and stands for itself.
   skin.shade = blind, outer.skin.shade = outer.blind;
   const group = new T.Group(), far = new T.Group();
@@ -233,7 +234,14 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       }).catch((error) => gone || console.error("The houses of " + batch.map((c) => c.key).join(" "), error)).then(() => {
         batches.delete(batch);
         if (gone) return;
-        waiting = waiting.filter((c) => !batch.includes(c));
+        // What did not come stays among those that wait, for the line may only have been down.
+        const lost = batch.filter((c) => c.piece === undefined && (c.tries ??= 0) < AGAIN.length);
+        if (lost.length) setTimeout(() => {
+          for (const c of lost) c.ordered = false;
+          pass();
+        }, AGAIN[lost[0].tries]);
+        for (const c of lost) c.tries++;
+        waiting = waiting.filter((c) => !batch.includes(c) || lost.includes(c));
         if (batch.some((c) => c.members.some(stands))) spare.show(invalidate, !waiting.some((c) => c.due));
         if (waiting.length) pass();
         else done(stats);

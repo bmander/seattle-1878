@@ -1,11 +1,12 @@
 import * as T from "three";
 import { carMaterial, carShape, coalShape } from "./carModel.js";
-import { assembled, buildEngine } from "./engineModel.js";
+import { distant } from "./engineOutside.js";
 import { engines as specs } from "./engines.js";
 import { Line } from "./rails.js";
 import { Locomotive } from "./locomotive.js";
 import { lives } from "../lives.js";
 import { wrap } from "../maths.js";
+import { missed, spare, whole } from "../spare.js";
 import { kingStreet } from "../rails/kingStreet.js";
 import { evening, when } from "../time.js";
 import { Yard } from "./yard.js";
@@ -14,7 +15,11 @@ import { thrown } from "../rails/words.js";
 
 // The three trains of 1878. The Bode has the railway to Lake Union to herself, with a yard at each end. The
 // two engines of the coal road share one network of tracks, see src/rails/kingStreet.js.
+// An engine that nobody has come near is drawn by distant() of engineOutside.js. The engine with her cab
+// and all her bolts comes in time for those who walk up to her, and stays. Where she stands and what
+// steam she has never depends on that.
 const NEAR = 32; // metres within which a car is drawn bolt by bolt
+const COMING = 260; // metres from which the engine herself is made. See test/check-near.mjs
 const { atan2, cos, hypot, max, min, sin } = Math;
 
 // Set a vehicle on the line by the two points that it turns on, as distances
@@ -30,24 +35,23 @@ export function setOnLine(group, line, rear, [ahead, behind]) {
   return yaw;
 }
 
-// Builds the engines one by one ahead of trains(), since each takes a while.
-const built = new Map();
+// Draws the engines one by one ahead of trains(), since each takes a while.
+const drawn = new Map(), afar = (spec) => distant(spec, new Locomotive(spec, null));
 export function* engines() {
   for (const spec of specs) {
-    built.set(spec, yield* assembled(spec));
+    drawn.set(spec, yield* afar(spec));
     yield;
   }
 }
 const modelOf = (spec) => {
-  const model = built.get(spec) ?? buildEngine(spec);
-  built.delete(spec);
+  const model = drawn.get(spec) ?? whole(afar(spec));
+  drawn.delete(spec);
   return model;
 };
 
 // The train of the lake railway.
 function lakeTrain(scene, all, material, place, height, spec) {
-  const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line), model = modelOf(spec);
-  all.add(model.group);
+  const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line);
   // The cars are filled and emptied, so their coal is a thing by itself.
   const yard = new Yard(place.railways, place.yards, spec), build = { ...spec.cars, load: false };
   const { shape, pivots: carPivots } = carShape(build, false), plain = shape.mesh(material).geometry, heap = coalShape(build, false).mesh(material).geometry;
@@ -63,12 +67,13 @@ function lakeTrain(scene, all, material, place, height, spec) {
   const works = yardModel(yard, material);
   // Not among the trains, since the tracks were there longer than these.
   scene.add(works.group);
-  const train = { spec, paper: spec, build, line, loco, model, cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
-  model.group.userData.train = train;
+  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
+  train.model.group.userData.train = train;
+  all.add(train.model.group);
   let fine = null, fineHeap = null, clock = 0;
 
   function put(_, time = 0, dt = 0) {
-    const { line } = loco, rear = loco.s - spec.length;
+    const { model } = train, { line } = loco, rear = loco.s - spec.length;
     train.yaw = setOnLine(model.group, line, rear, model.pivots);
     // A wreck leans, and stays where it is.
     if (loco.wrecked === "track") model.group.rotation.x = 0.13 * Math.sign(line.curve(loco.s) || 1);
@@ -127,7 +132,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
     },
     // Draw what stands near this place in full. Returns true if something changed.
     detail(x, y, zoom) {
-      let changed = model.detail(train.far < 100 * zoom);
+      let changed = train.model.detail(train.far < 100 * zoom);
       for (const car of cars) {
         const a = car.rotation.y, half = spec.cars.length / 2, close = hypot(car.position.x + cos(a) * half - x, -car.position.z + sin(a) * half - y) < NEAR * zoom;
         if (close && !fine) {
@@ -179,17 +184,40 @@ function lakeTrain(scene, all, material, place, height, spec) {
   };
 }
 
-export function trains(scene, place, height) {
+// ready() waits until the card has the programs of what is new in the scene.
+export function trains(scene, place, height, { ready = async () => {} } = {}) {
   const material = carMaterial(), all = new T.Group();
   all.name = "Trains";
   scene.add(all);
   const lake = specs.filter((s) => s.line === "lake"), rest = specs.filter((s) => s.line !== "lake");
   const roads = [...lake.map((spec) => lakeTrain(scene, all, material, place, height, spec)), kingStreet({ scene, trains: all, material, height, place, engines: rest, model: modelOf })];
-  const list = specs.map((spec) => roads.flatMap((r) => r.list).find((t) => t.spec.key === spec.key)), of = (train) => roads.find((r) => r.list.includes(train));
+  const list = specs.map((spec) => Object.assign(roads.flatMap((r) => r.list).find((t) => t.spec.key === spec.key), { coming: null, hurry: false })), of = (train) => roads.find((r) => r.list.includes(train));
   const any = (what) => (...how) => { let found = false; for (const road of roads) if (road[what](...how)) found = true; return found; };
+  const put = (train, ...how) => of(train).put(train, ...how);
+  // Fetches and makes the engine herself, a slice at a time, and puts her where she was seen from
+  // afar. Whoever waits for her cab is in a hurry.
+  function fetch(train, hurry = false) {
+    if (train.model.cab) return Promise.resolve();
+    train.hurry ||= hurry;
+    return train.coming ??= import("./engineModel.js").then(async ({ assembled }) => {
+      const model = await spare.through(assembled(train.paper), { far: () => (train.hurry ? -2 : train.far) }), { group } = model;
+      group.userData.train = train;
+      group.visible = false;
+      all.add(group);
+      await ready();
+      train.model.drop();
+      train.model = model;
+      group.visible = true;
+      put(train, 0, 1);
+    }).catch(missed(train.spec.name, () => (train.coming = null)));
+  }
   return {
-    list,
-    put: (train, ...how) => of(train).put(train, ...how), bounds: (train) => of(train).bounds(train), restart: (train, ...how) => of(train).restart(train, ...how),
+    list, fetch,
+    // What one comes near is on its way before one can see any difference.
+    approach(zoom) {
+      for (const t of list) if (!t.coming && !t.model.cab && t.far < COMING * max(1, zoom)) fetch(t);
+    },
+    put, bounds: (train) => of(train).bounds(train), restart: (train, ...how) => of(train).restart(train, ...how),
     // Whether the trains are there at the date. They go with their year.
     here: () => evening(when.now),
     // Whether any of it shows now. The tracks and what belongs to them were there longer.

@@ -74,17 +74,29 @@ assert(tiles.length > 10 && tiles.length < 60 && tiles.every((row) => row[3] ===
 assert(streets.length > 8 && streets.length < 25 && streets.every((row) => row[3] === 1 && row[2] > 1878), `Squares of streets around the first view, for a later year only: ${streets.length}`);
 assert.equal(new Set(names).size, names.length, "Each file is listed once");
 // The viewer comes in pieces. The page asks at once for those that it starts with, and with the
-// years for those of the mill and of the later town. Nobody waits for the insides of the others.
+// years for those of the later town. Nobody waits for the insides of the houses, for the mill or
+// for the cabs of the engines.
 const zipped = (file) => gzipSync(readFileSync("dist/" + file)).length, start = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(([, file]) => file);
 const code = (file) => readFileSync("dist/" + file, "utf8"), pieces = readdirSync("dist/code").map((file) => "code/" + file);
 const asks = (file) => [...code(file).matchAll(/\b(?:from|import)\s*"\.\/([^"]+)"/g)].map(([, name]) => (name.startsWith("code/") ? name : "code/" + name));
 for (const file of ["viewer.js", ...start]) for (const piece of asks(file)) assert(start.includes(piece), `The page asks for ${piece} at once`);
-const listed = rows.filter(([file]) => file.startsWith("code/")), mill = listed.filter((row) => row[2] < 1878), town = listed.filter((row) => !row[4]);
-for (const some of [mill, town]) for (const [file] of some) for (const piece of asks(file)) assert([...start, ...some.map(([name]) => name)].includes(piece), `${file} finds ${piece} there`);
+const listed = rows.filter(([file]) => file.startsWith("code/")), town = listed.map(([name]) => name);
+assert(listed.length && listed.every((row) => row[2] > 1878 && !row[4]), "A visit of 1878 waits for no piece but those that it starts with");
+for (const file of town) for (const piece of asks(file)) assert([...start, ...town].includes(piece), `${file} finds ${piece} there`);
 assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece starts a second viewer");
 assert(!listed.some(([file]) => start.includes(file)));
-for (const inside of ["tending", "operating", "messenger", "visiting"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !start.some((name) => name.includes(inside)), inside + " comes when somebody is near");
+for (const inside of ["tending", "operating", "messenger", "visiting", "order", "millModel", "engineModel"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !start.some((name) => name.includes(inside)), inside + " comes when somebody is near");
 assert(first.find(([file]) => file === "viewer.js")[1] < 800e3, "The viewer starts with less than half of its code");
+// What draws the later houses is the largest piece by far. The crew has it come with the first order
+// for houses. The page has the same job for itself, where no worker starts, and nothing else leads there.
+{
+  const later = (file) => [...code(file).matchAll(/\bimport\("\.\/([^"]+)"\)/g)].map(([, name]) => (name.startsWith("code/") ? name : "code/" + name));
+  const builders = pieces.filter((file) => code(file).includes("Two landmarks are called")), job = pieces.filter((file) => builders.some((piece) => later(file).includes(piece)));
+  assert(builders.length === 1 && statSync("dist/" + builders[0]).size > 1e6, "The builders are one piece: " + builders);
+  assert(job.length === 1 && /^code\/later-/.test(job[0]), "Only the job of the crew asks for them: " + job);
+  assert(["viewer.js", "crew.js", ...pieces].every((file) => !asks(file).includes(builders[0])), "No piece needs them to start");
+  assert(![...start, ...names].some((file) => file === builders[0] || file === job[0]), "The page fetches neither them nor the job ahead");
+}
 // The page works out itself where a camera sees its marks. See src/survey/lean.mjs.
 for (const q of JSON.parse(readFileSync("data/later/photographs.json", "utf8")).photos) {
   const got = whole(JSON.parse(JSON.stringify(lean(q))));

@@ -12,11 +12,11 @@
 // then the next.
 import { half, dig, dugFrom, TRENCH } from "../../clearing.js";
 import { headOf, joined } from "../../repack.js";
-import { surveying } from "../town.js";
+import { surveying } from "../layout.js";
 import { sorting, yearsOf } from "./mesh.js";
 
 // Works all of it out, in small steps. plan is that of planning(), things those of the city,
-// buildings the records of the houses, and height what floors() in town.js gives for them.
+// buildings the records of the houses, and height what floors() in layout.js gives for them.
 export function* measure({ plan, yards, things, buildings, height }) {
   const squares = [];
   for (const square of (yield* sorting(plan, { yards })).values()) {

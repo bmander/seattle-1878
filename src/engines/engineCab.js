@@ -1,28 +1,12 @@
 import * as T from "three";
 import { randomSeries } from "../evening.js";
 import { disc, rect, shop } from "../machinery/workshop.js";
+import { cabLines } from "./engineBody.js";
 // The inside of a cab: the backhead with its fittings, the levers and valves, the
 // table with the book. src/machinery/manual.js draws the same controls at the same places.
 const { PI, cos, sin, max } = Math;
 const both = [-1, 1];
 const order = (a, b) => (a < b ? [a, b] : [b, a]);
-
-export function cabLines(e) {
-  // On a wide boiler the gauge stands higher, and the sand is worked from the backhead.
-  const { F, W, C, bh, Rb, look, road } = e, top = F + 0.84, dials = look.dials;
-  return {
-    doorZ: C - 0.24, doorW: 0.19, doorH: 0.145,
-    gauge: [bh - 0.05, 0, F + (dials ?? 1.44)], G: 0.115,
-    lamp: [bh - 0.12, 0.235, dials ? F + dials - 0.04 : F + 1.4],
-    sand: road ? [bh + 0.07, -0.78 * Rb, C - 0.96] : [e.cabFront, -0.36, F], low: Math.max(look.low ?? 0, Rb + 0.13),
-    glassL: -0.3, glassZ: [C - 0.06, C + 0.2],
-    feedL: (i) => (i ? 1 : -1) * (Rb + 0.09), feedZ: C - 0.1,
-    throttleZ: C + Rb * 0.62, hinge: 0.24,
-    bar: [bh - 0.16, -(W - 0.17), F + 0.02], reach: 0.36,
-    brake: [bh - 0.16, W - 0.17],
-    top, table: [bh - 1.02, bh - 0.52], tableL: [W - 0.52, W - 0.05],
-  };
-}
 
 // What is fixed, or never touched.
 export function inside(e) {

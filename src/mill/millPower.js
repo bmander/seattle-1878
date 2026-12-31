@@ -14,11 +14,12 @@ const roof = (l) => plan.peak - 0.436 * abs(l), leanTo = (l) => 3.87 + 0.274 * (
 const CLEARANCE = 0.55; // from the shaft under the roof up to its timbers
 const LUGS = 40; // for the barring lever, round the rim of the band wheel
 
-export function buildPower(kit) {
-  const f = fitter(kit), { put, grab, later } = f, house = boilerHouse(kit);
+export function* buildPower(kit) {
+  const f = fitter(kit), { put, grab, later } = f, house = yield* boilerHouse(kit);
+  yield;
   // --- The big engine. ---
   const rimAt = main.wheel.l - main.wheel.wide / 2, steam = { s: 41.52, z: 1.56 };
-  const big = engine(f, kit, {
+  const big = yield* engine(f, kit, {
     id: "main", s0: main.crank, l0: main.axis, z: main.z, side: 1, k: 1, bore: main.bore, stroke: main.stroke, rod: main.rod, cyl: main.cylinder, bed: 0.42, round: 80, arms: 8, paint: "castGreen", trim: "castRed", ball: "brass",
     chest: { s: main.chest.s, y: main.chest.l.map((l) => l - main.axis), z: main.chest.z }, ecc: main.eccentric - main.axis, bearings: main.bearings.map((l) => l - main.axis),
     wheel: { y: main.wheel.l - main.axis, r: main.wheel.r, wide: main.wheel.wide }, lugs: { n: LUGS },
@@ -52,12 +53,13 @@ const low = main.z - 0.1, bend = 0.24;
       c.turned("tin", [s, l, roof(l) - 0.16], [s, l, roof(l) + 0.24], [[0, 0.24], [0.4, 0.22], [1, r + 0.01]], 20);
     },
   });
+  yield;
   // --- The finishing engine lies across the hall. In its frame s runs from the crank to
   // the cylinder, which is south, and l east. ---
   const across = kit.pivot(small.axis, small.crank, 0);
   across.rotation.y = -PI / 2;
   const f2 = fitter(kit, across), local = (l) => small.crank - l;
-  const little = engine(f2, kit, {
+  const little = yield* engine(f2, kit, {
     id: "small", small: true, s0: 0, l0: 0, z: small.z, side: -1, k: 0.6, bore: small.bore, stroke: small.stroke, rod: small.rod, cyl: small.cylinder.map(local).sort((a, b) => a - b), bed: 0.36, round: 64, edge: 0.33, arms: 6, paint: "castGreen", trim: "castRed", ball: "iron",
     chest: { s: [1.78, 2.27], y: [0.19, 0.47], z: [0.45, 0.79] }, ecc: 0.4, bearings: small.bearings.map((s) => small.axis - s),
     wheel: { y: small.axis - small.wheel.s, r: small.wheel.r, wide: small.wheel.wide },
@@ -85,6 +87,7 @@ const low = main.z - 0.1, bend = 0.24;
   // One pulls at the rim. The rim lights up, and the place to pull stays where it is.
   const pullAt = [0.3, small.wheel.s + 0.02 - small.axis, small.z + 0.72], tug = f2.grab("bar2", little.nodes.rim, pullAt, [1.0, 0.42, 0.5]);
 
+  yield;
   // --- Under the floor: the countershaft, a fast and a loose pulley, and one for the saw. ---
   const { from, loose, to } = counter, cAt = (l) => [counter.s, l, counter.z], cs = 0.065, L = [0, 1, 0];
   let b = bench(cAt(0));
@@ -107,6 +110,7 @@ const low = main.z - 0.1, bend = 0.24;
     return c;
   });
 
+  yield;
   // --- Belts. ---
   const wide = 0.3, mainBelt = belt(f, "mainBelt", { plane: "s", at: from.l, wide, a: [main.crank, main.z, main.wheel.r], b: [counter.s, counter.z, from.r], turn: -sense.main, sag: 0.16, thick: 0.01, joints: 6 });
   const sawBelt = belt(f, "sawBelt", { plane: "s", at: to.l, wide: 0.29, a: [counter.s, counter.z, to.r], b: [saw.s, saw.lower.z, saw.mandrel.pulley.r], turn: -sense.counter, sag: 0.12, thick: 0.009, joints: 6 });
@@ -116,6 +120,7 @@ const low = main.z - 0.1, bend = 0.24;
     return { r, belt: belt(f, name + "Belt", { plane: "l", at: d.s, wide: 0.13, a: [line.l, line.z, r], b: [d.l, d.z, d.r], turn: sense.line, sag: level ? 0.07 : 0.04, thick: 0.006, joints: 3 }) };
   });
 
+  yield;
   // --- The line shaft in its hangers. ---
   const lAt = (s) => [s, line.l, line.z], S = [1, 0, 0], ls = 0.036;
   b = bench(lAt(0));
@@ -159,6 +164,7 @@ const low = main.z - 0.1, bend = 0.24;
     return c;
   });
 
+  yield;
   // --- The belt shifter: a lever beside the engineer, a rod under the floor, a fork. ---
   const lever = [40.72, -5.16, -0.3], rodL = -2.88, rodZ = -0.58, forkS = counter.s + 1.05, shift = from.l - loose.l;
   b = bench(lever);
@@ -184,6 +190,7 @@ const low = main.z - 0.1, bend = 0.24;
     return c;
   });
 
+  yield;
   // --- The barring lever: it lies on its block beside the rim, and works on the lugs. ---
   const block = [main.crank + 2.03, rimAt - 0.022, 0.55], ratio = 2 * PI / LUGS, barLong = 1.62;
   b = bench([0, 0, 0]);
@@ -235,6 +242,7 @@ const low = main.z - 0.1, bend = 0.24;
     return c;
   });
 
+  yield;
   // --- Steam from the dome to both engines, wrapped where nobody is to burn a hand. ---
   const up1 = [43.28, -5.02, roof(-5.02) + 1.0], up2 = [46.88, -5.78, roof(-5.78) + 0.75], ds = boiler.dome.s, wall = -6.12, high = 2.62;
   later("steamPipes", () => {
@@ -278,6 +286,7 @@ const b0 = boiler.shell.l, wheelAt = [ds + 0.34, b0, start + 0.3];
     return c;
   });
 
+  yield;
   // --- The cord of the whistle comes down beside the engineer. ---
   const cord = [41.05, -5.3, 1.68];
   b = bench(cord, 6);
@@ -291,6 +300,7 @@ const b0 = boiler.shell.l, wheelAt = [ds + 0.34, b0, start + 0.3];
     return c;
   });
 
+  yield;
   // --- The oil can on the bed. When it is taken it goes round the engine by itself. ---
   const stand = [main.crank + 1.02, main.axis - 0.23, 0.425], place = [main.cylinder[0] - 0.62, main.axis - 0.235, 0.42];
   b = bench(place, 6);
@@ -308,6 +318,7 @@ const b0 = boiler.shell.l, wheelAt = [ds + 0.34, b0, start + 0.3];
   });
   const round = [[0, 0, 0], [-0.22, 0, 0.62], [main.crank - ps + 0.3, main.bearings[0] - pl, 0.66], [main.crank - ps + 0.62, 0, 0.72], [-0.3, 0, 0.72], [0, 0, 0]];
 
+  yield;
   // --- What is seen when, and how it moves. ---
   // From the other shore one sees the large parts only.
   const large = /^(boiler|(main|small)(Bed|Lagging|Wheel|Rim|Head|Rod|Crosshead)|lineTimbers|(main|line)Belt)$/, fine = [];
