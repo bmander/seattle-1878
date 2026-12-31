@@ -85,8 +85,8 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BL · Fourth Avenue south from Seneca | 1871.95 | 1876 | 1873 | Prosch’s albums give 1870 for one print and 1872 for another, and the library says 1873 to 1875. |
 | BM · Fourth of July arch at Pioneer Place | 1865.5 | 1868.51 | 1868.5 | The sources disagree. Library captions say 1865 or about 1866. |
 | BN · Dexter Horton’s bank after the fire | 1889.43 | 1889.6 | 1889.45 | The bank burned on 6 June 1889. The guard, the smoke and the uncleared street fit the first days after the fire. |
-| BO · Denny Hill · Moore’s panorama, the town | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871 on one copy, the library says probably 1873, and Dorpat gives 1872. |
-| BP · Denny Hill · Moore’s panorama, the university | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871, the library says probably 1873, and Dorpat gives 1872. |
+| BO · Denny Hill · Moore’s panorama, the town | 1872.5 | 1873.6 | 1872.56 | Prosch wrote 1871 on one copy, the library says probably 1873, and Dorpat gives 1872. By the shadows and the tide July 23 or 24, 1872, about 3:40 pm. July 9 is the next best. |
+| BP · Denny Hill · Moore’s panorama, the university | 1872.5 | 1873.6 | 1872.56 | Prosch wrote 1871, the library says probably 1873, and Dorpat gives 1872. By the shadows and the tide July 23 or 24, 1872, about 3:40 pm. July 9 is the next best. |
 | BQ · Third Avenue · Dexter Horton’s home | 1885.95 | 1888.5 | 1888.149 | The house next door is in scaffolds. CP does not have it yet and the map of April 1888 has it. Late winter by the shadows and the bare trees. |
 | BR · Commercial Street north | 1874.9 | 1879.55 | 1876.5 | The brick corner store stands, which AI of 1875 or later lacks. The lettered 1874 is wrong. |
 | BS · King Street wharf · the Stetson and Post mill | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
