@@ -216,7 +216,7 @@ daylight.step(1 / 60, shot, grey);
 assert.ok(light.other.value === 1 && light.beamLight.value.x > 0.8 && light.lampLight.value < 0.01);
 assert.ok(!daylight.step(1 / 60, shot, grey), "The sun of a photograph stands still");
 // The bearing and the height that the shadows gave, from docs/research.
-for (const [letter, az, alt] of [["JD", 255, 37], ["BE", 214, 30], ["BU", 282, 18]]) {
+for (const [letter, az, alt] of [["JD", 255, 37], ["BE", 214, 30], ["BU", 282, 18], ["EO", 180, 19]]) {
   const { best, hour } = cameras[letter], sun = sunAt(dayOf(best), hour);
   near(sun.az, az, 4, letter);
   near(sun.alt, alt, 4, letter);

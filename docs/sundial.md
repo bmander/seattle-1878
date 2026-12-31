@@ -36,12 +36,13 @@ Look at the picture before believing the numbers: strokes, the shades of the mod
 
 ## What it can and cannot tell
 
-`node test/check-sundial.mjs` shades a house and a post under five suns and finds each within 1.5 degrees of declination and nine minutes, as the shape is exact there. In a photograph the errors of the model are larger than those of the strokes. The three that have strokes were painted by somebody who knew the answer from [earlier work](research/belltown-1884.md), so they show that the tool can reach it, and are no proof that it would have found it alone.
+`node test/check-sundial.mjs` shades a house and a post under five suns and finds each within 1.5 degrees of declination and nine minutes, as the shape is exact there. In a photograph the errors of the model are larger than those of the strokes. The strokes of BE, BU and JD were painted by somebody who knew the answer from [earlier work](research/belltown-1884.md), so they show that the tool can reach it, and are no proof that it would have found it alone.
 
 | | Strokes say | `cameras.json` says | |
 |---|---|---|---|
 | BE | 1:38 to 2:28 pm, September 22 to November 6 | 1:48 pm, end of September | Agrees, near the edge. The shade of an eave 300 m away is only 20 pixels high |
 | BU | 4:46 to 5:38 pm, May 7 to August 5 | 5:48 pm, early July | Ten minutes apart, and open. The walk is seen so flatly that a slope of one part in a hundred moves the hour by some seven minutes |
+| EO | 11:50 am to 12:06 pm, November 23 to January 18 | noon, middle of December | Found by the sundial. The strokes were painted before it was run, and a reckoning by hand from the same camera and model agrees |
 | JD | 2:18 to 4:06 pm, April 27 to August 15 | 3:39 pm, early August | Agrees. Which day it is depends on which edges of the porch one trusts, see the `note` in its file |
 
-The hour is thus good to about half an hour. The day is good to some weeks at best, and near midsummer, when the height of the sun hardly changes, to two months.
+The hour is thus good to about half an hour, and to ten minutes where a building stands close, as in EO. The day is good to some weeks at best, and near midsummer and midwinter, when the height of the sun hardly changes, to two months.
