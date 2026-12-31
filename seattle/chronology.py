@@ -103,9 +103,11 @@ def cameras():
 
 @lru_cache(None)
 def followed():
-    """Site and photograph, where seen.json has the photograph show the form that came after the site."""
+    """Site and photograph, where seen.json has the photograph show the form that came after the site,
+    or says that the site itself is not yet there. A shed can keep the ground of an older one."""
     was = {r['id']: r.get('was', ()) for f in (DATA/'later/records').glob('*.json') for r in json.loads(f.read_text()) if not r.get('x')}
-    return {(site, letter) for letter, row in json.loads((folder/'seen.json').read_text()).items() for i in row.get('there', ()) for site in was.get(i, ())}
+    return {(site, letter) for letter, row in json.loads((folder/'seen.json').read_text()).items()
+            for site in [*(s for i in row.get('there', ()) for s in was.get(i, ())), *row.get('not yet', ())]}
 
 
 @lru_cache(None)

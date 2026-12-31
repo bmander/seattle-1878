@@ -390,7 +390,7 @@ export function extend(terrain, info, phase=0) {
   const road=phase && mill.vs.map(v=>mill.us.map(u=>millHeight(u,v,lower.level,46,phase,lower)));
   const creekCells = new Map(place.creek.cells.map(([x,y,h]) => [xs.indexOf(x)+xs.length*ys.indexOf(y),h]));
   // The upper creek and its bridges, as in gulch.py.
-  const { cells: gulchCells, bridges, course } = place.gulch;
+  const { cells: gulchCells, bridges, course, filled } = place.gulch;
   for (const [x,y,h] of gulchCells) creekCells.set(xs.indexOf(x)+xs.length*ys.indexOf(y), h);
   const [bridgeWest, bridgeEast] = [Math.min(...bridges.map((b) => b[0])), Math.max(...bridges.map((b) => b[2]))];
   function bridge(x, y) {
@@ -408,9 +408,9 @@ export function extend(terrain, info, phase=0) {
     const p=reach[Math.round(reach[0][1]-v)];
     return !!p && Math.abs(u-p[0])<margin;
   }
-  // In the hollow between James and Fourth, below the brow of its banks.
+  // In the hollow between James and Fourth, below the brow of its banks, until it was filled.
   function inGulch(x, y) {
-    if (y > -596 || y < -720 || x < -14 || x > 130) return false;
+    if (lives.year >= filled || y > -596 || y < -720 || x < -14 || x > 130) return false;
     for (let i = 1; i < course.length; i++) {
       const [a, b] = course[i - 1], [c, d] = course[i];
       const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));

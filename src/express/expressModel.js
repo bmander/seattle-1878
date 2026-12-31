@@ -63,7 +63,7 @@ export function expressModel(scene) {
       const id = names.get(box.name), { parent } = box, { width, height, depth } = box.geometry.parameters;
       if (!id || id === "coal") continue;
       box.name = id;
-      const skin = parent.isMesh ? parent : null, own = skin?.material;
+      const skin = box.userData.skin ?? (parent.isMesh ? parent : null), own = skin?.material;
       let shape = skin;
       if (id === "gauge") { shape = new T.Mesh(new T.CylinderGeometry(0.135, 0.135, 0.06, 32).rotateZ(Math.PI / 2), metal); shape.position.copy(box.position); }
       else if (!skin) { shape = new T.Mesh(new T.BoxGeometry(width * 0.8, height * 0.9, depth * 0.7), metal); shape.position.copy(box.position); }
@@ -106,7 +106,7 @@ export function expressModel(scene) {
     grab("coal", homes.coal, [-0.1, -0.46, 2.15], [0.7, 0.3, 0.6]);
     grab("oil", homes.oil, [CAN[0], CAN[1], CAN[2] + 0.1], [0.16, 0.16, 0.24]);
     grab("match", homes.match, [TIN[0], TIN[1], TIN[2] + 0.05], [0.12, 0.14, 0.14]);
-    for (const id of ["wood", "coal", "match", "oil"]) { hands[id] = put(carried[id](), hold); hands[id].visible = false; }
+    for (const id of ["wood", "match"]) { hands[id] = put(carried[id](), hold); hands[id].visible = false; }
     const wick = shop();
     wick.turned("white", FLAME, [FLAME[0], FLAME[1], FLAME[2] + 0.035], [[0, 0.002], [0.3, 0.007], [0.7, 0.004], [1, 0.0005]], 8);
     flame = wick.mesh(glowMaterial([1.0, 0.62, 0.22], 2.4));
@@ -130,6 +130,12 @@ export function expressModel(scene) {
     // Draws the next part. When there is none left the engine is whole.
     grow() { if (!ready && work.next().done) ready = true; return !ready; },
     nearest: (name, eye, share) => nearestGrab(grabs, name, eye, share),
+    // What the shovel and the can are drawn with, and where they go: to the heap, the shelf, the fire and the cups.
+    get metal() { return metal; },
+    spot(id) {
+      if (id.startsWith("cup")) { const at = grabs.find((g) => g.name === id).getWorldPosition(new T.Vector3()); at.y += 0.01; return at; }
+      return (id === "door" ? made.places.cab.clone().add(new T.Vector3(0.12, 0, 0)) : three(id === "oil" ? P.CAN : [P.COAL[0] + 0.12, -0.3, P.COAL[2] + 0.16])).applyMatrix4(made.group.matrixWorld);
+    },
     // What the guide draws its line round.
     shape(name, eye) {
       let best = null, least = Infinity;

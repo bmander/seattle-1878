@@ -26,7 +26,7 @@ export const powerControls = {
     { id: "boiler", name: "Boiler", keys: ["→", "←"], kind: "dial", steps: [1, 2, 3, 4, 5], unit: plain, apart: true, does: "Which of the five you stand before. No. 1 is the one by itself on the north side." },
     { id: "feed", of: "boiler", name: "Feed valve", keys: ["↑", "↓"], kind: "slide", range: [0, 1], rate: 0.5, does: "Lets water in from the feed main. A pump has to press it." },
     { id: "door", of: "boiler", name: "Fire door", keys: ["O"], kind: "switch", does: "Open it to fire, and shut it again. Cold air over the fire loses steam." },
-    { id: "coal", of: "boiler", name: "Shovel", keys: ["F"], kind: "press", does: "Throws a shovel of coal on the grate. The door has to be open." },
+    { id: "coal", of: "boiler", name: "Shovel", keys: ["F"], kind: "press", does: "Throws a shovel of coal on the grate. The door has to be open. Or click the shovel or the coal to fill it, and then the fire door." },
     { id: "rake", of: "boiler", name: "Slice bar", keys: ["G"], kind: "press", does: "Breaks up the clinker and lets the air through the fire. The door has to be open." },
     { id: "damper", of: "boiler", name: "Damper", keys: ["K"], kind: "switch", does: "Opens the flue to the chimney. Shut it to hold the fire quiet." },
     { id: "steam", of: "boiler", name: "Steam valve", keys: ["V"], kind: "switch", does: "Joins the boiler to the steam main. First bring it to the same pressure as the others." },

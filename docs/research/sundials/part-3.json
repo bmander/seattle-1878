@@ -100,8 +100,16 @@
   "why": "Too far away, no readable shadow."
  },
  "CI": {
-  "verdict": "rejected",
-  "why": "One kind of edge only, the shadow along one rake, and the houses of the model lie some 10 pixels off there."
+  "verdict": "hour only",
+  "hour": 18.43,
+  "hours": [18.3, 18.6],
+  "days": "late May to the middle of July, by hand",
+  "dec": [21.6, 23.4],
+  "agrees": 0.83,
+  "first": "6:21 pm, declination +22.5, 83%, with others at 6:14 pm. No stroke was changed.",
+  "shadows": "the east gable of PK0402 on the west wall of the car stable PK0417, 37 m away: a sharp peak with both of its edges",
+  "against": "Fits the summer of 1885 that the leaves tell, or that of 1886. The horsecar on the street began to run on 23 September 1884, so the 1884 lettered on the plate cannot be right.",
+  "note": "First rejected without a try, as having one kind of edge only and a model 10 pixels off. Both were wrong: the peak gives the bearing and the height at once, and PK0402 lies within 2 pixels. By hand the declination comes out at 24.6, give or take 1, a degree above what the sun can reach. With the sun of midsummer the model throws the same peak with the same two edges, 5 pixels to the left and 11 too high."
  },
  "CK": {
   "verdict": "rejected",

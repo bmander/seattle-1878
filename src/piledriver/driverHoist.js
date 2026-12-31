@@ -3,14 +3,14 @@ import { stick } from "../machinery/things.js";
 import { shop } from "../machinery/workshop.js";
 import { arms, flange, globe, nuts, oilCup, pedestal, roundOf, staves } from "../mill/millParts.js";
 import { cog } from "../mill/millTools.js";
-import { both, CR, CY, DR, PULL, VALVE_AT } from "./driverDeck.js";
+import { both, CR, CY, DR, GEAR, PULL, VALVE_AT, YOKE } from "./driverDeck.js";
 // The hoisting engine: two cylinders on one crank shaft, a pinion, the big wheel, and the drum
 // that runs loose until the friction takes hold of it. Static parts are drawn into b, and into f
 // what only shows from nearby. Parts that move have a shop of their own, about their pivot.
 const { cos, PI, sin } = Math;
 const FRAME = 0.42; // metres from the middle to the frame on either side
-export const SLIDE = { l: 0.34, arm: 0.035, phase: 2.0, long: 0.5 }; // the eccentrics that work the valves, and how far they are ahead of the cranks
-export const ROD = 0.62; // the length of a connecting rod
+export const SLIDE = { l: 0.34, arm: 0.035, phase: 2.0, long: CR.s + 1.25 }; // the eccentrics that work the valves, and how far they are ahead of the cranks
+export const ROD = CR.s + 1.37; // the length of a connecting rod
 const span = (l, a, b) => (l > 0 ? [a, b] : [-b, -a]);
 
 export function frame(b, f) {
@@ -68,9 +68,9 @@ export function cylinders(b, f) {
     b.block("castGreen", [s0 + 0.05, s0 + 0.13], span(l, 0.36, 0.6), [0.4, z - 0.09], 0.01).block("castGreen", [s1 - 0.13, s1 - 0.05], span(l, 0.36, 0.6), [0.4, z - 0.09], 0.01);
     for (const s of [s0 + 0.035, s1 - 0.035]) f.rod("brass", [s, y, z - 0.14], [s, y, z - 0.21], 0.011, 0.009, 8).rod("brass", [s - 0.025, y, z - 0.18], [s + 0.03, y, z - 0.18], 0.006, 0.006, 6);
     // Two guide bars for the crosshead, held at the far end by a yoke from the frame.
-    for (const k of both) b.block("bright", [s1 + 0.005, CR.s - 0.34], span(l, CY.l - 0.032, CY.l + 0.032), [z + k * 0.077 - 0.013, z + k * 0.077 + 0.013], 0.003);
-    b.cut("castGreen", "s", [CR.s - 0.38, CR.s - 0.33], [[l * 0.36, 0.42], [l * 0.65, 0.42], [l * 0.65, z + 0.115], [l * 0.47, z + 0.115], [l * 0.36, 0.55]], { bevel: 0.006, holes: [[[l * 0.522, z - 0.064], [l * 0.598, z - 0.064], [l * 0.598, z + 0.064], [l * 0.522, z + 0.064]]] });
-    oilCup(f, [CR.s - 0.6, y, z + 0.09], 0.016);
+    for (const k of both) b.block("bright", [s1 + 0.005, YOKE + 0.04], span(l, CY.l - 0.032, CY.l + 0.032), [z + k * 0.077 - 0.013, z + k * 0.077 + 0.013], 0.003);
+    b.cut("castGreen", "s", [YOKE, YOKE + 0.05], [[l * 0.36, 0.42], [l * 0.65, 0.42], [l * 0.65, z + 0.115], [l * 0.47, z + 0.115], [l * 0.36, 0.55]], { bevel: 0.006, holes: [[[l * 0.522, z - 0.064], [l * 0.598, z - 0.064], [l * 0.598, z + 0.064], [l * 0.522, z + 0.064]]] });
+    oilCup(f, [YOKE - 0.22, y, z + 0.09], 0.016);
     // An oiler on top of each cylinder.
     f.turned("brass", [(s0 + s1) / 2, y, z + 0.12], [(s0 + s1) / 2, y, z + 0.27], [[0, 0.014], [0.25, 0.014], [0.3, 0.034], [0.8, 0.036], [0.85, 0.02], [1, 0.012]], 14, 3).rod("brass", [(s0 + s1) / 2 - 0.035, y, z + 0.15], [(s0 + s1) / 2 + 0.035, y, z + 0.15], 0.006, 0.006, 6);
   }
@@ -128,7 +128,7 @@ export function crankShaft() {
     const e = (k) => p(SLIDE.arm, SLIDE.phase, y(SLIDE.l + k));
     b.turned("bright", e(-0.02), e(0.02), [[0, 0.036], [0, 0.085], [0.2, 0.085], [0.25, 0.078], [0.75, 0.078], [0.8, 0.085], [1, 0.085], [1, 0.036]], 26);
   }
-  cog(b, "l", 0.112, 0.12, 14, at(0.26));
+  cog(b, "l", GEAR.small, 0.11, GEAR.teeth, at(0.255));
   return b;
 }
 export function mainShaft() {
@@ -137,8 +137,9 @@ export function mainShaft() {
   b.rod("worn", at(-1.0), at(1.0), 0.04, 0.04, 16);
   // The big wheel, its teeth in a ring, on six arms, with the cone for the friction on its inner side.
   b.turned("cast", at(0.2), at(0.31), [[0, 0.52], [0, 0.585], [1, 0.585], [1, 0.52], [0.7, 0.51], [0.3, 0.51], [0, 0.52]], 56);
-  for (let i = 0; i < 84; i++) {
-    const w = (i * PI) / 42, q = (r, a, l) => [DR.s + r * cos(w + a), l, DR.z + r * sin(w + a)];
+  const teeth = GEAR.teeth * GEAR.times;
+  for (let i = 0; i < teeth; i++) {
+    const w = (i * 2 * PI) / teeth, q = (r, a, l) => [DR.s + r * cos(w + a), l, DR.z + r * sin(w + a)];
     b.shade = 0.9 + 0.2 * chance(i, 6);
     b.face("worn", q(0.612, -0.008, 0.2), q(0.612, 0.008, 0.2), q(0.612, 0.008, 0.31), q(0.612, -0.008, 0.31));
     for (const k of both) b.face("worn", q(0.612, k * 0.008, 0.2), q(0.612, k * 0.008, 0.31), q(0.583, k * 0.016, 0.31), q(0.583, k * 0.016, 0.2)), b.face("worn", q(0.583, -0.016, k > 0 ? 0.31 : 0.2), q(0.612, -0.008, k > 0 ? 0.31 : 0.2), q(0.612, 0.008, k > 0 ? 0.31 : 0.2), q(0.583, 0.016, k > 0 ? 0.31 : 0.2));

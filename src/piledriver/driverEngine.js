@@ -97,6 +97,7 @@ export class UprightBoiler {
       used += 0.9 * clamp(p / 200);
       fire.fuel = max(0, fire.fuel - dt * 0.08);
     }
+    this.used = used;
     // Tubes that stand dry take up no heat.
     const heat = burn * HEAT * clamp((level + 0.4) / 0.4) - 10 * (this.t / 160) ** 2 - used * 2090 - feeding * 4.2 * (this.t - 20);
     this.t = clamp(this.t + (heat * dt) / (this.mass * 4.4 + 260), 14, 200);

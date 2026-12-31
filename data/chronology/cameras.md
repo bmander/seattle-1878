@@ -105,7 +105,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | CF · Waterfront from the bay · Moore's panorama | 1885 | 1887.4 | 1886.2 | Dorpat names George Moore and gives 1886 as a likely date. |
 | CG · Beacon Hill · Peiser's panorama, the town | 1884.6 | 1886.9 | 1885.5 | Dorpat gives 1884 for this panorama, and in other places 1884 to 1885. |
 | CH · Beacon Hill · Peiser's panorama, the bay and the trestles | 1884.6 | 1886.9 | 1885.5 | Dorpat gives 1884 for this panorama, and in other places 1884 to 1885. |
-| CI · Second Avenue south from Pike Street | 1884.73 | 1886.9 | 1885.5 | Horsecars began to run on 23 September 1884, so the date of June 1884 in Viewfinder is too early. |
+| CI · Second Avenue south from Pike Street | 1885.4 | 1886.55 | 1885.47 | An evening near midsummer, by the shadow of a gable on the car stable. Horsecars began to run on 23 September 1884, so the 1884 on the plate and the June 1884 in Viewfinder are too early. |
 | CJ · The horsecar stable at Second and Pike | 1885 | 1889.3 | 1886.5 | The museum writes that the company bought the corner and built the stable in 1885, when the line was carried on to Belltown. |
 | CK · Second Avenue and the unfinished Opera House | 1884.83 | 1885.3 | 1884.9 | A pointed frame stands where the dome of the Opera House came. CO has no frame yet. |
 | CL · First Hill · the Central School and the hospital spire | 1886.9 | 1888.27 | 1888 | The spire behind the school falls where the great tower of the hospital should be, and the repository dates that tower to 1887. |

@@ -105,12 +105,13 @@ export function turns({ at: [x, y] }) {
   for (let i = 1; i < 5; i++) eight(b, x, y, i);
   return b;
 }
-// The end of a line on deck: from its bitts to where it lies coiled down. That is where one takes hold of it.
-export function tail({ at: [x, y] }, [s, l]) {
-  const b = shop(), d = Math.sign(s - x) || 1;
+// What is in of a line lies coiled down on deck. That is where one takes hold of it. The way there from its bitts
+// is drawn anew all the time, see driverModel.js.
+export const tail = ({ at: [x, y] }, [s, l]) => { const d = Math.sign(s - x) || 1, e = Math.sign(y); return [[x + d * 0.22, y - e * 0.1, 0.3], [x + d * 0.24, y - e * 0.2, 0.05], [(x + s) / 2 + d * 0.1, (y + l) / 2, 0.02], [s + 0.24, l, 0.03]]; };
+export function heap([s, l]) {
+  const b = shop();
   b.open = 7;
   b.shade = 0.95;
-  b.pipe("rope", [[x + d * 0.22, y - Math.sign(y) * 0.1, 0.3], [x + d * 0.24, y - Math.sign(y) * 0.2, 0.05], [(x + s) / 2 + d * 0.1, (y + l) / 2, 0.02], [s + 0.24, l, 0.03]], 0.017, { bend: 0.09, n: 6 });
   coil(b, "rope", (u, v, z) => [s + u, l + z, 0.02 + v], 0, 0, 0.26, 7, 0.017, 0.009, 18, 6);
   return b;
 }

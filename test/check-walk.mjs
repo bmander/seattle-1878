@@ -8,6 +8,7 @@ import { townSounds, received, mill, millLevel, eveningScore, randomSeries } fro
 import { walkHit, landing } from "../src/hop.js";
 import { nearRelief } from "../src/horizon.js";
 import { lakeAt } from "../src/lakes.js";
+import { lives } from "../src/lives.js";
 import { plan as millPlan, stations } from "../src/mill/millPlan.js";
 import { stitch } from "../src/outland.js";
 import { gap as offLine } from "../src/maths.js";
@@ -739,6 +740,10 @@ await check("the gulch", () => {
   }
   assert.equal(region({ x: 45, y: -668 }, world), "The Gulch");
   assert.equal(region({ x: -26, y: -692 }, world), "First Hill");
+  // It was filled in the autumn of 1890, and then the place is no gulch any more.
+  const { filled } = map.place.gulch;
+  assert.equal(lives.during(filled - .01, () => region({ x: 45, y: -668 }, world)), "The Gulch");
+  assert.notEqual(lives.during(filled, () => region({ x: 45, y: -668 }, world)), "The Gulch");
   console.log("Even grades on Columbia and Cherry, and the gulch from Eighth to Fourth, checked");
 });
 // Verify the two relief grids and guard against an accidental azimuth

@@ -65,7 +65,7 @@ The colours are chosen by eye. The moon gives more light than a real one. The we
 
 Where shadows tell the hour of a photograph, two buttons show with it. The one with the sun, beside the slider from the model to the photograph, lights the model as the sun stood then, with the leaves of that date. The shadows of the model lie beside those of the picture, so one can see how well the hour fits. The sky is clear, whatever the weather of the scene, for the sun was out. It stays on for the next photograph, and `&sun=1` in a link turns it on. **Walk here** leads out into the scene on the date and at the hour of the photograph, where its camera stood and with its view, in the weather that the scene has for that hour. Where the camera stood 5 m or more above the ground, on a roof or a tower, the button says **Walk below**. **Scene** goes back to where one was before, as always.
 
-The hour stands as `hour` with its bounds `hours` in `data/chronology/cameras.json`, by the sun, and `why` says how it is known. Sixteen photographs have one so far, most of them from [the sundial](sundial.md). The others show neither button. `relight` and `enter` in `src/main.js` and `sunlight` in `src/survey/survey.js` do this, and `node test/check-hours.mjs` tests the light.
+The hour stands as `hour` with its bounds `hours` in `data/chronology/cameras.json`, by the sun, and `why` says how it is known. Seventeen photographs have one so far, most of them from [the sundial](sundial.md). The others show neither button. `relight` and `enter` in `src/main.js` and `sunlight` in `src/survey/survey.js` do this, and `node test/check-hours.mjs` tests the light.
 
 ### The seasons
 
