@@ -25397,24 +25397,48 @@
      [
       [
        [
-        -122.33490835,
-        47.60690669
+        -122.33491003,
+        47.60690597
        ],
        [
-        -122.33486405,
-        47.60685966
+        -122.33486573,
+        47.60685894
        ],
        [
-        -122.33472496,
-        47.60691958
+        -122.3347659,
+        47.60690195
        ],
        [
-        -122.33476927,
-        47.60696662
+        -122.33481021,
+        47.60694898
        ],
        [
-        -122.33490835,
-        47.60690669
+        -122.33491003,
+        47.60690597
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33485335,
+        47.60694958
+       ],
+       [
+        -122.33483478,
+        47.60692986
+       ],
+       [
+        -122.33479552,
+        47.60694677
+       ],
+       [
+        -122.3348141,
+        47.6069665
+       ],
+       [
+        -122.33485335,
+        47.60694958
        ]
       ]
      ]
@@ -25427,7 +25451,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "V, of 1877 to 1879, shows a long grey roof here with a white gable toward Third and a white north wall. A tree hides the lower front. The 1884 plan has a dwelling of this length on the lot. Glover draws a gabled house with a porch. Nearer houses hide the place in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Porch. Openings. Foot of the walls.",
+    "notes": "V, of 1877 to 1879, shows a long grey roof here with a white gable toward Third and a white north wall. A tree hides the lower front. The 1884 plan has a dwelling of this length on the lot. Glover draws a gabled house with a porch. BP and V give the east end of the high part. A low part with a porch goes on behind it. AB, whose edge runs just past the house, has nothing of it. Nearer houses hide the place in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Porch. Openings. Foot of the walls. The low part behind.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
