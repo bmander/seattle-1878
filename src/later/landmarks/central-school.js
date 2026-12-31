@@ -313,8 +313,8 @@ function pavilion(kit, look, s) {
   greatGable(kit, look, f, m);
   // A flagstaff on the roof towards the bay.
   if (s < 0) {
-    kit.beam([0.2, -12.5, PTOP], [0.2, -12.5, 30.9], 0.11, 0.11, "plain/weathered", { ends: false });
-    kit.fine(() => kit.lathe([0.2, -12.5], [[0.02, 30.85], [0.11, 30.95], [0.11, 31.05], [0.02, 31.15]], { sides: 8, skin: "plain/gold" }));
+    kit.beam([0.2, -13.2, PTOP], [0.2, -13.2, 30.9], 0.11, 0.11, "plain/weathered", { ends: false });
+    kit.fine(() => kit.lathe([0.2, -13.2], [[0.02, 30.85], [0.11, 30.95], [0.11, 31.05], [0.02, 31.15]], { sides: 8, skin: "plain/gold" }));
   }
 }
 // The gable that stands out from a pavilion on two corbelled piers, with one great window.
