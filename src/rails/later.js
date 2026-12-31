@@ -1,3 +1,4 @@
+import { dateAt } from "../burning.js";
 import { carMaterial } from "../engines/carModel.js";
 import { assembled } from "../engines/engineModel.js";
 import { FROM } from "../later/ground/plan.js";
@@ -104,7 +105,10 @@ export function laterTrains({ viewer, terrain, fleet, records, bed }) {
   // From now on a thing of the fleet is where this says.
   function lead(thing, own) {
     things.set(thing, { at: thing.at, turn: thing.turn, own: thing.own });
-    thing.own = () => (alive(thing.record, when.now) ? own() : null);
+    thing.own = () => {
+      const spot = alive(thing.record, when.now) ? own() : null;
+      return spot && alive(thing.record, dateAt(spot.x, spot.y)) ? spot : null;
+    };
   }
   // In steps, for spare time. Given up as soon as nobody wants it any more.
   function* found(date, plan, wanted) {

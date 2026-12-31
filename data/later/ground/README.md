@@ -27,6 +27,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
 - `yards-day-school.json`: the yard of the B. F. Day School with its street trees, its hedge and its poles, read from
   photograph FJ and a picture of 1900. The fence and the flagpole are in the model.
 - `yards-brooklyn.json`: firs and stumps by the Latona Bridge in photograph DM.
+- `yards-university.json`: the clearing of the university, the drives to Denny Hall and Science Hall from the atlas of 1908,
+  and the level ground of the gymnasium. `docs/research/university-campus.md` has the evidence.
 - `yards-fremont-latona.json`: the bank and the lots south-west of the outlet as DH of about 1891 shows them, before the
   ground was graded, with the fences, the brush and the dead trunks on them, the firs left on the hill of Fremont and the
   wharf of the dry kiln. `python3 -m seattle.fits.fit_fremont_latona ground` writes the bank, `… houses` the firs.
@@ -81,6 +83,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   raised lot of the Haller house with its stone wall. The paths are in `streets.json`, two board fences in `fences.json`.
 - `yards-denny-school.json`: the ground of the Denny School before and after 1891, from photographs LA to LD, with the
   planks that hold its yard, the street trees and two poles.
+- `yards-central-school-1889.json`: the yard of the brick Central School with its bank, the planks that hold it, two broad
+  stairs and the street trees, from photographs ME, MF, MG, MH and MI. The streets cut down round it are in `streets.json`.
 - `yards-water-tower.json`: the slope between Seventh and Ninth with its fences and stumps, from photograph CL, the belt of firs
   in DR, thickets and weeds in DT, and the lawn of the Campbell house in HD.
 - `yards-marion-terry-1891.json`: fences, firs, poles and open lots about Marion, Terry and Columbia, read from

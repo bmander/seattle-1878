@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { FIRST_FILES, GONE_FILE, LATER_FILES, MOON, PICTURES, STARS, WEATHER } from "../src/files.js";
 import { hashOf } from "../src/offline/hash.js";
 import { keeper } from "../src/offline/keeper.js";
-import { KEEP, listOf, ours, releaseIn, storeOf } from "../src/offline/settings.js";
+import { KEEP, listOf, MOST, ours, releaseIn, storeOf } from "../src/offline/settings.js";
 import { check, finish } from "./kit/check.mjs";
 
 const scope = "https://town.test/walk/", bytes = (text) => new TextEncoder().encode(text);
@@ -365,13 +365,14 @@ await check("the list of the release", async () => {
   for (const [path, hash] of Object.entries(files)) assert.equal(await hashOf(readFileSync("dist/" + path)), hash, path);
   const code = readdirSync("dist/code").map((f) => "code/" + f), tiles = readdirSync("dist/coast").map((f) => "coast/" + f);
   for (const path of ["viewer.js", "entry/photo.jpg", "serif.woff2", ...code, ...tiles, ...FIRST_FILES, GONE_FILE, ...PICTURES, WEATHER, STARS, MOON, ...LATER_FILES]) assert(Object.hasOwn(files, path), path + " is in the list");
-  assert(!Object.keys(files).some((path) => /^books|^survey\/(thumb|details)|^(fit|gallery|register)\.js$|\.html$/.test(path)), "Scans, pages and their scripts are not");
+  assert(!Object.keys(files).some((path) => /^books|^survey\/(thumb|details)|\.html$/.test(path)), "Scans and pages are not");
+  for (const path of ["gallery.js", "register.js", "fit.js"]) assert(!Object.hasOwn(files, path), path + " is of another page");
   const first = [...html.matchAll(/modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
   assert.deepEqual(needs.toSorted(), ["viewer.js", ...first, ...FIRST_FILES].toSorted(), "Without these the walk cannot start");
   // The crew comes from its script to its pieces.
   assert(crew.some((path) => /^code\/later-/.test(path)) && crew.every((path) => Object.hasOwn(files, path)), "The pieces of the crew: " + crew);
   const whole = Object.keys(files).reduce((sum, path) => sum + statSync("dist/" + path).size, 0);
-  assert(whole < 60e6, `All of a release has room: ${whole} bytes`);
+  assert(whole < MOST.space, `All of a release has room: ${whole} bytes`);
   // page.js waits by this class until the town stands.
   assert.match(html, /<main[^>]*class="building"/);
   assert(readFileSync("src/main.js", "utf8").includes('classList.remove("building")'));

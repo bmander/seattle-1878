@@ -25,7 +25,7 @@ Two views over Lake Union that were found at the same time are in `capitol-hill.
 
 ## The map of 1905 on the ground
 
-Fourteen sheets of the Sanborn map of 1905 are tied in `data/later/plans-1905.json`, under keys that end in `whole`. They draw this part of town to scale, streets too, so one tie serves a whole sheet. Sheets 262, 284 and 285 of volume 3 lie on the footprints of 8, 12 and 11 houses that were there in 1893 already, with a middle miss of 1.1 to 1.3 m. In volume 2, sheet 223 lies on 21 with 1.1 m. The sheets without old houses hang on their neighbours by the streets they share, and are good to 2 or 3 m. The ties in the file are corners worked out from this fit, so `plans_1905 ties` finds no misses there. Sheet 329, at the laundry on Lake Union, was added for photograph LE in the same way.
+Fourteen sheets of the Sanborn map of 1905 are tied in `data/later/plans-1905.json`, under keys that end in `whole`. They draw this part of town to scale, streets too, so one tie serves a whole sheet. Sheets 262, 284 and 285 of volume 3 lie on the footprints of 8, 12 and 11 houses that were there in 1893 already, with a middle miss of 1.1 to 1.3 m. In volume 2, sheet 223 lies on 21 with 1.1 m. The sheets without old houses hang on their neighbours by the streets they share, and are good to 2 or 3 m. The ties in the file are corners worked out from this fit, so `plans_1905 ties` finds no misses there. Sheet 329, at the laundry on Lake Union, was added for photograph JR in the same way.
 
 The low reservoir is a test from outside. Its bank still shows in the survey of the ground of today, and it lies within a few metres of the place that the sheets give.
 

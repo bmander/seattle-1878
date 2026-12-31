@@ -1,6 +1,7 @@
 // Materials of the later ground, in the dusk of shaders.js. Faces, timbers, posts,
 // wires and leaves share the light, the haze and the date.
 import * as T from "three";
+import { burning, burningGLSL, fires } from "../../burning.js";
 import { clearing } from "../../clearing.js";
 import { beam, headlamp } from "../../headlamp.js";
 import { grass } from "../../grass.js";
@@ -28,7 +29,7 @@ float noise(vec2 p){
 // The picture keeps its place, but far off a surface comes a little toward the eye in
 // depth, so that it does not flicker with the ground that it lies on.
 export const place = `
-uniform float today;
+uniform float today;${burningGLSL}
 const vec4 AWAY=vec4(2.,2.,2.,1.);
 vec4 place(vec3 p,float lift){
  vec4 v=viewMatrix*vec4(p,1.);
@@ -81,18 +82,26 @@ attribute vec2 life;
 varying vec3 at;
 varying vec2 st;
 varying vec4 kind;
+varying float burns;
 ${place}${dayGLSL}
 void main(){
  vec3 p=(modelMatrix*vec4(spot,1.)).xyz;
  at=vec3(p.x,-p.z,p.y);st=way;kind=look;
  gl_Position=place(p,look.x>${M.street - 1}.5&&look.x<${M.street}.5||look.x>${M.cable - 1}.5&&look.x<${M.cable}.5?.0012:look.x>${M.ties - 1}.5&&look.x<${M.ties}.5?.0008:0.);
- float day=dayOf(today);
- if(day<life.x||day>=life.y)gl_Position=AWAY;
+ bool before=stood(dayOf(today),life),after=burning.x<0.?before:stood(dayOf(burning.y),life);
+ burns=before==after?0.:before?1.:-1.;
+ if(!before&&!after)gl_Position=AWAY;
 }`;
+// What goes with the fire, or comes with it, does so at each place in its hour.
+const consumed = `
+uniform float today;${burningGLSL}
+varying float burns;
+bool consumed(vec2 at){return abs(burns)>.5&&burnt(at)==(burns>0.);}
+`;
 const facesFragment = `
 varying vec2 st;
 varying vec4 kind;
-${light}${grass}
+${consumed}${light}${grass}
 float seam(float v,float wide){float f=fwidth(v);return (1.-smoothstep(wide*.3,wide+f*.5,min(fract(v),1.-fract(v))))*(1.-smoothstep(.12,.8,f));}
 // Rough planks. p.x across the boards and p.y along them, in metres.
 vec3 boards(vec2 p,float wide,float size,float seed,float grit,vec3 wood){
@@ -149,7 +158,7 @@ vec3 gravelled(vec2 p,float grit){
 }
 void main(){
  vec3 v=vec3(cameraPosition.x,-cameraPosition.z,cameraPosition.y)-at;
- if(at.z<tideline)discard;
+ if(at.z<tideline||consumed(at.xy))discard;
  float depth=length(v);
  vec3 n=normalize(cross(dFdx(at),dFdy(at)));
  int k=int(kind.x+.5),u=int(kind.y+.5);
@@ -285,7 +294,7 @@ void main(){
  local=vec3(position.x*l,position.yz*w);
  paint=look.xy;
  gl_Position=place(vec3(at.x,at.z,-at.y),look.x<${P.rail}.5&&look.x>${P.rail - 1}.5?.0008:0.);
- if(today<life.x||today>=life.y||(look.x>${P.tie - 1}.5&&look.x<${P.tie}.5&&away>${NEAR + 10}.))gl_Position=AWAY;
+ if(!stood(dateAt(mid.xy),life)||(look.x>${P.tie - 1}.5&&look.x<${P.tie}.5&&away>${NEAR + 10}.))gl_Position=AWAY;
 }`;
 const timberFragment = `
 varying vec3 local;
@@ -333,17 +342,20 @@ void main(){
 const wireVertex = `
 attribute vec2 life;
 varying vec3 at;
+varying float burns;
 ${place}
 void main(){
  at=position;
  gl_Position=place(vec3(position.x,position.z,-position.y),0.);
- if(today<life.x||today>=life.y)gl_Position=AWAY;
+ bool before=stood(today,life),after=burning.x<0.?before:stood(burning.y,life);
+ burns=before==after?0.:before?1.:-1.;
+ if(!before&&!after)gl_Position=AWAY;
 }`;
 const wireFragment = `
-${light}
+${consumed}${light}
 void main(){
  float d=length(vec3(at.x,at.z,-at.y)-cameraPosition);
- if(hash(floor(gl_FragCoord.xy))<smoothstep(35.,170.,d))discard;
+ if(consumed(at.xy)||hash(floor(gl_FragCoord.xy))<smoothstep(35.,170.,d))discard;
  bare=true;
  gl_FragColor=seen(vec3(.02,.022,.029),vec3(0.,0.,1.));
 }`;
@@ -387,7 +399,7 @@ void main(){
  if(herb>.5)uv2=vec2((herb-1.+position.x+.5)*.125,position.y);
  tint=sort.y;
  gl_Position=place(vec3(at.x,at.z,-at.y),0.);
- if(today<life.x||today>=life.y||h<.02)gl_Position=AWAY;
+ if(!stood(dateAt(root.xy),life)||h<.02)gl_Position=AWAY;
 }`;
 const leafFragment = `
 varying vec2 uv2;
@@ -439,7 +451,7 @@ void main(){
 }`;
 
 export function materials(world) {
-  const uniforms = { ...tide, ...headlamp, ...hours, ...clearing, visibility: world.visibility, crowns: world.crowns };
+  const uniforms = { ...tide, ...headlamp, ...hours, ...clearing, burning, fires, visibility: world.visibility, crowns: world.crowns };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),

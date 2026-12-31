@@ -2,6 +2,7 @@
 // time into the records and into the town of 1878, so the page knows only the ends of their lives.
 // data/later/fire.json has the hours at which the fire is known to have been at a place.
 import { readFileSync } from "node:fs";
+import { reaching } from "../burning.js";
 import { within } from "../outskirts.js";
 import { FIRE, span, yearAt } from "../time.js";
 
@@ -29,10 +30,12 @@ const weights = (() => {
   }
   return rows.map((row, i) => row[n + 1] / row[i]);
 })();
-export function caught(x, y) {
-  const hour = reached.reduce((sum, { at: [u, v] }, i) => sum + weights[i] * hypot(x - u, y - v), weights.at(-1));
-  return min(last, max(first, hour));
-}
+// What the page needs to know the hours of the ground, see burning.js. The outline is for buildings. On the
+// water and in the yard of the railways everything of that date burnt, also what lay a little outside of it.
+export const front = {
+  reached: reached.map(({ at }, i) => [...at, weights[i]]), mean: weights.at(-1), first, last, after: fire.falls.ground, ring, more: [[-930, -1260, -540, 60], [-560, -1300, -290, -1040]],
+};
+export const caught = reaching(front);
 // Brick stood longer than wood.
 export const falls = (x, y, walls) => caught(x, y) + (/brick|stone/.test(walls) ? fire.falls.brick : fire.falls.frame);
 
@@ -66,7 +69,8 @@ export function burn(records) {
   }
   return records;
 }
-// The same for the buildings, fences and trees of the town of 1878, before lives.load().
+// The same for the buildings, fences, walks and trees of the town of 1878, before lives.load(). The
+// hours for the ground go along.
 export function burnTown(city) {
   for (const { life, parts } of [...city.inventory, ...city.place.millPhases.early]) {
     if (!life || !parts?.length || span(life)[1] !== FIRE) continue;
@@ -74,7 +78,8 @@ export function burnTown(city) {
     if (burnt(...at)) life.end = year(falls(...at));
   }
   for (const [id, thing] of Object.entries(city.things ?? {})) {
-    if (/^(yard|fence|tree)@/.test(id) && thing.at && thing.life?.[1] === FIRE && burnt(...thing.at)) thing.life = [thing.life[0], year(falls(...thing.at))];
+    if (/^((yard|fence|tree|walk|lamp|poles)@|cover:)/.test(id) && thing.at && thing.life?.[1] === FIRE && burnt(...thing.at)) thing.life = [thing.life[0], year(falls(...thing.at))];
   }
+  city.fire = front;
   return city;
 }

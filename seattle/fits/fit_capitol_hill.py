@@ -1,5 +1,5 @@
 """Cameras of Capitol Hill and the lake below it: JK Columbia School, JL and JM the landing at Leschi, JO and JP the shore
-of Madison Park, JQ Lake View Avenue over Lake Union, LE Franklin Street and the Seattle Laundry on Lake Union.
+of Madison Park, JQ Lake View Avenue over Lake Union, JR Franklin Street and the Seattle Laundry on Lake Union.
 
     python3 -m seattle.fits.fit_capitol_hill            solve and report
     python3 -m seattle.fits.fit_capitol_hill --write    also put them into data/later/photographs.json
@@ -9,7 +9,7 @@ heights of the saloon C and the place, size and heights of two sheds that the ma
 roof and H, the open boat house. So these two are measured here from two cameras. All heights hang on the plank walk,
 which has the level of the wharf in data/later/ground/waterfront.json. JO and JP share the bandstand. JO sees the one
 beside the Canoe Club, JP the next one to the north, and both are taken to be built alike. JQ rests on the shore of Lake Union in data/grades.json and on the
-plank walk of Lake View Avenue, which climbs evenly between the two heights printed on it in 1893. LE rests on the same
+plank walk of Lake View Avenue, which climbs evenly between the two heights printed on it in 1893. JR rests on the same
 shore and on four houses. Two that are not on the map of 1893 have their corners from sheet 329 of 1905.
 """
 
@@ -25,9 +25,9 @@ from seattle.grades import TIDE
 from seattle.tools import later_photographs
 
 UW = 'https://digitalcollections.lib.washington.edu/digital/collection/'
-SCANS = dict(JK=(629, 481), JL=(866, 500), JM=(682, 510), JO=(879, 500), JP=(620, 355), JQ=(768, 616), LE=(768, 541))
-SOURCE = dict(JK=UW + 'imlsmohai/id/1828', JL=UW + 'laroche/id/182', JM=UW + 'boydBraas/id/44', JO=UW + 'laroche/id/13', JP=UW + 'warner/id/14', JQ=UW + 'seattle/id/713', LE=UW + 'seattle/id/142')
-FIRST = dict(JK=-21001, JL=-21101, JM=-21201, JO=-21301, JP=-21401, JQ=-21501, LE=-21801)
+SCANS = dict(JK=(629, 481), JL=(866, 500), JM=(682, 510), JO=(879, 500), JP=(620, 355), JQ=(768, 616), JR=(768, 541))
+SOURCE = dict(JK=UW + 'imlsmohai/id/1828', JL=UW + 'laroche/id/182', JM=UW + 'boydBraas/id/44', JO=UW + 'laroche/id/13', JP=UW + 'warner/id/14', JQ=UW + 'seattle/id/713', JR=UW + 'seattle/id/142')
+FIRST = dict(JK=-21001, JL=-21101, JM=-21201, JO=-21301, JP=-21401, JQ=-21501, JR=-21801)
 WORDS = dict(
     JK=dict(
         title='Capitol Hill · Columbia School from the south-east',
@@ -65,7 +65,7 @@ WORDS = dict(
         library='University of Washington Libraries, Special Collections, SEA0607',
         notes='A plank walk with a railing runs north along the avenue. The house with two gables below it is 821 Lake View on the map of 1893, and the cottage with a porch in its corner stands on the bank above. Queen Anne Hill is at the left edge, Fremont and Latona lie across the lake.',
     ),
-    LE=dict(
+    JR=dict(
         title='Lake View Avenue · over Franklin Street to Fremont',
         dated='about 1894',
         library='University of Washington Libraries, Special Collections, SEA0664',
@@ -281,7 +281,7 @@ def lake_view():
 
 
 def franklin():
-    """LE. Places are pixels of the map drawn at 25 to the metre from (1650, 1745), and of sheet 329 of 1905 at half size."""
+    """JR. Places are pixels of the map drawn at 25 to the metre from (1650, 1745), and of sheet 329 of 1905 at half size."""
     at = lambda x, y: np.array((1650 + x / 25, 1745 - y / 25))
     late = lambda x, y: np.array((1790.76 + 0.08275 * x - 0.05641 * y, 2068.27 - 0.05641 * x - 0.08275 * y))
     square, narrow, cottage, works, big, barn = '1117 Franklin', '1123 Franklin', 'cottage 1152 Eastlake', 'Seattle Laundry', '1122 East Park Drive', 'car barn'
@@ -298,35 +298,35 @@ def franklin():
     south, north = late(262, 2860), late(300, 2800)
     ws, we, wn = at(1098, 1763), at(1235, 1700), at(1210, 1605)
     marks = [
-        ('LE', square, 'eave, west corner', tip(sw, 'square eave', ss, sn), (341, 493), 0),
-        ('LE', square, 'eave, south corner', tip(ss, 'square eave', sw, se), (366.5, 503), 0),
-        ('LE', square, 'eave, east corner', tip(se, 'square eave', ss, sn), (412, 495.5), 0),
-        ('LE', square, 'foot, south corner', fixed(ss, 'square foot'), (366.9, 533), 0),
-        ('LE', square, 'peak of the roof', fixed(middle(ss, sn), 'square peak'), (375.5, 482), 0),
-        ('LE', narrow, 'eave, south corner', tip(ns, 'narrow eave', nw, ne), (472.5, 489), 0),
-        ('LE', narrow, 'eave, east corner', tip(ne, 'narrow eave', ns, nn), (503, 485), 0),
-        ('LE', narrow, 'eave, west corner', tip(nw, 'narrow eave', ns, nn), (443, 480), 1),
-        ('LE', narrow, 'foot, south corner', fixed(ns, 'narrow foot'), (473.5, 514), 0),
-        ('LE', narrow, 'front peak', fixed(middle(ns, ne), 'narrow peak'), (487.5, 472), 0),
-        ('LE', narrow, 'back peak', fixed(middle(nw, nn), 'narrow peak'), (456, 465), 0),
-        ('LE', cottage, 'top of the wall, west corner', fixed(late(843, 2605), 'cottage eave'), (551.5, 496.5), 0),
-        ('LE', cottage, 'top of the wall, south corner', fixed(late(902, 2648), 'cottage eave'), (569, 500.5), 0),
-        ('LE', cottage, 'top of the wall, east corner', fixed(late(957, 2578), 'cottage eave'), (594.5, 497), 0),
-        ('LE', cottage, 'foot, south corner', fixed(late(902, 2648), 'cottage foot'), (569, 511.5), 0),
-        ('LE', cottage, 'rear wing, south corner', fixed(late(998, 2617), 'cottage foot'), (603.5, None), 1),
-        ('LE', big, 'top of the wall, west corner', fixed(at(988, 1462), 'big eave'), (667, 469), 0),
-        ('LE', big, 'foot, west corner', fixed(at(988, 1462), 'big foot'), (667, 512), 0),
-        ('LE', big, 'top of the wall, bay', fixed(at(1002, 1572), 'big eave'), (685.5, 473.5), 1),
-        ('LE', big, 'top of the wall, south corner', fixed(at(1045, 1670), 'big eave'), (713, 480), 0),
-        ('LE', big, 'top of the wall, east corner', fixed(at(1237, 1595), 'big eave'), (760, 473.5), 0),
-        ('LE', big, 'low wing, south corner', fixed(ws, 'wing eave'), (743.5, 512), 0),
-        ('LE', big, 'ridge of the low wing, far end', fixed(middle(at(1055, 1665), wn), 'wing ridge'), (734, 482), 1),
-        ('LE', big, 'ridge of the low wing, near end', fixed(middle(ws, we), 'wing ridge'), (761, 487), 0),
-        ('LE', works, 'gable to the street, south corner', fixed(south, 'works eave'), (301.3, 524.2), 0),
-        ('LE', works, 'gable to the street, north corner', fixed(north, 'works eave'), (327.3, 522), 0),
-        ('LE', works, 'gable to the street, peak', fixed(middle(south, north), 'works peak'), (316, 509), 0),
-        ('LE', barn, 'south-east corner', fixed((1602.1, 1808.4), 'works eave'), (101.9, None), 0),
-        ('LE', barn, 'middle of the south-east gable', fixed((1594.6, 1813.1), 'works eave'), (72.4, None), 0),
+        ('JR', square, 'eave, west corner', tip(sw, 'square eave', ss, sn), (341, 493), 0),
+        ('JR', square, 'eave, south corner', tip(ss, 'square eave', sw, se), (366.5, 503), 0),
+        ('JR', square, 'eave, east corner', tip(se, 'square eave', ss, sn), (412, 495.5), 0),
+        ('JR', square, 'foot, south corner', fixed(ss, 'square foot'), (366.9, 533), 0),
+        ('JR', square, 'peak of the roof', fixed(middle(ss, sn), 'square peak'), (375.5, 482), 0),
+        ('JR', narrow, 'eave, south corner', tip(ns, 'narrow eave', nw, ne), (472.5, 489), 0),
+        ('JR', narrow, 'eave, east corner', tip(ne, 'narrow eave', ns, nn), (503, 485), 0),
+        ('JR', narrow, 'eave, west corner', tip(nw, 'narrow eave', ns, nn), (443, 480), 1),
+        ('JR', narrow, 'foot, south corner', fixed(ns, 'narrow foot'), (473.5, 514), 0),
+        ('JR', narrow, 'front peak', fixed(middle(ns, ne), 'narrow peak'), (487.5, 472), 0),
+        ('JR', narrow, 'back peak', fixed(middle(nw, nn), 'narrow peak'), (456, 465), 0),
+        ('JR', cottage, 'top of the wall, west corner', fixed(late(843, 2605), 'cottage eave'), (551.5, 496.5), 0),
+        ('JR', cottage, 'top of the wall, south corner', fixed(late(902, 2648), 'cottage eave'), (569, 500.5), 0),
+        ('JR', cottage, 'top of the wall, east corner', fixed(late(957, 2578), 'cottage eave'), (594.5, 497), 0),
+        ('JR', cottage, 'foot, south corner', fixed(late(902, 2648), 'cottage foot'), (569, 511.5), 0),
+        ('JR', cottage, 'rear wing, south corner', fixed(late(998, 2617), 'cottage foot'), (603.5, None), 1),
+        ('JR', big, 'top of the wall, west corner', fixed(at(988, 1462), 'big eave'), (667, 469), 0),
+        ('JR', big, 'foot, west corner', fixed(at(988, 1462), 'big foot'), (667, 512), 0),
+        ('JR', big, 'top of the wall, bay', fixed(at(1002, 1572), 'big eave'), (685.5, 473.5), 1),
+        ('JR', big, 'top of the wall, south corner', fixed(at(1045, 1670), 'big eave'), (713, 480), 0),
+        ('JR', big, 'top of the wall, east corner', fixed(at(1237, 1595), 'big eave'), (760, 473.5), 0),
+        ('JR', big, 'low wing, south corner', fixed(ws, 'wing eave'), (743.5, 512), 0),
+        ('JR', big, 'ridge of the low wing, far end', fixed(middle(at(1055, 1665), wn), 'wing ridge'), (734, 482), 1),
+        ('JR', big, 'ridge of the low wing, near end', fixed(middle(ws, we), 'wing ridge'), (761, 487), 0),
+        ('JR', works, 'gable to the street, south corner', fixed(south, 'works eave'), (301.3, 524.2), 0),
+        ('JR', works, 'gable to the street, north corner', fixed(north, 'works eave'), (327.3, 522), 0),
+        ('JR', works, 'gable to the street, peak', fixed(middle(south, north), 'works peak'), (316, 509), 0),
+        ('JR', barn, 'south-east corner', fixed((1602.1, 1808.4), 'works eave'), (101.9, None), 0),
+        ('JR', barn, 'middle of the south-east gable', fixed((1594.6, 1813.1), 'works eave'), (72.4, None), 0),
     ]
     sizes = {'square eave': (-14, 5), 'square foot': (-19, 5), 'square peak': (-12, 5), 'narrow eave': (-14.5, 5), 'narrow foot': (-19, 5), 'narrow peak': (-12, 5), 'cottage eave': (-34, 5), 'cottage foot': (-37, 5)}
     sizes |= {'big eave': (-6, 5), 'big foot': (-13, 5), 'wing eave': (-9, 5), 'wing ridge': (-6, 5), 'works eave': (-41.8, 2), 'works peak': (-38, 2), 'overhang': (0.4, 0.15)}
@@ -337,15 +337,15 @@ def franklin():
     line = [(5.3, 359.4), (37.1, 356.5), (76.7, 352.4), (116.4, 347.4), (155.9, 342.3), (195.5, 337.2), (197.3, 328.4), (260.7, 327.5), (324.1, 327.6), (387.4, 328.7), (450.8, 331.7), (514.0, 333.7), (577.1, 331.9), (640.1, 328.1), (703.0, 325.3), (667.5, 365.2), (691.1, 366.5), (714.8, 366.8), (738.4, 368.0)]
 
     def lines(cams, sizes):
-        p = cams['LE']
+        p = cams['JR']
         out = shore[(shore[:, :2] - p[:2]) @ (np.cos(p[3]), np.sin(p[3])) > 500]
-        return (cKDTree(np.array(project(p, out, SCANS['LE'])).reshape(-1, 2)).query(line)[0],) if len(out) else (np.full(len(line), 60.0),)
+        return (cKDTree(np.array(project(p, out, SCANS['JR'])).reshape(-1, 2)).query(line)[0],) if len(out) else (np.full(len(line), 60.0),)
 
     def also(cams, sizes):
         # The sheet of 1893 prints 115 feet in the middle of Franklin Street, before both houses.
         return [*(np.minimum(lines(cams, sizes)[0], 40) / 1.5), (sizes['square foot'] + 19.9) / 1.5, (sizes['narrow foot'] + 19.9) / 1.5]
 
-    fit = Fit(dict(LE=(1637, 1590, 17, 1.413, 0, 0, 848)), sizes, marks, SCANS, stray={cottage: 1.5, works: 1.5, barn: 1.5}, also=also)
+    fit = Fit(dict(JR=(1637, 1590, 17, 1.413, 0, 0, 848)), sizes, marks, SCANS, stray={cottage: 1.5, works: 1.5, barn: 1.5}, also=also)
     fit.lines = lines
     return fit
 

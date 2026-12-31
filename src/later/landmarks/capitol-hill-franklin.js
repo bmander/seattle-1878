@@ -5,7 +5,7 @@
 //   cap-hill-1122-east-park   the big house with two storeys, a bay and a low wing
 //   cap-hill-laundry          the washing hall on its wharf, with the sheds round it and the iron chimney
 //
-// Measured: heights, roofs and the sides toward the south and west, in photograph LE, whose camera is solved in
+// Measured: heights, roofs and the sides toward the south and west, in photograph JR, whose camera is solved in
 // seattle/fits/fit_capitol_hill.py. The houses have the plans of the Sanborn map of 1893, the laundry that of 1905.
 // The sides toward the north and east are guesses, and so are the colours.
 import { register } from "./index.js";
@@ -21,7 +21,7 @@ register("cap-hill-1117-franklin", (kit) => {
   for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) kit.wall(p, q, eave, f);
   kit.hip(main, eave, 1.7, { over: 0.75, skin, trim });
   kit.chimney([0, 0], eave + 1.2, 8.15);
-  // Two windows one above the other and an opening of the basement, as LE has them.
+  // Two windows one above the other and an opening of the basement, as JR has them.
   for (const [y, h] of [[3.55, 1.7], [1.25, 1.6]]) opening(kit, d, a, { ...clean, x: 2, y, w: 0.9, h });
   opening(kit, d, a, { ...clean, x: 2, y: 0.15, w: 0.8, h: 0.5, bars: [2, 1], sill: false });
   // The porch across the front.
@@ -131,7 +131,7 @@ register("cap-hill-laundry", (kit) => {
   // The washing hall, two storeys, with one long roof from the street to the lake.
   const hall = [-3.55, 0, 3.55, 24], [a, b, c, d] = room(hall, eave, [1, 1, 1, 1], [ridge - eave, 0, ridge - eave, 0]);
   kit.gable(hall, eave, ridge - eave, { along: "v", over: 0.3, skin, trim: "weathered" });
-  // Its gable at the street is lettered in LE, too small to read. The boards are left blank here.
+  // Its gable at the street is lettered in JR, too small to read. The boards are left blank here.
   kit.bar(kit.onWall(a, b), 0.6, 6.5, eave - 0.45, eave - 0.05, 0.08, "plain/white");
   kit.bar(kit.onWall(a, b), 2.1, 5, eave + 0.7, eave + 1.25, 0.08, "plain/white");
   for (const x of [1.5, 5.6]) opening(kit, a, b, { ...plain, x, y: 2.9, w: 1, h: 1.6 });

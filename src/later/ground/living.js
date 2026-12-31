@@ -2,6 +2,7 @@
 // card. In 1878 that is nothing at all. The shaders ask the same dates again, so the
 // picture does not depend on this.
 import * as T from "three";
+import { latest } from "../../burning.js";
 import { clearing } from "../../clearing.js";
 import { passing } from "../../passing.js";
 import { dated, faces, rows, sift } from "../../sift.js";
@@ -18,7 +19,7 @@ function roomOf({ geometry: { attributes }, userData }) {
 // Streets and walks have sides, which are seen from nearby only.
 function streets(square, foot) {
   const count = faces(square.faces.geometry, square.tops);
-  return (year) => count(dayOf(year), square.far < foot) > 0;
+  return (year, also) => count(dayOf(year), square.far < foot, dayOf(also)) > 0;
 }
 // Timbers, posts and leaves. They keep the number that they began with.
 function things({ geometry }) {
@@ -27,21 +28,21 @@ function things({ geometry }) {
   let last = null;
   // One list in the order of a year. It is there only on its way to the card.
   const sorted = (n, order) => rows(whole[n], lists[n].itemSize, order);
-  const sorting = (year) => sift(all, days, (i) => i, year);
+  const sorting = (dates) => sift(all, days, (i) => i, ...dates);
   lists.forEach((a, n) => passing(a, () => (last === null ? whole[n] : sorted(n, sorting(last).order))));
-  const count = dated(days, (year) => {
-    const now = sorting((last = year));
+  const count = dated(days, (...dates) => {
+    const now = sorting((last = dates));
     lists.forEach((a, n) => ((a.array = sorted(n, now.order)), (a.needsUpdate = true)));
     now.order = null;
     return now;
   }, { alive: all });
-  return (year) => (geometry.instanceCount = count(year).alive) > 0;
+  return (year, also) => (geometry.instanceCount = count(year, also).alive) > 0;
 }
 // Wires have few points. They are drawn when any of them hangs.
 function wires({ geometry }) {
   const { array } = geometry.attributes.life;
-  return (year) => {
-    for (let i = 0; i < array.length; i += 2) if (year >= array[i] && year < array[i + 1]) return true;
+  return (year, also) => {
+    for (let i = 0; i < array.length; i += 2) if ((year >= array[i] && year < array[i + 1]) || (also >= array[i] && also < array[i + 1])) return true;
     return false;
   };
 }
@@ -61,9 +62,9 @@ export function living(square, foot, awaits = () => false) {
   let hung = false;
   const hangs = ({ min, max }) => (hung ||= !awaits([min.x, -max.z, max.x, -min.z]));
   square.group.userData.cull = (view) => {
-    const year = Math.fround(clearing.today.value);
+    const year = Math.fround(clearing.today.value), also = Math.fround(latest());
     for (const { mesh, box, stands } of parts) {
-      mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year) && (mesh.name !== "Later wires" || hangs(box));
+      mesh.visible = square.far < mesh.userData.reach && view.intersectsBox(box) && stands(year, also) && (mesh.name !== "Later wires" || hangs(box));
       if (mesh.name in END) mesh.geometry.setDrawRange(square.far < ENDS ? 0 : END[mesh.name], Infinity);
     }
   };

@@ -44,7 +44,7 @@ def shape(x, y, h):
         d, level, was = distance(water['shore'], x[near], y[near]), water['level'], h[near]
         # The town end of Lake Union is filled today. It was low and marshy, with a gentle bank.
         # Capitol Hill comes down to its east side, where the sheet of 1893 prints 56 to 115 feet near the shore.
-        # Under Franklin Street it is steeper still: two houses stand 31 m over the lake and 85 m from it in photograph LE.
+        # Under Franklin Street it is steeper still: two houses stand 31 m over the lake and 85 m from it in photograph JR.
         most = .3+.12*np.clip((x[near]-1500)/100, 0, 1)*np.clip((1950-y[near])/150, 0, 1)
         steep = np.clip(.05+np.maximum((y[near]-1900)/2000, (x[near]-1300)/800), .05, most) if water['name'] == 'Lake Union' else .3
         bank = np.clip(was, level+.15+.012*np.minimum(d, 60), level+.3+steep*d)

@@ -2,7 +2,7 @@
 
 [Brooklyn from Denny Hall, DL](http://127.0.0.1:3000/?photo=DL) · [The Latona Bridge, DM](http://127.0.0.1:3000/?photo=DM)
 
-James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay that he had cleared that year. Latona, to the west of it, was platted in October 1889, and Ravenna lay up the railway to the north-east. The Latona Bridge tied them to the town in 1891, and the electric cars came over it in 1892. The university moved here in 1895 and gave the district its later name. The timeline runs to the summer of 1903.
+James Moore platted Brooklyn on 29 December 1890, on ground north of Portage Bay that he had cleared that year. Latona, to the west of it, was platted in October 1889, and Ravenna lay up the railway to the north-east. The Latona Bridge tied them to the town in 1891, and the electric cars came over it in 1892. The university moved here in 1895 and gave the district its later name. The timeline runs to the summer of 1903. [The campus](university-campus.md) has a page of its own.
 
 ## The photographs
 
@@ -22,23 +22,25 @@ Later pictures were looked at for comparison and not used: the panoramas of [190
 
 ## The two cameras
 
-`python3 -m seattle.fits.fit_brooklyn_1908` solves both at once, with one bridge for the two pictures and with [Baist's atlas of 1908](https://storage.googleapis.com/seatimemap/1908/19/84012/182995.png). `fit_brooklyn.py` has the marks on the shores and the first solutions.
+`python3 -m seattle.fits.fit_brooklyn_1908` solved both at once, with one bridge for the two pictures and with [Baist's atlas of 1908](https://storage.googleapis.com/seatimemap/1908/19/84012/182995.png). `fit_brooklyn.py` has the marks on the shores and the first solutions. DM still has its camera from there. DL was solved again by `python3 -m seattle.fits.fit_denny_hall_uw belfry`.
 
 | | DL, from Denny Hall | DM, the bridge |
 |---|---|---|
-| Camera, x, y, z | 4648.8, 3706.2, 27.1 | 3459.7, 4118.3, −25.5 |
-| Good to | 4 m, height 1 m | 13 m across, 45 m along the view, height 5 m |
-| Field of view | 29.3° | 37.6° |
-| Held by | the shores, the skyline of Queen Anne Hill, the place of the belfry, three houses of the atlas, the span of the bridge | the bridge, the hotel in the atlas, the ground of the scene |
-| Error at 900 px wide | 2.9 px, before 3.1 | 1.2 px, before 1.5 |
+| Camera, x, y, z | 4628.2, 3703.7, 29.5 | 3459.7, 4118.3, −25.5 |
+| Good to | 1 m | 13 m across, 45 m along the view, height 5 m |
+| Field of view | 31.0° | 37.6° |
+| Held by | the chimneys of Denny Hall, the shores, three houses of the atlas | the bridge, the hotel in the atlas, the ground of the scene |
+| Error at 900 px wide | 7.0 px, before 2.9 | 1.2 px, before 1.5 |
+
+The first camera of DL stood 20 m north-east of the belfry. The belfry had been put 18 m from where it is, the lake was taken as flat where the walk lowers it by the curve of the earth, and the lens was taken to point at the middle of a print that is a piece of a wider one. The skyline and the bridge had been placed with that camera and could not show the mistake. The chimneys of the hall stand in the foreground of DL, and they now hold the camera to the hall. The houses, paths and trees were set again from it. Those near the camera moved by a few metres, those at the shore by up to 50.
+
+The error of the new camera is larger, since the feet of the three houses of the atlas come out some 2 m low in it, while their corners fit sideways to 1 to 9 px. The ground there may have been higher in 1896. The ground is raised by 2.4 m near the hall and less farther off when the feet of the houses are read.
 
 The atlas is tied to the ground at 26 crossings. In Brooklyn its avenues lean by 2.6° against those of today, up to 10 m, and that was taken out before a house was read off.
 
-Three houses of DL are tied to it: the white farmhouse, the Italianate house and the large hipped house on Brooklyn Avenue. Each was left out in turn, and the camera from the rest puts its corners 1 to 8 px from the picture, where 1 px is about 25 cm. Only the far corner of the hipped house is worse, by 16 px. The atlas draws that house deeper than DL shows it. The match of the other houses was tried and is no better than chance, so they keep the places of their lines of sight.
+Three houses of DL are tied to it: the white farmhouse, the Italianate house and the large hipped house on Brooklyn Avenue. The match of the other houses was tried and is no better than chance, so they keep the places of their lines of sight.
 
-Not used for the camera: the fence on Fifteenth Avenue, which comes out 1 to 4 px off. The point of the later gas works has almost no weight and is now 3 px off. It was 13.
-
-`fit_brooklyn_1908 houses` sets the houses on the ground, `bridge` writes the bridge and the hotel, and `yards` the fences, paths and trees. The three houses in the atlas are good to 4 m, the others to 10 m near the camera and 20 m at the shore. Some are moved along their line of sight, out of a street or off the water. NS1225 beside the bridge was not measured again.
+`fit_brooklyn_1908 houses` sets the houses on the ground and `yards` the fences, paths and trees. `bridge` wrote the bridge and the hotel, which have been changed by hand since, so it should not be run again. The three houses in the atlas are good to 4 m, the others to 10 m near the camera and 20 m at the shore. Some are moved along their line of sight, out of a street or off the water. NS1225 beside the bridge was not measured again.
 
 ## The bridge
 
@@ -103,4 +105,5 @@ DL also gives the fence of two rails on Fifteenth Avenue, a pale fence of boards
 - When the Congregational church was built. The congregation dates from 1890.
 - Lincoln Avenue, now Northeast 42nd Street, in Latona. The plat has it, but Koch shows only one street that way.
 - The electric cars do not run yet. The line has tracks, poles and wires, but [its way out of the town](street-railways.md) needs a better route first.
+- The bridge in the new camera of DL. Its span is some 7 px to the left there, and its deck stands 1.7 m higher over the lake than the two pictures say, for they were solved with a flat lake.
 - The hill of the campus before 1894. What stood there is not known here.

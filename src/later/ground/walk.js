@@ -1,4 +1,4 @@
-// The walk's terrain with the later ground on it, at the date that now() tells. Where that ground
+// The walk's terrain with the later ground on it, at the date that now(x, y) tells for a place. Where that ground
 // is still to come, as lies(x, y) says, one walks on the old one.
 import { felled } from "../../clearing.js";
 import { SEA } from "./base.js";
@@ -8,7 +8,7 @@ export function walk(town, plan, ground, now, lies = () => true) {
   // One step asks for the same place several times.
   let last = null;
   function on(x, y) {
-    const year = now();
+    const year = now(x, y);
     if (!lies(x, y)) return null;
     if (last && last.x === x && last.y === y && last.year === year) return last.found;
     let found = plan.top(x, y, year);
@@ -31,7 +31,7 @@ export function walk(town, plan, ground, now, lies = () => true) {
     if (on(x, y)) return free(x, y);
     if (town.valid(x, y)) return true;
     // Land that the town of 1878 had not reached.
-    if (!town.outland?.beyond(x, y) || town.outland.within(x, y) || !(felled(x, y, now()) >= 0)) return false;
+    if (!town.outland?.beyond(x, y) || town.outland.within(x, y) || !(felled(x, y, now(x, y)) >= 0)) return false;
     const z = town.height(x, y);
     return z !== null && z > SEA + 0.13 && !town.outland.wet(x, y) && free(x, y);
   }

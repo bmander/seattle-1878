@@ -17,6 +17,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
 - [Pike Street, its wharf and the houses up to the university, 1878 to 1881](pike-valley-1878.md)
 - [The Denny School, 1884 to 1902](denny-school.md)
+- [The brick Central School, 1889 to 1902](central-school-1889.md)
 - [Inside the Hotel Denny](hotel-denny.md)
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 - [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
@@ -45,6 +46,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## North of Lake Union
 
 - [Brooklyn, Latona and Ravenna, now the University District](brooklyn.md)
+- [The university campus, 1895 to 1903](university-campus.md)
 
 ## Before the town
 
