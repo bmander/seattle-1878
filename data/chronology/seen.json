@@ -190,5 +190,6 @@
 "LB": {"there": ["LH0011"], "note": "Small houses at the left edge and two sheds at the right are not identified."},
 "LC": {"there": ["LH0012"], "note": "The school with both wings."},
 "LD": {"there": ["LH0012"], "note": "The school with both wings."},
-"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."}
+"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."},
+"KI": {"there": ["FH0038", "LH0002"], "note": "The row is new. The hotel still has scaffolds."}
 }

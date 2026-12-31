@@ -1,0 +1,3 @@
+[
+ {"id": "G-fifth-madison-trees", "name": "Young trees at Fifth and Madison", "kind": "plants", "sort": "street", "at": [[93.4, -234.7, 3.7, 0.9], [88.2, -236.6, 4.3, 1.1], [98.9, -233.5, 4.9, 1.2], [105.4, -233.3, 5.2, 1.5]], "built": [1888.27, 1889.86], "start": 1889.4, "gone": [1893.5, null], "why": "KI of 1889 shows a young tree tied to a white frame at each of these places, one on the walk of Fifth and three on that of Madison.", "guessed": "the year, their kind, and their growth in later years", "sources": ["photograph KI"]}
+]
