@@ -53,4 +53,20 @@ The city did put a stop to it, at least on two streets. Ordinance 27, printed in
 
 ## In the model
 
-The model fills the whole lagoon by 1874, from the houses outward, a guess in `data/first/ground.json`. The papers put Main Street in 1877 and Jackson in 1878. The model does not follow them yet.
+The lagoon fills in the order that the papers give. `sawdust` under `made` in `data/first/ground.json` has a year for each line across it, and `src/first/land.js` turns that into the ground:
+
+| Line | Filled in | Rests on |
+|---|---|---|
+| Mill Street | 1865 | Phelps and the photographs |
+| Half way to Washington | 1873 | the crosswalks of August 1874 |
+| Washington | 1874.6 | a guess between its neighbours, and earlier around the shops |
+| Washington at the creek by the church | end of 1877 | the two papers of December 1877 |
+| Main | end of 1877 | the same |
+| Half way to Jackson | early 1878 | a guess between its neighbours |
+| Jackson | spring of 1878 | the article of June 1878 |
+
+From Main to Jackson the edge of the fill moves south from the summer of 1877 to the spring of 1878. In June 1877 the tide still stands there, east of the point.
+
+A house has made ground from its own first year, and the fill goes on from it. Those years are mostly guesses. Fourteen houses that Glover draws on the last blocks had guesses from 1867 to 1875, when their ground was still marsh or water. Seven by Main Street now come from 1876 on and seven toward Jackson from the spring of 1877 on (`data/chronology/pioneer-square.json`). Their first years are still guesses. They may have stood on posts over the marsh before.
+
+The ground on both sides of South Second, from half a block below Mill nearly to Main, is still at the height of the tide in the model of 1878. That fits the "low space" that the city was still filling in 1883.
