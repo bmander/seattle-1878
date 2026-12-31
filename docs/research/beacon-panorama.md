@@ -1,6 +1,6 @@
 # Beacon Hill · the panorama of 1885
 
-Theodore Peiser took two photographs from one spot on Beacon Hill in about 1885. CG looks at the town and CH at the bay with its trestles. A third picture, BX of the winter of 1883 to 1884, shows the same shore and houses from nearer. The three cameras are solved together, and 30 houses and sheds with them. `src/later/landmarks/beacon-panorama.js` has the models that needed a shape of their own.
+Theodore Peiser took two photographs from one spot on Beacon Hill in about 1885. CG looks at the town and CH at the bay with its trestles. A third picture, BX of the spring of 1884, shows the same shore and houses from nearer. The three cameras are solved together, and 30 houses and sheds with them. `src/later/landmarks/beacon-panorama.js` has the models that needed a shape of their own.
 
 [Open CG](http://127.0.0.1:3000/?photo=CG&split=1), [CH](http://127.0.0.1:3000/?photo=CH&split=1) or [BX](http://127.0.0.1:3000/?photo=BX&split=1) beside the scene.
 

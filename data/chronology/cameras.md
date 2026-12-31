@@ -94,7 +94,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BU · Front Street south from the Belltown ravine | 1882.9 | 1887.5 | 1884.5 | The year is weak. Dorpat gives the middle of the 1880s and links the fill to the grading of First Avenue in 1882 and 1883, or to the work for the horsecars of 1884. The shadows of the rail give a summer evening, near six by the sun. |
 | BV · Denny Hill · the town and Mount Rainier | 1884.6 | 1887.99 | 1886.5 | Prosch’s album has the same picture under the words “Seattle in 1886”. |
 | BW · Ocean Dock from King Street | 1887.4 | 1889.43 | 1888.2 | The library says about 1885, but the picture is later. |
-| BX · Beacon Hill · the railway trestles | 1883.95 | 1884.7 | 1884.15 | Dorpat dates it to the end of December 1883 or, more likely, early 1884. |
+| BX · Beacon Hill · the railway trestles | 1884.23 | 1884.7 | 1884.28 | April by the shadow of an eave, which needs a higher sun than that of the winter. Dorpat dates it to the end of December 1883 or, more likely, early 1884. |
 | BY · Central School tower · north to Queen Anne Hill | 1883.6 | 1887.85 | 1887.5 | Dorpat thinks 1887 most likely. The school burned in April 1888, and the trees are in full leaf. |
 | BZ · Pike Street toward the university | 1883.1 | 1884.9 | 1883.9 | Two captions disagree. Prosch wrote 1883, and the back of the library’s print says 1884. |
 | CA · King Street wharf · the town in 1882 | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |

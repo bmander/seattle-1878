@@ -1,6 +1,6 @@
 # Beacon Hill · the railway trestles, the cove and Twelfth Street, 1882 to 1885
 
-Five photographs look over the cove below Beacon Hill before the maps of the fire insurance reach it. BS and BC are of 1882 and by Carleton Watkins, BX is of the winter of 1883 to 1884, and CG and CH are Peiser's panorama of about 1885. `src/later/landmarks/beacon-railway.js` has the models, `data/later/records/landmarks-beacon-railway.json` the new records XC0001 to XC0006, and `data/later/ground/yards-beacon-railway.json` the ground.
+Five photographs look over the cove below Beacon Hill before the maps of the fire insurance reach it. BS and BC are of 1882 and by Carleton Watkins, BX is of the spring of 1884, and CG and CH are Peiser's panorama of about 1885. `src/later/landmarks/beacon-railway.js` has the models, `data/later/records/landmarks-beacon-railway.json` the new records XC0001 to XC0006, and `data/later/ground/yards-beacon-railway.json` the ground.
 
 [Open BC](http://127.0.0.1:3000/?photo=BC&split=1), [BX](http://127.0.0.1:3000/?photo=BX&split=1), [CG](http://127.0.0.1:3000/?photo=CG&split=1), [CH](http://127.0.0.1:3000/?photo=CH&split=1) or [BS](http://127.0.0.1:3000/?photo=BS&split=1) beside the scene.
 

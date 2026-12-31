@@ -55,7 +55,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | KA | 1902.5 | First Avenue South from Main Street | Nothing. |  |
 | KG | 1903.2 | South Second Street from Yesler Way | An iron fence and a low hedge about the same triangle. See below. |  |
 | FF | 1903.2 | Spokane Avenue and Grant Street on their trestles | Nothing. |  |
-| BX | 1884.2 | Beacon Hill · the railway trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059`, `WC0060`, `WC0061`, `WC0062`, `WC0063` |
+| BX | 1884.3 | Beacon Hill · the railway trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059`, `WC0060`, `WC0061`, `WC0062`, `WC0063` |
 | EG | 1884.6 | The Stetson and Post Block from Marion Street | A shrub and a tree at the house north of the block. They stand north of y = -250. |  |
 | EF | 1884.7 | The Stetson and Post Block | The fir is recorded. Vines climb the block, for which there is no sort. |  |
 | CH | 1885.5 | Beacon Hill · Peiser's panorama, the bay and the trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0064` |

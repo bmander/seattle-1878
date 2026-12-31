@@ -4,7 +4,7 @@ In December 2026 six sessions ran [the sundial](../../sundial.md) over the 213 p
 
 14 are sound, 20 good for the hour only, 19 weak and 160 rejected. Most of those rejected have flat light, no shadow large enough, or a gnomon that the model lacks or has in another shape.
 
-CI had been rejected without a try, so the others were looked at once more, enlarged where the sun was out. BI, BX, CE, CG, CH, EM and X have an answer since then. These seven are not in `data/chronology/cameras.json` yet.
+CI had been rejected without a try, so the others were looked at once more, enlarged where the sun was out. BI, BX, CE, CG, CH, EM and X have an answer since then. The hours of BX, CE, CG, CH and EM are in `data/chronology/cameras.json` now. BI and X are not.
 
 ## Sound
 
@@ -58,7 +58,7 @@ Hours are by the sun, and the bounds hold nine tenths of the tries.
 * **FG** is lettered May 1896. The shadows of the piles are too long for May: three piles by hand and the tool put the sun 34 to 42 degrees high, where it would stand 52 to 62. September 1895 or March 1896 would fit, both after the fill began on July 29, 1895. The record has March 1896 now, with the freight cars that are drawn after this picture.
 * **CI** is lettered 1884. The peak of a gable throws its shadow on the car stable, and gives an evening within some weeks of midsummer. The horsecar in the street began to run in September 1884, so it is the summer of 1885 or 1886, and the record has 1885 now. An earlier reckoning by hand had the same result.
 * **BI** is of George Robinson's panorama from Plummer's hall, with AG, BH and BJ. Paul Dorpat narrows it to July 21 or 22, 1869, the days of William Seward's visit. The shadow of a chimney on its roof puts the sun toward 232 and about 40 high, at 2:33 pm. In July it would stand ten degrees higher, and the end of the shadow would lie some 10 pixels from where it is. The shade under the gable of the same house gives a sun just as low, and so do the round sign and the lintel of AG, which was weighed before BI was tried. So it is April, or late August to the middle of September. The school of August 1870 is not there, which leaves 1869 and the April of 1870. Open.
-* **BX** has the winter of 1883 to 1884 on record. The shadow of an eave needs a sun about 50 degrees high near noon, and from December to the middle of March it stays below 41. Within the span on record that is April or late August 1884. Open.
+* **BX** is of the winter of 1883 to 1884 by Paul Dorpat. The shadow of an eave needs a sun about 50 degrees high near noon, and from December to the middle of March it stays below 41. Within the span of the buildings that is April or late August 1884. The record has April now, and the bounds of the houses and trestles that rest on this picture moved with it.
 * **DZ** is dated June 5, 1889 by the library. The tool does not confirm it and gives no other day. The wall of LK0005 is in the sun right up to its corner bay, under which a June sun should lay a deep shade. Either the date is wrong or the bay of the model stands out too far. Open.
 * **U**, weak, has a sun toward 262, where it never stands between September 23 and December 1, 1884. GV has the same shadow 45 minutes later. Open.
 * **JG** and **JH** have best dates in the winter, and both need a higher sun: JG in spring or late summer, JH in February, March or October.
