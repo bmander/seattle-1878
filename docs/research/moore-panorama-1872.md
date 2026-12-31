@@ -57,7 +57,7 @@ AR has more growth right behind the fence than BO, and its boughs hide a part of
 
 The flue of the cottage throws its shadow on the roof, and so do the sloping boards and the eave of the privy on the walls below them. The dark patch beside the flue had been taken for missing shingles. With the cottage measured again, [the sundial](../sundial.md) says 3:35 pm for BP and 3:42 pm for BO, give or take half an hour, see [the log](sundials/part-1.json). The two may be of one afternoon.
 
-The day is open. The sun stood as high as it does from the middle of July to the middle of August, and late June is not excluded. AR and BO show low water. At that hour the tide was as low on June 24 to 28, July 9 to 13 and July 23 to 27, 1872. X has no shadow that could tell.
+The day is open. The sun stood as high as it does from the middle of July to the middle of August, and late June is not excluded. AR and BO show the tide about two thirds out. In AR 4.5 m of the wharf stand bare. The deck of the model, 2.8 m above high water, makes that a tide of -1.7 m, and a deck of 2 m makes it -2.5 m. How high the deck was is not known, so the picture does not part days that differ by less than half a metre. At 3:40 pm the tide was 56 to 73 percent of the way out on June 24 (-2.67 m), July 9 (-2.27 m), July 23 (-2.18 m) and July 24 (-2.63 m), 1872. On July 11 to 13 and July 25 to 27 it stood within half a metre of the low of that ebb, though hardly lower than on the days before. X has no shadow that could tell.
 
 ## The names
 
