@@ -1,7 +1,8 @@
-"""Denny Hall of the university: its place, its direction and its scale from DL, and four photographs of it.
+"""Denny Hall of the university: its place and height, the camera of DL in its belfry, and four photographs of it.
 
     python3 -m seattle.fits.fit_denny_hall_uw            the hall in DL, and the cameras of LE, LF, LG and LH
-    python3 -m seattle.fits.fit_denny_hall_uw FOLDER     the same, and the entries of the walk
+    python3 -m seattle.fits.fit_denny_hall_uw belfry     the same, and the camera of DL in the walk
+    python3 -m seattle.fits.fit_denny_hall_uw FOLDER     the same, and the entries of the four in the walk
 
 fit_denny_hall.py is about another building, the dining hall of the Hotel Denny.
 
@@ -10,10 +11,18 @@ the building are pixels of the scan of the front (UW Libraries, ac 1300): u from
 v into the building from the front wall of its two ends, z up from the main floor. The model in
 src/later/landmarks/denny-hall.js uses the same.
 
-DL looks south-west from the belfry over the chimneys of the hall itself. The camera of DL is known from the far shores, so
-the chimneys tell how the hall stands and how high the lens was over its main floor. A wider print of the same
-negative (UW seattle 1369) has a chimney more on the left. Its middle is not the middle of DL, and the lens is taken to
-have pointed there.
+The hall still stands. Its place, its direction and its size are those of its outline in OpenStreetMap (way 30861157). The outline is
+75.4 m long over the round ends, where the sheet at an eighth of an inch to the foot would have 77.1.
+
+DL looks south-west from the belfry over the chimneys of the hall itself. fit_brooklyn_1908.py had its camera 20 m too far north-east,
+from a place of the hall that was wrong by 18 m. It also had Lake Union flat, but the walk lowers it by the curve of the earth, 1.7 m
+at the bridge. Here the chimneys hold the camera to the hall, and the shores and the three houses in the atlas of 1908 turn it. The skyline
+and the bridge are left out, since their places came from the old camera. The lens comes out shorter by a fifteenth, and the houses
+of the atlas fall where the picture has them, sideways to 1 to 9 pixels. Their feet come out some 8 pixels low, or 2 m. The ground there
+was perhaps higher then. The bridge was not solved again: its span is some 7 pixels to the left in the walk and its deck stands 1.7 m too high
+over the lake. A wider print of the same negative (UW seattle 1369) has a chimney more on
+the left. DL is a piece of it, and the lens is taken to have pointed at the middle of that print. The height of the main floor
+comes out of this too.
 
 FOLDER holds the scans of the University of Washington as seattle-4600.jpg, uwcampus-1438.jpg, seattle-4599.jpg and
 peiser-3.jpg."""
@@ -25,24 +34,25 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
-from seattle.fits.fit_brooklyn import relief
+from seattle.fits import fit_brooklyn as first
+from seattle.fits.fit_brooklyn_1908 import EDGES, WORDS as OLD
 from seattle.free_camera import entry, project, spread
 from seattle.paths import DATA, PUBLIC
 
 # ---- how the hall stands in the scene
-SHEET = .01804*.92                    # metres to a pixel of the sheet, as in src/later/styles.js
+SHEET = .0178                         # metres to a pixel of the sheet, as in src/later/styles.js
 MIDDLE = 586                          # v of the ridge and of the belfry
 GROUND = -137                         # z of the ground before the front
-BELFRY, TURN = (4648.8, 3706.2), 11.5  # x and y of the belfry, and degrees of the front to the left of the x axis
-FLOOR = 4.1                           # height of the main floor in the scene
+BELFRY, TURN = (4628.9, 3703.5), 12.0  # x and y of the belfry, and degrees of the front to the left of the x axis
+FLOOR = 3.9                           # height of the main floor in the scene
 
 
-def scene(points):
+def scene(points, turn=TURN, floor=FLOOR):
     """Places of the sheet in metres of the scene."""
     u, v, z = np.atleast_2d(np.asarray(points, float)).T*SHEET
     v = v-MIDDLE*SHEET
-    c, s = cos(radians(TURN)), sin(radians(TURN))
-    return np.c_[BELFRY[0]+u*c-v*s, BELFRY[1]+u*s+v*c, FLOOR+z]
+    c, s = cos(radians(turn)), sin(radians(turn))
+    return np.c_[BELFRY[0]+u*c-v*s, BELFRY[1]+u*s+v*c, floor+z]
 
 
 def camera(q):
@@ -51,10 +61,12 @@ def camera(q):
 
 
 # ---- DL. Corners of the chimney tops: the far left, far right, near right and near left of each.
-SIZE_DL, LENS = np.array((850, 549)), np.array((313, 208))
+SIZE_DL, LENS = np.array((850, 549)), np.array((308.6, 207))
 TOPS = [(63.75, 478.75), (158.75, 478), (156.75, 496.75), (58, 497.5), (335.75, 478.75), (430, 478.75), (436.75, 497), (338.75, 497),
         (509.25, 480), (777, 480), (828.75, 515), (535, 517)]
 FINIAL = 249.25
+# The houses of the atlas, and how well their corners are known in pixels, across and up.
+HOUSES = {'farmhouse': (5, 10), 'italianate': (5, 10), 'hipped': (6, 10)}
 
 
 def tops(q):
@@ -65,23 +77,27 @@ def tops(q):
     return np.array(rows+[(u0, v0, high), (u0, v1, high), (u1, v1, high), (u1, v0, high), (-1494, 589, 1026)], float)
 
 
-def from_belfry():
-    """The camera of DL with its lens where the wide print has it, in the scene and then in the sheet."""
+def from_belfry(ground):
+    """The camera of DL, its marks, the turn of the hall and the height of its floor."""
     e = next(p for p in json.loads((DATA/'later/photographs.json').read_text())['photos'] if p['letter'] == 'DL')
-    at, seen = np.array([m['xyz'] for m in e['marks']]), np.array([m['obs'] for m in e['marks']])*SIZE_DL
-    eye, middle = np.array(e['cam']), LENS/SIZE_DL
+    marks = {m['name']: (np.array(m['xyz']), np.array(m['obs'])*SIZE_DL, np.array(next(b for a, b in HOUSES.items() if m['name'].startswith(a))))
+             for m in e['marks'] if m['name'].startswith(tuple(HOUSES))}
+    at, seen, good = (np.array([m[k] for m in marks.values()]) for k in range(3))
+    guess = np.array([(5, 4), (0, 6), (0, 5), (-916, 10), (-840, 10), (730, 15), (912, 15), (1233, 6), (TURN, .6), (FLOOR, .3)])
+    line, pick = first.shores()
+    line[:, 2] -= (line[:, :2]**2).sum(1)/first.BEND
+    first.SIZE = first.SIZE | dict(DL=tuple(2*LENS))  # so that its middle is where the lens points
 
-    def far(q):
-        return np.r_[((project(np.r_[eye+q[4:7], q[:4]], at, SIZE_DL, middle)-seen)/3).ravel(), q[4:7]/[4, 4, 1]]
-    a = least_squares(far, [radians(-174), radians(-5), 0, 1628, 0, 0, 0], x_scale=[.05, .05, .02, 100, 4, 4, 1], loss='soft_l1').x
-    guess = np.array([(5, 4), (0, 6), (0, 5), (-916, 10), (-840, 10), (730, 15), (912, 15), (1233, 6), (a[1], .002)])
-
-    def near(q):
-        d = project(np.r_[q[1:4], q[0], q[12], a[2:4]], tops(q[4:12]), SIZE_DL, middle)-[*TOPS, (FINIAL, 0)]
-        d[-1, 1] = 0
-        return np.r_[d.ravel(), (q[4:]-guess[:, 0])/guess[:, 1]]
-    r = least_squares(near, [3.1, 0, 600, 1450, *guess[:, 0]], x_scale=[.05, 50, 50, 50, *guess[:, 1]])
-    return a, eye+a[4:7], r
+    def misses(q):
+        p = q[:7]
+        near = project(p, scene(tops(q[7:15]), *q[15:]), 2*LENS)-[*TOPS, (FINIAL, 0)]
+        near[-1, 1] = 0
+        shore = [np.nan_to_num(first.crossing(p, line, pick[k], [u for u, _ in row])[1]-[v for _, v in row], nan=60)/2 for k, (row, _) in EDGES.items()]
+        return np.r_[near.ravel(), ((project(p, at, 2*LENS)-seen)/good).ravel(), *shore, (q[7:]-guess[:, 0])/guess[:, 1], p[5]/.02]
+    r = least_squares(misses, [*BELFRY, 29, radians(-170), -.05, 0, 1520, *guess[:, 0]], x_scale=[1, 1, 1, .02, .02, .02, 50, *guess[:, 1]], loss='soft_l1', max_nfev=300)
+    p = r.x[:7]
+    shore = {f'{words} {i+1}': (a, b) for k, (row, words) in EDGES.items() for i, (a, b) in enumerate(zip(first.crossing(p, line, pick[k], [u for u, _ in row])[0], row))}
+    return r, shore | {n: m[:2] for n, m in marks.items()}, misses(r.x)[:26].reshape(-1, 2)
 
 
 # ---- the photographs. 'x' stands for a depth the sheets do not give; it is solved with the camera.
@@ -170,32 +186,36 @@ def write(found, folder):
             im.thumbnail((248, 170))
             im.save(PUBLIC/f'survey/thumb/{n}.jpg', quality=78)
         rows.append(q)
+    save({q['letter']: q for q in rows})
+
+
+def save(rows):
     path = DATA/'later/photographs.json'
-    photos = [q for q in json.loads(path.read_text())['photos'] if q['letter'] not in WORDS]+rows
+    photos = json.loads(path.read_text())['photos']
+    old = {q['letter'] for q in photos}
+    photos = [rows.get(q['letter'], q) for q in photos]+[q for n, q in rows.items() if n not in old]
     path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in photos)+'\n]}\n')
-    print({r['letter']: r['rms'] for r in rows}, 'errors at 900 wide')
+    print({n: q['rms'] for n, q in rows.items()}, 'errors at 900 wide')
 
 
 def main():
-    ground = relief()
-    a, eye, r = from_belfry()
-    q, sd = r.x, spread(r)
-    turn = degrees(a[0]-q[0]) % 360
-    print(f'DL stands {np.round(eye, 1).tolist()}. In the hall it stands {np.round(q[1:4]).tolist()} +- {np.round(sd[1:4]).tolist()} of the sheet, {np.sqrt(np.mean(r.fun[:26]**2)):.1f} px')
-    print(f'The front is turned by {turn:.1f} degrees +- {degrees(sd[0]):.1f}')
-    here = q[1]*SHEET, (q[2]-MIDDLE)*SHEET
-    c, s = cos(radians(turn)), sin(radians(turn))
-    print(f'The belfry stands {eye[0]-here[0]*c+here[1]*s:.1f}, {eye[1]-here[0]*s-here[1]*c:.1f}')
-    g = ground(*BELFRY)
-    print(f'The ground of the walk there is {g:.1f} high, so a pixel of the sheet is {(eye[2]-g)/(q[3]-GROUND):.5f} m, and with an error of 1.4 m in these heights {1.4/(q[3]-GROUND):.5f} more or less')
+    ground = first.relief()
+    r, marks, near = from_belfry(ground)
+    sd, p = spread(r), r.x[:7]
+    print('DL', p.round(3).tolist(), '+-', sd[:3].round(1).tolist(), f'the chimneys are {np.sqrt(np.mean(near**2)):.1f} px off')
+    for name, (at, pixel) in marks.items():
+        print('  ', name, (project(p, at, 2*LENS)[0]-pixel).round(1).tolist())
+    print(f'The hall is turned by {r.x[15]:.1f} degrees +- {sd[15]:.1f}, its floor is {r.x[16]:.1f} high +- {sd[16]:.1f}, and the ground of the walk there {ground(*BELFRY):.1f}')
     found = {n: solve(n) for n in PHOTOS}
     for n, (t, d, at, px) in found.items():
         eye = camera(t.x[:7])
         print(n, eye.round(3).tolist(), f'{np.sqrt(np.mean(d**2)):.1f} px, {eye[2]-ground(*eye[:2]):.1f} m over the ground', dict(zip(PHOTOS[n]['free'], t.x[7:].round().tolist())))
-    return found
+    return found, (p, marks)
 
 
 if __name__ == '__main__':
-    found = main()
-    if sys.argv[1:]:
+    found, (p, marks) = main()
+    if sys.argv[1:] == ['belfry']:
+        save(dict(DL=entry('DL', p, marks, size=tuple(SIZE_DL.tolist()), source=first.ARTICLE, first=-1101, centre=tuple(LENS/SIZE_DL), **OLD['DL']) | dict(size=SIZE_DL.tolist())))
+    elif sys.argv[1:]:
         write(found, Path(sys.argv[1]))

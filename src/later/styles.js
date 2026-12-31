@@ -80,7 +80,7 @@ const w = (w, h, sill, head, group, gap, casing, deep, across, up, hood, kind = 
   ({ w, h, sill, head, group, gap, casing, deep, across, up, hood, kind });
 // Metres to a pixel of the scan of the front elevation of Denny Hall. landmarks/denny-hall.js has
 // all its lengths in these pixels.
-export const SHEET = 0.01804;
+export const SHEET = 0.0178;
 const hall = (wide, high, sill, head, across, up, kind = 6) => w(wide * SHEET, high * SHEET, sill * SHEET, head, 1, 0, 0, 0.24, across, up, 0, kind);
 export const WINDOWS = {
   none: w(0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0),
