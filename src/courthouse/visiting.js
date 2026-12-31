@@ -1,5 +1,5 @@
 import { when } from "../time.js";
-import { angle, FLOOR, outside } from "./courtPlan.js";
+import { angle, FLOOR, outside, SITE } from "./courtPlan.js";
 import { courtFloors, distance, within } from "./courtFloors.js";
 import { courtModel } from "./courtModel.js";
 import { cover, exists, spots, stands as open } from "./darkDoor.js";
@@ -30,10 +30,13 @@ export function visiting({ viewer, pose, reducedMotion, api, dark = cover(viewer
     // Called every frame. Tells whether the picture has changed.
     step(dt, now) {
       const its = exists(when.now), far = distance(pose.x, pose.y, pose.z), here = its && !pose.photo;
-      if (model) model.group.visible = here && far < SEEN && model.ready;
-      dark.visible = its && !model?.group.visible;
+      // From the street the halls must not show before the walls around them.
+      const walled = within(pose.x, pose.y, pose.z) || !!viewer.later?.drawn(SITE.record), was = model?.group.visible;
+      if (model) model.group.visible = here && far < SEEN && model.ready && walled;
+      dark.visible = its && walled && !model?.group.visible;
       near = here && far < CLOSE;
       if (!here || far > BUILD) return false;
+      if (model && model.group.visible !== was) return true;
       model ??= courtModel(viewer.scene);
       if (model.grow()) {
         if (model.ready) model.show(clock);

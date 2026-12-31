@@ -2,6 +2,7 @@
 // there in all years, and a train that one can drive. Until somebody comes near only their doors are
 // here, and what is within is not even fetched. See expect() in workplaces.js.
 import { distance as toCourt } from "../courthouse/courtFloors.js";
+import { SITE as COURT } from "../courthouse/courtPlan.js";
 import { cover as sheets, exists as courtExists, spots as climbs, stands as courtStands } from "../courthouse/darkDoor.js";
 import { distance as toExchange } from "../exchange/exchangeFloors.js";
 import { stands as exchangeStands, stations as chairs } from "../exchange/exchangePlan.js";
@@ -25,10 +26,11 @@ const ROOM = 160; // the same for the house with the tower, the gallery of Sammi
 const LEANS = 130; // and that for a bicycle, in the years in which it is all that is there
 
 export function doors(driver) {
-  const { viewer: { scene }, pose } = driver;
+  const { viewer, pose } = driver, { scene } = viewer;
   const near = (stands, distance, reach = NEAR) => () => (stands(when.now) || stands(when.goal)) && distance(pose.x, pose.y, pose.z) < reach;
   const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene);
-  const show = (dark, stands) => () => (dark.visible = stands(when.now));
+  // Tells whether the picture has changed.
+  const show = (dark, stands) => () => dark.visible !== (dark.visible = stands(when.now));
   return [
     {
       name: "powerhouse", has: (id) => stations.some((s) => s.id === id),
@@ -68,7 +70,8 @@ export function doors(driver) {
     },
     {
       name: "courthouse", has: (id) => Object.hasOwn(climbs, id),
-      needed: near(courtStands, toCourt, ROOM), meanwhile: show(courts, courtExists),
+      needed: near(courtStands, toCourt, ROOM), // Its sheets are high up against the sky, so they wait for the walls.
+      meanwhile: show(courts, (year) => courtExists(year) && (viewer.later?.drawn(COURT.record) ?? true)),
       load: () => import("../courthouse/visiting.js"), make: ({ visiting }) => ({ courthouse: visiting({ ...driver, dark: courts }) }),
     },
     {
