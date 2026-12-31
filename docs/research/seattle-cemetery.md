@@ -41,5 +41,5 @@ The register names 29 Chinese dead only as Chinese. Eight lay in lot 15, in the 
 - **Names.** The markers are blank.
 - **The Indian graves.** Sherwood writes: “It is said that a few forgotten Indian graves remained until the 1930 regrade.” No source says where.
 - **The new city cemetery, Washelli**, on what is now Volunteer Park. In November 1884 a little more than two acres of it were cleared and in use. The graves went on to Lake View by 1887. Where the plot lay is not known. `data/later/ground/cleared.json` has its years.
-- **Lake View**, the ground of the Masons from 1872. Only its outline of today is known here, and the scene draws no graves on it.
+- **Lake View**, the ground of the Masons from 1872. Only its outline of today is known here. The graves that the scene draws on it are guesses, as `docs/research/capitol-hill-1899.md` says.
 - **The burying grounds before 1864.** Junius Rochester [tells of graves](https://www.postalley.org/2022/02/20/where-the-bodies-are-buried-seattles-historic-cemeteries) on the east side of Maynard’s Point in 1855, and of others that may have been near the White Church. Their places are not known well enough to draw.

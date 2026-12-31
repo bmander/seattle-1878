@@ -18,6 +18,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   straight beam so high from point to point, its middle at `level`.
 - A street of earth has grass at its sides. `bare` says that a photograph shows none.
   along the line, and `paint` can be grey. `board` is the width of a board and `gap` the space beside it.
+- `yards-capitol-hill-1899.json`: the bare ground of the two reservoirs, the open part of Lake View Cemetery, the firs at
+  its gravel pit and the wood beside the high reservoir, after photographs by Wilse of September 1899.
 - `yards-pike.json`: the trees and the poles about Pike in photographs CI and CP, and the yard of
   Yesler's College in CO, with its bridge on the map of 1884.
 - `yards-third-avenue-1903.json`: the trees, the poles and the open lots along Third Avenue in photograph CY. Written by
