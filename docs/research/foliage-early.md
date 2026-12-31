@@ -28,10 +28,10 @@ against the picture. The last column names the records.
 | AD | 1872.3 | Nothing grows. It looks past the place of the bare tree of AH | end of WA0047 |
 | AJ | 1872.5 | Nothing grows | end of WA0047 |
 | P | 1872.5 | Brush and firs on the hill, crowns behind the Occidental that no foot fixes | nothing to record |
-| X | 1872.5 | The slope below the university is open grass. Forest behind the campus, burnt trunks, yards at Pike | WA0001 to WA0006, WA0016, WA0017, WA0034, WA0036 |
+| X | 1872.5 | The slope below the university is open grass. Forest behind the campus, burnt trunks, yards at Pike | WA0001, WA0002, WA0004 to WA0006, WA0016, WA0017, WA0034, WA0036 |
 | BP | 1872.7 | The southern half of the same view: gardens on Second, a cottage garden | WA0006 to WA0011, WA0016 |
-| BO | 1872.7 | Bushes and trees on the brow of the bluff | WA0010, WA0012, WA0014, WA0015 |
-| AR | 1872.7 | The bluff again, with young firs behind the pickets | WA0012 to WA0015 |
+| BO | 1872.7 | Bushes behind the pickets and trees on the brow of the bluff | WA0010, WA0012, WA0014, WA0015, WA0083 |
+| AR | 1872.7 | The bluff again, with more growth behind the pickets than BO, and the gardens south of Union | WA0012 to WA0015, WA0083, WA0084 |
 | AB | 1872.8 | Young firs at the fence below the hall, a dark row of firs on the bank, low brush on the slope | WA0065, WA0066, end of WA0033 |
 | BL | 1873.0 | Two dark firs, a light tree and shrubs below the hall, forest behind | WA0031, WA0061 to WA0064, WA0077, WA0078, end of WA0033 and WA0034 |
 | AP | 1873.1 | A bare tree, a leafy one and a staked sapling at the hospital. The yard before it is open | WA0050 to WA0053 |

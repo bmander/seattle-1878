@@ -7,6 +7,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## Denny Hill and the north
 
 - [Looking south from Denny Hill](denny-hill-south.md)
+- [The panorama from the Moore house, about 1872](moore-panorama-1872.md)
 - [Third Avenue from Denny Hill, 1903](third-avenue-1903.md)
 - [Judkins's panorama from Denny Hill, autumn 1884](judkins-panorama.md)
 - [Pike, Union and Third in Judkins's panorama, autumn 1884](judkins-1884.md)
