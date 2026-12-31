@@ -15,7 +15,8 @@ export const coach = { kind: "coach", length: 10.4, gap: 0.7, trucks: [-3.2, 3.2
 
 // Lengths in metres, weights in kilograms. A brake holds by its share of the weight
 // that it bears on. look is the build that engineModel.js draws, s forward from the
-// rear coupler and z up from the rail. cloth is the cover of the rule book.
+// rear coupler and z up from the rail. cloth is the cover of the rule book. day is where a link to her goes
+// if she is not there at the date of the walk.
 export const engines = [
   {
     key: "bode",
@@ -23,7 +24,7 @@ export const engines = [
     maker: "Baldwin Locomotive Works, Philadelphia",
     works: "No. 3603, May 1874",
     type: "0-6-0 saddle tank",
-    line: "lake", front: 1253, limits: [2.5, 1898],
+    line: "lake", day: "1877-10-18", front: 1759.25, way: -1, limits: [2.5, 1898], cold: true, byHand: true, // on Pike, at the foot of Denny Hill, looking home
     wet: [[1326, 1581, 0.09]], // dew under the firs, on the climb to Fifth
     bore: 8 * inch, stroke: 12 * inch, drivers: 15 * inch, // 30 inch wheels
     mass: 9600, adhesive: 9600, braked: 9600, length: 5.5,
@@ -33,7 +34,7 @@ export const engines = [
       { kind: "pump", name: "Left pump", key: "J", stroke: 0.24 },
     ],
     brake: "Hand lever to the driving wheels", lever: true, tip: 2.4,
-    cars: { ...coalCar, count: 6, mass: 1400, tare: 800, load: true },
+    cars: { ...coalCar, count: 6, mass: 1400, tare: 800, load: false },
     whistle: { pitch: 622, bore: 0.8 }, bell: 1120,
     ends: ["the landing on Lake Union", "the head of the incline at Front Street"],
     cloth: "#4b1d14",

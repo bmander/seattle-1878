@@ -613,45 +613,27 @@ def stage(t, f):
             f.box(BOARD if (j+(l > face)) % 2 else SEAM, middle, l, floor+j*.32, long, .07, .3)
     for s in (first-.2, last+.2):
         f.box(BOARD, s, (face+back)/2, floor, .07, back-face, brim-floor)
-    # The coal, heaped toward the scow.
-    n = 14
-    crest = [4.05+.28*sin(i*1.7)+.12*sin(i*4.1) for i in range(n+1)]
-    for i in range(n):
-        s, w = (first-.15+(last-first+.3)*k/n for k in (i, i+1))
-        ridge = back-1.1
-        f.face(DARK, (s, face+.04, crest[i]-.5), (w, face+.04, crest[i+1]-.5), (w, ridge, crest[i+1]+.35), (s, ridge, crest[i]+.35))
-        f.face(DARK, (s, ridge, crest[i]+.35), (w, ridge, crest[i+1]+.35), (w, back-.04, crest[i+1]), (s, back-.04, crest[i]))
-    # Gates, with their chutes drawn up out of the way of the engine.
+    # Gates. The coal and the chutes move, and src/lakeline/lineModel.js draws them.
     gates = 6
     for i in range(gates):
         s = middle+(i-(gates-1)/2)*4.25
         f.box(DARK, s, face-.06, floor+.02, .9, .07, .62)
-        for k in (-.4, .4):
-            f.face(BOARD, (s+k, face-.08, floor), (s+k, face-.08, floor+.3), (s+k, face-.62, floor+1.25), (s+k, face-.75, floor+1.05))
-        f.face(BOARD, (s-.4, face-.08, floor), (s+.4, face-.08, floor), (s+.4, face-.75, floor+1.05), (s-.4, face-.75, floor+1.05))
 
 
 def scow(f):
-    """A scow of coal beside the landing, and the derrick that lifts it into the bin."""
+    """A scow beside the landing, and the mast of the derrick that lifts the coal into the bin. The coal,
+    the boom and the tub move, and src/lakeline/lineModel.js draws them."""
     l, mid, long, wide, water = DECK[1]+3.7, 22, 21, 6, -.4
     f.box(DARK, mid, l, water-.5, long, wide, 1.2, SEAM)
     for side in (-1, 1):
         f.box(BOARD, mid, l+side*(wide/2-.5), water+.7, long-3, .12, .8)
         f.box(BOARD, mid+side*(long/2-1.5), l, water+.7, .12, wide-1, .8)
-    ring = [(mid+(long/2-1.7)*cos(i*pi/6)*(1.12 if i % 3 else 1), l+(wide/2-.65)*sin(i*pi/6)) for i in range(12)]
-    for i in range(12):
-        f.face(DARK, (*ring[i-1], water+1.2), (*ring[i], water+1.2), (mid, l, water+2.5))
-    # A mast on the landing, its boom, guys and the tub.
+    # A mast on the landing, and its guys.
     s, foot = 36, DECK[1]-.7
     f.rod(DARK, (s, foot, 0), (s, foot, 9.2), .19, .14, 7)
-    tip = s-7.5, l-1.2, 7.4
-    f.rod(DARK, (s, foot, 1.1), tip, .13, .09, 6)
-    f.rope((s, foot, 9), tip)
     # A stiff leg and one guy, for a guy on the other side would hang across the tracks.
     f.rod(DARK, (s, foot, 6.2), (s+4.6, foot, 0), .12, None, 6)
     f.rope((s, foot, 9), (s+17, DECK[1]-.3, .1))
-    f.rope(tip, (tip[0], tip[1], 3.1))
-    f.box(DARK, tip[0], tip[1], 2.3, .9, .9, .75)
 
 
 def hoist(t, line):

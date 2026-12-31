@@ -10,6 +10,7 @@
 import { missed } from "./spare.js";
 
 const order = [
+  { name: "lakeline" }, // before the railway, since its keys come first on foot
   { name: "railway", ride: true },
   { name: "rails", ride: true },
   { name: "tramway", ride: true },

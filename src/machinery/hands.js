@@ -126,10 +126,11 @@ export function putTip(tip, x, y, [w, h]) {
 
 // Hands on the things themselves: point, press, pull. model() tells what is within
 // reach just now, {grabs, hot}, or null when nobody stands at the controls.
-// point, if it is there, is told the name of what the hand has come to, or null.
-export function hands({ viewer, canvas, model, control, work, pull, invalidate, point, far = 2.6 }) {
+// point, if it is there, is told the name of what the hand has come to, or null. tell(c), if it is there, gives
+// [state, what a hand does with it], and nudge(c, back) moves a slide that is only touched.
+export function hands({ viewer, canvas, model, control, work, pull, invalidate, point, tell, nudge, far = 2.6 }) {
   const ray = new T.Raycaster();
-  let drag = null, hover = null, own = null, tipSize = [0, 0];
+  let drag = null, hover = null, own = null, told = "", tipSize = [0, 0];
   function reachFor(e) {
     cast(ray, e, canvas, viewer.camera);
     ray.near = 0;
@@ -155,11 +156,16 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
     tip.hidden = !grab;
     canvas.style.cursor = grab ? "pointer" : "";
     if (!grab || !e) return;
-    if (other) {
+    const words = tell?.(control(grab.name)), now = words?.join(" ") ?? "";
+    if (words && (other || now !== told)) {
+      tip.replaceChildren(make("b", { textContent: control(grab.name).name }), make("span", { textContent: words[0] ? " " + words[0] : "" }), make("small", { textContent: words[1] }));
+      tipSize = [tip.offsetWidth, tip.offsetHeight];
+    } else if (other) {
       const c = control(grab.name);
       tip.replaceChildren(make("b", { textContent: c.name }), ...(c.keys.length ? [" ", make("kbd", { textContent: c.keys.join(" ") })] : []), make("span", { textContent: ["slide", "dial"].includes(c.kind) ? " drag" : "" }), make("small", { textContent: c.does }));
       tipSize = [tip.offsetWidth, tip.offsetHeight];
     }
+    told = now;
     const [x, y] = pointed(e);
     putTip(tip, x + 16, y - tipSize[1] - 14, tipSize);
   }
@@ -185,6 +191,7 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
       drag.way += Math.abs(dx) + Math.abs(dy);
       drag.x = e.clientX;
       drag.y = e.clientY;
+      if (hover && tell?.(drag.c)) tipFor(hover, e);
     } else if (!drag && !e.buttons && e.pointerType !== "touch") tipFor(reachFor(e), e);
   }, true);
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
@@ -193,6 +200,7 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
       mine(e);
       if (drag.c.kind === "hold" && model()) work(drag.c.id, false);
       // A dial that is only touched goes on by one step.
+      if (nudge && drag.c.kind === "slide" && type === "pointerup" && drag.way < 5 && model()) nudge(drag.c, e.shiftKey);
       if (drag.c.kind === "dial" && type === "pointerup" && drag.way < 5 && model()) work(drag.c.id, 1);
       if (e.pointerType === "touch") tipFor(null);
       drag = null;
@@ -200,6 +208,7 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
   canvas.addEventListener("pointerleave", () => model() && !drag && tipFor(null));
   return {
     get busy() { return !!drag; },
+    get at() { return hover?.name ?? null; },
     let() { drag = null; tipFor(null); },
   };
 }

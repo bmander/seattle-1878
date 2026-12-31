@@ -8,7 +8,7 @@ import { lives } from "../lives.js";
 import { wrap } from "../maths.js";
 import { missed, spare, whole } from "../spare.js";
 import { kingStreet } from "../rails/kingStreet.js";
-import { evening, when } from "../time.js";
+import { evening, hauls, when } from "../time.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
 import { thrown } from "../rails/words.js";
@@ -64,10 +64,11 @@ function lakeTrain(scene, all, material, place, height, spec) {
     return car;
   });
   yard.reset(loco);
+  if (spec.cold) loco.chill();
   const works = yardModel(yard, material);
   // Not among the trains, since the tracks were there longer than these.
   scene.add(works.group);
-  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
+  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, man: null, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works, get gone() { return !hauls(when.now); } };
   train.model.group.userData.train = train;
   all.add(train.model.group);
   let fine = null, fineHeap = null, clock = 0;
@@ -124,9 +125,10 @@ function lakeTrain(scene, all, material, place, height, spec) {
   put();
   return {
     list: [train], put, bounds,
-    // Back to where she stood at first.
+    // Made good on the spot where she stands.
     restart(_, time) {
-      loco.reset();
+      loco.mend();
+      yard.relay();
       put(train, time);
       works.show(time, 1);
     },
@@ -150,25 +152,36 @@ function lakeTrain(scene, all, material, place, height, spec) {
       }
       return changed;
     },
-    show(on, rails) { works.group.visible = rails && lives.alive(lives.number("rails:pike")); return false; },
+    // She and her cars go when the line closes. The rails stay for a while.
+    show(on, rails) {
+      const { group } = train.model, runs = on && !train.gone, changed = group.visible !== runs;
+      group.visible = runs;
+      for (const car of cars) car.visible = runs;
+      works.group.visible = rails && lives.alive(lives.number("rails:pike"));
+      return changed;
+    },
     reach(x, y) {
+      if (train.gone) return null;
       const sw = works.within(x, y, 2.4);
       return sw ? { far: 0, text: `Throw the switch for the ${yard.to(sw, 1 - sw.set)}`, act: () => thrown(yard.throw(sw), "the " + yard.to(sw)) } : null;
     },
     fills(x, y, z) {
       const inside = (p) => hypot(p[0] - x, p[1] - y) < 1.25 && Math.abs(p[2] - (z ?? p[2])) < 3;
-      return train.loose.some(inside) || train.points.some(inside);
+      return !train.gone && (train.loose.some(inside) || train.points.some(inside));
     },
     nearest(x, y) {
-      train.far = train.points.reduce((d, p) => min(d, hypot(p[0] - x, p[1] - y)), Infinity);
+      train.far = train.gone ? Infinity : train.points.reduce((d, p) => min(d, hypot(p[0] - x, p[1] - y)), Infinity);
       return { train, far: train.far };
     },
     take: () => yard.take().map((event) => [...event, train]),
     step(dt, time) {
+      if (train.gone) return false;
       let moved = yard.step(dt);
       if (works.show(time, dt)) moved = true;
       clock -= dt;
-      if (train.aboard || loco.busy) {
+      // A hired engineer, see src/lakeline/engineman.js. He touches nothing before there is steam.
+      if (!loco.firingUp) train.man?.step(dt);
+      if (train.aboard || train.man || loco.busy) {
         if (clock <= 0) {
           clock = 0.4;
           bounds();
@@ -176,6 +189,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
           train.trestle = !Number.isFinite(ground) || ground < z - 1.3 ? 1 : 0;
         }
         loco.step(dt);
+        if (train.man && !train.aboard) loco.supply(dt);
         moved = true;
       }
       if (moved) put(train, time, dt);
@@ -222,9 +236,9 @@ export function trains(scene, place, height, { ready = async () => {} } = {}) {
     here: () => evening(when.now),
     // Whether any of it shows now. The tracks and what belongs to them were there longer.
     show(on, rails) {
-      const changed = all.visible !== on;
+      let changed = all.visible !== on;
       all.visible = on;
-      for (const road of roads) road.show(on, rails);
+      for (const road of roads) if (road.show(on, rails)) changed = true;
       return changed;
     },
     // What a hand can reach from here, see src/rails/shunting.js.

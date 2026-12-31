@@ -49,7 +49,7 @@ Tracks are records with a line, a gauge and a span of time. Two tracks are joine
 
 The network of a date is made when somebody comes within 420 m of a rail, and given up beyond 900 m. From then on the fleet asks it where its cars are. From afar an engine is the one of the fleet, and within 130 m she is drawn bolt by bolt.
 
-The *Bode* has the railway to Lake Union to herself, with yards of her own that also fill and empty cars, see `src/engines/yard.js`.
+The *Bode* has the railway to Lake Union to herself, with yards of her own where cars are filled and emptied, see `src/engines/yard.js` and [The lake railway](lake-line.md).
 
 ## Checks
 

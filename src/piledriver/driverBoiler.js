@@ -1,3 +1,4 @@
+import { tin } from "../machinery/firewood.js";
 import { chance } from "../maths.js";
 import { stick } from "../machinery/things.js";
 import { flange, globe, handWheel, nuts, roundOf } from "../mill/millParts.js";
@@ -198,9 +199,7 @@ export const valveWheel = (at, axis, size) => { const b = shop(at); b.open = 7; 
 export const whistlePull = () => { const b = shop(PULL); b.open = 7; return b.turned("walnut", [PULL[0], PULL[1], 1.38], [PULL[0], PULL[1], 1.51], [[0, 0.01], [0.2, 0.021], [0.7, 0.021], [1, 0.01]], 10, 1); };
 // A tin of matches on the shelf by the kettle.
 export function matches() {
-  const [a, l, z] = MATCHES, b = shop(MATCHES);
+  const b = shop(MATCHES);
   b.open = 7;
-  b.block("red", [a - 0.045, a + 0.045], [l - 0.028, l + 0.028], [z, z + 0.045], 0.004).box("cream", [a - 0.03, a + 0.03], [l - 0.0285, l - 0.028], [z + 0.01, z + 0.036]);
-  for (let i = 0; i < 4; i++) b.rod("ash", [a - 0.025 + 0.016 * i, l + 0.01, z + 0.03], [a - 0.03 + 0.02 * i, l + 0.006 * i, z + 0.075], 0.0022, 0.0022, 4).ball("red", [a - 0.03 + 0.02 * i, l + 0.006 * i, z + 0.076], 0.004, 5);
-  return b;
+  return tin(b, MATCHES);
 }
