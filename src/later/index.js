@@ -382,6 +382,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     update, settled, left, pick, extend, group, records, ready, stats, built,
     faces: shellOf,
     byId: (id) => byId.get(id)?.r,
+    // Whether a building stands in the picture by now.
+    drawn: (id) => !!byId.get(id)?.chunk?.alive,
     // The same object each time, by which the outlines and the panel know the building again.
     site(id) {
       if (!sites.has(id) && byId.has(id)) sites.set(id, siteOf(byId.get(id).r));

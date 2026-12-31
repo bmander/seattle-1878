@@ -156,6 +156,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [Columbia Street from the Hinckley Block, 1890](columbia-street-1890.md)
 - [The Ocean Dock, the City Dock and the wharves, 1882 and 1888](ocean-dock.md)
 - [The new docks and the rebuilt town, 1890](new-docks-1890.md)
+- [Inside the King County Court House, 1891](king-county-court-house.md)
 - [The streets below the court house, 1891](court-house-view.md)
 - [Seventh Street down to Fifth, 1891](court-house-hill.md)
 - [The Yesler mansion, its garden and the hill behind it, about 1893](yesler-mansion.md)
