@@ -1,0 +1,4 @@
+{"note": "Two suns fit, and the tool prints their mean. The right one is that of 12:46 pm, as the shadow of the pole at the right bears 190 to 193.",
+ "piece": [1000, 3000, 2400, 4000],
+ "shade": [{"on": "ground", "at": [[1350, 3775], [1620, 3730], [1610, 3800], [1590, 3860], [1650, 3980], [1350, 3980]]}],
+ "sun": [{"on": "ground", "at": [[1740, 3690], [1900, 3690], [1900, 3960], [1800, 3960], [1740, 3880], [1700, 3850], [1700, 3800]]}, {"on": "ground", "at": [[1480, 3590], [1700, 3560], [1700, 3660], [1440, 3690]]}]}

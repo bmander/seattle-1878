@@ -32,16 +32,21 @@ Paint both sides of an edge of a shade, close to it but not on it. An edge that 
 
 From each spot the gnomon covers a part of the sky. The sun stood in it for a spot in the shade, and outside of it for a spot in the sun. The tool lays out the strokes and the gnomon 48 times with small errors and counts where the sun can be. `hour` and `days` hold two thirds of these tries, `at most` and `most` nine tenths. Hours are by the sun, with noon when it stands highest. The sun has every height twice a year, so there are two spans of days. Leaves, snow, buildings and the bounds in `taken` have to tell which.
 
+`OR AS WELL` names another sun that explains the strokes as well, or nearly. Then an edge is missing that tells the two apart, and a shadow that was not painted may do it.
+
 Look at the picture before believing the numbers: strokes, the shades of the model on the scan, these shades alone, and the sky with the hours across and the seasons up. The lines below the answer say how much of each stroke agrees and what comes out without it. If one stroke alone moves the answer far, look at it again.
 
 ## What it can and cannot tell
 
-`node test/check-sundial.mjs` shades a house and a post under five suns and finds each within 1.5 degrees of declination and nine minutes, as the shape is exact there. In a photograph the errors of the model are larger than those of the strokes. The three that have strokes were painted by somebody who knew the answer from [earlier work](research/belltown-1884.md), so they show that the tool can reach it, and are no proof that it would have found it alone.
+`node test/check-sundial.mjs` shades a house and a post under five suns and finds each within 1.5 degrees of declination and nine minutes, as the shape is exact there. In a photograph the errors of the model are larger than those of the strokes. The strokes of BE, BU and JD were painted by somebody who knew the answer from [earlier work](research/belltown-1884.md), so they show that the tool can reach it, and are no proof that it would have found it alone.
 
 | | Strokes say | `cameras.json` says | |
 |---|---|---|---|
 | BE | 1:38 to 2:28 pm, September 22 to November 6 | 1:48 pm, end of September | Agrees, near the edge. The shade of an eave 300 m away is only 20 pixels high |
 | BU | 4:46 to 5:38 pm, May 7 to August 5 | 5:48 pm, early July | Ten minutes apart, and open. The walk is seen so flatly that a slope of one part in a hundred moves the hour by some seven minutes |
+| EO | 11:50 am to 12:06 pm, November 23 to January 18 | noon, middle of December | Found by the sundial. The strokes were painted before it was run, and a reckoning by hand from the same camera and model agrees |
 | JD | 2:18 to 4:06 pm, April 27 to August 15 | 3:39 pm, early August | Agrees. Which day it is depends on which edges of the porch one trusts, see the `note` in its file |
 
-The hour is thus good to about half an hour. The day is good to some weeks at best, and near midsummer, when the height of the sun hardly changes, to two months.
+All other photographs were gone through in December 2026, see [the results](research/sundials/README.md): 12 answers are sound and 15 good for the hour. Of the photographs with a day on record that could be tested, one fits, one misses by a week and two fail, both where the model or its slope is wrong.
+
+The hour is thus good to about half an hour, and to ten minutes where a building stands close, as in EO. The day is good to some weeks at best, and near midsummer and midwinter, when the height of the sun hardly changes, to two months.

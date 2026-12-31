@@ -1,0 +1,244 @@
+{
+ "BK": {
+  "verdict": "rejected",
+  "why": "Snow and an overcast sky, no shadows."
+ },
+ "BM": {
+  "verdict": "rejected",
+  "why": "The sun is out, but nothing in the model throws a readable shadow on a modelled face. The arch of evergreens, the flags and the people are not in the model, and the ground before them is rough. The day named for it, 4 July 1868, can thus not be tested."
+ },
+ "BN": {
+  "verdict": "rejected",
+  "why": "Only the thin shadow of a man and of poles that the frame cuts off. The bearing would rest on some 6 pixels of ground seen flatly, and the fronts on the street lie in shade."
+ },
+ "BQ": {
+  "verdict": "sound",
+  "hour": 13.57,
+  "hours": [
+   13.4,
+   13.73
+  ],
+  "days": "Feb 22 to Mar 10 or Oct 2 to Oct 18",
+  "dec": [
+   -11,
+   -4.4
+  ],
+  "agrees": 0.96,
+  "first": null,
+  "shadows": "The porch roof, its brackets and its corner on the two walls behind it, 35 m away. The height of the edge on both walls tells how high the sun was, and the slanting edges by the corner its bearing.",
+  "against": "Fits. The trees are bare, so late February or early March, and of the years allowed 1888 is nearest to the best date of 1888.1: 1888.15 to 1888.18. Those of 1886 and 1887 are not ruled out.",
+  "note": "Without any one stroke the hour moves by at most four minutes. The front wall alone gives 1:26 to 2:30 pm and Feb 15 to Mar 26. The narrow stroke of shade by the corner post (shade 3) agrees by half only."
+ },
+ "BR": {
+  "verdict": "rejected",
+  "why": "Sharp and in leaf, but no clear edge of the shadow of a modelled thing on a face. The insides of the porches are blurred."
+ },
+ "BV": {
+  "verdict": "rejected",
+  "why": "Haze, and the houses are too far away."
+ },
+ "BW": {
+  "verdict": "rejected",
+  "why": "Cloudy, no shadows with edges."
+ },
+ "BX": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "BY": {
+  "verdict": "rejected",
+  "why": "Soft light, no hard shadows on the near houses."
+ },
+ "BZ": {
+  "verdict": "weak",
+  "hour": 15.57,
+  "hours": [
+   14.87,
+   16.23
+  ],
+  "days": "Feb 21 to Mar 29 or Sep 14 to Oct 20",
+  "dec": [
+   -11.4,
+   2.9
+  ],
+  "agrees": 0.9,
+  "first": null,
+  "shadows": "The roofs of two porches on the walls behind them, 95 to 130 m away. The shadows are 10 to 17 pixels high.",
+  "against": "Compatible with 1883.1 to 1884.6, and does not choose between the two captions.",
+  "note": "Without shade 0 it is 4:07 pm. Two strokes under the arches agree by 50 and 58% only, as the brackets of the model are simpler than the real ones."
+ },
+ "CA": {
+  "verdict": "rejected",
+  "why": "Cloudy, no shadows with edges."
+ },
+ "CB": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CC": {
+  "verdict": "rejected",
+  "why": "Overcast."
+ },
+ "CD": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CE": {
+  "verdict": "rejected",
+  "why": "The sun is out, but the eaves throw no shadow wide enough to measure. Only the facing of the walls differs, which gives no hour."
+ },
+ "CF": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CG": {
+  "verdict": "rejected",
+  "why": "The rake throws a clear shadow on the house of the south hill, but the model has no overhang there and lies some 10 pixels off. The ground is rough."
+ },
+ "CH": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CI": {
+  "verdict": "rejected",
+  "why": "One kind of edge only, the shadow along one rake, and the houses of the model lie some 10 pixels off there."
+ },
+ "CK": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CL": {
+  "verdict": "rejected",
+  "why": "The sun is out, but the eaves throw no shadow wide enough to measure."
+ },
+ "CM": {
+  "verdict": "weak",
+  "hour": 8.2,
+  "hours": [
+   8.1,
+   9.13
+  ],
+  "days": "Apr 19 to Aug 24",
+  "dec": [
+   10.7,
+   23.4
+  ],
+  "agrees": 0.96,
+  "first": null,
+  "shadows": "The rakes of the gable on its wall, house YT0185, 70 m away.",
+  "against": "CONTRADICTS cameras.json. The trees are bare and the winter of 1887 to 1888 is well founded, but the strokes give summer. A sun of winter at 9:00 am agrees by 56% only.",
+  "note": "Not to be used. The eaves of the model lie 18 pixels, some 0.6 m, lower than in the scan, and how far the gable stands out is not known. The width of the shadow hangs on just that. I trust the trees."
+ },
+ "CN": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CQ": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "CR": {
+  "verdict": "hour only",
+  "hour": 15.05,
+  "hours": [
+   14.93,
+   15.2
+  ],
+  "days": "May 9 to May 24 or Jul 19 to Aug 4",
+  "dec": [
+   17.1,
+   20.9
+  ],
+  "agrees": 1.0,
+  "first": "3:04 pm, declination +19.1, 2:54 to 3:10 pm, May 9 to 24 or Jul 19 to Aug 4, agrees 84%. Three of the strokes lay at a shadow on the roof with a round outline, which nothing in the model throws. They agreed by 42, 83 and 0% and were taken out. The answer did not change.",
+  "shadows": "Two poles, given by hand, on the plank walk of James Street, 38 to 49 m away. The sides of the shadows tell the bearing, their ends the height.",
+  "against": "Within 1891.22 to 1901, which it cannot narrow to a year. A small tree in front seems to blossom, which would suit spring rather than July.",
+  "note": "The days are not safe. The height of the sun rests on the ends of two shadows: without one stroke beside an end the declination falls to +4.6 and the hour to 3:52 pm. The two shadows are as 1.35 to 1 and the poles as 1.5 to 1. The left shadow ends in a cross bar that I cannot see on its pole. Street and walk are taken as one plane."
+ },
+ "CS": {
+  "verdict": "rejected",
+  "why": "The sun is out and the day is documented, 4 July 1887, but what throws shadows in front, the trestle, its piles, the timbers and the oxen, is not in the model, and they fall on sawdust and loose boards. The houses are too far away. The day can thus not be tested."
+ },
+ "CT": {
+  "verdict": "rejected",
+  "why": "Cloudy, no shadows with edges."
+ },
+ "CU": {
+  "verdict": "weak",
+  "hour": 15.1,
+  "hours": [
+   14.33,
+   15.8
+  ],
+  "days": "Mar 9 to May 17 or Jul 27 to Oct 4",
+  "dec": [
+   -5.4,
+   19.3
+  ],
+  "agrees": 0.9,
+  "first": null,
+  "shadows": "Two chimneys, given by hand, on the flat roof below the camera, 24 m away, and the rake of a gable on its wall, 77 m away.",
+  "against": "THE TOOL FAILS ON THE DAY. The photograph is of 6 June 1889 (declination +22.7), and the blind strokes leave June out. 6 June at 3:00 pm agrees by 73%. The hour of 3:06 pm fits the museum's note of the first hour of the fire, which began about 2:30 pm, but only by luck, see the note.",
+  "note": "Why it fails: the roof is seen so flatly that its slope, taken from the model as 0.053, turns the shadow by some 15 degrees, and I had put the feet of the chimneys at the end of the bricks, some 4 pixels above where they meet the roof. The strokes were left as they were, since I knew the day. As a test only: with the feet corrected 3:53 pm and most of Mar 26 to Sep 16, with a flat roof 3:54 pm and Apr 3 to Sep 9, with both 4:08 pm and Apr 22 to Aug 21, agreeing by 93 to 94%. All three take in 6 June. They give 3:08 to 4:46 pm, and the gable, whose wall is in the sun, asks for a late hour too. So the photograph may be of the second hour of the fire rather than the first. That is a hint, no finding."
+ },
+ "CV": {
+  "verdict": "rejected",
+  "why": "After the fire. What throws the shadows, ruins and tents, is not in the model closely enough."
+ },
+ "CW": {
+  "verdict": "rejected",
+  "why": "Cloudy, no shadows with edges."
+ },
+ "CX": {
+  "verdict": "rejected",
+  "why": "No single answer. The shadow of the skylight with its vent on the roof is clear, but the skylight of the model has another shape and its chimney lies some 14 pixels low. The first run, with the strokes on a plane that turned out to lie 0.6 m below the roof, left the whole day open (50%). On the roof itself the strokes agree with several suns far apart, from about 4 pm in winter to about 6 pm in May (the printed 6:06 pm is a mean and no real sun, see `faults`), and without one stroke the hour moves by hours. The strokes were deleted and are in the history of the branch."
+ },
+ "CY": {
+  "verdict": "sound",
+  "hour": 16.53,
+  "hours": [
+   16.23,
+   16.77
+  ],
+  "days": "May 1 to Jun 3 or Jul 10 to Aug 12",
+  "dec": [
+   14.9,
+   22.3
+  ],
+  "agrees": 1.0,
+  "first": "4:27 pm, declination +21.6, 4:14 to 4:38 pm, May 19 to Jul 24, agrees 98%. Two strokes at the shadow of the spire on the church roof were then taken out, because the spire of the model ends at v 707 and that of the scan at v 763, some 3.6 m lower. Its corner turrets are some 1.5 m too tall. The hour moved by five minutes, the declination by 3 degrees.",
+  "shadows": "The gable and the tower of the Methodist Protestant church on its own roof, 165 m away, and buildings on Third Avenue, 165 to 214 m away.",
+  "against": "Fits. Of the years allowed it names 1903.34 to 1903.40 or 1903.54 to 1903.60. The best date is 1903.4. The trees are in full leaf, and a gang is still at work on the rails to the Washington Hotel, which opened in May 1903, so I prefer May.",
+  "note": "Checked by hand on a shadow that was not painted: the tip of the front turret at (723, 831) and the end of its shadow on the roof at (582, 920) give the sun at 268, 27 high, declination +18.7 (16.9 to 20.2 for errors of 0.4 m), 4:39 pm. Without any one stroke the hour moves by at most seven minutes. The hand check used the plane of the roof and the place of the turret from the model."
+ },
+ "CZ": {
+  "verdict": "rejected",
+  "why": "Too far away, no readable shadow."
+ },
+ "DA": {
+  "verdict": "rejected",
+  "why": "No pole or rail whose whole shadow can be read, only a thin line of shade along the walk."
+ },
+ "DB": {
+  "verdict": "rejected",
+  "why": "The wall of the porch lies in even shade, without an edge."
+ },
+ "DC": {
+  "verdict": "rejected",
+  "why": "Soft light, no edge, and the boards are not in the model."
+ },
+ "faults": [
+  "LC0005 (CY): the spire of the model is some 3.6 m too tall and the four corner turrets of the tower some 1.5 m, measured against scan CY.",
+  "YT0185 (CM): the eaves lie some 0.6 m (18 pixels) lower than in the scan.",
+  "PS0053 (CR), PK0204 (CU): these buildings stand 3 to 7 m in front of the camera in the model, though the photograph was taken from them. Strokes land on them unless told where to go by `on`.",
+  "LC0002 (CR): nothing in the model throws the round shadow beside the bay window on the roof, at (770 to 830, 290 to 315).",
+  "LB0004 (CX): the skylight has another shape than in the scan, and the chimney lies some 14 pixels low.",
+  "PK0217 (CU): the near chimney lies some 20 pixels off.",
+  "The house on the south hill in CG: no overhang of the gable, and some 10 pixels off. The houses of CI are off by as much.",
+  "Tool: a stroke with `plane` that lies below the roof of the same building is shaded at every sun, without a word. The answer is then the whole day, as for CX at first. It could warn when a stroke agrees with all suns or with none.",
+  "Tool: there is one `level` for all posts and all strokes on the ground, so posts on two roofs cannot be used together.",
+  "Tool: the slope of a `level` with a plane is taken as exact, as `error.tilt` counts only for a row of posts. Seen flatly, as in CU, the slope decides the bearing, so the nine tenths are far too narrow there. CU is the case to test this on, as its day is known.",
+  "Tool: without `gnomon` a run can take over five minutes (CY).",
+  "Tool, found by part 6: the printed sun, and each sun `without` a stroke, is the mean of all suns that fit best, and can lie between two of them where nothing fits. Checked here by whether the printed sun agrees as well as the best. The answers of BQ (96 of 96%), CY (100 of 100), CR (100 of 100), BZ (90 of 91) and CU (90 of 91) are not affected. CM (96 of 100) is slightly so, and lies early in its own bounds. CX (84 of 96) was affected: its 6:06 pm lies outside its own bounds and is no real sun, but it is rejected for its several suns in any case. The first run of CR (84 of 90) may have been, without a change in the answer. The suns `without` a stroke cannot be checked so. Where they are far off, as 3:52 pm for CR and 4:07 pm for BZ, whose sky has a second faint place near 6 pm in summer, they may be such means. The verdicts of CR and BZ should be looked at again after the fix."
+ ]
+}

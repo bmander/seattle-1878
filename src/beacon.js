@@ -10,7 +10,7 @@ import { readHill } from "./meshes.js";
 // line on the shore, and then the logged slope with the rest.
 // The material channel is negative in clearings and positive on built surfaces.
 // The date decides, on foot and in a photograph. The trestle came in 1877, the line on the shore late in 1879.
-// AT has the forest in October 1880, AU the logged slope in 1882.
+// AT has the forest in the summer of 1880, AU the logged slope in 1882.
 export const slopeState = (year = 1878.33) => year < 1870 ? "empty" : year < 1877 ? "early" : year < 1879.9 ? "1878" : year < 1882 ? "shore" : "logged";
 
 export function beacon(data, scene, skyShader, ground, houses = []) {

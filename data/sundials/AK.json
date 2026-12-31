@@ -1,0 +1,5 @@
+{"gnomon": [], "piece": [100, 960, 520, 1220],
+ "posts": [{"foot": [211, 1141], "top": [221, 1021], "wide": 0.45}],
+ "shade": [{"on": "ground", "at": [[245, 1139], [300, 1137]]}, {"on": "ground", "at": [[310, 1136], [385, 1132]]}],
+ "sun": [{"on": "ground", "at": [[245, 1150], [340, 1146]]}, {"on": "ground", "at": [[250, 1125], [290, 1122]]}, {"on": "ground", "at": [[402, 1126], [402, 1135]]}],
+ "note": "Hour only, to half an hour. A man in the street as post, his tip may be hidden behind the next man."}
