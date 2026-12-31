@@ -245,7 +245,11 @@ await check("Our Lady of Good Help and the creek", () => {
   assert(world.clear(...uv(120,-89),...uv(357,-89)),"Washington Street crossing");
   assert(!world.valid(...uv(342,-78)),"Creek is open only at the crossing");
   for(const p of [[341,-89],[336,-74],[344,-50],[338,-80]])onSurface(...uv(...p));
-  assert(world.height(...uv(341,-89))>world.height(...uv(341,-86)));
+  // The street is solid over the creek, which runs under it in a culvert.
+  const [west,east,south,north,top] = map.place.creek.bridge, half = (north-south)/2;
+  for (const v of [south+.7,-89,north-.7]) assert(world.height(...uv(341,v))===top && world.valid(...uv(341,v)),"Fill over the culvert at "+v);
+  for (const [u,v] of map.place.creek.profile.filter(([,v]) => v===-94 || v===-84)) assert(top>world.height(...uv(u,v))+.5,"No creek beside the fill at "+v);
+  assert(west<339 && east>343,"The fill reaches both banks");
   // From the garden to the tidal outlet, check every metre of the
   // profile against the walkable ground and sample the actual water mesh.
   const {profile} = map.place.creek;
@@ -254,7 +258,7 @@ await check("Our Lady of Good Help and the creek", () => {
     const [x,y] = uv(u,v);
     assert(z < previous, "Creek runs uphill at " + v);
     previous = z;
-    if(Math.abs(v+89) <= 1.6) continue;
+    if(Math.abs(v+89) <= half+.6) continue;
     if(Math.abs(v+189) <= 2.45){
       assert(world.height(x,y)>z+.5 && (Math.abs(v+189)>1.5 || world.valid(x,y)),"Main bridge deck");
       ray.set(new t.Vector3(x,z+.2,-y),new t.Vector3(0,-1,0));
@@ -275,7 +279,7 @@ await check("Our Lady of Good Help and the creek", () => {
   }
   assert.equal(profile.find(p=>p[1]===-225)[2],-54.65);
   for(let v=-225;v>=-242;v--) assert(world.height(...uv(278,v))< -54.65,"Bar at "+v);
-  console.log("S306 spire, gates, plank crossing and downhill channel to Gas Cove verified");
+  console.log("S306 spire, gates, culvert and downhill channel to Gas Cove verified");
 });
 // Main continues from the lower town to the two-room school. Look
 // for gaps in the two terrain joins, including the water under the planks.

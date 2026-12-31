@@ -69,7 +69,10 @@ def estuary(x,y,u,v,h):
         h+=smooth((-y-928)/16)*smooth((-x-126)/67)*(seam-h)
     return h
 
-BRIDGE = (337., 345., CROSSING-1.6, CROSSING+1.6, hollow(CROSSING)+.22)
+# Washington goes over the creek on a fill of sawdust with a culvert in it: west, east, south,
+# north and top. Glover draws no gap in this street, though he draws bridges elsewhere.
+FILL = (336.4, 345.6, CROSSING-3.4, CROSSING+3.4, hollow(CROSSING)+.3)
+CULVERT = .55  # half as wide as the box of planks under it
 
 def street_surface(u,v):
     # Ease the western end of Washington down to the existing low ground
@@ -324,24 +327,33 @@ class Parish:
 
     def stream(self):
         self.layer()
-        # Each span continues under the banks, including under the bridge.
+        # Each span continues under the banks, including under the fill and the bridge.
         for i in range(int(MOUTH)-4,int(HEAD)):
             def edge(v,s):return course(v)+s*(width(v)+.82),v,water(v)
             self.face(49,edge(i,-1),edge(i,1),edge(i+1,1),edge(i+1,-1),ao=100,uv=True)
-            if not -91<=i<=-88 and not -191<=i<=-188 and i<=-43:
+            if not FILL[2]-1<i<FILL[3] and not -191<=i<=-188 and i<=-43:
                 a,b=course(i),course(i+1)
                 self.block((a+b)/2,i+.5,hypot(b-a,1),2*width(i+.5),atan2(1,b-a))
-        # A provisional plank crossing on the line of Washington.
-        l,r,s,n,z=BRIDGE
-        for v in [s+.2,n-.2]:
-            self.box(22,(l+r)/2,v,z-.37,r-l,.28,.28)
-            for u in (l+.44,r-.44):
-                self.box(16,u,v,z-1.39,.25,.25,1.14)
-        for i in range(33):
-            self.box(22,l+(i+.5)*(r-l)/33,(s+n)/2,z-.113,(r-l)/33-.007,n-s,.113)
-        for v in (s,n):
-            self.box(16,(l+r)/2,v,z,r-l,.12,.12)
-            self.block((l+r)/2,v,r-l,.12)
+        self.culvert()
+
+    def culvert(self):
+        l,r,s,n,z=FILL
+        self.face(41,(l,s,z),(r,s,z),(r,n,z),(l,n,z),ao=24)
+        for u,a,b in ((l,n,s),(r,s,n)):
+            self.face(41,(u,a,z-1.3),(u,b,z-1.3),(u,b,z),(u,a,z),ao=20)
+        for v,out in ((s,-1),(n,1)):
+            # Logs hold the fill on both sides of the mouth.
+            m=course(v)
+            for a,b in ((l,m-CULVERT),(m+CULVERT,r)):
+                for i in range(3):
+                    self.rod(16,(a,v+.05*out,z-.17-.31*i),(b,v+.05*out,z-.17-.31*i),.165,n=6)
+                self.face(22,*[(a if e*out<0 else b,v,h) for e,h in ((1,z-1.3),(-1,z-1.3),(-1,z),(1,z))],ao=16)
+            for side in (-1,1):
+                self.box(22,m+side*(CULVERT-.04),v,z-1.3,.09,.5,1.16)
+            self.box(22,m,v,z-.16,2*CULVERT+.5,.5,.1)
+            self.face(19,*[(m+e*out*CULVERT,v-.24*out,h) for e,h in ((1,z-1.3),(-1,z-1.3),(-1,z-.15),(1,z-.15))],ao=2)
+            self.rod(16,(l+.2,v-.1*out,z+.05),(r-.2,v-.1*out,z+.05),.1,n=6)
+            self.block((l+r)/2,v,r-l,.2)
 
     def stone(self,x,y,r):
         z=self.land(x,y)
@@ -531,7 +543,7 @@ def build(t,indices):
             else:
                 t.face(41,*[(t.xs[a],t.ys[b],t.grid[b][a]) for a,b in
                            [(i,j),(i+1,j),(i+1,j+1),(i,j+1)]])
-    t.place['creek']=dict(bridge=BRIDGE,cells=patches,
+    t.place['creek']=dict(bridge=FILL,cells=patches,
         profile=[[course(v),v,water(v)] for v in range(-47,int(MOUTH)-3,-1)])
     site=Parish(t)
     site.church()

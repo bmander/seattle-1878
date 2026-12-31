@@ -113,6 +113,8 @@ Schema: section "Ground" of `ERAS.md`. `python3 -m seattle.tools.ground_records`
   from photographs DU to EA. The foot of James Street is here too, the rest of it in `streets.json`.
 - `yards-capitol-hill.json`: the lawn of Leschi Park, the stair from the inclined tramway and the fence of Columbia School, from photographs
   JK, JL and JM. The tramway is in `carlines.json`, the walks in `streets.json`, the pond in `cleared.json`.
+- `yards-gulch.json`: the gulch between Fourth and Fifth, James and Jefferson, as it was filled in 1890, and its head east of Fifth.
+  `docs/research/upper-creek-gulch.md` has the evidence. Its `start` is also `filled` under `gulch` in `data/grades.json`.
 - `yards-russell.json`: the planks between the walk of Third and the front of the Russell at Cherry.
 - `yards-pioneer-square.json`: the open street at Second South and Yesler and the walk before the Seattle Theatre, from photographs KD and KC.
 - `yards-court-house-hill.json`: Seventh between Jefferson and James: its bank, the rail fence, the poles, and the orchard at

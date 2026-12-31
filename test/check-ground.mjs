@@ -49,6 +49,23 @@ for (const way of plan.ways) for (let s = 0; s < way.length; s += 60) {
   assert.equal(world.height(x, y), town.height(x, y));
   assert.equal(world.valid(x, y), town.valid(x, y));
 }
+// The gulch lies open under the bridge of Jefferson until 1890. Then the council had it filled, and
+// the streets go over it, with the lots a few metres lower.
+if (!sample) {
+  const bed = [[91, -627], [64, -648], [48, -668], [36, -683]], { filled } = city.place.gulch;
+  assert.equal(records.find((r) => r.id === "Y-gulch-filled").start, filled);
+  for (const [x, y] of bed) for (year of [1884, 1888.3, filled - 0.01]) assert.equal(world.height(x, y), town.height(x, y), `The gulch at ${x}, ${y} in ${year}`);
+  for (year of [1888.3, filled - 0.01]) assert(Math.abs(world.height(34, -692.3) - (100 * 0.3048 - 55)) < 0.9 && world.height(34, -697) < -28, "The wooden bridge of 1888");
+  for (year of [filled, 1892]) {
+    assert.equal(world.surface(34, -692.3).zone.record.id, "R-jefferson-1");
+    assert.equal(world.surface(72, -650).zone.record.id, "R-fifth-7");
+    for (const [x, y] of bed.filter(([x]) => x !== 64)) {
+      const low = world.height(34 + (x - 36), -692.3) - world.height(x, y);
+      assert.equal(world.surface(x, y).zone.record.id, "Y-gulch-filled");
+      assert(world.height(x, y) > town.height(x, y) + 9 && low > 2.5 && low < 8, `The fill at ${x}, ${y} lies ${low.toFixed(1)} m below Jefferson`);
+    }
+  }
+}
 // A record is there from its first day until its last.
 for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {
   let x = 0, y = 0;
