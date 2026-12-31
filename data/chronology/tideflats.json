@@ -1,6 +1,6 @@
 {
 "S1657": {"gone": [1878.42, 1888.27], "why": "Nothing at its outline on the map of 1888.", "sources": ["Sanborn 1888"]},
-"S1704": {"gone": [1878.42, 1880.55], "why": "AT of the summer of 1880 looks over this place and has logs and an open shed there, no such warehouse. Nothing at its outline on the map of 1888.", "sources": ["photograph AT", "Sanborn 1888"]},
+"S1704": {"built": [1871, 1878.42], "gone": [1878.42, 1880.55], "start": 1876, "guessed": ["start"], "why": "AT of the summer of 1880 looks over this place and has logs and an open shed there, no such warehouse. Nothing at its outline on the map of 1888. AB, of 1871 to 1875, has open water where its walls and roof would stand. The start is a guess.", "sources": ["photograph AT", "Sanborn 1888", "photograph AB"]},
 "S1707": {"gone": [1878.42, 1888.27], "why": "On the map of 1888 the larger halls of the gas works cover its place.", "sources": ["Sanborn 1888"]},
 "S1711": {"gone": [1882.0, 1888.27], "why": "Watkins photographed it in 1882. Nothing at its outline on the map of 1888.", "sources": ["https://www.carletonwatkins.org/getviewbyid.php?id=1007984", "Sanborn 1888"]},
 "S1714": {"gone": [1880.33, 1888.27], "why": "Still in a photograph of the summer of 1880. Nothing at its outline on the map of 1888.", "sources": ["photograph AS", "Sanborn 1888"]},

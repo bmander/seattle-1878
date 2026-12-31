@@ -47,7 +47,7 @@ const fields = {
   chimneys: [(v) => number(v) || rows(numbers(2, 3))(v), "a number or [[u, v, height], …]"],
   stack: [rows((s) => Array.isArray(s) && s.slice(0, 4).every(number) && (s[4] == null || ["brick", "iron"].includes(s[4]))), '[[u, v, wide, high, "brick" or "iron"], …]'],
   paint: [one(paints), "one of " + paints.join(", ")], trim: [one(paints), "one of " + paints.join(", ")],
-  tall: [(v) => number(v) && v > 0.5 && v < 2, "a factor between 0.5 and 2"], frame: [(v) => number(v) && v > 0, "metres"], measured: [numbers(3, 4), "[x, y, turn, lift]"], lights: [(v) => numbers(2)(v) && v[0] >= 0 && v[0] < v[1] && v[1] <= 1, "[from, to] between 0 and 1"],
+  tall: [(v) => number(v) && v > 0.5 && v < 2, "a factor between 0.5 and 2"], frame: [(v) => number(v) && v > 0, "metres"], measured: [numbers(3, 4), "[x, y, turn, lift]"], basin: [(v) => numbers(6, 400)(v) && v.length % 2 === 0, "[x, y, x, y, …] with three corners or more"], filled: [number, "a year"], lights: [(v) => numbers(2)(v) && v[0] >= 0 && v[0] < v[1] && v[1] <= 1, "[from, to] between 0 and 1"],
   pictures: [(v) => typeof v === "object" && !Array.isArray(v) && Object.entries(v).every(([url, caption]) => /^https?:/.test(url) && text(caption) && caption), '{"https://…": "caption", …}'],
   wired: [one(CURRENT), "one of the days in src/later/wiring.js: " + CURRENT.join(", ")],
   sign: [text, "a text"], model: [text, "a name"], built: [bounds, "[year, year]"], gone: [bounds, "[year, year]"], start: [number, "a year"], end: [number, "a year"], since: [number, "a year"],

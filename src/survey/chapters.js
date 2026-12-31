@@ -8,6 +8,7 @@ export const titles = {
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
   "moore-panorama-1872": "The panorama from the Moore house, about 1872",
+  "from-the-cupola": "What the cupola saw, about 1872",
   "judkins-1884": "Pike, Union and Third in Judkins’s panorama, 1884",
   "denny-winter": "Pike and Pine from Denny Hill, winter of 1886",
   "hill-houses": "House studies on the hill",
@@ -84,6 +85,7 @@ export const titles = {
   "fremont-1903": "Fremont and Edgewater in 1903",
   "twelfth-avenue-south": "Beacon Hill · Twelfth Avenue South and the slope below it",
   "denny-school": "The Denny School",
+  "central-school-1889": "The brick Central School",
   "water-tower": "The houses seen from the water tower",
   "engine-houses": "The engine houses at King Street, and buildings beside the rails",
   "beacon-railway": "Beacon Hill · the railway trestles, the cove and Twelfth Street",
@@ -94,6 +96,7 @@ export const titles = {
   "court-house-hill": "Seventh Street down to Fifth, 1891",
   "king-county-court-house": "Inside the King County Court House, 1891",
   "capitol-hill": "Capitol Hill and the lake, 1890 to 1903",
+  "capitol-hill-1899": "Capitol Hill in 1899 · the reservoirs, the cemetery and the first houses",
 };
 
 // A chapter that the walk shows to its end, for its tables give the source of each detail.
@@ -111,6 +114,8 @@ export function chapters(site) {
   if (/^(MT00(06|08|09|10)|YT0(248|442|729)|CT000\d|FH0(171|179|305|332|435|476|483|484|493|496|498|509|525)|LC0016|VT0002)$/.test(id)) add("water-tower");
   if (id === "LH0004") add("king-county-court-house");
   if (/^(LH001[12]|BN0410|BN0661)$/.test(id)) add("denny-school");
+  if (/^XH\d/.test(id)) add("capitol-hill-1899");
+  if (id === "LH0008") add("central-school-1889");
   if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");
   if (/^(XF0007|TF00(13|18|44|46)|PS0(890|995)|NS1062)$/.test(id)) add("engine-houses");
@@ -126,6 +131,7 @@ export function chapters(site) {
   if (id === "S005") add("house-5");
   if (["S209","S429","S494","S496","S1034"].includes(id)) add("after-the-fire");
   if (/^LE00(1[7-9]|2[0-5])$/.test(id) || ["S246", "S261", "S271", "S272", "S279"].includes(id)) add("moore-panorama-1872");
+  if (/^LE00(2[6-9]|3[0-2])$/.test(id) || ["S378", "S876", "S881", "S1005"].includes(id)) add("from-the-cupola");
   if (id === "S274") add("stewart-124");
   if (["S273","S274","S439","S440"].includes(id)) add("front-and-stewart");
   if (id === "S001") add("brown-church");

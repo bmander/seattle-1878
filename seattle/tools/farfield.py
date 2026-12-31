@@ -71,7 +71,7 @@ import json, gzip
 import shapely
 from PIL import Image
 from scipy.ndimage import map_coordinates
-from scipy.interpolate import RBFInterpolator, RegularGridInterpolator
+from scipy.interpolate import RBFInterpolator, RegularGridInterpolator, griddata
 from scipy.spatial import cKDTree
 from functools import lru_cache
 from seattle.grades import TIDE, ZERO, grades, pike_beach
@@ -184,7 +184,25 @@ def bend(x, y, h):
     # Single points of the grid that must lie below a later street or lot, and move nothing around them.
     for p, q, feet, _ in levels["under"]["points"]:
         out = np.where((x == p) & (y == q), np.minimum(out, feet * 0.3048 + ZERO - TIDE), out)
-    return out
+    return meet(x, y, out, np.array(levels["near"]["points"], float), np.c_[a, b])
+
+
+def meet(x, y, h, feet, printed):
+    """The relief h, led through the feet of a few houses. The printed levels between them stay where they are."""
+    a, b, z = feet[:, 0], feet[:, 1], feet[:, 2] * 0.3048 + ZERO - TIDE
+    if a.min() < x.min() or a.max() > x.max() or b.min() < y.min() or b.max() > y.max():
+        return h
+    grid = np.stack([x, y], -1).reshape(-1, 2)
+    apart = cKDTree(feet[:, :2]).query(grid)[0]
+    near = apart < 90
+    around = apart < 200
+    still = printed[cKDTree(feet[:, :2]).query(printed)[0] < 200]
+    spots, out = np.r_[feet[:, :2], still], h.copy().ravel()
+    # A foot lies between the points of the grid, so it takes a few rounds until the ground there meets it.
+    for _ in range(12):
+        gone = np.r_[z - griddata(grid[around], out[around], feet[:, :2]), np.zeros(len(still))]
+        out[near] += RBFInterpolator(spots, gone, kernel="linear")(grid[near]) * ease(90, 40, apart[near])
+    return out.reshape(h.shape)
 
 
 # The mouth of Elliott Bay, well clear of its shores, from Duwamish Head round to Smith Cove.

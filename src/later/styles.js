@@ -146,6 +146,16 @@ export const WINDOWS = {
   dennyupone: w(1.0, 2.85, 1.3, 1, 1, 0, 0.11, 0.08, 1, 1, 0),
   dennyuptwo: w(0.78, 2.85, 1.3, 1, 2, 0.3, 0.11, 0.08, 1, 1, 0),
   dennyupthree: w(0.75, 2.85, 1.3, 1, 3, 0.255, 0.11, 0.08, 1, 1, 0),
+  // The brick Central School: the windows of its two floors, one, two or three together, those of the
+  // third floor of the pavilions and of the towers, the great window and the small one of the gables.
+  centralone: w(0.95, 2.8, 1.4, 0, 1, 0, 0, 0.16, 2, 2, 0),
+  centraltwo: w(0.95, 2.8, 1.4, 0, 2, 0.38, 0, 0.16, 2, 2, 0),
+  centralthree: w(0.95, 2.8, 1.4, 0, 3, 0.38, 0, 0.16, 2, 2, 0),
+  centralthird: w(0.95, 1.95, 0.92, 1, 1, 0, 0, 0.16, 2, 2, 0),
+  centraltall: w(0.95, 3.65, 1.27, 1, 1, 0, 0, 0.16, 2, 2, 0),
+  centraltallthree: w(0.95, 3.65, 1.27, 1, 3, 0.35, 0, 0.16, 2, 2, 0),
+  centralgreat: w(3.72, 4.0, 0.42, 1, 1, 0, 0, 0.25, 6, 2, 0),
+  centralsmall: w(1.1, 1.35, 0.57, 1, 1, 0, 0, 0.14, 2, 1, 0),
   // The court house of 1891 after imlsmohai 5859: its basement, the offices and the court rooms.
   courtbase: w(1.15, 1.95, 0.6, 0, 1, 0, 0, 0.26, 1, 1, 2),
   courtbasepair: w(1.0, 1.95, 0.6, 0, 2, 0.5, 0, 0.26, 1, 1, 2),
