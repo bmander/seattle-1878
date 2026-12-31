@@ -1,13 +1,19 @@
 import * as T from "three";
 import { opened } from "./first/woods.js";
 import { advance, spare } from "./spare.js";
-import { MAPPED, span, when } from "./time.js";
+import { FIRE, MAPPED, span, when } from "./time.js";
 
 // Every vertex of the town carries the number of its owner: a building, a fence, a
 // wharf, a ship. Here is the table of when each owner stands. The shaders look it
 // up on the graphics card, and picking and walking ask the same numbers, so that a
 // new date moves no geometry. Number 0 is the ground, which is always there.
 const WIDE = 256, EVER = 1e5;
+// The table and the shaders count the years from the great fire on. A number of 32 bits is good
+// to an hour near 1889, but to less than a second near 0, and the fire went from house to house in
+// minutes. dated() goes from the one to the other. Whoever reads the table itself, as chunks.js does,
+// has to ask it.
+export const dated = (year) => Math.fround(Math.max(-EVER, Math.min(EVER, year - FIRE)));
+const undated = (v) => Math.abs(v) >= EVER ? v : v + FIRE;
 
 // Two numbers for each owner: first and last date. The walk, the view from above and
 // every photograph ask the same two, so that a camera shows the town of its day.
@@ -26,12 +32,12 @@ function grow(rows) {
   old?.dispose();
   uniforms.lives.value = texture;
 }
-const uniforms = { lives: { value: null }, year: { value: when.now } };
-when.on((year) => (uniforms.year.value = year));
+const uniforms = { lives: { value: null }, year: { value: dated(when.clock) } };
+when.on(() => (uniforms.year.value = dated(when.clock)));
 
 function put(i, life) {
   if (2 * i >= table.length) grow(Math.ceil((i + 1) / WIDE) + 8);
-  table.set(life.map((v) => Math.max(-EVER, Math.min(EVER, v))), 2 * i);
+  table.set(life.map(dated), 2 * i);
   texture.needsUpdate = true;
 }
 // Numbers kept as runs in the index: number, length, number, length.
@@ -89,7 +95,7 @@ export const lives = {
     return trees.get(key);
   },
   // The year that is asked for: that of during(), else the date of the walk.
-  get year() { return held ?? when.now; },
+  get year() { return held ?? when.clock; },
   // Asks what stood in one year whatever the date of the walk is.
   during(year, fn) {
     held = year;
@@ -103,14 +109,16 @@ export const lives = {
   end(id, year) {
     if (!loaded) return void told.push([id, year]);
     const i = numbers.get(id);
-    if (i && year < table[2 * i + 1]) put(i, [table[2 * i], year]);
+    if (i && dated(year) < table[2 * i + 1]) put(i, [undated(table[2 * i]), year]);
   },
-  alive(i, year = held ?? when.now) {
+  alive(i, year = held ?? when.clock) {
     if (!i || 2 * i >= table.length) return true;
-    const at = Math.fround(year), k = 2 * i;
+    const at = dated(year), k = 2 * i;
     return !(at < table[k]) && at < table[k + 1];
   },
-  span: (i) => [table[2 * i], table[2 * i + 1]],
+  span: (i) => [undated(table[2 * i]), undated(table[2 * i + 1])],
+  // The whole table in years.
+  get years() { return Float64Array.from(table, undated); },
 };
 grow(1);
 
@@ -218,8 +226,8 @@ export const felling = {
       for (let i = 0; i < items.length / 4; i++) {
         if (i % 50 === 0) yield;
         const x = items[4 * i], y = -items[4 * i + 2];
-        end.array[2 * i] = Math.max(-EVER, felling.since(x, y));
-        end.array[2 * i + 1] = felling.year(x, y);
+        end.array[2 * i] = dated(felling.since(x, y));
+        end.array[2 * i + 1] = dated(felling.year(x, y));
       }
       end.needsUpdate = true;
     };

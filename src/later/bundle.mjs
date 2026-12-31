@@ -2,6 +2,7 @@
 // into the bundle, and all records become one file.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { burn } from "./fire.mjs";
 import { PAINTS } from "./styles.js";
 import { KINDS, ROOFS, SIDES, STYLES, WALLS } from "./plan.js";
 
@@ -94,7 +95,7 @@ export function gather(dir = "data/later/records/", known) {
     if (wrong.some((w) => !w.startsWith("unknown"))) continue;
     kept.push(compact(r, file.slice(0, -5)));
   }
-  return { records: kept, problems };
+  return { records: burn(kept), problems };
 }
 export function check(r, known) {
   const wrong = [];

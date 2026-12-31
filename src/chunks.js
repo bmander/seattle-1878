@@ -7,7 +7,7 @@
 // the graphics card. So the card holds only what has been in view, and counts it with 16 bits.
 import * as T from "three";
 import { ballAbout } from "./meshes.js";
-import { lives } from "./lives.js";
+import { dated, lives } from "./lives.js";
 import { passing } from "./passing.js";
 import { EVER, gliding, rows } from "./sift.js";
 import { ROOTS, SEA, sea } from "./tide.js";
@@ -139,7 +139,7 @@ export function split(mesh, { owners = true, most } = {}) {
       shape(piece);
       if (piece.ranges !== null) return;
       const spans = ranges();
-      fill(piece, Math.fround(when.now), spans, spans.join());
+      fill(piece, dated(when.clock), spans, spans.join());
     };
     return piece;
   });
@@ -160,7 +160,7 @@ export function split(mesh, { owners = true, most } = {}) {
     for (const [name, a] of attributes) g.setAttribute(name, passing(new T.BufferAttribute(rows(a.array, a.itemSize, own), a.itemSize, a.normalized), () => rows(a.array, a.itemSize, numbers(piece).own)));
     g.setIndex(new T.BufferAttribute(new links.constructor(0), 1));
     g.index.count = links.length;
-    passing(g.index, () => sorted(piece, piece.year ?? Math.fround(when.now), ranges()).array);
+    passing(g.index, () => sorted(piece, piece.year ?? dated(when.clock), ranges()).array);
   }
   mesh.boundingSphere = nowhere;
   geometry.addEventListener("dispose", () => pieces.forEach(({ g }) => g.dispose()));
@@ -263,7 +263,7 @@ export function split(mesh, { owners = true, most } = {}) {
   // Who looks for what is in view asks for the places before the first picture.
   pieces.forEach(bound);
   mesh.userData.cull = (frustum) => {
-    const year = Math.fround(when.now), spans = ranges(), key = spans.join(), now = version();
+    const year = dated(when.clock), spans = ranges(), key = spans.join(), now = version();
     for (const piece of pieces) {
       bound(piece);
       if (!(piece.m.visible = frustum.intersectsBox(piece.g.boundingBox))) continue;
@@ -310,7 +310,7 @@ export function culled(scene, { walls = null, afoot = () => false, mirror = () =
     frustum.planes[4].constant += 0.01 * camera.far;
     const below = mirror();
     (through = afoot(camera)), (eye = camera.position);
-    if (through) walls.look(camera, both, Math.fround(when.now));
+    if (through) walls.look(camera, both, when.clock);
     scene.traverseVisible((m) => {
       if (!m.userData.cull) return;
       reach = below ? mirrored(m.name) : Infinity;

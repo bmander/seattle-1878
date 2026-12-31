@@ -9,6 +9,7 @@
 import * as T from "three";
 import { gunzipSync } from "fflate";
 import { finish } from "../shaders.js";
+import { houseDay } from "./days.js";
 import { facade } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { geometryOf } from "./index.js";
@@ -70,7 +71,7 @@ function start(list) {
   // One building alone is shown in a year in which it stood.
   const [built, gone] = list[0]?.alone || list[0]?.was ? found[0].life : [0, Infinity];
   const usual = built <= 1893 && 1893 < gone ? 1893 : Number.isFinite(built) ? Math.min(built + 0.5, (built + gone) / 2) : gone - 0.5;
-  material.uniforms.now.value = (num("year", usual) - 1850) * 1000;
+  material.uniforms.now.value = houseDay(num("year", usual));
   const scene = new T.Scene(), stats = [];
   const begun = performance.now();
   for (const near of params.get("detail") === "0" ? [false] : [false, true]) {
