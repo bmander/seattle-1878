@@ -2,7 +2,7 @@
 
 In December 2026 six sessions ran [the sundial](../../sundial.md) over the 213 photographs that had no strokes yet, by the rules in [BRIEF.md](BRIEF.md). Strokes were painted and committed before the first run. The logs `part-1.json` to `part-6.json` have each photograph with its verdict, its shadows, what speaks against it, and what was changed after the first run. The strokes are in `data/sundials/`. The sound answers are now in `data/chronology/cameras.json`, with their hours, and the table says what stood there before.
 
-12 are sound, 16 good for the hour only, 18 weak and 167 rejected. Most of those rejected have flat light, no shadow large enough, or a gnomon that the model lacks or has in another shape.
+12 are sound, 18 good for the hour only, 18 weak and 165 rejected. Most of those rejected have flat light, no shadow large enough, or a gnomon that the model lacks or has in another shape.
 
 ## Sound
 
@@ -31,6 +31,8 @@ Hours are by the sun, and the bounds hold nine tenths of the tries.
 | AK | 3:45 pm | 3:30 to 4:04 |
 | AQ | 1:05 pm | 12:22 to 1:54 |
 | BC | 2:36 pm | 2:22 to 2:50 |
+| BO | 3:42 pm | 3:14 to 4:12, with its strokes moved for a camera 2.8 px off |
+| BP | 3:35 pm | 3:08 to 4:00 |
 | CI | 6:26 pm, close to midsummer | by hand 6:18 to 6:36 |
 | CR | 3:03 pm | 2:56 to 3:12 |
 | ER | 12:09 pm | 11:58 to 12:14 |

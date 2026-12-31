@@ -2,10 +2,13 @@
 // the tables and the shaders are fine enough to tell.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { burning, burntAt, dateAt, kindle, latest } from "../src/burning.js";
 import { houseDay, packLife, yearOfDay } from "../src/later/days.js";
 import { gather, modelNames } from "../src/later/bundle.mjs";
-import { burnt, burnTown, caught, falls, fire, middle } from "../src/later/fire.mjs";
+import { read as records1889 } from "../src/later/ground/bake.js";
+import { burnt, burnTown, caught, falls, fire, front, middle } from "../src/later/fire.mjs";
 import { dated, lives } from "../src/lives.js";
+import { sift } from "../src/sift.js";
 import { go } from "../src/timeline.js";
 import { ABLAZE, CALM, FIRE, LAST, SUMMER, alive, dayOf, hourAt, lifeWords, span, when, yearAt } from "../src/time.js";
 import { unpack } from "../src/tables.js";
@@ -94,6 +97,36 @@ await check("the clock goes by the minute on this day only, and the date in thre
   assert(when.now > FIRE && when.clock === when.now);
   when.to(DAY - 1 + 0.9);
   assert(when.now < CALM && when.clock === when.now);
+});
+await check("wharves, streets and poles go where the fire has passed", () => {
+  const at = (h) => when.to(DAY + h / 24), wharf = [-520, -460], inshore = [-400, -300], hill = [-100, -300];
+  at(17);
+  assert.equal(dateAt(...wharf), ABLAZE, "Without the hours all goes at once");
+  kindle(unpack(read("dist/coast/index.gz")).fire);
+  for (const [x, y] of [wharf, inshore, [-300, -600], [-640, -700]]) near(burntAt(x, y), caught(x, y) + fire.falls.ground, 0.03, `${x}, ${y}`);
+  assert.equal(burntAt(...hill), null);
+  // What the records call a wharf of that day burns, to its end in the bay, and all before the last date.
+  const decks = records1889("data/later/ground").filter((r) => r.kind === "deck" && r.outline && span(r)[1] === FIRE);
+  assert(decks.length > 25, String(decks.length));
+  for (const { id, outline } of decks) for (let i = 0; i < outline.length; i += 2) {
+    const hour = burntAt(outline[i], outline[i + 1]);
+    assert(hour > 14.75 && hour < 22, `${id} at ${outline.slice(i, i + 2)}: ${hour}`);
+  }
+  const gone = (h, place) => (at(h), dateAt(...place) === FIRE);
+  assert(!gone(14.5, inshore) && burning.value.x < 0 && latest() === when.now);
+  assert(gone(17, inshore) && !gone(17, wharf) && gone(18.5, wharf) && !gone(22, hill) && latest() === FIRE);
+  // Yesler's wharf was burning at five. A ship is off by then.
+  assert(!gone(17.2, wharf) && dateAt(...wharf, when.now, true) === FIRE);
+  assert(gone(23, hill) && gone(23, wharf) && burning.value.x < 0);
+  // Another year asks for itself.
+  at(20);
+  assert.equal(dateAt(...wharf, 1888), 1888);
+  when.set(1885.6);
+  assert.equal(dateAt(...wharf), when.now);
+  // The card gets what stands at either date. What goes and what comes are both among them.
+  const days = [1880, 1889.43, 1889.43, 1890, 1880, 1889, 1891, 1892], { order, alive } = sift(4, days, (i) => i, ABLAZE, FIRE);
+  assert.deepEqual([alive, ...order.slice(0, 2)], [2, 0, 1]);
+  assert.equal(sift(4, days, (i) => i, ABLAZE).alive, 1);
 });
 await check("a photograph of the fire keeps its moment", () => {
   when.to(DAY + 20 / 24);

@@ -98,16 +98,32 @@ same moment, with the last building on its ground.
 The build writes the times into the records, to five minutes. The data in the repository keep the
 date 1889.43 as the end of all that burnt, and `python3 -m seattle.later` knows nothing of hours.
 
+## Wharves, streets and poles
+
+Wharves, planked streets and walks, tracks and trestles, telegraph and telephone poles with their wires are not
+taken away as a whole. Each place on them goes at its own hour, so that the edge of the fire runs along a
+wharf. Where the pictures of the ruins show something else on the ground after the fire, that comes at the same
+moment. `src/burning.js` does this, from the same places and hours as above.
+
+The ground goes 40 minutes after the fire has reached it. That is a guess: a quarter of an hour after the wooden
+sheds, so that none is left standing on nothing. Yesler's wharf, alight at five, goes from its head outward
+between a quarter past five and ten to seven. Grant has all between the water and Second Street in flames by six.
+
+The freight cars on the docks go with the track under them. The ships are gone from a berth as soon as the
+fire reaches it. That they were taken out into the bay in time is a guess.
+
 ## What is not shown
 
-* Streets, wharves, tracks, plank walks, trains and ships have no hour of their own. They stay until 10:48
-  in the evening, which is the date 1889.43, and then all go at once. In truth Yesler's wharf was
-  burning at five.
+* The fire takes wharves and streets to nothing, or to what the pictures of the ruins show. A dispatch of
+  those days saw “nothing but a sheet of water with burnt piling”. The scene has the water and not the
+  stumps of the piles.
+* What lies outside the burnt ground and changes on that date, such as the cable tracks east of Third,
+  changes at 10:48 in the evening, which is the date 1889.43.
 * The ash and brick on the lots between Front and Second, from James to Marion, come with the alarm, also
   in the yards of houses that still stand. On most other burnt lots the scene has grass, during the
   fire and after it.
 * The cable cars on Front and on Yesler Avenue stop at the alarm. When the last car ran is a guess.
-* A building goes as a whole, at the hour of its middle. The long wharves and rows burned from one end.
+* A building goes as a whole, at the hour of its middle, though the long rows burned from one end.
 * No flames, no smoke and no blasting.
 * A few buildings outside the burnt ground have the fire as their last date because it is the middle of
   two maps. They go at 10:48 like before.

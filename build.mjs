@@ -153,7 +153,7 @@ for (const folder of ["books", "sound", "coast", "survey", "distance", "tower"])
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/pack.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
   const city = burnTown(readJSONgz(baked)), years = (lives.load(city), lives.years);
-  const files = meshFiles(readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)), key = createHash("sha256").update(text).update(years).update(read(baked));
+  const files = meshFiles(readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)), key = createHash("sha256").update(text).update(years).update(JSON.stringify(city.fire)).update(read(baked));
   for (const file of files) key.update(file).update(read("public/" + file));
   const name = "build/meshes/" + key.digest("hex").slice(0, 10);
   if (!existsSync(name + "/ready")) {

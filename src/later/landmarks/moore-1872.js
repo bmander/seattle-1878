@@ -180,7 +180,7 @@ function yard(kit, record, plan) {
 // The cottage on Pike as BP and BO have it, before the shingled lean-to that W shows. The boards on
 // its west half hang from the eave and do not reach the ground.
 register("pike-cottage-1872", (kit, record, plan) => {
-  const at = placed(record, plan), P = (x, y, z) => at(x, y, z), n = 351.0, s = 345.4, e = -248.1, w = -256.4, eave = -13.1, top = -12.05, m = 348.2, hip = -250.15;
+  const at = placed(record, plan), P = (x, y, z) => at(x, y, z), n = 351.0, s = 346.87, e = -248.1, w = -256.4, eave = -12.89, top = -11.74, m = 348.94, hip = -249.91;
   const wall = wood(kit, "weathered", { corners: false }), h = eave - record.floor - 0.05, a = at(e, n), b = at(-251.75, n), c = at(-251.75, m + 0.6), d = at(w, m + 0.6), f = at(w, s), g = at(e, s);
   // Walls go round with the outside to the right of the way.
   for (const [p, q] of [[a, b], [b, c], [c, d], [d, f], [f, g], [g, a]]) kit.wall(p, q, h, wall);
@@ -191,19 +191,17 @@ register("pike-cottage-1872", (kit, record, plan) => {
   for (const o of [[P(E, N, eave), P(E, S, eave), P(hip, m, top + 0.12)]]) kit.plane(o, skin), kit.plane(o.toReversed(), skin);
   sheet(kit, P(W + 0.28, n, eave - 0.1), P(W + 0.28, s, eave - 0.1), P(W + 0.28, m, top - 0.12), P(W + 0.28, m, top - 0.12), OLD);
   kit.beam(P(E, N, eave - 0.07), P(W, N, eave - 0.17), 0.05, 0.12, "plain/brown");
-  // The boards under the eave, fourteen of them, longer toward the west end.
-  boarded(kit, P(-252.0, n + 0.12, eave - 0.06), P(-255.2, n + 0.12, eave - 0.1), P(-255.2, n + 0.12, -15.15), P(-252.0, n + 0.12, -15.05), { wide: 0.31, gap: 0.05, skins: [PALE, PALE, OLD], ragged: 0.12, thick: 0 });
-  boarded(kit, P(-255.2, n + 0.12, eave - 0.1), P(-256.4, n + 0.12, eave - 0.1), P(-256.4, n + 0.12, -15.75), P(-255.2, n + 0.12, -15.25), { wide: 0.3, gap: 0.05, skins: [PALE], ragged: 0.25, thick: 0 });
+  // The boards from the eave, longer toward the west end. They slope out like a roof: in BP they grow
+  // 2.4 percent wider toward their feet, which puts these 1.6 m before the eave, give or take 0.5.
+  boarded(kit, P(-252.07, N, eave - 0.04), P(-255.2, N, eave - 0.1), P(-254.7, N + 1.6, -14.52), P(-252.08, N + 1.6, -14.63), { wide: 0.31, gap: 0.03, skins: [PALE, PALE, OLD], ragged: 0.12, thick: 0 });
+  boarded(kit, P(-255.2, N, eave - 0.1), P(-256.4, N, eave - 0.1), P(-255.6, N + 1.6, -14.95), P(-254.7, N + 1.6, -14.55), { wide: 0.3, gap: 0.03, skins: [PALE], ragged: 0.25, thick: 0 });
   for (const x of [-252.0, -256.35]) kit.post(at(x, n), kit.ground(...at(x, n)) - 0.2, h, 0.12, "timber/weathered");
-  const flue = at(-250.5, 349.4), z = -record.floor;
-  kit.box([flue[0] - 0.19, flue[1] - 0.19, -13.2 + z], [flue[0] + 0.19, flue[1] + 0.19, -11.98 + z], "brick/darkbrick");
-  kit.box([flue[0] - 0.24, flue[1] - 0.24, -11.98 + z], [flue[0] + 0.24, flue[1] + 0.24, -11.86 + z], DARK);
+  // The flue is read off BP without its shadow, which lies on the roof to the east of it.
+  const flue = at(-250.42, 350.89), z = -record.floor;
+  for (const [half, low, high, skin] of [[0.13, -13.2, -11.93, "brick/darkbrick"], [0.155, -11.93, -11.83, DARK], [0.185, -11.83, -11.7, DARK]]) kit.box([flue[0] - half, flue[1] - half, low + z], [flue[0] + half, flue[1] + half, high + z], skin);
   kit.fine(() => {
     const p = kit.onWall(a, b), at0 = (x) => Math.abs(x - e);
     sash(kit, p, at0(-250.72), at0(-251.55), -15.05 + z, -13.5 + z, { up: 4 });
-    // The dark patch beside the flue, where shingles are gone.
-    const q = (x, t) => P(x, n + 0.3 - (n + 0.3 - m) * t, eave + (top - eave) * t + 0.04);
-    sheet(kit, q(-249.45, 0.28), q(-250.4, 0.12), q(-250.4, 0.3), q(-249.6, 0.45), "roof/shingle");
   });
   // Tall pickets along the south side of Pike with the garden behind them, and a lower line before them.
   farFence(kit, at, [[-221.5, 305.2], [-246.5, 306], [-262, 305.4], [-277.5, 303.2]], { high: 1.6, step: 5, rail: 1.2 });

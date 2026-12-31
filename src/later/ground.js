@@ -15,6 +15,7 @@
 import * as T from "three";
 import { crew as workers, createCrew } from "../crew.js";
 import { packed } from "../bytes.js";
+import { dateAt, kindle, latest } from "../burning.js";
 import { STREETS, apartFrom, nameOf, roomFrom, streetFile } from "../files.js";
 import { clearing, dig, felled, lift, patch, patched } from "../clearing.js";
 import { base, SEA } from "./ground/base.js";
@@ -79,6 +80,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   }
   const { texture, fallen } = clear(made);
   let plan = null;
+  kindle(city?.fire);
   dig(...made.trenches);
   // Until a square stands the old ground lies there, and one walks on that.
   for (const [i, j] of made.squares) patch(i, j, false);
@@ -267,22 +269,23 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     for (const square of all) {
       const m = square.faces;
       if (!m || !ray.ray.intersectsSphere(square.sphere)) continue;
-      const { index } = square, { spot, life } = m.geometry.attributes, now = dayOf(when.now);
+      const { index } = square, { spot, life } = m.geometry.attributes, now = dayOf(when.now), late = dayOf(latest());
       // Without a box of its own each triangle is asked, but only once for a click.
       const a = hitting.a ??= new T.Vector3(), b = hitting.b ??= new T.Vector3(), c = hitting.c ??= new T.Vector3(), p = hitting.p ??= new T.Vector3();
       const at = (v, i) => v.fromBufferAttribute(spot, i).applyMatrix4(m.matrix);
       for (let f = 0; f < index.length; f += 3) {
         const i = index[f], j = index[f + 1], k = index[f + 2];
-        if (now < life.array[2 * i] || now >= life.array[2 * i + 1]) continue;
+        const stands = (day) => day >= life.array[2 * i] && day < life.array[2 * i + 1];
+        if (!stands(now) && !stands(late)) continue;
         if (!ray.ray.intersectTriangle(at(a, i), at(b, j), at(c, k), false, p)) continue;
         const distance = p.distanceTo(ray.ray.origin);
-        if (distance < ray.near || distance > ray.far || (best && distance >= best.distance)) continue;
+        if (distance < ray.near || distance > ray.far || (best && distance >= best.distance) || !stands(dayOf(dateAt(p.x, -p.z)))) continue;
         const normal = new T.Vector3().subVectors(b, a).cross(c.clone().sub(a)).normalize();
         if (normal.y < 0) normal.negate();
         best = { distance, point: p.clone(), object: m, face: { a: i, b: j, c: k, normal } };
       }
     }
-    if (best) best.record = plan.top(best.point.x, -best.point.z, when.now)?.zone.record ?? null;
+    if (best) best.record = plan.top(best.point.x, -best.point.z, dateAt(best.point.x, -best.point.z))?.zone.record ?? null;
     return best;
   }
 
@@ -304,9 +307,9 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
     // Whether all of them stand that have anything at the date so many metres from the eye.
     settled: (reach) => !left(reach),
     left,
-    extend: (town) => walk(town, plan, ground, () => when.now, patched),
+    extend: (town) => walk(town, plan, ground, dateAt, patched),
     cleared: (x, y, year = when.now) => felled(x, y, year, field) >= 0,
-    top(x, y, year = when.now) {
+    top(x, y, year = dateAt(x, y)) {
       const found = plan.top(x, y, year);
       return found && { z: found.z, kind: found.zone.kind, record: found.zone.record };
     },

@@ -10,8 +10,9 @@ export const gliding = () => when.now !== when.goal;
 
 // Sorts things into those that stand in a year and the others, each in their order.
 // Thing i has its first and last year at days[2 * at(i)]. The answer holds from the
-// year `from` to before `to`.
-export function sift(count, days, at, year) {
+// year `from` to before `to`. While the town burns also those come first that stand at the date `also`, and
+// the shader chooses by the place, see burning.js.
+export function sift(count, days, at, year, also = year) {
   const order = new Uint32Array(count);
   let alive = 0, rest = count, from = -EVER, to = EVER;
   for (let i = 0; i < count; i++) {
@@ -20,11 +21,11 @@ export function sift(count, days, at, year) {
     else to = Math.min(to, a);
     if (b <= year) from = Math.max(from, b);
     else to = Math.min(to, b);
-    if (year >= a && year < b) order[alive++] = i;
+    if ((year >= a && year < b) || (also >= a && also < b)) order[alive++] = i;
     else order[--rest] = i;
   }
   order.subarray(alive).reverse();
-  return { order, alive, from, to };
+  return { order, alive, from, to, also };
 }
 
 // Rows of `size` numbers in another order, or some of them.
@@ -40,10 +41,11 @@ export function rows(array, size, order) {
 export function dated(days, sort, all) {
   let first = Infinity, now = null;
   for (let i = 0; i < days.length; i += 2) first = Math.min(first, days[i]);
-  return (year) => {
-    if (year < first) return NONE;
-    if (!now || (!(year >= now.from && year < now.to) && !gliding())) now = sort(year);
-    return year >= now.from && year < now.to ? now : all;
+  const holds = (year, also) => year >= now.from && year < now.to && also === now.also;
+  return (year, also = year) => {
+    if (year < first && also < first) return NONE;
+    if (!now || (!holds(year, also) && !gliding())) now = sort(year, also);
+    return holds(year, also) ? now : all;
   };
 }
 // The faces of a geometry that has the days of each corner. The answer is how many are
@@ -52,22 +54,22 @@ export function dated(days, sort, all) {
 export function faces(geometry, tops = Infinity) {
   const { index, attributes: { life } } = geometry, whole = index.array, all = index.count / 3;
   let last = null;
-  const sorted = (year) => {
-    const now = sift(all, life.array, (i) => whole[3 * i], (last = year)), list = rows(whole, 3, now.order);
+  const sorted = (...dates) => {
+    const now = sift(all, life.array, (i) => whole[3 * i], ...(last = dates)), list = rows(whole, 3, now.order);
     now.far = 0;
     for (let i = 0; i < now.alive; i++) now.far += now.order[i] < tops;
     now.order = null;
     return { now, list };
   };
-  passing(index, () => (last === null ? whole : sorted(last).list));
-  const count = dated(life.array, (year) => {
-    const { now, list } = sorted(year);
+  passing(index, () => (last === null ? whole : sorted(...last).list));
+  const count = dated(life.array, (year, also) => {
+    const { now, list } = sorted(year, also);
     index.array = list;
     index.needsUpdate = true;
     return now;
   }, { alive: all, far: all });
-  return (year, sides = true) => {
-    const { alive, far } = count(year), n = sides ? alive : far;
+  return (year, sides = true, also = year) => {
+    const { alive, far } = count(year, also), n = sides ? alive : far;
     geometry.setDrawRange(0, 3 * n);
     return n;
   };
