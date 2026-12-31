@@ -374,11 +374,12 @@ function planerTrim() {
 }
 
 // ---------------------------------------------------------------------------
-export function buildFinish({ group, moving, label, put, grab, clock, turnFor }) {
+export function* buildFinish({ group, moving, label, put, grab, clock, turnFor }) {
   put(finishBones(), "finishFrames");
   const twin = (name) => { const m = moving[name].clone(false); group.add(m); return m; };
   // Two spokes in one: a bar right across the axle of a roll.
   const spoke = (u, q, w) => [[-q, -w], [q, -w], [q, w], [-q, w]].map(([x, y]) => [x * cos(u) - y * sin(u), SHAFT + x * sin(u) + y * cos(u)]);
+  yield;
   // --- Live rolls and their shafts. Iron ones for wet lumber, wooden ones behind the planer. ---
   const ends = (t) => {
     t.rod("worn", [0, drives.rolls.l + 0.045, SHAFT], [0, r1 + 0.125, SHAFT], 0.02, 0.02, 8);
@@ -436,6 +437,7 @@ export function buildFinish({ group, moving, label, put, grab, clock, turnFor })
   // Beside the fast pulley of the planer runs a loose one, for when it stands.
   const planePulley = driven("planer", (t, d) => { t.rod("worn", [d.s - 0.42, d.l, d.z], [rolls.dry[0] + 0.02, d.l, d.z], 0.028); pulley(t, "s", d.r - 0.003, 0.15, { at: [d.s - 0.168, d.l, d.z], paint: "castRed" }); collar(t, d.s - 0.265, d.l, d.z, 0.028); });
 
+  yield;
   // --- Edger: arbor, the fixed saw, the one that moves, and the feed rolls. ---
   const za = drives.edger.z, er = 0.265;
   sh = inHall([ARBOR, 0, za]);
@@ -511,6 +513,7 @@ export function buildFinish({ group, moving, label, put, grab, clock, turnFor })
   const pointer = put(sh, "pointer");
   grab("width", pointer, [gs, 0, gz + 0.12], [0.24, 0.2, 0.2]);
 
+  yield;
   // --- Swing saw: a frame of ash in iron straps, its saw below, a guard and a handle. ---
   const w = drives.swing, foot3 = w.z - swingArm, armS = [w.s + 0.12, w.s + 0.44];
   sh = inHall([w.s, w.l, w.z]);
@@ -603,6 +606,7 @@ export function buildFinish({ group, moving, label, put, grab, clock, turnFor })
   const runLever = put(sh, "runLever");
   grab("run", runLever, [...RUN, 1.18], [0.16, 0.16, 0.44]);
 
+  yield;
   // --- Planer. Its head slides on four posts as a whole, so that it clears whatever comes:
   // rolls, knives and hood. z counts from the top of the board. ---
   sh = inHall([KNIFE, 0, 0]);

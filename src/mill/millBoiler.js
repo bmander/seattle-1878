@@ -238,8 +238,9 @@ function nut(sh, at, out, r = 0.02, paint = "worn") {
   return sh.turned("cast", p(0), p(r * 0.28), [[0, r * 1.75], [1, r * 1.7], [1, 0]], 12).turned(paint, p(r * 0.28), p(r * 1.15), [[0, r], [0.8, r], [1, r * 0.82], [1, 0]], 6).rod(paint, p(r), p(r * 1.75), r * 0.5, r * 0.44, 7, 3);
 }
 
-export function boilerHouse(kit) {
+export function* boilerHouse(kit) {
   const f = fitter(kit), { grab, put, later, place } = f, burning = [];
+  yield;
   // --- From afar: brickwork round the furnace, the back of the drum, dome and flue. ---
   let b = bench([0, 0, 0], 4);
   b.shade = 0.75;
@@ -267,12 +268,14 @@ export function boilerHouse(kit) {
   const top = zc + R, crown = zc + bare, ds = B.dome.s, dz = B.dome.z;
   b.turned("jacket", [ds, l0, top - 0.05], [ds, l0, dz], [[0, 0.3], [0.12, 0.29], [0.62, 0.285], [0.72, 0.275], [0.84, 0.22], [0.93, 0.13], [1, 0]], 36);
   for (const t of [0.17, 0.62]) b.turned("brass", [ds, l0, top - 0.05 + (dz - top + 0.05) * t - 0.012], [ds, l0, top - 0.05 + (dz - top + 0.05) * t + 0.012], [[0, 0.289], [0.2, 0.297], [0.8, 0.297], [1, 0.289]], 36);
+  yield;
   // The flue goes west into the chimney.
   const cs = chimney.s + 0.9, fl = [chimney.l, zc + 0.02];
   b.shade = 1.25;
   b.turned("iron", [S0 + 0.02, l0, fl[1]], [cs - 0.02, chimney.l, fl[1]], [[0, 0.46], [0.02, 0.4], [0.98, 0.4], [1, 0.46]], 36);
   b.shade = 1;
   for (const s of [S0 - 0.02, cs + 0.03]) b.cut("cast", "s", about(s, 0.02), disc(...fl, 0.5, 36), { bevel: 0.005 });
+  yield;
   // The iron front: a casting that rises over the drum. edge(d) is its outline, d further in.
   const high = TOP + 0.02, Ra = R + 0.09, edge = (d, n = 24) => {
     const r = Ra - d, y = high - d, a = asin((y - zc) / r), x = 1.36 - d;
@@ -283,6 +286,7 @@ export function boilerHouse(kit) {
   b.cut("cast", "s", [F0, F1], edge(0), { holes: [mouth, ...ashes], bevel: 0.008 });
   put(b, "boiler");
 
+  yield;
   // --- The front in detail: cast in three pieces with raised mouldings, bolted together. ---
   later("boilerFront", () => {
     const c = bench([0, 0, 0], 4), E = [1, 0, 0], at = (x) => l0 + x, span = (x, y) => order(l0 + x, l0 + y), strip = (x, z, d = 0.02, e = 0.006, paint = "cast") => c.block(paint, [F1 - 0.001, F1 + d], x, z, e);
@@ -553,6 +557,7 @@ export function boilerHouse(kit) {
     return c;
   });
 
+  yield;
   // --- The fire: the furnace with its bars, a bed of embers, slabs that burn on it. ---
   b = bench([0, 0, 0], 1);
   const G0 = FIRE.grate, bedAt = (x, y) => G0 + 0.055 + 0.16 * (1 - x) ** 0.8 * (1 - 0.25 * y * y) + 0.016 * sin(x * 19 + y * 7) + 0.013 * sin(y * 15 - x * 11), onBed = (s, l) => bedAt((s - back) / (FIRE.dead - back), (l - l0) / FIRE.half);
@@ -611,6 +616,7 @@ export function boilerHouse(kit) {
   f.fine.push(flame);
   burning.push(furnace.material.uniforms, flame.material.uniforms);
 
+  yield;
   // --- What the fireman takes hold of. ---
   const dz2 = door.h / 2 + 0.03, d0 = l0 - door.w / 2 - 0.03, d1 = l0 + door.w / 2 + 0.03, X = F1 + 0.032;
   b = bench([...flap, door.z], 4);

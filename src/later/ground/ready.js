@@ -4,9 +4,9 @@
 // The file, unzipped, is a line of JSON and then the columns that it names, one after another.
 // A column holds whole numbers: each as its difference to the one before, the sign in the
 // lowest bit, first the low bytes of all, then the next. Zipped that takes some three bytes a corner.
+import { FINE } from "./compact.js";
 import { SQUARE } from "./plan.js";
 
-export const FINE = 128; // Steps in a metre. So a corner lies up to 4 mm beside its place.
 const LUCK = 4096;
 const text = new TextDecoder();
 

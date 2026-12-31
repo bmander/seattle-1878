@@ -8,7 +8,7 @@ import { headlamp } from "./headlamp.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
-import { enclose } from "./chunks.js";
+import { enclose, immobile, leftOut } from "./chunks.js";
 import { GONE } from "./first/woods.js";
 import { clearing, early, trench } from "./clearing.js";
 import { iris, lookout } from "./iris.js";
@@ -37,7 +37,7 @@ function batch(pos, attrs, indices, material, owners, ball) {
   if (indices) geometry.setIndex(new T.BufferAttribute(indices, 1));
   if (ball) geometry.boundingSphere = new T.Sphere(new T.Vector3(...ball), ball[3]);
   else enclose(geometry);
-  return new T.Mesh(geometry, material);
+  return immobile(new T.Mesh(geometry, material));
 }
 
 // Makes the meshes of a file of the bake, or of what readMeshes() in meshes.js has read of it.
@@ -629,6 +629,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const shows = (mesh) => {
+      if (leftOut(mesh)) return false; // Its pieces show instead of it.
       for (let m = mesh; m; m = m.parent) if (!m.visible) return false;
       const { boundingSphere } = mesh.geometry;
       return !mesh.frustumCulled || !(boundingSphere?.radius >= 0) || frustum.intersectsSphere(ball.copy(boundingSphere).applyMatrix4(mesh.matrixWorld));

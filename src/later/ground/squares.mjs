@@ -6,7 +6,7 @@ import { town1878 } from "../../first/town1878.mjs";
 import { LOWER } from "../../mill.js";
 import { surface, unpackFirst } from "../../first/surface.js";
 import { whole } from "../../spare.js";
-import { floors, standing } from "../town.js";
+import { floors, standing } from "../layout.js";
 import { base } from "./base.js";
 import { measure, pack as packKnown } from "./known.js";
 import { build, squares } from "./mesh.js";

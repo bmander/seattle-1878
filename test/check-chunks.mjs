@@ -1,7 +1,7 @@
 // The pieces in which the town is drawn hold all that can be seen, and nothing else does.
 import assert from "node:assert/strict";
 import * as T from "three";
-import { culled, enclose, split, squares } from "../src/chunks.js";
+import { culled, enclose, numbered, split, splitLarge, squares } from "../src/chunks.js";
 import { prepareMethodist } from "../src/city.js";
 import { randomSeries } from "../src/evening.js";
 import { felling, lives } from "../src/lives.js";
@@ -10,6 +10,7 @@ import { FIRE, WALK, when } from "../src/time.js";
 import { clearing, dig, lift, TRENCH } from "../src/clearing.js";
 import { hiding } from "../src/hidden.js";
 import { END, ENDS, living } from "../src/later/ground/living.js";
+import { dayOf } from "../src/later/ground/compact.js";
 import { sift } from "../src/sift.js";
 import { json, meshes } from "./kit/files.mjs";
 
@@ -30,7 +31,15 @@ mill(0), church(WALK);
   assert(seen.every((n) => n === 1));
   assert(all.length > 100 && all.length < 1200, `${all.length} squares`);
 }
-const pieces = split(base), camera = new T.PerspectiveCamera(60, 16 / 9, 0.075, 1800);
+const pieces = split(base);
+{
+  // A piece is not divided again.
+  let count = 0;
+  for (const _ of splitLarge(scene)) count++;
+  assert.equal(count, 2, "The base again, which stays as it is, and the outer town");
+  scene.traverse((m) => assert(!m.name.endsWith("part") || !m.children.length, "A piece has pieces"));
+}
+const camera = new T.PerspectiveCamera(60, 16 / 9, 0.075, 1800);
 culled(scene);
 assert(base.boundingSphere.radius < 0 && geometry.boundingSphere.radius > 0, "The whole mesh is not drawn, but picked");
 const look = (x, y, z, yaw, pitch = 0) => {
@@ -41,16 +50,24 @@ const look = (x, y, z, yaw, pitch = 0) => {
   scene.onBeforeRender(null, scene, camera);
 };
 // What is drawn, against every triangle that has a corner in the picture and stands at the date.
-const key = (a, i) => `${a[i]},${a[i + 1]},${a[i + 2]}`, at = new T.Vector3();
+const key = (a, i) => `${a[i]},${a[i + 1]},${a[i + 2]}`, at = new T.Vector3(), place = new T.Vector3();
+let most = 0;
 function compare(name) {
   const drawn = new Map(), whole = geometry.index.array;
-  for (const { m, g } of pieces) if (m.visible) {
-    const { count } = g.drawRange;
+  for (const { m, g, faces } of pieces) if (m.visible) {
+    const { count } = g.drawRange, { own } = numbered(faces, whole), list = Array.from(g.index.array.subarray(0, count), (i) => own[i]);
     for (let i = 0; i < count; i += 3) {
-      const k = key(g.index.array, i);
+      const k = key(list, i);
       drawn.set(k, (drawn.get(k) ?? 0) + 1);
-      assert(lives.alive(owner.getX(g.index.array[i])), name + ": what does not stand is drawn");
+      assert(lives.alive(owner.getX(list[i])), name + ": what does not stand is drawn");
     }
+    // The corners of a piece are those of the whole mesh.
+    own.forEach((v, i) => {
+      for (const [n, a] of Object.entries(g.attributes)) if (n !== "position") for (let k = 0; k < a.itemSize; k++) assert.equal(a.getComponent(i, k), geometry.attributes[n].getComponent(v, k));
+      const off = at.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m.matrixWorld).distanceTo(place.fromBufferAttribute(position, v));
+      assert(off < 0.0005, `${name}: a corner lies ${off} m beside its place`);
+      most = Math.max(most, off);
+    });
   }
   const end = Math.min(whole.length, geometry.drawRange.count);
   let needed = 0;
@@ -68,12 +85,21 @@ function compare(name) {
   return [needed, sum];
 }
 const total = geometry.index.count / 3;
+// Once a list is on the card the page lets it go. A card that has lost it gets the same again.
+function again(keeper, name) {
+  const { version } = keeper, before = keeper.array.slice();
+  keeper.onUploadCallback();
+  assert.equal(keeper.held, null, name + " stays in the page");
+  assert.deepEqual(keeper.array, before, name + " comes back otherwise");
+  assert.equal(keeper.version, version);
+}
 for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FIRE, 0]]) {
   when.set(year), church(year), mill(phase);
   for (const yaw of [0, 2.1, 4.2]) {
     look(-250, -480, -30, yaw);
     const [needed, drawn] = compare(`${year}, ${yaw}`);
     assert(needed && drawn < 0.6 * total, `${drawn} of ${total} triangles for ${needed}`);
+    if (yaw === 0) for (const { m, g } of pieces) if (m.visible) for (const a of [g.index, ...Object.values(g.attributes)]) again(a.data ?? a, "A list of a piece");
   }
 }
 
@@ -132,7 +158,7 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   wires.setAttribute("position", list([10, 50, 8, 20, 50, 8], 3, T.BufferAttribute));
   wires.setAttribute("life", list([1884, 1889, 1884, 1889], 2, T.BufferAttribute));
   street.setAttribute("spot", list([0, 40, 0, 9, 40, 0, 9, 60, 0, 0, 60, 0, 0, 40, 1, 9, 40, 1], 3, T.BufferAttribute));
-  street.setAttribute("life", list([1885, 1890, 1885, 1890, 1885, 1890, 1880, 1885, 1880, 1885, 1880, 1885], 2, T.BufferAttribute));
+  street.setAttribute("life", list([1885, 1890, 1885, 1890, 1885, 1890, 1880, 1885, 1880, 1885, 1880, 1885].map(dayOf), 2, T.BufferAttribute));
   street.setIndex([0, 1, 2, 3, 4, 5]);
   const [a, b, c] = [poles, wires, street].map((g) => new T.Mesh(g));
   group.add(a, b, c);
@@ -150,6 +176,8 @@ for (const [year, phase] of [[WALK, 0], [1872.5, GABLES | LOWER], [1885, 0], [FI
   assert.deepEqual(draw(1878.33, 0), [false, false, false]);
   assert.deepEqual(draw(1884.5, 0), [1, true, [3, 4, 5]]);
   assert.deepEqual(draw(1887, 0), [2, true, [0, 1, 2]]);
+  again(street.index, "The index of a street");
+  for (const name of ["from", "life"]) again(poles.attributes[name], "A list of poles");
   // Far off a post is drawn without its upper end.
   assert.equal(poles.drawRange.start, 0);
   square.far = ENDS, a.userData.reach = 2 * ENDS;
@@ -210,4 +238,4 @@ for (const mesh of town.children) {
   one.computeBoundingSphere(), enclose(other);
   assert.deepEqual(other.boundingSphere, one.boundingSphere);
 }
-console.log(`${pieces.length} pieces of the town, checked at 12 views`);
+console.log(`${pieces.length} pieces of the town, checked at 12 views. No corner lies more than ${(1000 * most).toFixed(2)} mm beside its place`);

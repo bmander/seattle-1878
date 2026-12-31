@@ -411,10 +411,10 @@ class Shop {
     }
     this.turned(paint, at(a), at(b + side * 0.028), [[0, r * 0.16], [0.1, r * 0.19], [0.9, r * 0.185], [1, r * 0.165], [1, r * 0.11]], 24, 0);
     this.turned("worn", at(b), at(b + side * 0.03), [[0, r * 0.11], [0.9, r * 0.11], [1, r * 0.095]], 18, 3);
-    const n = 8;
+    const n = this.coarse ? 4 : 8;
     for (let i = 0; i < arms; i++) {
       const w = ((i + 0.5) * 2 * PI) / arms, d = [cos(w), 0, sin(w)], e = [-sin(w), 0, cos(w)];
-      const rings = [[0.15, 0.062, 0.042], [0.24, 0.05, 0.036], [0.7, 0.042, 0.03], [0.8, 0.052, 0.036], [0.86, 0.075, 0.042]].map(([q, x, y]) => Array.from({ length: n + 1 }, (_, j) => {
+      const rings = [[0.15, 0.062, 0.042], [0.24, 0.05, 0.036], [0.7, 0.042, 0.03], [0.8, 0.052, 0.036], [0.86, 0.075, 0.042]].filter((_, i) => !this.coarse || i === 1 || i === 4).map(([q, x, y]) => Array.from({ length: n + 1 }, (_, j) => {
         const c = cos((j * 2 * PI) / n), k = sin((j * 2 * PI) / n);
         return [mixed(mixed([s, l, z], d, q * r, d, 0), e, x * r * c, [0, 1, 0], y * k * 0.95), unit(mixed([0, 0, 0], e, c * y, [0, 1, 0], k * x * r))];
       }));
@@ -477,7 +477,58 @@ class Shop {
     return mesh;
   }
 }
-export const shop = (at) => new Shop(at);
+// The same with a coarse hand, for what stands so far off that a bolt is less than a point of the
+// picture: few sides to what is round, no edges taken off, and nothing that is thinner than a finger.
+const FINE = 0.02; // metres by which an outline may be off
+class Coarse extends Shop {
+  coarse = true;
+  block(paint, s, l, z) { return this.box(paint, ...[s, l, z].map(([a, b]) => (a < b ? [a, b] : [b, a]))); }
+  cut(paint, axis, span, outline, { holes = [], ...how } = {}) {
+    return super.cut(paint, axis, span, plainer(outline, true), { ...how, holes: holes.map((ring) => plainer(ring, true)), bevel: 0 });
+  }
+  surface(paint, rows) {
+    const some = (all) => all.filter((_, i) => i % 4 === 0 || i === all.length - 1);
+    return super.surface(paint, (rows.length > 6 ? some(rows) : rows).map((row) => (row.length > 12 ? some(row) : row)));
+  }
+  turned(paint, a, b, profile, n, ends) {
+    const r = max(...profile.map(([, r]) => r)), long = hypot(...sub(b, a));
+    if (r < 0.012 || r < 0.03 && long < 0.2) return this;
+    let line = plainer(profile.map(([k, r]) => [k * long, r])).map(([k, r]) => [k / long, r]);
+    if (line.length === 2 && profile.length > 2 && r < 1.05 * max(line[0][1], line[1][1])) line = line.map(([k]) => [k, r]); // a band about something
+    return super.turned(paint, a, b, line, r > 0.25 ? 16 : r > 0.1 ? 10 : 5, ends);
+  }
+  pipe(paint, points, r, how) { return r < 0.012 ? this : super.pipe(paint, points, r, { ...how, bend: 0, n: 4 }); }
+  ring(paint, at, axis, r, thick) { return super.ring(paint, at, axis, r, thick, 10, 3); }
+  ball() { return this; }
+  studs() { return this; }
+  lump() { return this; }
+  spring() { return this; }
+}
+// A line with fewer points, none of which it misses by more than FINE. A ring goes on to its beginning.
+function plainer(line, ring = false) {
+  const keep = new Set([0, line.length - 1]), split = (i, j) => {
+    const [a, b] = [line[i], line[j]], [x, y] = [b[0] - a[0], b[1] - a[1]], long = hypot(x, y);
+    let most = FINE, at = 0;
+    for (let k = i + 1; k < j; k++) {
+      const [u, v] = [line[k][0] - a[0], line[k][1] - a[1]], off = long < 1e-9 ? hypot(u, v) : abs(u * y - v * x) / long;
+      if (off > most) [most, at] = [off, k];
+    }
+    if (at) keep.add(at), split(i, at), split(at, j);
+  };
+  split(0, line.length - 1);
+  return ring && keep.size < 4 ? line : line.filter((_, i) => keep.has(i));
+}
+let Hand = Shop;
+export const shop = (at) => new Hand(at);
+// Does something with the coarse hand, and gives what it returns.
+export function coarsely(make) {
+  Hand = Coarse;
+  try {
+    return make();
+  } finally {
+    Hand = Shop;
+  }
+}
 
 const common = `
 varying vec3 at;

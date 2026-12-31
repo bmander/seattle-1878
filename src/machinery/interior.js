@@ -30,7 +30,8 @@ export function shading({ shaded }, cast) {
   };
 }
 // A house in its group: the kit, with which its parts are built, and the model.
-//   builders            [name, build(kit)] of every part, in their order
+//   builders            [name, build(kit)] of every part, in their order. One that takes long is a
+//                       generator, and is made in as many steps
 //   material            makes one from the uniforms and a texture
 //   castShade, moves    works out the shadows, without the parts that move about
 //   show                what the house does in a picture after its parts
@@ -53,20 +54,28 @@ export function interior(group, { builders, uniforms, material, castShade, moves
     label: (texture, at, right, up, wide, high) => kit.hang(plate(material(uniforms, texture), at, right, up, wide, high)),
   };
   const shade = shading(uniforms, () => castShade(group, uniforms.shades.value, new Set(moves)));
-  let built = 0;
-  const model = {
-    group, places, grabs, hot, parts, uniforms,
-    get ready() { return built === builders.length; },
-    // One part at a time, so that no frame waits for the whole house.
-    grow() {
-      if (model.ready) return false;
-      const [name, build] = builders[built++], part = (parts[name] = build(kit) ?? {});
+  let ready = false;
+  // One step at a time, so that no frame waits for the whole house.
+  const work = (function* () {
+    for (const [i, [name, build]] of builders.entries()) {
+      if (i) yield;
+      const made = build(kit), part = parts[name] = (made?.next ? yield* made : made) ?? {};
       Object.assign(places, part.places);
       grabs.push(...(part.grabs ?? []));
       group.updateMatrixWorld(true);
+    }
+    ready = true;
+  })();
+  const model = {
+    group, places, grabs, hot, parts, uniforms,
+    get ready() { return ready; },
+    // Builds one step, or as many as there is time for until some moment.
+    grow(until = -Infinity) {
+      if (ready) return false;
+      advance(work, until);
       return true;
     },
-    shade: (ms, dt) => model.ready && shade(ms, dt),
+    shade: (ms, dt) => ready && shade(ms, dt),
     detail(near) {
       for (const part of Object.values(parts)) if (part.detail?.(near)) return true;
       return false;

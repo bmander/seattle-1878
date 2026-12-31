@@ -37,7 +37,7 @@ function mainBones() {
 }
 
 // ---------------------------------------------------------------------------
-export function buildSaws(kit) {
+export function* buildSaws(kit) {
   const { metal, hot } = kit, group = new T.Group(), grabs = [], moving = {};
   group.name = "saws";
   kit.group.add(group);
@@ -59,6 +59,7 @@ export function buildSaws(kit) {
     edger: v3(edger.s, 1.6, 0.9), swing: v3(swing.s, 1.4, 1), planer: v3(planer.s, 1.6, 0.9), rolls: v3(26.5, 1.5, 0.7),
   };
 
+  yield;
   // --- Slip. ---
   put(slipBones(), "slip");
   put(mainBones(), "frames");
@@ -91,6 +92,7 @@ export function buildSaws(kit) {
   const hooks = Array.from({ length: HOOKS }, (_, i) => { const m = i ? moving.hook0.clone(false) : put(hook(), "hook0"); if (i) group.add(m); return m; });
   const horns = put(hornShape(), "stop"), hung = put(stopRod(), "stopRod");
 
+  yield;
   // --- Carriage. Its parts are drawn about its middle. ---
   const car = node(carriage.home);
   car.name = "carriage";
@@ -111,6 +113,7 @@ export function buildSaws(kit) {
   put(sh, "ropes");
   const drum = put(drumShape(), "drum"), sheaves = [track0 + 0.42, track1 - 0.42].map((s, i) => put(sheaveShape(s), "sheave" + i));
 
+  yield;
   // --- The head saws. ---
   // One drawn with its teeth, and one that is as the eye sees it when it runs.
   const blade = (r, n, collar, name, z) => {
@@ -189,6 +192,7 @@ export function buildSaws(kit) {
   const straps = [["slack", 0.035], ["tight", -0.018]].map(([name, bow]) => { const t = inHall(); t.cut("belt", "l", [beltL - 0.05, beltL + 0.05], belt(small + 0.007, bow), { holes: [belt(small + 0.001, bow)] }); return put(t, name); });
   const idler = put(idlerShape(beltL), "idler"), idlerRod = put(idlerRodShape(), "idlerRod");
 
+  yield;
   // --- The sawyer's levers. Forward is east. ---
   const top = stand.top;
   const lever = (name, s, l, long, axis, { grippy = 0.02, paint = "ash", wide = 0.022, back = false } = {}) => {
@@ -251,6 +255,7 @@ export function buildSaws(kit) {
   grab("turn", cant, [0, 0, 1.18], [0.11, 0.11, 0.44]);
   const canted = { s: CANT[0], l: CANT[1], z: 0.09, lean: 0 };
 
+  yield;
   // --- Hands on the wharf. ---
   const [hs, hl, hz] = slip.lever;
   sh = leverShape(shop([hs, hl, hz + 0.16]), [hs, hl], 1.02, "s", { grippy: 0.023, paint: "ash", wide: 0.028, back: true, z: hz + 0.16, q: 0.48 });
@@ -281,14 +286,17 @@ export function buildSaws(kit) {
   const pike = put(sh, "pike");
   grab("pick", pike, [17.95, 14, hz + 1.25], [0.24, 0.24, 1.3]);
 
+  yield;
   // --- Rolls, edger, swing saw and planer are in millFinish.js. ---
-  const finish = buildFinish({ kit, group, moving, label, put, node, grab, clock, turnFor });
+  const finish = yield* buildFinish({ kit, group, moving, label, put, node, grab, clock, turnFor });
 
+  yield;
   // --- What the saws throw. ---
   const dust = sawdust(kit);
   group.add(dust.mesh);
   const { heaps, grow } = dust;
 
+  yield;
   // --- Far and near. ---
   const always = new Set([moving.slip, moving.frames, boom, bed, knees, lower.spin, upper.spin, car, horns, ...finish.always, moving.stand, drum, dust.mesh]);
   const fine = [...group.children.filter((m) => !always.has(m)), ...wheels, ...dogs, ...screws, setShaft, ratchet, carTrim];
@@ -304,6 +312,7 @@ export function buildSaws(kit) {
     return true;
   };
 
+  yield;
   // --- Motion. ---
   let phase = 0, wanted = 0, hookedId = null;
   const now = { thick: 0, lastKnee: null, ratch: 0, cant: 0, pike: 0, tight: 0, down: 0 };

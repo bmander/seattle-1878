@@ -12,7 +12,8 @@ import { finish } from "../shaders.js";
 import { facade } from "./facade.js";
 import { drawGlyphs } from "./glyphs.js";
 import { geometryOf } from "./index.js";
-import { Kit, Sink, raise, survey } from "./town.js";
+import { survey } from "./layout.js";
+import { Kit, Sink, raise } from "./town.js";
 import { landmarkNames } from "./landmarks/index.js";
 import { frame } from "./plan.js";
 

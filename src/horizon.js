@@ -1,6 +1,7 @@
 import { grain } from "./noise.js";
 import { beacon, slopeState } from "./beacon.js";
 import { felling, lives } from "./lives.js";
+import { immobile } from "./chunks.js";
 import { GONE, lone, opened, openedGLSL } from "./first/woods.js";
 import { bounds as reach, growth, mask } from "./outskirts.js";
 import { clearing, cut, ditch, levelled, ROT, trench } from "./clearing.js";
@@ -430,7 +431,7 @@ function addGrove(scene, material, items, stock, kinds) {
     g.boundingBox.expandByPoint(new T.Vector3(x - h, y, z - h)).expandByPoint(new T.Vector3(x + h, y + h, z + h));
   }
   g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere());
-  const o = new T.Mesh(g, material);
+  const o = immobile(new T.Mesh(g, material));
   o.name = "Fir cover";
   o.renderOrder = 2;
   scene.add(o);
@@ -932,10 +933,13 @@ export function* horizon(shore, ranges, probe, world, slope, city, plants, flats
     renderer.render(scene, camera);
     if (!shared) renderer.clearDepth();
   }
+  // Of all this only the water of the bay moves, with the tide.
+  const covers = [...cover, mud.depths, near];
+  for (const part of [...scene.children, ...covers]) if (part !== sea) part.traverse(immobile);
   // The forest of the first years, as [x, z, -y, height], which is gone by 1871.
   const first = [];
   function plant(items) {
     for (const group of [scene, near]) first.push(addGrove(group, trees, items));
   }
-  return { scene, render, slopes, stand, stock, plant, cover: [...cover, mud.depths, near], ground: outland(nearRelief(shore, city), patch.ground, city, bedAt, cape) };
+  return { scene, render, slopes, stand, stock, plant, cover: covers, ground: outland(nearRelief(shore, city), patch.ground, city, bedAt, cape) };
 }
