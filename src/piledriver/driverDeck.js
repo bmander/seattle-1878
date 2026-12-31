@@ -6,13 +6,18 @@ const { ceil, hypot, max, min } = Math;
 export const A = scow.long / 2, B = scow.wide / 2, S = scow.leads;
 export const UP = { s: -3.4, r: 0.52, foot: 0.16, top: 2.5 }; // the boiler
 export const DR = { s: 0.5, z: 0.72, r: 0.19 }; // the drum, and the shaft with the winch heads
-export const CR = { s: -0.75, z: 0.62, arm: 0.127 }; // the crank shaft
+// The pinion on the crank shaft and the big wheel, which goes round once for three turns of the engine: their radii
+// to the middle of the teeth. By these the two shafts lie apart. phase turns the wheel so that a tooth meets a gap.
+export const GEAR = { small: 0.2, big: 0.6, teeth: 28, times: 3 };
+export const CR = { s: DR.s - Math.sqrt((GEAR.small + GEAR.big) ** 2 - 0.1 ** 2), z: DR.z - 0.1, arm: 0.127 }; // the crank shaft
+GEAR.phase = (4 * Math.atan2(DR.z - CR.z, DR.s - CR.s) - Math.PI / GEAR.teeth) / GEAR.times;
+export const YOKE = -1.13; // the far end of the bars on which the crossheads slide
 export const CY = { s: [-2.15, -1.72], l: 0.56 }; // the cylinders
 export const HEAD = [S + 0.02, 0, scow.tall - 0.35]; // the block over the leads
 export const FOOT = [6.35, 0, 0.42]; // the sheave at the foot of them
 export const LIFT = [S - 0.02, -0.62, scow.tall - 0.55]; // the block of the pile line
 export const FALL = [6.42, -0.8, 0.2]; // and the one on deck, from where that line goes to the winch
-export const PULL = [-0.12, 1.02, 0.55]; // the pivot of the friction lever
+export const PULL = [-0.12, 1.02, 0.33]; // the pivot of the friction lever. Its shaft goes across below the pinion
 export const VALVE_AT = [-1.25, 0.86, 0.95]; // the pivot of the throttle lever
 export const BIN = { s: [-5.8, -4.81], l: [-2.67, -0.85] }; // coal
 export const BUTTS = [[-4.95, 2.1], [-4.12, 2.1]]; // casks of fresh water, the first of them open

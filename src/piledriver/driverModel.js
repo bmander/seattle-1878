@@ -6,7 +6,7 @@ import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/wo
 import { chance, clamp } from "../maths.js";
 import { three } from "../mill/millParts.js";
 import { COCK, DAMPER, DOOR, FEED, fireDoor, fittings, GAUGE, GLASS, laid, MATCHES, matches, piping, PULL as CORD_END, pumpWheel, shell, stack, valveWheel, VALVE as LIFTS, WHISTLE, whistlePull } from "./driverBoiler.js";
-import { A, B, BELL, BENCH, BIN, bitts, bittsOf, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, HEAD, HEAPS, HORN, HUT, LIFT, MAIN, PULL, RINGS, S, standBy, UP, VALVE_AT, WOOD } from "./driverDeck.js";
+import { A, B, BELL, BENCH, BIN, bitts, bittsOf, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, GEAR, HEAD, HEAPS, HORN, HUT, LIFT, MAIN, PULL, RINGS, S, standBy, UP, VALVE_AT, WOOD, YOKE } from "./driverDeck.js";
 import { VALVE } from "./driverEngine.js";
 import { bell, bellPost, bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, lineEnd, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
 import { coal, hut, tools, water as barrels } from "./driverGear.js";
@@ -85,7 +85,7 @@ export function driverModel(scene) {
     () => part(hull), () => part(deck), () => part(lines), () => part(leads, 8), () => part(falls, 8), () => part(shell), () => { part(stack, 8); const boat = put(drawn((b) => skiff(b, b), 8)); grab("skiff", boat, SKIFF, [2, 1.3, 0.8]); },
     () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); bellPost(b); }), () => { part(coal); part(barrels); }, () => part(hut, 6), () => part(tools),
     // Shafts. The drum turns with the hammer line, the rest with the engine.
-    () => { crank = axle(CR, null, crankShaft()); shaft = axle(DR, null, mainShaft()); },
+    () => { crank = axle(CR, null, crankShaft()); shaft = axle(DR, null, mainShaft()); Object.assign(parts, { crank, shaft }); },
     () => {
       drum = axle(DR, shaft, loose());
       const turn = (l, z, arm, ahead, long, a, c) => ({ l, z, arm, ahead: ahead + (l > 0 ? 0 : PI / 2), long, mesh: put(a), head: put(c) });
@@ -146,7 +146,7 @@ export function driverModel(scene) {
       grab("oil", homes.oil, [CAN[0], CAN[1], CAN[2] + 0.12], [0.3, 0.26, 0.32]);
       grab("pitch", l, [DR.s - 0.08, -0.92, 0.62], [0.5, 0.5, 0.5]);
       // Where oil goes: into the cylinder, on the slide of the crosshead, and into the bearing of the shaft.
-      const cups = [[(CY.s[0] + CY.s[1]) / 2, CY.l, CR.z + 0.2], [CR.s - 0.6, CY.l, CR.z + 0.12], [DR.s, 0.42, DR.z + 0.14]];
+      const cups = [[(CY.s[0] + CY.s[1]) / 2, CY.l, CR.z + 0.2], [YOKE - 0.22, CY.l, CR.z + 0.12], [DR.s, 0.42, DR.z + 0.14]];
       cups.forEach((at, i) => grab(`cup${i}`, put(drawn((b) => b.turned("brass", at, [at[0], at[1], at[2] + 0.06], [[0, 0.02], [0.3, 0.036], [0.9, 0.038], [1, 0.026]], 14, 1), 7, at), fine), [at[0], at[1], at[2] + 0.03], [0.14, 0.14, 0.18]));
       block([-0.6, 0, 0.35], [3.3, 0.7, 0.7]);
     },
@@ -349,12 +349,12 @@ export function driverModel(scene) {
       scowGroup.updateMatrixWorld(true);
       ram.position.y = h.z;
       rope(line, headOf, foot.set(S, h.z + hammer.long + 0.15, 0));
-      // The drum follows the hammer, the wheels follow the engine.
-      crank.rotation.z = -e.theta;
-      shaft.rotation.z = e.theta / 5;
+      // The drum follows the hammer, the wheels follow the engine. The big one goes the way that winds the line up.
+      crank.rotation.z = e.theta;
+      shaft.rotation.z = GEAR.phase - e.theta / GEAR.times;
       drum.rotation.z = -h.z / DR.r - shaft.rotation.z;
       for (const { mesh, head, l, z, arm, ahead, long } of [...rods, ...slides]) {
-        const w = e.theta - ahead, cs = arm * cos(w), cz = -arm * sin(w), s = cs - Math.sqrt(long * long - cz * cz);
+        const w = e.theta + ahead, cs = arm * cos(w), cz = arm * sin(w), s = cs - Math.sqrt(long * long - cz * cz);
         mesh.position.copy(three([CR.s + cs, l, z + cz]));
         mesh.rotation.z = atan2(cz, cs - s);
         head.position.copy(three([CR.s + s, l, z]));

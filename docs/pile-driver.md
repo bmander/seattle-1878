@@ -77,6 +77,7 @@ W, A, S and D lead about on the deck, and so does a double-click or a double tap
 | Scow with a boiler, a double engine and leads at the bow | **Known** as a kind of machine: Atkins had a “double engine steam pile driver” [10]. |
 | Its size, 46 by 20 feet, and leads of 58 feet | **Our estimate**, for piles of 50 feet |
 | Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
+| A pinion of 28 teeth on the crank shaft, in a wheel of 84 on the drum shaft | **Our estimate**, so that three turns of the engine wind up as much line as the hammer needs for its speed |
 | Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
 | A hand wheel on the feed pump, one lever for the drain cocks, a cord from the dogs to the engineer | **Supposed**, so that one person can work them |
 | Four lines to anchors by which a scow is shifted, and hands that haul on them | **Supposed.** We found no account of it. For a long way a crew may have taken a line to the winch head. |

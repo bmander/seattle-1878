@@ -7,9 +7,9 @@ import "./kit/page.mjs";
 import { coins, inventory } from "../src/inventory.js";
 import { psi } from "../src/mill/millEngine.js";
 import { Account, HOURS, PACE, rates, SHARE, TON, wage, wearing } from "../src/piledriver/account.js";
-import { A, B, S, stroll, UP, way, within } from "../src/piledriver/driverDeck.js";
+import { A, B, CR, DR, GEAR, S, stroll, UP, way, within } from "../src/piledriver/driverDeck.js";
 import { thing, things, tug } from "../src/piledriver/driverControls.js";
-import { SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
+import { DRUM, SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
 import { afloat, DAILY, driven, END, START } from "../src/piledriver/driverDates.js";
 import { abroad, leading, LINES, lines, local, Mooring, SLIPS, STRONG, TIGHT, touches, wins, working } from "../src/piledriver/mooring.js";
@@ -134,6 +134,31 @@ await check("the engine lifts a ton at about a yard a second, and races with not
   const loaded = e.turns;
   for (let t = 0; t < 8; t += 0.02) e.tick(0.02, 80 * psi, 0.85, 0);
   assert(e.turns > 1.4 * loaded);
+});
+await check("the pinion runs in the teeth of the big wheel, and winds the line in as fast as the works say", async () => {
+  near(Math.hypot(DR.s - CR.s, DR.z - CR.z), GEAR.small + GEAR.big, 1e-9, "how far the shafts lie apart");
+  near((2 * Math.PI * DR.r) / GEAR.times, DRUM, 0.01, "line for a turn of the engine");
+  const { driverModel } = await import("../src/piledriver/driverModel.js"), model = driverModel(new T.Scene());
+  while (model.grow());
+  const works = new Driver(), { crank, shaft } = model.parts, k = GEAR.small / (GEAR.small + GEAR.big);
+  const meets = [CR.s + k * (DR.s - CR.s), CR.z + k * (DR.z - CR.z)], long = Math.hypot(DR.s - CR.s, DR.z - CR.z), along = [(CR.z - DR.z) / long, (DR.s - CR.s) / long];
+  // Where the tips of the teeth are, up or down from the place where the two wheels meet.
+  const tips = (node, { s, z }, r) => {
+    const { array } = node.children[0].geometry.attributes.position, out = [], a = node.rotation.z;
+    for (let i = 0; i < array.length; i += 3) {
+      if (array[i + 2] > -0.2 || array[i + 2] < -0.31) continue;
+      const x = array[i] * Math.cos(a) - array[i + 1] * Math.sin(a), y = array[i] * Math.sin(a) + array[i + 1] * Math.cos(a);
+      if (Math.hypot(x, y) > r && Math.hypot(x + s - meets[0], y + z - meets[1]) < 0.06) out.push((x + s - meets[0]) * along[0] + (y + z - meets[1]) * along[1]);
+    }
+    return out;
+  };
+  for (let i = 0; i < 40; i++) {
+    works.engine.theta = 0.4 + i * 0.37;
+    model.show(works, 0);
+    const small = tips(crank, CR, 1.05 * GEAR.small), big = tips(shaft, DR, 1.01 * GEAR.big);
+    assert(small.length && big.length, "both have teeth there");
+    assert(Math.min(...small.flatMap((a) => big.map((b) => Math.abs(a - b)))) > 0.006, "a tooth stands in a gap");
+  }
 });
 await check("whoever holds the friction too long loses the line", () => {
   const d = driver();
