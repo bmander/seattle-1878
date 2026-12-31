@@ -36,7 +36,6 @@ export const MAIN = [-2.45, -0.43, 1.42]; // the wheel of the stop valve
 export const COCKS = [-1.82, 0.78, 0.3]; // the pivot of the lever for the drain cocks
 export const CORD = [-0.65, 0.8, 1.62]; // the toggle at the end of the cord to the dogs, and the post that it hangs from
 export const CORD_POST = [-0.65, 0.93];
-export const BELL = [5.75, 1.35, 1.32], BELL_AT = [4.7, 1.45]; // the bell for the hands on its post, and where one stands for it
 export const HORN = 0.21; // the height of the horns on the side, where a line goes out
 export const RINGS = [5.45, -2.72];
 export const BENCH = [HUT.s[0] + 0.25, 0.46]; // the bench in the shelter, where the books lie
@@ -65,7 +64,7 @@ export const solids = [
   [KEDGE[0] - 0.55, KEDGE[0] + 0.55, KEDGE[1] - 0.3, KEDGE[1] + 0.3], [STONE[0] - 0.33, STONE[0] + 0.33, STONE[1] - 0.2, STONE[1] + 0.2],
   [FOOT[0] - 0.24, FOOT[0] + 0.24, -0.15, 0.15],
   ...both.flatMap((l) => [[S - 0.68, A + 0.3, min(l * 0.29, l * 0.53), max(l * 0.29, l * 0.53)]]),
-  [...WOOD.s, ...WOOD.l], post(BELL.slice(0, 2), 0.06), post(CORD_POST, 0.035), post(RINGS, 0.2),
+  [...WOOD.s, ...WOOD.l], post(CORD_POST, 0.035), post(RINGS, 0.2),
   ...bitts.map(({ at: [s, l] }) => [s - 0.4, s + 0.4, l - 0.1, l + 0.1]),
   ...BUTTS.map((at) => post(at, 0.36)), post(PAIL, 0.14), post(PUMP, 0.13), post(COIL, 0.36),
   post(PULL.slice(0, 2), 0.05), post(VALVE_AT.slice(0, 2), 0.05), post(FALL.slice(0, 2), 0.1),

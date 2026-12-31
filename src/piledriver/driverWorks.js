@@ -24,8 +24,9 @@ const BACK = 1.4; // metres astern of a stake, where the leads are clear of its 
 const JAM = 1.8; // seconds that the line bears it when the hammer hangs against the block and the engine pulls on
 const FALL = 3.2; // metres that the engineer gives the hammer
 
-const HANDS = 2; // men at the lines, who are always aboard
-const HOLDS = things.filter((q) => q.kind === "hold").map((q) => q.id); // what works for as long as a hand is on it
+const HANDS = 2; // men who are always aboard. They take turns in and out at the bitts, and haul for a foreman
+const MINE = 3; // how many men a visitor counts for on a line. One alone would take a quarter of an hour to the stake
+const HOLDS = things.filter((q) => q.kind === "hold" || q.kind === "haul").map((q) => q.id); // what works for as long as a hand is on it
 const DAMP = 0.05; // the water in the cylinders that does no harm
 
 export class Driver {
@@ -35,7 +36,10 @@ export class Driver {
     this.boiler = new UprightBoiler();
     this.engine = new HoistingEngine();
     this.ctl = { damper: 1, door: 0, feed: 0, wheel: 0, whistle: 0, main: 1, cocks: 0, throttle: 0.3, friction: 0, dogs: 1, pitch: 0, fast: 1 };
-    for (const id of LINES) this.ctl[id] = this.ctl[tug(id)] = 0;
+    // A line has its turns on the bitts, 1, or runs, 0. With turns on all four of them she is fast. gang is what
+    // the men of a foreman do with it meanwhile: 1 to haul, -1 to let it run, and 0 for neither.
+    this.gang = {};
+    for (const id of LINES) { this.ctl[id] = 1; this.ctl[tug(id)] = this.gang[id] = 0; }
     this.crew = Object.fromEntries(stations.map(({ id }) => [id, true]));
     this.water = -55.6; // the sea, and where the bed is, are set from without
     this.bed = () => BED;
@@ -64,11 +68,44 @@ export class Driver {
     this.moor.lie(this.done, { x, y, a });
     this.hold = { x, y, a };
     this.snubs = false;
-    this.belay();
     this.ctl.fast = 1;
+    this.belay();
   }
   // Turns on all the bitts.
-  belay() { for (const id of LINES) this.ctl[id] = 0; }
+  belay() {
+    this.halt();
+    for (const id of LINES) this.ctl[id] = 1;
+    if (!this.ctl.fast) this.fasten();
+  }
+  // Nobody hauls any more.
+  halt() { for (const id of LINES) this.gang[id] = this.ctl[tug(id)] = 0; }
+  // All four hold her now, and she settles in them.
+  fasten() {
+    this.halt();
+    this.ctl.fast = 1;
+    this.snubs = true;
+    this.hold = { x: this.x + 0.5 * this.vx, y: this.y + 0.5 * this.vy, a: 0.3 * this.a };
+    const [bx, by] = boom.berth;
+    if (this.atBoom) Object.assign(this.hold, { x: clamp(this.hold.x, bx - 5, bx + 5), y: 0.5 * (this.hold.y + by) });
+    // Close to the stake she comes in by the last two yards as the lines draw tight, and nearly over it.
+    const [e, n] = this.miss;
+    if (this.slung && !this.pile && hypot(e, n) < REACH) {
+      const { a } = this.hold, [x, y] = abroad({ x: 0, y: 0, a }, [scow.leads, 0]), [u, v] = this.leads;
+      this.hold = { x: u + 0.9 * e - x, y: v + 0.9 * n - y, a };
+    }
+    this.tell("fast");
+    return true;
+  }
+  // Out of the lines that hold her, or why not.
+  loosen() {
+    const { pile: q } = this;
+    if (q && !q.passed && !q.split) return "pileIn";
+    if (!this.hung) return "hammerLow";
+    this.ctl.fast = 0;
+    this.pile = null;
+    this.tell("loose");
+    return true;
+  }
   // At its lines before the next stake, or, once all of them are driven, beside the boom.
   berth() {
     const q = stakes[this.done];
@@ -134,28 +171,17 @@ export class Driver {
       this.tell("coal", this.boiler.raising);
       return true;
     }
+    // The foreman has all four done at a word. Whoever is alone puts the turns on one line, or takes them off.
     if (id === "fast") {
-      if (!ctl.fast) {
-        ctl.fast = 1;
-        this.belay();
-        this.snubs = true;
-        this.hold = { x: this.x + 0.5 * this.vx, y: this.y + 0.5 * this.vy, a: 0.3 * this.a };
-        const [bx, by] = boom.berth;
-        if (this.atBoom) Object.assign(this.hold, { x: clamp(this.hold.x, bx - 5, bx + 5), y: 0.5 * (this.hold.y + by) });
-        // Close to the stake the hands haul her in by the last two yards, and nearly over it.
-        const [e, n] = this.miss;
-        if (this.slung && !q && hypot(e, n) < REACH) {
-          const { a } = this.hold, [x, y] = abroad({ x: 0, y: 0, a }, [scow.leads, 0]), [u, v] = this.leads;
-          this.hold = { x: u + 0.9 * e - x, y: v + 0.9 * n - y, a };
-        }
-        this.tell("fast");
-        return true;
-      }
-      if (q && !q.passed && !q.split) return "pileIn";
-      if (!this.hung) return "hammerLow";
-      ctl.fast = 0;
-      this.pile = null;
-      this.tell("loose");
+      if (ctl.fast) return this.loosen();
+      this.belay();
+      return true;
+    }
+    if (LINES.includes(id)) {
+      if (ctl.fast) { const no = this.loosen(); if (no !== true) return no; }
+      ctl[id] = ctl[id] ? 0 : 1;
+      if (LINES.every((q) => ctl[q])) this.fasten();
+      else this.tell(ctl[id] ? "turns" : "slack", id);
       return true;
     }
     if (id === "take") {
@@ -209,10 +235,12 @@ export class Driver {
     return null;
   }
   // Why nothing comes of holding this lever, or null.
-  bars(id) { return this.wrecked ? "wrecked" : id === "pitch" ? this.barred : this.ctl.fast && LINES.some((q) => id === q || id === tug(q)) ? "madeFast" : null; }
-  // How many haul on a line. The two hands share those for which one has called, and a foreman lends a hand
+  bars(id) { return this.wrecked ? "wrecked" : id === "pitch" ? this.barred : this.ctl.fast && LINES.some((q) => id === tug(q)) ? "madeFast" : null; }
+  // How many haul on a line. The two hands share those that the foreman names, and he lends a hand
   // himself. Whoever has hold of a line comes on top.
-  men(id) { const { ctl, crew } = this; return (ctl[id] > 0 ? (HANDS + crew.lines) / LINES.filter((q) => ctl[q] > 0).length : 0) + ctl[tug(id)]; }
+  men(id) { const { ctl, crew, gang } = this; return (gang[id] > 0 ? (HANDS + crew.lines) / LINES.filter((q) => gang[q] > 0).length : 0) + MINE * ctl[tug(id)]; }
+  // What becomes of a line: 1 while it is hauled, -1 while it runs, and 0 while it holds.
+  goes(id) { const { ctl, gang } = this; return ctl[tug(id)] ? 1 : gang[id] || (ctl[id] ? 0 : -1); }
   get hauling() { return !this.ctl.fast && LINES.some((id) => this.men(id)); }
   // Whether she is made fast so that the hands bring the leads over the stake, and whether she lies still there.
   get bound() { const { hold: h, stake: q } = this, [x, y] = abroad(h, [scow.leads, 0]); return !!this.ctl.fast && !!q && hypot(q.x - x, q.y - y) < 0.8 * NEAR; }
@@ -338,6 +366,8 @@ export class Driver {
         const { i, x, y } = this.stake, [e, n] = this.leads;
         // It stands where the leads are, and not where the stake is.
         this.pile = { i, x: e, y: n, aim: [x, y], up: 0, d: 0, stands: false, ring: this.banded, blows: 0, hurt: 0, good: 0, set: null, fall: 0, passed: false, split: false };
+        // And there she stays, or she would lean on it.
+        Object.assign(this.hold, { x: this.x, y: this.y, a: this.a });
         this.slung--;
         this.banded = false;
         this.tell("pitch");
@@ -359,7 +389,7 @@ export class Driver {
   // The four lines, and what they do to her. No steam has any part in it.
   haul(dt) {
     const { ctl, moor, hold } = this, long = {};
-    // Made fast, the hands take in and pay out until she lies where she has to, with all four taut.
+    // Made fast, she takes in and pays out until she lies where she has to, with all four taut.
     // Before that they snub her: a line that pulls hard slips round the bitts, and that takes the way off her.
     if (ctl.fast && this.snubs && moor.pace < 0.1) { this.snubs = false; if (!this.bound) Object.assign(hold, { x: this.x, y: this.y }); }
     // Each of the hands goes where a line has to come in.
@@ -371,8 +401,7 @@ export class Driver {
       if (ctl.fast) return trimming(q, long[id], each, dt);
       if (q.pull > SLIPS && !q.slips) this.tell("slips", id);
       q.slips = q.pull > (q.slips ? 0.7 : 1) * SLIPS;
-      const men = this.men(id);
-      return working(ctl[tug(id)] ? 1 : ctl[id], q, men, dt);
+      return working(ctl[tug(id)] || this.goes(id), q, this.men(id), dt);
     };
     // The tide sets a little along the shore, and turns.
     const met = moor.step(dt, work, 0.06 * Math.sin(this.time / 70), this.stood);
@@ -457,23 +486,23 @@ export class Driver {
   // how many seconds go by until it is done, while she goes on. A line that is in the way of where she has
   // to go is let run, and one that gets shorter on that way is hauled in. She turns by it as well, to head east.
   orders(way, late) {
-    const boomed = way.at === "boom", { ctl, moor, x, y, vx, vy } = this, [a, b] = boomed ? [way.to[0], way.to[1] + 0.5] : way.to, [e, n] = this.miss, v = hypot(vx, vy);
+    const boomed = way.at === "boom", { moor, x, y, vx, vy } = this, [a, b] = boomed ? [way.to[0], way.to[1] + 0.5] : way.to, [e, n] = this.miss, v = hypot(vx, vy);
     const near = boomed ? 1 : REACH - 0.15, then = (t) => hypot(...(boomed ? [(a - x - t * vx) / 4, (b - y - t * vy) / 1.2] : [e - t * vx, n - t * vy]));
     const last = way.to[0] === way.berth[0] && way.to[1] === way.berth[1], T = late + CHECKS, left = [a - x - T * vx, b - y - T * vy], far = hypot(...left), k = min(1, AHEAD / (far || 1));
     const to = { x: x + k * left[0], y: y + k * left[1], a: 0 }, most = min(far, AHEAD), over = last && far < 0.5 && v > 0.1, should = {}, more = {};
     for (const id of LINES) {
       more[id] = moor.leads(id, to) - moor.lines[id].long;
-      const now = ctl[id];
+      const now = this.goes(id);
       should[id] = over ? min(0, now) : more[id] < -(now > 0 ? 0.03 : 0.1) * most ? 1 : more[id] > (now < 0 ? -0.06 : 0.02) * most ? -1 : now < 0 ? -1 : 0;
     }
     // One that hardly shortens waits for the other, or she turns.
     const best = min(...Object.values(more));
-    for (const id of LINES) if (should[id] > 0 && more[id] > best * (ctl[id] > 0 ? 0.2 : 0.35)) should[id] = 0;
+    for (const id of LINES) if (should[id] > 0 && more[id] > best * (this.goes(id) > 0 ? 0.2 : 0.35)) should[id] = 0;
     return { should, more, over, last, wrong: left[0] * vx + left[1] * vy < 0, fast: (!boomed || this.atBoom) && v < 0.6 && then(0.3 * late) < near && then(late) < near };
   }
   // What the foreman does with the lines and the piles.
   warp() {
-    const { ctl, pile: q } = this, stop = () => this.belay();
+    const { ctl, pile: q } = this, stop = () => this.halt();
     ctl.pitch = 0;
     if (q && !q.passed && !q.split) {
       stop();
@@ -499,7 +528,8 @@ export class Driver {
       if (!q) { ctl.pitch = +(this.engine.turns > 0.4 && this.rests && !this.barred); return; }
     }
     if (ctl.fast) { if (this.act("fast") !== true) stop(); return; }
-    Object.assign(ctl, this.orders(way, 0.5).should);
+    Object.assign(this.gang, this.orders(way, 0.5).should);
+    for (const id of LINES) ctl[id] = +(this.gang[id] >= 0);
   }
   // All that a visitor held or took goes back to the crew.
   // Nothing is left in anybody's hands, and nothing hangs loose.
