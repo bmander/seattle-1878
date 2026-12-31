@@ -157,7 +157,7 @@ WORDS = dict(
             notes='The Administration Building of the State University, by Charles W. Saunders, three years after it opened. Students stand in the belfry. '
                   'The grass is not mown and there is no lawn yet. The model follows the sheets of the architect of 1894, and this photograph shows where the builders left them.'),
     LF=dict(title='The front of Denny Hall', dated='1895', library='UW Libraries, Campus Photographs 1438',
-            notes='The new building from the south-east, with George Kinnear in a buggy before the steps. His son Charles A. Kinnear took the picture.'),
+            notes='The new building from the south-east, with George Kinnear in a buggy before the steps. The note on its back says that Chas. D. Kinnear took it.'),
     LG=dict(title='Denny Hall from the north-east', dated='11 June 1898', library='UW Libraries, Seattle 4599',
             notes='The round end of the building with its glass roof, and the long wing behind. It was taken on the same day as LE.'),
     LH=dict(title='The back of Denny Hall', dated='1 May 1901', library='UW Libraries, Peiser 3',

@@ -45,6 +45,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## North of Lake Union
 
 - [Brooklyn, Latona and Ravenna, now the University District](brooklyn.md)
+- [The university campus, 1895 to 1903](university-campus.md)
 
 ## Before the town
 

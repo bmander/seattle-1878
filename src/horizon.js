@@ -537,7 +537,7 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
           if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
             // Ground that can hide a house, or the foot of one.
-            if (local && X < 4200 && X > -2500 && Y > -870 && Y < 6000 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)) ||
+            if (local && X < 5600 && X > -2500 && Y > -870 && Y < 6000 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)) ||
               // The bluff of West Seattle, behind which Alki lies.
               local && X <= -3600 && Y > -2700 && Y < 1100)
               cover.push(...indices.slice(-6));

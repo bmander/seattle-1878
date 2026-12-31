@@ -101,7 +101,7 @@
 "DI": {"there": ["LW0038", "LW0068", "LH0507", "NS0410", "NS0507", "NS0548"], "not yet": ["NS0432", "NS0499", "NS0501", "NS0503"], "note": "Few logs at the mill, and no poles in the bay."},
 "DJ": {"there": ["LW0038", "LW0068", "LH0507", "NS1131", "NS1132", "VX0008", "VX0013", "VX0014"]},
 "DK": {"there": ["LW0038", "LW0069", "LW0070", "NS0440", "VX0011", "NS0470", "NS0492", "NS0498", "NS0499"], "not yet": ["NS0511", "NS0516", "NS0555", "VX0420"], "note": "The camera stands at the corner where the foundry came."},
-"DL": {"there": ["NS1211", "VX0200", "VX0201", "NS1012", "NS1215", "NS1216", "NS1217", "NS1218", "NS1219", "NS1220", "NS1221", "NS1222", "NS1223", "NS1224", "NS1225", "NS1226", "NS1227", "NS1228", "NS1229", "NS1230", "NS1231", "NS1232", "NS1233", "NS1234", "NS1235", "NS1236", "NS1237", "NS1238", "NS1239", "NS1240", "NS1241", "NS1242", "NS1243", "NS1244", "NS1245", "NS1246", "NS1247", "NS1248", "NS1249", "NS1250", "NS1251", "NS1252", "NS1253", "NS1254", "NS1255"], "note": "The houses were placed from this picture. It is of about 1896, so it does not say that they stood by 1893."},
+"DL": {"there": ["UW0001", "NS1211", "VX0200", "VX0201", "NS1012", "NS1215", "NS1216", "NS1217", "NS1218", "NS1219", "NS1220", "NS1221", "NS1222", "NS1223", "NS1224", "NS1225", "NS1226", "NS1227", "NS1228", "NS1229", "NS1230", "NS1231", "NS1232", "NS1233", "NS1234", "NS1235", "NS1236", "NS1237", "NS1238", "NS1239", "NS1240", "NS1241", "NS1242", "NS1243", "NS1244", "NS1245", "NS1246", "NS1247", "NS1248", "NS1249", "NS1250", "NS1251", "NS1252", "NS1253", "NS1254", "NS1255"], "note": "The houses were placed from this picture. It is of about 1896, so it does not say that they stood by 1893."},
 "DM": {"there": ["NS1002", "NS1211"], "not yet": ["NS1225"], "note": "The ground east of the hotel, where a house stands in DL, is open."},
 "DN": {"there": ["LC0006", "FH0381", "FH0383"], "note": "The works, the dwelling behind them with its red gable, and 716 Ninth behind the washing."},
 "DP": {"there": ["LC0006", "FH0389", "FH0534", "FH0536"], "note": "The works over the houses of Ninth, with 704 Ninth in front."},
@@ -190,5 +190,11 @@
 "LB": {"there": ["LH0011"], "note": "Small houses at the left edge and two sheds at the right are not identified."},
 "LC": {"there": ["LH0012"], "note": "The school with both wings."},
 "LD": {"there": ["LH0012"], "note": "The school with both wings."},
-"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."}
+"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."},
+"LE": {"there": ["UW0001"], "note": "The hall alone. Its places were solved with the picture."},
+"LF": {"there": ["UW0001"], "note": "The hall alone."},
+"LG": {"there": ["UW0001"], "note": "The hall alone, with its wing."},
+"LH": {"there": ["UW0001"], "note": "The hall from behind, among firs."},
+"LI": {"there": ["UW0007"], "note": "Clark Hall alone."},
+"LJ": {"there": ["UW0004"], "note": "The gymnasium alone."}
 }
