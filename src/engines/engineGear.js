@@ -12,8 +12,8 @@ const quarter = (side) => (side > 0 ? 0 : -PI / 2); // the right crank leads the
 
 export function gearLines(e) {
   const { spec, look, r } = e, stroke = spec.stroke, bore = spec.bore / 2 + 0.045, cyl = look.cylinder;
-  const back = cyl - stroke / 2 - 0.09, pin = look.axles[e.main], long = back - stroke / 2 - 0.12 - pin;
-  const stemZ = r + bore + 0.12, combo = pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
+  const back = cyl - stroke / 2 - 0.09, pin = look.axles[e.main], long = look.rod ?? back - stroke / 2 - 0.12 - pin;
+  const stemZ = r + bore + 0.12, combo = look.combo ?? pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
   return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, stemZ, combo, link };
 }
 
@@ -93,11 +93,12 @@ export function* gear(e, add, drive, trail, guide) {
     head.open = 7;
     // The crosshead runs between two bars on brass gibs.
     head.cut("steel", "l", order(o - side * 0.03, o + side * 0.03), [[s - 0.1, r - 0.07], [s + 0.06, r - 0.07], [s + 0.12, r - 0.03], [s + 0.12, r + 0.03], [s + 0.06, r + 0.07], [s - 0.1, r + 0.07]], { bevel: 0.008 });
-    for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(r + k * 0.066, r + k * 0.084), 0.004);
+    if (look.guide) head.block("steel", [s - 0.075, s + 0.075], order(o - side * 0.05, o + side * 0.05), [r - 0.05, r + 0.21], 0.012);
+    else for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(r + k * 0.066, r + k * 0.084), 0.004);
     head.turned("worn", [s, o + side * 0.028, r], [s, o + side * 0.052, r], [[0, 0.036], [0.8, 0.036], [1, 0.028]], 6, 3);
     head.rod("steel", [s + 0.1, o, r], [cyl, o, r], 0.021).turned("steel", [s + 0.1, o, r], [s + 0.17, o, r], [[0, 0.038], [0.8, 0.034], [1, 0.022]], 14);
     spec.feeds.forEach((f, i) => {
-      if (f.kind !== "pump" || (i ? 1 : -1) !== side) return;
+      if (f.kind !== "pump" || look.saddle || (i ? 1 : -1) !== side) return;
       const l = side * (OUT - 0.1);
       head.block("steel", [s - 0.03, s + 0.03], order(l - side * 0.02, o - side * 0.02), [r - 0.055, r - 0.005], 0.006).rod("steel", [s, l, r - 0.03], [g.back - 0.3, l, r - 0.03], 0.016);
     });
@@ -230,34 +231,40 @@ function cylinders(e, g) {
     for (const s of [back + 0.05, front - 0.05]) k.turned("brass", ring(s - 0.014), ring(s + 0.014), [[0, bore], [0.2, bore + 0.006], [0.8, bore + 0.006], [1, bore]], 36);
     // Heads, with a ring of nuts, a stuffing box behind and a dished cover before.
     k.turned("iron", ring(back), ring(back - 0.05), [[0, bore + 0.014], [0.45, bore + 0.014], [0.5, bore * 0.94], [0.55, bore * 0.42], [1, bore * 0.4], [1, 0]], 36);
-    k.turned("brass", ring(front), ring(front + 0.055), [[0, bore + 0.014], [0.4, bore + 0.014], [0.46, bore * 0.95], [0.5, bore * 0.7], [0.85, bore * 0.5], [1, bore * 0.2], [1, 0]], 36);
+    k.turned(look.heads ?? "brass", ring(front), ring(front + 0.055), [[0, bore + 0.014], [0.4, bore + 0.014], [0.46, bore * 0.95], [0.5, bore * 0.7], [0.85, bore * 0.5], [1, bore * 0.2], [1, 0]], 36);
     k.circle("worn", ring(back - 0.024), [-1, 0, 0], bore * 0.86, 10, 0.013, 0.9).circle("worn", ring(front + 0.024), [1, 0, 0], bore * 0.86, 10, 0.013, 0.9);
     k.turned("brass", ring(back - 0.05), ring(back - 0.105), [[0, 0.048], [0.4, 0.048], [0.45, 0.034], [1, 0.032]], 16, 3);
     // Steam chest, its cover bolted down, an oil cup on top.
     const z0 = r + bore - 0.03, z1 = z0 + 0.25, half = 0.13;
     k.block("black", [cyl - 0.2, cyl + 0.2], order(l - side * half, l + side * half), [z0, z1 - 0.03], 0.012);
     k.block(look.chest_paint ?? look.cylinder_paint, [cyl - 0.175, cyl + 0.175], order(l, l + side * (half + 0.007)), [z0 + 0.05, z1 - 0.055], 0.005);
-    k.block("brass", [cyl - 0.225, cyl + 0.225], order(l - side * (half + 0.024), l + side * (half + 0.024)), [z1 - 0.03, z1], 0.01);
+    k.block(look.chest_lid ?? "brass", [cyl - 0.225, cyl + 0.225], order(l - side * (half + 0.024), l + side * (half + 0.024)), [z1 - 0.03, z1], 0.01);
     k.studs("worn", [-0.18, -0.09, 0, 0.09, 0.18].flatMap((s) => both.map((q) => [cyl + s, l + q * (half - 0.012), z1])), [0, 0, 1], 0.014, 1);
     k.turned("brass", [cyl, l, z1], [cyl, l, z1 + 0.17], [[0, 0.02], [0.15, 0.012], [0.3, 0.012], [0.34, 0.03], [0.62, 0.032], [0.68, 0.016], [0.8, 0.02], [0.9, 0.01], [1, 0]], 14);
     k.turned("brass", [cyl - 0.2, l, g.stemZ], [cyl - 0.26, l, g.stemZ], [[0, 0.036], [0.5, 0.036], [0.55, 0.026], [1, 0.024]], 14, 3);
     // The steam pipe bends up from the chest into the smokebox. The cylinders of the
-    // bogie get theirs through the pivot of the truck.
+    // bogie get theirs through the pivot of the truck, and none shows on the photograph of the Bode.
     const top = 2 * e.C - e.shell(0.4);
-    if (!e.bogie) k.pipe("black", [[cyl, l - side * 0.06, z1 - 0.05], [cyl, side * 0.47, z1 + 0.05], [cyl, side * 0.36, max(top, z1 + 0.1)]], 0.07, { bend: 0.12 });
+    if (!e.bogie && !look.saddle) k.pipe("black", [[cyl, l - side * 0.06, z1 - 0.05], [cyl, side * 0.47, z1 + 0.05], [cyl, side * 0.36, max(top, z1 + 0.1)]], 0.07, { bend: 0.12 });
     k.block("black", [cyl - 0.17, cyl + 0.17], order(inner, l), [r - 0.08, r + bore * 0.8], 0.02);
     // Two bars guide the crosshead, held by a yoke that hangs from the frame.
-    const s0 = back - stroke - 0.26;
-    for (const z of [0.1, -0.1]) {
+    // A single one lies over it, and hangs at its end from the board.
+    const s0 = look.guide ? g.pin + g.long - g.arm - 0.08 : back - stroke - 0.26;
+    if (look.guide) {
+      k.block("steel", [s0, back - 0.02], order(l - side * 0.034, l + side * 0.034), [r + 0.135, r + 0.185], 0.006);
+      k.block("iron", [back - 0.09, back - 0.02], order(l - side * 0.036, l + side * 0.036), [r + 0.02, r + 0.15], 0.008);
+      k.pipe("iron", [[s0 + 0.03, l, r + 0.18], [s0 + 0.03, l, r + 0.4], [s0 + 0.03, side * 0.6, e.board - 0.03]], 0.017, { bend: 0.08 });
+      k.turned("brass", [s0 + 0.3, l, r + 0.18], [s0 + 0.3, l, r + 0.24], [[0, 0.012], [0.3, 0.02], [0.85, 0.02], [1, 0.008]], 10, 3);
+    } else for (const z of [0.1, -0.1]) {
       k.block("steel", [s0, back - 0.03], order(l - side * 0.032, l + side * 0.032), order(r + z - 0.016, r + z + 0.016), 0.005);
       for (const s of [s0 + 0.03, back - 0.07]) k.studs("worn", [[s, l, r + z + (z > 0 ? 0.016 : -0.016)]], [0, 0, z > 0 ? 1 : -1], 0.015, 0.9);
       k.turned("brass", [s0 + 0.2, l, r + 0.115], [s0 + 0.2, l, r + 0.17], [[0, 0.012], [0.3, 0.02], [0.85, 0.02], [1, 0.008]], 10, 3);
     }
-    k.cut("frame", "s", [s0 - 0.03, s0 + 0.012], [[inner, r - 0.05], [l + side * 0.05, r - 0.15], [l + side * 0.06, r - 0.13], [l + side * 0.06, r + 0.15], [l - side * 0.05, r + 0.2], [inner, r + 0.24]], { bevel: 0.006, holes: [rect(...order(l - side * 0.036, l + side * 0.036), r - 0.08, r + 0.08)] });
+    if (!look.guide) k.cut("frame", "s", [s0 - 0.03, s0 + 0.012], [[inner, r - 0.05], [l + side * 0.05, r - 0.15], [l + side * 0.06, r - 0.13], [l + side * 0.06, r + 0.15], [l - side * 0.05, r + 0.2], [inner, r + 0.24]], { bevel: 0.006, holes: [rect(...order(l - side * 0.036, l + side * 0.036), r - 0.08, r + 0.08)] });
     // Cylinder cocks with their rod.
     for (const s of [back + 0.05, front - 0.05]) k.turned("brass", [s, l, r - bore + 0.005], [s, l, r - bore - 0.07], [[0, 0.02], [0.3, 0.02], [0.35, 0.013], [0.6, 0.02], [0.75, 0.011], [1, 0.013]], 10, 1);
     k.rod("worn", [back - 0.25, l + side * 0.02, r - bore - 0.04], [front - 0.03, l + side * 0.02, r - bore - 0.04], 0.006);
-    for (const [i, f] of spec.feeds.entries()) if (f.kind === "pump" && (i ? 1 : -1) === side) {
+    for (const [i, f] of spec.feeds.entries()) if (f.kind === "pump" && !look.saddle && (i ? 1 : -1) === side) {
       // A feed pump worked by the crosshead, with its valve chambers.
       const p = side * (OUT - 0.1), a = back - 0.52, c = back - 0.18;
       k.turned("brass", [a, p, r - 0.03], [c, p, r - 0.03], [[0, 0.026], [0.06, 0.044], [0.12, 0.036], [0.85, 0.036], [0.9, 0.048], [1, 0.048]], 16, 1);
@@ -265,6 +272,12 @@ function cylinders(e, g) {
     }
   }
   if (look.pilot && e.bogie) pilot(k, e, front);
+  // Round guards over the wheels, that meet between them.
+  if (look.guards) for (const s of look.axles) for (const side of both) {
+    const q = look.guards, arch = (x) => Array.from({ length: 17 }, (_, i) => { const a = PI * 0.13 + (i * PI * 0.74) / 16; return [s + x * cos(a), r + x * sin(a)]; });
+    k.cut("black", "l", order(side * 0.43, side * 0.6), [...arch(q), ...arch(q - 0.01).reverse()]);
+    k.cut("brass", "l", order(side * 0.598, side * 0.612), [...arch(q + 0.01), ...arch(q - 0.012).reverse()], { bevel: 0.003 });
+  }
   return k;
 }
 
@@ -395,7 +408,7 @@ export function gearTrim(e) {
     for (const x of both) f.rod("iron", [s + x * (half - 0.015), side * 0.355, r + 0.14], [s + x * (half - 0.015), side * 0.355, z + 0.1], 0.012);
   }
   // Brake blocks hang behind the wheels on straps, joined by a beam.
-  const braked = bogie || look.unbraked ? [] : look.axles;
+  const braked = bogie || look.unbraked ? [] : look.braked ?? look.axles;
   for (const s of braked) {
     shoe(f, s, r, -1, r + 0.42);
     f.rod("worn", [s - 0.5 * r, 0, r - 0.12], [Math.max(e.cabBack + 0.4, s - r - 0.5), 0, r - 0.12], 0.012);
