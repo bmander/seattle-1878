@@ -197,5 +197,10 @@
 "LG": {"there": ["UW0001"], "note": "The hall alone, with its wing."},
 "LH": {"there": ["UW0001"], "note": "The hall from behind, among firs."},
 "LI": {"there": ["UW0007"], "note": "Clark Hall alone."},
-"LJ": {"there": ["UW0004"], "note": "The gymnasium alone."}
+"LJ": {"there": ["UW0004"], "note": "The gymnasium alone."},
+"ME": {"there": ["LH0008"], "note": "The school with its bank, wall and saplings."},
+"MF": {"there": ["LH0008"], "note": "The school with larger trees."},
+"MG": {"there": ["LH0008"], "note": "The school with grown trees and frame rooms in the yard."},
+"MH": {"there": ["LH0008"], "note": "The school from the north-east."},
+"MI": {"there": ["LH0008"], "note": "The school with dark dials on its tower."}
 }

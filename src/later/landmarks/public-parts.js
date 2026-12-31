@@ -89,15 +89,15 @@ export function roundSteps(kit, [u, v], r, top, { skin = "deck/plank", tread = 0
 }
 
 // A clock face on a wall that looks along the normal of the edge a, b.
-export function clock(kit, a, b, z, r, { face = "white", ring = "black", hour = 7.4, out = 0.08 } = {}) {
+export function clock(kit, a, b, z, r, { face = "white", ring = "black", hour = 7.4, out = 0.08, hands = "black" } = {}) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b, z), at = (w, s, o = out) => p(l / 2 + s * Math.sin(w), s * Math.cos(w), o);
   const disc = (s, o, skin) => kit.plane(Array.from({ length: 16 }, (_, i) => at((-i * Math.PI) / 8, s, o)), "plain/" + skin);
   disc(r * 1.16, out - 0.03, ring);
   disc(r, out, face);
   kit.fine(() => {
-    for (let i = 0; i < 12; i++) kit.beam(at((i * Math.PI) / 6, r * 0.8, out + 0.01), at((i * Math.PI) / 6, r * 0.94, out + 0.01), 0.05, 0.02, "plain/black", { ends: false });
-    kit.beam(p(l / 2, 0, out + 0.03), at((hour * Math.PI) / 6, r * 0.5, out + 0.03), 0.09, 0.02, "plain/black", { ends: false });
-    kit.beam(p(l / 2, 0, out + 0.04), at((hour % 1) * 2 * Math.PI, r * 0.78, out + 0.04), 0.06, 0.02, "plain/black", { ends: false });
+    for (let i = 0; i < 12; i++) kit.beam(at((i * Math.PI) / 6, r * 0.8, out + 0.01), at((i * Math.PI) / 6, r * 0.94, out + 0.01), 0.05, 0.02, "plain/" + hands, { ends: false });
+    kit.beam(p(l / 2, 0, out + 0.03), at((hour * Math.PI) / 6, r * 0.5, out + 0.03), 0.09, 0.02, "plain/" + hands, { ends: false });
+    kit.beam(p(l / 2, 0, out + 0.04), at((hour % 1) * 2 * Math.PI, r * 0.78, out + 0.04), 0.06, 0.02, "plain/" + hands, { ends: false });
   });
 }
 
