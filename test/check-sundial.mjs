@@ -64,7 +64,7 @@ for (const file of readdirSync("data/sundials")) {
   assert.ok((cameras.cameras ?? cameras)[letter], `There is no photograph ${letter}`);
   for (const key of Object.keys(dial)) assert.ok(keys.has(key), `${file} has an unknown ${key}`);
   assert.ok(dial.shade?.length && dial.sun?.length, `${file} needs shade and sun`);
-  for (const s of [...dial.shade, ...dial.sun]) assert.ok((s.at ?? s).every(isPoint), `${file} has a stroke without pixels`);
+  for (const s of [...dial.shade, ...dial.sun]) assert.ok((Array.isArray(s) ? s : s.at).every(isPoint), `${file} has a stroke without pixels`);
   for (const { foot, top } of dial.posts ?? []) assert.ok(isPoint(foot) && isPoint(top), `${file} has a post without pixels`);
   for (const { from, to } of dial.rails ?? []) assert.ok(dial.posts[from] && dial.posts[to], `${file} has a rail without its posts`);
 }
