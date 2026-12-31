@@ -5,6 +5,7 @@ import * as T from "three";
 import { carMaterial } from "../../engines/carModel.js";
 import { lettering } from "../../machinery/drawings.js";
 import { spare } from "../../spare.js";
+import { dateAt } from "../../burning.js";
 import { alive } from "../../time.js";
 import { engineMaterial, plate } from "../../machinery/workshop.js";
 import { crew } from "../../crew.js";
@@ -222,7 +223,7 @@ export async function createFleet({ viewer, when, invalidate = () => {}, height,
         thing.spot = spot;
         if (spot) thing.at = [spot.x, spot.y];
       }
-      const [x, y] = thing.at, gone = thing.away || (thing.own ? !thing.spot : !alive(thing.record, now)), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
+      const [x, y] = thing.at, gone = thing.away || (thing.own ? !thing.spot : !alive(thing.record, dateAt(x, y, now, !!thing.spec.floats))), off = hypot(x - eye.x, -y - eye.z, eye.y + 50), d = off / zoom;
       if (gone || d > reach) {
         if (thing.mesh) thing.mesh.visible = false;
         if (thing.there) thing.there.visible = false;

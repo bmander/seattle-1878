@@ -442,7 +442,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   const thicket = nearWood(stock, stand, material, scene);
   const shadows = caster(scene, light, software);
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
-  const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
+  const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.clock + ":" + season.uniforms.season.value.y;
   let shared = false;
   function renderWorld(eye) {
     // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.
