@@ -11,10 +11,13 @@ import { KEEP, listOf, MOST, releaseIn, WORKER } from "./settings.js";
 // lets them pass, like the pages and whatever else is not in the list.
 const scan = (file) => existsSync("public/research/" + file) || /^(books|survey)\//.test(file) && existsSync("public/" + file);
 
+// The scripts of pages that stand by themselves, fit.html, later.html and register.html. The walk never asks for them.
+const study = new Set(["fit.js", "gallery.js", "register.js"]);
+
 export async function list(dir) {
   const files = readdirSync(dir, { recursive: true }).map((f) => f.replaceAll("\\", "/")).sort(), hashes = {};
   for (const file of files) {
-    if (file === WORKER || file.startsWith("offline/") || file.endsWith(".html") || scan(file) || !statSync(dir + file).isFile()) continue;
+    if (file === WORKER || file.startsWith("offline/") || file.endsWith(".html") || study.has(file) || scan(file) || !statSync(dir + file).isFile()) continue;
     hashes[file] = await hashOf(readFileSync(dir + file));
   }
   return hashes;
