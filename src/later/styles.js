@@ -68,12 +68,20 @@ export const SCREENS = ["rail", "spindles", "cresting", "lattice", "braces", "pi
 export const GROUNDS = ["same", "shop", "blank", "door", "wagon", "arcade"];
 
 // Windows. w and h are the opening, sill its height above the floor, head how it
-// closes at the top (0 flat, 1 a segment, 2 round, 3 pointed), group how many stand
+// closes at the top (0 flat, 1 a segment, 2 round, 3 pointed, 4 the arch of a basket,
+// 5 flat with round corners), group how many stand
 // together, gap the post between them, casing the boards or stones round it, deep
 // how far the sash lies behind the wall, across and up the panes of one sash, and
 // hood 1 a cap of wood, 2 a stone lintel, 3 a ring of brick or stone.
+// kind 1 has iron shutters, 3 is a loading door, 4 has small coloured panes round the upper
+// sash, 5 is leaded. 6 has `across` casements under a transom of `up` lights, 7 a sash whose
+// rails meet in a broad band.
 const w = (w, h, sill, head, group, gap, casing, deep, across, up, hood, kind = 0) =>
   ({ w, h, sill, head, group, gap, casing, deep, across, up, hood, kind });
+// Metres to a pixel of the scan of the front elevation of Denny Hall. landmarks/denny-hall.js has
+// all its lengths in these pixels.
+export const SHEET = 0.01804;
+const hall = (wide, high, sill, head, across, up, kind = 6) => w(wide * SHEET, high * SHEET, sill * SHEET, head, 1, 0, 0, 0.24, across, up, 0, kind);
 export const WINDOWS = {
   none: w(0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0),
   sash: w(0.86, 1.72, 0.72, 0, 1, 0, 0.125, 0.07, 1, 1, 1),
@@ -144,6 +152,29 @@ export const WINDOWS = {
   courtlowpair: w(0.8, 2.6, 1.12, 0, 2, 0.46, 0, 0.22, 1, 1, 0),
   courthigh: w(0.8, 3.35, 0.96, 2, 1, 0, 0, 0.22, 1, 1, 0),
   courthighpair: w(0.8, 3.35, 0.96, 2, 2, 0.46, 0, 0.22, 1, 1, 0),
+  // Denny Hall of the university, off the sheets of the architect, see landmarks/denny-hall.js:
+  // the ground floor, the floor above, the basement, the threes of the middle.
+  hallarch: hall(103, 181, 61, 4, 2, 1),
+  hallflat: hall(103, 173, 46, 0, 2, 1),
+  hallbase: hall(103, 82, 21, 0, 2, 0),
+  hallthree: hall(177, 168, 46, 0, 3, 3),
+  hallslit: hall(30, 72, 161, 0, 1, 0),
+  hallslithigh: hall(30, 72, 111, 0, 1, 0),
+  hallsmall: hall(110, 68, 148, 0, 2, 0),
+  hallcellar: hall(64, 101, 0, 0, 1, 0),
+  // Its porch, its attic, and the low wings at both ends, where the west one has only small lights.
+  hallporch: hall(134, 165, 56, 4, 3, 3),
+  halldoor: hall(135, 236, 0, 4, 2, 1),
+  hallside: hall(100, 238, 0, 5, 2, 1),
+  hallgable: hall(108, 127, 30, 0, 2, 2),
+  hallgablethree: hall(188, 127, 30, 0, 3, 3),
+  halldormer: hall(98, 155, 19, 2, 2, 1),
+  hallend: hall(112, 194, 25, 2, 2, 2),
+  hallpyramid: hall(104, 126, 6, 0, 2, 0),
+  hallpyramidpair: hall(212, 128, 6, 0, 2, 0),
+  hallapse: hall(75, 184, 61, 5, 1, 1, 7),
+  hallapselow: hall(75, 82, 21, 0, 2, 0),
+  hallapsehigh: hall(68, 66, 176, 5, 1, 0),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));
