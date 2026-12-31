@@ -11,10 +11,14 @@ import { KEEP, listOf, MOST, releaseIn, WORKER } from "./settings.js";
 // lets them pass, like the pages and whatever else is not in the list.
 const scan = (file) => existsSync("public/research/" + file) || /^(books|survey)\//.test(file) && existsSync("public/" + file);
 
+// The script of another page belongs to that page. The walk never asks for it.
+const scripts = (file) => [...readFileSync(file, "utf8").matchAll(/<script\b[^>]* src="([\w./-]+\.js)/g)].map(([, path]) => path);
+
 export async function list(dir) {
   const files = readdirSync(dir, { recursive: true }).map((f) => f.replaceAll("\\", "/")).sort(), hashes = {};
+  const walk = scripts(dir + "index.html"), others = new Set(files.filter((f) => /^[^/]+\.html$/.test(f) && f !== "index.html").flatMap((f) => scripts(dir + f)).filter((path) => !walk.includes(path)));
   for (const file of files) {
-    if (file === WORKER || file.startsWith("offline/") || file.endsWith(".html") || scan(file) || !statSync(dir + file).isFile()) continue;
+    if (file === WORKER || file.startsWith("offline/") || file.endsWith(".html") || others.has(file) || scan(file) || !statSync(dir + file).isFile()) continue;
     hashes[file] = await hashOf(readFileSync(dir + file));
   }
   return hashes;
