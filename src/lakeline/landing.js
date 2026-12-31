@@ -1,8 +1,8 @@
 // The landing on Lake Union as a machine: a scow of coal, the derrick that lifts it out by the tub, the
 // bin that it goes into, and the six chutes over the track. No drawing here, so the tests can work it.
-// Coal is in short tons, which is how it was sold. All of it is supposed: see docs/lake-line.md.
+// Coal is in long tons, as it was sold on this coast. All of it is supposed: see docs/lake-line.md.
 const { max, min } = Math;
-export const TON = 907.2; // kg
+export const TON = 1016; // kg
 export const TUB = 0.5, BIN = 40, SCOW = 60; // tons
 export const FILL = 4.5; // seconds for one car under an open chute
 const HOIST = 5, SWING = 2.4, LOWER = 2.6, HOOK = 1.4; // seconds

@@ -183,8 +183,8 @@ export class Guide {
     // First as much as goes into the cars, and then a few tubs more, since one has the crank in one's hands.
     this.derrick = landing.bin < lacks || this.derrick && landing.bin < lacks + 2;
     if (this.derrick && !yard.pours.length) return this.tub(step, wait);
-    if (next) return step(`chute${next.gate}`, "Open the chute", `Pull the rope of the ${["first", "second", "third", "fourth", "fifth", "sixth"][next.gate]} chute, and the coal runs down into the car.`, `${lacks > 3.5 ? "Every car stands under one of its own, and all six can run at once." : "It stops by itself when the car is full."}`, "press", { live });
-    if (lacks) return wait("The coal comes down", "It stops by itself when a car is full. Then shut the chute.", "Four tons make a train.", live);
+    if (next) return step(`chute${next.gate}`, "Open the chute", `Pull the rope of the ${["first", "second", "third", "fourth", "fifth", "sixth"][next.gate]} chute, and the coal runs down into the car.`, `${lacks > 3.4 ? "Every car stands under one of its own, and all six can run at once." : "It stops by itself when the car is full."}`, "press", { live });
+    if (lacks) return wait("The coal comes down", "It stops by itself when a car is full. Then shut the chute.", "Three and a half tons make a train.", live);
     return null;
   }
   tub(step, wait) {
@@ -194,7 +194,7 @@ export class Guide {
     if (tub.load) {
       if (tub.high < 1) return go("crank", "Wind up the tub", "Take hold of the crank and hold it until the tub is at the top.", why, "hold");
       if (!tub.over) return go("boom", "Swing the boom", "Push its tail round, and the tub goes over to the bin.");
-      return go("trip", "Tip the tub", "Pull the trip line.", `Half a ton falls into the bin. ${TUB < 1 ? "Eight tubs make a train." : ""}`);
+      return go("trip", "Tip the tub", "Pull the trip line.", `Half a ton falls into the bin. ${TUB < 1 ? "Seven tubs make a train." : ""}`);
     }
     if (tub.over) return go("boom", "Swing it back", "The tub is empty. Push the boom back over the scow.");
     if (tub.high) return go("crank", "Let the tub down", "Hold the crank until the tub is in the scow.", why, "hold");
@@ -230,7 +230,7 @@ export class Guide {
       if (-v < safe * 0.6 && ctl.steam < lift + 0.03) return slide("steam", "A little steam", "Pull the lever up a little.", "", min(1, lift + 0.06));
       return { ...wait("Up on to the kip", "Slowly now.", "", live), thing: "steam" };
     }
-    if (ctl.steam < 0.95) return slide("steam", "Give the drum steam", "Pull the lever right up.", "The empty cars weigh five tons, and at its steepest the hill rises forty feet in a hundred.", 1);
+    if (ctl.steam < 0.95) return slide("steam", "Give the drum steam", "Pull the lever right up.", "The empty cars weigh nearly five tons, and at its steepest the hill rises forty feet in a hundred.", 1);
     if (ctl.brake > 0.02) return slide("brake", "Let go the brake", "Push the lever right down.", "The steam holds them now.", 0);
     return { ...wait("The drum winds them up", "Shut the steam when they come up on the kip.", "", live), thing: "steam" };
   }

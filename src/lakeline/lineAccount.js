@@ -1,14 +1,27 @@
 // What a ton brings over the lake railway and what it costs, in cents of the year 1877. Where each number
-// comes from, and which of them are guesses, stands in docs/lake-line.md. The visitor owns the line: the
-// company pays for every ton that falls into the bunker, everything else goes out of that, and the rest is
-// the owner's.
+// comes from, and which of them are guesses, stands in docs/lake-line.md. The visitor owns the line. The
+// mine pays for every ton that falls into the bunker what the line is worth to it, everything else goes out of
+// that, and the rest is the owner's.
 const { max, min, round } = Math;
 
 export const HOURS = 10; // that a crew worked in a day
 export const DAYS = 300; // of a year on which the line runs
 export const CORD = 1300; // kg of dry fir in a cord
+// What the line is worth to the mine, a long ton. Nobody else will carry the coal, and so it can ask for all that
+// the coal leaves when it is dug, and when the rest of its road is paid for. That road is handled eleven times,
+// three of them here. What the others cost is set by what a hired crew costs here for each of the three.
+export const worth = {
+  price: 400, // at the bunker in Seattle
+  mining: 110,
+  handlings: 11, here: 3, each: 17.5,
+  get others() { return (this.handlings - this.here) * this.each; },
+  get road() { return this.price - this.mining; }, // what the whole road from the mine may cost
+  get line() { return this.road - this.others; },
+  sea: 200, bay: 650, good: 450, // to San Francisco, the price there, and the coal laid down there by a good road
+  get rail() { return this.good - this.sea - this.mining; }, // the whole way from the mine to Seattle by such a road
+};
 export const rates = {
-  ton: 75, // for carrying a short ton from the landing to the bunker
+  ton: worth.line, // for bringing a ton from the landing to the bunker
   coal: 400, // for a ton that is lost on the way
   cord: 300, // of wood for the engine
   // A day. Those of always are there whatever happens: two brakemen, two hands at the bunker and a trackman.

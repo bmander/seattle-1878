@@ -9,8 +9,8 @@ import { Line } from "../src/engines/rails.js";
 import { trains } from "../src/engines/trains.js";
 import { Yard } from "../src/engines/yard.js";
 import { Engineman } from "../src/lakeline/engineman.js";
-import { BIN, SCOW, TUB } from "../src/lakeline/landing.js";
-import { Account, daily, hired, rates, wage, wearing } from "../src/lakeline/lineAccount.js";
+import { BIN, SCOW, TUB, TON } from "../src/lakeline/landing.js";
+import { Account, daily, hired, rates, wage, wearing, worth } from "../src/lakeline/lineAccount.js";
 import { accountBook, lineBook } from "../src/lakeline/lineBook.js";
 import { lineModel } from "../src/lakeline/lineModel.js";
 import { Guide, parts } from "../src/lakeline/lineGuide.js";
@@ -318,7 +318,7 @@ await check("a loaded train that stops on the hill gets over it", () => {
 });
 
 await check("the account", () => {
-  const all = { engineer: 1, fireman: 1, landing: 1, hoist: 1 }, tons = 6 * (600 / 907.2);
+  const all = { engineer: 1, fireman: 1, landing: 1, hoist: 1 }, tons = 6 * (600 / TON);
   assert.equal(wage({}), rates.always);
   assert.equal(hired(all), 375 + 225 + 800 + 250);
   near(wearing, 2476.5, 5, "cents a day");
@@ -326,8 +326,8 @@ await check("the account", () => {
   const day = (crew, minutes) => { const a = new Account(); a.pass(minutes * 60, crew); a.wood(60); return a.deliver(tons); };
   const alone = day({}, 30), quick = day({}, 23), full = day(all, 17);
   notes.push(`a train brings ${alone.price} cents. Alone in 30 minutes ${alone.left} are left, in 23 ${quick.left}, with a full crew in 17 minutes ${full.left}`);
-  assert.equal(alone.price, 298);
-  assert(alone.left > 40 && alone.left < 80 && alone.pay === alone.left, String(alone.left));
+  assert.equal(alone.price, 531);
+  assert(alone.left > 250 && alone.left < 330 && alone.pay === alone.left, String(alone.left));
   assert(quick.left > full.left && full.left > alone.left, `${quick.left} ${full.left}`);
   assert.equal(alone.price - Object.values(alone.costs).reduce((a, b) => a + b), alone.left);
   // What goes wrong is owed, and paid off before the purse gets anything.
@@ -340,7 +340,13 @@ await check("the account", () => {
   const b = new Account(JSON.parse(JSON.stringify(a.kept)));
   assert.deepEqual(b.kept, a.kept);
   while (b.owed) last = b.deliver(tons);
-  assert(b.earned === last.pay && last.pay > 0 && last.pay < 298);
+  assert(b.earned === last.pay && last.pay > 0 && last.pay < 531);
+  // The pay is what the coal leaves. A handling elsewhere is set by what one of the three costs here with a full crew,
+  // and by such a road the coal can still be sold in San Francisco, but dearer than by a good railroad.
+  assert.equal(rates.ton, worth.price - worth.mining - worth.others);
+  near((full.price - full.left) / tons / worth.here, worth.each, 0.5, "cents a handling");
+  const there = worth.mining + worth.handlings * worth.each + worth.sea;
+  assert(there > worth.good && there < worth.bay && worth.rail < worth.handlings * worth.each, `${there}`);
   assert.equal(b.brought - Object.values(b.spent).reduce((x, y) => x + y), b.earned);
   assert.deepEqual(new Account({ open: { wages: "x" }, tons: NaN, owed: -4 }).kept, new Account().kept);
   assert(daily(all) > daily({}));
