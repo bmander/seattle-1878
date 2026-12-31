@@ -191,7 +191,7 @@
  },
  "CX": {
   "verdict": "rejected",
-  "why": "No single answer. The shadow of the skylight with its vent on the roof is clear, but the skylight of the model has another shape and its chimney lies some 14 pixels low. The first run, with the strokes on a plane that turned out to lie 0.6 m below the roof, left the whole day open (50%). On the roof itself the strokes agree with several suns far apart, from 4:08 pm in winter to 6:06 pm in May, and without one stroke the hour moves by hours. The strokes were deleted and are in the history of the branch."
+  "why": "No single answer. The shadow of the skylight with its vent on the roof is clear, but the skylight of the model has another shape and its chimney lies some 14 pixels low. The first run, with the strokes on a plane that turned out to lie 0.6 m below the roof, left the whole day open (50%). On the roof itself the strokes agree with several suns far apart, from about 4 pm in winter to about 6 pm in May (the printed 6:06 pm is a mean and no real sun, see `faults`), and without one stroke the hour moves by hours. The strokes were deleted and are in the history of the branch."
  },
  "CY": {
   "verdict": "sound",
@@ -238,6 +238,7 @@
   "Tool: a stroke with `plane` that lies below the roof of the same building is shaded at every sun, without a word. The answer is then the whole day, as for CX at first. It could warn when a stroke agrees with all suns or with none.",
   "Tool: there is one `level` for all posts and all strokes on the ground, so posts on two roofs cannot be used together.",
   "Tool: the slope of a `level` with a plane is taken as exact, as `error.tilt` counts only for a row of posts. Seen flatly, as in CU, the slope decides the bearing, so the nine tenths are far too narrow there. CU is the case to test this on, as its day is known.",
-  "Tool: without `gnomon` a run can take over five minutes (CY)."
+  "Tool: without `gnomon` a run can take over five minutes (CY).",
+  "Tool, found by part 6: the printed sun, and each sun `without` a stroke, is the mean of all suns that fit best, and can lie between two of them where nothing fits. Checked here by whether the printed sun agrees as well as the best. The answers of BQ (96 of 96%), CY (100 of 100), CR (100 of 100), BZ (90 of 91) and CU (90 of 91) are not affected. CM (96 of 100) is slightly so, and lies early in its own bounds. CX (84 of 96) was affected: its 6:06 pm lies outside its own bounds and is no real sun, but it is rejected for its several suns in any case. The first run of CR (84 of 90) may have been, without a change in the answer. The suns `without` a stroke cannot be checked so. Where they are far off, as 3:52 pm for CR and 4:07 pm for BZ, whose sky has a second faint place near 6 pm in summer, they may be such means. The verdicts of CR and BZ should be looked at again after the fix."
  ]
 }
