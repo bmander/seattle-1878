@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { houseDay } from "../src/later/days.js";
+import { facade } from "../src/later/facade.js";
+import { materials } from "../src/later/ground/shader.js";
 import { lifeOf } from "../src/later/plan.js";
 import { PAINTS, SURFACES } from "../src/later/styles.js";
 import { CURRENT, MOST, PAINT, SERVICE, SURFACE, packService, serviceIn, serviceOf } from "../src/later/wiring.js";
@@ -43,4 +45,7 @@ for (const { id, current } of streets) {
   assert(Object.keys(current).every((k) => ["poles", "lamps", "every", "to"].includes(k)), id + " has something unknown in its current");
   assert(current.poles <= current.lamps && current.lamps >= CURRENT[0] && current.every >= 1, id + " has lamps without poles or current");
 }
+// Whatever goes with the station is declared in every shader that asks for it.
+for (const [name, look] of Object.entries({ ...materials({}), facade: facade() })) for (const text of [look.vertexShader, look.fragmentShader]) for (const own of ["bulbs", "live", "service"])
+  assert(!new RegExp(`\\b${own}\\b`).test(text.replace(/\/\/.*/g, "")) || new RegExp(`uniform \\w+ ${own}\\b`).test(text), `The shader of ${name} does not know ${own}`);
 console.log(`${wired.length} houses with electric light of 1886, ${streets.length} streets with its wires`);
