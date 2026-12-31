@@ -42,8 +42,22 @@
   "why": "Cloudy, no shadows with edges."
  },
  "BX": {
-  "verdict": "rejected",
-  "why": "Too far away, no readable shadow."
+  "verdict": "sound",
+  "hour": 11.7,
+  "hours": [
+   11.67,
+   11.87
+  ],
+  "days": "Mar 24 to May 1 or Aug 12 to Sep 19",
+  "dec": [
+   2,
+   15
+  ],
+  "agrees": 1.0,
+  "first": "The same. No stroke was changed.",
+  "shadows": "the eave of BE0100 on its own side wall, with the corner of the eave at (846, 609)",
+  "against": "CONTRADICTS the winter of 1883 to 1884 on record. From December to the middle of March the sun does not stand high enough for this shadow. Within the span it is April or late August 1884.",
+  "note": "First rejected without a try, as too far away for a readable shadow. That was wrong. By hand the corner and its shadow give 11:25 to 11:45 am and a declination of +10 to +11. The shadow that the tool draws lies on that of the scan along the whole eave. The porch of the model stands out too far and would shade the foot of the wall, where the scan has sun."
  },
  "BY": {
   "verdict": "rejected",
@@ -84,20 +98,56 @@
   "why": "Too far away, no readable shadow."
  },
  "CE": {
-  "verdict": "rejected",
-  "why": "The sun is out, but the eaves throw no shadow wide enough to measure. Only the facing of the walls differs, which gives no hour."
+  "verdict": "hour only",
+  "hour": 8.5,
+  "hours": [
+   8.1,
+   8.9
+  ],
+  "days": "middle of May to early August, by hand",
+  "dec": [
+   17,
+   23.4
+  ],
+  "agrees": 0.75,
+  "first": "The same. No stroke was changed.",
+  "shadows": "the roof of the porch of YT0174 on the white wall beside it, one straight edge down to the foot of the wall",
+  "against": "Fits the summer of 1885 on record.",
+  "note": "First rejected without a try, as having no shadow wide enough. That was wrong. The tool says 8:29 am and its tries 8:02 to 8:26, by hand it is 8:25 to 8:50. The edge of the model is steeper than that of the scan. The porch is 1.8 m deep in the model, which would need a declination of +27, and 2.1 to 2.6 m by the shadow. So the days are only as good as that depth."
  },
  "CF": {
   "verdict": "rejected",
   "why": "Too far away, no readable shadow."
  },
  "CG": {
-  "verdict": "rejected",
-  "why": "The rake throws a clear shadow on the house of the south hill, but the model has no overhang there and lies some 10 pixels off. The ground is rough."
+  "verdict": "hour only",
+  "hour": 11.5,
+  "hours": [
+   11.1,
+   11.95
+  ],
+  "days": "summer, by hand",
+  "dec": null,
+  "agrees": 0.83,
+  "first": "3:29 pm or 8:17 am, declination +10, 83%. No stroke was changed, and this answer is wrong.",
+  "shadows": "the south gables of VC0012, 92 m away, and of BE0327, each on its own wall, with the peak and both edges",
+  "against": "Fits the leaves and the summer of 1885 on record.",
+  "note": "By hand. The shades under both slopes of the roof are alike, so the sun stood before the wall and high. VC0012 gives 11:05 to 11:30 am and BE0327 11:20 to 11:55. How far the roofs stand out is not known, and it decides the day: with less than 0.45 m the sun would have to stand higher than it ever does. The model has 0.45 m and 0.2 m, so the tool finds no sun for both slopes and takes one slope from the side, in the morning or in the afternoon. Drawn for 11:27 am the shade of the model has the shape of that in the scan."
  },
  "CH": {
-  "verdict": "rejected",
-  "why": "Too far away, no readable shadow."
+  "verdict": "hour only",
+  "hour": 11.7,
+  "hours": [
+   11.3,
+   12.0
+  ],
+  "days": "summer, by hand",
+  "dec": null,
+  "agrees": 0.75,
+  "first": "8:27 am or 3:39 pm, declination +10, 75%. No stroke was changed, and this answer is wrong.",
+  "shadows": "the south gable of VC0012 on its own wall, only the peak of it, as a roof before it hides the rest",
+  "against": "Fits the summer of 1885 on record. It is from the same place as CG, perhaps a quarter of an hour later.",
+  "note": "By hand, as for CG. First rejected without a try, as too far away for a readable shadow."
  },
  "CI": {
   "verdict": "hour only",

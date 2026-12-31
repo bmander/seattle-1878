@@ -1,4 +1,5 @@
-{"gnomon": ["LE0024"],
+{"note": "What the tool says is wrong. The eave of the model has another width. By hand it is about 3 pm in summer.",
+ "gnomon": ["LE0024"],
  "piece": [960, 540, 1160, 700],
  "shade": [{"at": [[990, 624], [1080, 627.5]], "on": "LE0024"}, {"at": [[1083, 627.5], [1090, 619.5]], "on": "LE0024"}],
  "sun": [{"at": [[990, 629.5], [1080, 632.7]], "on": "LE0024"}, {"at": [[1088.5, 630.5], [1093, 625.5]], "on": "LE0024"}]}

@@ -1,4 +1,5 @@
-{"gnomon": [],
+{"note": "The house is not in the model. level is the plane of its roof, from the edge of the gable and with the ridge toward 2.5 degrees, and the post is its chimney.",
+ "gnomon": [],
  "piece": [380, 340, 600, 490],
  "level": {"at": [-489.61, -725.55, -44.86], "rise": [-0.4614, 0.3231]},
  "posts": [{"foot": [414.5, 401.7], "top": [414.5, 361.7], "wide": 0.35}],

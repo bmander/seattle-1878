@@ -7,7 +7,10 @@
   "F": {"verdict": "rejected", "why": "sunlit, but the houses are 150 m away and more, and the shadows of their eaves are only a few pixels wide"},
   "G": {"verdict": "rejected", "why": "hard shadows of cornice and brackets on S082 and S385, but the model is 15 to 40 px off there, more than the shadows are deep, and the camera stands inside S078"},
   "H": {"verdict": "rejected", "why": "flat light, no shadow with an edge that can be painted: no usable edge on a plain wall"},
-  "I": {"verdict": "rejected", "why": "shadows of an eave and an awning lie on the side wall of LE0015, but the awning in the model is 5 to 15 px off, the edge of the eave shadow is almost straight and gives one number only, and what throws the large dark patch below is not known. No strokes painted"},
+  "I": {
+  "verdict": "rejected",
+  "why": "Shadows of an eave and an awning lie on the side wall of LE0015. The edge of the eave shadow is almost straight and gives one number only. Looked at again: posts and signs hide the other edge of the awning, and the awning of the model is 5 to 15 px off. No strokes painted."
+ },
   "J": {"verdict": "hour only", "hour": 15.58, "hours": [15.57, 15.63], "days": "Oct 1 to Oct 2 by the tool, about Oct 3 to 5 by a true calendar. Both miss the documented day", "dec": [-5.0, -4.2], "agrees": 0.93, "first": {"hour": 15.9, "hours": [13.7, 16.83], "dec": -4.2, "agrees": 0.92, "changed": "Strokes unchanged. The gnomon was all that stands there, and is now S104 alone, with reach 150. In the first picture another roof ran into the patch at the right, where the scan has none, and single strokes moved the hour to 10:50 am and 2:21 pm. The finials of S104 can be seen along the edge of the shadow"}, "shadows": "The brick store S104, behind the camera, on the ground of the square. The picture gives the bend of the edge and small spikes of the finials, which were not painted. No single stroke now moves the hour by more than 8 minutes", "against": "DOCUMENTED: September 27, 1881, the memorial for President Garfield. The declination of that day is -1.9. The tool finds -4.5 and leaves the day out even at nine tenths. Given 1881.738 and 3:39 pm it agrees with 69%, the shadow of the model being too short. The day misses by about a week, or 2.6 degrees", "note": "The hour stands, the days do not. The likely cause is the model: S104 or its cornice about a metre too low, or the ground of the square a little off. The error of 0.1 m that the tool takes is too small here, so its range of days is much too narrow. Not evidence against the documented date"},
   "K": {"verdict": "rejected", "why": "flat light, no shadow with an edge that can be painted: no usable edge on a plain wall"},
   "L": {"verdict": "rejected", "why": "flat light, no shadow with an edge that can be painted: no usable edge on a plain wall"},
@@ -28,7 +31,21 @@
   "V": {"verdict": "rejected", "why": "over-exposed. No shadow can be read. The same day as W"},
   "W": {"verdict": "hour only", "hour": 16.37, "hours": [15.6, 16.87], "days": "Mar 1 to May 4 or Aug 9 to Oct 12", "dec": [-8.5, 15.9], "agrees": 0.94, "first": null, "shadows": "Rake and eave of the gable of S259 on its own wall, 76 m away. The outline of the model lies within 2 to 3 px", "against": "Lies in taken 1877.0 to 1879.57, but not at the best value of 1878.42, about June 3: given that day at 4 pm it agrees with 79%. The library dates the panorama to May 1878. Only the first days of May are at the edge of the range, and 1878.34 at 3:48 pm agrees with 83%. Earlier in the spring fits better. BT belongs to the same panorama", "note": "Without the sun stroke at the eave it is 3:51 pm and declination +19.2, half an hour away, so the days do not hold and May is not excluded. The model has a return at the eave and broad shadows of window trim that the scan does not have. One stroke at the near rake agrees only to 57%"},
   "BT": {"verdict": "rejected", "why": "the only shadow is that of the chimney of S248 on its roof, a dozen pixels, too small. The same panorama as W, see there"},
-  "X": {"verdict": "rejected", "why": "the only shadow is that of the chimney of S248 on its roof, about 20 px, with a soft edge. The model fits well here, but the patch is too small"},
+  "X": {
+  "verdict": "weak",
+  "hour": 15.0,
+  "hours": [
+   14.5,
+   15.8
+  ],
+  "days": "summer, by hand",
+  "dec": null,
+  "agrees": 0.77,
+  "first": "4:44 pm, declination -11, 77%. No stroke was changed, and this answer is wrong.",
+  "shadows": "the eave of LE0024 on its long wall, 132 m away, 13 px high, with its slanted end",
+  "against": "Nothing. The record has no season.",
+  "note": "By hand. The slanted end gives the way of the sun along the wall. With an eave of 0.1 to 0.2 m it is 2:45 to 3:10 pm in June or July, with a wider one the sun would stand higher than it ever does. The eave seems wider at the west end of the house than at the east end, so the place or the turn of the house is off as well. The tool finds a sun close over the horizon that only grazes the eave."
+ },
   "BO": {"verdict": "rejected", "why": "soft light, no shadow with an edge that can be painted: no usable edge on a plain wall"},
   "BP": {"verdict": "rejected", "why": "soft light, no shadow with an edge that can be painted: no usable edge on a plain wall"},
   "Y": {"verdict": "rejected", "why": "the model is 20 to 40 px off at S318, S293 and S866, and there is little shadow"},

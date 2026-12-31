@@ -4,8 +4,19 @@
   "why": "Haze and soft light. No shadow with a hard edge."
  },
  "EM": {
-  "verdict": "rejected",
-  "why": "The sun is out, but the shadows are those of a trestle's lattice, one deep band under an eave and the roof line of a shed: one kind of edge, or parts that are not in the model."
+  "verdict": "hour only",
+  "hour": 14.75,
+  "hours": [
+   14.0,
+   15.6
+  ],
+  "days": "Jan 24 to Apr 22 or Aug 20 to Nov 18, not to be relied on",
+  "dec": null,
+  "agrees": 1.0,
+  "first": "2:22 to 3:32 pm with the same middle. The last spot in the sun had missed the line of the shadow behind its tip and was put across it.",
+  "shadows": "two pipes on the tar roof of BV0005",
+  "against": "A higher sun than that of February 1902 on record is likely, so rather the spring of 1902. The height is too weak to say it.",
+  "note": "First rejected without a try. The roof falls to the west by one part in eight, as its edges in the scan say, and `level` has this slope. By hand 2:05 to 2:45 pm, with a post on the shed beside it 1:55 pm. The tool says 3:21 pm. The tip of the longer shadow lies among the parts of a ladder, so the days are weak."
  },
  "EN": {
   "verdict": "rejected",

@@ -7,7 +7,24 @@
 "AF": {"verdict": "rejected", "why": "One long line of shade, and it is not clear what throws it."},
 "AG": {"verdict": "weak", "hour": 13.2, "hours": [13.0, 13.9], "days": "about Mar 25 to Apr 20 or Aug 22 to Sep 18", "dec": [2, 11], "agrees": null, "first": null, "shadows": "By direct geometry only, the tool was not run and there is no file of strokes, since the houses of the model lie some 80 px off. The round sign that stands out from the wall at (922, 590) and its slanted shadow at (904, 664), and the shade of the lintel in the recess of the door at (865 to 883, 597 to 612).", "against": "CONTRADICTS Dorpat's July 21 or 22, 1869 (declination +20.4) as far as it goes. The shape of the shadow of the sign gives a sun toward 204, 47 high, declination +7 at 1:06 pm. The lintel gives a fall of 1.35 for each unit of depth, and with the place of the sign's shadow that means +3 at 1:20 pm. For July the fall would have to be about 3.3, or the shadow would have to lie much less to the side.", "note": "Do not rely on it. It is assumed that the sign stands square to the wall, and the fit leaves 4 px at its rim. The wall comes out at 344 to 348 degrees. If it really runs due north, the camera is turned by some 14 degrees. The answer is then +8 to +11 near 1:50 pm, still not July. The recess is only 7 px wide. Worth a second look once the houses are fitted."},
 "BH": {"verdict": "rejected", "why": "Same tripod as BI and BJ. No clear edge of a shadow."},
-"BI": {"verdict": "rejected", "why": "The sun was out, and a chimney throws a shadow over a roof, but that house is not in the model. The chimney gives the bearing only in relation to a roof whose pitch was not measured. Not tried."},
+"BI": {
+  "verdict": "sound",
+  "hour": 14.55,
+  "hours": [
+   14.2,
+   14.8
+  ],
+  "days": "Mar 28 to Apr 28 or Aug 15 to Sep 14, by hand",
+  "dec": [
+   3,
+   14
+  ],
+  "agrees": 1.0,
+  "first": "The same. No stroke was changed.",
+  "shadows": "a chimney on the shingles of its own roof, a long dark strip with a pointed end",
+  "against": "CONTRADICTS July 21 or 22, 1869, that Dorpat gives for the panorama. The sun of those days stands 10 degrees higher at this hour. Of 4000 tries with errors in the pixels and in the direction of the ridge 2 reach it. AG is of the same panorama and gives +7 at 1:06 pm, or +8 to +11 at 1:50 pm, by quite another shadow. So it is April or late August to the middle of September.",
+  "note": "The house is not in the model. Its ridge and its courses of shingles run 1 to 4 degrees from north by the camera, the slope of the roof is 0.56 by the edge of the south gable, and `level` has this plane. The chimney comes out 45 by 26 by 60 cm, as a chimney should. The bounds are by hand, those of the tool are narrower, as it holds the plane for exact. Not painted: the shade under the south gable. Its peak gives a sun 35 degrees high for the same bearing, at 2:40 pm with +4."
+ },
 "BJ": {"verdict": "rejected", "why": "Same tripod as BI. No clear edge of a shadow."},
 "AH": {"verdict": "rejected", "why": "Soft light, bare trees, no edges."},
 "AI": {"verdict": "rejected", "why": "Thin shadows seen at a grazing angle, thrown by things outside the picture or not in the model."},

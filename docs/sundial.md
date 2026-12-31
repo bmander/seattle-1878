@@ -1,6 +1,6 @@
 # The sun of a photograph from its shadows
 
-`seattle/tools/sundial.py` finds when a photograph was taken from the shades in it. One paints on the scan what a thing shades and what lies in the sun beside it, and the tool names the hours and days on which the sun does that. It is a tool for research and changes no file of `data/`. Build first, with `npm run build` or `npm run build -- quick`.
+`seattle/tools/sundial.py` finds when a photograph was taken from the shades in it. One paints on the scan what a thing shades and what lies in the sun beside it, and the tool names the hours and days on which the sun does that. It is a tool for research and changes no file of `data/`. Build first, with `npm run build` or `npm run build -- quick`. If the records of `data/later/` have changed since the last build, run `python3 -m seattle.town` before that.
 
 ```bash
 python3 -m seattle.tools.sundial JD
@@ -47,6 +47,6 @@ Look at the picture before believing the numbers: strokes, the shades of the mod
 | EO | 11:50 am to 12:06 pm, November 23 to January 18 | noon, middle of December | Found by the sundial. The strokes were painted before it was run, and a reckoning by hand from the same camera and model agrees |
 | JD | 2:18 to 4:06 pm, April 27 to August 15 | 3:39 pm, early August | Agrees. Which day it is depends on which edges of the porch one trusts, see the `note` in its file |
 
-All other photographs were gone through in December 2026, see [the results](research/sundials/README.md): 12 answers are sound and 16 good for the hour. Of the photographs with a day on record that could be tested, one fits, one misses by a week and two fail, both where the model or its slope is wrong.
+All other photographs were gone through in December 2026, see [the results](research/sundials/README.md): 14 answers are sound and 20 good for the hour. Of the photographs with a day on record that could be tested, one fits, one misses by a week and two fail, both where the model or its slope is wrong.
 
 The hour is thus good to about half an hour, and to ten minutes where a building stands close, as in EO. The day is good to some weeks at best, and near midsummer and midwinter, when the height of the sun hardly changes, to two months.
