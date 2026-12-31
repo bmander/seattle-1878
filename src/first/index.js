@@ -7,7 +7,7 @@ import { headlamp } from "../headlamp.js";
 import { light as hours } from "../daylight.js";
 import { light, place } from "../later/ground/shader.js";
 import { tide } from "../tide.js";
-import { before, DONE, LEFT, PLAN, SAWDUST, TRODDEN } from "./land.js";
+import { before, DONE, LEFT, OVER, PLAN, SAWDUST, TRODDEN } from "./land.js";
 import * as works from "./works.js";
 import { surface, unpackFirst } from "./surface.js";
 
@@ -136,5 +136,5 @@ export function* createFirst(bytes, viewer) {
   viewer.forest(data.trees);
   yield;
   const built = works.build((x, y) => land.height(x, y, 1856.2) ?? viewer.terrain.height(x, y), viewer, data.trees);
-  return { ...land, extend: (town) => land.extend(town, works), mesh, works: built, update: (year) => (built.visible = mesh.visible = year < 1878) };
+  return { ...land, extend: (town) => land.extend(town, works), mesh, works: built, update: (year) => (built.visible = mesh.visible = year < OVER) };
 }

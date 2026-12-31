@@ -50,8 +50,8 @@ Many bounds rest on buildings. `chronology/seen.json` lists, for each photograph
 | AP · Felker House · Jackson Street | 1870 | 1878.1 | 1873.1 | Open water where the coal wharf and its yard came in 1877. |
 | AQ · Felker House · from the coal wharf | 1882.5 | 1882.8 | 1882.7 | Watkins plate 5214, late summer of 1882. |
 | AR · Peninsula from Denny Hill | 1872.5 | 1875.95 | 1872.65 | The Brown Church has its mansard roof of 1872. No Windward on the shore, so before December 1875. |
-| AS · King Street · railway yard | 1880.75 | 1880.82 | 1880.79 | Panorama of October 15, 1880, with AT. |
-| AT · The sash and door works | 1880.75 | 1880.82 | 1880.79 | Panorama of October 15, 1880, with AS. |
+| AS · King Street · railway yard | 1880.33 | 1880.62 | 1880.55 | Panorama of the summer of 1880, with AT, by the shadows. The library has October 15, 1880. |
+| AT · The sash and door works | 1880.33 | 1880.62 | 1880.55 | Panorama of the summer of 1880, with AS. |
 | AU · Beacon Hill · the southern flats | 1882.5 | 1882.8 | 1882.7 | Watkins plate, September 1882. |
 | AV · Across the livery stable to Mill | 1864.5 | 1865.99 | 1865.5 | Sammis, 1865. |
 | AW · Plummer home · Jackson and Occidental | 1870 | 1885 | 1878 | Thin evidence; a Peterson stereo of the house is of the late 1870s. |
@@ -76,7 +76,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BC · Beacon Hill · homes near Dearborn Street | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
 | BD · Denny Hill · toward Lake Union | 1889.6 | 1893.5 | 1891.2 | Dorpat gives the early 1890s and no closer date. |
 | BE · Denny Hill · Belltown and the Sound | 1882.5 | 1882.85 | 1882.74 | Watkins 5227, listed with 1882, with the ship of plate 5226. Bell’s hotel of 1883 is not there. The shadows of the eaves give late September or early October, near ten to two by the sun. |
-| BF · First Hill · north to Lake Union | 1891 | 1893.5 | 1892.5 | Dorpat dates it to about 1892. McDonald is only in the city directory of 1892 and 1893. |
+| BF · First Hill · north to Lake Union | 1891 | 1893.5 | 1892.598 | Dorpat dates it to about 1892. McDonald is only in the city directory of 1892 and 1893. August by the shadows and the leaves. |
 | BG · Denny Hill · toward Capitol Hill | 1891 | 1893.5 | 1892.6 | Dorpat dates McDonald’s pictures by the city directory, which names the photographer only in 1892 and 1893. |
 | BH · Robinson · The harbor | 1869 | 1870.6 | 1869.55 | Robinson made this panorama from the upper floor of Plummer’s hall at Main and Commercial Streets. |
 | BI · Robinson · Denny Hill | 1869 | 1870.6 | 1869.55 | Robinson made this panorama from the upper floor of Plummer’s hall at Main and Commercial Streets. |
@@ -87,7 +87,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | BN · Dexter Horton’s bank after the fire | 1889.43 | 1889.6 | 1889.45 | The bank burned on 6 June 1889. The guard, the smoke and the uncleared street fit the first days after the fire. |
 | BO · Denny Hill · Moore’s panorama, the town | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871 on one copy, the library says probably 1873, and Dorpat gives 1872. |
 | BP · Denny Hill · Moore’s panorama, the university | 1872.5 | 1873.6 | 1872.65 | Prosch wrote 1871, the library says probably 1873, and Dorpat gives 1872. |
-| BQ · Third Avenue · Dexter Horton’s home | 1885.95 | 1888.5 | 1888.1 | The house next door is in scaffolds. CP does not have it yet and the map of April 1888 has it. |
+| BQ · Third Avenue · Dexter Horton’s home | 1885.95 | 1888.5 | 1888.149 | The house next door is in scaffolds. CP does not have it yet and the map of April 1888 has it. Late winter by the shadows and the bare trees. |
 | BR · Commercial Street north | 1874.9 | 1879.55 | 1876.5 | The brick corner store stands, which AI of 1875 or later lacks. The lettered 1874 is wrong. |
 | BS · King Street wharf · the Stetson and Post mill | 1882.5 | 1882.8 | 1882.7 | Carleton Watkins worked in Seattle in the late summer of 1882, and this plate belongs to that visit. |
 | BT · Peterson panorama · toward the university | 1878 | 1878.99 | 1878.42 | The year is lettered on the picture. The library dates another print of the same panorama to May 1878. |
@@ -121,7 +121,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | CV · After the fire · Dexter Horton's bank and the hill | 1889.44 | 1889.7 | 1889.5 | The fire was on 6 June 1889. Tents are up and new scaffolds are being raised, so some weeks have passed. |
 | CW · The new docks and the rebuilt town | 1890 | 1890.95 | 1890.7 | The six-storey Bailey Block of Koch’s view is not there yet. |
 | CX · Columbia Street and the Rainier Hotel | 1890.2 | 1890.95 | 1890.88 | The camera stands at the height of the cupola of the Hinckley Block, whose rooms Warner & Randolph used, and the new Fire Department Headquarters of 1 November 1890 shows its belfry. The trees are bare. The houses at 314-324 Columbia, the first of which Koch draws in December 1890, are not there. |
-| CY · Denny Hill · Third Avenue, 1903 | 1903.18 | 1903.99 | 1903.4 | Rails for the car line of the Washington Hotel are being laid up Third Avenue. James Moore bought the hotel on 6 March 1903 and opened it in May. The Lumber Exchange, opened about 1 March 1903, is there, and Engine House No. 2 has not yet been moved for the regrade of Pine of the same year. The library says about 1895, but the stack at the right belongs to the New Post Station of 1900 to 1902. |
+| CY · Denny Hill · Third Avenue, 1903 | 1903.18 | 1903.99 | 1903.38 | Rails for the car line of the Washington Hotel are being laid up Third Avenue. James Moore bought the hotel on 6 March 1903 and opened it in May. The Lumber Exchange, opened about 1 March 1903, is there, and Engine House No. 2 has not yet been moved for the regrade of Pine of the same year. The library says about 1895, but the stack at the right belongs to the New Post Station of 1900 to 1902. The afternoon of a day in May, by the shadows. |
 | CZ · Court house hill · the business streets and the bay | 1891.4 | 1892.95 | 1891.6 | The court house opened in June 1891, and the Seattle Theatre of 1892 is missing. |
 | DA · Court house hill · north to the Rainier Hotel and the school | 1891.4 | 1892.7 | 1891.6 | The court house opened in June 1891, and Plymouth Church has no tower. |
 | DB · Kikisoblu at home · the cabin of 1891 | 1891 | 1896.42 | 1893.3 | The cabin was built in 1891, and she died in 1896; trees coming into leaf. The year is a guess. |
@@ -145,7 +145,7 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | DT · From the water tower · south-east to the Haller house | 1891.1 | 1893.3 | 1891.25 | The stack of the Union Trunk Line, whose cars ran from March 1891, smokes behind the Haller house. 616 Terry, on the map of 1893, is still a lawn. A bare sapling speaks for spring. The year is a guess. |
 | DU · The Yesler-Leary Building | 1883.9 | 1887 | 1884.4 | The library has 1883 to 1889. Dorpat shows the same print with the building when it was new. The sign of F. C. Young & Co. is also in DV. The year is a guess. |
 | DV · The Yesler-Leary Building with its weather vane | 1883.9 | 1887.99 | 1885.6 | The library has 1885 to 1887. The sign on the wall of the walk is the one of DU, so it is put early in that span. That is a guess. |
-| DW · Front Street north from Mill | 1885 | 1888.5 | 1887.4 | The library has about 1887, from the back of the print. |
+| DW · Front Street north from Mill | 1887.15 | 1887.6 | 1887.22 | The library has about 1887, from the back of the print. The bills are for a play of 23 March 1887, and the shadows agree. |
 | DX · Mill Street east, along the Yesler-Leary Building | 1886 | 1887.8 | 1886.9 | The library has 1886 to 1887. |
 | DY · The Yesler-Leary Building and Front Street | 1884 | 1888.5 | 1886.5 | The museum has about 1886. |
 | DZ · Mill Street west, the day before the fire | 1889.42 | 1889.43 | 1889.42 | The library has June 5, 1889, the day before the fire. |
@@ -154,16 +154,16 @@ BC to DA are 51 more pictures with a camera in Viewfinder. They are in the films
 | EC · The turntable of the cable cars | 1888 | 1889.43 | 1889.3 | A cable car and the turntable are on Front Street, and the line opened in March 1889. The building burnt on 6 June. 1888 is lettered on the print, and Dorpat follows it for the turntable. |
 | ED · Mill Street in deep snow | 1884.08 | 1885.2 | 1884.97 | Winter of 1884 to 1885 is lettered in the album of Prosch, who lived in the town. The library has February 1884. The hotel is finished in it, which favours the album. |
 | EE · The ruins of the Yesler-Leary Building | 1889.43 | 1889.5 | 1889.45 | After the fire of June 6, 1889. The museum has June 1889. |
-| EF · The Stetson and Post Block | 1883.5 | 1888.9 | 1884.65 | David Judkins came to Seattle in 1883, and Dorpat has it soon after that. The vines have grown up two of the porches, so it is some years after the houses were built in 1881. The year is a guess. |
+| EF · The Stetson and Post Block | 1883.5 | 1888.9 | 1884.69 | David Judkins came to Seattle in 1883, and Dorpat has it soon after that. The vines have grown up two of the porches, so it is some years after the houses were built in 1881. The month is by the shadows. The year is a guess. |
 | EG · The Stetson and Post Block from Marion Street | 1882.4 | 1888.9 | 1884.6 | Dorpat puts it at about 1884, near the time of EF. The vines are about as high as there. |
-| EH · The second house of the Stetson and Post Block | 1883.5 | 1888.9 | 1885.6 | The library has the same plate, by Judkins, and dates it 1883 to 1888. The year within these is a guess. |
+| EH · The second house of the Stetson and Post Block | 1883.5 | 1888.9 | 1885.68 | The library has the same plate, by Judkins, and dates it 1883 to 1888. The month is by the shadows. The year within these is a guess. |
 | EI · The Stetson and Post Block with its shops | 1890.95 | 1899.9 | 1893.4 | The museum has about 1895, and a note on the back has the 1890s. The shops before the houses are on the map of 1893, and wires of the electric cars hang over the street. The timeline ends in 1893 and shows that year. |
 | EJ · Third Avenue, the Horton home with a family on the veranda | 1883.4 | 1887.7 | 1885.5 | By Theodore Peiser, who came in 1883. The museum has about 1885. The lot of 1220 Third is still a garden, and the trees are in leaf. The library says probably 1875. |
 | EK · Newell’s mill in South Seattle | 1901.9 | 1903.9 | 1902.4 | Plate 2788 of Asahel Curtis. His plate 1771 is of the end of 1901 or of 1902, 3042 and 3045 are of about 1902 and 4252 is of about 1904. The library says circa 1907. The planing mill is shorter than on the map of 1904. |
 | EL · Bay View Brewery and the trestle, from Beacon Hill | 1901.2 | 1902.0 | 1901.8 | The library has 1901 and the photographer number 618. The South Canal got its water in February 1901, and the hill beside the brewery was washed down from 14 November. The flume and the trestle stand, and no earth lies in the bay yet. The month is a guess. |
 | EM · Tide flats north of the Bay View Brewery | 1901.9 | 1902.6 | 1902.1 | The library has 1901 and the plate is number 1771. Earth from the hill lies north of the brewery, and the washing began there on 14 November 1901. So wide a fill took some weeks or months. The trestle reaches farther north than in EL. The month is a guess. |
 | EN · A beer wagon at the Bay View Brewery | 1894.0 | 1901.5 | 1900.2 | The museum has about 1900. An electric car stands on Grant Street, and the shed beside the wagon is gone in EL of 1901. |
-| EO · King County Court House, new | 1882.0 | 1883.6 | 1882.7 | The court house is new and half as deep as later. The museum names J. C. Haines and 1882. The library says about 1885 for a copy by Asahel Curtis. By 1886 or 1887 the house was half as long again. The month is a guess. |
+| EO · King County Court House, new | 1882.0 | 1883.06 | 1882.95 | Noon near midwinter by the shadows of the tower and the porch. The court house is new and half as deep as later. The museum names J. C. Haines and 1882. The library says about 1885 for a copy by Asahel Curtis. By 1886 or 1887 the house was half as long again. |
 | EP · City Hall and the police station, from Yesler and Occidental | 1891.4 | 1899.3 | 1895.3 | The new court house stands on the hill, which opened in 1891. The police station has a round hood over its steps, and in EQ of July 1899 a gable stands there. Dorpat gives no date. The year is a guess. |
 | EQ · Fourth of July at City Hall, the police in line | 1899.503 | 1899.506 | 1899.504 | Independence Day of 1899. A note on the print says 1898, but Dorpat found the float in the report of the Seattle Times of 5 July 1899, which gave it a second prize. |
 | ER · City Hall and the Yesler mansion, across Third | 1896.5 | 1899.95 | 1899.35 | The gallery beside the porch still ends at the second window, as in EQ of July 1899, and it is longer in ES of 1900 at the latest. The Yesler mansion stands, which burned on 1 January 1901. The trees are in leaf. The year is a guess. |

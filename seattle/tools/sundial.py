@@ -77,6 +77,8 @@ def tell(letter, dial, found):
     dec, hour = found['spreads']['dec'], found['spreads']['hour']
     row = cameras()[letter]
     print(f"{letter}: sun toward {found['sun']['az']:.0f}, {found['sun']['alt']:.0f} high, declination {found['dec']:+.1f}, {clock(found['hour'])} by the sun")
+    for other_dec, other_hour in found['others']:
+        print(f"   OR AS WELL {other_dec:+.1f} at {clock(other_hour)}: paint an edge that tells the two apart")
     print(f"   hour   {clock(hour[1])} to {clock(hour[3])}, at most {clock(hour[0])} to {clock(hour[4])}")
     for what, (low, high) in ('days  ', (dec[1], dec[3])), ('most  ', (dec[0], dec[4])):
         print(f"   {what} {' or '.join(f'{named(a)} to {named(b)}' for a, b in seasons(low, high))}")

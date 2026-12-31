@@ -21,7 +21,7 @@ export function cabControls(spec) {
     { id: "blower", name: "Blower", keys: ["L"], kind: "switch", crew: true, does: "Sends a jet of steam up the stack to draw the fire while she stands." },
     { id: "damper", name: "Damper", keys: ["K"], kind: "switch", crew: true, does: "Lets air in under the grate. Shut it to hold her quiet." },
     { id: "door", name: "Fire door", keys: ["O"], kind: "switch", crew: true, does: "Open it to fire, and shut it again. Cold air over the fire loses steam." },
-    { id: "fuel", name: spec.fuel.name === "coal" ? "Coal" : "Cordwood", keys: ["F"], kind: "press", crew: true, does: `Puts one ${spec.fuel.word} on the fire. The door has to be open.` },
+    { id: "fuel", name: spec.fuel.name === "coal" ? "Coal" : "Cordwood", keys: ["F"], kind: "press", crew: true, does: `Puts one ${spec.fuel.word} on the fire. The door has to be open.${spec.fuel.name === "coal" ? " Or click the coal to fill the scoop, and then the fire door." : ""}` },
     { id: "gauge", name: "Steam gauge", keys: [], kind: "read", does: "Pounds of steam. The red arc begins where the safety valve lifts." },
     { id: "glass", name: "Water glass", keys: [], kind: "read", does: "Shows the water over the crown of the firebox. Never let it out of sight." },
     { id: "tryCocks", name: "Gauge cocks", keys: [], kind: "read", does: "Three taps to prove the glass: steam at the top, water at the bottom." },

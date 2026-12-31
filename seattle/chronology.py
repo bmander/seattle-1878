@@ -34,7 +34,7 @@ MAPS = {1884: 1884.6, 1888: 1888.27, 1893: 1893.5}
 # The later frontage on Mill took the place of the gables that P of about 1872 shows. L has the shops in 1874.
 # Every shop of it changes on one date, which is a guess.
 FRONTAGE = 1873
-# Beacon Hill has its forest in AT of October 1880 and is bare in AU of 1882. The houses came with the clearing.
+# Beacon Hill has its forest in AT of the summer of 1880 and is bare in AU of 1882. The houses came with the clearing.
 LOGGED = 1882
 # Share of the houses of May 1878 that stood in a year, after the population of 1860, 1870, 1875 and 1880.
 GROWTH = ([1853, 1860, 1865, 1870, 1874, 1876, 1878.33], [0, .06, .14, .38, .6, .75, 1])

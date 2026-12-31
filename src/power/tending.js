@@ -4,6 +4,7 @@ import { openBook } from "../machinery/manual.js";
 import { byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, placeRow, push, reach, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
+import { MEETS, THROWN, wielder } from "../machinery/wield.js";
 import { landing } from "../hop.js";
 import { clamp } from "../maths.js";
 import { spare } from "../spare.js";
@@ -25,7 +26,7 @@ import { Power } from "./powerWorks.js";
 // leaves alone. The way of mill/working.js. What is different: a place may see to several
 // machines of a kind, and then the one before which one stands is meant, and the house has two
 // floors.
-const { abs, min, hypot, round } = Math;
+const { abs, min, hypot, round } = Math, eye = new T.Vector3();
 const $ = (id) => document.getElementById(id);
 // How the page offers the way to a machine that somebody has clicked, and what the crew says there.
 const greetings = {
@@ -50,6 +51,11 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   let mine = false; // whether the visitor has had a hand in it since they came
   let before = 0; // the machine before which one stands, of several of a kind
   const me = {};
+  // The shovel goes with the cursor. This has to be here before the hands are. from is the boiler that it belongs to,
+  // threw the seconds after which the coal is heard that one has thrown, and waits the boiler whose door still
+  // opens for a full shovel.
+  const tools = wielder({ viewer, canvas, material: () => model.metal, near: () => at && model ? within : null, still: () => reducedMotion.matches });
+  let from = 0, threw = 0, waits = 0;
   const engaged = () => at || mine;
   let restless = 0; // seconds that the crew may still take to put everything right after a visitor
   const walk = powerFloors(pose, {
@@ -137,6 +143,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   function part() {
     if (!at) return;
     letGo();
+    tools.back();
     const { id, name } = at, alone = stations.every((s) => !power.crew[s.id]);
     at = null;
     clearPanel(me);
@@ -245,6 +252,7 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       return say(looks(power, id));
     }
     touch(id);
+    if (tools.full && id === "crew") tools.back();
     if (c.kind === "dial") {
       const i = c.steps.indexOf(ctl[id]), next = c.steps[clamp(i + way, 0, c.steps.length - 1)];
       if (next === ctl[id]) return;
@@ -265,7 +273,45 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     }
     const answer = power.act(id);
     if (answer !== true) say(refusals[answer] ?? "");
-    else voices.strike(id, 0.8, 0, at.id);
+    else if (id === "coal" && viewer.camera) {
+      const n = ctl.boiler, own = tools.shown ? from : n;
+      from = own;
+      threw = tools.stoke(() => stokers().coal(own), () => stokers().hearth(n));
+      stokers().lend(own);
+    } else voices.strike(id, 0.8, 0, at.id);
+  }
+  // A hand on the boilers themselves. It takes a shovel of coal, and throws that in at a fire door.
+  const stokers = () => model.parts.boilers;
+  function handle(name, way) {
+    const { id, n } = named(name);
+    if (way !== true || at.id !== "boilers" || !["coal", "door"].includes(id) || id === "door" && !tools.full) {
+      if (way && tools.full) tools.back();
+      return work(name, way);
+    }
+    api.invalidate();
+    plainly(name);
+    touch(id);
+    if (id === "coal") {
+      if (tools.full) return tools.back();
+      if (!tools.shown) stokers().lend(from = n);
+      const own = from;
+      tools.take("coal", () => stokers().coal(own));
+      return voices.strike("dig", 0.8, MEETS, "stoker", n);
+    }
+    if (!power.ctl["door" + n]) work(name, true);
+    waits = n;
+    cast();
+  }
+  // The shovelful goes in as soon as the leaves are out of the way.
+  function cast() {
+    const n = waits;
+    if (!tools.full || power.ctl.boiler !== n || !power.ctl["door" + n]) return void (waits = 0);
+    if (power.steam.boilers[n - 1].door < 0.5) return;
+    waits = 0;
+    const answer = power.act("coal");
+    if (answer !== true) return say(refusals[answer] ?? "");
+    threw = THROWN;
+    tools.give(() => stokers().hearth(n));
   }
   function workAlone() {
     const alone = stations.every(({ id }) => !power.crew[id]);
@@ -303,9 +349,10 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   // --- Hands on the machines themselves. ---
   const turn = notches(work);
   const grips = hands({
-    viewer, canvas, control, work,
+    viewer, canvas, control, work: handle,
     model: () => at && model && !pose.photo ? within : null,
     pull(c, dx, dy) {
+      tools.back();
       const { id } = named(c.id);
       if (c.kind === "slide") return set(c.id, power.ctl[named(c.id).n ? c.id : keyOf(id, power.ctl)] - dy / (c.range[0] < 0 ? 130 : 190));
       turn(c, dx, dy);
@@ -319,7 +366,11 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   const { say, word, hush } = crew({ clock: () => clock, mute: () => power.wrecked && engaged(), advice: () => engaged() && (alarm(power, at?.id) || at && advice(power, at.id)) });
   function hear() {
     for (const [type, detail] of power.take()) {
-      voices.hear(type, detail);
+      if (type === "stoke" && threw) {
+        if (threw > THROWN) voices.strike("dig", 0.8, MEETS, "stoker", detail);
+        voices.strike("cast", 0.9, threw, "stoker", detail);
+        threw = 0;
+      } else voices.hear(type, detail);
       if (!engaged()) continue;
       if (type === "wreck") mourn();
       else {
@@ -412,8 +463,14 @@ export function tending({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       shown += dt;
       if (at) push(controls, { held, caught, set, value: get }, dt);
       lookRound({ pose, held, rotate: api.rotate }, dt);
+      if (model?.ready) {
+        const { x, y, z } = pose;
+        if (tools.step(dt, eye.set(x, z + 1.67, -y), pose.yaw, pose.pitch)) moved = true;
+        if (from && !tools.shown) stokers().lend(from = 0);
+      }
       if (lively || restless > 0) {
         power.step(dt);
+        if (waits) cast();
         hear();
         settle(dt);
       }

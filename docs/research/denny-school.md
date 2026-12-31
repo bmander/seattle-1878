@@ -7,7 +7,7 @@
 | | Source | Year | What it shows |
 |---|---|---|---|
 | LA | [UW Libraries, UW21451z](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/1453), and [a second print](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1111) | 1884, by the library | the school just built, on raw ground |
-| LB | [UW Libraries, Warner 152](https://digitalcollections.lib.washington.edu/digital/collection/warner/id/152) | about 1890, by the library | its west end with the porch, and a flagpole on the belfry |
+| LB | [UW Libraries, Warner 152](https://digitalcollections.lib.washington.edu/digital/collection/warner/id/152) | about 1890, by the library, and in winter by the shadows | its west end with the porch, and a flagpole on the belfry |
 | LC | [MOHAI, imlsmohai 6922](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6922) | about 1892 | the new wings, the new wall of the yard, saplings between stakes |
 | LD | [UW Libraries, A. Curtis 04327](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1536) | about 1902 | the same, with grown trees and more poles |
 

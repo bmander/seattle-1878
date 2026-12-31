@@ -2,7 +2,7 @@
 // and the terrain of the walk with it.
 import { lives } from "../lives.js";
 import { folded, plane, unfolded } from "../repack.js";
-import { before, DONE, mix, PLAN, SAWDUST, SEA, smooth } from "./land.js";
+import { before, DONE, mix, OVER, PLAN, SAWDUST, SEA, smooth } from "./land.js";
 
 const { x: X, y: Y, wide, high, cell } = PLAN, N = wide * high;
 
@@ -63,7 +63,7 @@ export function surface({ heights, years, kind }) {
   for (let k = 0; k < N; k++) if (kind[k]) fill[k] = before(X + (k % wide) * cell, Y + Math.floor(k / wide) * cell, heights[2 * k] / 100)[0];
   // The height in a year, or null where the ground is that of 1878 by then.
   function height(x, y, year = lives.year) {
-    if (year > 1878) return null;
+    if (year > OVER) return null;
     const a = (x - X) / cell, b = (y - Y) / cell, i = Math.floor(a), j = Math.floor(b);
     if (!inside(i, j) || year >= until(i, j)) return null;
     const open = 1 - smooth(...SAWDUST, year), at = (k) => mix(heights[2 * k], heights[2 * k + 1], smooth(day(2 * k), mix(day(2 * k), day(2 * k + 1), DONE), year)) / 100 - open * fill[k], k = j * wide + i, s = a - i, t = b - j;

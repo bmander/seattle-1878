@@ -245,7 +245,11 @@ await check("Our Lady of Good Help and the creek", () => {
   assert(world.clear(...uv(120,-89),...uv(357,-89)),"Washington Street crossing");
   assert(!world.valid(...uv(342,-78)),"Creek is open only at the crossing");
   for(const p of [[341,-89],[336,-74],[344,-50],[338,-80]])onSurface(...uv(...p));
-  assert(world.height(...uv(341,-89))>world.height(...uv(341,-86)));
+  // The street is solid over the creek, which runs under it in a culvert.
+  const [west,east,south,north,top] = map.place.creek.bridge, half = (north-south)/2;
+  for (const v of [south+.7,-89,north-.7]) assert(world.height(...uv(341,v))===top && world.valid(...uv(341,v)),"Fill over the culvert at "+v);
+  for (const [u,v] of map.place.creek.profile.filter(([,v]) => v===-94 || v===-84)) assert(top>world.height(...uv(u,v))+.5,"No creek beside the fill at "+v);
+  assert(west<339 && east>343,"The fill reaches both banks");
   // From the garden to the tidal outlet, check every metre of the
   // profile against the walkable ground and sample the actual water mesh.
   const {profile} = map.place.creek;
@@ -254,7 +258,7 @@ await check("Our Lady of Good Help and the creek", () => {
     const [x,y] = uv(u,v);
     assert(z < previous, "Creek runs uphill at " + v);
     previous = z;
-    if(Math.abs(v+89) <= 1.6) continue;
+    if(Math.abs(v+89) <= half+.6) continue;
     if(Math.abs(v+189) <= 2.45){
       assert(world.height(x,y)>z+.5 && (Math.abs(v+189)>1.5 || world.valid(x,y)),"Main bridge deck");
       ray.set(new t.Vector3(x,z+.2,-y),new t.Vector3(0,-1,0));
@@ -275,7 +279,7 @@ await check("Our Lady of Good Help and the creek", () => {
   }
   assert.equal(profile.find(p=>p[1]===-225)[2],-54.65);
   for(let v=-225;v>=-242;v--) assert(world.height(...uv(278,v))< -54.65,"Bar at "+v);
-  console.log("S306 spire, gates, plank crossing and downhill channel to Gas Cove verified");
+  console.log("S306 spire, gates, culvert and downhill channel to Gas Cove verified");
 });
 // Main continues from the lower town to the two-room school. Look
 // for gaps in the two terrain joins, including the water under the planks.
@@ -428,7 +432,7 @@ await check("the ways of the peninsula", () => {
   assert(world.clear(...uv(98,-279),...uv(98,-216)));
   assert(world.clear(...uv(98,-257),...uv(110,-257)));
 });
-// AS has no store S410, so it is later than October 1880. The depot S419, the
+// AS has no store S410, so it is later than the summer of 1880. The depot S419, the
 // engine house S420, the cabin S421, the office S422 and the barn S1920 are not
 // on the print. None stands in the walk of 1878. The depot was built over water,
 // and the two stores of the print stand on the ground of S410, so that ground is
@@ -449,7 +453,7 @@ await check("the yards and the coal wharf", () => {
   assert(!world.valid(...uv(20,-366)),"The pool is open water");
   assert(world.height(...uv(-48,-293))-world.height(...uv(-67,-300))>3.5);
   assert(!world.valid(...uv(-93,-305)));
-  // The covered car on the north track is known from AS of October 1880, and does not stand there before that year.
+  // The covered car on the north track is known from AS of the summer of 1880, and does not stand there before that year.
   const year=when.now;
   assert(world.valid(...uv(32.5,-373.7)),"No car stands there in 1878");
   when.set(1880.8);

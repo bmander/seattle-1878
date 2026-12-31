@@ -79,8 +79,8 @@ export function wins(men, { pull, strain = pull, gives = 0, slack = 0 }) {
   return slack > 0.02 ? HASTE : force > strain ? (HASTE * (force - strain)) / (force + HASTE * gives) : 0;
 }
 // Metres that go out in dt, less than nothing for what comes in. way is 1 to haul, 0 to hold and -1 to let
-// run, and less than 1 to haul with less haste. men is how many haul.
-export const working = (way, q, men, dt) => (way > 0 && men > 0 && !runs(q, SLIPS) ? -min(1, way) * wins(men, q) : way < 0 ? runs(q, DRAG, 200) : runs(q, SLIPS)) * dt;
+// run, less than 1 to haul with less haste, and more to haul with more. men is how many haul.
+export const working = (way, q, men, dt) => (way > 0 && men > 0 && !runs(q, SLIPS) ? -min(1.6, way) * wins(men, q) : way < 0 ? runs(q, DRAG, 200) : runs(q, SLIPS)) * dt;
 // The same when they check her: a line slips round the posts under a strain, and they take in what is slack.
 export const snubbing = (q, men, dt) => (runs(q, SNUB) || -min(0.3, wins(men, q))) * dt;
 // And when they work it to a length that it has to have.
@@ -124,7 +124,7 @@ export function touches(pose, piles) {
 // --- Under way. ---
 export class Mooring {
   constructor(i, pose) {
-    this.lines = Object.fromEntries(LINES.map((id) => [id, { to: null, out: 0, pull: 0, long: 0 }]));
+    this.lines = Object.fromEntries(LINES.map((id) => [id, { to: null, out: 0, pull: 0, long: 0, ran: 0 }]));
     this.rubs = 0; // seconds since she last touched something, or 0
     this.lie(i, pose);
   }
@@ -168,6 +168,7 @@ export class Mooring {
       q.gives = c + k * dt;
       const goes = work(id, q, dt), out = max(LEAST, q.out + goes);
       const was = q.long;
+      q.ran += out - q.out; // metres that have gone out over the rail in all, or come in
       q.out = out;
       q.long = now;
       q.pull = clamp(strains(out, (now - was - goes) / dt), 0, 60000);

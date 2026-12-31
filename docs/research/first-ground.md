@@ -24,7 +24,7 @@ The day of the battle is overcast, for Phelps writes so.
 |---|---|---|
 | Neck at Mill Street | about 1 m above high tide | sawdust and earth, by 1865 |
 | Point | as in 1878, but for its edges | |
-| Marsh | at high tide, with the four pools of the plan | filled from the houses outward, by 1874 |
+| Marsh | at high tide, with the four pools of the plan | filled southward from Mill Street, to Main by the end of 1877 and to Jackson in the spring of 1878, see [the sawdust fill](sawdust-fill.md) |
 | Bar of sand | in line with Main Street, open at its west end | under the fill |
 | Front Street, Columbia to Madison | a bank 1.5 to 2.5 m lower | raised in 1876 |
 | Knoll at Cherry Street | 2.5 m higher | cut down in 1876 |
@@ -86,7 +86,7 @@ The blocks measure 9 to 14 m, more than a cabin of the time was likely to. The h
 ## Guesses
 
 - The height of the neck. That high tides covered it is told, how deep is not. A walker crosses it dry in the model.
-- The years in which the marsh and the neck were filled. The fill spreads from each building on them from the year in which it was built.
+- The years between the few dates that the papers give for [the fill of the marsh](sawdust-fill.md). It also spreads from each building on it from the year in which that was built.
 - The edge of the forest. Phelps draws woods close behind the houses. AF has bare ground with stumps up to about Third Street and tall firs beyond, and AZ only scattered firs on the ridge. The forest falls between those pictures and is gone from the streets by 1871. `src/first/woods.js` has the curve. Its 7,000 firs are not trees that anybody recorded.
 - The streets, yards and fences of 1878 appear one to three years after the forest around them was cut.
 - The houses. Place and size come from the survey of 1854 where it draws them. Phelps gives a small mark for each of the later ones, so that their size is a guess. The shape, the paint and the use of all are guesses, and the years in which they came and went mostly so.

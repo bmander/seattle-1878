@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { LOWER } from "../src/mill.js";
 import { town1878 } from "./town1878.mjs";
 import { nearestCorner, region } from "../src/placeName.js";
-import { local, PLAN, scene, SEA, STREAM } from "../src/first/land.js";
+import { local, OVER, PLAN, scene, SEA, STREAM } from "../src/first/land.js";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { LONE, opened, openedGLSL } from "../src/first/woods.js";
 import { lives } from "../src/lives.js";
@@ -33,11 +33,21 @@ for (let j = 1; j < high - 1; j++) for (let i = 1; i < wide - 1; i++) {
   const k = j * wide + i;
   if (!kind[k]) continue;
   cells++;
-  assert.ok(years[2 * k] <= years[2 * k + 1] && years[2 * k + 1] / 500 + 1800 < 1878, "all is graded before 1878");
-  assert.equal(first.height(X + i * cell + 0.5, Y + j * cell + 0.5, 1878.01), null);
+  assert.ok(years[2 * k] <= years[2 * k + 1] && years[2 * k + 1] / 500 + 1800 <= OVER + 0.001, "all is graded before the summer of 1878");
+  assert.equal(first.height(X + i * cell + 0.5, Y + j * cell + 0.5, OVER + 0.01), null);
   if (kind[k] === 1 && [k - 1, k + 1, k - wide, k + wide].some((n) => !kind[n] && heights[2 * n + 1] > 100 * (SEA - 2))) edge = Math.max(edge, Math.abs(heights[2 * k] - heights[2 * k + 1]));
 }
 assert.ok(cells > 30000 && edge < 40, `a step of ${edge} cm at the edge`);
+
+// The sawdust goes south street by street: by August 1874 it is before the Occidental, in December
+// 1877 across Main and Washington, and in the spring of 1878 at Jackson. How much of the way to the
+// ground of 1878 a place has come:
+const risen = (u, v, year) => { const now = first.later(...scene(u, v)), old = at(u, v), h = at(u, v, year) ?? now; return (h - old) / (now - old); };
+assert.ok(OVER < WALK);
+assert.ok(risen(60, -14, 1874.6) > 0.95, "sawdust by the hotel in 1874");
+for (const [u, v] of [[230, -186], [260, -186], [230, -190]]) assert.ok(risen(u, v, 1876) < 0.05 && risen(u, v, 1877.96) > 0.95, `Main Street at ${u}, ${v}`);
+for (const [u, v] of [[215, -240], [230, -235], [215, -255]]) assert.ok(risen(u, v, 1877.5) < 0.05 && risen(u, v, 1878.2) > 0.95, `above Jackson at ${u}, ${v}`);
+for (const [u, v] of [[215, -240], [230, -220]]) assert.ok(at(u, v, 1877) < SEA, "the tide south of Main");
 
 // The walk. One goes from the wharf along the houses, and not through the breastwork or the marsh.
 const { town, city } = town1878(LOWER);

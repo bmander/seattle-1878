@@ -31,10 +31,13 @@
   },
   "spit": { "from": [181, -201], "to": [268, -203], "half": 8, "top": -53.5 },
   "made": {
-    "about": "Guesses at the year in which a place got the ground of 1878. The grading of Front Street ran from July 1876 to May 1877. South of Mill Street the fill came with the buildings.",
+    "about": "The year in which a place got the ground of 1878. The grading of Front Street ran from July 1876 to May 1877. South of Mill Street the sawdust went south street by street, docs/research/sawdust-fill.md has the papers. `sawdust` has v, the year in which a place on that line was filled and how many years that took. The ground is at its height before half of that time is over, see DONE in src/first/land.js. The square by the Occidental was sawdust in August 1874, Main was filled up to Third in December 1877, and in June 1878 the carts were at the north side of Jackson after a year of work. The years between are guesses, and so is how long each place took. A house has its ground from its own first year, and the fill goes on from it by `first` or `spread` years a metre. `house` is how long that ground took at most.",
     "front": [1876.55, 1876.9], "grading": 0.25,
     "beach": 1876.8, "wharves": 1876,
-    "neck": 1865, "marsh": 1873.8, "sawdust": 3, "first": 1.2, "spread": 0.3
+    "neck": 1865,
+    "sawdust": [[8, 1865, 3], [-20, 1870, 3], [-40, 1873, 3], [-93, 1874.6, 3], [-140, 1876.5, 2.5], [-170, 1877.6, 1.2], [-180, 1877.95, 0.4], [-196, 1877.98, 0.5], [-235, 1878.15, 0.45], [-272, 1878.28, 0.4]],
+    "washington": {"about": "Washington at the creek by the church, filled in December 1877. u and v, from and to.", "box": [215, -140, 350, -70], "year": 1877.95, "long": 0.6},
+    "house": 3, "first": 1.2, "spread": 0.3
   },
   "yards": {
     "about": "AE of about 1859 shows level earth from the camera to the steps of Yesler's first home. x, y, the half width, the height beside the house and the fall from there on.",

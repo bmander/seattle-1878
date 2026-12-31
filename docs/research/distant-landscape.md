@@ -34,7 +34,7 @@ Two orchards follow the print directly. It fills the block between Third and Fou
 
 Of the 964 buildings that we count on the print, 957 stand in the scene. They share 928 buildings of the model, because the print often draws a wing or a neighbour as a house of its own. Seven are left out: C184, N89, H169, H170 and H197 to H199. Photographs of 1878 show their ground without them, and their records in `data/glover/` say which. `npm test` prints these numbers and fails if a building of the print is left out without a reason.
 
-J148 and J149, two stores at the foot of Commercial, and J174, a house on its east side, were left out until now. W has none of them, but trees and nearer roofs hide most of that ground. W also shows open bay where the print and AQ have the sash works (S423, S2171), so W is older than the works, and the photograph says nothing of the ground as Glover drew it. The print stands, and the three are built as S2140, S2141 and S2142. AS shows bare planking there in October 1880, so the photographs of 1880 and later hide them.
+J148 and J149, two stores at the foot of Commercial, and J174, a house on its east side, were left out until now. W has none of them, but trees and nearer roofs hide most of that ground. W also shows open bay where the print and AQ have the sash works (S423, S2171), so W is older than the works, and the photograph says nothing of the ground as Glover drew it. The print stands, and the three are built as S2140, S2141 and S2142. AS shows bare planking there in the summer of 1880, so the photographs of 1880 and later hide them.
 
 A second pass over the whole print, with every counted building marked, added eight to the first count. Three of those already stood in the model.
 

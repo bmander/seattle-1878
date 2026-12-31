@@ -23,6 +23,7 @@ const STEAM = { s: 73.65, l: 1.15, z: 4.35, r: 0.13, low: 1.3 }; // the chain wh
 const DAMP = { s: 72.35, z: 3.45, l: -1.3, arm: 0.5, wheel: [73.55, 3.87], r: 0.07, open: 1.5, shut: 1.95 };
 const BARS = boilers.map(({ n }) => (n === 1 ? -1.42 - 1.47 : 0)); // the slice bar of No. 1 hangs on its south side
 const LINK = 0.055;
+const PILE = [73.8, 1.02]; // the coal beside each boiler, from its middle
 
 export function buildBoilers(kit) {
   const f = fitter(kit), five = fives(f, kit), { each, all, grabs } = five, { group } = kit, places = {};
@@ -58,6 +59,12 @@ export function buildBoilers(kit) {
   const chance = random(411);
   for (let i = 0; i < 34; i++) b.lump("coal", [0.02 + 0.05 * chance(), 0.18 * (chance() - 0.5), 0.07 + 0.2 * chance()], 0.018 + 0.02 * chance(), chance);
   const loads = each(b, "shovelful");
+  // Beside every shovel lies some coal, wheeled there from the great heap.
+  b = bench([0, 0, 0], 5);
+  b.surface("coal", [0, 0.35, 0.7, 1].map((q) => Array.from({ length: 17 }, (_, i) => { const w = (i * PI) / 8, r = 0.4 * q * (1 + 0.12 * sin(3 * w)); return [PILE[0] + r * cos(w), PILE[1] + r * sin(w), 0.004 + 0.2 * (1 - q) ** 1.2]; })));
+  for (let i = 0; i < 120; i++) { const q = chance() ** 0.6 * 1.12, w = 2 * PI * chance(), r = 0.42 * q; b.lump("coal", [PILE[0] + r * cos(w), PILE[1] + r * sin(w), 0.018 + 0.2 * max(0, 1 - q) ** 1.2], 0.022 + 0.04 * chance() ** 2, chance); }
+  all(b, "stokeCoal");
+  for (const { n, l } of boilers) f.grab("coal" + n, null, [PILE[0], l + PILE[1], 0.14], [0.8, 0.8, 0.28]);
   b = bench([0, 0, 0], 5);
   iron(b, 2.42);
   b.surface("worn", [[0, 0.032, 0.002], [0.07, 0.032, 0.008], [0.15, 0.014, 0.0125], [0.24, 0.0125, 0.0125]].map(([z, x, t]) => Array.from({ length: 13 }, (_, j) => { const a = ((j % 12) * PI) / 6; return [t * sin(a), x * cos(a), z]; })));
@@ -146,7 +153,7 @@ export function buildBoilers(kit) {
   const state = boilers.map(() => ({ turn: 0, way: -9, pull: -1, shovel: -1, rake: -1 }));
   const wrecks = new Map();
 
-  let near = null;
+  let near = null, lent = 0; // the boiler whose shovel a visitor has in the hand, by its number
   const detail = (on) => {
     if (near !== on) for (const mesh of f.fine) mesh.visible = on;
     near = on;
@@ -157,6 +164,15 @@ export function buildBoilers(kit) {
   };
   return {
     places, grabs: f.grabs, detail,
+    // For the shovel in a visitor's hand: where the coal is and where it goes, in the town, and which one is not in its place.
+    coal: (n) => group.localToWorld(three([PILE[0], boilers[n - 1].l + PILE[1], 0.2])),
+    hearth: (n) => group.localToWorld(three([F - 0.05, boilers[n - 1].l, B.door.z])),
+    lend(n) {
+      if (lent) state[lent - 1].shovel = -1;
+      if (n !== lent && lent) shovels[lent - 1].visible = true;
+      lent = n;
+      if (n) shovels[n - 1].visible = loads[n - 1].visible = false;
+    },
     show(power, time, dt) {
       const ease = 1 - exp(-dt * 12), { ctl, wrecked } = power;
       boilers.forEach(({ n, l }, i) => {
@@ -182,7 +198,7 @@ export function buildBoilers(kit) {
           runDamper(damperChains[i], low + 0.09);
         }
         const thrown = k.shovel > 0 ? 1 - k.shovel : 0, raked = k.rake > 0 ? 1 - k.rake : 0;
-        if (thrown !== s.shovel) {
+        if (thrown !== s.shovel && n !== lent) {
           s.shovel = thrown;
           along(throwing, thrown, shovels[i], l, 0);
           loads[i].visible = thrown > 0.12 && thrown < 0.56;

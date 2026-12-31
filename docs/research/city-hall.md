@@ -26,7 +26,11 @@ These are not in the walk, and helped with the dates and the back:
 
 ## The dates
 
-- **EO.** The library has about 1885, the museum 1882. The house is half as deep as on the map of 1888.
+- **EO.** The library has about 1885, the museum 1882. The house is half as deep as on the map of 1888. It is noon near midwinter, most
+  likely in December 1882. The tower stands out 1.43 m, and its edge throws a shadow 2.45 m to the north on the front wall, at x = 323.5. The
+  lower edge of the porch roof throws one that ends 1.25 m below it, at y = 354. So the sun stood at 179° ± 2° and 19.8° ± 1° high, and
+  [the sundial](../sundial.md) has 181° and 19°. No noon of the year has it lower than 18.9°. The days are November 23 to January 18. In
+  January 1882 the house was probably not finished, though nothing says so for certain.
 - **EP.** No date is written on it. The new court house of 1891 stands on the hill. The round hood of the police station is gone in EQ.
 - **EQ.** A note on the print says 1898. Dorpat found the float in the report of the Seattle Times of 5 July 1899.
 - **ER.** The gallery ends where it does in EQ, and it is longer in ES. The mansion burned on 1 January 1901.

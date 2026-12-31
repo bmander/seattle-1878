@@ -72,6 +72,8 @@ export function before(x, y, h) {
 // How far a place has risen from the one ground to the other. It is there some time before
 // the later ground takes over, for the edge between the two is ragged.
 export const DONE = 0.45;
+// Until when some of the older ground still shows. The sawdust came to Jackson Street in the spring of 1878.
+export const OVER = 1878.3;
 const SETTLED = 1852.3;
 export function firstLand(data, later, houses = []) {
   const { front, cut, point, shore, marsh, spit, made } = data;
@@ -79,6 +81,11 @@ export function firstLand(data, later, houses = []) {
   const tide = [...shore.north, ...shore.south.map(([u, v]) => scene(u, v)),
     ...[[268, -203], [290, -232], [330, -262], [600, -262]].map(([u, v]) => scene(u, v)), [900, -700], [900, 200], [-331, 200]];
   const edge = [...marsh.west, [330, -200], [330, 8]];
+  // The lagoon with the flats before it down to Jackson Street, the year in which the sawdust came
+  // to each line across it, and how long a place took to fill.
+  const lagoon = [...marsh.west, [160, -224], [157, -250], [158, -300], [400, -300], [400, 8]];
+  const arrives = curve(made.sawdust.map(([v, year]) => [v, year])), took = curve(made.sawdust.map(([v, , long]) => [v, long]));
+  const ditch = made.washington;
 
   function north(x, y, h) {
     const [a, b, c, d] = cut.across, { y: at, half, deep, x: [west, east] } = cut.ravine;
@@ -150,9 +157,11 @@ export function firstLand(data, later, houses = []) {
     if (!known) return y > -575 ? [made.beach - 0.05, made.beach] : [made.wharves - 0.05, made.wharves];
     if (street) [to, long] = [mix(...made.front, clamp((y + 592) / 920)), made.grading];
     else {
-      const deep = max(0, within(u, v, edge));
-      to = mix(made.neck, made.marsh, smooth(10, 70, deep));
-      long = made.sawdust;
+      to = mix(made.neck, arrives(v), smooth(0, 8, within(u, v, lagoon)));
+      const [a, b, c, d] = ditch.box, off = min(u - a, c - u, v - b, d - v);
+      const dam = smooth(0, 10, off);
+      to = mix(to, max(to, ditch.year), dam);
+      long = mix(took(v), min(took(v), ditch.long), dam);
     }
     // The ground of a house was made for it, and the fill went on from there.
     for (const q of near) {
@@ -160,7 +169,7 @@ export function firstLand(data, later, houses = []) {
       if (abs(a) > q.r + 60 || abs(b) > q.r + 60) continue;
       const p = abs(a * q.c + b * q.s) - q.w / 2, t = abs(b * q.c - a * q.s) - q.d / 2;
       const off = max(0, hypot(max(0, p), max(0, t)) - 1.5), when = q.start + off * (street ? 1.5 : q.start < 1860 ? made.first : made.spread);
-      if (when < to) [to, long] = [when, street || q.start < 1860 ? 7 : made.sawdust];
+      if (when < to) [to, long] = [when, street || q.start < 1860 ? 7 : min(made.house, took(v))];
     }
     // Nobody made ground here before the settlers came.
     return [min(to, max(SETTLED, to - long)), to];

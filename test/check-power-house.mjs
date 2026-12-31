@@ -94,8 +94,10 @@ console.log("Verified the plan of the power house");
   const model = powerModel(new T.Scene(), SITE), power = new Power();
   while (model.grow());
   while (model.detail(true));
-  const grabs = new Map(model.grabs.map((g) => [g.name, g]));
-  assert.equal(grabs.size, model.grabs.length, "A lever twice: " + model.grabs.map((g) => g.name).filter((n, i, all) => all.indexOf(n) !== i));
+  const grabs = new Map(model.grabs.toReversed().map((g) => [g.name, g]));
+  // A fire door has two leaves and a hole, and coal lies beside every shovel.
+  const once = model.grabs.filter((g) => !/^(door|coal)\d$/.test(g.name)), names = new Set(once.map((g) => g.name));
+  assert.equal(names.size, once.length, "A lever twice: " + once.map((g) => g.name).filter((n, i, all) => all.indexOf(n) !== i));
   const box = (g) => new T.Box3().setFromObject(g), origin = model.group.matrixWorld.clone().invert(), eye = new T.Vector3(), centre = new T.Vector3();
   model.show(power, 0, 0, eye);
   model.group.updateMatrixWorld(true);

@@ -75,6 +75,7 @@ export class Boiler {
       fire.fuel = max(0, fire.fuel - dt * 0.06);
     }
     used = min(used, 4);
+    this.drawn = used;
     // Flues that stand dry take up no heat.
     const heat = burn * HEAT * clamp((level + 0.4) / 0.4) - 38 * (this.t / 160) ** 2 * (ctl.door ? 1.8 : 1) - used * 2090 - this.feeding * 4.2 * (this.t - 25);
     this.t = clamp(this.t + (heat * dt) / (this.mass * 4.4), 15, 200);

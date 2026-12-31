@@ -88,7 +88,7 @@ The Academy of the Holy Names stands whole in CG, with three floors, a French ro
 ## The ground
 
 * **The hill.** The first surface was 3 to 9 m too high south of Norman Street and on the slope below Eleventh. It passes now through the heights printed at 31 crossings, and through the feet of four houses. `data/grades.json` has both.
-* **The slope** was logged between October 1880 and 1882. AT still has the forest. Its outline is measured where the pictures show it and a guess beyond them. The stumps and trunks that stand out in CG are at their own places, and the others are scattered. Fallen logs are not modelled one by one.
+* **The slope** was logged between the summer of 1880 and 1882. AT still has the forest. Its outline is measured where the pictures show it and a guess beyond them. The stumps and trunks that stand out in CG are at their own places, and the others are scattered. Fallen logs are not modelled one by one.
 * **Paths and the road.** CG shows eleven ways on the slope, and no graded street. Eighteen streets of the later plat start in 1887 for that reason.
 * **The straight trestles.** The broad one, a guess between the sheets of the maps, lies within 10 px of the trestle in CH. It stood by BX, so it starts in 1883.7. Dorpat has it finished in September 1883. The narrow one beside it was missing. It is measured in CH, and BX agrees within 10 px. In BX its north part is still bare piles. The map of 1888 does not have it.
 * **The piles in the cove** are read from BX, one by one or by the row. BX and CH agree when their tops lie at -53.0.

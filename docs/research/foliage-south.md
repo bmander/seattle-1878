@@ -61,7 +61,7 @@ I looked through 86 photographs of the ground south of y = -250 for trees, brush
 | CH | 1885.5 | Beacon Hill · Peiser's panorama, the bay and the trestles | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0064` |
 | CG | 1885.5 | Beacon Hill · Peiser's panorama, the town | Slash on the slope: stumps, logs, low brush. The larger trees are recorded with the Beacon Hill panorama. | `WC0053`, `WC0054`, `WC0055`, `WC0056`, `WC0057`, `WC0058`, `WC0059`, `WC0060`, `WC0061`, `WC0062`, `WC0063`, `WC0064` |
 | CE | 1885.6 | First Hill · over the town to Denny Hill | Orchard, gardens and a band of trees beside Sixth, in full leaf. Young firs before the camera. | `WC0014`, `WC0015`, `WC0016`, `WC0017`, `WC0018`, `WC0019`, `WC0020`, `G-cherry-orchard-1891`, `G-cherry-orchard`, `G-jefferson-shrubs` |
-| EH | 1885.6 | The second house of the Stetson and Post Block | As EF. |  |
+| EH | 1885.7 | The second house of the Stetson and Post Block | As EF. |  |
 | CD | 1885.9 | Waterfront from the bay · the Opera House | Dark trees behind the church and up the slope. The trees of CA stand there. |  |
 | CF | 1886.2 | Waterfront from the bay · Moore's panorama | As CD, smaller. |  |
 | DV | 1887.0 | The Yesler-Leary Building with its weather vane | A bare climber on a wooden store at the right edge. No sort for it. |  |

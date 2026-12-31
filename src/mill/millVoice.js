@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Blow, Shaft, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
+import { Band, Blow, Boil, Shaft, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of Yesler's mill, sample by sample. As with the locomotives, every
 // sound starts from what the machines do: the exhaust from the angle of the crank,
 // the note of a saw from the teeth that pass, the rasp from the wood it takes.
@@ -15,7 +15,7 @@ export const still = () => ({
   theta: 0, turns: 0, beat: 0, chest: 0, cutoff: 0.6, cocks: 0, knock: 0, dry: 0, governor: 0,
   theta2: 0, turns2: 0, beat2: 0, chest2: 0, cutoff2: 0.6, cocks2: 0, knock2: 0,
   shaft: 0, squeal: 0, line: 0,
-  pressure: 0, glow: 0, door: 0, draft: 0, pumpTheta: 0, pumpTurns: 0, safety: 0, whistle: 0, plug: 0, head: 0, head2: 0,
+  pressure: 0, glow: 0, sing: 0, boil: 0, door: 0, draft: 0, pumpTheta: 0, pumpTurns: 0, safety: 0, whistle: 0, plug: 0, head: 0, head2: 0,
   saw: 0, upper: 0, cut: 0, cutUpper: 0, rate: 0, wobble: 0,
   carriage: 0, carriageSpeed: 0, slip: 0, hauling: 0, turning: 0,
   edging: 0, swing: 0, swinging: 0, planer: 0, planing: 0,
@@ -209,12 +209,14 @@ const fir = [[200, 1.1, 2.6], [390, 0.9, 2], [800, 1.1, 1.9], [2300, 0.9, 0.5]];
 class Boiler extends Source {
   constructor(rate, seed) {
     super(rate, seed);
+    this.kettle = new Boil(rate, seed + 1, 1.15);
     this.fire = [new Band(rate, 95, 0.7), new Band(rate, 260, 0.6)];
     this.simmer = new Band(rate, 4600, 0.7);
     this.puffs = new Band(rate, 620, 0.8);
     this.snap = this.puff = this.wander = 0;
   }
-  add(out, n, shaft, voice, { pressure, glow, door, draft, pumpTurns, plug }) {
+  add(out, n, shaft, voice, { pressure, glow, door, draft, pumpTurns, plug, sing, boil }) {
+    this.kettle.add(out, n, 0.5 * sing, 0.5 * boil);
     const dt = 1 / this.rate, half = (x) => floor(x / Math.PI);
     if (glow < 0.01 && pressure < 0.01 && pumpTurns < 0.01 && plug < 0.01 && this.puff < 1e-4) { this.last = undefined; return; }
     if (this.last === undefined) this.last = half(shaft.angles[0]);

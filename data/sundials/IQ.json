@@ -1,0 +1,6 @@
+{"note": "Weak. The porch roof that throws the shadow has another form in the model. The street is dressed for July 4, and the answer is far from that.",
+ "reach": 200,
+ "tries": 12,
+ "piece": [90, 780, 1000, 1060],
+ "shade": [{"on": "ground", "at": [[912, 902], [945, 908], [905, 975], [852, 978]]}],
+ "sun": [{"on": "ground", "at": [[870, 900], [893, 900], [835, 972], [800, 965]]}, {"on": "ground", "at": [[905, 870], [945, 875], [945, 888], [908, 886]]}, {"on": "ground", "at": [[840, 992], [860, 994], [850, 1005], [815, 1000]]}]}
