@@ -1,7 +1,7 @@
 """DL and DM solved together, with Baist's atlas of 1908 for the houses, the bridge and the hotel beside it.
 
     python3 -m seattle.fits.fit_brooklyn_1908            both cameras and the bridge, and what was held back
-    python3 -m seattle.fits.fit_brooklyn_1908 write      the same, and both entries of the walk
+    python3 -m seattle.fits.fit_brooklyn_1908 write      the same, and the entry of DM in the walk
     python3 -m seattle.fits.fit_brooklyn_1908 houses     the houses of DL, into the records of the north shore
     python3 -m seattle.fits.fit_brooklyn_1908 bridge     the bridge, its trusses and the hotel, into streets.json and the records
     python3 -m seattle.fits.fit_brooklyn_1908 yards      the fences, paths, poles and trees of DL, into data/later/ground/yards-brooklyn.json
@@ -11,6 +11,10 @@ https://storage.googleapis.com/seatimemap/1908/{z}/{x}/{y}.png and is tied to th
 Brooklyn its avenues lean by 2.6 degrees against those of today, up to 10 m, and that was taken out with the
 crossings of 38th to 43rd Street before a house was read off. Positions here are metres east and north of the
 corner of the scene, E and N, since the streets of Brooklyn run by the compass.
+
+The camera of DL in the walk is no longer the one solved here. The belfry was taken to stand 18 m too far to the north-east.
+fit_denny_hall_uw.py has the right place, from the outline of the hall and its chimneys in the picture, and writes the entry. The
+commands houses and yards read that. The bridge and DM are still those of this file.
 
 Three houses of DL have a footprint of their shape, size and distance from each other in the atlas: the white farmhouse, the
 Italianate house south of it and the large hipped house on Brooklyn Avenue. They move the camera
@@ -24,7 +28,6 @@ pictures agree within 1.5 pixels and the deck stands 8.5 to 9 m over the lake. T
 The hill behind the bridge was tried as well and left out: as high as the walk has it, it misses DM by up to 27 pixels of 2000.
 """
 import json
-import re
 import sys
 from math import atan, cos, degrees, radians, sin
 
@@ -35,6 +38,7 @@ from scipy.optimize import least_squares
 from seattle import later
 from seattle.fits import fit_brooklyn as first
 from seattle.fits.fit_brooklyn import FENCE, GUESS, LAKE, SIZE, bridge, relief, shores
+from seattle.fits.fit_ocean_dock import photo, start
 from seattle.free_camera import entry, project, ray
 from seattle.paths import DATA
 
@@ -46,7 +50,7 @@ WORDS = dict(
     DL=dict(title='Brooklyn and Portage Bay from Denny Hall', dated='about 1896', library='from Paul Dorpat',
             notes='The new university on its hill looks south-west over Brooklyn, now the University District, soon after Denny Hall was built. The Latona Bridge crosses the narrows about where the '
                   'Ship Canal Bridge is now. Lake Union and Queen Anne Hill lie behind it. The fence across the middle runs along Fifteenth Avenue. Three of the houses are also in Baist’s atlas of 1908 and hold the camera with the far shores. '
-                  'The others were placed from this picture, so they fit by themselves. Those far from the camera are good to some 20 metres. The scene shows Brooklyn without Denny Hall and the paths of the campus.'),
+                  'The others were placed from this picture, so they fit by themselves. Those far from the camera are good to some 20 metres. The chimneys along the lower edge are those of the hall, and they tell how it stands.'),
     DM=dict(title='The Latona Bridge', dated='before July 1891', library='Ron Edge · from Paul Dorpat',
             notes='The bridge from Latona to the foot of Capitol Hill was dedicated on 1 July 1891. There is no wire for the electric cars on it yet. Ron Edge lent this print to Paul Dorpat. The large house is the hotel that an atlas of 1908 names, '
                   'and washing hangs beside it. The heights of the bridge and the size of the house were measured from this picture, so they fit by themselves. The camera stood above the present Northeast 40th Street, good to about 60 metres along its view.'),
@@ -131,7 +135,7 @@ CROSSINGS = [(1414, 5442, 0.2, 4.1), (1501, 5442, 0.1, 4.1), (1588, 5442, -0.1, 
 ATLAS = dict(farmhouse=(1603.0, 5410.0, 1616.2, 5418.8), italianate=(1601.0, 5386.8, 1616.5, 5395.8), hipped=(1471.0, 5408.0, 1486.8, 5418.2))
 CORNERS = [('farmhouse', 'ne', (574.5, 326.7)), ('farmhouse', 'nw', (601, 323)), ('farmhouse', 'se', (546, 322)),
            ('italianate', 'ne', (490, 324)), ('italianate', 'se', (463, 319)), ('hipped', 'se', (784, 298)), ('hipped', 'nw', (828, 302))]
-# Denny Hall in E and N. The two best sources for it differ by 11 m.
+# Denny Hall in E and N, as it was taken for the first solution. The outline of today has it at 1914, 5611.
 ATLAS_SOURCE = 'https://storage.googleapis.com/seatimemap/1908/19/84012/182995.png'
 BELFRY = (1928, 5622)
 # The bridge in the atlas: its line over the water by the two sheets, 54 and 57 degrees, and its north end.
@@ -204,6 +208,24 @@ def held():
         x, y = scene(east if corner[1] == 'e' else west, north if corner[0] == 'n' else south)
         corners[f'{name}, {dict(ne="north-east", nw="north-west", se="south-east")[corner]} corner'] = (np.array([x, y, float(land(x, y))]), pixel)
     return far, corners
+
+
+# How much higher than the ground of the walk the picture has the feet of the three houses of the atlas, and how far off that ends.
+# The far shore of the bay has none of it.
+HIGHER, AT, ENDS = 2.4, 450, 950
+
+
+def placed():
+    """The camera of DL as the walk has it. Its lens did not point at the middle of the picture, and SIZE is set for that."""
+    e = photo('DL')
+    SIZE['DL'] = tuple(2*np.array(e['centre'])*e['size'])
+    return start('DL')
+
+
+def seen_ground(p):
+    """The ground of the walk, raised near the camera until the three houses of the atlas stand on it."""
+    land = relief()
+    return lambda x, y: land(x, y)+HIGHER*np.clip((ENDS-np.hypot(x-p[0], y-p[1]))/(ENDS-AT), 0, 1)
 
 
 def solve():
@@ -281,7 +303,7 @@ def report(p, d, seen, made, at_hotel, b, sd):
 
 def houses(p):
     """Each house with its near corner on the ground of the walk, moved along its line of sight where that is in a street or on the water."""
-    land, (line, _) = relief(), shores()
+    land, (line, _) = seen_ground(p), shores()
     water = shapely.Polygon(line[:, :2])
     lay = lambda name: json.loads((DATA/f'later/ground/{name}.json').read_text())
     ways = [shapely.LineString(np.array(r['line'])[:, :2]).buffer(r.get('width', 5)/2+1) for name in ('streets', 'railways') for r in lay(name)
@@ -346,6 +368,9 @@ def save(found):
     index = {r['id']: r for r in rows}
     dates = {k: v for k, v in index['NS1217'].items() if k in ('built', 'gone', 'sources')}
     for name, h in found.items():
+        if h['gap'] > 3:  # its line of sight meets the ground in the water
+            print(name, 'keeps the place that it has')
+            continue
         r, tied, near = index.get(name), name in ('NS1215', 'NS1216', 'NS1230'), h['far'] < 450
         if r is None:
             r = index[name] = dict(id=name) | dates | dict(start=1891.9, read=1, guessed='When it was built, how deep it is and the sides away from the camera')
@@ -368,7 +393,7 @@ def save(found):
 
 
 def yards(p):
-    land = relief()
+    land = seen_ground(p)
     water = shapely.Polygon(shores()[0][:, :2])
     away = np.arange(60, 1100, .5)
 
@@ -392,16 +417,18 @@ def yards(p):
         ends.append(np.round(scene(FENCE_LINE, eye[1]+r[1]*(FENCE_LINE-eye[0])/r[0]), 1).tolist())
     grown = lambda rows: [[*tall(a, b)[0], tall(a, b)[1]] for a, b in rows]
     old, seen = dict(built=[1859, 1890.95], gone=[1896.3, None]), dict(built=[1893.5, 1896.7], start=1895.7, gone=[1896.3, None])
+    # Science Hall was built across the walks and the stumps.
+    built_over = dict(gone=[1896.3, 1902.5], end=1901.5)
     note = dict(sources=[first.ARTICLE])
     boards = [foot(a) for a, _ in BOARDS]
     made = [
         dict(id='F-brooklyn-fifteenth', kind='fence', line=ends, style='rails') | seen | dict(why='A fence of two rails runs along the east side of Fifteenth Avenue in the view from Denny Hall of about 1896. Its line was not used for the camera, and the ground there falls within 4 pixels of it.', guessed='That it was put up for the campus in 1895, and its ends') | note,
         dict(id='F-brooklyn-boards', kind='fence', line=[a for a, _ in boards], style='low boards') | seen | dict(start=1893.0, built=[1890.95, 1896.7], why='A pale fence of boards north of the white farmhouse in the view from Denny Hall of about 1896.', guessed='When it was built') | note,
-        dict(id='R-brooklyn-campus-path', kind='street', name='Path to the campus', line=[foot(a)[0] for a in PATH], width=1.8, surface='path', walks=[0, 0]) | seen | dict(why='A trodden path comes up the hill from Fifteenth Avenue to Denny Hall in the view from its belfry of about 1896. The hall opened in September 1895.', guessed='When it was trodden') | note,
-        dict(id='R-brooklyn-campus-walk', kind='street', name='Boardwalk to the campus', line=[foot(a)[0] for a in BOARDWALK], width=1.8, surface='plank', walks=[0, 0]) | seen | dict(why='A walk of planks comes up the hill from the south-west to Denny Hall in the view from its belfry of about 1896.', guessed='When it was laid') | note,
+        dict(id='R-brooklyn-campus-path', kind='street', name='Path to the campus', line=[foot(a)[0] for a in PATH], width=1.8, surface='path', walks=[0, 0]) | seen | built_over | dict(why='A trodden path comes up the hill from Fifteenth Avenue to Denny Hall in the view from its belfry of about 1896. The hall opened in September 1895.', guessed='When it was trodden') | note,
+        dict(id='R-brooklyn-campus-walk', kind='street', name='Boardwalk to the campus', line=[foot(a)[0] for a in BOARDWALK], width=1.8, surface='plank', walks=[0, 0]) | seen | built_over | dict(why='A walk of planks comes up the hill from the south-west to Denny Hall in the view from its belfry of about 1896.', guessed='When it was laid') | note,
         dict(id='G-brooklyn-campus-firs', kind='plants', sort='fir', at=grown(FIRS)) | old | dict(why='Young firs on the slope below Denny Hall and at Fifteenth Avenue, in the view from its belfry of about 1896.', guessed='How far away the four nearest are, since their feet are hidden') | note,
-        dict(id='G-brooklyn-shore-trees', kind='plants', sort='tree', at=[[*tall(a, b)[0], tall(a, b)[1], round(w*foot(a)[1]/p[6], 1)] for a, b, w in SHORE_TREES]) | old | dict(why='Slender trees at the shore of Portage Bay, in the view from the belfry of Denny Hall of about 1896.', guessed='The kind of tree') | note,
-        dict(id='G-brooklyn-campus-stumps', kind='plants', sort='stump', at=grown(STUMPS)) | dict(built=[1888.27, 1896.3], start=1890.9, gone=[1896.3, None]) | dict(why='Stumps on the cleared slope below Denny Hall, in the view from its belfry of about 1896. Only those that can be told from the brush are here.') | note,
+        dict(id='G-brooklyn-shore-trees', kind='plants', sort='tree', at=[[*tall(a, b)[0], tall(a, b)[1], round(float(w*foot(a)[1]/p[6]), 1)] for a, b, w in SHORE_TREES]) | old | dict(why='Slender trees at the shore of Portage Bay, in the view from the belfry of Denny Hall of about 1896.', guessed='The kind of tree') | note,
+        dict(id='G-brooklyn-campus-stumps', kind='plants', sort='stump', at=grown(STUMPS)) | dict(built=[1888.27, 1896.3], start=1890.9) | built_over | dict(why='Stumps on the cleared slope below Denny Hall, in the view from its belfry of about 1896. Only those that can be told from the brush are here.') | note,
     ]
     stood = [tall(a, b) for a, b in POLES]
     made.append(dict(id='VX0204', kind='pole line', name='Poles in Brooklyn', line=[at for at, _ in stood], high=[high for _, high in stood], arms=0) | dict(built=[1890.95, 1896.7], start=1892.0, gone=[1896.3, None]) | dict(why='Five poles stand among the houses in the view from the belfry of Denny Hall of about 1896. Place and height were measured there, each by itself.', guessed='When they were put up. No wire or arm can be made out, so they have none') | note)
@@ -415,7 +442,7 @@ def yards(p):
 
 def cameras(solved):
     p, d, seen, made, *_ = solved
-    rows = dict(DL=entry('DL', p, seen, size=SIZE['DL'], source=first.ARTICLE, first=-1101, **WORDS['DL']), DM=entry('DM', d, made, size=SIZE['DM'], source=first.ARTICLE, first=-1201, **WORDS['DM']))
+    rows = dict(DM=entry('DM', d, made, size=SIZE['DM'], source=first.ARTICLE, first=-1201, **WORDS['DM']))
     path = DATA/'later/photographs.json'
     photos = json.loads(path.read_text())['photos']
     for i, r in enumerate(photos):
@@ -464,14 +491,14 @@ def lay_bridge(b):
 
 
 def main():
+    if sys.argv[1:] == ['houses']:
+        return save(houses(placed()))
+    if sys.argv[1:] == ['yards']:
+        return yards(placed())
     solved = solve()
     report(*solved)
     if sys.argv[1:] == ['bridge']:
         lay_bridge(solved[5])
-    if sys.argv[1:] == ['houses']:
-        save(houses(solved[0]))
-    if sys.argv[1:] == ['yards']:
-        yards(solved[0])
     if sys.argv[1:] == ['write']:
         cameras(solved)
 
