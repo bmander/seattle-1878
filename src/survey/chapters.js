@@ -91,6 +91,7 @@ export const titles = {
   "fremont-latona": "Fremont, Edgewater and Latona, a second look",
   "waterfront-cabins": "The hillside from the bay, and the Hotel York",
   "court-house-hill": "Seventh Street down to Fifth, 1891",
+  "king-county-court-house": "Inside the King County Court House, 1891",
   "capitol-hill": "Capitol Hill and the lake, 1890 to 1903",
 };
 
@@ -107,6 +108,7 @@ export function chapters(site) {
   const add = (...names) => result.push(...names);
   if (site.record) return ["glover-print"];
   if (/^(MT00(06|08|09|10)|YT0(248|442|729)|CT000\d|FH0(171|179|305|332|435|476|483|484|493|496|498|509|525)|LC0016|VT0002)$/.test(id)) add("water-tower");
+  if (id === "LH0004") add("king-county-court-house");
   if (/^(LH001[12]|BN0410|BN0661)$/.test(id)) add("denny-school");
   if (site.record) return ["Waterfront", "Yesler's wharf", "Wharves below Commercial Street"].includes(district) ? ["waterfront-1878", "glover-print"] : ["glover-print"];
   if (district === "Front & James" || id === "S202") add("block-28");

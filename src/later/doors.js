@@ -1,6 +1,8 @@
 // The houses that one can go into, all but the mill and the house of 1878, a bicycle that is
 // there in all years, and a train that one can drive. Until somebody comes near only their doors are
 // here, and what is within is not even fetched. See expect() in workplaces.js.
+import { distance as toCourt } from "../courthouse/courtFloors.js";
+import { cover as sheets, exists as courtExists, spots as climbs, stands as courtStands } from "../courthouse/darkDoor.js";
 import { distance as toExchange } from "../exchange/exchangeFloors.js";
 import { stands as exchangeStands, stations as chairs } from "../exchange/exchangePlan.js";
 import { SEEN, SITE, stands as trainStands } from "../express/expressDates.js";
@@ -19,13 +21,13 @@ import { distance as toStudio } from "../studio/studioFloors.js";
 // Metres from which one is fetched. The farthest thing that any of them draws is the front of
 // the exchange, from 260 m.
 export const NEAR = 500;
-const ROOM = 160; // the same for the house with the tower and the gallery of Sammis, of which nothing is drawn from beyond 40 m
+const ROOM = 160; // the same for the house with the tower, the gallery of Sammis and the court house, of which nothing is drawn from beyond 40 m
 const LEANS = 130; // and that for a bicycle, in the years in which it is all that is there
 
 export function doors(driver) {
   const { viewer: { scene }, pose } = driver;
   const near = (stands, distance, reach = NEAR) => () => (stands(when.now) || stands(when.goal)) && distance(pose.x, pose.y, pose.z) < reach;
-  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene);
+  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene);
   const show = (dark, stands) => () => (dark.visible = stands(when.now));
   return [
     {
@@ -63,6 +65,11 @@ export function doors(driver) {
       name: "studio", has: (id) => Object.hasOwn(sittings, id),
       needed: near(studioStands, toStudio, ROOM), meanwhile: show(studios, studioStands),
       load: () => import("../studio/visiting.js"), make: ({ visiting }) => ({ studio: visiting({ ...driver, dark: studios }) }),
+    },
+    {
+      name: "courthouse", has: (id) => Object.hasOwn(climbs, id),
+      needed: near(courtStands, toCourt, ROOM), meanwhile: show(courts, courtExists),
+      load: () => import("../courthouse/visiting.js"), make: ({ visiting }) => ({ courthouse: visiting({ ...driver, dark: courts }) }),
     },
     {
       // It wants the tracks of the ground and the cars of the fleet, see main.js.

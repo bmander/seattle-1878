@@ -25,6 +25,7 @@ const order = [
   { name: "telescope", ride: true, title: "The Stetson and Post Block", rests: true },
   { name: "phonograph", title: "The Stetson and Post Block" },
   { name: "studio", title: "Sammis’s Gallery", rests: true },
+  { name: "courthouse", title: "The County Court House", rests: true },
 ];
 // ride: one climbs up and goes along with it, and it moves the eye. The others see by themselves
 // how near one is. rests: it stands still under the map and the list of spots, where the others

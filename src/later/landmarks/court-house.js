@@ -8,8 +8,47 @@
 // 5859), see docs/research/yesler-mansion.md. They give the tower 158 feet where the map
 // prints 150. The front and the south side also follow Warner 109 and 15. Guessed: the
 // back, the colour of the stone.
+//
+// One can walk in and climb to the lantern, see src/courthouse/. So the arches under the portico,
+// the front door, the round windows, the stair house in the gallery and the lantern are open, all
+// faces look out (hollow in the record), and what stands within is drawn there.
 import { register } from "./index.js";
 import { clock, corners, onto, raised, volume } from "./public-parts.js";
+
+const { PI, cos, sin, hypot, sqrt } = Math;
+// A wall from a to b between two heights, around holes [x0, x1, low, high] along it.
+function holed(kit, a, b, low, high, f, holes) {
+  const l = hypot(b[0] - a[0], b[1] - a[1]), at = (x) => [a[0] + ((b[0] - a[0]) * x) / l, a[1] + ((b[1] - a[1]) * x) / l], xs = [...new Set([0, l, ...holes.flatMap((h) => h.slice(0, 2))])].sort((p, q) => p - q);
+  for (let i = 1; i < xs.length; i++) {
+    let z = low;
+    for (const [, , y0, y1] of [...holes.filter((h) => h[0] < xs[i] - 1e-6 && h[1] > xs[i - 1] + 1e-6), [0, 0, high, high]]) {
+      if (y0 > z + 0.004) kit.wall(at(xs[i - 1]), at(xs[i]), y0, f, { foot: z, relief: false });
+      z = y1;
+    }
+  }
+}
+// The same wall with a round hole in its middle, whose centre is at the height z.
+function pierced(kit, a, b, low, high, z, r, skin) {
+  const l = hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), n = 8, m = l / 2, x = (i) => m - r * cos((i * PI) / n), y = (i) => r * sin((i * PI) / n), piece = (...q) => kit.plane(q.map(([u, v]) => p(u, v, 0)), skin);
+  piece([0, low], [m - r, low], [m - r, high], [0, high]);
+  piece([m + r, low], [l, low], [l, high], [m + r, high]);
+  for (let i = 0; i < n; i++) {
+    piece([x(i), low], [x(i + 1), low], [x(i + 1), z - y(i + 1)], [x(i), z - y(i)]);
+    piece([x(i), z + y(i)], [x(i + 1), z + y(i + 1)], [x(i + 1), high], [x(i), high]);
+  }
+}
+// The sides and the top of an opening [x0, x1, low, high] in a wall that is deep metres thick.
+function reveal(kit, a, b, [x0, x1, low, high], deep, skin) {
+  const p = kit.onWall(a, b);
+  kit.quad(p(x0, low, 0), p(x0, low, -deep), p(x0, high, -deep), p(x0, high, 0), skin);
+  kit.quad(p(x1, low, -deep), p(x1, low, 0), p(x1, high, 0), p(x1, high, -deep), skin);
+  kit.quad(p(x0, high, 0), p(x0, high, -deep), p(x1, high, -deep), p(x1, high, 0), skin);
+}
+// What is level between two rings of as many corners. It looks up, or down.
+const between = (kit, outer, inner, z, skin, up = true) => outer.forEach((a, i) => {
+  const j = (i + 1) % outer.length, q = [[...a, z], [...outer[j], z], [...inner[j], z], [...inner[i], z]];
+  kit.quad(...(up ? q : q.reverse()), skin);
+});
 
 const RECTS = { south: [-28, -17, -14.8, 11], north: [14.8, -17, 28.5, 11], middle: [-14.8, -17, 14.8, 8], rear: [-7, 7, 6.5, 18] };
 
@@ -20,9 +59,11 @@ register("king-county-court-house", (raw) => raised(raw, 0.3, [0, -21], [...corn
   const main = kit.facade({ on: "ashlar", paint: stone, trim: stone, storeys: 2, first: each, window: "lintelpair", top: "roundpair", every: 4.2, lit: 0.2 });
   const all = Object.values(RECTS);
   for (const [name, rect] of Object.entries(RECTS)) {
-    const hide = name === "middle" ? { left: null, right: null } : name === "rear" ? { front: null } : {};
-    volume(kit, rect, 0, hall, { all: low, ...hide });
+    // The pavilions meet the middle within the house, where the corridor runs. Only behind it their corner shows.
+    const inner = { south: "right", north: "left" }[name], hide = name === "middle" ? { left: null, right: null } : name === "rear" ? { front: null } : { [inner]: null };
+    volume(kit, rect, 0, hall, { all: low, ...hide, ...(name === "middle" && { front: null }) });
     volume(kit, rect, hall, eave, { all: main, ...hide }, { roof: name === "middle" ? "gable" : name === "rear" ? "gable" : "hip", ridge: name === "rear" ? "in" : "across", rise: name === "rear" ? 2.6 : 3, over: 0.5, skin: "slateroof/slateroof", trim: stone, deck: 0.35, ends: [0.3, name === "rear" ? 0.4 : 0.3] });
+    if (inner) { const [p, q] = [[rect[inner === "right" ? 2 : 0], 8], [rect[inner === "right" ? 2 : 0], 11]], ends = inner === "right" ? [p, q] : [q, p]; kit.wall(...ends, hall, { ...low, every: 0, window: "none" }); kit.wall(...ends, eave - hall, { ...main, every: 0, window: "none", top: "none" }, { from: hall, foot: 0 }); }
     // Pilasters through both floors, on the sides that are seen.
     const path = corners(rect);
     kit.fine(() => {
@@ -61,7 +102,21 @@ register("king-county-court-house", (raw) => raised(raw, 0.3, [0, -21], [...corn
   // window, a figure on top.
   const door = [-9.2, -21, 9.5, -17], base = corners(door), mid = (door[0] + door[2]) / 2;
   kit.solid(...door);
-  kit.walls(base, hall, (i) => (i === 2 ? null : { ...low, window: "none", bays: 0 }));
+  // Three arches lead in under it, to the front door in the middle.
+  const bare = { ...low, window: "none", bays: 0, every: 0 }, shady = { ...bare, paint: "grey" }, // no lamp and little sky gets in there
+     arches = [-4.4, 0, 4.4].map((d) => [d - door[0] + mid - 1.35, d - door[0] + mid + 1.35, 0, 3.1]), wide = door[2] - door[0], gate = [-1.2 - door[0], 1.5 - door[0], 0, 2.95], f0 = door[1], f1 = f0 + 1;
+  for (const [x0, x1, bays] of [[-14.8, -10.57, 1], [-10.57, door[0], 0], [door[2], 10.57, 0], [10.57, 14.8, 1]]) kit.wall([x0, -17], [x1, -17], hall, { ...low, every: 0, bays, ...(!bays && { window: "none" }) });
+  holed(kit, base[0], base[1], -0.6, hall, bare, arches);
+  holed(kit, [door[2], f1], [door[0], f1], -0.6, hall - 0.3, shady, arches.map(([x0, x1, ...z]) => [wide - x1, wide - x0, ...z]).reverse());
+  for (const hole of arches) reveal(kit, base[0], base[1], hole, 1, "rustic/canvas");
+  for (const i of [1, 3]) kit.wall(base[i], base[(i + 1) % 4], hall, bare);
+  kit.wall([door[0], f1], [door[0], -17], hall - 0.3, shady, { foot: 0, relief: false });
+  kit.wall([door[2], -17], [door[2], f1], hall - 0.3, shady, { foot: 0, relief: false });
+  holed(kit, [door[0], -17], [door[2], -17], 0, hall - 0.3, shady, [gate]);
+  reveal(kit, [door[0], -17], [door[2], -17], gate, 0.45, plain);
+  kit.flat(corners([door[0], f0 - 0.35, door[2], -17]), 0, "ashlar/canvas");
+  kit.quad([door[0], f0 - 0.35, -0.6], [door[2], f0 - 0.35, -0.6], [door[2], f0 - 0.35, 0], [door[0], f0 - 0.35, 0], "ashlar/canvas");
+  kit.flat(corners([door[0], f1, door[2], -17]).reverse(), hall - 0.3, "plain/grey");
   kit.flat(base, hall, "deck/plank");
   const column = (at, z0, z1, r) => {
     kit.cylinder(at, z0 + 0.4, z1 - 0.6, r, r * 0.84, { sides: 12, skin: plain, cap: false });
@@ -111,30 +166,40 @@ register("king-county-court-house", (raw) => raised(raw, 0.3, [0, -21], [...corn
   const at = [0.4, -3.4], g0 = 23.2, g1 = 30.05, c0 = 33.2, top = 40.2;
   const eight = (r, turn = 0.5) => Array.from({ length: 8 }, (_, i) => [at[0] + r * Math.cos(((i + turn) * Math.PI) / 4), at[1] + r * Math.sin(((i + turn) * Math.PI) / 4)]);
   const blank = { ...main, storeys: 1, bays: 0 }, stand = eight(5.75);
-  kit.walls(stand, g0 - eave, blank, { from: eave, foot: 0 });
+  stand.forEach((a, i) => pierced(kit, a, stand[(i + 1) % 8], eave, g0, 21.5, 0.75, ashlar));
   kit.fine(() => stand.forEach((a, i) => {
-    const b = stand[(i + 1) % 8], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b), r = 0.75;
+    const b = stand[(i + 1) % 8], l = hypot(b[0] - a[0], b[1] - a[1]), r = 0.75;
     kit.arch(a, b, { at: l / 2, foot: 21.5 - r, wide: 2 * r, high: 2 * r, thick: 0.3, out: 0.12, skin: ashlar, sides: 14 });
-    kit.plane(Array.from({ length: 14 }, (_, k) => p(l / 2 - r * Math.cos((k * Math.PI) / 7), 21.5 - r * Math.sin((k * Math.PI) / 7), 0.05)), "glass/slate");
-    kit.post(a, eave, g0, 1.3, ashlar);
+    // Piers round the corners. They stay outside, for the room within has a corner there too.
+    for (const [x0, x1] of [[-0.17, 0.6], [l - 0.6, l + 0.17]]) kit.bar(kit.onWall(a, b), x0, x1, eave, g0, 0.4, ashlar);
   }));
   kit.band(stand, g0 - 0.35, g0 + 0.05, 0.35, plain);
-  kit.walls(eight(1.5), g1 - g0, blank, { from: g0, foot: 0 });
+  // The house of the stair within the columns, with a door to the west and windows.
+  const house = eight(3.5), pane = [25.45, 27.5];
+  house.forEach((a, i) => {
+    const b = house[(i + 1) % 8], m = hypot(b[0] - a[0], b[1] - a[1]) / 2, hole = i === 5 ? [m - 0.52, m + 0.52, g0 + 1.1, 26.45] : [m - 0.42, m + 0.42, ...pane];
+    holed(kit, a, b, g0 + 1.1, g1, blank, [hole]);
+    kit.fine(() => {
+      const p = kit.onWall(a, b), [x0, x1, z0, z1] = hole;
+      for (const x of [x0 - 0.12, x1]) kit.bar(p, x, x + 0.12, z0, z1 + 0.12, 0.06, plain);
+      kit.bar(p, x0, x1, z1, z1 + 0.12, 0.06, plain);
+      if (i !== 5) kit.bar(p, x0 - 0.16, x1 + 0.16, z0 - 0.12, z0, 0.1, plain);
+    });
+  });
   // Pedestals and rails under the columns.
   kit.walls(eight(5.9), 1.1, blank, { from: g0, foot: 0 });
-  kit.flat(eight(5.9), g0 + 1.1, ashlar);
+  between(kit, eight(5.9), eight(3.36), g0 + 1.1, ashlar);
   for (let i = 0; i < 8; i++) {
     column(eight(5.4)[i], g0 + 1.1, g1, 0.55);
     kit.fine(() => {
-      kit.post(eight(4.1)[i], g0 + 1.1, g1, 0.5, stone);
+      kit.post(eight(3.62)[i], g0 + 1.1, g1, 0.42, stone);
       kit.rail(eight(5.25)[i], eight(5.25)[(i + 1) % 8], g0 + 1.1, { skin: stone, pattern: "spindles", high: 0.95 });
     });
   }
   const drum = eight(6);
-  kit.flat(drum, g1 - 0.02, ashlar);
-  kit.flat(drum.slice().reverse(), g1 - 0.02, ashlar);
+  between(kit, drum, eight(3.4), g1 - 0.02, ashlar, false);
   kit.walls(drum, c0 - g1, blank, { from: g1, foot: 0 });
-  kit.flat(drum, c0, "tinroof/tin");
+  between(kit, drum, eight(5.6), c0 - 0.03, "tinroof/tin");
   kit.cornice(drum, g1 + 1.4, { high: 0.9, out: 0.6, skin: stone, style: "dentil", every: 0.55 });
   kit.band(drum, c0 - 0.2, c0 + 0.05, 0.15, plain);
   const rows = [[5.5, c0], [5.35, 35.3], [4.9, 37], [4.05, 38.4], [2.95, 39.7], [2.5, top]];
@@ -146,14 +211,15 @@ register("king-county-court-house", (raw) => raised(raw, 0.3, [0, -21], [...corn
     }
   });
   // The clocks look along the four streets, each on a front of stone with a round top that
-  // runs back into the dome.
+  // runs back to the dome, and no further, for there is a room in it.
+  const deep = (u, z) => { const i = Math.max(1, rows.findIndex(([, h]) => h >= z)), [[r, y0], [q, y1]] = [rows[i - 1], rows[i]], R = 0.98 * (r + ((q - r) * (z - y0)) / (y1 - y0)); return 6 * cos(PI / 8) - sqrt(R * R - u * u) + 0.02; };
   for (let i = 0; i < 8; i += 2) {
     const a = drum[(i + 7) % 8], b = drum[i], p = kit.onWall(a, b, c0), l = Math.hypot(b[0] - a[0], b[1] - a[1]), half = l / 2 - 0.15, foot = 3.3, rise = 1.7;
     const arch = Array.from({ length: 11 }, (_, k) => [l / 2 + half * Math.cos((k * Math.PI) / 10), foot + rise * Math.sin((k * Math.PI) / 10)]), edge = [[l / 2 - half, 0], [l / 2 + half, 0], ...arch];
     kit.plane(edge.map(([x, y]) => p(x, y, 0)), ashlar);
     for (let k = 1; k < edge.length; k++) {
       const [q, r] = [edge[k], edge[(k + 1) % edge.length]];
-      kit.quad(p(...r, 0), p(...q, 0), p(...q, -3.2), p(...r, -3.2), k > 1 && k < edge.length - 1 ? "tinroof/tin" : ashlar);
+      kit.quad(p(...r, 0), p(...q, 0), p(...q, -deep(q[0] - l / 2, c0 + q[1])), p(...r, -deep(r[0] - l / 2, c0 + r[1])), k > 1 && k < edge.length - 1 ? "tinroof/tin" : ashlar);
     }
     kit.arch(a, b, { at: l / 2, foot: c0 + foot, wide: 2 * half - 0.5, high: rise - 0.1, thick: 0.35, out: 0.3, skin: plain, sides: 12, head: 1 });
     kit.bar(p, l / 2 - half - 0.1, l / 2 + half + 0.1, foot - 0.3, foot, 0.2, plain);
@@ -162,17 +228,19 @@ register("king-county-court-house", (raw) => raised(raw, 0.3, [0, -21], [...corn
   // The lantern.
   const l0 = 41.85;
   kit.walls(eight(2.4), l0 - top, blank, { from: top, foot: 0 });
-  kit.flat(eight(2.4), l0, "tinroof/tin");
+  between(kit, eight(2.4), eight(1.5), l0, "tinroof/tin");
   kit.band(eight(2.4), l0 - 0.35, l0, 0.2, plain);
-  kit.walls(eight(0.8), 1.6, blank, { from: l0, foot: 0 });
-  for (const [u, v] of eight(1.5)) kit.post([u, v], l0, 43.4, 0.34, stone);
+  eight(1.5).forEach((a, i, all) => {
+    kit.post(a, l0, 43.4, 0.34, stone);
+    kit.fine(() => kit.rail(a, all[(i + 1) % 8], l0, { skin: stone, pattern: "spindles", high: 0.4 }));
+  });
+  kit.flat(eight(1.65).reverse(), 43.4, plain);
   kit.lathe(at, [[1.55, 43.4], [2, 43.7], [2, 44.1], [1.8, 44.9], [1.35, 45.7], [0.6, 46.4], [0.18, 46.8], [0.45, 47.2], [0.3, 47.6], [0.04, 48.2]], { sides: 12, skin: "tinroof/tin" });
 
-  // The way in goes under the portico, between its pedestals, up a low flight from the lawn.
+  // The arches under the portico, between its pedestals, and the rails over them.
   kit.fine(() => {
     const [a, b] = [[door[0], door[1]], [door[2], door[1]]], p = kit.onWall(a, b), l = door[2] - door[0], floor = kit.ground(mid, door[1]) + 0.1;
     for (const x of [l / 2 - 4.4, l / 2, l / 2 + 4.4]) {
-      kit.bar(p, x - 1.35, x + 1.35, floor, 3.1, 0.03, "plain/black");
       kit.bar(p, x - 1.6, x + 1.6, 3.1, 3.55, 0.2, plain);
       kit.rail([mid + x - l / 2 - 1.6, door[1] + 0.2], [mid + x - l / 2 + 1.6, door[1] + 0.2], hall, { skin: stone, pattern: "spindles", high: 1 });
     }
