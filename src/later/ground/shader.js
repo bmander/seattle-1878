@@ -337,6 +337,7 @@ void main(){
   col=n.z>.7?vec3(.047,.058,.086)*(.6+1.1*pow(1.-abs(v.z),3.))*(.8+.4*grit):vec3(.017,.012,.011)*(.6+.8*grit);
  }
  if(k==${P.lamp})shines=true,col=vec3(1.25,.72,.27)*(.75+.5*n.z*n.z);
+ if(k==${P.bulb})shines=true,col=vec3(2.4,1.95,1.35);
  gl_FragColor=seen(col,n);
 }`;
 const wireVertex = `

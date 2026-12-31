@@ -76,6 +76,7 @@
 import { FOOTINGS, GROUNDS, SCREENS, openings, paint, surface, windowStyle } from "./styles.js";
 import { packLife } from "./days.js";
 import { glyph, plainText } from "./glyphs.js";
+import { packService, serviceOf } from "./wiring.js";
 
 // Triangles in growing arrays, as the attributes of facade.js want them.
 export class Sink {
@@ -166,7 +167,7 @@ export class Kit {
     this.life = whole;
   }
   // Begin a building. x, y, z is the middle of its main block on the ground floor.
-  begin({ id, x, y, z, turn = 0, life = [1850, 1915], ground, seed = id }) {
+  begin({ id, x, y, z, turn = 0, life = [1850, 1915], ground, seed = id, wired }) {
     Object.assign(this, { ox: x, oy: y, oz: z, c: Math.cos(turn), s: Math.sin(turn), deep: 0 });
     this.base = { x, y, z };
     this.tall = 1;
@@ -174,6 +175,7 @@ export class Kit {
     this.rand = chanceFrom(seed);
     this.seed = Math.floor(this.rand() * 32);
     this.count = 0;
+    this.service = packService(serviceOf(wired));
     this.life = (packLife(life[0]) | (packLife(life[1]) << 16)) >>> 0;
     this.terrain = ground;
     this.skins.clear();
@@ -243,7 +245,7 @@ export class Kit {
     const foot = Math.max(0, FOOTINGS.indexOf(q.foot ?? "stone"));
     const screen = q.pattern ? SCREENS.indexOf(q.pattern) : -1;
     words = {
-      look: (surface(q.on) | (paint(q.paint) << 8) | ((paint(q.trim ?? "white") | (foot << 5)) << 16) | (this.seed << 27)) >>> 0,
+      look: (surface(q.on) | (paint(q.paint) << 8) | ((paint(q.trim ?? "white") | (foot << 5)) << 16) | (this.seed << 27) | this.service) >>> 0,
       bays: screen >= 0 ? screen : (byte(q.bays ?? 0) | (byte(q.storeys ?? 1) << 8) | (windowStyle(q.window ?? "none") << 16) | (windowStyle(q.top ?? q.window ?? "none") << 24)) >>> 0,
       rest: (byte((q.first ?? 0) * 20) | ((GROUNDS.indexOf(q.ground ?? "same") | (Math.min(15, Math.max(0, q.door ?? 15)) << 4)) << 8) | (flags << 16) | (byte((q.lit ?? 0) * 255) << 24)) >>> 0,
     };
