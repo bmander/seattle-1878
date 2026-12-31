@@ -712,7 +712,7 @@ await check("controls and cab", async () => {
     const ids = controls.map((c) => c.id), keys = controls.flatMap((c) => c.keys);
     assert.equal(new Set(ids).size, ids.length, "ids are unique");
     assert.equal(new Set(keys).size, keys.length, "keys are unique: " + keys);
-    assert.deepEqual(controls.filter((c) => !c.apart).map((c) => c.id).sort(), [...names].sort(), e.key + " has a handle for each control");
+    assert.deepEqual(controls.filter((c) => !c.apart).map((c) => c.id).sort(), [...new Set(names)].sort(), e.key + " has a handle for each control");
     for (const c of controls) assert(c.name && c.does && (c.kind === "read") === !c.keys.length, c.id);
     e.feeds.forEach((f, i) => {
       const c = controls.find((q) => q.id === "feed" + i);
@@ -736,7 +736,7 @@ await check("controls and cab", async () => {
     Object.assign(L.ctl, structuredClone(rest));
     pose();
     const parts = { ...Object.fromEntries(Object.keys(set).map((k) => [k, set[k]])), feed0: 1, feed1: 1 };
-    const nodes = Object.fromEntries(built.grabs.map((m) => [m.name, m.parent]));
+    const nodes = Object.fromEntries(built.grabs.toReversed().map((m) => [m.name, m.parent])); // the hole of the fire door comes after the door
     const before = Object.fromEntries(Object.keys(parts).map((k) => [k, shape(nodes[k])]));
     for (const k of Object.keys(parts)) {
       const put = (v) => { if (k.startsWith("feed")) L.ctl.feeds[+k.at(-1)] = v; else L.ctl[k] = v; };

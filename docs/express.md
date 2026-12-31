@@ -27,7 +27,7 @@ The train rests while nobody is aboard, and stays where one has left it. A page 
 
 It is the one of [the pile driver](pile-driver.md), with the same gold line, arrow and ring. `next()` in `expressGuide.js` looks at the engine as it is and names one thing to do, whatever has been done before and by whom. G turns it off and on, T takes one to the thing, and U opens the book, which says the same in one piece.
 
-The things in the cab want somebody in the cab, and the cups want somebody on the ground. Whoever clicks one from the wrong side walks there. While she moves there is no way down, and who still stands beside her as she starts swings up into the cab.
+The things in the cab want somebody in the cab, and the cups want somebody on the ground. Whoever clicks one from the wrong side walks there. The shovel and the oil can go along under the cursor. The shovel digs into the coal of the tender and throws it in, by a click on the fire door or on the opening behind it, and the can pours into the cups. While she moves there is no way down, and who still stands beside her as she starts swings up into the cab.
 
 ## The parts
 

@@ -8,6 +8,7 @@ import { clamp, wrap } from "../maths.js";
 import { atLevers, byKey, clearPanel, clearWreck, crew, folding, keyboard, offers, push, showPanel, tool, wreckNote } from "../machinery/post.js";
 import { lookRound, shift, stepDown } from "../machinery/seat.js";
 import { engineSteam } from "../machinery/steam.js";
+import { MEETS, THROWN, wielder } from "../machinery/wield.js";
 import { drawable } from "../spare.js";
 import { trackBoard } from "../rails/board.js";
 import { refusals, thrown } from "../rails/words.js";
@@ -39,6 +40,10 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   const calls = offers(() => clock, true), fold = folding();
   let seat = [0, 0], blasts = [], tick = 0, clock = 0, prodded = 0;
   let inputs = new Map();
+  // The scoop goes with the cursor. This has to be here before the hands are. threw: seconds after which the
+  // coal is heard that one has thrown, and the same shovelful is not heard once more.
+  const tools = wielder({ viewer, canvas, material: () => aboard.model.metal, near: () => at && aboard ? aboard.model : null, still: () => reducedMotion.matches });
+  let threw = 0;
   const { vehicles } = viewer.terrain;
   viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || town.here() && town.fills(x, y) && town.fills(x, y, terrain().height(x, y)) && !town.fills(pose.x, pose.y);
 
@@ -86,7 +91,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   function attend() {
     const now = !!aboard && atLevers(seat, aboard.model.cab.eye, at);
     if (now === at) return;
-    if (at) release();
+    if (at) release(), tools.back();
     at = now;
     if (at) panel(aboard);
     else clearPanel(me);
@@ -110,6 +115,8 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     if (!aboard) return;
     release();
     const train = aboard, { loco, spec, model } = train, { line } = loco;
+    tools.drop();
+    model.lend?.(false);
     loco.secure();
     voices.strike(train, "latch", 0.6);
     const here = loco.s - (spec.body ?? spec.length) + model.cab.step;
@@ -251,15 +258,15 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     }
     if (id === "fireman") {
       loco.fireman = !loco.fireman;
+      if (loco.fireman) tools.back();
       return say(loco.fireman ? "The fireman takes the shovel and the feed." : "The fire and the water are yours now. Watch the glass.");
     }
-    if (control(id).crew && loco.fireman) {
-      loco.fireman = false;
-      say("You have the fire and the water now. Y gives them back to the fireman.", 6);
-    }
+    relieve(id);
     if (id === "fuel") {
       if (!ctl.door) say("Open the fire door first. (O)");
-      return loco.stoke();
+      const { coal, hearth } = aboard.model;
+      if (loco.stoke() && coal && at) threw = tools.stoke(coal, hearth);
+      return;
     }
     if (id.startsWith("feed")) {
       const i = +id[4], on = (ctl.feeds[i] = ctl.feeds[i] ? 0 : 1), feed = aboard.spec.feeds[i];
@@ -271,6 +278,31 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     else if (id === "damper") ctl.damper = ctl.damper > 0.5 ? 0.1 : 1;
     else ctl[id] = !ctl[id];
     voices.strike(aboard, id === "door" ? "door" : id === "blower" ? "valve" : "latch", 0.9);
+  }
+  // Whoever touches the fire or the water has them.
+  function relieve(id) {
+    if (!control(id).crew || !aboard.loco.fireman) return;
+    aboard.loco.fireman = false;
+    say("You have the fire and the water now. Y gives them back to the fireman.", 6);
+  }
+  // A hand in the cab itself. Where coal is burnt it takes a scoop of it, and throws it in at the fire door.
+  function reach(id, down) {
+    const { loco, model, spec } = aboard, { ctl } = loco;
+    if (!down || !model.coal) return work(id, down);
+    if (id === "fuel") {
+      relieve(id);
+      api.invalidate();
+      if (tools.full) return tools.back();
+      if (loco.bunker < spec.fuel.charge) return void loco.say("noFuel");
+      tools.take("coal", model.coal);
+      return voices.strike(aboard, "scoop", 1, MEETS);
+    }
+    if (id !== "door" || !tools.full) { if (tools.full) tools.back(); return work(id, down); }
+    relieve(id);
+    if (!ctl.door) work("door", true);
+    if (!loco.stoke()) return;
+    threw = THROWN;
+    tools.give(model.hearth);
   }
   // The switchman throws what lies ahead, or behind her when the bar is back.
   function throwNext({ yard, loco }) {
@@ -309,9 +341,9 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     brake: (dx, dy) => (aboard.spec.lever ? dy / 150 : (dx + dy) / 190),
   };
   const grips = hands({
-    viewer, canvas, control, work,
+    viewer, canvas, control, work: reach,
     model: () => at && !pose.photo ? aboard.model : null,
-    pull: ({ id }, dx, dy) => set(id, value(id) + pull[id](dx, dy)),
+    pull: ({ id }, dx, dy) => (tools.back(), set(id, value(id) + pull[id](dx, dy))),
     invalidate: api.invalidate,
   });
 
@@ -364,7 +396,10 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   }
   function hear(train) {
     for (const [type, detail] of train.loco.take()) {
-      for (const strike of strikesFor(type, detail, train.spec)) voices.strike(train, ...strike);
+      // One has heard the scoop go into the coal when one took it.
+      const own = type === "stoke" && train === aboard && threw;
+      if (own) { if (own > THROWN) voices.strike(train, "scoop", 1, MEETS); voices.strike(train, "tip", 1, own); threw = 0; }
+      else for (const strike of strikesFor(type, detail, train.spec)) voices.strike(train, ...strike);
       if (train !== aboard) continue;
       if (type === "signal") say(!train.loco.crewed ? "" : detail === 1 ? "The brakemen wind down the brakes." : detail === 2 ? "The brakemen let the brakes off." : detail === 3 ? "Three short: backing up. Now put the bar back." : "");
       if (type === "couple") say("Coupled. Two short whistles will let the brakes off.");
@@ -409,6 +444,9 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     if (loco.slipping && rough) eye.y += 0.003 * sin(clock * 60);
     eye.applyMatrix4(model.group.matrixWorld);
     Object.assign(pose, { x: eye.x, y: -eye.z, z: eye.y - 1.67 });
+    const was = !!tools.shown, moves = tools.step(dt, eye, pose.yaw, pose.pitch);
+    model.lend?.(!!tools.shown);
+    return moves || was;
   }
 
   const forward = new T.Vector3(), lampAt = new T.Vector3();
@@ -447,7 +485,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
           if (!blasts.length) loco.ctl.whistle = 0;
         }
       }
-      let moved = town.step(dt, clock);
+      let moved = town.step(dt, clock), tool = false; // whether there is one in the hand
       for (const t of town.list) if (t.aboard || t.loco.busy) hear(t);
       const close = town.nearest(pose.x, pose.y);
       hearYard(aboard ?? close.train, town.take());
@@ -456,13 +494,13 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       // An engine that stands near by breathes, a few times a second.
       const lively = close.far < 45 && !!close.train.model?.places && !viewer.software && !reducedMotion.matches;
       if (aboard) {
-        ride(dt);
+        if (ride(dt)) moved = tool = true;
         if (aboard.loco.supply(dt)) say("The crew takes on water, fuel and sand while she stands here.", 6);
         lampAt.copy(aboard.model.places.headlamp).applyMatrix4(aboard.model.group.matrixWorld);
         forward.set(1, -0.06, 0).transformDirection(aboard.model.group.matrixWorld);
         viewer.headlight(lampAt, forward, aboard.loco.ctl.lamp ? 1 : 0);
         // At a stand only the fire and the needles move. Spare the machine.
-        if (!aboard.loco.busy && !aboard.yard.busy && !held.size && !grips.busy && now < tick) moved = false;
+        if (!aboard.loco.busy && !aboard.yard.busy && !held.size && !grips.busy && !tool && now < tick) moved = false;
       }
       if (!moved && now >= tick && (aboard || lively)) {
         if (!aboard) town.put(close.train, clock, 0.09);

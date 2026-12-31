@@ -67,7 +67,7 @@ export function interior(group, { builders, uniforms, material, castShade, moves
     ready = true;
   })();
   const model = {
-    group, places, grabs, hot, parts, uniforms,
+    group, places, grabs, metal, hot, parts, uniforms,
     get ready() { return ready; },
     // Builds one step, or as many as there is time for until some moment.
     grow(until = -Infinity) {

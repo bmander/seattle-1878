@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { PlacedVoice, airTop, dial, loader, makeChain, pause } from "../machinery/placedVoice.js";
+import { PlacedVoice, airTop, dial, loader, makeChain, pause, waters } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { gainAt, heard } from "../mill/millSound.js";
 import { powerControls } from "./powerControls.js";
@@ -206,7 +206,7 @@ export function listen(power, state = still(), held = false, near = {}, watch = 
   Object.assign(state, {
     heater: ctl.heater ? 1 : 0, line: sure(line.north.turns), line2: sure(line.south.turns), slip: cry("north"), slip2: cry("south"), dry: some(line.hot),
     clutch: 0, buzz: some(abs(sure(power.board.volts)) / 500) * (0.35 + 0.65 * some(sure(power.board.amps) / 744)), arc: max(some(feeders[0]?.arc), some(feeders[1]?.arc), flash && flash.at?.[0] > board.s - 1 ? 0.6 * some(flash.power) : 0),
-    glow: 0, door: 0, draft: 0, simmer: 0, crown: 0, safety: 0, blow: 0,
+    glow: 0, door: 0, draft: 0, simmer: 0, sing: 0, boil: 0, crown: 0, safety: 0, blow: 0,
     hose: some(power.hose) * some(sure(power.pumps[2].rate) * 1.5), ringing: power.barn.ringing ? 1 : 0,
     car: watch?.car.v ?? 0, pull: watch?.car.pull ?? 0, doors: watch ? max(...watch.doors) : 0,
   });
@@ -216,6 +216,9 @@ export function listen(power, state = still(), held = false, near = {}, watch = 
     state.door += share ** 2 * some(b.door);
     state.draft += share ** 2 * (ctl["damper" + b.n] ? 1 : 0.2);
     state.simmer += share ** 2 * clamp(p);
+    const { sing, boil } = waters({}, sure(b.t), fire, sure(b.drawn) / 0.6, share ** 2);
+    state.sing += sing;
+    state.boil += boil;
     // The valve roars as it lifts and sinks to a hiss before it shuts. It always feathers a little.
     state.safety = max(state.safety, b.popped ? 0.24 + 0.2 * clamp((p - 0.96) / 0.08) : 0.012 * clamp((p - 0.5) / 0.5));
     state.blow = max(state.blow, some(b.blowing) * sqrt(clamp(p)));
