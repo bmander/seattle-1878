@@ -2,6 +2,7 @@ import * as T from "three";
 import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { f, painted, pours } from "../machinery/lamplit.js";
+import { drawing } from "../machinery/workshop.js";
 import { made } from "../phonograph/surfaces.js";
 import { clockTime, dome, drum, entry, front, holes, lamps, levels, openings, rotunda, stairHouse, tower, wells, wing, wings } from "./courtPlan.js";
 // The light in the court house: the sky in its windows, in the glass over the two wells, in the
@@ -49,12 +50,18 @@ export const above = painted({
  return s==t?1.:0.;`),
 });
 
+// The twelve figures of a dial, each with its foot to the middle, in black on white.
+function figures(c, w) {
+  c.fillStyle = "#fff", c.fillRect(0, 0, w, w), c.fillStyle = "#000", c.textAlign = "center", c.textBaseline = "middle", c.font = "700 56px Georgia, 'Times New Roman', serif";
+  ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((name, i) => { c.save(), c.translate(w / 2, w / 2), c.rotate((i * Math.PI) / 6), c.fillText(name, 0, -0.745 * (w / 2), 86), c.restore(); });
+}
 // Glass that one cannot see through: it shines with the light of the sky. As a dial, uv runs
 // over the face as the street sees it, so that from within its hands go backward.
 export const paneMaterial = (dial = false) => new T.ShaderMaterial({
-  side: T.DoubleSide, uniforms: { ...light },
+  side: T.DoubleSide, uniforms: { ...light, ...(dial && { figures: { value: drawing(512, 512, figures) } }) },
   vertexShader: "varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader: `varying vec2 st;
+${dial ? "uniform sampler2D figures;" : ""}
 ${dusk}
 float hand(vec2 p,float turn,float long_,float wide){
  vec2 w=vec2(sin(turn),cos(turn));
@@ -65,8 +72,8 @@ void main(){
  vec3 col=vec3(.2,.21,.222)*skyShare()+vec3(.075,.045,.018)*lampLight;
  ${dial ? `vec2 p=st*2.-1.;float r=length(p),e=fwidth(r),a=atan(p.x,p.y)/6.28318;
  if(r>1.)discard;
- float five=abs(fract(a*12.+.5)-.5)/12.*6.28318*r,minute=abs(fract(a*60.+.5)-.5)/60.*6.28318*r;
- float ink=smoothstep(.034,.026,five)*step(.66,r)*step(r,.86)+smoothstep(.009,.005,minute)*step(.89,r)*step(r,.95);
+ float minute=abs(fract(a*60.+.5)-.5)/60.*6.28318*r;
+ float ink=1.-texture2D(figures,st).r+smoothstep(.009,.005,minute)*step(.89,r)*step(r,.95);
  ink=max(ink,max(smoothstep(.012+e,.012,abs(r-.88)),smoothstep(.012+e,.012,abs(r-.96))));
  ink=max(ink,max(hand(p,${f(clockTime[0])},.5,.05),hand(p,${f(clockTime[1])},.8,.032)));
  ink=max(ink,smoothstep(.09,.08,r));

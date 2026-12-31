@@ -25,8 +25,30 @@ Read off the map, in metres. The map is good to about half a metre here.
 | Main stair | one flight up the middle to a landing, then one to each side |
 | Ring of eight piers under the tower | 5.9 from its middle |
 | Openings for light over the corridor | two, 5.3 by 3.5 |
+| Steps up from Seventh | 10.6 wide, with walls that swing out to the corners of the portico |
+| Stack at the back | 2.1 square, beside the rear wing |
 
-The heights of the floors follow the windows of the front, and those of the tower come from [the fit to two photographs](yesler-mansion.md#the-court-house).
+The map draws more steps than ours has, for the bank in the scene is only a metre and a half high.
+
+The heights come from [the fit to two photographs](yesler-mansion.md#the-court-house). With the camera of imlsmohai 5859 known, each course of the front could be read off it, to about 20 cm. These are metres above the floor of the basement storey, which lies 0.3 above the lawn.
+
+| On the outside | Height |
+|---|---|
+| Top of the arches under the portico | 2.8 |
+| Course over the rough stone of the basement | 2.9 to 3.1 |
+| Foot of the columns and pilasters, top of the balustrade | 4.1 |
+| Lower windows, 0.75 wide | 4.2 to 6.8 |
+| Upper windows, with round heads | 8.55 to 11.9 |
+| Hoods over them | 12.4 to 13.05 |
+| Architrave to the lip of the main cornice | 13.3 to 15.5 |
+| Columns of the tower | 25.05 to 30 |
+| Its cornice and the panels over it | 30 to 33.35 |
+| Posts of the lantern | 41.25 to 42.6 |
+| Tip | 48.27 |
+
+The floors follow from them: the offices at 3.1, the court rooms at 7.6 and the foot of the tower at 14. The first model had the two upper floors a metre or two too high.
+
+*West Shore* gives the materials: a basement of rough blue sandstone, brick and iron above it. Six Ionic columns, 4 feet thick and 36 feet high, carry the pediment. A copper Justice, 12 feet tall, stands on its top. One stepped out on the portico through a window. An entrance to the basement lies under the porch at each side. The photographs agree with all of this.
 
 *West Shore* says that the floor of the upper lookout is 430 feet above the harbor. In the scene it lies 418 feet above high tide. The two were found without each other.
 
@@ -41,10 +63,12 @@ The heights of the floors follow the windows of the front, and those of the towe
 - **The stair above the second floor.** *West Shore* only says that the main stair runs up to the lookout in the dome. The flight from the court rooms to the tower repeats the one below it. In the tower the stair goes up along three walls, then over a bridge into the housing within the columns, and there in a square to the room of the clocks. The housing had to be big enough for it. Its size, its door and its windows are guesses after the pale panels in the photographs.
 - **The dome.** The boards and ribs, the shelf, the steep steps and the hatch into the lantern. The map says that the cap was of wood under tin.
 - **The rooms.** *West Shore* lists who had offices on the first floor and that two court rooms and the library lay above. Which door was whose is ours.
-- **All that one touches.** Iron stairs with treads of slate, oak panelling, plaster, piers and arches, lamps and benches are of a kind usual about 1890. *West Shore* does speak of pillars with vaulted arches between them, and of floors of steel and cement.
+- **All that one touches.** Iron stairs with treads of slate, oak panelling, plaster in two tones, piers and arches, lamps, benches, radiators, notice boards and fire pails are of a kind usual about 1890. The map does say that the house was heated by steam. The board in the round hall lists the doors as we gave them out. *West Shore* does speak of pillars with vaulted arches between them, and of floors of steel and cement.
 - **The light.** Gas burns low by day in the halls, which have few windows. Glass closes the light wells at the top.
+- **The works of the clocks.** An iron frame with wheels, four rods to the dials and gas burners behind them, as other tower clocks of the time had.
+- **The outside that no picture shows.** The back, the roofs with their skylights, the doors under the side porches, the chimneys on the north, and the panes of the window to the portico. That Justice holds a sword is a guess. The engraving has her scales.
 - **All colours.**
 
 ## In the code
 
-`src/courthouse/` builds the inside. `courtPlan.js` has every measure, and the walk and the model both read it. `src/later/landmarks/court-house.js` builds the outside, which has real openings (`hollow` in the record). `test/check-court-house.mjs` walks from Seventh Street to every place on the way and to the lantern, and checks that nobody falls off.
+`src/courthouse/` builds the inside. `courtPlan.js` has every measure, and the walk and the model both read it. `src/later/landmarks/court-house.js` builds the outside, which has real openings (`hollow` in the record). Its columns, cornices, clocks and the Justice are in `court-house-parts.js`. `test/check-court-house.mjs` walks from Seventh Street to every place on the way and to the lantern, and checks that nobody falls off.

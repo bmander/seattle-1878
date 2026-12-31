@@ -46,7 +46,7 @@ const gap = (list, [x, y, z]) => list.reduce((least, [a, b, c]) => (abs(c - z) <
   const list = reach([0.25, -21.9]), at = (p, q, z) => [tx + p, ty + q, z], { offices, courts, tower, bridge, gallery, clock, shelf, lookout } = levels, third = (bridge - tower) / 3, rung = (clock - gallery) / 5;
   const places = {
     portico: [-7, -18.5, 0], hall: [tx, -8, offices], "north end": [-26.8, -3.5, offices], "south end": [27.3, -3.5, offices], "place under the stairs": [tx, -2.3, offices],
-    "first landing": [tx, -2.3, 7], "hall of the court rooms": [tx, -8.3, courts], "north well": [-7.8, -3.5, courts], "south well": [8.4, -3.5, courts], "second landing": [tx, -2.3, 13],
+    "first landing": [tx, -2.3, plan.rests.first], "hall of the court rooms": [tx, -8.3, courts], "north well": [-7.8, -3.5, courts], "south well": [8.4, -3.5, courts], "second landing": [tx, -2.3, plan.rests.second],
     "foot of the tower": at(0, -3.2, tower), "first corner": at(3.3, -3.3, tower + third), "second corner": at(3.3, 3.3, tower + 2 * third), bridge: at(-1.9, 2.5, bridge), "stair house": at(0, 0, gallery),
     "west side of the gallery": at(0, -4.2, gallery), "east side of the gallery": at(0, 4.2, gallery), "north side of the gallery": at(-4.2, 0, gallery), "south side of the gallery": at(4.2, 0, gallery),
     "fourth turn": at(2.05, 2.05, gallery + 4 * rung), "room of the clock": at(0, 0, clock), "west dial": at(0, -4.3, clock), shelf: at(-1.9, -2.2, shelf), lantern: at(0.8, 0.3, lookout), "west side of the lantern": at(0, -0.8, lookout),

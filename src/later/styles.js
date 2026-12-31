@@ -137,6 +137,13 @@ export const WINDOWS = {
   dennyupone: w(1.0, 2.85, 1.3, 1, 1, 0, 0.11, 0.08, 1, 1, 0),
   dennyuptwo: w(0.78, 2.85, 1.3, 1, 2, 0.3, 0.11, 0.08, 1, 1, 0),
   dennyupthree: w(0.75, 2.85, 1.3, 1, 3, 0.255, 0.11, 0.08, 1, 1, 0),
+  // The court house of 1891 after imlsmohai 5859: its basement, the offices and the court rooms.
+  courtbase: w(1.15, 1.95, 0.6, 0, 1, 0, 0, 0.26, 1, 1, 2),
+  courtbasepair: w(1.0, 1.95, 0.6, 0, 2, 0.5, 0, 0.26, 1, 1, 2),
+  courtlow: w(0.8, 2.6, 1.12, 0, 1, 0, 0, 0.22, 1, 1, 0),
+  courtlowpair: w(0.8, 2.6, 1.12, 0, 2, 0.46, 0, 0.22, 1, 1, 0),
+  courthigh: w(0.8, 3.35, 0.96, 2, 1, 0, 0, 0.22, 1, 1, 0),
+  courthighpair: w(0.8, 3.35, 0.96, 2, 2, 0.46, 0, 0.22, 1, 1, 0),
 };
 export const windowNames = Object.keys(WINDOWS);
 const windowIndex = Object.fromEntries(windowNames.map((k, i) => [k, i]));

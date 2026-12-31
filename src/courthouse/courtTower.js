@@ -1,5 +1,5 @@
 import { banister, flight, IRON, lamp, railing, slab } from "./courtParts.js";
-import { circle, corners, dial, dome, domeAt, drum, eight, flights, gangway, gateSide, hatch, holes, lamps, lantern, ledge, levels, nooks, onFlight, rails, slab as thick, stairHouse, tower } from "./courtPlan.js";
+import { circle, corners, dial, dome, domeAt, drum, eight, flights, gangway, gateSide, hatch, holes, lamps, lantern, ledge, levels, nooks, onFlight, rails, slab as thick, stairHouse, tower, works } from "./courtPlan.js";
 import { cos, lining, PI, piece, side, sin, sqrt, toned, WOOD } from "../hotel/hotelWood.js";
 import { plate } from "../machinery/workshop.js";
 // The tower of the court house from within: the room at its foot with the round windows and the
@@ -108,7 +108,33 @@ export function* buildDome(kit) {
     for (const [p, y0, q, y1] of [[r + 0.09, 0, r + 0.07, 0.05], [r + 0.07, 0.05, r, 0.05], [r, 0.05, r, -0.08]]) b.surface("castGreen", [hoop(p, y0), hoop(q, y1)]);
     for (const s of [-1, 1]) piece(b, "fir", w.put, [c + s * half - 0.05, c + s * half + 0.05], [0, 0.1], [clock, high]);
     piece(b, "fir", w.put, [c - half, c + half], [0, 0.1], [high - 0.1, high]);
+    // Behind each dial a pipe with burners, for the hours of the dark, and the gear at the end of its rod.
+    b.pipe("brass", [w.put(c - 0.95, 0.16, clock + 0.02), w.put(c - 0.95, 0.16, z - 0.55), w.put(c + 0.75, 0.16, z - 0.55)], 0.012, { bend: 0.08, n: 6 });
+    for (const x of [-0.6, 0, 0.6]) { b.turned("brass", w.put(c + x, 0.16, z - 0.55), w.put(c + x, 0.16, z - 0.42), [[0, 0.012], [0.4, 0.026], [0.6, 0.014], [1, 0.03]], 8); b.turned("porcelain", w.put(c + x, 0.16, z - 0.43), w.put(c + x, 0.16, z - 0.24), [[0, 0.03], [0.4, 0.055], [1, 0.035]], 10); }
+    b.rod("bright", w.put(c, -0.04, z), w.put(c, 0.24, z), 0.02, 0.02, 8), b.turned("brass", w.put(c, 0.17, z), w.put(c, 0.23, z), [[0, 0.12], [1, 0.05]], 16, 1);
+    b.rod("bright", w.put(c, 0.24, z), w.put(c, 0.24, works.rods), 0.014, 0.014, 6);
+    b.turned("brass", w.put(c, 0.24, works.rods - 0.06), w.put(c, 0.24, works.rods), [[0, 0.03], [1, 0.08]], 14, 1);
+    b.rod("bright", w.put(c, 0.24, works.rods), [...works.at, works.rods], 0.014, 0.014, 6);
     kit.dial(w.put(c, -0.05, z), across(w.put), [0, 0, 1], 2 * r, 2 * r);
+  }
+  {
+    // The works: two frames of iron with the wheels between them, a drum with the cord of its weight, and the pendulum.
+    const { at: [x, y], half: [u, v], rods } = works, z = clock, p = (a, c, h) => [x + a, y + c, z + h];
+    b.block("fir", [x - u, x + u], [y - v, y + v], [z, z + 0.12], 0.01);
+    for (const c of [-v + 0.06, v - 0.06]) {
+      for (const s of [-1, 1]) b.pipe("castGreen", [p(s * (u - 0.06), c, 0.12), p(s * (u - 0.1), c, 0.55), p(s * (u - 0.2), c, 1.02), p(0, c, 1.3)], 0.026, { bend: 0.16, n: 8 });
+      for (const h of [0.52, 0.9]) b.rod("castGreen", p(-u + 0.12, c, h), p(u - 0.12, c, h), 0.02, 0.02, 7);
+      b.ball("brass", p(0, c, 1.33), 0.035, 8);
+    }
+    for (const [a, h, r, c, n] of [[-0.16, 0.6, 0.24, 0.1, 30], [0.17, 0.66, 0.17, 0.02, 24], [0.02, 0.98, 0.13, -0.08, 20]]) {
+      b.rod("bright", p(a, -v + 0.02, h), p(a, v - 0.02, h), 0.014, 0.014, 8);
+      b.ring("brass", p(a, c, h), [0, 1, 0], r, 0.016, n, 5);
+      for (let k = 0; k < 5; k++) { const w = (k * 2 * PI) / 5; b.rod("brass", p(a, c, h), p(a + r * cos(w), c, h + r * sin(w)), 0.011, 0.009, 5); }
+    }
+    b.turned("fir", p(-0.16, -0.2, 0.6), p(-0.16, 0.04, 0.6), [[0, 0.13], [0.06, 0.13], [0.08, 0.1], [0.92, 0.1], [0.94, 0.13], [1, 0.13]], 16, 1);
+    b.rod("rope", p(-0.26, -0.08, 0.6), p(-0.26, -0.08, 0), 0.008, 0.008, 5);
+    b.rod("fir", p(0.3, -v - 0.02, 0.98), p(0.34, -v - 0.02, 0.2), 0.012, 0.012, 6), b.turned("brass", p(0.34, -v - 0.05, 0.24), p(0.34, -v + 0.01, 0.24), [[0, 0.05], [0.4, 0.11], [0.6, 0.11], [1, 0.05]], 18, 1);
+    b.rod("bright", p(0.02, -0.08, 1.1), [x, y, rods], 0.016, 0.016, 7), b.turned("brass", [x, y, rods - 0.1], [x, y, rods + 0.06], [[0, 0.04], [0.3, 0.13], [0.45, 0.13], [0.5, 0.06], [1, 0.09]], 18, 1);
   }
   // The stair along the north side, the shelf, and the steep steps from there.
   flight(b, flights.dome, { riser: "fir", tread: "boards", string: "fir", under: "fir" });

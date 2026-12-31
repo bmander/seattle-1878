@@ -49,7 +49,7 @@ CR and a photograph from the south-west, [imlsmohai 5859](https://digitalcollect
 | Foot of the lantern | 41.8 |
 | Tip | 48.2 |
 
-The tip is 158 feet up. The map prints 150 feet, and Koch's view does not settle it. The hall of the model is one floor above the basement. One can walk in and climb the tower, see [Inside the King County Court House](king-county-court-house.md).
+The tip is 158 feet up. The map prints 150 feet, and Koch's view does not settle it. The basement of the model is rough stone and stands on the lawn, with the offices over it and the court rooms on top. One can walk in and climb the tower, see [Inside the King County Court House](king-county-court-house.md).
 
 In CR the building stands 1.7 pixels further right than its place on the map, about half a metre. It was left where the map has it.
 

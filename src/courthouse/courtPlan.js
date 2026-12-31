@@ -4,8 +4,9 @@
 //
 // Measured, off the Sanborn map of 1893: the hall through the length of the house, the way in
 // with its two flights, the stair in the middle that parts to both sides, the ring of eight piers
-// under the cupola and the two openings that light the hall. Off photographs: the heights of the
-// tower, the stair house within its columns with windows in it, and the open lantern.
+// under the cupola and the two openings that light the hall. Off photographs: the first floor and
+// the second after the windows, the course at the foot of the columns and the arches under them,
+// the heights of the tower, the stair house within its columns with windows in it, and the open lantern.
 // West Shore of 30 November 1889 lists the rooms and has the main stair run up to the dome.
 // Guessed: the steps above the second floor, everything within the tower and the dome, the rooms
 // behind the doors and which door is whose. docs/research/king-county-court-house.md says it one by one.
@@ -22,7 +23,7 @@ export const START = 1891.43;
 
 // The floors: the front door, the offices, the court rooms, the foot of the tower, the open
 // gallery behind its columns, the room of the clock and the lookout in the lantern.
-export const levels = { door: 0, offices: 4.2, courts: 9.4, tower: 14.6, bridge: 21.87, gallery: 24.3, clock: 33.2, shelf: 37.2, lookout: 41.1 };
+export const levels = { door: 0, offices: 3.1, courts: 7.6, tower: 14, bridge: 21.87, gallery: 24.3, clock: 33.2, shelf: 37.2, lookout: 41.1 };
 export const slab = 0.32; // how thick a floor is
 export const tower = [0.4, -3.4]; // its middle
 const [tx, ty] = tower;
@@ -31,19 +32,19 @@ export const eight = (apothem) => Array.from({ length: 8 }, (_, i) => { const w 
 
 // --- The halls. ---
 export const mid = 0.25; // of the way in
-export const portico = { x: [-9.2, 9.5], y: [-21, -17], open: [-4.4, 0, 4.4].map((d) => [0.15 + d - 1.35, 0.15 + d + 1.35]), high: 3.1 };
-export const gate = { x: [-1.2, 1.5], head: 2.95 }; // the front door
+export const portico = { x: [-9.2, 9.5], y: [-21, -17], open: [-4.4, 0, 4.4].map((d) => [0.15 + d - 1.35, 0.15 + d + 1.35]), high: 2.78 };
+export const gate = { x: [-1.2, 1.5], head: 2.6 }; // the front door
 export const leaf = 1.3; // each half of the door, which stands open inward
-export const light = { x: [-1.6, 1.9], z: [4.75, 7.9] }; // the window over it
+export const light = { x: [-1.6, 1.9], z: [3.3, 6.5] }; // the window over it, which leads out on the portico
 export const front = { face: -17, back: -16.55 };
-export const entry = { x: [-2.1, 2.6], y: [front.back, -8.96], high: 9.05 };
+export const entry = { x: [-2.1, 2.6], y: [front.back, -8.96], high: 7.25 };
 export const rotunda = { x: [-5.05, 5.85], y: [-8.9, -1.2] };
 export const wings = [[-27.5, -5.05], [5.85, 28.05]];
 export const wing = { y: [-5.75, -1.2] };
-export const ceilings = { offices: 9.08, courts: 14.28 };
+export const ceilings = { offices: 7.28, courts: 13.68 };
 export const wells = [[-13.9, -8.6], [8.9, 14.2]]; // openings in the floor above, under a skylight
 export const well = { y: [-5.2, -1.75] };
-export const ends = { half: 1.05, sill: 0.95, head: 3.6 }; // the windows at both ends of a hall, over its floor
+export const ends = { half: 1.05, sill: 1.1, head: 3.45 }; // the windows at both ends of a hall, over its floor
 export const pier = 0.46; // half of its width
 // The piers that one sees. The two at the back stand in the rooms behind the hall.
 export const piers = [[-2.26, -5.45], [2.26, -5.45], [-5.45, -2.26], [5.45, -2.26], [-5.45, 2.26], [5.45, 2.26]].map(([p, q]) => [tx + p, ty + q]);
@@ -57,19 +58,21 @@ const at = (p, q) => [tx + p, ty + q];
 // The square stair within the walls of the stair house climbs side by side, five of them.
 const turnIn = 1.04, out = 2.5, rung = (clock - gallery) / 5;
 const around = [[[out, turnIn], W], [[turnIn, -out], N], [[-out, -turnIn], E], [[-turnIn, out], S], [[out, turnIn], W]];
+// The landings on the way: in the way in, and where either main stair parts.
+export const rests = { entry: offices * 6 / 16, first: offices + (courts - offices) * 13 / 22, second: courts + (foot - courts) * 21 / 31 };
 export const flights = {
-  steps: flight([mid, -15.3], E, 2.35, door, 1.6, 8, 0.27),
-  stairs: flight([mid, -12.2], E, 2.35, 1.6, offices, 13, 0.27),
-  first: flight([tx, -6.65], E, 1.8, offices, 7, 14, 0.25),
-  firstNorth: flight([tx - 1.8, -2.3], N, 1.1, 7, courts, 12, 0.25),
-  firstSouth: flight([tx + 1.8, -2.3], S, 1.1, 7, courts, 12, 0.25),
-  second: flight([tx, -7.65], E, 1.5, courts, 13, 18, 0.25),
-  secondNorth: flight([tx - 1.8, -2.3], N, 1.1, 13, foot, 8, 0.25),
-  secondSouth: flight([tx + 1.8, -2.3], S, 1.1, 13, foot, 8, 0.25),
+  steps: flight([mid, -15.3], E, 2.35, door, rests.entry, 6, 0.3),
+  stairs: flight([mid, -11.66], E, 2.35, rests.entry, offices, 10, 0.3),
+  first: flight([tx, -6.4], E, 1.8, offices, rests.first, 13, 0.25),
+  firstNorth: flight([tx - 1.8, -2.3], N, 1.1, rests.first, courts, 9, 0.25),
+  firstSouth: flight([tx + 1.8, -2.3], S, 1.1, rests.first, courts, 9, 0.25),
+  second: flight([tx, -8.2], E, 1.5, courts, rests.second, 21, 0.24),
+  secondNorth: flight([tx - 1.8, -2.3], N, 1.1, rests.second, foot, 10, 0.24),
+  secondSouth: flight([tx + 1.8, -2.3], S, 1.1, rests.second, foot, 10, 0.24),
   // Round the walls of the tower.
-  west: flight(at(-1.54, -4.3), S, 0.5, foot, foot + (bridge - foot) / 3, 12, 0.28),
-  south: flight(at(4.3, -1.54), E, 0.5, foot + (bridge - foot) / 3, foot + ((bridge - foot) * 2) / 3, 12, 0.28),
-  east: flight(at(1.54, 4.3), N, 0.5, foot + ((bridge - foot) * 2) / 3, bridge, 12, 0.28),
+  west: flight(at(-1.54, -4.3), S, 0.5, foot, foot + (bridge - foot) / 3, 13, 0.2567),
+  south: flight(at(4.3, -1.54), E, 0.5, foot + (bridge - foot) / 3, foot + ((bridge - foot) * 2) / 3, 13, 0.2567),
+  east: flight(at(1.54, 4.3), N, 0.5, foot + ((bridge - foot) * 2) / 3, bridge, 13, 0.2567),
   // From the bridge into the stair house, and up in it.
   bridge: flight(at(-1.5, out), S, 0.45, bridge, gallery, 12, 0.25),
   ...Object.fromEntries(around.map(([[p, q], way], i) => [`turn${i + 1}`, flight(at(p, q), way, 0.45, gallery + i * rung, gallery + (i + 1) * rung, 9, 0.26)])),
@@ -88,7 +91,7 @@ export const balcony = { edge: 4.85, ceiling: 30.02 };
 // The inside of the dome, as [r, z], a hand within its tin.
 export const dome = [[5.3, 33.2], [5.15, 35.3], [4.7, 37], [3.85, 38.4], [2.75, 39.7], [2.1, 40.2], [2.1, 40.78]];
 export const domeAt = (z) => { const i = Math.max(1, dome.findIndex(([, h]) => h >= z)), [[r, a], [s, b]] = [dome[i - 1], dome[i] ?? dome.at(-1)]; return b > a ? r + ((s - r) * (z - a)) / (b - a) : s; };
-export const dial = { z: 35.2, r: 1.2, at: 4.72, half: 1.4 }; // the backs of the four clocks
+export const dial = { z: 34.76, r: 1.2, at: 4.72, half: 1.4 }; // the backs of the four clocks
 export const clockTime = [7.4 / 12, 0.4].map((share) => share * 2 * PI); // 24 minutes past seven, as the outside has it: the hour hand and the other
 export const lantern = { r: 1.5, sill: 41.85, head: 43.4 }; // the posts, the ledge at their feet and the roof
 
@@ -99,7 +102,7 @@ const box = (p0, p1, q0, q1) => rect(tx + p0, tx + p1, ty + q0, ty + q1);
 const shape = (list) => list.map(([p, q]) => at(p, q));
 const { first, firstNorth, second, secondNorth } = flights;
 export const landings = {
-  entry: rect(...entry.x, -13.41, -12.2), first: rect(tx - 1.8, tx + 1.8, first.from[1] + first.run, wing.y[1]), second: rect(tx - 1.8, tx + 1.8, second.from[1] + second.run, wing.y[1]),
+  entry: rect(...entry.x, -13.8, -11.66), first: rect(tx - 1.8, tx + 1.8, first.from[1] + first.run, wing.y[1]), second: rect(tx - 1.8, tx + 1.8, second.from[1] + second.run, wing.y[1]),
 };
 // The corner of the tower between two flights, turned by quarters.
 const turned = (list, k) => list.map(([p, q]) => [[p, q], [-q, p], [-p, -q], [q, -p]][k]);
@@ -120,9 +123,9 @@ export const holes = {
 export const circle = (r, n = 24) => Array.from({ length: n }, (_, i) => [tx + r * cos((i * 2 * PI) / n), ty + r * sin((i * 2 * PI) / n)]);
 export const floors = [
   [door, rect(portico.x[0], portico.x[1], portico.y[0] - 0.35, front.face)], [door, rect(...gate.x, front.face, front.back)], [door, rect(...entry.x, front.back, -15.3)],
-  [1.6, landings.entry], [offices, rect(...rotunda.x, -8.96, wing.y[1])], ...wings.map((x) => [offices, rect(...x, ...wing.y)]),
-  [7, landings.first], [courts, rect(...rotunda.x, ...rotunda.y), holes.courts], [courts, rect(wells[0][1] + 0.3, rotunda.x[0], ...wing.y)], [courts, rect(rotunda.x[1], wells[1][0] - 0.3, ...wing.y)],
-  [13, landings.second], [foot, eight(drum.in), holes.tower], ...corners.map(({ z, path }) => [z, path]), [bridge, gangway],
+  [rests.entry, landings.entry], [offices, rect(...rotunda.x, -8.96, wing.y[1])], ...wings.map((x) => [offices, rect(...x, ...wing.y)]),
+  [rests.first, landings.first], [courts, rect(...rotunda.x, ...rotunda.y), holes.courts], [courts, rect(wells[0][1] + 0.3, rotunda.x[0], ...wing.y)], [courts, rect(rotunda.x[1], wells[1][0] - 0.3, ...wing.y)],
+  [rests.second, landings.second], [foot, eight(drum.in), holes.tower], ...corners.map(({ z, path }) => [z, path]), [bridge, gangway],
   [gallery, eight(balcony.edge), holes.gallery], ...nooks.map(({ z, path }) => [z, path]), [clock, circle(domeAt(clock + 1.7)), holes.clock],
   [shelf, ledge], [lookout, eight(lantern.r * cos(PI / 8)), holes.lookout],
 ];
@@ -175,8 +178,8 @@ for (const [name, side] of [...banisters, ["steps", 1], ["steps", -1], ["stairs"
   for (let k = 0; k < f.n - 1; k++) { const z = f.z + (k + 1) * f.rise, [a, b] = [k, k + 1].map((i) => onFlight(f, i * f.tread, side * f.half, 0).slice(0, 2)); wall(a, b, z - 0.35, z + 1); }
 }
 // The landings where the stairs part.
-for (const [z, path] of [[7, landings.first], [13, landings.second]]) wall(path[3], path[2], z - 0.1, z + 1);
-for (const s of [-1, 1]) fence([tx + s * 1.8, -3.4], [tx + s * 1.5, -3.4], 13);
+for (const [z, path] of [[rests.first, landings.first], [rests.second, landings.second]]) wall(path[3], path[2], z - 0.1, z + 1);
+for (const s of [-1, 1]) fence([tx + s * 1.8, -3.4], [tx + s * 1.5, -3.4], rests.second);
 // The tower: its walls, the inner edges of the corners, the bridge and the stair house.
 ring(eight(drum.in), foot, 24.2);
 corners.forEach(({ z, path }, i) => i < 2 && fence(path[5], path[4], z));
@@ -226,6 +229,17 @@ export const benches = [[-12.4, wing.y[1], -1, offices], [13.2, wing.y[1], -1, o
 export const bench = { half: 0.8, deep: 0.46 };
 for (const [x, y, s, z] of benches) { const { half, deep } = bench, e = y + s * deep; wall([x - half, e], [x + half, e], z, z + 1), wall([x - half, y], [x - half, e], z, z + 1), wall([x + half, y], [x + half, e], z, z + 1); }
 
+// Radiators for the steam heat, as [x, y of the wall, way into the hall, half their length, floor]:
+// under the windows at both ends, and in the round hall.
+export const radiators = [
+  [wings[0][0], (wing.y[0] + wing.y[1]) / 2, 1, 0.95, offices], [wings[1][1], (wing.y[0] + wing.y[1]) / 2, -1, 0.95, offices],
+  ...[offices, courts].flatMap((z) => [[rotunda.x[0], -7.35, 1, 0.7, z], [rotunda.x[1], -7.35, -1, 0.7, z]]),
+].map(([x, y, way, half, z]) => ({ at: [x, y], way, half, z }));
+for (const { at: [x, y], way, half, z } of radiators) { const e = x + way * 0.3; wall([e, y - half], [e, y + half], z, z + 1); for (const v of [y - half, y + half]) wall([x, v], [e, v], z, z + 1); }
+// The works of the four clocks, on a frame of iron in the corner to the north-west, from which rods run to the dials.
+export const works = { at: [tx - 2.75, ty - 2.75], half: [0.5, 0.3], rods: 35.95 };
+{ const { at: [x, y], half: [a, b] } = works, path = rect(x - a, x + a, y - b, y + b); path.forEach((p, i) => wall(p, path[(i + 1) % 4], clock, clock + 1.6)); }
+
 // --- Who has which door, after the list of West Shore. y of the wall, x of the middle. ---
 export const doors = {
   offices: [
@@ -244,7 +258,7 @@ export const doors = {
 const sky = wells.map(([a, b]) => ({ at: [(a + b) / 2, (well.y[0] + well.y[1]) / 2, ceilings.courts], way: [0, 0, -1], area: 18 }));
 export const openings = {
   halls: [
-    { at: [mid, front.face, 6.3], way: [0, 1], area: 11 }, { at: [mid, front.face, 1.5], way: [0, 1], area: 4 }, ...sky,
+    { at: [mid, front.face, 4.9], way: [0, 1], area: 11 }, { at: [mid, front.face, 1.5], way: [0, 1], area: 4 }, ...sky,
     ...[[wings[0][0], 1], [wings[1][1], -1]].map(([x, s]) => ({ at: [x - s * 0.3, (wing.y[0] + wing.y[1]) / 2, offices + (ends.sill + ends.head) / 2], way: [s, 0], area: 5.6 })),
   ],
   tower: around8(drum.out).map((o) => ({ ...o, at: [...o.at, drum.eye.z], area: 1.77 })),
@@ -256,6 +270,6 @@ function around8(apothem) { return eight(apothem).map((a, i, all) => { const b =
 
 // Lamps as [x, y, z of the flame, strength]: gas brackets and hanging lamps, a guess.
 export const lamps = {
-  halls: [[mid, -14.4, 5.4, 1.5], [tx, -7.7, 7.9, 1.6], [-7.2, -3.5, 7.7, 1.3], [8, -3.5, 7.7, 1.3], [-18.5, -3.5, 7.7, 1.4], [19.2, -3.5, 7.7, 1.4], [-6.8, -3.5, 12.9, 1.3], [7.6, -3.5, 12.9, 1.3], [tx, -8.1, 12.9, 1.2]],
+  halls: [[mid, -13.4, 4.9, 1.5], [tx, -7.7, 6.1, 1.6], [-7.2, -3.5, 5.9, 1.3], [8, -3.5, 5.9, 1.3], [-18.5, -3.5, 5.9, 1.4], [19.2, -3.5, 5.9, 1.4], [-6.8, -3.5, 11.2, 1.3], [7.6, -3.5, 11.2, 1.3], [tx, -7.7, 11.6, 1.3]],
   tower: [[tx, ty, 17.6, 1.5], [tx - 4.5, ty + 0.9, 20.6, 1], [tx + 0.85, ty + 2.7, 26.9, 0.9], [tx - 2.7, ty - 0.2, 31, 0.9], [tx + 0.9, ty - 1.3, 35.5, 1.3]],
 };

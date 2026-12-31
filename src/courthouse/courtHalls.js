@@ -1,7 +1,7 @@
-import { archway, banister, flight, IRON, lamp, lined, pillar, railing, slab } from "./courtParts.js";
-import { ceilings, bench, benches, doors, ends, entry, flights, front, gate, holes, lamps, landings, leaf as wide, levels, light, pier, piers, rails, rotunda, slab as thick, tower, well, wells, wing, wings } from "./courtPlan.js";
+import { archway, banister, flight, inlay, IRON, lamp, lined, newelLamp, pails, pillar, radiator, railing, rose, slab, spittoon, twoTone } from "./courtParts.js";
+import { ceilings, bench, benches, doors, ends, entry, flights, front, gate, holes, lamps, landings, leaf as wide, levels, light, onFlight, pier, piers, radiators, rails, rests, rotunda, slab as thick, tower, well, wells, wing, wings } from "./courtPlan.js";
 import { cornice, DARK, door, frame, leaf, lining, panelled, piece, plaster, side, toned, without, WOOD } from "../hotel/hotelWood.js";
-import { drawing } from "../machinery/workshop.js";
+import { drawing, plate } from "../machinery/workshop.js";
 // The halls of the court house: the way in under the portico, the round hall with its piers, the
 // long corridor, the same one floor up, and the main stair through both.
 const { door: ground, offices, courts } = levels, [tx] = tower, [Y0, Y1] = wing.y, [R0, R1] = rotunda.x, W = [wings[0][0], wings[1][1]];
@@ -9,6 +9,7 @@ const upper = [wells[0][0] - 0.2, wells[1][1] + 0.2]; // where the corridor of t
 const level = (b, paint, [x0, x1], [y0, y1], z) => b.face(paint, [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
 const box = ([[x0, y0], , [x1, y1]]) => [x0, x1, y0, y1];
 
+const RAIL = 4.72; // the rail for pictures in the way in, over the panelling at its upper end
 export function buildEntry(kit) {
   const b = lining(), [x0, x1] = entry.x, [y0, y1] = entry.y, { steps, stairs } = flights;
   const south = side([x0, y1], [x0, y0]), north = side([x1, y0], [x1, y1]), west = side([x0, y0], [x1, y0]);
@@ -19,7 +20,9 @@ export function buildEntry(kit) {
   // The sides, with panelling that goes up beside the steps.
   const runs = [[y0, steps.from[1], ground, 0], [steps.from[1], steps.from[1] + steps.run, ground + steps.rise, steps.rise / steps.tread], [steps.from[1] + steps.run, stairs.from[1], steps.top, 0], [stairs.from[1], stairs.from[1] + stairs.run, steps.top + stairs.rise, stairs.rise / stairs.tread]];
   for (const [w, along] of [[south, (y) => y1 - y], [north, (y) => y - y0]]) {
-    plaster(b, w.put, [0, w.long], [ground, entry.high], [], "plaster");
+    twoTone(b, w.put, [0, w.long], [ground, entry.high], [], RAIL);
+    // Borders of plaster on the high walls over the steps.
+    for (let i = 0; i < 3; i++) { const m = (w.long * (i + 0.5)) / 3, h = w.long / 6 - 0.28; for (const [a, c, e, f] of [[-h, h, RAIL + 0.2, RAIL + 0.27], [-h, h, 6.5, 6.57], [-h, -h + 0.07, RAIL + 0.27, 6.5], [h - 0.07, h, RAIL + 0.27, 6.5]]) piece(b, "cream", w.put, [m + a, m + c], [0, 0.03], [e, f]); }
     cornice(b, w.put, [0, w.long], entry.high);
     for (const [a, c, z, k] of runs) {
       const [p, q] = [along(a), along(c)].sort((u, v) => u - v), way = along(c) > along(a) ? k : -k, z0 = way < 0 ? z + (q - p) * k : z;
@@ -31,11 +34,11 @@ export function buildEntry(kit) {
   }
   // The wall of the front, its door and the window over it.
   const at = (x) => x - x0, opening = [at(gate.x[0]), at(gate.x[1]), ground, gate.head], pane = [at(light.x[0]), at(light.x[1]), ...light.z];
-  plaster(b, west.put, [0, west.long], [ground, entry.high], [opening, pane], "plaster");
+  twoTone(b, west.put, [0, west.long], [ground, entry.high], [opening, pane], RAIL);
   cornice(b, west.put, [0, west.long], entry.high);
   toned(b, 0.72, () => {
     frame(b, west.put, opening.slice(0, 2), opening.slice(2), 0.2, true, false, 0.02);
-    frame(b, west.put, pane.slice(0, 2), pane.slice(2), 0.18, true, true, 0.3);
+    frame(b, west.put, pane.slice(0, 2), pane.slice(2), 0.18, true, true, 0.3), ledge(b, west.put, pane);
     // Both leaves stand open against the way in.
     for (const [x, s] of [[gate.x[0], -1], [gate.x[1], 1]]) leaf(b, (u, d, z) => [x + s * (0.03 + d), front.back + 0.02 + u, z], wide, [ground, gate.head - 0.03], { rows: [0.28, 0.4, 0.32], knob: wide - 0.09 });
     const w = pane[1] - pane[0], h = pane[3] - pane[2];
@@ -44,16 +47,28 @@ export function buildEntry(kit) {
   });
   kit.pane(west.put((pane[0] + pane[1]) / 2, -0.29, (pane[2] + pane[3]) / 2), [1, 0, 0], [0, 0, 1], pane[1] - pane[0], pane[3] - pane[2]);
   for (const [x, s] of [[x0, -1], [x1, 1]]) if (Math.abs(x - gate.x[s < 0 ? 0 : 1]) > 0.3) panelled(b, west.put, s < 0 ? [0, opening[0] - 0.2] : [opening[1] + 0.2, west.long], [ground, 1.25], { tone: DARK, wide: 0.75, squares: 0 });
-  lamp(b, lamps.halls[0], entry.high);
+  lamp(b, lamps.halls[0], entry.high), rose(b, lamps.halls[0], entry.high);
+  // Lines round the floor behind the door.
+  inlay(b, [x0, x1, y0, steps.from[1]], ground, 1 + 4 + 8);
   kit.add(b, "Way in");
 }
 
+// The board at the foot of a window, back to its panes.
+const ledge = (b, put, [x0, x1, z]) => piece(b, WOOD, put, [x0, x1], [-0.3, 0], [z - 0.02, z + 0.006]);
+
 // The names of the rooms, one under the other in one picture.
 const names = [...doors.offices, ...doors.courts].map(({ name }) => name), ROW = 64;
+const LIST = 1300; // the pixel at which the list of both floors starts, for the board in the round hall
 const signs = () => drawing(512, 2048, (c, w, h) => {
   c.fillStyle = "#17120d"; c.fillRect(0, 0, w, h);
   c.fillStyle = "#c9a24e"; c.textAlign = "center"; c.textBaseline = "middle";
   names.forEach((name, i) => { c.font = "600 34px Georgia, 'Times New Roman', serif"; c.fillText(name, w / 2, (i + 0.52) * ROW, w * 0.94); c.fillRect(24, i * ROW + 5, w - 48, 1.5); c.fillRect(24, (i + 1) * ROW - 7, w - 48, 1.5); });
+  // Two columns, a floor in each.
+  c.font = "600 30px Georgia, 'Times New Roman', serif"; c.fillText("KING COUNTY COURT HOUSE", w / 2, LIST + 44, w * 0.9); c.fillRect(30, LIST + 74, w - 60, 2);
+  for (const [x, title, list] of [[w * 0.27, "THIS FLOOR", doors.offices], [w * 0.75, "UPSTAIRS", doors.courts]]) {
+    c.font = "italic 24px Georgia, 'Times New Roman', serif"; c.fillText(title, x, LIST + 104, w * 0.44);
+    c.font = "600 20px Georgia, 'Times New Roman', serif"; list.map(({ name }) => name).sort().forEach((name, i) => c.fillText(name, x, LIST + 150 + i * 40, w * 0.45));
+  }
 });
 
 // The walls of one floor with their doors, its ceiling and its lamps.
@@ -96,7 +111,10 @@ export function* buildFloors(kit) {
   const plates = [], sign = (wall, x, z, name) => plates.push([wall, x, z, name]);
   {
     // The floor of the offices. Windows at both ends of the corridor.
-    const b = lining(), z = offices, top = ceilings.offices;
+    const b = lining(), z = offices, top = ceilings.offices, [ry] = rotunda.y;
+    inlay(b, [R0, R1, ry, Y0], z, 4 + 8);
+    inlay(b, [R0 + 0.3, entry.x[0], ry, Y0], z, 1), inlay(b, [entry.x[1], R1 - 0.3, ry, Y0], z, 1);
+    for (const [i, x] of wings.entries()) inlay(b, [...x, ...wing.y], z, 1 + 2 + (i ? 8 : 4));
     level(b, "cement", [R0, R1], [rotunda.y[0] - 0.06, Y1], z);
     for (const x of wings) level(b, "cement", x, wing.y, z);
     for (const x of [[W[0], upper[0]], [upper[1], W[1]]]) level(b, "plaster", x, wing.y, top);
@@ -105,13 +123,13 @@ export function* buildFloors(kit) {
       const m = wall.long / 2, cut = [m - ends.half, m + ends.half, z + ends.sill, z + ends.head];
       lined(b, wall, [z, top], [cut]);
       toned(b, 0.72, () => {
-        frame(b, wall.put, cut.slice(0, 2), cut.slice(2), 0.15, true, true, 0.3);
+        frame(b, wall.put, cut.slice(0, 2), cut.slice(2), 0.15, true, true, 0.3), ledge(b, wall.put, cut);
         for (const x of [cut[0] + 0.03, m - 0.35, m + 0.35, cut[1] - 0.03]) piece(b, WOOD, wall.put, [x - 0.03, x + 0.03], [-0.26, -0.2], [cut[2], cut[3]]);
         for (const h of [cut[2] + 0.04, (cut[2] + cut[3]) / 2, cut[3] - 0.03]) piece(b, WOOD, wall.put, cut.slice(0, 2), [-0.26, -0.2], [h - 0.035, h + 0.035]);
       });
       kit.pane(wall.put(m, -0.28, (cut[2] + cut[3]) / 2), [0, out, 0], [0, 0, 1], 2 * ends.half, ends.head - ends.sill);
     }
-    for (const l of lamps.halls.filter(([, y, h]) => h > z && h < top && y > -14)) lamp(b, l, top);
+    for (const l of lamps.halls.filter(([, y, h]) => h > z && h < top && y > -14)) lamp(b, l, top), rose(b, l, top);
     furnish(b, z);
     kit.add(b, "Hall of the offices");
   }
@@ -136,19 +154,40 @@ export function* buildFloors(kit) {
       for (let i = 0; i <= 8; i++) { const x = x0 + ((x1 - x0) * i) / 8; b.box(IRON, [x - 0.025, x + 0.025], well.y, [top + 0.13, top + 0.2]); }
       for (let i = 0; i <= 4; i++) { const y = well.y[0] + ((well.y[1] - well.y[0]) * i) / 4; b.box(IRON, [x0, x1], [y - 0.02, y + 0.02], [top + 0.12, top + 0.18]); }
     }
-    for (const l of lamps.halls.filter(([, , h]) => h > z)) lamp(b, l, top);
+    for (const l of lamps.halls.filter(([, , h]) => h > z)) lamp(b, l, top), l[0] === tx && rose(b, l, top);
     furnish(b, z);
     kit.add(b, "Hall of the court rooms");
   }
   yield;
+  {
+    // The board with the names of all rooms, over the radiator to the right of the way in.
+    const wall = side([R1, rotunda.y[0]], [R1, Y0]), m = -7.35 - rotunda.y[0], [w, h] = [0.98, 1.43], z = offices + 2.12, b = lining();
+    toned(b, 0.62, () => { for (const [x, y] of [[[-w / 2 - 0.07, w / 2 + 0.07], [-h / 2 - 0.07, -h / 2]], [[-w / 2 - 0.07, w / 2 + 0.07], [h / 2, h / 2 + 0.07]], [[-w / 2 - 0.07, -w / 2], [-h / 2, h / 2]], [[w / 2, w / 2 + 0.07], [-h / 2, h / 2]]]) piece(b, WOOD, wall.put, x.map((v) => m + v), [0, 0.06], y.map((v) => z + v)); piece(b, WOOD, wall.put, [m - w / 2 - 0.1, m + w / 2 + 0.1], [0, 0.09], [z + h / 2 + 0.07, z + h / 2 + 0.11]); });
+    const board = plate(paper, wall.put(m, 0.03, z), wall.put(-1, 0, 0).map((v, i) => v - wall.put(0, 0, 0)[i]), [0, 0, 1], w, h), uv = board.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * (1 - LIST / 2048));
+    kit.hang(board);
+    // Across from it a cloth with notices pinned on it.
+    const other = side([R0, Y0], [R0, rotunda.y[0]]), n = Y0 + 7.35;
+    piece(b, "moss", other.put, [n - w / 2, n + w / 2], [0, 0.02], [z - h / 2, z + h / 2]);
+    toned(b, 0.62, () => { for (const [x, y] of [[[-w / 2 - 0.06, w / 2 + 0.06], [-h / 2 - 0.06, -h / 2]], [[-w / 2 - 0.06, w / 2 + 0.06], [h / 2, h / 2 + 0.06]], [[-w / 2 - 0.06, -w / 2], [-h / 2, h / 2]], [[w / 2, w / 2 + 0.06], [-h / 2, h / 2]]]) piece(b, WOOD, other.put, x.map((v) => n + v), [0, 0.05], y.map((v) => z + v)); });
+    for (const [x, y, wide, high, k] of [[-0.29, 0.4, 0.26, 0.42, 11], [0.05, 0.36, 0.3, 0.5, 14], [0.33, 0.45, 0.2, 0.3, 8], [-0.25, -0.16, 0.34, 0.46, 13], [0.2, -0.22, 0.4, 0.34, 9], [-0.05, -0.53, 0.3, 0.2, 5]]) {
+      toned(b, 0.86 + 0.03 * (k % 4), () => piece(b, "white", other.put, [n + x - wide / 2, n + x + wide / 2], [0.02, 0.026], [z + y - high / 2, z + y + high / 2]));
+      for (let i = 0; i < k; i++) { const e = z + y + high / 2 - 0.035 - (i * (high - 0.06)) / k, s = i ? (i % 5 === 4 ? 0.5 : 0.84) : 0.6; piece(b, "black", other.put, [n + x - (wide / 2) * (i ? 0.84 : s), n + x + (wide / 2) * (i ? s * 2 - 0.84 : s)], [0.026, 0.028], [e - (i ? 0.003 : 0.009), e + (i ? 0.002 : 0.009)]); }
+    }
+    kit.add(b, "Boards");
+  }
   kit.names(paper, plates.map(([wall, x, z, name]) => ({ at: wall.put(x, 0.034, z), right: wall.put(-1, 0, 0).map((v, i) => v - wall.put(0, 0, 0)[i]), row: names.indexOf(name) })), ROW / 2048);
 }
 const lip = (b, [x0, y0], [x1, y1], z, deep = thick) => b.face("cream", [x0, y0, z - deep], [x1, y1, z - deep], [x1, y1, z], [x0, y0, z]);
 const edge = (b, [x0, x1, y0, y1], z, deep = thick) => { for (const [p, q] of [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]]) lip(b, p, q, z, deep); };
 
 function furnish(b, z) {
+  for (const r of radiators) if (r.z === z) radiator(b, r);
+  // Pails against fire.
+  for (const [x, on, a, c, y] of [[-10.6, offices, W[0], R0, Y0], [11.2, offices, R1, W[1], Y0], [-3.9, courts, R0, R1, rotunda.y[0]]]) if (on === z) pails(b, side([a, y], [c, y]), x - a, z + 1.62);
   for (const [x, y, s, on] of benches) {
     if (on !== z) continue;
+    spittoon(b, [x + bench.half + 0.24, y + s * 0.24, z]);
     const { half, deep } = bench, put = (u, d, h) => [x + u, y + s * (0.05 + d), z + h];
     toned(b, 0.85, () => {
       for (let i = 0; i < 4; i++) piece(b, WOOD, put, [-half, half], [0.04 + i * 0.095, 0.125 + i * 0.095], [0.42, 0.45]);
@@ -160,10 +199,10 @@ function furnish(b, z) {
 
 export function buildStairs(kit) {
   const b = lining();
-  for (const [name, z] of [["first", 7], ["second", 13]]) {
+  for (const [name, z] of [["first", rests.first], ["second", rests.second]]) {
     flight(b, flights[name]), flight(b, flights[name + "North"]), flight(b, flights[name + "South"]);
     slab(b, landings[name], [z - 0.2, z], [], { top: "slate", under: "cream" });
-    for (const s of ["", "North", "South"]) for (const way of [1, -1]) banister(b, flights[name + s], way, { posts: s ? 3 : 1 });
+    for (const s of ["", "North", "South"]) for (const way of [1, -1]) { const lit = name === "first" && !s; banister(b, flights[name + s], way, { posts: s ? 3 : lit ? 0 : 1 }); if (lit) newelLamp(b, onFlight(flights.first, -0.04, way * flights.first.half, 0)); }
     // Panelling behind the landing and beside the arms, along the wall.
     const w = side([landings[name][2][0], Y1], [landings[name][3][0], Y1]);
     panelled(b, w.put, [0, w.long], [z, z + 1.15], { tone: DARK, wide: 0.75, squares: 0 });
