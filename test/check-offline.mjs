@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { FIRST_FILES, GONE_FILE, LATER_FILES, MOON, PICTURES, STARS, WEATHER } from "../src/files.js";
 import { hashOf } from "../src/offline/hash.js";
 import { keeper } from "../src/offline/keeper.js";
-import { KEEP, listOf, ours, releaseIn, storeOf } from "../src/offline/settings.js";
+import { KEEP, listOf, MOST, ours, releaseIn, storeOf } from "../src/offline/settings.js";
 import { check, finish } from "./kit/check.mjs";
 
 const scope = "https://town.test/walk/", bytes = (text) => new TextEncoder().encode(text);
@@ -372,7 +372,7 @@ await check("the list of the release", async () => {
   // The crew comes from its script to its pieces.
   assert(crew.some((path) => /^code\/later-/.test(path)) && crew.every((path) => Object.hasOwn(files, path)), "The pieces of the crew: " + crew);
   const whole = Object.keys(files).reduce((sum, path) => sum + statSync("dist/" + path).size, 0);
-  assert(whole < 60e6, `All of a release has room: ${whole} bytes`);
+  assert(whole < MOST.space, `All of a release has room: ${whole} bytes`);
   // page.js waits by this class until the town stands.
   assert.match(html, /<main[^>]*class="building"/);
   assert(readFileSync("src/main.js", "utf8").includes('classList.remove("building")'));
