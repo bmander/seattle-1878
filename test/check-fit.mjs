@@ -20,6 +20,7 @@ import {
 import { extend } from "../src/city.js";
 import { measures, fit, rms, refit, sharedCenters } from "../src/survey/fitSolver.js";
 import { applySite, pickedSite } from "../src/survey/fitWalk.js";
+import { photos } from "../src/survey/controls.js";
 import survey from "../public/survey/controls.json" with { type: "json" };
 import chimney from "../public/survey/chimney.json" with { type: "json" };
 import { json, meshes } from "./kit/files.mjs";
@@ -36,7 +37,8 @@ assert.equal(measures(residence, views).length, 34);
 for (const q of views) {
   assert(fs.existsSync("dist/survey/thumb/" + q.letter + ".jpg"));
   if (q.letter in chimney.views) {
-    const uv = projection(sites.S437, initial(sites.S437), q)["Chimney cap"];
+    // The label lies where the page has the camera, with the corrections of data/cameras.json.
+    const uv = projection(sites.S437, initial(sites.S437), camera(photos.find((p) => p.letter === q.letter)))["Chimney cap"];
     near(uv[0] / q.w, chimney.views[q.letter][0]);
     near(uv[1] / q.h, chimney.views[q.letter][1]);
   }
