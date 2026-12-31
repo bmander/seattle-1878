@@ -1,6 +1,6 @@
 # The lake railway
 
-At the foot of Denny Hill the *Geo. C. Bode* stands on Pike Street with six empty cars and a cold boiler. The visitor owns the line: raises steam, drives to Lake Union, fills the cars there, brings the coal over the hill, and lets it down to the bunker on the bay. Every ton that falls into the bunker is paid for at once. The price, less all that it cost, goes into the inventory.
+Until 29 January 1878 the *Geo. C. Bode* stands at the foot of Denny Hill on Pike Street with six empty cars and a cold boiler. The visitor owns the line: raises steam, drives to Lake Union, fills the cars there, brings the coal over the hill, and lets it down to the bunker on the bay. Every ton that falls into the bunker is paid for at once. The price, less all that it cost, goes into the inventory.
 
 `?station=lakeline` leads straight to it, on a morning in October 1877. On foot one goes to the engine and presses E, or to either end of the line and presses E there.
 
@@ -95,7 +95,7 @@ The number of the handlings is Bagley's. That three of them fall on this line is
 
 **Does it hold?** The road cost about $5 a ton in 1871 [1], for some 14 tons a day over the year. In 1877 the company shipped 112,734 tons [1], and it would not have done that at a loss of two dollars on each. With our numbers a ton took $1.93 to the bunker and with $2.00 for the voyage [2, p. 197, of 1888] cost $5.03 in San Francisco. There Seattle coal was reckoned at $6.50 in a trial of about 1877 [6, p. 145]. Goodyear believed that "with adequate means and proper management" it could be laid down there for $4.50 [6, p. 121].
 
-**Why it closed.** If those $4.50 are taken for the cost by a good railroad, which Goodyear does not say, $1.40 remain for the whole way from the mine to Seattle. That is as much as our other eight handlings take alone, and so nothing is left for this line. That the two numbers are the same is chance. To end the line the railroad need only bring a ton for less than the $1.93 that the lake road costs. The account does not follow the date: whoever works the line in May 1878 is paid as before.
+**Why it closed.** If those $4.50 are taken for the cost by a good railroad, which Goodyear does not say, $1.40 remain for the whole way from the mine to Seattle. That is as much as our other eight handlings take alone, and so nothing is left for this line. That the two numbers are the same is chance. To end the line the railroad need only bring a ton for less than the $1.93 that the lake road costs. The price a ton does not sink before that. The line stops on the day it really did, see below.
 
 ## What is known and what is not
 
@@ -109,7 +109,13 @@ The number of the handlings is Bagley's. That three of them fall on this line is
 | How long steam takes to come up | **Worked out** from the heat of the wood, the water and the iron: about two hours |
 | That the visitor owns it | **Invented** |
 
-**When it ended.** The new railroad reached the mines at Newcastle on 5 February 1878 [7], and the last coal came over the lakes on 29 January [8]. So the job begins in the autumn before. The town of the scene is that of May 1878, and the engine still stands there then, as she did before. In truth the line had just closed.
+**When it ended.** The new railroad reached the mines at Newcastle on 5 February 1878 [7], and the last coal came over the lakes on 29 January [8]. So the job begins in the autumn before, and from 30 January 1878 on the line is closed here too. The engine, her six cars, the coal at the landing and the job are gone. Whoever is at work then is put down beside the track, is told why, and keeps what was earned. A walker at either end can still ask after the line. `CLOSED` in `src/time.js` is the date.
+
+What the scene does with the rest is partly a guess:
+
+- The rails, the bin, the wharf and its drum lie idle for a while. When the rails were lifted is not known. The scene has them until 1879 on Pike Street and until 1880 at the landing.
+- That the engine left at once is **supposed**. The title of her only photograph makes her number 3 of the new railroad, and the *Ant*, the other engine of the line, had been moved to it by then [8]. We did not find the day.
+- Glover’s print of 1878 still draws a train behind Pike and Fifth, and coal cars on the wharf. We follow the date of the last coal and leave the train out. The cars at the end of the wharf stay, out of use.
 
 **The wharf.** It came down in June 1877, eaten by shipworms. We did not find when it stood again, but coal went on coming over the lakes until January. The scene has it whole.
 

@@ -2,6 +2,7 @@ import * as T from "three";
 import { cabControls, coldly } from "./cabControls.js";
 import { engineSounds, strikesFor } from "./engineSound.js";
 import { MPH, psi, YARD } from "./engines.js";
+import { decimal, when } from "../time.js";
 import { handful } from "../machinery/firewood.js";
 import { gaugeRow, hands, make, panelRows } from "../machinery/hands.js";
 import { closeManual } from "../machinery/manual.js";
@@ -65,14 +66,14 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
   // From afar, or by a link, one waits until she has a cab. In the later years ready() makes it at once.
   // Whoever has walked on from the place where it was offered stays there.
   async function board(train, from) {
-    if (pose.photo || !town.here()) return;
+    if (pose.photo || !town.here() || train.gone) return;
     if (town.fetch && !train.model.cab) {
       awaited = train;
       await town.fetch(train, true);
       if (awaited !== train) return;
       awaited = null;
       if (from && hypot(pose.x - from[0], pose.y - from[1]) > STRAY) return;
-      if (!train.model.cab || pose.photo || !town.here()) return;
+      if (!train.model.cab || pose.photo || !town.here() || train.gone) return;
     }
     awaited = null;
     climb(train);
@@ -566,12 +567,13 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     release, // hands off, when the page loses the keyboard
     get aboard() { return aboard; },
     // Whether to draw at the lower resolution while she runs.
-    show: async (key) => { const train = town.find(key); if (train) await board(train); },
+    // A link to one that has gone from the line leads back to a day when she was there.
+    show: async (key) => { const train = town.find(key); if (train && !(train.gone && when.set(decimal(train.spec.day)) === false)) await board(train); },
     // A click on a train from the ground.
     pick(hit) {
       for (let o = hit?.object; o; o = o.parent) {
         const train = o.userData.train ?? town.hit?.(o);
-        if (train && town.list.includes(train)) { offer(train); return true; }
+        if (train && !train.gone && town.list.includes(train)) { offer(train); return true; }
       }
       return false;
     },
@@ -581,7 +583,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       town.look?.(pose.x, pose.y, dt);
       const here = town.here(), shown = here && !pose.photo;
       // The trains go with their year. Whoever rides one steps down first.
-      if (!here && aboard) leave();
+      if (aboard && (!here || aboard.gone)) leave();
       if (town.show(shown, !pose.photo)) steam.show(shown);
       if (!here) { calls.end(); return false; }
       if (!shown) { sounds(dt); return false; }
@@ -598,7 +600,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         creep(dt);
       }
       let moved = town.step(dt, clock), tool = false; // whether there is one in the hand
-      for (const t of town.list) if (t.aboard || t.man || t.loco.busy) hear(t);
+      for (const t of town.list) if (!t.gone && (t.aboard || t.man || t.loco.busy)) hear(t);
       const close = town.nearest(pose.x, pose.y);
       hearYard(aboard ?? close.train, town.take());
       town.approach?.(pose.zoom);
@@ -619,7 +621,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
         moved = true;
       }
       if (moved || steam.busy && now >= tick) {
-        const alive = town.list.filter((t) => t.model?.places && (t.aboard || t.loco.busy || lively && t === close.train));
+        const alive = town.list.filter((t) => t.model?.places && !t.gone && (t.aboard || t.loco.busy || lively && t === close.train));
         steam.update(alive, min(0.1, clock - prodded), viewer.camera);
         prodded = clock;
         moved = true;
@@ -635,7 +637,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       return moved;
     },
   };
-  function sounds(dt) { voices.update(town.list.filter((t) => t.model?.places), dt, clock); }
+  function sounds(dt) { voices.update(town.list.filter((t) => t.model?.places && !t.gone), dt, clock); }
   // What somebody on foot can do here: climb up, or work what is nearer than the engine.
   function atHand({ train, far }) {
     const hand = partner?.offer() ?? town.reach(pose.x, pose.y);

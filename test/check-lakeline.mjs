@@ -16,6 +16,7 @@ import { lineModel } from "../src/lakeline/lineModel.js";
 import { Guide, parts } from "../src/lakeline/lineGuide.js";
 import { thingsOf } from "../src/lakeline/lineThings.js";
 import { REACH } from "../src/machinery/grasp.js";
+import { CLOSED, decimal, when } from "../src/time.js";
 import { check, finish, near, notes } from "./kit/check.mjs";
 import "./kit/page.mjs";
 import { json } from "./kit/files.mjs";
@@ -317,6 +318,24 @@ await check("a loaded train that stops on the hill gets over it", () => {
   }
 });
 
+await check("the line closes on the day after the last coal", () => {
+  const scene = new THREE.Scene(), town = trains(scene, place, () => null), train = town.find("bode"), { loco } = train, [x, y] = loco.line.at(loco.s - 2);
+  const others = town.list.filter((t) => t !== train);
+  const at = (date) => { when.set(decimal(date)); const changed = town.show(true, true); return [train.model.group.visible, train.cars.every((c) => c.visible), town.fills(x, y), Number.isFinite((town.nearest(x, y), train.far)), !train.gone, changed]; };
+  assert.deepEqual(at("1877-10-18").slice(0, 5), [true, true, true, true, true]);
+  assert.deepEqual(at("1878-01-29"), [true, true, true, true, true, false], "the last coal still comes");
+  assert.deepEqual(at("1878-01-30"), [false, false, false, false, false, true]);
+  assert(others.every((t) => t.model.group.visible && !t.gone) && train.cars.every((c) => !c.visible), "the coal road at King Street goes on");
+  assert.notEqual(town.nearest(x, y).train, train);
+  Object.assign(loco.ctl, { throttle: 1, brake: 0 });
+  const was = loco.s;
+  for (let i = 0; i < 50; i++) town.step(0.05, i);
+  assert.equal(loco.s, was, "nothing of her runs on out of sight");
+  assert.deepEqual(at("1878-01-10").slice(0, 5), [true, true, true, true, true], "and before that day she is there again");
+  // The records of the tracks, the landing and the wharf say the same day.
+  const parts = json("data/chronology/waterfront.json"), wharf = json("data/chronology/named.json").S698;
+  for (const life of [parts["part:coal-railway-pike"], parts["part:lake-union-landing"], wharf]) assert(Math.abs(life.then[0].from - CLOSED) < 0.002);
+});
 await check("the account", () => {
   const all = { engineer: 1, fireman: 1, landing: 1, hoist: 1 }, tons = 6 * (600 / TON);
   assert.equal(wage({}), rates.always);

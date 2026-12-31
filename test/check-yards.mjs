@@ -8,6 +8,7 @@ import { randomSeries } from "../src/evening.js";
 import { Locomotive } from "../src/engines/locomotive.js";
 import { Yard } from "../src/engines/yard.js";
 import { Engineman } from "../src/lakeline/engineman.js";
+import { when } from "../src/time.js";
 import { check, finish, near, notes } from "./kit/check.mjs";
 import "./kit/page.mjs";
 import { json, meshes } from "./kit/files.mjs";
@@ -430,6 +431,7 @@ await check("two round trips with hired hands", () => {
 // ------------------------------------------------------------- The drawing
 
 await check("trains and yards are drawn where they are", async () => {
+  when.set(1877.8);
   const { trains } = await import("../src/engines/trains.js");
   const scene = new t.Scene(), town = trains(scene, place, () => null), train = town.find(spec.key), { yard, loco } = train;
   const inFront = () => { train.model.group.updateMatrixWorld(true); return new t.Vector3(length, 0, 0).applyMatrix4(train.model.group.matrixWorld); };

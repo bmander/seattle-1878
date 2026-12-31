@@ -123,12 +123,14 @@ export function lineModel(yard, works, metal) {
   small.push(...chutes.map((q) => q.rope), hookAt, ...pins.map((p) => p.at));
 
   const rides = new T.Vector3();
-  let tipped = 0, was = 0, rang = 0, wound = 0;
+  let tipped = 0, was = 0, rang = 0, wound = 0, shut = false;
   // What the world has of a place in the frame of the line.
   const at = ([u, l], z = 0) => { const [x, y, h] = main.at(u), a = main.heading(u, 1); return new T.Vector3(x - l * sin(a), h + z, -(y + l * cos(a))); };
   return {
     group, grabs, blocks: [], at, hot, metal,
     ring() { rang = 1; },
+    // The line is closed: no coal in the scow and the bin, and no rope at the brow.
+    close(on) { shut = on; },
     // The coupling that a pin of the pool stands for just now.
     link: (id) => pins[+id.slice(3)]?.link ?? null,
     shape: (id) => grabs.find((g) => g.name === id)?.userData.shape ?? null,
@@ -145,7 +147,8 @@ export function lineModel(yard, works, metal) {
         q.rope.position.y = -0.38 * q.now;
       });
       inBin.mesh.scale.y = max(0.02, landing.bin / BIN);
-      inBin.mesh.visible = landing.bin > 0.02;
+      inBin.mesh.visible = !shut && landing.bin > 0.02;
+      inScow.mesh.visible = hookAt.visible = !shut;
       inScow.mesh.scale.y = 0.12 + 0.88 * (landing.scow / SCOW);
       boom.rotation.y = AWAY + (OVER - AWAY) * t.over * t.over * (3 - 2 * t.over);
       const z = LOW + (HIGH - LOW) * t.high;

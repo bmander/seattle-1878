@@ -7,7 +7,8 @@ import { clearWreck, crew, elsewhere, wreckNote } from "../machinery/post.js";
 import { dragged } from "../lens.js";
 import { clamp } from "../maths.js";
 import { cabControls, coldly } from "../engines/cabControls.js";
-import { dayOf, decimal, when } from "../time.js";
+import { engines } from "../engines/engines.js";
+import { CLOSED, dayOf, decimal, when } from "../time.js";
 import { Engineman } from "./engineman.js";
 import { Account, rates } from "./lineAccount.js";
 import { accountBook, lineBook, people } from "./lineBook.js";
@@ -21,12 +22,13 @@ import { refusals, thingsOf, trades } from "./lineThings.js";
 // anything at either end, and rests while nobody is near.
 const { abs, atan2, cos, hypot, max, min, round, sin } = Math;
 const STORE = "sea1878.lake.v1";
-export const DAY = decimal("1877-10-18"); // when a link begins, a clear day in the last autumn of the line
+export const DAY = decimal(engines.find((e) => e.key === "bode").day); // when a link begins, a clear day in the last autumn of the line
 const MORNING = 8, DAYLIGHT = [6, 17]; // o'clock: when one comes to a cold boiler, unless it is day already
 const WARM = 30 * 60000; // milliseconds for which a page that has been closed keeps the steam
 const NEAR = 150, LOST = 20; // metres from the yards or the train within which the work goes on, and the seconds that one may be farther off
 const REST = 75; // seconds without anything done after which the clock for the wages stands
 const EYE = 1.67;
+const PARTING = 14; // seconds that the last word stays when the line closes over one's work
 // Who loses what one touches in the cab, if he is hired.
 const HIS = ["throttle", "reverse", "brake", "cocks", "sand"];
 
@@ -64,7 +66,9 @@ export function lineWorking({ viewer, terrain, pose, canvas, reducedMotion, api 
   const cab = () => railway.aboard === train;
   const eye = new T.Vector3(), eyes = () => eye.set(pose.x, pose.z + EYE, -pose.y);
   const middles = [40, 1850].map((u) => yard.tracks[0].at(u).slice());
-  const near = () => town.here() && (cab() || train.far < NEAR || middles.some(([x, y]) => hypot(pose.x - x, pose.y - y) < NEAR));
+  const runs = () => town.here() && !train.gone, ends = (far) => middles.some(([x, y]) => hypot(pose.x - x, pose.y - y) < far);
+  const shut = () => train.gone && when.now >= CLOSED; // and not only that she has not come yet
+  const near = () => runs() && (cab() || train.far < NEAR || ends(NEAR));
   const afoot = () => on && !cab() && !railway.aboard && !pose.photo;
   // What a crew has now. The fireman is the one of the engine.
   const crewNow = () => ({ ...crewed, fireman: loco.fireman });
@@ -210,7 +214,7 @@ export function lineWorking({ viewer, terrain, pose, canvas, reducedMotion, api 
   }
   const grips = grasp({
     viewer, canvas, find, use, pull, invalidate: api.invalidate,
-    model: () => (town.here() && !railway.aboard && !pose.photo && !hoist.broken && near() ? model : null),
+    model: () => (runs() && !railway.aboard && !pose.photo && !hoist.broken && near() ? model : null),
     look: (dx, dy) => api.rotate(...dragged(pose, dx, dy, canvas.clientHeight)),
     tell: (q, close) => [reading(q), close ? q.does + (q.kind === "slide" ? " Pull it up or down, or click for the next notch, and with Shift for the last." : "") : "Come closer."],
   });
@@ -393,8 +397,7 @@ export function lineWorking({ viewer, terrain, pose, canvas, reducedMotion, api 
     boards() {
       begin();
       seen = when.at;
-      // Nobody fires a boiler in the dark.
-      if (loco.firingUp && !loco.fire.lit && (when.hour < DAYLIGHT[0] || when.hour > DAYLIGHT[1])) when.to(dayOf(when.goal) + MORNING / 24);
+      dawn();
     },
     touch(id) { idle = 0; if (HIS.includes(id)) relieve("engineer"); },
     key(k) { return !!card?.key(k); },
@@ -403,13 +406,25 @@ export function lineWorking({ viewer, terrain, pose, canvas, reducedMotion, api 
     repair(what) { begin(); account.repair(what); return `It costs you ${money(rates[what])}.`; },
     // At either end one can begin with whatever comes next there.
     offer() {
-      if (on || !near() || !middles.some(([x, y]) => hypot(pose.x - x, pose.y - y) < 45)) return null;
+      if (shut() && ends(45)) return { far: 3, text: "Ask after the lake railway", act: () => "The line is closed. The last coal came over it on 29 January 1878, and the railroad to King Street takes its place. Go back to a day before that, and the engine stands on Pike Street again." };
+      if (on || !near() || !ends(45)) return null;
       return { far: 3, text: "Run the lake railway", act() { begin(); return "The line is yours. The card tells what comes next."; } };
     },
   };
 
-  if (cab()) begin();
-  let looked = 0;
+  // Nobody fires a boiler in the dark.
+  function dawn() {
+    if (loco.firingUp && !loco.fire.lit && (when.hour < DAYLIGHT[0] || when.hour > DAYLIGHT[1])) when.to(dayOf(when.goal) + MORNING / 24);
+  }
+  if (cab()) begin(), dawn();
+  let looked = 0, closed = false, parting = 0;
+  // The last coal has come over the lakes, and somebody was still at work.
+  function farewell() {
+    const { trains, tons, earned } = account;
+    end();
+    say(`The line is closed. The last coal came over it on 29 January 1878, and the railroad from the mine to King Street takes its place. ${trains ? `You brought ${tons.toFixed(1)} tons to the bunker${earned ? `, and ${money(earned)} went into your purse` : ""}.` : ""}`, PARTING);
+    parting = clock + PARTING;
+  }
   return {
     key,
     get aboard() { return afoot() && near(); },
@@ -432,12 +447,19 @@ export function lineWorking({ viewer, terrain, pose, canvas, reducedMotion, api 
       lead("whole");
     },
     step(dt, now) {
-      const here = town.here();
+      const here = runs();
       // The bin and the drum were there longer than the trains.
       if (model.group.visible !== works.group.visible) model.group.visible = works.group.visible;
-      if (!here) end();
-      if (!here || pose.photo) { if (on) unmark(); return false; }
       clock += dt;
+      if (!here) {
+        if (on && shut()) farewell(); else end();
+        if (parting && clock > parting) { parting = 0; hush(); }
+        // What is left of it stands still.
+        if (closed !== (closed = train.gone)) { model.close(closed); model.show(clock, 1, null); return true; }
+        return false;
+      }
+      if (closed) { closed = false; model.close(false); }
+      if (pose.photo) { if (on) unmark(); return false; }
       if (document.querySelector("dialog[open]")) return false;
       let moved = false;
       if (near() || train.far < 400) {
