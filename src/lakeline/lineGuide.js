@@ -97,7 +97,7 @@ export class Guide {
     if (!this.stoking) return null;
     if (hand === "fuel") return press("door", fire.lit ? "On to the fire with it" : "Lay the fire", "In at the fire door.", "");
     if (!ctl.door) return press("door", "Open the fire door", "Take hold of its handle.", fire.lit ? "The fire is low." : "");
-    return press("fuel", fire.lit ? "Fetch more wood" : "Fetch some wood", `It lies behind you, at the gate of the bunker. Take an armful, ${times(count)}.`, fire.lit ? "What was there has burnt down." : "She burns wood, as nearly every engine here does.");
+    return press("fuel", fire.lit ? "Fetch more wood" : "Fetch some wood", `It lies behind you, in the box at the back of the cab. Take an armful, ${times(count)}.`, fire.lit ? "What was there has burnt down." : "She burns wood, as nearly every engine here does.");
   }
   // The fire and the water while she works, for whoever has no fireman. In a hurry only what cannot wait,
   // and before the hill with the coal a full fire.

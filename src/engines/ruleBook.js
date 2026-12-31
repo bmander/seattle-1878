@@ -53,9 +53,9 @@ const roster = "http://www.pacificng.com/template.php?page=roads%2Fwa%2Fsct%2Fro
 const books = {
   bode: {
     company: "Seattle Coal &amp; Transportation Company",
-    about: `<p>A small six-wheeled engine for hills. All her weight, about ten tons, stands on the driving wheels. Her water rides in a <em>saddle tank</em> over the boiler, and she burns cordwood. The balloon stack is there to catch the sparks.</p>`,
+    about: `<p>A small six-wheeled engine for hills. All her weight, about ten tons, stands on the driving wheels. Her water rides in a <em>saddle tank</em> over the boiler, and she burns cordwood. The wide top of her stack is there to catch the sparks. The floor of the cab lies low behind the boiler, and one comes in from the back.</p>`,
     start: ({ ahead }) => [
-      `<strong>If she is cold,</strong> open the damper and the fire door. Lay five armfuls of wood from the bunker behind you, and hold a match to them. The tin is on the shelf under the door. Shut the door. Steam wants about two hours, and the glass with the hours lets them go by.`,
+      `<strong>If she is cold,</strong> open the damper and the fire door. Lay five armfuls of wood from the box behind you, and hold a match to them. The tin is on the shelf under the door. Shut the door. Steam wants about two hours, and the glass with the hours lets them go by.`,
       `Look at the gauge and the glass. You want 80 pounds or better and half a glass of water.`,
       `Set the bell ringing. Look along the track.`,
       `Johnson bar full forward. Open the cylinder cocks.`,
@@ -71,7 +71,7 @@ const books = {
     stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 she gains speed against all their brakes, and the faster with empty cars, which hold less. Use your own lever as well. The two together stop her from 10 miles an hour there in about ${hill(-0.05)}.</p>`,
     ends: ({ ahead, yard }) => `<p><strong>The first switch on Pike Street</strong> is ${yards(ahead(yard.pike.loop[0]))} behind where she starts, and the head of the incline some eighty yards beyond it. Come along Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
     fire: `<p>Open the door, put on an armful, and shut it. Running easy she wants <strong>one armful about every two and a half minutes</strong>. Wood catches in seconds and is gone as fast. Four armfuls at once will choke her, and the gauge drops. Leave the door open for three minutes at work and you lose 30 pounds.</p>`,
-    water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from the crossheads: right and left, each with a wheel beside the boiler. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives about three times what she uses. With both on, watch that you do not overfill.</p>`,
+    water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from an axle between the frames: right and left, each with a wheel beside the boiler. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives about three times what she uses. With both on, watch that you do not overfill.</p>`,
     glass: `Climbing at 1 in 16 it shows a fifth of a glass <em>more</em> than she has, and going down as much less.`,
     empty: "With no feed at an easy run, half a glass lasts about twenty minutes, and the plug goes about ten minutes after that.",
     road: ({ ahead, limit, yard }) => `
@@ -98,8 +98,8 @@ const books = {
       <p><strong>On Pike Street</strong> push the loaded cars back over the table to the head of the incline, pull the pin and draw off. Climb down, hook the rope to them, and let them down to the bunker with the brake of the drum. There ring the bell. When the coal is out, steam winds them up. A hired hoistman does all of that alone. Then couple on and go.</p>
       <p><strong>At Lake Union</strong> the bin stands over the line between the switches. It has six chutes over ${feet(yard.lake.stage[1] - yard.lake.stage[0])} of track, one for each car. Climb down and pull the rope of each, and pull it again when the car is full. The derrick beside it fills the bin out of the scow. A hired gang does all of that while you turn the engine.</p>
       <p><strong>Some of the cars.</strong> Any pin comes out, so you can leave as many as you like. If a hill is too much for six, take three and come back for the rest.</p>`,
-    known: `<p>The <em>Geo. C. Bode</em> was Baldwin’s No. 3603 of May 1874, an 0-6-0 tank engine with cylinders of 8 by 12 inches and 30 inch drivers. ${link(roster, "Roster of the Seattle Coal &amp; Transportation Co.")} The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-3-geo-c-bode-at-seattle-washington-in-1874", "a photograph of her")}.</p>`,
-    guess: "That her tank was a saddle tank, her weight, the wood fire, the 400 gallon tank, her two pumps and the hand lever brake are our estimates. No source we found shows a yard at either end, or tells how the engine was turned, how the cars were filled at the lake, or what let them down the incline. The switches, both turntables, the bin and the rope are our guess at how the work could have been done. The last coal came over this road on January 29, 1878, and from the next day on she is not here. We have not found when she went to the new railroad. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
+    known: `<p>The <em>Geo. C. Bode</em> was Baldwin’s No. 3603 of May 1874, an 0-6-0 tank engine with cylinders of 8 by 12 inches and 30 inch drivers. ${link(roster, "Roster of the Seattle Coal &amp; Transportation Co.")} The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-3-geo-c-bode-at-seattle-washington-in-1874", "a photograph of her right side")} when she was new. She is drawn after it: the tank with the name of the company, the cab with its almost flat roof, both domes, the stack, the guards over the wheels and the rods.</p>`,
+    guess: "Her weight, the wood fire, the 400 gallons in her tank, her two pumps and the hand lever brake are our estimates. The photograph is black and white and shows neither her left side nor her back, so her colors, the inside of the cab with its low floor, the box of wood and the way in from behind are guesses too. It shows no headlamp, and she has none here. No source we found shows a yard at either end, or tells how the engine was turned, how the cars were filled at the lake, or what let them down the incline. The switches, both turntables, the bin and the rope are our guess at how the work could have been done. The last coal came over this road on January 29, 1878, and from the next day on she is not here. We have not found when she went to the new railroad. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
   },
   denny: {
     company: "Seattle &amp; Walla Walla Railroad Company",
@@ -252,7 +252,7 @@ const box = (kind, [s0, s1], [l0, l1], [z0, z1]) =>
   shape(kind, [[s0, l0, z0], [s0, l1, z0], [s0, l1, z1], [s0, l0, z1]]);
 
 function cabDrawing(spec, numbers) {
-  const { floor, half: W, boiler: [axis, R] } = spec.look, C = axis - floor, Rb = R + 0.05, front = 0.42, eaves = 2.02, ridge = 2.26;
+  const { floor, half: W, boiler: [axis, R] } = spec.look, C = axis - floor, Rb = R + 0.05, { rise, sash, lights, near = 0.17, table } = spec.look, front = 0.42, eaves = 2.02, ridge = rise ? eaves + rise : 2.26;
   const out = [], spots = {};
   const add = (...parts) => out.push(...parts);
   // Where a callout points, and where its number stands, in units of the drawing.
@@ -264,8 +264,8 @@ function cabDrawing(spec, numbers) {
   for (const s of [-0.2, -0.85, -1.4]) add(shape("fine", roof(s), false));
   for (const side of [-1, 1]) {
     add(shape("line", [[front, side * W, 0], [-1.9, side * W, 0]], false), shape("line", [[front, side * W, eaves], [-1.9, side * W, eaves]], false));
-    for (const [a, b] of spec.look.windows.filter(([, b]) => b > (spec.look.door?.[1] ?? 0))) add(shape("glass", arched(a - spec.look.back, b - spec.look.back, 1.0, 1.9, 0.07).map(([s, z]) => [s, side * W, z])));
-    add(shape("glass", arched(...[side * 0.17, side * (W - 0.14)].sort((x, y) => x - y), 1.26, 1.86, 0.06).map(([l, z]) => [front, l, z])));
+    for (const [a, b] of spec.look.windows.filter(([, b]) => b > (spec.look.door?.[1] ?? 0))) add(shape("glass", arched(a - spec.look.back, b - spec.look.back, 1.0, sash ?? 1.9, sash ? 0.003 : 0.07).map(([s, z]) => [s, side * W, z])));
+    for (const [a, b, z] of lights ?? [[0.17, W - 0.14, 1.26]]) add(shape("glass", arched(...[side * a, side * b].sort((x, y) => x - y), z, sash ?? 1.86, sash ? 0.003 : 0.06).map(([l, z]) => [front, l, z])));
   }
   for (let i = -4; i <= 4; i++) add(shape("fine", [[0, i * 0.23, 0], [-1.9, i * 0.23, 0]], false));
 
@@ -339,7 +339,7 @@ function cabDrawing(spec, numbers) {
   spot("damper", [-0.2, low - 0.01, 0.2], 30, 20);
 
   // Johnson bar in its notched quadrant.
-  const bar = -(W - 0.17), foot = 0.02, turn = (a, q, l = bar) => [-0.16 + q * sin(a), l, foot + q * cos(a)];
+  const bar = -(W - near), foot = 0.02, turn = (a, q, l = bar) => [-0.16 + q * sin(a), l, foot + q * cos(a)];
   for (const x of [-0.028, 0.028]) add(shape("line", Array.from({ length: 13 }, (_, i) => turn(-0.41 + (i * 0.82) / 12, 0.6, bar + x)), false));
   add(`<path class="line" d="${Array.from({ length: 15 }, (_, i) => path([turn(-0.4 + (i * 0.8) / 14, 0.6), turn(-0.4 + (i * 0.8) / 14, 0.635)])).join("")}"/>`);
   for (const a of [-0.41, 0.41]) add(shape("line", [turn(a, 0.6), [-0.16 + a * 0.5, bar, 0]], false));
@@ -348,7 +348,7 @@ function cabDrawing(spec, numbers) {
   spot("reverse", [...turn(lean, 1.02)], 28, -26);
 
   // Brake at the far left.
-  const hand = [-0.16, W - 0.17];
+  const hand = [-0.16, W - near];
   if (spec.lever) {
     add(shape("steel", [[...hand, 0.02], [hand[0], hand[1] - 0.022, 0.02], [hand[0], hand[1] - 0.022, 0.9], [...hand, 0.9]]), shape("wood", [[hand[0], hand[1] + 0.012, 0.9], [hand[0], hand[1] - 0.034, 0.9], [hand[0], hand[1] - 0.032, 1.12], [hand[0], hand[1] + 0.01, 1.12]]));
     spot("brake", [hand[0], hand[1], 1.08], -30, -24);
@@ -361,12 +361,12 @@ function cabDrawing(spec, numbers) {
 
   // The seat of the engineer, the table and this book.
   add(box("wood", [-0.88, -0.52], [-W + 0.04, -W + 0.36], [0, 0.5]));
-  const t0 = -1.02, t1 = -0.52, l0 = W - 0.52, l1 = W - 0.05, top = 0.84;
+  const [t0, t1] = table ? table.slice(0, 2).map((s) => s - spec.look.back) : [-1.02, -0.52], l0 = table?.[2] ?? W - 0.52, l1 = W - 0.05, top = 0.84;
   for (const s of [t1 - 0.05, t0 + 0.05]) add(shape("wood", [[s, l0 + 0.03, 0], [s, l0 + 0.08, 0], [s, l0 + 0.08, top], [s, l0 + 0.03, top]]));
   add(box("wood", [t0, t1], [l0, l1], [top - 0.07, top]));
-  const page = (x, y) => { const a = -0.22; return [-0.8 + y * cos(a) + x * sin(a), W - 0.31 - x * cos(a) + y * sin(a), top + 0.02]; };
+  const page = (x, y) => { const a = -0.22; return [(t0 + t1) / 2 - 0.03 + y * cos(a) + x * sin(a), (l0 + l1) / 2 - 0.025 - x * cos(a) + y * sin(a), top + 0.02]; };
   add(shape("book", [page(-0.09, -0.12), page(0.09, -0.12), page(0.09, 0.12), page(-0.09, 0.12)]), shape("gilt", [page(-0.07, -0.1), page(0.07, -0.1), page(0.07, 0.1), page(-0.07, 0.1)]));
-  spot("manual", [-0.92, W - 0.33, top], 30, 34);
+  spot("manual", [(t0 + t1) / 2 - 0.15, (l0 + l1) / 2 - 0.045, top], 30, 34);
 
   // Cords along the ceiling.
   for (const [id, l] of [["whistle", -0.4], ["bell", 0.4]]) {
