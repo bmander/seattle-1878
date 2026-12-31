@@ -1,0 +1,8 @@
+{"note": "The hour holds, the days do not: how steep the ground is decides the height of the sun. The three posts are of one fence, so level says that they are equally high. The pole of the first run is left out, for it is not of that height.",
+ "gnomon": [],
+ "level": {"posts": 1.0},
+ "piece": [1000, 480, 2000, 860],
+ "posts": [{"foot": [1352, 624], "top": [1352, 540], "wide": 0.1}, {"foot": [1495, 650], "top": [1495, 541], "wide": 0.1}, {"foot": [1868, 727], "top": [1868, 571], "wide": 0.1}],
+ "rails": [{"from": 0, "to": 1, "wide": 0.09}, {"from": 1, "to": 2, "wide": 0.09}],
+ "shade": [{"on": "ground", "at": [[1310, 638], [1352, 651]]}, {"on": "ground", "at": [[1360, 654], [1470, 675]]}, {"on": "ground", "at": [[1520, 689], [1610, 709]]}, {"on": "ground", "at": [[1690, 728], [1790, 750]]}, {"on": "ground", "at": [[1885, 768], [1975, 791]]}, {"on": "ground", "at": [[1805, 745], [1850, 733]]}],
+ "sun": [{"on": "ground", "at": [[1360, 678], [1470, 700]]}, {"on": "ground", "at": [[1520, 712], [1610, 735]]}, {"on": "ground", "at": [[1690, 752], [1790, 774]]}, {"on": "ground", "at": [[1410, 652], [1470, 664]]}, {"on": "ground", "at": [[1530, 680], [1600, 697]]}, {"on": "ground", "at": [[1690, 712], [1780, 732]]}, {"on": "ground", "at": [[1890, 752], [1970, 772]]}]}
