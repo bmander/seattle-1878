@@ -5,7 +5,6 @@
 import * as T from "three";
 import { MOON_SIZE, light } from "./daylight.js";
 import { smooth } from "./maths.js";
-import { stretch } from "./townFirst.js";
 
 const { abs, exp, log, max, min, sign, sqrt } = Math;
 
@@ -59,16 +58,15 @@ export const iris = {
 // is free. The graphics card answers some pictures later, so that nobody waits for it.
 export function lookout(whole) {
   const spot = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }), told = new Uint8Array(4), pass = new T.Scene();
-  const own = { depths: { value: null }, at: { value: new T.Vector4() }, stretch }, screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const own = { depths: { value: null }, at: { value: new T.Vector4() } }, screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mesh = whole(own, `
 uniform highp sampler2D depths;
 uniform vec4 at;
-uniform float stretch;
 void main(){
  float free=0.;
  for(int i=0;i<16;i++){
   float r=sqrt((float(i)+.5)/16.),turn=float(i)*2.39996;
-  free+=step(.9999999,texture2D(depths,clamp(at.xy+at.zw*r*vec2(cos(turn),sin(turn)),0.,1.)).r*stretch);
+  free+=step(.9999999,texture2D(depths,clamp(at.xy+at.zw*r*vec2(cos(turn),sin(turn)),0.,1.)).r);
  }
  gl_FragColor=vec4(free/16.);
 }`);

@@ -3,8 +3,6 @@
 // is unpacked the card has made most of its programs.
 import * as T from "three";
 import { refusals } from "./refusals.js";
-import { on } from "./switches.js";
-import { surfaceOf } from "./townFirst.js";
 
 const SHORT = 12, OFTEN = 5; // milliseconds: for one round of questions, and until the next
 const LOAD = 3e6, ROUNDS = 4; // bytes of corners that go to the card in one round, and milliseconds
@@ -23,7 +21,11 @@ export function easel(canvas, lowPower) {
   const gl = renderer.getContext(), gpu = gl.getExtension("WEBGL_debug_renderer_info");
   const software = !!gpu && /swiftshader|llvmpipe/i.test(gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL));
   const parallel = gl.getExtension("KHR_parallel_shader_compile"), camera = new T.PerspectiveCamera();
-  const surface = () => surfaceOf(software ? 0 : Math.min(4, renderer.capabilities.maxSamples), on("order"));
+  const surface = () => {
+    const made = new T.WebGLRenderTarget(1, 1, { samples: software ? 0 : Math.min(4, renderer.capabilities.maxSamples) });
+    made.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
+    return made;
+  };
   // The one of the walk changes its size, and a shader that reads its depths before the next
   // picture is on it would leave it broken. So what is drawn ahead goes on one like it.
   const target = surface(), trial = surface();

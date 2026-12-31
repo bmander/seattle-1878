@@ -14,7 +14,6 @@ import { clearing, early, trench } from "./clearing.js";
 import { iris, lookout } from "./iris.js";
 import { light } from "./daylight.js";
 import { depthFirst } from "./depthFirst.js";
-import { stretch, surfaceOf, townFirst } from "./townFirst.js";
 import { easel } from "./easel.js";
 import * as T from "three";
 import { cast, vertex, fragment, finish } from "./shaders.js";
@@ -27,7 +26,7 @@ import { sunTrail } from "./sunTrail.js";
 import { when } from "./time.js";
 import { sea, tide as water } from "./tide.js";
 import { afloat, launch } from "./afloat.js";
-import { off, on } from "./switches.js";
+import { off } from "./switches.js";
 
 export const world = ([x, y, z]) => new T.Vector3(x, z, -y);
 function batch(pos, attrs, indices, material, owners, ball) {
@@ -366,7 +365,6 @@ export function* paint(canvas) {
     daylight: sunTrail.uniforms.daylight,
     ...iris.uniforms,
     sceneDepth: { value: target.depthTexture },
-    stretch,
     invProjection: { value: new T.Matrix4() },
     shadeContacts: { value: true },
     pixel: { value: new T.Vector2() },
@@ -401,7 +399,7 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   material.uniforms.palette.value.forEach((colour, i) => colour.set(...(meta.palette[i]?.slice(1) || [0, 0, 0])));
   yield;
   const mirror = new T.PerspectiveCamera();
-  const tide = surfaceOf(0, on("order"));
+  const tide = new T.WebGLRenderTarget(1, 1);
   material.uniforms.roads.value = roadStrips(roads, renderer);
   yield;
   decode(campus, meta, scene, material, city.campusOwners);
@@ -446,22 +444,11 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
   // Changes with whatever may cast a shadow: the tiles, the later town and the date.
   const standingNow = () => scene.children.reduce((sum, m) => sum + (m.visible ? m.id * 7 + m.children.length : 0), 0) + ":" + when.now + ":" + season.uniforms.season.value.y;
   let shared = false;
-  const near = on("order") ? townFirst(renderer, scene) : null;
-  if (near) send(near.looks);
-  function renderWorld(eye, read = true) {
-    stretch.value = 1;
-    // With one range of depth the woods stand before the town, and little of them is hidden.
-    if (near && !shared) {
-      stretch.value = near.stretch;
-      // The mirror of the bay is too small to gain by depths that go first.
-      near(eye, (eye) => landscape(renderer, eye, false), eye === camera && depths ? (eye) => depths(renderer, eye) : null, { blend: off("samples"), read });
-      return;
-    }
+  function renderWorld(eye) {
     // Three.js blends the samples of the edges at the end of every pass. Only the last needs it.
     const surface = renderer.getRenderTarget(), { samples } = surface;
     if (!off("samples")) surface.samples = 0;
     landscape(renderer, eye, shared);
-    if (!shared) renderer.clearDepth();
     renderer.autoClear = false;
     // The mirror of the bay is too small to gain by it.
     if (eye === camera) depths?.(renderer, eye);
@@ -469,7 +456,8 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
     renderer.render(scene, eye);
     renderer.autoClear = true;
   }
-  const motionTarget = surfaceOf(0, !!near);
+  const motionTarget = new T.WebGLRenderTarget(1, 1);
+  motionTarget.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const watch = lookout(whole);
   send([watch.mesh], { wait: true });
@@ -602,14 +590,13 @@ export function* createViewer(canvas, painted, campus, shore, ranges, probe, roa
       u.seaPass.value = -1;
       renderer.setRenderTarget(tide);
       renderer.setClearColor(air);
-      renderWorld(mirror, false);
+      renderWorld(mirror);
       u.reflection.value = tide.texture;
       u.seaPass.value = 1;
     }
     renderer.setRenderTarget(surface);
     renderer.setClearColor(air);
-    // In motion only the iris asks for depths. Rain and snow fall nearer than the hills.
-    renderWorld(camera, !moving || light.night.value > 0);
+    renderWorld(camera);
     if (!flight && !pose.photo) pose.glass?.veil?.(renderer, camera);
     uniforms.amount.value = pose.photo ? 0 : effect;
     show();

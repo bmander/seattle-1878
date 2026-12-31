@@ -66,16 +66,10 @@ async function shoot(folder, queries) {
       const { picture, ...row } = await page.evaluate(() => {
         const { viewer: v, pose, cameras } = study, R = v.renderer, render = R.render, passes = [];
         R.info.autoReset = false;
-        R.info.reset();
-        // The landscape is drawn in the middle of the town, see src/townFirst.js. Each pass counts its own.
-        let inner = { calls: 0, triangles: 0 };
         R.render = (scene, camera) => {
-          const { calls: c, triangles: d } = R.info.render, outer = inner;
-          inner = { calls: 0, triangles: 0 };
+          R.info.reset();
           render.call(R, scene, camera);
-          const all = { calls: R.info.render.calls - c, triangles: R.info.render.triangles - d }, t = R.getRenderTarget();
-          const calls = all.calls - inner.calls, triangles = all.triangles - inner.triangles;
-          inner = { calls: outer.calls + all.calls, triangles: outer.triangles + all.triangles };
+          const { calls, triangles } = R.info.render, t = R.getRenderTarget();
           passes.push({ scene: scene === v.scene ? "town" : scene === v.far ? "far" : "other", calls, triangles, size: t ? `${t.width}x${t.height}` : "canvas" });
         };
         study.draw(pose, 0, false, null, cameras);

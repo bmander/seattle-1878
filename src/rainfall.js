@@ -5,7 +5,6 @@
 import * as T from "three";
 import { light } from "./daylight.js";
 import { randomSeries } from "./evening.js";
-import { stretch } from "./townFirst.js";
 
 const DROPS = 7000, WIDE = 26, HIGH = 13;
 
@@ -19,7 +18,7 @@ export function rainfall(roof, pixel) {
   const uniforms = {
     falling: light.falling, flakes: light.flakes, skyLow: light.skyLow,
     roof: roof.map, toRoof: roof.into,
-    time: { value: 0 }, depths: { value: null }, stretch, pixel,
+    time: { value: 0 }, depths: { value: null }, pixel,
   };
   const mesh = new T.Mesh(g, new T.ShaderMaterial({
     uniforms, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide,
@@ -59,13 +58,12 @@ void main(){
 }`,
     fragmentShader: `
 uniform sampler2D depths;
-uniform float stretch;
 uniform vec2 pixel;
 uniform vec3 skyLow;
 varying vec2 st;
 varying float snow,clear;
 void main(){
-  if(gl_FragCoord.z>texture2D(depths,gl_FragCoord.xy*pixel).r*stretch)discard;
+  if(gl_FragCoord.z>texture2D(depths,gl_FragCoord.xy*pixel).r)discard;
   float a=snow>.5?.92*smoothstep(1.,.45,length(vec2(st.x,st.y*2.-1.))):.48*(1.-st.x*st.x)*smoothstep(0.,.3,st.y)*smoothstep(1.,.6,st.y);
   gl_FragColor=vec4(min(skyLow*mix(1.12,1.3,snow)+.03,1.),a*clear);
 }`,
