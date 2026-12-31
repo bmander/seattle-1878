@@ -64,10 +64,11 @@ function lakeTrain(scene, all, material, place, height, spec) {
     return car;
   });
   yard.reset(loco);
+  if (spec.cold) loco.chill();
   const works = yardModel(yard, material);
   // Not among the trains, since the tracks were there longer than these.
   scene.add(works.group);
-  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
+  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, man: null, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works };
   train.model.group.userData.train = train;
   all.add(train.model.group);
   let fine = null, fineHeap = null, clock = 0;
@@ -124,9 +125,10 @@ function lakeTrain(scene, all, material, place, height, spec) {
   put();
   return {
     list: [train], put, bounds,
-    // Back to where she stood at first.
+    // Made good on the spot where she stands.
     restart(_, time) {
-      loco.reset();
+      loco.mend();
+      yard.relay();
       put(train, time);
       works.show(time, 1);
     },
@@ -168,7 +170,9 @@ function lakeTrain(scene, all, material, place, height, spec) {
       let moved = yard.step(dt);
       if (works.show(time, dt)) moved = true;
       clock -= dt;
-      if (train.aboard || loco.busy) {
+      // A hired engineer, see src/lakeline/engineman.js. He touches nothing before there is steam.
+      if (!loco.firingUp) train.man?.step(dt);
+      if (train.aboard || train.man || loco.busy) {
         if (clock <= 0) {
           clock = 0.4;
           bounds();
@@ -176,6 +180,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
           train.trestle = !Number.isFinite(ground) || ground < z - 1.3 ? 1 : 0;
         }
         loco.step(dt);
+        if (train.man && !train.aboard) loco.supply(dt);
         moved = true;
       }
       if (moved) put(train, time, dt);

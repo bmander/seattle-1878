@@ -55,50 +55,51 @@ const books = {
     company: "Seattle Coal &amp; Transportation Company",
     about: `<p>A small six-wheeled engine for hills. All her weight, about ten tons, stands on the driving wheels. Her water rides in a <em>saddle tank</em> over the boiler, and she burns cordwood. The balloon stack is there to catch the sparks.</p>`,
     start: ({ ahead }) => [
-      `Look at the gauge and the glass. You want 115 pounds or better and half a glass of water.`,
-      `Set the bell ringing, ${kbd("N")}. Look along the track.`,
-      `Johnson bar full forward, ${kbd("→")}. Open the cylinder cocks, ${kbd("C")}.`,
-      `Whistle two short, ${kbd("Space")} ${kbd("Space")}, or ${kbd("2")} does it for you. That is <em>off brakes</em>. The brakemen need some six seconds to let go.`,
-      `Ease off your own brake lever, ${kbd("V")}. She stands on a slight fall, and will not stir until you give her steam.`,
-      `Open the throttle a little, ${kbd("↑")}. Water spits from the cocks, then the steam blows white and dry.`,
-      `When she has gone ten or twelve yards, shut the cocks, ${kbd("C")}. If you hear knocking, open them again at once.`,
-      `Now give her half throttle. A steep little hump lies ${yards(ahead(1301))} ahead of where she stands.`,
-      `On easy track bring the bar back toward the middle, ${kbd("←")}, as she gathers speed. But put it well forward again before the climb. Read <em>The road ahead</em>.`,
+      `<strong>If she is cold,</strong> open the damper and the fire door. Lay five armfuls of wood from the bunker behind you, and hold a match to them. The tin is on the shelf under the door. Shut the door. Steam wants about two hours, and the glass with the hours lets them go by.`,
+      `Look at the gauge and the glass. You want 80 pounds or better and half a glass of water.`,
+      `Set the bell ringing. Look along the track.`,
+      `Johnson bar full forward. Open the cylinder cocks.`,
+      `Whistle two short, with two quick pulls at the cord. That is <em>off brakes</em>. The brakemen need some six seconds to let go.`,
+      `Ease off your own brake lever. She stands almost level, and will not stir until you give her steam.`,
+      `Open the throttle a little. Water spits from the cocks, then the steam blows white and dry.`,
+      `When she has gone ten or twelve yards, shut the cocks. If you hear knocking, open them again at once.`,
+      `Now give her a quarter of the throttle. It is easy as far as Fifth, and there, ${yards(ahead(1590))} ahead, the road falls away.`,
+      `On easy track bring the bar back toward the middle, as she gathers speed. But put it well forward again before a climb. Read <em>The road ahead</em>.`,
     ],
-    slip: `<p><strong>Slipping.</strong> All her weight is on the drivers, and on dry rail she holds. But the climb to Fifth lies under the firs, and the dew makes it slippery. If she comes down to a crawl there with the throttle wide, she spins. <strong>Sand the climb</strong>, ${kbd("G")}, from its foot to the top. If she slips all the same, ease the throttle until the wheels bite. The sand lasts about seven minutes of running, so shut it off on the other side.</p>`,
+    slip: `<p><strong>Slipping.</strong> All her weight is on the drivers, and on dry rail she holds. But the climb to Fifth lies under the firs, and the dew makes it slippery. If she comes down to a crawl there with the throttle wide, she spins. <strong>Sand the climb</strong>, from its foot to the top. If she slips all the same, ease the throttle until the wheels bite. The sand lasts about seven minutes of running, so shut it off on the other side.</p>`,
     cutoff: `On the level, ten minutes of full throttle with the bar in the corner brings her down to about 75 pounds. With the bar a third of the way forward she runs a little faster and keeps better than 120.`,
-    stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 she gains speed against all their brakes, and the faster with empty cars, which hold less. Use your own lever as well, ${kbd("B")}. The two together stop her from 10 miles an hour there in about ${hill(-0.05)}.</p>`,
-    ends: ({ ahead, yard }) => `<p><strong>The first switch on Pike Street</strong> is ${yards(ahead(yard.pike.loop[0]))} ahead of where she starts, and the head of the incline a hundred yards beyond it. Come down Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
-    fire: `<p>Open the door, ${kbd("O")}, put on an armful, ${kbd("F")}, and shut it. Running easy she wants <strong>one armful about every two and a half minutes</strong>. Wood catches in seconds and is gone as fast. Four armfuls at once will choke her, and the gauge drops. Leave the door open for three minutes at work and you lose 30 pounds.</p>`,
-    water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from the crossheads: right ${kbd("I")}, left ${kbd("J")}. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives about three times what she uses. With both on, watch that you do not overfill.</p>`,
+    stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Where the road drops 1 in 20 she gains speed against all their brakes, and the faster with empty cars, which hold less. Use your own lever as well. The two together stop her from 10 miles an hour there in about ${hill(-0.05)}.</p>`,
+    ends: ({ ahead, yard }) => `<p><strong>The first switch on Pike Street</strong> is ${yards(ahead(yard.pike.loop[0]))} behind where she starts, and the head of the incline some eighty yards beyond it. Come along Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
+    fire: `<p>Open the door, put on an armful, and shut it. Running easy she wants <strong>one armful about every two and a half minutes</strong>. Wood catches in seconds and is gone as fast. Four armfuls at once will choke her, and the gauge drops. Leave the door open for three minutes at work and you lose 30 pounds.</p>`,
+    water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from the crossheads: right and left, each with a wheel beside the boiler. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives about three times what she uses. With both on, watch that you do not overfill.</p>`,
     glass: `Climbing at 1 in 16 it shows a fifth of a glass <em>more</em> than she has, and going down as much less.`,
     empty: "With no feed at an easy run, half a glass lasts about twenty minutes, and the plug goes about ten minutes after that.",
     road: ({ ahead, limit, yard }) => `
-      <p>The hardest road of the three. You take six cars of coal up to Fifth and down Pike Street to the head of the incline, and bring the empty cars back to Lake Union. The whole round takes some twenty minutes. What to do in the yards is on the next page.</p>
-      <ul><li><strong>The hump</strong>, ${yards(ahead(1301))} ahead. Short and steep. Half throttle.</li>
-      <li><strong>The dip</strong> behind it. Let her run. Bar well forward, throttle wide open.</li>
-      <li><strong>The climb to Fifth</strong> begins ${yards(ahead(1476))} ahead, a hundred yards of about 1 in 14 with a curve at the top. She cannot pull six loaded cars up it from a stand. <strong>She has to run at it.</strong> Be doing 20 miles an hour at the foot, with the throttle wide open and sand on the rail, ${kbd("G")}, and keep it so. At 17 she stalls near the top, and at half throttle too. Done right, she comes over at a walk.</li>
-      <li><strong>Pike Street.</strong> Shut off, and drift down to the first switch.</li></ul>
-      <p>If she stalls, throttle shut and brakes on, both yours and theirs. Then let her back down gently until you stand just past the hump, about ${yards(ahead(1339))} ahead of where you began, and take the run again from there.</p>
-      <p><strong>To Lake Union</strong> it is ${yards(yard.pike.loop[0] - yard.lake.loop[1])} from switch to switch, and from Fifth nearly all downhill. The last two hundred yards fall 1 in 20 to the landing. Left to herself she runs away.</p>
-      <p><strong>From Lake Union</strong> that same hill meets her cold. It begins at the shore, right where the loaded cars start. Bar in the corner, throttle wide open, sand, and do not touch either of them until the grade eases, some ${yards(170)} on. If she stalls, back down to the landing and try again.</p>
+      <p>The hardest road of the three. You take six empty cars from Pike Street over Fifth and down to Lake Union, fill them, and bring the coal back over the hill to the head of the incline. The whole round takes some twenty-five minutes. What to do in the yards is on the next page.</p>
+      <p><strong>Out to Lake Union</strong> it is ${yards(yard.pike.loop[0] - yard.lake.loop[1])} from switch to switch, and the empties are light.</p>
+      <ul><li><strong>The fall behind Fifth</strong> begins ${yards(ahead(1590))} ahead with a curve at the top, a hundred yards of about 1 in 14. Shut off before it, and hold her with your own brake.</li>
+      <li><strong>The dip and the hump</strong> behind it. Half throttle takes the empties over.</li>
+      <li><strong>The long fall</strong> from there, half a mile of about 1 in 28. Left to herself she runs away.</li>
+      <li><strong>The landing.</strong> After an easy stretch the last two hundred yards fall 1 in 20 to the first switch. Come down them at a walk.</li></ul>
+      <p><strong>Home with the coal</strong> that same hill meets her cold. It begins at the shore, right where the loaded cars start. Bar in the corner, throttle wide open, sand, and do not touch either of them until the grade eases, some ${yards(170)} on. If she stalls, back down to the landing and try again.</p>
+      <p><strong>The climb to Fifth</strong> is the worst of it, just past the dip. She cannot pull six loaded cars up it from a stand. <strong>She has to run at it.</strong> Be doing 20 miles an hour at the foot, with the throttle wide open and sand on the rail, and keep it so. At 17 she stalls near the top, and at half throttle too. Done right, she comes over at a walk. If she stalls, throttle shut and brakes on, both yours and theirs. Then let her back down gently until she stands just past the hump, and take the run again from there. After Fifth shut off, and drift to the first switch.</p>
       <p>The sharpest curve is at Fifth. She would leave the rails there at about ${round(limit.mph)} miles an hour.</p>`,
     stalls: ["She stalls on the climb to Fifth", "Too little speed at the foot, or the throttle not wide open.", "Brakes on. Back down to the hump and take the run again, wide open from the start."],
-    slipRow: ["The wheels spin and the stack roars", "The drivers have slipped, most likely on the wet climb to Fifth.", `Ease the throttle and sand, ${kbd("G")}.`],
+    slipRow: ["The wheels spin and the stack roars", "The drivers have slipped, most likely on the wet climb to Fifth.", `Ease the throttle and sand.`],
     knock: "Ten or twelve seconds",
     wet: "The dew on the climb to Fifth is our invention. ",
     yards: ({ yard }) => `
       <p>Both ends of the road are laid out alike: a switch, a siding beside the line, a second switch, and the turntable. The slate under the gauges always has the next step on it.</p>
-      <ol><li><strong>Come in on the line</strong> and stop when the last car is past the first switch. Pull the pin, ${kbd("Q")}. The cars stay.</li>
-      <li><strong>Run on to the table.</strong> All of her has to stand on it. Turn it, ${kbd("R")}.</li>
-      <li><strong>Go round the cars.</strong> Throw the second switch for the siding, ${kbd("T")}, run down the siding, throw the first one, and run out past it. Throw it back for the line.</li>
+      <ol><li><strong>Come in on the line</strong> and stop when the last car is past the first switch. Climb down and pull the pin. The cars stay.</li>
+      <li><strong>Run on to the table.</strong> All of her has to stand on it. Climb down, and lean on the pole beside it.</li>
+      <li><strong>Go round the cars.</strong> Throw the second switch for the siding, run down the siding, throw the first one, and run out past it. Throw it back for the line.</li>
       <li><strong>Back up to the cars</strong> at a walk. They couple by themselves.</li></ol>
-      <p><strong>The switch key</strong>, ${kbd("T")}, works the next switch on the side the Johnson bar points to. The gauge shows how it is set and how far off it is. No switch moves under a train. A red disc on the stand means siding, a white bar the line. You can also climb down and throw one by hand.</p>
-      <p><strong>On Pike Street</strong> push the loaded cars back over the table to the head of the incline, pull the pin and draw off. The gang ties the rope to them and lets them down to the bunker on the wharf. In two and a half minutes the empty cars are back up. Couple on and go.</p>
-      <p><strong>At Lake Union</strong> the bin stands over the line between the switches. Any car that stands still under its chutes is filled, ${feet(yard.lake.stage[1] - yard.lake.stage[0])} of track in all, enough for six. They fill while you turn the engine.</p>
-      <p><strong>One car at a time.</strong> ${kbd("Z")} drops only the last car. If a hill is too much for six, take three and come back for the rest.</p>`,
+      <p><strong>The switches</strong> you throw yourself, at the stand beside each of them. None moves under a train. A red disc on the stand means siding, a white bar the line.</p>
+      <p><strong>On Pike Street</strong> push the loaded cars back over the table to the head of the incline, pull the pin and draw off. Climb down, hook the rope to them, and let them down to the bunker with the brake of the drum. There ring the bell. When the coal is out, steam winds them up. A hired hoistman does all of that alone. Then couple on and go.</p>
+      <p><strong>At Lake Union</strong> the bin stands over the line between the switches. It has six chutes over ${feet(yard.lake.stage[1] - yard.lake.stage[0])} of track, one for each car. Climb down and pull the rope of each, and pull it again when the car is full. The derrick beside it fills the bin out of the scow. A hired gang does all of that while you turn the engine.</p>
+      <p><strong>Some of the cars.</strong> Any pin comes out, so you can leave as many as you like. If a hill is too much for six, take three and come back for the rest.</p>`,
     known: `<p>The <em>Geo. C. Bode</em> was Baldwin’s No. 3603 of May 1874, an 0-6-0 tank engine with cylinders of 8 by 12 inches and 30 inch drivers. ${link(roster, "Roster of the Seattle Coal &amp; Transportation Co.")} The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-3-geo-c-bode-at-seattle-washington-in-1874", "a photograph of her")}.</p>`,
-    guess: "That her tank was a saddle tank, her weight, the wood fire, the 400 gallon tank, her two pumps and the hand lever brake are our estimates. No source we found shows a yard at either end, or tells how the engine was turned, how the cars were filled at the lake, or what let them down the incline. The switches, both turntables, the bin and the rope are our guess at how the work could have been done. The company gave up this road in 1878, and we do not know the month. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
+    guess: "That her tank was a saddle tank, her weight, the wood fire, the 400 gallon tank, her two pumps and the hand lever brake are our estimates. No source we found shows a yard at either end, or tells how the engine was turned, how the cars were filled at the lake, or what let them down the incline. The switches, both turntables, the bin and the rope are our guess at how the work could have been done. The last coal came over this road on January 29, 1878. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
   },
   denny: {
     company: "Seattle &amp; Walla Walla Railroad Company",
@@ -390,7 +391,10 @@ export function manualPages(spec, line, yard) {
   if (!books[spec.key]) spec = { ...spec, cars: { count: 5, gap: 0.7, load: true, ...LOADED[spec.gauge] } };
   const book = books[spec.key] ?? general(spec), { fuel } = spec, controls = cabControls(spec);
   const inch = (m) => { const n = m / 0.0254, whole = Math.floor(n + 0.01); return whole + (n - whole > 0.4 ? "½" : ""); };
-  const key = (c) => (c.keys.length ? kbd(...c.keys) : `<span class="look">look</span>`);
+  // An engine that is worked by hand alone has no keys to name.
+  const hand = spec.byHand, by = (key, before = ", ") => (hand ? "" : before + kbd(key));
+  const how = { slide: "pull", switch: "click", press: "click", hold: "pull" };
+  const key = (c) => (c.keys.length ? kbd(...c.keys) : `<span class="look">${how[c.kind] ?? "look"}</span>`);
   // What the pages may ask: how far ahead of the start a place lies, and the ends.
   const facts = {
     ahead: (s) => abs(s - spec.front), yardsTo: (i) => abs(spec.limits[i] - spec.front), limit: curveLimit(spec, line), yard,
@@ -410,29 +414,29 @@ export function manualPages(spec, line, yard) {
     ["cab", "The cab at a glance", `<p>You stand behind the boiler and look forward. The engineer has the right side, the fireman the left.</p>
       ${cabDrawing(spec, numbers)}
       <ol class="legend">${numbers.map((c) => `<li value="${c.n}"><span class="n">${c.n}</span> ${c.name} ${c.keys.length ? kbd(...c.keys) : ""}</li>`).join("")}</ol>`],
-    ["controls", "The controls", `<p>Press the key, or take hold of the thing itself. While this book is open the engine waits for you.</p>
-      ${table(["Name", "Key", "What it does"], controls.map((c) => [c.name, key(c), c.does]), "controls")}
-      <p class="small">The door, the fuel, the damper, the blower and the feeds are the fireman’s. Put your own hand to one of them and the fireman leaves you the fire <em>and</em> the water. ${kbd("Y")} calls the fireman back.</p>`],
+    ["controls", "The controls", `<p>${hand ? "Take hold of the thing itself. A lever follows your hand, and a click moves it one notch." : "Press the key, or take hold of the thing itself."} While this book is open the engine waits for you.</p>
+      ${table(["Name", hand ? "How" : "Key", "What it does"], controls.map((c) => [c.name, key(c), c.does]), "controls")}
+      <p class="small">The door, the fuel, the damper, the blower and the feeds ${hand ? "are the fireman’s, if you hired one in the account book. Whatever you put your own hand to there is yours again." : `are the fireman’s. Put your own hand to one of them and the fireman leaves you the fire <em>and</em> the water. ${kbd("Y")} calls the fireman back.`}</p>`],
     ["start", "Getting under way", steps(book.start(facts))],
     ["running", "Running and stopping", `
       <p><strong>Two handles.</strong> The throttle says how much steam she gets, the Johnson bar for how much of the stroke. In the corner she pulls hardest and wastes most. Once she runs, bring the bar toward the middle and leave the throttle well open. ${book.cutoff} In the very middle she gets no steam at all.</p>
       ${book.slip}
       <p><strong>Drifting.</strong> Shut the throttle and she rolls. From 10 miles an hour on the level the whole train runs on about ${to((book.drift ?? 159) / YARD, 25)} yards before it stands.</p>
-      <p><strong>Stopping.</strong> Shut the throttle. One short whistle, ${kbd("Space")}, and the brakemen wind down the brakes on the cars. It takes them about five seconds from the whistle, and that is already in these figures, taken on the level:</p>
-      ${table(["Speed", "Brakemen alone", `With your own brake ${kbd("B")}`], [5, 10, 15, 20].map((v) => [`${v} mph`, feet(pullUp(spec, v)), feet(pullUp(spec, v, { own: true }))]), "stops")}
+      <p><strong>Stopping.</strong> Shut the throttle. One short whistle${by("Space")}${hand ? "" : ","} and the brakemen wind down the brakes on the cars. It takes them about five seconds from the whistle, and that is already in these figures, taken on the level:</p>
+      ${table(["Speed", "Brakemen alone", `With your own brake${by("B", " ")}`], [5, 10, 15, 20].map((v) => [`${v} mph`, feet(pullUp(spec, v)), feet(pullUp(spec, v, { own: true }))]), "stops")}
       ${book.stopping(facts)}
       ${book.ends(facts)}`],
     ["fire", "Fire and water", `
-      <p><strong>The fireman does all this for you.</strong> If you want the work yourself, press ${kbd("Y")}. Then watch the glass. Press it again and the fireman takes over.</p>
+      <p>${hand ? "<strong>This is your work,</strong> unless you hire a fireman in the account book. Watch the glass." : `<strong>The fireman does all this for you.</strong> If you want the work yourself, press ${kbd("Y")}. Then watch the glass. Press it again and the fireman takes over.`}</p>
       ${book.fire}
-      <p><strong>Air.</strong> At work keep the damper open, ${kbd("K")}. The beat of the exhaust draws the fire. Standing, shut it and she keeps quiet for an hour. If you need steam while she stands, open the damper and the blower, ${kbd("L")}. But the blower eats steam and water, so do not forget it.</p>
+      <p><strong>Air.</strong> At work keep the damper open${by("K")}. The beat of the exhaust draws the fire. Standing, shut it and she keeps quiet for an hour. If you need steam while she stands, open the damper and the blower${by("L")}. But the blower eats steam and water, so do not forget it.</p>
       <p><strong>Safety valve.</strong> It lifts a little over ${round(spec.pressure / psi)} pounds and shuts some five pounds lower. It is no danger, only waste. ${wood ? "Wood" : "Coal"} up the stack.</p>
       ${book.water}
       <p><strong>The glass.</strong> Half full is right. ${book.glass} Above nine tenths she throws water over into the cylinders when you open the throttle, and they knock. A little higher and the boiler takes no more.</p>
       <p><strong>Low water.</strong> ${book.empty} Then the soft metal melts out of the crown sheet, steam puts out the fire, and she is done for the day. <strong>If you ever have to choose between water and steam, choose water.</strong></p>
       <p><strong>Taking on more.</strong> Stand still near either end of the line, or near where you started, and the crew brings water, fuel and sand aboard.</p>`],
     ["signals", "Whistle signals", `
-      <p>The brakemen cannot see your hand. They go by the whistle, ${kbd("Space")}. If your touch on the cord is not sure, ${kbd("1")} and ${kbd("2")} blow these two for you.</p>
+      <p>The brakemen cannot see your hand. They go by the whistle${by("Space")}. ${hand ? "Pull the cord and let go at once, once or twice." : `If your touch on the cord is not sure, ${kbd("1")} and ${kbd("2")} blow these two for you.`}</p>
       ${table(["Sound", "Meaning"], [
         [`<span class="toot">•</span> One short`, "<strong>Down brakes.</strong> They wind the brakes on. Four seconds."],
         [`<span class="toot">• •</span> Two short`, "<strong>Off brakes.</strong> They let go. Seven seconds."],
@@ -444,19 +448,19 @@ export function manualPages(spec, line, yard) {
         [`<span class="toot">— — • •</span> Two long, two short`, "I am coming to a road crossing."],
         [`<span class="toot">—</span> One long`, "I am coming to a station."],
       ], "signals")}
-      <p>The bell, ${kbd("N")}, is for people and horses. Ring it before you move, and as long as there are houses beside the track.</p>`],
+      <p>The bell${by("N")}${hand ? "" : ","} is for people and horses. Ring it before you move, and as long as there are houses beside the track.</p>`],
     ["road", "The road ahead", `${roadDrawing(spec, line)}${book.road(facts)}`],
     ...(book.yards ? [["yards", "Working the yards", book.yards(facts)]] : []),
     ["trouble", "If something goes wrong", `
       ${table(["What you see", "Why", "What to do"], [
         book.slipRow,
-        ["Knocking in the cylinders", `Water in them. Cold iron turns steam to water, and water does not squeeze. ${book.knock} of it on a cold start, and a cylinder head goes.`, `Cocks open at once, ${kbd("C")}, or shut the throttle.`],
+        ["Knocking in the cylinders", `Water in them. Cold iron turns steam to water, and water does not squeeze. ${book.knock} of it on a cold start, and a cylinder head goes.`, `Cocks open at once${by("C")}, or shut the throttle.`],
         book.stalls,
-        ["The glass is empty", "Too little feed. The crown sheet is nearly bare.", `${spec.feeds.map((f) => kbd(f.key)).join(" and ")} on now${spec.feeds.some((f) => f.kind === "injector") ? "" : ", and keep her moving, or they give nothing"}. Shut the damper, ${kbd("K")}.`],
+        ["The glass is empty", "Too little feed. The crown sheet is nearly bare.", `${hand ? "Both feeds" : spec.feeds.map((f) => kbd(f.key)).join(" and ")} on now${spec.feeds.some((f) => f.kind === "injector") ? "" : ", and keep her moving, or they give nothing"}. Shut the damper${by("K")}.`],
         ["She leans in a curve", `Too fast. On her sharpest curve she goes over at about ${round(facts.limit.mph)} miles an hour.`, "Brake before the curve, not in it. Off the rails the run is over, and you begin again."],
-        ["The stop block comes at you", "You called for brakes too late.", `One short whistle, your own ${wheel}, ${kbd("B")}, bar full back and steam. Under 6 miles an hour it is only a bump.`],
+        ["The stop block comes at you", "You called for brakes too late.", `One short whistle, your own ${wheel}${by("B")}, bar full back and steam. Under 6 miles an hour it is only a bump.`],
         ["The gauge sinks", `${wood ? "The fire is thin, or choked with green wood." : "The fire is thin, or choked with fresh coal."} Or the door stands open.`, `Door shut, damper open. A dead fire takes again if you put on ${wood ? "five armfuls" : "eight shovelfuls"}, open damper and blower, and wait. From 50 pounds back to 100 takes ${wood ? "about nine minutes" : "about six minutes"}.`],
-        ["The cars are left behind", `You pulled the pin, ${kbd("Q")}. The couplings do not break by themselves.`, `The brakemen hold the cars. Back up to them at a walk. Above 6 miles an hour you throw her off the rails. Their brakes are still on, so whistle two short.`],
+        ["The cars are left behind", `${hand ? "Somebody" : "You"} pulled the pin${by("Q")}. The couplings do not break by themselves.`, `The brakemen hold the cars. Back up to them at a walk. Above 6 miles an hour you throw her off the rails. Their brakes are still on, so whistle two short.`],
       ], "trouble")}`],
     ["sources", "What we know, and what we supposed", `
       <p class="modern">This page is written today. The book itself was made for this site. We do not know the rule books of either company.</p>

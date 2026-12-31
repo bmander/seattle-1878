@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import * as t from "three";
 import { Line } from "../src/engines/rails.js";
-import { engines, psi } from "../src/engines/engines.js";
+import { engines as kept, psi } from "../src/engines/engines.js";
 import { randomSeries } from "../src/evening.js";
 import { Locomotive } from "../src/engines/locomotive.js";
 import { EngineVoice, quiet } from "../src/engines/engineVoice.js";
@@ -17,6 +17,8 @@ import { json, meshes, read } from "./kit/files.mjs";
 
 const { abs, max, min, hypot, sin, cos, PI, sqrt } = Math;
 const { railways, yards } = json("public/coast/index.gz").place;
+// The Bode stands cold at the end of her line, with empty cars. Here she is halfway, at work with full ones.
+const engines = kept.map((e) => (e.key === "bode" ? { ...e, front: 1253, cars: { ...e.cars, load: true } } : e));
 const spec = Object.fromEntries(engines.map((e) => [e.key, e]));
 const lineOf = (e) => new Line(railways[e.line]);
 const make = (key, more) => Object.assign(new Locomotive(spec[key], lineOf(spec[key])), more);
@@ -705,6 +707,7 @@ await check("no clicks", () => {
 
 
 // The list that the panel and the manual read names things that are in the cab, each with a key of its own.
+// The Bode has neither panel nor keys.
 await check("controls and cab", async () => {
   const { buildEngine } = await import("../src/engines/engineModel.js");
   for (const e of engines) {
@@ -713,10 +716,10 @@ await check("controls and cab", async () => {
     assert.equal(new Set(ids).size, ids.length, "ids are unique");
     assert.equal(new Set(keys).size, keys.length, "keys are unique: " + keys);
     assert.deepEqual(controls.filter((c) => !c.apart).map((c) => c.id).sort(), [...new Set(names)].sort(), e.key + " has a handle for each control");
-    for (const c of controls) assert(c.name && c.does && (c.kind === "read") === !c.keys.length, c.id);
+    for (const c of controls) assert(c.name && c.does && (e.byHand ? !c.keys.length && !/\b[A-Z]\b (puts|takes)|\bkey\b/.test(c.does) : (c.kind === "read") === !c.keys.length), c.id);
     e.feeds.forEach((f, i) => {
       const c = controls.find((q) => q.id === "feed" + i);
-      assert(c.name === f.name && c.keys.length === 1 && c.keys[0] === f.key, f.name);
+      assert(c.name === f.name && (e.byHand || (c.keys.length === 1 && c.keys[0] === f.key)), f.name);
     });
     // Handles lie inside the cab, within reach, and are not in each other's way.
     built.group.updateMatrixWorld(true);
@@ -795,6 +798,7 @@ await check("manual", async () => {
       for (const key of c.keys) if (!new RegExp(`(^|[^A-Za-z])${key}([^A-Za-z]|$)`).test(text)) missing.push(`${c.name} [${key}]`);
     }
     assert.deepEqual(missing, [], e.key + " leaves out controls");
+    if (e.byHand) assert(!pages.some((p) => p.html.includes("<kbd>")), e.key + " has no keys to name");
     assert(text.includes(e.name), e.key + " names its engine");
     books.push(text);
   }

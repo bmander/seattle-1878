@@ -7,11 +7,12 @@ import { engines } from "../src/engines/engines.js";
 import { randomSeries } from "../src/evening.js";
 import { Locomotive } from "../src/engines/locomotive.js";
 import { Yard } from "../src/engines/yard.js";
+import { Engineman } from "../src/lakeline/engineman.js";
 import { check, finish, near, notes } from "./kit/check.mjs";
 import "./kit/page.mjs";
 import { json, meshes } from "./kit/files.mjs";
 
-const { abs, max, min, hypot, sign, sqrt, cos } = Math;
+const { abs, max, min, hypot, cos } = Math;
 const index = json("public/coast/index.gz"), { place } = index, plan = place.yards;
 const spec = engines.find((e) => e.key === "bode"), { length } = spec, each = spec.cars.length + spec.cars.gap;
 const yardEnds = new Yard(place.railways, plan, spec).ends;
@@ -20,6 +21,15 @@ function begin() {
   yard.reset(loco);
   return { yard, loco };
 }
+// The same with hired hands at both ends, and with her on the line, the cars full.
+function hired(load = 0) {
+  const w = begin();
+  Object.assign(w.yard.crew, { landing: true, hoist: true });
+  w.loco.behind.forEach((c) => { c.load = load; });
+  w.loco.weigh();
+  return w;
+}
+const away = () => put(hired(1), 1250, 1, true);
 const middle = ({ loco }) => loco.line.spot(loco.s - length / 2);
 // Set the engine down somewhere, without her cars or with them behind her.
 function put(w, u, way = 1, cars = false, track = 0) {
@@ -81,7 +91,9 @@ await check("the plan fits its tracks", () => {
 
 await check("the line follows the switches", () => {
   const w = begin(), { yard, loco } = w;
-  assert.equal(loco.s, spec.front);
+  near(loco.line.spot(loco.s).u, spec.front, 1e-6);
+  assert.equal(middle(w).way, -1, "she looks home, to the lake");
+  put(w, 1250);
   const u = middle(w).u;
   assert.equal(loco.line.parts.length, 1);
   near(loco.line.length, yard.tracks[0].length, 0.01, "one line with all switches set for it");
@@ -138,7 +150,7 @@ await check("no switch moves under a train", () => {
 });
 
 await check("coupling, one car or all", () => {
-  const w = begin(), { yard, loco } = w, full = loco.trainMass;
+  const w = away(), { yard, loco } = w, full = loco.trainMass;
   assert.equal(loco.setOut(true), 1);
   assert.equal(loco.behind.length, 5);
   near(loco.trainMass, (full * 5) / 6, 1, "lighter by one car");
@@ -155,7 +167,7 @@ await check("coupling, one car or all", () => {
   loco.v = 0;
   // Up to them again from behind and from before: she couples at either end.
   for (const way of [1, -1]) {
-    const v = begin(), at = middle(v).u;
+    const v = away(), at = middle(v).u;
     v.loco.setOut();
     if (way < 0) put(v, at - 60, 1);
     const seen = advance(v, 60, (c) => { Object.assign(c, { reverse: -way, throttle: abs(v.loco.v) < 0.8 ? 0.5 : 0, brake: 0, cocks: true, sand: true }); return v.loco.crewed; });
@@ -172,7 +184,7 @@ await check("coupling, one car or all", () => {
     near(v.loco.s, s, 1, "held by the brakes");
   }
   // At a run she breaks.
-  const v = begin();
+  const v = away();
   v.loco.setOut();
   v.loco.s += 12;
   v.loco.v = v.loco.rim = -5;
@@ -181,7 +193,7 @@ await check("coupling, one car or all", () => {
   assert.equal(v.loco.wrecked, "track");
   sound(v, "after the crash");
   v.loco.reset();
-  assert(v.loco.behind.length === 6 && !v.yard.cuts.length && !v.loco.wrecked && v.loco.s === spec.front, "begin again");
+  assert(v.loco.behind.length === 6 && !v.yard.cuts.length && !v.loco.wrecked && abs(v.loco.line.spot(v.loco.s).u - spec.front) < 1e-6, "begin again");
 });
 
 await check("cars foul of the track stop her", () => {
@@ -251,7 +263,7 @@ await check("the turntables", () => {
 });
 
 await check("coal in", () => {
-  const w = begin(), { yard, loco } = w, [a, b] = plan.lake.stage;
+  const w = hired(1), { yard, loco } = w, [a, b] = plan.lake.stage;
   loco.behind.forEach((c) => { c.load = 0; });
   loco.weigh();
   const light = loco.trainMass;
@@ -274,7 +286,7 @@ await check("coal in", () => {
 });
 
 await check("coal out", () => {
-  const w = begin(), { yard, loco } = w, [a] = plan.pike.kip;
+  const w = hired(1), { yard, loco } = w, [a] = plan.pike.kip;
   // Pushed on by an engine that looks home, cars first.
   put(w, a - length / 2 + 0.4, -1, true);
   assert([...yard.held()].every(([, p]) => p.u > a));
@@ -312,8 +324,7 @@ await check("mashed yards", () => {
   const random = randomSeries(1872), done = {};
   let gone = 0, wrecks = 0;
   for (let game = 0; game < 24; game++) {
-    const w = begin(), { yard, loco } = w, [end] = [yard.ends[game % 2]];
-    if (game % 4 > 1) loco.behind.forEach((c) => { c.load = 0; });
+    const w = hired(+(game % 4 < 2)), { yard, loco } = w, [end] = [yard.ends[game % 2]];
     put(w, end.out > 0 ? end.inner + 20 : end.inner - 20, game % 3 ? end.out : -end.out, true);
     if (game % 3 === 0) put(w, end.out > 0 ? end.table - 2 : end.table + 2, -end.out, true);
     let way = 1, pace = 1, still = 0;
@@ -392,74 +403,27 @@ await check("the way is clear", () => {
   assert(!wrong.size, [...wrong].map((w) => w.join(": ")).join("; "));
 });
 
-// A driver who does only what the slate says, with the keys that a player has.
-await check("two round trips by the slate", () => {
-  const w = begin(), { yard, loco } = w, c = loco.ctl, log = [];
-  let clock = 0, last = null, since = 0;
-  const step = () => { loco.step(1 / 30); yard.step(1 / 30); loco.supply(1 / 30); loco.take(); yard.take(); clock += 1 / 30; };
-  const loads = () => [...loco.behind, ...loco.before].filter((q) => q.load === 1).length;
-  function rest() {
-    for (let i = 0; i < 400 && (loco.v || i < 60); i++) { Object.assign(c, { throttle: 0, brake: 1, whistle: 0 }); loco.brakesTo = 1; step(); }
-    assert.equal(loco.v, 0);
-  }
-  // Drive one way until something is true of the slate or of the engine. room is what she may still go.
-  function run(way, most, room, until, stop = rest) {
-    for (let i = 0; i < 30 * 700; i++) {
-      if (until()) return stop();
-      const v = loco.v * way, left = room();
-      let pace = min(most, sqrt(max(0, 0.36 * (left - max(0, v) * 1.5))));
-      if (left > 0.05) pace = max(pace, 0.35);
-      for (let d = 0; d < 80; d += 8) pace = min(pace, sqrt((0.45 * spec.tip) / max(1e-4, abs(loco.line.curve(loco.s + way * d - length / 2))) + 0.3 * d));
-      const climb = loco.line.grade(loco.s, 12) * way;
-      loco.brakesTo = v > pace + 0.6 ? 1 : v < pace ? 0 : loco.brakesTo;
-      Object.assign(c, {
-        reverse: way * (v < 3 || climb > 0.03 ? 1 : 0.7), brake: v > pace + 0.3 ? min(1, v - pace + 0.3) : 0, cocks: v < 1 || loco.condensate > 0.2, sand: climb > 0.03 || loco.slipping,
-        throttle: v > pace || (loco.crewed && loco.brakes > 0.6) ? 0 : min(c.throttle + 0.01, climb > 0.03 ? 1 : 0.6),
-      });
-      step();
-      assert(!loco.wrecked, `${loco.wrecked} at ${JSON.stringify(middle(w))} on "${last}"`);
+// The hired engineer goes by the same word as the slate and the guide.
+await check("two round trips with hired hands", () => {
+  const w = hired(), { yard, loco } = w, man = new Engineman(yard, loco), log = [];
+  let clock = 0, last = null, since = 0, trips = 0, spilt = 0;
+  while (trips < 3) {
+    const aim = yard.aim();
+    if (aim.id !== last) {
+      log.push(`${(clock / 60).toFixed(1)} ${aim.text}`);
+      since = clock;
+      if (aim.id === "leave") trips++;
+      sound(w, aim.id);
     }
-    assert.fail(`she never gets there: "${last}" at ${JSON.stringify(middle(w))}, ${loco.v} m/s, ${JSON.stringify({ ctl: c, p: loco.pressure, water: loco.water, tank: loco.tank, wood: loco.bunker, fire: loco.fire, sand: loco.sandbox, brakes: loco.brakes, bounds: loco.bounds, s: loco.s, chest: loco.chest })}`);
+    last = aim.id;
+    man.step(1 / 30); loco.step(1 / 30); yard.step(1 / 30); loco.supply(1 / 30); clock += 1 / 30;
+    for (const [type] of [...loco.take(), ...yard.take()]) if (type === "spill") spilt++;
+    assert(!loco.wrecked && clock - since < 700, `${loco.wrecked ?? "stuck"} on "${aim.text}" at ${JSON.stringify(middle(w))}, ${loco.v} m/s, ${JSON.stringify([aim.room, aim.way, loco.ctl, loco.brakes, loco.pressure, loco.bounds, loco.rear, loco.nose])}`);
   }
-  const free = (way) => () => (way > 0 ? loco.bounds[1] - loco.nose : loco.rear - loco.bounds[0]);
-  const wayOut = () => { const e = yard.ends.find((q) => (middle(w).u - q.inner) * q.out > -45 || middle(w).track); return e; };
-  const toSwitch = () => { const m = yard.next(c.reverse > 0 ? 1 : -1); assert(!yard.throw(m.sw)); };
-  let trips = 0;
-  for (let turn = 0; turn < 200 && trips < 2; turn++) {
-    const order = yard.order();
-    if (order !== last) { log.push(`${(clock / 60).toFixed(1)} ${order}`); since = clock; }
-    assert(clock - since < 700, `stuck on "${order}"`);
-    last = order;
-    const changed = () => yard.order() !== order, e = wayOut();
-    if (/^Take the/.test(order)) run(1, 9, free(1), changed);
-    else if (/^Draw in/.test(order)) run(1, 3, free(1), () => /^The cars are in the clear/.test(yard.order()));
-    else if (/^Too far/.test(order)) run(-1, 1, free(-1), changed);
-    else if (/pull the pin \(Q\)|Pull the pin \(Q\)/.test(order)) { rest(); assert.equal(loco.setOut(), 6); }
-    else if (/^Run ahead on to the table/.test(order)) {
-      const mid = () => loco.line.find(0, e.table) + length / 2 - loco.s;
-      run(1, 3, mid, () => mid() < 0.15 && abs(loco.v) < 0.4);
-    } else if (/^Turn the table/.test(order)) { assert.equal(yard.turn(), null); while (loco.held) step(); }
-    else if (/T, with the bar toward it/.test(order)) {
-      rest();
-      c.reverse = [1, -1].find((way) => { const m = yard.next(way); return m && order.includes(m.sw.name); });
-      assert(c.reverse, `"${order}" from ${JSON.stringify([middle(w), loco.rear, loco.nose, yard.marks.map((m) => [m.sw.id, m.s, m.sw.set])])}`);
-      toSwitch();
-    } else if (/^Run down the siding|^A little farther/.test(order)) run(1, 3, () => 50, changed);
-    else if (/back on to the cars|^Back on to the empty/.test(order)) run(-1, 1.6, () => (loco.meets.behind ? loco.rear - loco.meets.behind.s : 9), () => loco.crewed);
-    else if (/^Push the cars back/.test(order)) run(-1, 2, free(-1), changed);
-    else if (/^Draw ahead, clear/.test(order)) run(1, 2, () => 20, changed);
-    else if (/^The rope|^The gang|^Stand still|^Stop here/.test(order)) { rest(); for (let i = 0; i < 30; i++) step(); }
-    else if (/^Set the cars under/.test(order)) run(-1, 1, free(-1), changed);
-    else if (/^The cars are empty/.test(order)) run(1, 5, () => 60, changed);
-    else if (/^All loaded/.test(order)) { trips++; run(1, 9, free(1), changed, () => {}); }
-    else assert.fail(`the slate says "${order}" at ${JSON.stringify(middle(w))}`);
-    sound(w, order);
-  }
-  notes.push(...log);
-  assert.equal(trips, 2, "trips");
+  notes.push(...log, `two round trips in ${(clock / 60).toFixed(0)} minutes`);
   assert.equal(yard.delivered, 12);
-  assert.equal(loads(), 6);
-  notes.push(`two round trips in ${(clock / 60).toFixed(0)} minutes`);
+  assert.equal(loco.behind.filter((q) => q.load === 1).length, 6);
+  assert.equal(spilt, 0);
   assert(clock / 60 > 20 && clock / 60 < 70, `${clock / 60} minutes`);
 });
 
@@ -491,7 +455,7 @@ await check("trains and yards are drawn where they are", async () => {
   assert(most < 0.02, `a jerk of ${most}`);
   right("after the turn");
   assert.deepEqual(train.cars.map((m) => m.position.toArray()), cars, "the cars stay where they are");
-  for (const m of train.cars) assert(m.children[0].visible, "loaded");
+  for (const m of train.cars) assert(!m.children[0].visible, "empty");
   town.restart(train, 0);
   right("begin again");
   scene.traverse((m) => { if (m.geometry?.attributes.position) assert(m.geometry.attributes.position.array.every(Number.isFinite), m.name); });

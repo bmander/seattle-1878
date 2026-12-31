@@ -1164,7 +1164,13 @@ async function init() {
   async function ride() {
     entry?.says("Readying the engines");
     await made(engines());
-    const railway = workplaces.open("railway", driving(driver));
+    const railway = workplaces.open("railway", driving(driver)), bode = railway.town.find("bode");
+    // The lake railway as a business, for whoever comes near her or either end of the line.
+    workplaces.expect({
+      name: "lakeline", has: (id) => id === "lakeline",
+      needed: () => railway.town.here() && (railway.aboard === bode || bode.far < 300 || bode.yard.ends.some(({ table }) => { const [x, y] = bode.yard.tracks[0].at(table); return Math.hypot(pose.x - x, pose.y - y) < 500; })),
+      load: () => import("./lakeline/lineWork.js"), make: ({ lineWorking }) => ({ lakeline: lineWorking(driver, railway) }),
+    });
     workplaces.opened();
     viewer.prepare();
     const linked = !params.has("photo");

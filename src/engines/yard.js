@@ -1,18 +1,21 @@
 import { nextOf, Path } from "../rails/track.js";
+import { Hoist } from "../lakeline/hoist.js";
+import { FILL, Landing, TON } from "../lakeline/landing.js";
 import { Line } from "./rails.js";
 // The lake railway as tracks, switches, turntables and cars that stand by themselves.
 // The engine still runs on one line at a time. It is laid from the tracks as the
 // switches stand, begins behind her and ends ahead of her, so that ahead is always
 // where she looks. A thrown switch or a turned table lays it anew. No drawing here,
-// so the tests can work the yards. Lengths in metres, u along a track, s along the line.
+// so the tests can work the yards. Lengths in metres, u along a track, s along the line. The bin and the
+// rope at the two ends are machines by themselves, see src/lakeline/. crew tells which of them has hired
+// hands. Without those somebody has to work them.
 const { abs, hypot, max, min, PI } = Math;
 const MAIN = 0;
 const ROOM = 2.15; // from centre line to centre line, for one car to pass another
 const NARROW = 13.4; // from a switch to where cars on the two tracks clear each other
 const BLADES = [-2, 6]; // a switch cannot be thrown under a train that stands here
 const TURNING = 18; // seconds for half a turn
-const FILL = 4.5, DUMP = 2.4; // seconds for one car
-const ROPE = { pace: 6, ease: 0.6, wait: 3, stop: 22.3 }; // stop: from the end of the wharf
+const LINK = 0.6; // metres more than usual between two cars that a hand can still couple
 
 export class Yard {
   constructor(railways, plan, spec) {
@@ -34,14 +37,21 @@ export class Yard {
     ]);
     this.tables = this.ends.map(({ key, name, table }) => ({ id: key, name: `the turntable at ${name}`, at: table, r: plan.radius }));
     this.events = [];
+    this.crew = { landing: false, hoist: false };
+    this.landing = new Landing(plan.lake.stage, (spec.cars.mass - spec.cars.tare) / TON);
+    this.hoist = new Hoist(this);
+    this.pours = []; // coal that falls out of the bin: { u, car }, without a car on the track
     this.clear();
   }
+  get rope() { return this.hoist.rope; }
+  get delivered() { return this.hoist.delivered; }
+  get ropeLeft() { return this.hoist.secondsLeft; }
   clear() {
     for (const s of this.switches) s.set = 0;
     for (const t of this.tables) Object.assign(t, { angle: 0, turning: null });
     this.cuts = []; // cars that stand by themselves: { cars: [{ load, track, u }] }
-    this.rope = null;
-    this.delivered = 0;
+    this.hoist.clear();
+    this.landing.clear();
   }
   say(type, detail) {
     if (this.events.length < 50) this.events.push([type, detail]);
@@ -57,7 +67,8 @@ export class Yard {
     this.clear();
     this.loco = loco;
     loco.yard = this;
-    this.lay({ track: MAIN, u: loco.s - loco.spec.length / 2, way: 1 });
+    const { front, way = 1, length } = this.spec;
+    this.lay({ track: MAIN, u: front - (way * length) / 2, way });
   }
 
   // --- The line under the engine. ---
@@ -189,6 +200,29 @@ export class Yard {
     this.cuts.push({ cars: [...cars, ...beside.flatMap((c) => c.cars)] });
     this.meet();
   }
+  // Every place where two cars are coupled or could be, for a hand on the ground: { at, link, act }.
+  // at is the spot in the town, and act() pulls the pin or puts it in.
+  couplings() {
+    const { loco, path, each, tracks } = this, found = [], still = abs(loco.v) < 0.3, { gap, length } = this.spec.cars;
+    const at = (c, d = 0) => [...tracks[c.track].at(c.u + d)];
+    const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+    const strings = [[loco.behind, loco.placesBehind(), loco.rake.s, true], [loco.before, loco.placesBefore(), loco.s, false]];
+    for (const [cars, places, from, back] of strings) for (const i of cars.keys()) {
+      const s = i ? (places[i - 1] + places[i]) / 2 : from + ((back ? -1 : 1) * gap) / 2;
+      found.push({ at: [...path.at(s)], link: true, still, act: () => loco.setOut(i, back) > 0 });
+    }
+    const cuts = this.cuts.map((cut) => ({ cut, cars: [...cut.cars].sort((a, b) => a.track - b.track || a.u - b.u) }));
+    for (const { cut, cars } of cuts) for (let i = 1; i < cars.length; i++)
+      if (cars[i].track === cars[i - 1].track) found.push({ at: mid(at(cars[i - 1]), at(cars[i])), link: true, still: true, act: () => { this.cuts = this.cuts.filter((c) => c !== cut).concat({ cars: cars.slice(0, i) }, { cars: cars.slice(i) }); this.meet(); this.say("pin"); return true; } });
+    // Two strings that stand close enough together.
+    for (const [i, a] of cuts.entries()) for (const b of cuts.slice(i + 1)) for (const [p, q] of [[a.cars.at(-1), b.cars[0]], [b.cars.at(-1), a.cars[0]]])
+      if (p.track === q.track && abs(q.u - p.u - each) < LINK) found.push({ at: mid(at(p), at(q)), link: false, still: true, act: () => { this.cuts = this.cuts.filter((c) => c !== a.cut && c !== b.cut).concat({ cars: [...a.cars, ...b.cars] }); this.meet(); this.say("link"); return true; } });
+    for (const [way, met] of [[1, loco.meets.ahead], [-1, loco.meets.behind]]) if (met) {
+      const end = way > 0 ? loco.nose : loco.rear, apart = (met.s - end) * way;
+      if (apart < gap + LINK) found.push({ at: [...path.at((met.s + end) / 2)], link: false, still, act: () => { loco.v = loco.rim = loco.rake.v = 0; loco.hitch(met.cut, way); this.say("link"); return true; } });
+    }
+    return found.filter((q) => q.at.every(Number.isFinite) && length);
+  }
   // Cars that she runs up against. They come with her, the nearest first.
   join(cut) {
     this.cuts = this.cuts.filter((c) => c !== cut);
@@ -230,9 +264,23 @@ export class Yard {
     const { loco, path } = this, ends = [path.spot(loco.s), path.spot(loco.s - loco.spec.length)];
     return this.tables.find((t) => ends.every((e) => e.track === MAIN && abs(e.u - t.at) <= t.r + 0.02)) ?? null;
   }
-  turn() {
+  // Whether anything stands on a table, or half on it.
+  covered(table) {
+    const { loco, path } = this, half = this.spec.cars.length / 2, on = (track, u) => track === MAIN && abs(u - table.at) < table.r;
+    for (let s = loco.rear; s < loco.nose + 1; s++) { const { track, u } = path.spot(min(s, loco.nose)); if (on(track, u)) return true; }
+    return this.cuts.some((cut) => cut.cars.some((c) => [-half, 0, half].some((d) => on(c.track, c.u + d))));
+  }
+  // The table that she stands on goes round with her. One that is named may be empty.
+  turn(which = null) {
     const { loco } = this, table = this.table();
-    if (loco.held) return "turning";
+    if (loco.held || which?.turning) return "turning";
+    if (which && which !== table) {
+      if (this.covered(which)) return "occupied";
+      which.turning = { from: which.angle, t: 0, empty: true };
+      this.relay();
+      this.say("turn", which);
+      return null;
+    }
     if (!table) return "off";
     if (loco.behind.length || loco.before.length) return "cars";
     if (loco.v) return "moving";
@@ -250,6 +298,7 @@ export class Yard {
     if (turn.t < 1) return;
     table.angle = (turn.from + PI) % (2 * PI);
     table.turning = null;
+    if (turn.empty) { this.relay(); return void this.say("turned", null); }
     loco.held = false;
     const { u, way } = path.spot(loco.s - loco.spec.length / 2);
     this.lay({ track: MAIN, u: 2 * table.at - u, way: -way });
@@ -269,23 +318,47 @@ export class Yard {
   }
   get lakeEnd() { return this.ends[0]; }
   get pikeEnd() { return this.ends[1]; }
-  // Under the bin the cars fill one after another.
-  fill(dt) {
-    const [a, b] = this.lakeEnd.stage;
-    let next = null;
-    for (const [car, { track, u }] of this.standing())
-      if (track === MAIN && u > a && u < b && car.load < 1 && (!next || u < next.u)) next = { car, u };
-    this.filling = next && { car: next.car, u: next.u };
-    if (!next) return false;
-    if (!next.car.load) this.say("fill", next.car);
-    next.car.load = min(1, next.car.load + dt / FILL);
-    this.loco.weigh();
-    if (next.car.load === 1 && this.fillable() === 0) this.say("filled");
-    return true;
+  // Cars that stand under the bin, each with its chute: { car, u, gate }.
+  under() {
+    const { landing } = this;
+    return [...this.standing()].flatMap(([car, { track, u }]) => { const gate = track === MAIN ? landing.gate(u) : -1; return gate < 0 ? [] : [{ car, u, gate }]; }).sort((a, b) => a.u - b.u);
   }
-  fillable() {
-    const [a, b] = this.lakeEnd.stage;
-    return [...this.standing()].filter(([car, { track, u }]) => track === MAIN && u > a && u < b && car.load < 1).length;
+  fillable() { return this.under().filter(({ car }) => car.load < 1).length; }
+  // Coal runs through every chute that is open. It stops by itself when the heap reaches the lip, but
+  // where there is no car it falls on the track. A hired gang fills one car after another.
+  fill(dt) {
+    const { landing, crew } = this, { chutes } = landing.ctl, under = this.under();
+    if (crew.landing) {
+      const next = landing.bin > 0.01 ? under.find(({ car }) => car.load < 1) : null;
+      chutes.fill(0);
+      if (next) chutes[next.gate] = 1;
+    }
+    this.pours = [];
+    chutes.forEach((open, gate) => {
+      if (!open) return;
+      const at = under.find((q) => q.gate === gate), most = (landing.carTons * dt) / FILL;
+      if (!at) {
+        // On what goes by it is lost as well.
+        const got = landing.draw(most);
+        landing.lost += got;
+        if (got) { this.pours.push({ u: landing.gates[gate], car: null }); this.say("spill", got); }
+        return;
+      }
+      const { car, u } = at;
+      if (car.load >= 1) return;
+      if (!car.load) this.say("fill", car);
+      const got = landing.draw(min(most, (1 - car.load) * landing.carTons));
+      if (!got) return;
+      car.load = car.load + got / landing.carTons > 0.9999 ? 1 : car.load + got / landing.carTons;
+      this.pours.push({ u, car });
+      if (car.load === 1) { this.say("full", car); if (!this.fillable()) this.say("filled"); }
+    });
+    if (this.pours.length) this.loco.weigh();
+    return this.pours.length > 0;
+  }
+  onKip() {
+    const [a, b] = this.pikeEnd.kip, half = this.spec.cars.length / 2;
+    return this.cuts.find((c) => c.cars.every((q) => q.track === MAIN && q.u - half > a - 0.3 && q.u + half < b + 0.3)) ?? null;
   }
   // Loaded cars that stand on the kip by themselves go to the rope.
   ready() {
@@ -296,127 +369,125 @@ export class Yard {
     const clear = [loco.nose, loco.rear].every((s) => { const e = path.spot(s); return e.track !== MAIN || e.u < a - 1; });
     return clear ? cut : null;
   }
-  haul(dt) {
-    const { rope, wharf, each } = this;
-    if (!rope) {
-      const cut = this.ready();
-      this.wait = cut ? (this.wait ?? 0) + dt : 0;
-      if (this.wait < ROPE.wait) return false;
-      this.wait = 0;
-      const start = this.pikeEnd.kip[0], cars = [...cut.cars].sort((a, b) => b.u - a.u); // the seaward one first
-      this.cuts = this.cuts.filter((c) => c !== cut);
-      const far = wharf.length - ROPE.stop - (cars[0].u - start) - each / 2;
-      this.rope = { phase: "down", cars: cars.map((car) => ({ car, w: car.u - start })), d: 0, v: 0, far, i: 0, loads: cars.filter((c) => c.load > 0.5).length };
-      this.relay();
-      this.say("lower", cars.length);
-      return true;
-    }
-    if (rope.phase === "dump") {
-      const { car } = rope.cars[rope.i];
-      if (car.load === 1) this.say("dump", car);
-      car.load = max(0, car.load - dt / DUMP);
-      if (!car.load && ++rope.i === rope.cars.length) {
-        rope.phase = "up";
-        this.delivered += rope.loads;
-        this.say("raise", rope.cars.length);
-      }
-      return true;
-    }
-    const way = rope.phase === "down" ? 1 : -1, left = way > 0 ? rope.far - rope.d : rope.d;
-    rope.v = min(rope.v + ROPE.ease * dt, ROPE.pace, Math.sqrt(2 * ROPE.ease * left) + 0.05);
-    rope.d += way * min(left, rope.v * dt);
-    if (left > 0.01) return true;
-    rope.v = 0;
-    if (way > 0) {
-      Object.assign(rope, { phase: "dump", d: rope.far });
-      return true;
-    }
-    this.rope = null;
-    this.cuts.push({ cars: rope.cars.map(({ car }) => car) });
-    this.relay();
-    this.say("back", rope.cars.length);
-    return true;
-  }
-  // Seconds until the rope has brought the cars back, more or less.
-  get ropeLeft() {
-    const { rope } = this;
-    if (!rope) return 0;
-    const run = (d) => d / ROPE.pace + ROPE.pace / ROPE.ease / 2, dump = DUMP * rope.cars.reduce((sum, { car }) => sum + car.load, 0);
-    return (rope.phase === "down" ? run(rope.far - rope.d) : 0) + dump + run(rope.phase === "up" ? rope.d : rope.far);
-  }
-
   // Returns true while something moves that is not the engine.
   step(dt) {
     let moved = false;
     for (const t of this.tables) if (t.turning) { this.swing(t, dt); moved = true; }
     if (this.fill(dt)) moved = true;
-    if (this.haul(dt)) moved = true;
+    if (this.landing.step(dt, this.crew.landing, (type, detail) => this.say(type, detail))) moved = true;
+    if (this.hoist.step(dt)) moved = true;
     return moved;
   }
   get busy() {
-    return !!this.rope || !!this.filling || this.wait > 0 || this.tables.some((t) => t.turning);
+    return !!this.rope || this.pours.length > 0 || this.hoist.wait > 0 || this.tables.some((t) => t.turning);
   }
 
-  // --- What there is to do next, for the slate in the cab. ---
-  // out is measured from the first switch of a yard toward its end.
-  order() {
-    const { loco, path, spec } = this, { behind, before } = loco, here = path.spot(loco.s - spec.length / 2);
+  // --- What there is to do next. ---
+  // The guide and the hired engineer all go by this: { id, text, act }. act is
+  // "drive" with way, 1 ahead and -1 back, most, the speed that is safe, and room, the metres that are
+  // left; "throw" with sw and way; "pin", "table", "fill", "shut", "hook", "rope" or "wait". out is
+  // measured from the first switch of a yard toward its end.
+  aim() {
+    const { loco, path, spec, landing } = this, { behind, before } = loco, here = path.spot(loco.s - spec.length / 2);
     const u = here.track === MAIN ? here.u : (this.ends[here.track - 1].out > 0 ? this.ends[here.track - 1].inner : this.ends[here.track - 1].outer) + here.u;
-    const cars = [...behind, ...before], loads = cars.filter((c) => c.load > 0.5).length;
+    const cars = [...behind, ...before], loads = cars.filter((c) => c.load > 0.5).length, half = spec.cars.length / 2;
+    const say = (id, text, act = "wait", more = {}) => ({ id, text, act, ...more });
+    const drive = (id, text, way, most, room, more) => say(id, text, "drive", { way, most, room, ...more });
+    const yards = (m) => Math.ceil(m / 0.9144), free = (way) => (way > 0 ? loco.bounds[1] - loco.nose : loco.rear - loco.bounds[0]);
+    // Metres from the middle of the engine along her line to a place on the main track.
+    const to = (v) => { const s = path.find(MAIN, v); return s === null ? null : s - (loco.s - spec.length / 2); };
     const end = this.ends.find((e) => (u - e.inner) * e.out > -45);
-    if (loco.held) return "The crew is walking the table round. Keep your hands off the throttle.";
+    if (loco.held) return say("turning", "The crew is walking the table round. Keep your hands off the throttle.");
+    if (loco.before.length && !behind.length) return say("ahead", "The cars are before the engine. Pull the pin, run round them, and take them from the other side.", "pin");
     if (!end) {
-      const cityward = here.way > 0;
-      if (cars.length) return loads ? (cityward ? "Take the coal to Pike Street." : "Put the bar forward and take the coal to Pike Street.")
-        : cityward ? "Back the empty cars to Lake Union." : "Take the empty cars to Lake Union.";
-      return this.cuts.length ? `Your cars are at ${abs(this.cuts[0].cars[0].u - this.ends[0].table) < 200 ? "Lake Union" : abs(this.cuts[0].cars[0].u - this.ends[1].table) < 200 ? "Pike Street" : "a stand on the line"}.` : this.rope ? "The rope has your cars at Pike Street." : "";
+      const cityward = here.way > 0, goal = this.ends[loads ? 1 : 0], near = abs((to(goal.inner) ?? 1e3)) - 25;
+      if (cars.length) return loads ? (cityward ? drive("toPike", "Take the coal to Pike Street.", 1, 9, near) : drive("toPike", "Put the bar forward and take the coal to Pike Street.", 1, 9, near))
+        : cityward ? drive("toLake", "Back the empty cars to Lake Union.", -1, 6, near) : drive("toLake", "Take the empty cars to Lake Union.", 1, 9, near);
+      const met = loco.meets.ahead ? 1 : loco.meets.behind ? -1 : 0;
+      const text = this.cuts.length ? `Your cars are at ${abs(this.cuts[0].cars[0].u - this.ends[0].table) < 200 ? "Lake Union" : abs(this.cuts[0].cars[0].u - this.ends[1].table) < 200 ? "Pike Street" : "a stand on the line"}.` : this.rope ? "The rope has your cars at Pike Street." : "";
+      if (met) return drive("fetch", text, met, 6, met > 0 ? loco.meets.ahead.s - loco.nose : loco.rear - loco.meets.behind.s);
+      return this.rope ? drive("fetch", text, here.way, 6, near) : say("none", text);
     }
     const { out, name } = end, [first, second] = this.switches.filter((s) => s.loop === end.loop), long = abs(end.outer - end.inner);
     const along = (v) => (v - end.inner) * out, at = along(u), outward = here.way === out, pike = end === this.pikeEnd;
     const cut = this.cuts.find((c) => c.cars.every((q) => q.track === MAIN && along(q.u) > -30));
-    const set = (sw, siding) => (sw.set === +siding ? "" : `Have ${sw.name} set for the ${siding ? "siding" : "line"} (T, with the bar toward it).`);
+    const set = (sw, siding) => {
+      if (sw.set === +siding) return null;
+      const s = this.blades(sw), way = s === null ? 0 : Math.sign(s - (loco.s - spec.length / 2)) || 1;
+      return say("throw", `Have ${sw.name} set for the ${siding ? "siding" : "line"}.`, "throw", { sw, way });
+    };
     if (outward) {
       if (behind.length) {
         const [tail, head] = [loco.tail, loco.rake.s].map((s) => path.spot(s)), clear = tail.track === MAIN ? along(tail.u) : 0;
         const over = head.track === MAIN ? along(head.u) - (long - NARROW) : 0;
         if (at < 0 && first.set) return set(first, false);
-        if (over > 0 && !first.set) return `Too far. The cars stand in the way of the siding. Back up ${Math.ceil(over / 0.9144) + 1} yards.`;
-        if (clear < NARROW) return `Draw in along the line until your last car is past the first switch${at > 0 ? `, ${Math.ceil((NARROW - clear) / 0.9144)} yards more` : ""}.`;
-        return "The cars are in the clear. Stop, and pull the pin (Q).";
+        if (over > 0 && !first.set) return drive("tooFar", `Too far. The cars stand in the way of the siding. Back up ${yards(over) + 1} yards.`, -1, 1, over + 0.9);
+        // At the lake they had best stand where each has its chute, and then they need not be shifted.
+        const place = pike ? NARROW + 2 : along(landing.gates[0]) - half, left = place - clear;
+        if (clear < NARROW) return drive("drawIn", `Draw in along the line until your last car is past the first switch${at > 0 ? `, ${yards(left)} yards more` : ""}.`, 1, 3, left);
+        if (!pike && left > 0.8) return drive("drawIn", `The cars are in the clear. ${yards(left)} yards more, and each stands under its chute.`, 1, 1.6, left);
+        return say("pin", "The cars are in the clear. Stop, and pull the pin.", "pin");
       }
-      if (this.table()) return loco.v ? "Stop. She stands right on the table." : "Turn the table (R).";
+      if (this.table()) return loco.v ? drive("onTable", "Stop. She stands right on the table.", 1, 1, max(0, to(end.table) ?? 0)) : say("table", "Turn the table.", "table");
       if (cut || this.rope || pike) {
         if (at < long && second.set !== +(here.track !== MAIN)) return set(second, here.track !== MAIN);
-        return "Run ahead on to the table and stop with the whole engine on it.";
+        const left = to(end.table) ?? 0;
+        return drive("onTable", "Run ahead on to the table and stop with the whole engine on it.", left < 0 ? -1 : 1, 3, abs(left));
       }
-      return "";
+      return say("none", "");
     }
     // She looks toward the other end of the line.
     if (behind.length) {
       if (pike && loads) {
-        const [a, b] = end.kip, places = [...this.held()].map(([, p]) => p), half = spec.cars.length / 2;
-        if (places.every((p) => p.track === MAIN && p.u - half > a - 0.3 && p.u + half < b + 0.3)) return "All on the kip. Pull the pin (Q) and draw off the kip.";
-        const back = second.set ? set(second, false) : "";
-        return back || "Push the cars back over the table to the head of the incline.";
+        const [a, b] = end.kip, places = [...this.held()].map(([, p]) => p), back = loco.tail;
+        if (places.every((p) => p.track === MAIN && p.u - half > a - 0.3 && p.u + half < b + 0.3)) return say("pinKip", "All on the kip. Pull the pin and draw off the kip.", "pin");
+        const tail = path.spot(back), blade = this.blades(second);
+        // The switch by the table has to lie for the line, once she is past it with nothing on the blades.
+        if (second.set && blade !== null) return set(second, false);
+        return drive("push", "Push the cars back over the table to the head of the incline.", -1, 2, tail.track === MAIN ? b - 0.9 - tail.u : free(-1));
       }
-      if (pike) return first.set !== +(here.track !== MAIN) && at > 0 ? set(first, here.track !== MAIN) : "The cars are empty. Away to Lake Union.";
-      if (this.filling) return "Stand still. The coal is coming down.";
-      if (loads < cars.length) {
-        const wait = this.fillable();
-        return wait ? "Stop here. The bin is over the cars." : `${loads ? "Not all are full. " : ""}Set the cars under the bin and stand still.`;
+      if (pike) return (first.set !== +(here.track !== MAIN) && at > 0 && set(first, here.track !== MAIN)) || drive("away", "The cars are empty. Away to Lake Union.", 1, 5, 60);
+      const under = this.under(), open = landing.ctl.chutes.some((c) => c);
+      if (loads < cars.length || under.some(({ car }) => car.load < 1)) {
+        if (this.pours.some((q) => q.car)) return say("filling", "Stand still. The coal is coming down.", "fill");
+        if (this.fillable()) return landing.bin > 0.05 ? say("fill", "Stop here. The bin is over the cars.", "fill") : say("empty", "The bin is empty. The derrick has to fill it out of the scow.", "fill");
+        const shift = this.shift();
+        return drive("under", `${loads ? "Not all are full. " : ""}Set the cars under the bin and stand still.`, shift * here.way < 0 ? -1 : 1, 1, abs(shift));
       }
-      return first.set !== +(here.track !== MAIN) && at > 0 ? set(first, here.track !== MAIN) : "All loaded. Off brakes, full steam and sand. The hill begins at the shore.";
+      if (open) return say("shut", "The cars are full. Have the chutes shut before you move.", "shut");
+      return (first.set !== +(here.track !== MAIN) && at > 0 && set(first, here.track !== MAIN)) || drive("leave", "All loaded. Off brakes, full steam and sand. The hill begins at the shore.", 1, 9, 300);
     }
-    if (pike && this.rope) return at > along(end.kip[0]) - 6 ? "Draw ahead, clear of the kip." : `The rope has the cars${this.rope.phase === "down" ? " going down" : this.rope.phase === "dump" ? " over the bunker" : " coming up empty"}. ${Math.ceil(this.ropeLeft / 10) * 10} seconds.`;
-    if (pike && cut && cut.cars.some((c) => c.load) && cut.cars.every((q) => q.u > end.kip[0])) return this.ready() ? "The gang makes the rope fast." : "Draw ahead, clear of the kip.";
+    if (pike && this.rope) {
+      if (at > along(end.kip[0]) - 6) return drive("clear", "Draw ahead, clear of the kip.", 1, 2, max(1, at - along(end.kip[0]) + 7));
+      if (this.rope.hand) return say("rope", this.hoist.loaded ? "The cars hang on the rope. Let them down to the bunker." : "The cars are empty. Wind them up.", "rope");
+      return say("ropeWait", `The rope has the cars${this.rope.phase === "down" ? " going down" : this.rope.phase === "dump" ? " over the bunker" : " coming up empty"}. ${Math.ceil(this.ropeLeft / 10) * 10} seconds.`, "rope");
+    }
+    if (pike && cut && cut.cars.some((c) => c.load) && cut.cars.every((q) => q.u > end.kip[0])) {
+      if (!this.ready()) return drive("clear", "Draw ahead, clear of the kip.", 1, 2, 8);
+      return say("hook", this.crew.hoist ? "The gang makes the rope fast." : "Climb down, and make the rope fast to the cars.", "hook");
+    }
     if (cut) {
       const near = along(max(...cut.cars.map((c) => c.u * out)) * out), inside = near < long;
+      const back = () => drive("couple", inside ? "Bar back, and back on to the cars at a walk." : "Back on to the empty cars at a walk.", -1, 1.6, loco.meets.behind ? loco.rear - loco.meets.behind.s + 0.1 : 20);
+      const past = () => { const s = this.blades(first); return s === null ? 40 : max(1, s + BLADES[1] + 1 - loco.rear); };
       // The empties on the kip are behind her. Those in the loop have to be passed on the siding.
-      if (!inside) return second.set && here.track === MAIN && at < long ? set(second, false) : "Back on to the empty cars at a walk.";
-      if (here.track === MAIN && at > near) return set(second, true) || "Run down the siding, past the first switch.";
-      if (here.track !== MAIN) return first.set ? "Run down the siding, past the first switch, and stop." : set(first, true);
-      return this.occupied(first) ? "A little farther, until she is clear of the switch." : set(first, false) || "Bar back, and back on to the cars at a walk.";
+      if (!inside) return second.set && here.track === MAIN && at < long ? set(second, false) : back();
+      if (here.track === MAIN && at > near) return set(second, true) || drive("round", "Run down the siding, past the first switch.", 1, 3, 60);
+      if (here.track !== MAIN) return first.set ? drive("round", "Run down the siding, past the first switch, and stop.", 1, 3, past()) : set(first, true);
+      return first.set && this.occupied(first) ? drive("beyond", "A little farther, until she is clear of the switch.", 1, 3, past()) : set(first, false) || back();
     }
-    return "";
+    return say("none", "");
+  }
+  order() { return this.aim().text; }
+  // How far along the track the cars that are not full have to go, so that each has a chute.
+  shift() {
+    const { gates } = this.landing, us = [...this.standing()].filter(([car, p]) => car.load < 1 && p.track === MAIN).map(([, p]) => p.u);
+    if (!us.length) for (const [car, p] of this.held()) if (car.load < 1 && p.track === MAIN) us.push(p.u);
+    if (!us.length) return 0;
+    const a = max(...us), b = min(...us), top = gates[0], low = gates.at(-1);
+    // Those at the ends go under the last chutes. A car that already is under them is no reason to move the rest.
+    let best = Infinity;
+    for (const g of gates) { const d = g - a; if (b + d > low - 1 && abs(d) < abs(best)) best = d; }
+    return best === Infinity ? top - a : best;
   }
 }
