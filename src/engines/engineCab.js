@@ -1,5 +1,6 @@
 import * as T from "three";
 import { randomSeries } from "../evening.js";
+import { tin } from "../machinery/firewood.js";
 import { disc, rect, shop } from "../machinery/workshop.js";
 import { cabLines } from "./engineBody.js";
 // The inside of a cab: the backhead with its fittings, the levers and valves, the
@@ -296,7 +297,16 @@ export function controls(e, add, group, metal) {
     grab(name, put(name + "Cord", cord), [s, l, z - 0.2], [0.14, 0.12, 0.28]);
   }
   if (e.look.tender) grab("fuel", group, [-0.42, 0, F + 0.5], [0.5, 2 * heap(e).half, 1]);
-  else grab("fuel", group, [cabBack + 0.02, 0, F + 0.35], [0.34, 0.8, 0.75]);
+  else if (!spec.byHand) grab("fuel", group, [cabBack + 0.02, 0, F + 0.35], [0.34, 0.8, 0.75]);
+  else {
+    // Some of the wood has come out at the gate, and lies ready to the hand. The matches are on the shelf at the door.
+    sh = inCab([cabBack, 0, F]);
+    for (let i = 0; i < 11; i++) { const row = i < 6 ? 0 : 1; sh.shade = 0.8 + 0.4 * Math.abs(sin(i * 37)); sh.billet([cabBack + 0.13 + 0.03 * sin(i * 5), (i - (row ? 8 : 2.5)) * 0.105, F + 0.055 + 0.093 * row], 0.44, 0.052 + 0.005 * sin(i * 11), 5 + (i % 2)); }
+    sh.shade = 1;
+    grab("fuel", put("fuel", sh), [cabBack + 0.08, 0, F + 0.35], [0.44, 0.8, 0.75]);
+    const box = [bh - 0.12, 0, doorZ - doorH - 0.045];
+    grab("match", put("match", tin(inCab(box), box)), [box[0], 0, box[2] + 0.05], [0.13, 0.14, 0.13]);
+  }
   grab("glass", group, [bh - 0.06, glassL, (glassZ[0] + glassZ[1]) / 2], [0.08, 0.1, 0.34]);
   grab("gauge", group, c.gauge, [0.1, 0.26, 0.26]);
   grab("tryCocks", group, [bh - 0.06, 0.27, C + 0.07], [0.1, 0.12, 0.28]);

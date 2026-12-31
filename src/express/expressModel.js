@@ -3,10 +3,10 @@ import { assembled } from "../engines/engineModel.js";
 import { setOnLine } from "../engines/trains.js";
 import { psi } from "../engines/engines.js";
 import { dial, needle } from "../machinery/drawings.js";
+import { armful, match, matchFlame } from "../machinery/firewood.js";
 import { carryIn, nearestGrab } from "../machinery/grasp.js";
-import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop.js";
+import { engineMaterial, plate, shop } from "../machinery/workshop.js";
 import { three } from "../mill/millParts.js";
-import { carried, FLAME } from "../piledriver/driverFixtures.js";
 import { things } from "./expressControls.js";
 import * as P from "./expressParts.js";
 import { spec } from "./expressPlan.js";
@@ -106,11 +106,8 @@ export function expressModel(scene) {
     grab("coal", homes.coal, [-0.1, -0.46, 2.15], [0.7, 0.3, 0.6]);
     grab("oil", homes.oil, [CAN[0], CAN[1], CAN[2] + 0.1], [0.16, 0.16, 0.24]);
     grab("match", homes.match, [TIN[0], TIN[1], TIN[2] + 0.05], [0.12, 0.14, 0.14]);
-    for (const id of ["wood", "match"]) { hands[id] = put(carried[id](), hold); hands[id].visible = false; }
-    const wick = shop();
-    wick.turned("white", FLAME, [FLAME[0], FLAME[1], FLAME[2] + 0.035], [[0, 0.002], [0.3, 0.007], [0.7, 0.004], [1, 0.0005]], 8);
-    flame = wick.mesh(glowMaterial([1.0, 0.62, 0.22], 2.4));
-    flame.geometry.setAttribute("uv", new T.BufferAttribute(new Float32Array(flame.geometry.attributes.position.count * 2).fill(0.5), 2));
+    for (const [id, draw] of [["wood", armful], ["match", match]]) { hands[id] = put(draw(), hold); hands[id].visible = false; }
+    flame = matchFlame();
     hands.match.add(flame);
     // What hides the things behind it from the hand.
     const block = ([s0, s1], [l0, l1], [z0, z1]) => { const mesh = new T.Mesh(new T.BoxGeometry(s1 - s0, z1 - z0, l1 - l0), metal); mesh.position.copy(three([(s0 + s1) / 2, (l0 + l1) / 2, (z0 + z1) / 2])); mesh.visible = false; her.add(mesh); blocks.push(mesh); };
