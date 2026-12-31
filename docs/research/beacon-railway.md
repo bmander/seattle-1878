@@ -44,7 +44,7 @@ The records BE0218 and VC0013 take over from S1720 and S1721 in 1880. Those had 
 * **The single fir** stands behind the seven cottages, at [-107.8, -1375.3], and not at the curve of the trestle. The lines of sight of BX with CG and with CH cross within 1.5 m of each other.
 * **The seven cottages** (TF0372 to TF0383) have their floors 2 to 4 m above the old ground. The bank is raised (XC1006), and the open water comes close behind them as in all three pictures.
 * **The board houses at Dearborn Street** (TF0409, TF0388 and TF0408) stand on the map of 1888. BX and CH show them already, the dark house with two storeys, eave 5.6 m over the ground, and a long lean-to. The small shed VB0019 stood 16 m off and is mended.
-* **S1715**, a house on posts over the beach, was still there in October 1880. BX has open water and piles on its place, so it ends before. The year is a guess.
+* **S1715**, a house on posts over the beach, was still there in the summer of 1880. BX has open water and piles on its place, so it ends before. The year is a guess.
 
 ## The wharves and shops
 

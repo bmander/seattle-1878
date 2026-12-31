@@ -1,6 +1,6 @@
 # The sundial over all photographs
 
-In December 2026 six sessions ran [the sundial](../../sundial.md) over the 213 photographs that had no strokes yet, by the rules in [BRIEF.md](BRIEF.md). Strokes were painted and committed before the first run. The logs `part-1.json` to `part-6.json` have each photograph with its verdict, its shadows, what speaks against it, and what was changed after the first run. The strokes are in `data/sundials/`. Nothing in `data/chronology/cameras.json` was changed.
+In December 2026 six sessions ran [the sundial](../../sundial.md) over the 213 photographs that had no strokes yet, by the rules in [BRIEF.md](BRIEF.md). Strokes were painted and committed before the first run. The logs `part-1.json` to `part-6.json` have each photograph with its verdict, its shadows, what speaks against it, and what was changed after the first run. The strokes are in `data/sundials/`. The sound answers are now in `data/chronology/cameras.json`, with their hours, and the table says what stood there before.
 
 12 are sound, 15 good for the hour only, 18 weak and 168 rejected. Most of those rejected have flat light, no shadow large enough, or a gnomon that the model lacks or has in another shape.
 
@@ -8,7 +8,7 @@ In December 2026 six sessions ran [the sundial](../../sundial.md) over the 213 p
 
 Hours are by the sun, and the bounds hold nine tenths of the tries.
 
-| | Hour | Days | `cameras.json` |
+| | Hour | Days | Against the date before |
 |---|---|---|---|
 | AS | 4:18 pm, 4:08 to 4:58 | May 1 to August 12 | **Contradicts** October 15, 1880 |
 | BF | 11:43 am, 11:22 to 12:00 | July 27 to September 1, or April 11 to May 17 | Fits the summer that the leaves tell |
@@ -45,8 +45,8 @@ Hours are by the sun, and the bounds hold nine tenths of the tries.
 
 ## Dates that do not hold together
 
-* **AS**, and with it AT of the same panorama. The library dates both October 15, 1880. The shadow of a stovepipe on its own roof puts the sun toward 263 to 267, and on that day it sets at 257. The trees are in full leaf. The day is wrong, and the shadows say nothing about the year.
-* **FG** is lettered May 1896. The shadows of the piles are too long for May: three piles by hand and the tool put the sun 34 to 42 degrees high, where it would stand 52 to 62. September 1895 or March 1896 would fit, both after the fill began on July 29, 1895.
+* **AS**, and with it AT of the same panorama. The library dates both October 15, 1880. The shadow of a stovepipe on its own roof puts the sun toward 263 to 267, and on that day it sets at 257. The trees are in full leaf. The day is wrong, and the shadows say nothing about the year. The record has the summer of 1880 now, and the bounds of the buildings and of the forest on Beacon Hill that rest on these two pictures moved with it.
+* **FG** is lettered May 1896. The shadows of the piles are too long for May: three piles by hand and the tool put the sun 34 to 42 degrees high, where it would stand 52 to 62. September 1895 or March 1896 would fit, both after the fill began on July 29, 1895. The record has March 1896 now, with the freight cars that are drawn after this picture.
 * **DZ** is dated June 5, 1889 by the library. The tool does not confirm it and gives no other day. The wall of LK0005 is in the sun right up to its corner bay, under which a June sun should lay a deep shade. Either the date is wrong or the bay of the model stands out too far. Open.
 * **U**, weak, has a sun toward 262, where it never stands between September 23 and December 1, 1884. GV has the same shadow 45 minutes later. Open.
 * **JG** and **JH** have best dates in the winter, and both need a higher sun: JG in spring or late summer, JH in February, March or October.

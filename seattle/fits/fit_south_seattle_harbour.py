@@ -69,8 +69,8 @@ FALLS = [(549, 244, 283, 5.5), (608, 240, 258, 4), (620, 217, 272, 5)]
 # The wharf of the mill of 1888, D88-oimill, as it stands on the map, and the ground to the south to which the field runs on.
 WHARF = [(-656, -1071), (-697, -1135), (-568, -1217), (-548, -1241), (-506, -1240), (-478, -1172), (-508, -1118), (-541, -1083), (-572, -1132)]
 STREETS = -32.6
-FIRE = dict(built=[1889.43, 1889.43], start=1895.8, gone=[1896.42, 1901.9], end=1897.5)
-FILL = dict(built=[1895.57, 1896.33], start=1895.8, gone=[1896.42, None])
+FIRE = dict(built=[1889.43, 1889.43], start=1895.8, gone=[1895.69, 1901.9], end=1897.5)
+FILL = dict(built=[1895.57, 1896.27], start=1895.8, gone=[1895.69, None])
 
 
 def inside(x, y, ring):
@@ -117,7 +117,7 @@ def tide_flats():
     rows.append(dict(id='XB0213', name='Burnt piles of the wharf of the Oregon Improvement Co.', kind='plants', sort='stump', at=burnt, **FIRE,
                      why='The field of piles in FG has its front where the map of 1888 has the front of the wharf of the sawmill, which burned on 6 June 1889. It runs on some 25 m farther south than the map of April 1888.',
                      guessed='end, and that the scene has them only from the day of the fill on, and the place and height of each single pile. The ground, the direction of the rows and the range of the heights are read', sources=['photograph FG', 'Sanborn 1888']))
-    rows.append(dict(id='XB0214', name='Posts at the outfall', kind='plants', sort='stump', at=falls, **FILL | dict(gone=[1896.42, 1903.9], end=1897.5),
+    rows.append(dict(id='XB0214', name='Posts at the outfall', kind='plants', sort='stump', at=falls, **FILL | dict(gone=[1895.69, 1903.9], end=1897.5),
                      why='Three posts hold the trough of the outfall in FG.', guessed='start and end', **source))
     # The fill. a runs ahead of the camera along +x and r to its right.
     x0, y0 = cam.at[:2]
@@ -148,7 +148,7 @@ def tide_flats():
     spots = [[round(x0+a, 1), round(y0-r, 1), round(float(LAID(np.hypot(a, r))), 2)] for a in range(40, 270, 14) for r in range(-140, 90, 14) if inside(a, r, far)]
     rows.append(dict(id='XB0216', name='The new fill, May 1896', kind='yard', outline=flat(far), surface='dirt', fade=.5, step=9, spots=spots, **FILL, why=why,
                      guessed='start, the outline, and the heights: the picture has them up to 1.5 m lower, under the high tide of the scene', sources=['photograph FG', 'https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/']))
-    strip = dict(built=[1889.45, 1890.95], start=1889.8, gone=[1893.5, 1896.33], end=1895.6, sources=['Sanborn 1893', 'Koch, 1891', 'photograph FG'])
+    strip = dict(built=[1889.45, 1890.95], start=1889.8, gone=[1893.5, 1896.27], end=1895.6, sources=['Sanborn 1893', 'Koch, 1891', 'photograph FG'])
     rows.append(dict(id='XB0217', name='Trestle south of Dearborn Street, planks', kind='deck', outline=[-714.0, -1192.5, -709.0, -1218.7, -701.2, -1206.5, -661.5, -1231.8, -658.8, -1227.5], level=-51.6, piles=True, **strip,
                      why='On the map of 1893. FG has bare timbers here, and the fill beside them.', guessed='start and end'))
     return rows
@@ -200,7 +200,7 @@ def before_the_eye():
                                              ((362, 225), (444, 221.5), .3, .12, 'plain/canvas'), ((412, 237), (497, 240.5), .3, .1, 'plain/canvas'), ((310, 227), (333, 227), .3, .2, 'plain/pile'),
                                              ((180, 232.5), (222, 230), .35, .15, 'plain/canvas'), ((556, 221), (566, 221), .4, .3, 'plain/pile')):
         p.beam(laid(u, v), laid(w, z), wide, high, skin)
-    rows.append(dict(id='XB0201', name='Outfall of the dredge', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.2, 2.0], turn=0, floor=float(p.at[2]), **source, **FILL | dict(gone=[1896.42, 1897.9], end=1896.6), parts=p.parts,
+    rows.append(dict(id='XB0201', name='Outfall of the dredge', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.2, 2.0], turn=0, floor=float(p.at[2]), **source, **FILL | dict(gone=[1895.69, 1897.9], end=1896.6), parts=p.parts,
                      why='In FG the dredge pours its water and sand out of a trough on posts. The water runs off to the left over the new mud.',
                      about='The dredges sent mud and water from the bottom of the bay through a pipe behind banks of earth. The mud settled and became land, and the water found its way back.',
                      guessed='start and end, the back of the trough, and how it goes on beyond the edge of the picture'))
@@ -221,7 +221,7 @@ def before_the_eye():
         p.beam(cap+across*.2+[0, 0, -.3], cap+across*1.7+[0, 0, -1.7], .1, .26, 'plain/plank')
     p.beam(joint+along*2.72+across*.3, joint+along*8.4+across*.3, .34, .36, 'timber/plank')
     p.beam(joint+across*2.4-along*2.0+[0, 0, -.05], joint+across*2.4+along*8.4+[0, 0, -.05], .34, .36, 'timber/plank')
-    rows.append(dict(id='XB0202', name='Timbers of the trestle south of Dearborn Street', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.4, 1.4], turn=0, floor=float(p.at[2]), **source, **FILL | dict(gone=[1896.42, 1897.9], end=1897.0),
+    rows.append(dict(id='XB0202', name='Timbers of the trestle south of Dearborn Street', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.4, 1.4], turn=0, floor=float(p.at[2]), **source, **FILL | dict(gone=[1895.69, 1897.9], end=1897.0),
                      parts=p.parts, why='The timbers at the lower right of FG lie in the direction of the trestle on the map of 1893, a few metres south of its place there, and at the height of its track. There are no rails and no planks on them.',
                      guessed='start and end, and what the edge of the picture cuts off'))
     # Planks on the mud and the bank near the eye, and a stone.
@@ -230,7 +230,7 @@ def before_the_eye():
         p.beam(laid(u, v, .05), laid(w, z, .05), wide, high, skin)
     stone = laid(235.5, 355, .1)
     p.beam(stone-[0, .16, 0], stone+[0, .14, .02], .3, .24, 'plain/granite')
-    rows.append(dict(id='XB0203', name='Planks on the new fill', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.0, 1.0], turn=0, floor=-52.9, **source, **FILL | dict(gone=[1896.42, 1897.9], end=1896.6), parts=p.parts,
+    rows.append(dict(id='XB0203', name='Planks on the new fill', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.0, 1.0], turn=0, floor=-52.9, **source, **FILL | dict(gone=[1895.69, 1897.9], end=1896.6), parts=p.parts,
                      why='They lie before the camera of FG.', guessed='start and end'))
 
     # Five posts by themselves, three thick ones at the left and two thin ones by the bank.
@@ -240,7 +240,7 @@ def before_the_eye():
         d = float(np.hypot(*(q-cam.at)[:2]))
         high = cam.at[2]+cam.ray(u, top)[2]*d
         p.parts.append(['post', p.local(q)[:2], round(float(q[2])+52.9-.5, 2), round(float(high)+52.9, 2), round(wide*d/cam.f*.78, 2), 'timber/pile'])
-    rows.append(dict(id='XB0207', name='Posts on the new fill', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.0, 1.0], turn=0, floor=-52.9, **source, **FILL | dict(gone=[1896.42, 1903.9], end=1897.5), parts=p.parts,
+    rows.append(dict(id='XB0207', name='Posts on the new fill', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.0, 1.0], turn=0, floor=-52.9, **source, **FILL | dict(gone=[1895.69, 1903.9], end=1897.5), parts=p.parts,
                      why='Three thick posts stand before the camera of FG at the left and two thin ones by the bank.', guessed='start and end'))
 
     # The white shed on legs, 200 m off, at the edge of the yard.
@@ -251,7 +251,7 @@ def before_the_eye():
     wide = round(float(np.hypot(*(right-left)[:2])/abs(line[1])), 1)
     middle = (left+right)/2+np.array([1.4, 0, 0])
     rows.append(dict(id='XB0204', name='White shed on legs', kind='shed', model='south-harbour-shed', at=[round(float(v), 1) for v in middle[:2]], size=[wide, 2.8], turn=round(float(np.degrees(np.arctan2(line[1], line[0]))), 1), floor=floor,
-                     wall=round(top-floor-.25, 2), rise=.25, paint='white', porch='none', **source, **FILL | dict(built=[1893.5, 1896.33], start=1895, gone=[1896.42, 1903.9], end=1897.5),
+                     wall=round(top-floor-.25, 2), rise=.25, paint='white', porch='none', **source, **FILL | dict(built=[1893.5, 1896.27], start=1895, gone=[1895.69, 1903.9], end=1897.5),
                      why='A small white shed on braced legs stands before the box cars in FG. It is not on the map of 1893.', guessed='start and end, its depth, its back, and its distance, which is good to some 30 m'))
     # Lumber and boards that lie on the burnt wharf before the cars.
     p = Piece(cam, 380, 190, -52.0, lambda d: np.where(d < 214, -80, 99))
@@ -265,7 +265,7 @@ def before_the_eye():
         lying(*row)
     for (u, v), (w, z), d, thick, skin in (((241, 184.5), (292, 191), 214, .3, 'plain/canvas'), ((292, 191), (365, 191), 214, .3, 'plain/canvas'), ((142, 201), (150, 181), 180, .5, 'plain/weathered'), ((139, 183), (152, 200), 180, .5, 'plain/weathered')):
         p.beam(cam.at+cam.ray(u, v)*d, cam.at+cam.ray(w, z)*d, thick, thick, skin)
-    rows.append(dict(id='XB0206', name='Lumber on the burnt wharf', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.0, 1.0], turn=0, floor=-52.0, **source, **FILL | dict(built=[1893.5, 1896.33], start=1896, gone=[1896.42, 1897.9], end=1896.6), parts=p.parts,
+    rows.append(dict(id='XB0206', name='Lumber on the burnt wharf', kind='shed', model='south-harbour-read', at=p.at[:2].tolist(), size=[1.0, 1.0], turn=0, floor=-52.0, **source, **FILL | dict(built=[1893.5, 1896.27], start=1896, gone=[1895.69, 1897.9], end=1896.6), parts=p.parts,
                      why='Bright stacks of boards and a long pipe or rail lie before the box cars in FG.', guessed='start and end, how deep the stacks are, and their distance, which is good to some 30 m'))
     return rows
 
@@ -275,7 +275,7 @@ FLAT = GRID[:2, :2]
 NORTH = 57.5                                        # The turn of a house whose front looks east.
 TIDE = dict(FD=-54.68, FE=-55.35)                   # From fit_south_seattle_harbour_views.
 HIGH_TIDE, MADE = -54.65, -52.7
-SEEN_1901 = dict(built=[1896.42, 1901.9], start=1901.0, gone=[1901.9, None])
+SEEN_1901 = dict(built=[1895.69, 1901.9], start=1901.0, gone=[1901.9, None])
 SEEN_1898 = dict(built=[1893.5, 1900.0], start=1898.0, gone=[1901.9, None])
 
 

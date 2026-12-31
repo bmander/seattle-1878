@@ -14,7 +14,7 @@
 
 The map of 1893 has no tower. The works burned on 6 June 1889, and the tower goes with it in the scene.
 
-AS and AT are of 15 October 1880, so it stood by then. The print of 1878 has a long shed on this ground.
+AS and AT are of the summer of 1880, so it stood by then. The print of 1878 has a long shed on this ground.
 
 ## What was measured
 
@@ -50,7 +50,7 @@ AQ and BS show open mud and loose piles south and west of the tower, and low old
 
 ## What is guessed
 
-* The first year, between 1878 and October 1880.
+* The first year, between 1878 and the summer of 1880.
 * The ladder from the ground to the gallery. The one from the gallery to the lip is in AQ.
 * The pipe, which is faint in AQ.
 * The braces below the deck on the east and south sides.

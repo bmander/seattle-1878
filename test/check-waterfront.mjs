@@ -428,7 +428,7 @@ await check("the ways of the peninsula", () => {
   assert(world.clear(...uv(98,-279),...uv(98,-216)));
   assert(world.clear(...uv(98,-257),...uv(110,-257)));
 });
-// AS has no store S410, so it is later than October 1880. The depot S419, the
+// AS has no store S410, so it is later than the summer of 1880. The depot S419, the
 // engine house S420, the cabin S421, the office S422 and the barn S1920 are not
 // on the print. None stands in the walk of 1878. The depot was built over water,
 // and the two stores of the print stand on the ground of S410, so that ground is
@@ -449,7 +449,7 @@ await check("the yards and the coal wharf", () => {
   assert(!world.valid(...uv(20,-366)),"The pool is open water");
   assert(world.height(...uv(-48,-293))-world.height(...uv(-67,-300))>3.5);
   assert(!world.valid(...uv(-93,-305)));
-  // The covered car on the north track is known from AS of October 1880, and does not stand there before that year.
+  // The covered car on the north track is known from AS of the summer of 1880, and does not stand there before that year.
   const year=when.now;
   assert(world.valid(...uv(32.5,-373.7)),"No car stands there in 1878");
   when.set(1880.8);
