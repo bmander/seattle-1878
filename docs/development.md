@@ -83,6 +83,28 @@ A new place of this kind is given to `workplaces.expect()`, which says when to f
 
 What one works at shows by itself when somebody comes near, and there is no other mode than walking through the scene. `src/machinery/post.js` has what such places share: `reach()` tells which of them is within reach, `showPanel()` and `clearPanel()` have the one panel, and `offers().ride()` is for what carries one. A vehicle has `walk(f, r, dt)` for steps in it, and `atLevers()` tells whether its levers are at hand. The pile driver and the [engine of the Northern Pacific](express.md) have no panel. There one works the things themselves, with `src/machinery/grasp.js` and `src/machinery/guide.js`, see [The pile driver](pile-driver.md#hands). They call `ride()` with `timed`, so the glass with the hours stays aboard, and they read the hours that go by from `when.at`. `test/check-stations.mjs` looks after all this.
 
+The shovel and the oil can are the same everywhere: `src/machinery/wield.js` moves them under the cursor, digs, throws and pours. A place says where the coal lies, where it goes, and which material they have.
+
+### To do: levers that follow the hand
+
+This is wanted and not built. A drag should move a lever in the way in which the lever itself moves on the screen: to the left if it goes left, and down if one looks down on it and it comes toward the eye. Today most of them go by the height of the pointer alone, whichever way they swing:
+
+| Where | How a drag counts today |
+|---|---|
+| Pile driver and express, `src/machinery/grasp.js` | `-dy / 190` of the way, for everything that slides |
+| Engines of 1878, `src/engines/driving.js` | a formula for each lever: throttle, reverse and brake |
+| Power house, `src/power/tending.js`, and mill, `src/mill/working.js` | `-dy / 190`, or `-dy / 130` for a lever with a middle |
+| Streetcars, `src/streetcars/riding.js` | a fixed direction for each lever, `drag: [x, y]` |
+
+The lines of the pile driver already go by the screen. `onScreen()` in `grasp.js` takes a point in the town and a way along which it moves, and gives the direction of that on the screen in pixels. `src/piledriver/driving.js` multiplies the drag with it. For the levers this could go on as follows:
+
+1. Each model tells for a lever where its grip is at a given share of its way. Most have a pivot, an axis and a range already, so it can be reckoned by turning the grip about the axis.
+2. The grip a little before and a little after where it stands, put on the screen, gives a direction and a length in pixels. The drag along that direction, divided by the length, is the share by which the lever moves, so the grip stays under the cursor.
+3. The direction has to be reckoned anew as the lever swings and as the view turns.
+4. A lever that moves straight at the eye or away from it has almost no length on the screen. There a least length is needed, and toward the eye should count as down.
+5. Wheels and valves that turn need a rule of their own: the drag along the rim at the place where one took hold of it.
+6. Then the formulas and the `drag` entries above can go. The keys stay as they are.
+
 On foot `src/hidden.js` also leaves out what stands behind the walls. It takes the flat panels of `base` that look largest from the eye, lays them into a grid of 256 by 144 depths and holds the box of each piece against it, for each pass and without looking at an earlier picture. A cell counts only where one panel covers it whole. So a gap between two houses stays open, and nothing that shows is left out. Panels of houses that do not stand at the date and those that a later street cuts into are not used. Photographs, flights and the view from above do without the test.
 
 The pass below the water leaves out more, by the names of the meshes in `src/chunks.js`: woods, stumps and mountains at any distance, the joinery of the tiles beyond 45 m and the town beyond 400 m. The hills and the coarse houses around the bay stay, since they show in it from afar. Unlike the rest this changes the picture a little, in the water alone.
