@@ -1,6 +1,6 @@
 # Seattle Gas Light works · Gas Cove
 
-[Walk onto the approach](http://127.0.0.1:3000/?place=gasworks) or [see the map, photographs and period reports](../../public/survey/gasworks/index.html). From Washington, cross the plank bridge and follow the east bank to the beach. The gas works stand farther east around the head of the cove, near Fifth and Jackson. The large building beside the creek in Glover’s drawing stands separately.
+[Walk onto the approach](http://127.0.0.1:3000/?place=gasworks) or [see the map, photographs and period reports](../../public/survey/gasworks/index.html). From Washington, cross the creek on the fill of the street and follow the east bank to the beach. The gas works stand farther east around the head of the cove, near Fifth and Jackson. The large building beside the creek in Glover’s drawing stands separately.
 
 [No. 17 on Glover’s view](https://www.loc.gov/item/75696660/) supplies the arrangement of roofs and projecting wharf. [King Street, AS](http://127.0.0.1:3000/?photo=AS&mark=gasworks&split=1) shows a round house with a low pale shed on piles before it, a dark house with a stack, a long pale shed and a lean-to. Their places across the view and their heights follow its corrected camera, within about 3 m. Their distances and depths are guesses. [Beacon Hill, AU](http://127.0.0.1:3000/?photo=AU&mark=gasworks&split=1) is a check on the general location of the piled landing. The structures in the two photographs cannot all be matched confidently. The 1888 Sanborn buildings belong to a later plant.
 

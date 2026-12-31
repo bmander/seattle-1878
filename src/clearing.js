@@ -1,5 +1,5 @@
 import * as T from "three";
-import { PLAN } from "./first/land.js";
+import { OVER, PLAN } from "./first/land.js";
 // When the forest around the town was cut and where its later streets run, on cells
 // of 10 m. All shaders of the land share it, as they do the headlamp. Until a later
 // town is loaded nothing is cut, and the picture is that of 1878.
@@ -130,11 +130,11 @@ export function clearedOn(x, y) {
 export const ROT = 7;
 
 // The edge between the two grounds is ragged. Both ask the same, so that each place has one.
-// By the graders' last day of 1877 all of it is gone.
+// By the spring of 1878 all of the older one is gone.
 export const firstGLSL = `
 uniform sampler2D firstDays;
 bool firstGround(vec2 at){
- if(today>1878.)return false;
+ if(today>${OVER})return false;
  vec2 c=(at-vec2(${PLAN.x}.,${PLAN.y}.))/${PLAN.cell}.;
  ivec2 size=textureSize(firstDays,0),i=ivec2(floor(c));
  if(c.x<0.||c.y<0.||i.x>=size.x||i.y>=size.y)return false;
