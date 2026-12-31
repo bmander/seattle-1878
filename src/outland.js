@@ -116,13 +116,16 @@ function near(places, reach) {
   return (x, y) => within.has(key(Math.floor(x / size), Math.floor(y / size)));
 }
 
+// Whether a place lies off the town's own surfaces, on the relief or on the slope of Beacon Hill.
+export const offTown = ({ xs, ys }) => (x, y) =>
+  x > xs.at(-1) || y > ys.at(-1) || y < ys[0] || (x < xs[0] && y > 304) || x < ACROSS;
+
 // bed is the ground that the tide covers and the low land at the river, see flats/bed.js.
 // point is Alki, whose ground is finer than the relief, see alki/ground.js. There one walks everywhere.
 export function outland({ x: xs, y: ys, h }, slope, city, bed = null, point = null) {
   // The slope of Beacon Hill has many triangles. Sort them when someone goes there.
   let slopeAt;
   const edge = stitch({ x: xs, y: ys, h }, city), seam = onMesh(edge, edge.bounds), beside = rim(city);
-  const [west, east, low, high] = [city.xs[0], city.xs.at(-1), city.ys[0], city.ys.at(-1)];
   const places = city.inventory.filter((s) => s.parts).flatMap((s) => s.parts);
   for (const { points } of city.outskirts.roads)
     points.slice(1).forEach(([x, y], i) => {
@@ -149,7 +152,7 @@ export function outland({ x: xs, y: ys, h }, slope, city, bed = null, point = nu
     // The lines along which the relief bends.
     axes: { x: xs, y: ys },
     // Where the walk leaves the town's own surfaces. The wharves keep theirs.
-    beyond: (x, y) => x > east || y > high || y < low || (x < west && y > 304) || x < ACROSS,
+    beyond: offTown(city),
     within: (x, y) => !!point?.inside(x, y) || close(x, y),
     // What lies under high water stays as the relief has it. Nothing is built by the ebb.
     height(x, y) {

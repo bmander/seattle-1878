@@ -20,7 +20,7 @@ import * as alki from "./alki/mesh.js";
 import { settle } from "./alki/shoals.js";
 import { mudflats } from "./flats/mesh.js";
 import { SEA, tide } from "./tide.js";
-import { outland, rim, stitch, unpackRelief } from "./outland.js";
+import { outland, offTown, rim, stitch, unpackRelief } from "./outland.js";
 // World-space backdrop. The distance pass has its own depth buffer range so
 // a ridge a hundred kilometres away doesn't cost precision on a nearby window.
 import * as T from "three";
@@ -487,7 +487,7 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
   // The forest leaves room for the streets and houses beyond the walkable town.
   const lots = local ? city.inventory.filter(s=>s.parts).flatMap(s=>s.parts) : [];
   const grows = local && growth(city.outskirts,lots), lake = local && lakeAt(city.lakes);
-  const hills = [], beside = local ? rim(city) : () => false;
+  const hills = [], beside = local ? rim(city) : () => false, outside = local && offTown(city);
   let seed = 1878;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const size = local ? 52 : 72;
@@ -536,11 +536,8 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
           const cove = local && X > -325 && X <= 155 && Y > bounds[3] && Y <= -870;
           if (!inside && !inlet && !strand && !cove && !beside(X, Y, x[a - 1], y[b - 1])) {
             indices.push(p - w - 1, p - w, p, p - w - 1, p, p - 1);
-            // Ground that can hide a house, or the foot of one.
-            if (local && X < 5600 && X > -2500 && Y > -870 && Y < 6000 && (X > 155 || Y > 700 || (X <= -325 && Y > 520)) ||
-              // The bluff of West Seattle, behind which Alki lies.
-              local && X <= -3600 && Y > -2700 && Y < 1100)
-              cover.push(...indices.slice(-6));
+            // Ground that can hide a house, or the foot of one. In town its own surfaces do that.
+            if (local && outside((X + x[a - 1]) / 2, (Y + y[b - 1]) / 2)) cover.push(...indices.slice(-6));
           }
           if (!local || d > 8050 || Math.min(old, u, v, t) < 2.1) continue;
           const density =
@@ -586,7 +583,8 @@ function* relief(data, scene, terrain, trees, local, bounds, city, stock) {
       ground.name = local ? "Sound" : "Ranges";
       scene.add(ground);
       addGrove(scene, trees, grove, stock);
-      if (cover.length) {
+      if (cover.length === indices.length) hills.push(g);
+      else if (cover.length) {
         const shape = new T.BufferGeometry();
         shape.setAttribute("position", g.getAttribute("position"));
         shape.setIndex(cover);
