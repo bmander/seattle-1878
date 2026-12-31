@@ -2,6 +2,7 @@
 
 Glover draws it in 1878, with plank bridges on Columbia and Cherry and a trestle on
 Jefferson. The Sanborn sheets of 1888 name it, draw both banks and give the depth.
+It was filled below James in 1890, by data/later/ground/yards-gulch.json.
 The bed and its evidence are in grades.json. town.py and farfield.py cut the same
 bed, one into the grid of the town and the other into the relief of First Hill.
 """
@@ -183,6 +184,6 @@ def build(t, indices):
     for z0 in (1.1, 1.35):
         t.pole(16, (*side(-1.2, -1.2), z+z0), (*side(-1.2, 1.2), z+z0), .14, N=4)
     t.face(19, (*side(-.9, -.8), z-.4), (*side(-.9, .8), z-.4), (*side(-.9, .8), z+1.05), (*side(-.9, -.8), z+1.05))
-    t.place['gulch'] = dict(cells=cells, bridges=decks,
+    t.place['gulch'] = dict(cells=cells, bridges=decks, filled=record['filled'],
                             profile=[[round(c, 3) for c in p] for p in line],
                             course=[[round(c, 3) for c in p[:3]] for p in COURSE.tolist()])
