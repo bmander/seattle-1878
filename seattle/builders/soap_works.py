@@ -18,17 +18,20 @@ cap=-39.33
 parts=[(west+length/2,north-width/2,length,width),
        (west+7.54,south-1.68,9.92,3.36),(*stack,2.44,2.44)]
 name="Main Street · probable Seattle Soap Factory"
-def register_site():
- # Project the estimated cap through the original fixed cameras. No image picks.
- from math import tan,radians
+def label_chimney():
+ # Project the estimated cap through the cameras as cameras.json has them. No image picks.
+ from math import tan,radians,exp
+ from seattle.cameras import Camera,photos
  views={}
  tip=(*world(*stack),cap)
- for q in json.loads((PUBLIC/'survey/controls.json').read_text())['photos']:
-  if q['letter'] not in ('AB','AR'):continue
-  x,y,d=[sum((a-b)*n for a,b,n in zip(tip,q['cam'],axis)) for axis in q['axes']]
-  k=2*d*tan(radians(q['fov'])/2)
-  views[q['letter']]=[.5+x/k,.5-y*q['aspect']/k]
+ for letter in ('AB','AR'):
+  q,camera=photos[letter],Camera(letter)
+  x,y,d=[float(v) for v in camera.axes@(camera.position*-1+tip)]
+  k=2*d*tan(radians(q['fov'])/2)/exp(camera.correction[6])
+  views[letter]=[.5+x/k,.5-y*q['aspect']/k]
  (PUBLIC/'survey/chimney.json').write_text(json.dumps(dict(tip=tip,views=views),indent=1)+'\n')
+def register_site():
+ label_chimney()
  save_sites([dict(id='S437',name=name,district='Main and South Second',
   stage='estimate',mesh='town',controls=[],views=['AB','AR'],walk='soap',
   parts=[[round(i,5) for i in (*world(u,v),w,d,angle)] for u,v,w,d in parts],

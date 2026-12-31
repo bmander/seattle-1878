@@ -11,6 +11,7 @@ Two views outside our set correct the map. [Peterson & Bro., No. 6](https://www.
 - Point 100, once a small building, is a louvred lantern. It stands on a low store with a steep roof and a level ridge at least 18 m long. The awning in front of the store is probably the porch that Glover draws.
 - West of it are two narrow stores with steep gables and a long white store. Their places along the street are good to about 3 m. Their depths are guesses.
 - North of the mill the wharf reached 25 to 40 m farther into the cove than in 1884. W shows the water edge and Glover draws the same wedge. F, of June 1878, looks over open water and logs there, and sees the edge only at the foot of its frame. The model takes its line from W and keeps it out of the water of F.
+- About 1872 the wharf was already twice as long as the mill, as the [panorama from the Moore house](http://127.0.0.1:3000/?photo=AR) shows. It ended short of the freight house. `data/first/works.json` has that stage, from 1871 to the middle of 1874.
 - Two schooners lie at that edge, one on each side of the frame of F. No. 6 shows two there with their bowsprits apart, the right one ending at the shed at the end of the wharf. No. 6 has no proven camera, so their places along the edge are good to some 10 m only. One of them used to lie close before the camera of F, where no photograph has a ship.
 - W shows no two-storey building on the south side of the wharf west of the mill. The model gives those lots one storey.
 

@@ -7,6 +7,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## Denny Hill and the north
 
 - [Looking south from Denny Hill](denny-hill-south.md)
+- [The panorama from the Moore house, about 1872](moore-panorama-1872.md)
 - [Third Avenue from Denny Hill, 1903](third-avenue-1903.md)
 - [Judkins's panorama from Denny Hill, autumn 1884](judkins-panorama.md)
 - [Pike, Union and Third in Judkins's panorama, autumn 1884](judkins-1884.md)
@@ -191,6 +192,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The B. F. Day School in Fremont, 1892 to 1903](b-f-day-school.md)
 - [Fremont and Edgewater in 1903](fremont-1903.md)
 - [After the fire · Second Avenue in 1889 and the hillside above Columbia Street in 1890](after-the-fire.md)
+- [The great fire, hour by hour · when each building burned on 6 June 1889](great-fire.md)
 - [The great fire · the houses round Pike and Second on 6 June 1889](after-the-fire-pike.md)
 - [The ruins of June 1889 · Front Street, the Post Building and the bank of Dexter Horton](after-the-fire-ruins.md)
 - [The waterfront of 1878 to 1881 in six photographs](waterfront-1878.md)
