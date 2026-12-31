@@ -1,0 +1,226 @@
+{
+ "EL": {
+  "verdict": "rejected",
+  "why": "Haze and soft light. No shadow with a hard edge."
+ },
+ "EM": {
+  "verdict": "rejected",
+  "why": "The sun is out, but the shadows are those of a trestle's lattice, one deep band under an eave and the roof line of a shed: one kind of edge, or parts that are not in the model."
+ },
+ "EN": {
+  "verdict": "rejected",
+  "why": "The sun stands in the west, but the brewery is about 200 m away. Its faces are lit or dark and no cast edge can be read."
+ },
+ "EP": {
+  "verdict": "rejected",
+  "why": "Lit from behind the camera and about 170 m away. No cast shadow is visible."
+ },
+ "EQ": {
+  "verdict": "rejected",
+  "why": "Flat light under a cloudy sky. The date, 4 July 1899, is documented, so this would have tested the tool, but there is no shadow to test it with."
+ },
+ "ER": {
+  "verdict": "hour only",
+  "hour": 12.15,
+  "hours": [
+   11.97,
+   12.23
+  ],
+  "days": "Apr 16 to May 11 or Aug 2 to Aug 27 by the tool, but open: by hand the days may run to late May or begin in late July",
+  "dec": [
+   10.2,
+   17.9
+  ],
+  "agrees": 0.91,
+  "first": null,
+  "shadows": "The eaves of the City Hall's tower and hall and the awning over its door throw bands on the walls below them.",
+  "against": "cameras.json has 1896.5 to 1899.95, best 1899.35, the beginning of May. That lies within the days found, and the trees are in leaf. No contradiction, but no gain on the year either.",
+  "note": "The strokes were not changed. Without any one stroke the hour stays between 12:03 and 12:14 pm. By hand, from the corner of the tower's eave and its shadow: azimuth 183, 59 high, declination +17, 12:07 pm; from the corner of the awning over the door: azimuth 182, 54 high, +12 (+9 to +15 for 0.1 m of overhang), 12:04 pm. So the hour holds and the declination does not: the model's eaves hang 18 to 22 pixels (about 0.4 m) lower than the thin eave in the scan. Shade stroke 1 agrees with only 21% and sun strokes 11, 13 and 19 with 46 to 72%, all beside those eaves."
+ },
+ "ES": {
+  "verdict": "rejected",
+  "why": "Soft light under a cloudy sky. No cast shadow."
+ },
+ "ET": {
+  "verdict": "weak",
+  "hour": 15.7,
+  "hours": [
+   13.6,
+   15.83
+  ],
+  "days": "Mar 11 to Apr 13 or Aug 29 to Oct 1",
+  "dec": [
+   -3.7,
+   9.0
+  ],
+  "agrees": 0.9,
+  "first": null,
+  "shadows": "The awning and cornice of the City Hall on its front, and the porch and dormer of the police station.",
+  "against": "cameras.json has 1901.2 to 1903.5, best 1902.5, which is July and lies outside the days found. That best date is called a guess there, and this answer is too weak to correct it.",
+  "note": "The strokes were not changed. Two groups of suns fit, about 1:15 to 2:30 pm and about 3:45 pm, so the middle of the two means little. Only an afternoon sun is safe. The porch, dormer and eaves in the model are not where the scan has them."
+ },
+ "EU": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide."
+ },
+ "EV": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide and the light is dull."
+ },
+ "EY": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide and the light is dull."
+ },
+ "FB": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide, though the sun is out."
+ },
+ "GI": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide, though the sun is out."
+ },
+ "EW": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide, though the sun is out."
+ },
+ "EX": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide."
+ },
+ "EZ": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide and the light is dull."
+ },
+ "FA": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide."
+ },
+ "FC": {
+  "verdict": "rejected",
+  "why": "Flat light, and the brewery is too far away."
+ },
+ "FD": {
+  "verdict": "rejected",
+  "why": "A view over the bay and the flats without a building near enough to throw a readable shadow."
+ },
+ "FE": {
+  "verdict": "rejected",
+  "why": "A view over the bay and the flats under a cloudy sky, without a building near enough."
+ },
+ "FF": {
+  "verdict": "rejected",
+  "why": "A view over the bay and the flats under a cloudy sky, without a building near enough."
+ },
+ "FG": {
+  "verdict": "sound",
+  "hour": 13.27,
+  "hours": [
+   13.2,
+   13.33
+  ],
+  "days": "Mar 13 to Mar 24 or Sep 19 to Sep 30",
+  "dec": [
+   -2.9,
+   1.4
+  ],
+  "agrees": 0.99,
+  "first": null,
+  "shadows": "Two standing piles, 1.8 and 4.3 m high and 14 to 15 m away, throw their shadows on the bare tide flat.",
+  "against": "CONTRADICTION. The plate is lettered May 1896 and cameras.json has 1896.33 to 1896.42. None of the days found lies in there. The sun stands about 38 degrees high in azimuth 204. In May it is 52 to 62 high in that direction, and when it is down to 38 in the middle of May it stands near azimuth 256, about 50 degrees away. The shadows want a day near an equinox. The fill began on 29 July 1895, so September 1895 or March 1896 would suit both; that the lettering gives the month of a print or a publication and not of the exposure is only a guess.",
+  "note": "The bounds of the tool are too narrow, since it takes the flat as level and the camera as nearly right. By hand from the top of each pile and the tip of its shadow: short pile azimuth 208, 37 high, -1.4, 13.5 h; tall pile 204, 42 high, +2.3, 13.2 h; a leaning pile at the right that was not painted 214, 34 high, -2.5, 13.9 h. A pitch wrong by 2 degrees moves the declination by 3 to 4. An honest range is 13.2 to 13.9 h and about -5 to +5, still far from May (+15 to +22). No single stroke moves the hour by more than 6 minutes. Trial: the piles look about 0.47 m wide and were given 0.28; with 0.47 and 0.45 the answer is 1:18 pm and -0.7, agreeing with 97%, but the tool makes square posts and their shadow then comes out larger than in the scan, so the first strokes stand. The model's buildings play no part here."
+ },
+ "FH": {
+  "verdict": "rejected",
+  "why": "Fremont from far away. The stumps and trees that could throw a shadow are not in the model."
+ },
+ "FI": {
+  "verdict": "rejected",
+  "why": "Fremont from far away. The stumps and trees that could throw a shadow are not in the model."
+ },
+ "FJ": {
+  "verdict": "rejected",
+  "why": "The front is lit evenly. No cast shadow."
+ },
+ "FK": {
+  "verdict": "rejected",
+  "why": "A coarse halftone in which the shadow of the porch is blurred, and the camera misses the peak of the porch by 19 pixels."
+ },
+ "FL": {
+  "verdict": "rejected",
+  "why": "Flat light under a cloudy sky. The same negative as IE."
+ },
+ "HS": {
+  "verdict": "rejected",
+  "why": "Dull light. The dark under the shed roof has no clear edge."
+ },
+ "IE": {
+  "verdict": "rejected",
+  "why": "Flat light under a cloudy sky. The same negative as FL."
+ },
+ "IM": {
+  "verdict": "rejected",
+  "why": "Coloured by hand. There is one dark band under an eave and it may be paint."
+ },
+ "IN": {
+  "verdict": "weak",
+  "hour": 13.8,
+  "hours": [
+   13.27,
+   14.27
+  ],
+  "days": "Feb 24 to Apr 3 or Sep 9 to Oct 17",
+  "dec": [
+   -9.5,
+   5.4
+  ],
+  "agrees": 0.95,
+  "first": "1:47 pm, -5.3, 1:22 to 2:06 pm, Feb 26 to Apr 15 or Aug 28 to Oct 14, agreeing with 83%. Then the first shade stroke was dropped: it was meant for the wall under the eave of VZ0007 but landed on the eave itself, which stands a few pixels off in the model, and agreed with 0%.",
+  "shadows": "The bay window and eaves of VZ0007 on its walls, and the stable UN0505 on the yard behind it.",
+  "against": "cameras.json has 1887.1 to 1888.27, best 1887.85, which is early November (declination about -16) and lies outside the days found. The fruit trees have no leaves, so March 1887 or March 1888 would fit both better than the autumn. A hint, not a proof.",
+  "note": "The lit stroke on the ground decides: without it 12:27 pm and -14.9, which would let November in again. The yard slopes and the shade the model throws there is longer than in the scan."
+ },
+ "HC": {
+  "verdict": "rejected",
+  "why": "The sun is out and the porch of 1016 throws a shadow, but the answer is wrong. The first run gave 10:14 am, -4.7, agreeing with 87%, with a second group of suns up to 1:06 pm. At 10:14 the model shades the west wall of the row, which is fully lit in the scan. By hand, the shadow of the porch eave gives 1:55 pm and about -23, or 12:30 pm and about -16, depending on which corner of the eave threw the corner of the shadow. The row and the porch stand wrong in the model. No strokes were changed; the file was deleted."
+ },
+ "HD": {
+  "verdict": "sound",
+  "hour": 14.37,
+  "hours": [
+   14.13,
+   14.6
+  ],
+  "days": "Mar 2 to Mar 25 or Sep 18 to Oct 10",
+  "dec": [
+   -7.3,
+   1.8
+  ],
+  "agrees": 0.98,
+  "first": "2:26 pm, -2.3, 2:06 to 2:40 pm, Mar 4 to Mar 28 or Sep 15 to Oct 9, agreeing with 92%. Then the shade and sun strokes on the left end of the upper wall and of the porch wall were put on the plane of the same wall further right, because the wall of YT0248 ends about 40 pixels too soon in the model and part of them fell on YT0245 behind.",
+  "shadows": "The eave of YT0248 on its upper wall, the porch roof on the wall behind it, and the front wing on the roof, wall and door side of the part that lies back.",
+  "against": "cameras.json has 1891.1 to 1900.0, best 1895.3, the middle of April. The days fit the span but not that guess, which is about three weeks later. The sapling on the lawn has no leaves, which speaks for March and against September. The year stays open.",
+  "note": "No single stroke moves the hour by more than 8 minutes. The shadow of the wing on the roof and that of the porch post, neither edge painted, fall about where the scan has them. The model fits within about 3 pixels at the front wing, where the shadows are thrown, and about 5 at the ridge."
+ },
+ "GA": {
+  "verdict": "rejected",
+  "why": "A panorama from Beacon Hill. Every building is so far off that no cast shadow is many pixels wide, though the sun is out."
+ },
+ "HK": {
+  "verdict": "rejected",
+  "why": "The sun is out and the date, June 1889, is documented, but the crisp shadows lie on a floor, both their ends are hidden and they run almost along the table that throws them. That is one kind of edge, so neither hour nor day can be had, and the tool could not be tested on the date."
+ },
+ "HL": {
+  "verdict": "rejected",
+  "why": "Soft light. The white band is paint, and there is no cast edge."
+ },
+ "faults": [
+  "Model, LH0006 (City Hall): the band and soffit that crown() in src/later/landmarks/city-hall.js draws hang about 0.4 m lower than the thin eaves in ER (18 to 22 pixels), so shadows under them begin too low. In ET the porch and dormer of the police station are also not where the scan has them.",
+  "Model, HC: the row MT0009 stands 20 to 40 pixels off in its right half. The porch eave of MT0008 (1016) reaches about 14 pixels (0.6 m) too far west and lies about 15 pixels too low.",
+  "Model, YT0248: the left end of the roof and wall is about 40 pixels too short in HD.",
+  "Model, VZ0007: the eave is a few pixels off in IN, and the yard beside UN0505 may slope otherwise than in the model.",
+  "Tool: when two groups of suns fit (ET, HC) it reports one sun and one span and does not say that there are two. Only the picture shows it.",
+  "Tool: posts are square, so a round pile given its true width throws too wide a shadow (FG).",
+  "Tool: ER and ET took 5 to 8 minutes each.",
+  "No documented date in this part could test the tool on a sound shadow except FG, and there the lettered month and the shadows disagree. The hand calculation agrees with the tool."
+ ]
+}
