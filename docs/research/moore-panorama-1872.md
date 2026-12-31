@@ -31,7 +31,7 @@ A shed stands on the ground of LE0017 in Peterson's view of 1878 too. It is S272
 
 | Record | What | In 1878 |
 | --- | --- | --- |
-| LE0019 | A cottage with a hipped end, one window, and boards that hang from the eave without reaching the ground | S279 on the same lot, with a lean-to under shingles |
+| LE0019 | A cottage with a hipped end, one window, and boards that slope out from the eave without reaching the ground | S279 on the same lot, with a lean-to under shingles |
 | LE0020 | A barn at Front and Pike with a small lean-to and an open door | The cottage S278 |
 | LE0021 | An open shed of two floors at Second and Union | The house S261 |
 | LE0024 | A plain white house on Pike | S246, with a porch and a wing |
@@ -52,6 +52,12 @@ A small white steamer lies at the north edge, about 15 m long (LE0023). Thomas P
 Leafy growth stood close behind the fence in two groups (WA0015). It had been drawn as two firs. A dense band runs along the top of the bluff behind the fence on Front Street (WA0083), and rows of round dark trees fill the gardens south of Union (WA0008, WA0084).
 
 AR has more growth right behind the fence than BO, and its boughs hide a part of the cottage that BO shows whole. Cut stems lie before them. The steamer at the wharf is the same in both. So AR may be the first of the two, before somebody cleared the view. The scene shows the state of BO.
+
+## The hour
+
+The flue of the cottage throws its shadow on the roof, and so do the sloping boards and the eave of the privy on the walls below them. The dark patch beside the flue had been taken for missing shingles. With the cottage measured again, [the sundial](../sundial.md) says 3:35 pm for BP and 3:42 pm for BO, give or take half an hour, see [the log](sundials/part-1.json). The two may be of one afternoon.
+
+The day is open. The sun stood as high as it does from the middle of July to the middle of August, and late June is not excluded. AR and BO show low water. At that hour the tide was as low on June 24 to 28, July 9 to 13 and July 23 to 27, 1872. X has no shadow that could tell.
 
 ## The names
 
