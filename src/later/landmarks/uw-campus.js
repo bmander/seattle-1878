@@ -87,18 +87,18 @@ function dormitory(raw, record, name) {
       belt([a, b]);
       set(a, b, [1.75, 2 * D - 1.75]);
       const [p, q] = g < 0 ? [[o, ew], [o, -ew]] : [[o, -ew], [o, ew]], [p0, q0] = [[g * W, p[1]], [g * W, q[1]]];
-      kit.wall(p, q, E, wall, { gable: eg + 0.35 });
+      kit.wall(p, q, E, wall, { gable: clark ? eg - 0.05 : eg + 0.35 });
       kit.wall(p0, p, E, wall);
       kit.wall(q, q0, E, wall);
       kit.band([p0, p, q, q0], -2.2, 0, 0.1, STONE, { closed: false });
       set(p, q, [ew - 0.65, ew + 0.65], { rows: h.rows.slice(1), wide: 0.8 });
       set(p, q, [ew], { rows: [[E + 0.6, E + 2]], wide: 0.7 });
       kit.fine(() => {
-        for (const s of [-1, 1]) kit.beam([o, s * (ew + 0.12), E - 0.1], [o, 0, h.end + 0.42], 0.4, 0.16, STONE);
+        if (!clark) for (const s of [-1, 1]) kit.beam([o, s * (ew + 0.12), E - 0.1], [o, 0, h.end + 0.42], 0.4, 0.16, STONE);
         kit.bar(kit.onWall(p, q), ew - 0.5, ew + 0.5, -0.9, 1.35, 0.14, "plain/brown");
       });
       const r = g < 0 ? [o, -ew, -W + 3.2, ew] : [W - 3.2, -ew, o, ew];
-      kit.gable(r, E, eg, { along: "u", over: 0, skin: SLATE, trim: "sandstone" });
+      kit.gable(r, E, eg, { along: "u", over: clark ? 0.15 : 0, skin: SLATE, trim: "sandstone" });
     }
     const ww = h.wing[0], back = [[W, D], [ww, D]], other = [[-ww, D], [-W, D]];
     for (const [a, b] of [back, other]) {
@@ -146,17 +146,19 @@ function dormitory(raw, record, name) {
     }
     // LI shows no chimney on the roof of Clark Hall. The one on its wing is a guess, as are the two of Lewis Hall.
     for (const at of clark ? [[2.2, wd - 6]] : [[-W / 2 - 3, 1.8], [W / 2 + 3, 1.8]]) kit.chimney(at, top + 1.5, top + (clark ? 5.2 : rise + 1), { wide: 0.7, deep: 1.1, skin: brick });
-    // The porch: four columns of stone under a heavy beam, and a flight of steps between the inner two.
+    // The porch: four columns under a heavy beam, and a flight of steps between the inner two. Those of Clark Hall are slender and
+    // pale in LI, under a smooth beam with a pale cornice. In the picture of Lewis Hall they look like stone.
     const v = F - po, deck = 0.35, beam = 4.55, inner = pw * 0.62, foot = corners([-pw, v, pw, F]);
+    const [thick, post, frieze, edge] = clark ? [0.15, "plain/cream", "plain/sandstone", "plain/cream"] : [0.24, "plain/sandstone", STONE, STONE];
     foot.forEach((a, i) => i !== 2 && kit.wall(a, foot[(i + 1) % 4], deck, bare(kit, "ashlar", "sandstone", "sandstone"), {}));
     kit.solid(-pw, v, pw, F);
     kit.flat(foot, deck, "deck/plank");
     kit.band(foot, -2.2, deck - 0.02, 0.08, STONE);
-    kit.box([-pw - 0.25, v - 0.25, beam], [pw + 0.25, F, 5.75], STONE, { under: true });
-    kit.box([-pw - 0.05, v - 0.05, 5.75], [pw + 0.05, F, 6.2], STONE);
-    kit.fine(() => kit.band(corners([-pw - 0.25, v - 0.25, pw + 0.25, F]), 5.5, 5.75, 0.28, STONE));
-    for (const u of [-pw + 0.25, -inner, inner, pw - 0.25]) column(kit, [u, v + 0.3], deck, beam, 0.24, "plain/sandstone");
-    for (const g of [-1, 1]) column(kit, [g * (pw - 0.25), F - 0.35], deck, beam, 0.24, "plain/sandstone");
+    kit.box([-pw - 0.25, v - 0.25, beam], [pw + 0.25, F, 5.75], frieze, { under: true });
+    kit.box([-pw - 0.05, v - 0.05, 5.75], [pw + 0.05, F, 6.2], edge);
+    kit.fine(() => kit.band(corners([-pw - 0.25, v - 0.25, pw + 0.25, F]), 5.5, 5.75, 0.28, edge));
+    for (const u of [-pw + 0.25, -inner, inner, pw - 0.25]) column(kit, [u, v + 0.3], deck, beam, thick, post);
+    for (const g of [-1, 1]) column(kit, [g * (pw - 0.25), F - 0.35], deck, beam, thick, post);
     kit.steps([0, v], [0, -1], { wide: 2 * inner - 0.3, top: deck, skin: "ashlar/sandstone", tread: 0.32, solid: true });
     for (const g of [-1, 1]) {
       const [l, r] = [g * inner - 0.3, g * inner + 0.3];
