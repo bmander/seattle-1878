@@ -88,6 +88,7 @@ export class Boiler {
     this.mud = clamp(this.mud + dt * (feed * 0.0009 - this.blowing * 0.09));
     const burst = this.failed ? 3.2 * clamp(p / 200) : 0;
     const steam = out + pop + burst;
+    this.drawn = steam;
     if (this.failed) this.coal = max(0, this.coal - dt * 0.03);
     // Tubes that stand dry take up no heat, and mud on the sheets keeps some of it out.
     const heat = burn * HEAT * clamp((this.water + 0.45) / 0.45) * (1 - 0.12 * this.mud);

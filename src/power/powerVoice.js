@@ -1,5 +1,5 @@
 import { clamp } from "../maths.js";
-import { Band, Blow, Ring, Shaft, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
+import { Band, Blow, Boil, Ring, Shaft, Source, TAU, admit, settleAll, worklet } from "../machinery/voiceParts.js";
 // The voice of the power house, sample by sample, in the way of mill/millVoice.js. Every
 // sound starts from what the machines do: the click of the trip from the angle of the crank
 // and the cut-off, the slap of a lacing from the length of its belt, the note of a dynamo
@@ -28,7 +28,7 @@ export const still = () => {
   const state = {
     heater: 0, line: 0, line2: 0, slip: 0, slip2: 0, clutch: 0, dry: 0, // the shaft, north and south half
     buzz: 0, arc: 0, // the switchboard
-    glow: 0, door: 0, draft: 0, simmer: 0, crown: 0, safety: 0, blow: 0,
+    glow: 0, door: 0, draft: 0, simmer: 0, sing: 0, boil: 0, crown: 0, safety: 0, blow: 0,
     pump1: 0, pump2: 0, pump3: 0, phase1: 0, phase2: 0, phase3: 0, gasp1: 0, gasp2: 0, gasp3: 0, hose: 0,
     ringing: 0, car: 0, pull: 0, doors: 0, // the speed of a car in metres a second, and of the doors
   };
@@ -309,12 +309,14 @@ class Board extends Source {
 class Furnaces extends Source {
   constructor(rate, seed) {
     super(rate, seed);
+    this.kettle = new Boil(rate, seed + 1, 1.15);
     this.fire = [new Band(rate, 74, 0.7), new Band(rate, 210, 0.6)];
     this.flue = new Band(rate, 390, 0.8);
     this.hush = new Band(rate, 4300, 0.7);
     this.snap = this.wander = 0;
   }
-  add(out, n, { glow, door, draft, simmer, crown }) {
+  add(out, n, { glow, door, draft, simmer, crown, sing, boil }) {
+    this.kettle.add(out, n, 0.5 * sing, 0.5 * boil);
     if (glow < 0.004 && simmer < 0.004 && crown < 0.01) return;
     const dt = 1 / this.rate;
     this.wander += (this.noise() - this.wander) * 0.02;
@@ -477,6 +479,7 @@ const blows = {
   door: ["stoker", [["iron", 0.7], ["clank", 0.4, 0.02], ["iron", 0.2, 0.11]]],
   latch: ["stoker", [["tick", 0.45], ["arm", 0.3, 0.03]]],
   shovel: ["stoker", [["scoop", 0.8], ["clank", 0.12, 0.05], ["lumps", 0.8, 0.62], ["iron", 0.12, 0.64], ["tick", 0.2, 0.9]]],
+  dig: ["stoker", [["scoop", 0.8], ["clank", 0.12, 0.05]]], cast: ["stoker", [["lumps", 0.8], ["iron", 0.12, 0.02], ["tick", 0.2, 0.28]]],
   slice: ["stoker", [["clank", 0.4], ["scrape", 0.7, 0.05], ["scrape", 0.8, 0.5], ["clank", 0.3, 0.78], ["scrape", 0.6, 1], ["lumps", 0.4, 1.1], ["iron", 0.3, 1.5]]],
   damper: ["stoker", [["clank", 0.4], ["iron", 0.35, 0.2]]],
   // The slug of water runs along the main and meets the elbow.

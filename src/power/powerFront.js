@@ -194,6 +194,12 @@ export function fronts(kit, f, { each, all, grabs }) {
     return mesh;
   });
   grabs("door", doors, [F + 0.07, 0, (g0 + g1) / 2], [0.14, 1.06, 0.48]);
+  // Its two leaves are the same thing to the hand, wherever they hang.
+  const wings = doors.map((mesh, i) => both.map((side) => {
+    const wing = f.grab("door" + (i + 1), mesh, [0, boilers[i].l + HINGE / 2, (g0 + g1) / 2], [0.12, HINGE, g1 - g0 + 0.04]), rest = wing.position.clone();
+    wing.matrixAutoUpdate = false;
+    return (m) => { wing.matrix.copy(m).multiply(shift.makeTranslation(rest.x, rest.y, rest.z)); wing.matrixWorldNeedsUpdate = true; };
+  }));
 
   // Doors of the ash pit, with slots for the air. One leaf stands ajar.
   b = leafAt(0);
@@ -316,6 +322,7 @@ export function fronts(kit, f, { each, all, grabs }) {
           // One hinge gave way, and the leaf hangs askew.
           if (broke && side > 0) m.multiply(lame);
           doors[i].setMatrixAt(side < 0 ? 0 : 1, m);
+          wings[i][side < 0 ? 0 : 1](m);
         }
         doors[i].instanceMatrix.needsUpdate = true;
         was.door = door;

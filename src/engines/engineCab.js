@@ -143,14 +143,7 @@ export function inside(e) {
   for (let i = 0; i < 4; i++) { const a = (i * PI) / 2 + 0.4; b.rod("steel", [hook[0] + 0.06 * cos(a), hook[1] + 0.06 * sin(a), up(1.5)], [hook[0] + 0.06 * cos(a), hook[1] + 0.06 * sin(a), up(1.66)], 0.003); }
   if (look.tender) return gangway(b, e);
   if (!look.bunker) return b;
-  if (spec.fuel.name === "coal") {
-    // The scoop leans on the gate, a pick and a rake behind it.
-    const a = [cabBack + 0.3, 0.46], z = F;
-    b.pipe("oak", [[a[0] - 0.06, a[1], z + 0.18], [a[0] - 0.17, a[1] + 0.02, z + 0.95]], 0.016);
-    b.pipe("oak", [[a[0] - 0.17, a[1] - 0.04, z + 1.02], [a[0] - 0.17, a[1] + 0.08, z + 1.02]], 0.014);
-    for (const k of both) b.rod("worn", [a[0] - 0.165, a[1] + 0.02, z + 0.92], [a[0] - 0.17, a[1] + 0.02 + k * 0.05, z + 1.02], 0.007);
-    b.surface("worn", [0, 0.3, 0.7, 1].map((k) => [-1, -0.8, 0, 0.8, 1].map((x) => [a[0] - 0.05 + k * 0.2 + (Math.abs(x) === 1 ? -0.03 : 0), a[1] + x * 0.12 * (1 - 0.12 * k), z + 0.21 * (1 - k) + 0.012 + (Math.abs(x) === 1 ? 0.05 * (1 - k) : 0)])));
-  } else {
+  if (spec.fuel.name !== "coal") {
     // Leather gloves on the shelf edge, and an axe for the knots.
     b.pipe("ash", [[cabBack + 0.24, 0.62, F + 0.04], [cabBack + 0.1, 0.62, F + 0.85]], 0.015);
     b.cut("steel", "l", [0.608, 0.632], [[cabBack + 0.02, F + 0.76], [cabBack + 0.14, F + 0.8], [cabBack + 0.135, F + 0.86], [cabBack + 0.03, F + 0.87]], { bevel: 0.006 });
@@ -167,20 +160,42 @@ function gangway(b, e) {
   b.open = 7;
   b.box("worn", [-0.36, 0.3], [-half, half], [foot + 0.005, foot + 0.02]).block("iron", [-0.45, 0.4], [-0.07, 0.07], [0.8, 0.9], 0.01);
   b.block("frame", [0.27, 0.35], [-W + 0.15, W - 0.15], [0.74, F - 0.16], 0.01);
-  const high = (s, l) => foot + 0.12 + (top - foot - 0.12) * ((-0.42 - s) / 0.75) ** 0.8 * (1 - 0.18 * (l / half) ** 2);
+  const high = slope(e);
   b.surface("coal", Array.from({ length: 9 }, (_, i) => Array.from({ length: 9 }, (_, j) => { const s = -0.42 - (0.75 * i) / 8, l = half * (-1 + j / 4); return [s, l, high(s, l) - 0.03]; })));
   for (let i = 0; i < 210 * half; i++) { const s = -0.46 - 0.68 * random(), l = half * 0.93 * (random() * 2 - 1); b.lump("coal", [s, l, high(s, l)], 0.035 + 0.065 * random() ** 2, random); }
   for (let i = 0; i < 18; i++) b.lump("coal", [-0.38 + 0.6 * random() ** 2, (random() - 0.5) * half, F + 0.005], 0.013 + 0.02 * random(), random);
-  // Boards across the gate hold the foot of it. The scoop is stuck into the heap.
+  // Boards across the gate hold the foot of it.
   for (const z of [0, 0.17]) b.block("board", [-0.43, -0.39], [-half, half], [foot + z, foot + z + 0.15], 0.006);
-  const l = -half * 0.45, dip = [-0.66, l + 0.06, high(-0.66, l) + 0.06], grip = [-0.06, l - 0.08, F + 0.92];
-  b.pipe("ash", [dip, grip], 0.017).pipe("ash", [[grip[0], grip[1] - 0.06, grip[2]], [grip[0], grip[1] + 0.06, grip[2]]], 0.015);
-  b.surface("worn", [0, 0.5, 1].map((k) => [-1, -0.8, 0, 0.8, 1].map((x) => [dip[0] + 0.06 - k * 0.26, dip[1] + x * 0.12, dip[2] + 0.02 - 0.1 * k + (Math.abs(x) === 1 ? 0.045 : 0)])));
   b.open = 8;
   return b;
 }
-// Half the width between the legs of her tender, and how high the coal lies there.
+// Half the width between the legs of her tender, and how high the coal lies there, in all and at a place.
 const heap = ({ look }) => ({ half: look.tender[0], top: look.tender[1] });
+const slope = (e) => { const { half, top } = heap(e), foot = e.F - 0.05; return (s, l) => foot + 0.12 + (top - foot - 0.12) * ((-0.42 - s) / 0.75) ** 0.8 * (1 - 0.18 * (l / half) ** 2); };
+
+// Where one digs into the coal, or nothing in an engine that burns wood.
+export function coalAt(e) {
+  if (e.spec.fuel.name !== "coal" || !e.look.tender && !e.look.bunker) return null;
+  if (!e.look.tender) return [e.cabBack - 0.02, 0, e.F + 0.3];
+  const l = -heap(e).half * 0.45;
+  return [-0.6, l, slope(e)(-0.6, l) + 0.02];
+}
+// The scoop, for as long as nobody has it in the hand: stuck into the heap of a tender, or leaning on the gate of a bunker.
+export function scoopHere(e) {
+  const b = shop(), { F, cabBack } = e;
+  if (e.look.tender) {
+    const { half } = heap(e), l = -half * 0.45, dip = [-0.66, l + 0.06, slope(e)(-0.66, l) + 0.06], grip = [-0.06, l - 0.08, F + 0.92];
+    b.open = 7;
+    b.pipe("ash", [dip, grip], 0.017).pipe("ash", [[grip[0], grip[1] - 0.06, grip[2]], [grip[0], grip[1] + 0.06, grip[2]]], 0.015);
+    return b.surface("worn", [0, 0.5, 1].map((k) => [-1, -0.8, 0, 0.8, 1].map((x) => [dip[0] + 0.06 - k * 0.26, dip[1] + x * 0.12, dip[2] + 0.02 - 0.1 * k + (Math.abs(x) === 1 ? 0.045 : 0)])));
+  }
+  const a = [cabBack + 0.3, 0.46], z = F;
+  b.open = 3;
+  b.pipe("oak", [[a[0] - 0.06, a[1], z + 0.18], [a[0] - 0.17, a[1] + 0.02, z + 0.95]], 0.016);
+  b.pipe("oak", [[a[0] - 0.17, a[1] - 0.04, z + 1.02], [a[0] - 0.17, a[1] + 0.08, z + 1.02]], 0.014);
+  for (const k of both) b.rod("worn", [a[0] - 0.165, a[1] + 0.02, z + 0.92], [a[0] - 0.17, a[1] + 0.02 + k * 0.05, z + 1.02], 0.007);
+  return b.surface("worn", [0, 0.3, 0.7, 1].map((k) => [-1, -0.8, 0, 0.8, 1].map((x) => [a[0] - 0.05 + k * 0.2 + (Math.abs(x) === 1 ? -0.03 : 0), a[1] + x * 0.12 * (1 - 0.12 * k), z + 0.21 * (1 - k) + 0.012 + (Math.abs(x) === 1 ? 0.05 * (1 - k) : 0)])));
+}
 
 // What the crew moves. Each turns about its own pivot, and can be taken by its grab.
 export function controls(e, add, group, metal) {
@@ -268,6 +283,9 @@ export function controls(e, add, group, metal) {
   }
   sh.turned("steel", [bh - 0.05, -doorW * 0.75, doorZ], [bh - 0.12, -doorW * 0.75, doorZ], [[0, 0.012], [0.4, 0.008], [0.6, 0.012], [0.85, 0.017], [1, 0.01]], 12, 3);
   grab("door", put("door", sh), [bh - 0.06, 0, doorZ], [0.1, 0.42, 0.34]);
+  // The hole behind it is the same thing to the hand, wherever the door is.
+  grab("door", group, [bh - 0.01, 0, doorZ], [0.08, 2 * doorW + 0.05, 2 * doorH + 0.05]);
+  grabs.at(-1).userData.skin = moving.door;
   // Cords along the ceiling, in small brass eyes.
   for (const [name, l] of [["whistle", -0.4], ["bell", 0.4]]) {
     const z = F + 1.99 - e.low, s = bh - 0.42, cord = inCab([s, l, z]);

@@ -136,15 +136,18 @@ export function hands({ viewer, canvas, model, control, work, pull, invalidate, 
     ray.far = far;
     return meant(ray.intersectObjects(model().grabs, false))?.object ?? null;
   }
+  // What lights up: the thing that the box is about, or another one to which it belongs as well.
+  const skinOf = (grab) => grab?.userData.skin ?? (grab?.parent?.isMesh ? grab.parent : null);
   function tipFor(grab, e) {
     const tip = $("cabTip"), other = hover !== grab;
     if (other) {
       // What the thing itself wore, since the box about it may wear anything.
-      if (hover?.parent?.isMesh) hover.parent.material = own;
+      const was = skinOf(hover), skin = skinOf(grab);
+      if (was) was.material = own;
       hover = grab;
-      if (grab?.parent?.isMesh) {
-        own = grab.parent.material;
-        grab.parent.material = model().hot;
+      if (skin) {
+        own = skin.material;
+        skin.material = model().hot;
       }
       point?.(grab?.name ?? null);
       invalidate();

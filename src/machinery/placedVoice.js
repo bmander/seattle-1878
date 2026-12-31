@@ -18,6 +18,16 @@ export function dial(param) {
   };
 }
 
+// How the water in a boiler sounds, for Boil in voiceParts.js: t degrees over a fire that glows so much, while so much of the
+// steam that it can make is drawn off. It sings before it boils. With the fire out it is still.
+const rise = (x, a, b) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+export function waters(state, t, glow, drawn, share = 1) {
+  const hot = clamp(1.6 * glow) * share;
+  state.sing = hot * rise(t, 45, 85) * (1 - rise(t, 92, 104)) || 0;
+  state.boil = hot * rise(t, 95, 110) * (0.35 + 0.65 * clamp(drawn)) || 0;
+  return state;
+}
+
 // The top in Hz of what so many metres of air let through.
 export const airTop = (ctx, far) => min(ctx.sampleRate * 0.45, 3490 / sqrt(max(0.001, far / 1000)));
 

@@ -11,12 +11,12 @@ The scow lies at her mooring, away from the boom and from the stake, and her boi
 1. **Raise steam.** Turn the wheel of the feed pump until the glass is half full. Open the damper, lay split wood, light it, and put coal on it.
 2. **Start the engine.** Fill three oil cups. Open the drain cocks, the stop valve and a quarter of the throttle, and shut the cocks when they blow dry.
 3. **Take on piles.** Cast off, and bring the scow to the boom with the four lines at her corners. Four piles hang alongside at the most. An iron ring goes on the butt.
-4. **Find the stake.** A red flag marks it. Make fast within two yards of it, and the hands bring the scow in the rest of the way.
+4. **Find the stake.** A red flag marks it. Make fast within two yards of it, and the scow comes in the rest of the way.
 5. **Pitch the pile.** The pile line hoists it by the butt into the leads, and it goes down to the ground.
 6. **Drive.** The friction lever lifts the hammer. Let go, and it falls. After two good blows in a row the pile is accepted.
 7. **On to the next.** Hang the hammer in the dogs, cast off, and go astern until the leads are clear.
 
-Two hands are always aboard. They take the turns on the bitts, go aloft and hook the piles. A fireman, an engineer and a foreman come when one turns their tags on the board at the shelter, and each does his work without being told. Whoever touches what one of them works takes it over from him. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, water in the cylinder takes its head off, or the hammer line parts at the head block. All of it goes on the account.
+Two hands are always aboard. They go aloft and hook the piles. A fireman, an engineer and a foreman come when one turns their tags on the board at the shelter, and each does his work without being told. Whoever touches what one of them works takes it over from him. The work rests when nobody is aboard. Things go wrong when one lets them: the head of a pile splits, the plug of the boiler melts, water in the cylinder takes its head off, or the hammer line parts at the head block. All of it goes on the account.
 
 **Raising steam takes about two hours**, as long as the clock of the town says, which goes at its own pace. Cold water comes to the boil after an hour and a half, and sixty pounds follow twenty minutes later. The fire wants coal every half hour or so. The two hours are **our estimate**: we found no source for a small upright boiler. They come out of the heat of the coal, the water and the iron, and of a fire that hardly draws under a cold stack.
 
@@ -29,29 +29,33 @@ The work stands still while nobody is aboard. Whoever comes back within thirty m
 Nothing steers the scow. She weighs ninety tons, floats free, and hangs on four lines, one from every corner to a cask that rides over an anchor. `mooring.js` works out what each of them does to her.
 
 - **A line only pulls.** It gives a little, like a rope, and its pull grows with every inch that it is stretched. One that is longer than its way hangs slack and does nothing.
-- **It pulls at its corner.** So a single line turns her as well as it draws her. To go straight one hauls two in, slacks the other two off, and holds one now and then.
+- **It pulls at its corner.** So a single line turns her as well as it draws her. To go straight one lets two of them run and hauls the other two in by turns.
 - **It goes round the hull** when its cask lies on the other side, and not through it.
-- **Hands pull it.** Two men are aboard, the visitor makes the third, and no steam has any part in it. Each can put about 600 newtons, 135 pounds, on a line, and hauls the slower the more he pulls. A turn round the bitts keeps what is won. The two men share the lines that they are told to haul.
-- **The bitts hold it.** Turns round the two posts hold up to 15,000 newtons, and then they slip. With the turns slacked off a line runs, but only as far as something draws it.
+- **Hands pull it,** and no steam has any part in it. A man can put about 600 newtons, 135 pounds, on a line, and hauls the slower the more he pulls. The visitor counts for three, and for half as much again who draws at the line with their own hand. Alone and at the strength of one it would take too long. Turns round the bitts keep what is won.
+- **The bitts hold it.** Turns round the two posts hold up to 15,000 newtons, and then they slip. With the turns off a line runs, but only as far as something draws it.
 - **She carries her way.** The water slows her, less ahead than to the side, and the tide sets her a little. She turns, too. Whoever stops too late runs into a pile, the wharf or the boom.
-- **The bell stops her.** At one stroke the two men check all four lines round the bitts, and then they work them until she lies still. Within two yards of the stake they bring her over it.
+- **Four fast lines stop her.** Once the turns are on at all the bitts she comes to rest, and within two yards of the stake she comes in over it.
 
 One sees all of it. A line that pulls comes up out of the water and stands straight, a slack one hangs down in it, the casks lean, and the picture turns with the scow. When one points at the bitts, their line lights up. Away from the eye the lines are drawn thicker than they are, or nobody would see them.
 
-From the boom to a stake it is some thirty metres, and with three at the lines that takes about two minutes. To the next stake it is one.
+From the boom to a stake it is some thirty metres. In a trial by computer somebody who follows the guide needed twelve to fifteen minutes for the first two piles, with all that belongs to them.
 
-The foreman uses the same lines in the same way. He lends a hand himself, so with him it is three as well.
+The foreman uses the same lines in the same way. He works them with the two hands, so with him it is three as well.
 
 The bents stand across the wharf, and each is farther out than the last. So what is driven always lies ahead of the scow, and her lines stay clear of it. After each bent the skiff shifts the anchors of the two bow lines.
 
 ## Hands
 
-Point at a thing, and a word tells what it is and what it does. Click a valve, hold a lever, drag the throttle. For a line one calls out to the hands, from anywhere on the deck: click its bitts to haul, click with Shift to slack off, and click again to hold. A finger goes round all three. Hold the line itself, and one hauls as well. What one takes up, like the shovel or the oil can, goes along until it is used. While one hand holds something, moving the pointer turns the view, so one can lift the hammer and watch it rise. The space bar works what one looks at. A click on a thing out of reach walks there.
+Point at a thing, and a word tells what it is and what it does. Click a valve, hold a lever, drag the throttle. What one takes up, like the shovel or the oil can, goes along under the cursor until it is used. The shovel digs into the heap and throws the coal in at the door, and the can tips over the cup and pours. A click on the fire door or on the opening behind it does the same.
+
+**Each line has two things to work.** A click on its bitts throws the turns off, and another puts them on again, from anywhere on the deck. The line itself one takes in the hand, on deck or just outside the rail, and pulls. What counts is the way that the rope runs on the screen: draw along it, and it comes by as much as the scow gives way. Then the hand goes forward for the next stroke, while the turns hold. Whoever only holds on hauls hand over hand. `hauling.js` has this.
+
+While one hand holds something, moving the pointer turns the view, so one can lift the hammer and watch it rise. The space bar works what one looks at. A click on a thing out of reach walks there.
 
 | Key | |
 |---|---|
 | W, A, S, D | walk |
-| Space | work what one looks at, with Shift to slack off a line |
+| Space | work what one looks at, and held down at a line, haul |
 | G | guide on or off |
 | T | go to what comes next |
 | U, P | the book, the account |
@@ -77,13 +81,15 @@ W, A, S and D lead about on the deck, and so does a double-click or a double tap
 | Scow with a boiler, a double engine and leads at the bow | **Known** as a kind of machine: Atkins had a “double engine steam pile driver” [10]. |
 | Its size, 46 by 20 feet, and leads of 58 feet | **Our estimate**, for piles of 50 feet |
 | Upright boiler, geared drum with a friction, winch heads on the drum shaft | **Supposed**, after hoisting engines of the time |
+| A pinion of 28 teeth on the crank shaft, in a wheel of 84 on the drum shaft | **Our estimate**, so that three turns of the engine wind up as much line as the hammer needs for its speed |
 | Band brake, pawl, eccentrics, throttle quadrant, feed pump, try cocks | **Supposed**. The brake and the pawl are only to look at. |
 | A hand wheel on the feed pump, one lever for the drain cocks, a cord from the dogs to the engineer | **Supposed**, so that one person can work them |
 | Four lines to anchors by which a scow is shifted, and hands that haul on them | **Supposed.** We found no account of it. For a long way a crew may have taken a line to the winch head. |
-| The bell, the coloured bands on the bitts and the casks | **Invented** |
+| The coloured bands on the bitts and the casks | **Invented** |
+| That one visitor hauls like three men | **Invented**, to make the work easier |
 | What a man pulls, the pull, the weight and the stretch of the lines, and what the water does to the scow | **Our estimate** |
 | The mooring, the board with the tags, the clock | **Invented** |
-| The ring put on while the pile hangs alongside, and two hands who bring the scow in the last two yards | **Invented**, to make the work easier |
+| The ring put on while the pile hangs alongside, and that the scow comes in the last two yards by herself | **Invented**, to make the work easier |
 | Braces, stays, scarfs, rungs and the board at the head | **Supposed** |
 | Shelter, coal bin, casks, grindstone, tool chest, bilge pump, spare anchor, skiff | **Invented**, from what such work needs |
 
@@ -143,7 +149,7 @@ The scow lies there from the spring of 1878 until the wharf of the record takes 
 | | |
 |---|---|
 | `src/piledriver/driverDates.js`, `driverPlan.js` | Where and when, all sizes, the stakes and the ground |
-| `mooring.js` | The scow on her four lines. No drawing |
+| `mooring.js`, `hauling.js` | The scow on her four lines, and a line in one's hand. No drawing |
 | `driverEngine.js`, `driverWorks.js` | The boiler, the engine, the hammer and the crew. No drawing |
 | `account.js` | Prices and the account |
 | `driverControls.js`, `driverWords.js`, `driverBook.js`, `driverSources.js` | Everything one can take hold of, what is said, the two books |
@@ -153,7 +159,7 @@ The scow lies there from the spring of 1878 until the wharf of the record takes 
 | `driverModel.js`, `pitching.js`, `driverSteam.js` | Puts the drawings together and moves them |
 | `driverVoice.js`, `driverSound.js` | What one hears. All of it is computed |
 | `driving.js` | The visitor aboard |
-| `src/machinery/grasp.js`, `guide.js`, `guide.css` | Hands and guide, for any machine |
+| `src/machinery/grasp.js`, `wield.js`, `guide.js`, `guide.css` | Hands, the tools in them, and guide, for any machine |
 
 The heads of the driven piles, the piles alongside and the account are kept in the browser under `sea1878.piles.v1`, and whether the guide is on under `sea1878.guide.v1`. `node test/all.mjs piledriver` runs the checks.
 

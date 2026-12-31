@@ -7,9 +7,10 @@ import "./kit/page.mjs";
 import { coins, inventory } from "../src/inventory.js";
 import { psi } from "../src/mill/millEngine.js";
 import { Account, HOURS, PACE, rates, SHARE, TON, wage, wearing } from "../src/piledriver/account.js";
-import { A, B, S, stroll, UP, way, within } from "../src/piledriver/driverDeck.js";
+import { ARM, Hauling } from "../src/piledriver/hauling.js";
+import { A, B, CR, DR, GEAR, S, stroll, UP, way, within } from "../src/piledriver/driverDeck.js";
 import { thing, things, tug } from "../src/piledriver/driverControls.js";
-import { SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
+import { DRUM, SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
 import { afloat, DAILY, driven, END, START } from "../src/piledriver/driverDates.js";
 import { abroad, leading, LINES, lines, local, Mooring, SLIPS, STRONG, TIGHT, touches, wins, working } from "../src/piledriver/mooring.js";
@@ -135,6 +136,31 @@ await check("the engine lifts a ton at about a yard a second, and races with not
   for (let t = 0; t < 8; t += 0.02) e.tick(0.02, 80 * psi, 0.85, 0);
   assert(e.turns > 1.4 * loaded);
 });
+await check("the pinion runs in the teeth of the big wheel, and winds the line in as fast as the works say", async () => {
+  near(Math.hypot(DR.s - CR.s, DR.z - CR.z), GEAR.small + GEAR.big, 1e-9, "how far the shafts lie apart");
+  near((2 * Math.PI * DR.r) / GEAR.times, DRUM, 0.01, "line for a turn of the engine");
+  const { driverModel } = await import("../src/piledriver/driverModel.js"), model = driverModel(new T.Scene());
+  while (model.grow());
+  const works = new Driver(), { crank, shaft } = model.parts, k = GEAR.small / (GEAR.small + GEAR.big);
+  const meets = [CR.s + k * (DR.s - CR.s), CR.z + k * (DR.z - CR.z)], long = Math.hypot(DR.s - CR.s, DR.z - CR.z), along = [(CR.z - DR.z) / long, (DR.s - CR.s) / long];
+  // Where the tips of the teeth are, up or down from the place where the two wheels meet.
+  const tips = (node, { s, z }, r) => {
+    const { array } = node.children[0].geometry.attributes.position, out = [], a = node.rotation.z;
+    for (let i = 0; i < array.length; i += 3) {
+      if (array[i + 2] > -0.2 || array[i + 2] < -0.31) continue;
+      const x = array[i] * Math.cos(a) - array[i + 1] * Math.sin(a), y = array[i] * Math.sin(a) + array[i + 1] * Math.cos(a);
+      if (Math.hypot(x, y) > r && Math.hypot(x + s - meets[0], y + z - meets[1]) < 0.06) out.push((x + s - meets[0]) * along[0] + (y + z - meets[1]) * along[1]);
+    }
+    return out;
+  };
+  for (let i = 0; i < 40; i++) {
+    works.engine.theta = 0.4 + i * 0.37;
+    model.show(works, 0);
+    const small = tips(crank, CR, 1.05 * GEAR.small), big = tips(shaft, DR, 1.01 * GEAR.big);
+    assert(small.length && big.length, "both have teeth there");
+    assert(Math.min(...small.flatMap((a) => big.map((b) => Math.abs(a - b)))) > 0.006, "a tooth stands in a gap");
+  }
+});
 await check("whoever holds the friction too long loses the line", () => {
   const d = driver();
   Object.assign(d.crew, { engine: false });
@@ -236,8 +262,8 @@ await check("a page that opens again soon finds the steam and the place as they 
 
 // --- The lines. ---
 const alone = (d) => { for (const id in d.crew) d.crew[id] = false; return d; };
-// What is called out for the four lines, port quarter, port bow, starboard bow and starboard quarter.
-const levers = (d, ...set) => LINES.forEach((id, i) => { d.ctl[id] = set[i]; });
+// What two men do with the four lines, port quarter, port bow, starboard bow and starboard quarter: 1 to haul, 0 to hold and -1 to let run.
+const levers = (d, ...set) => LINES.forEach((id, i) => { d.gang[id] = set[i]; d.ctl[id] = +(set[i] >= 0); });
 await check("the scow goes where her lines draw her, and one of them alone turns her", () => {
   const go = (...set) => {
     const d = driver({ cold: true }); // there is no steam, and none is wanted
@@ -288,7 +314,7 @@ await check("the scow stays where it is made fast, and stops at what stands in i
   const d = alone(driver({ done: 9 })), at = [d.x, d.y], deep = () => max(0, ...touches(d, d.stood).map((q) => q.deep));
   for (let t = 0; t < 60; t += 0.05) d.step(0.05);
   assert(hypot(d.x - at[0], d.y - at[1]) < 0.12, "at her stake");
-  assert.equal(d.bars("pb"), "madeFast");
+  assert.equal(d.bars(tug("pb")), "madeFast");
   // Toward the town and what is driven already, and to starboard into the boom.
   for (const [name, from, ...set] of [["ahead", [-425, -20], -1, 1, 1, -1], ["to starboard", [-431, -30], -1, -1, 1, 1], ["to port", [-416.5, -34], 1, 1, -1, -1]]) {
     d.lie(...from);
@@ -330,6 +356,32 @@ await check("the hands take the way off her, and leave her where she stops", () 
   const now = [d.x, d.y];
   for (let i = 0; i < 1200; i++) d.step(0.05);
   assert(hypot(d.x - now[0], d.y - now[1]) < 0.3);
+});
+await check("a rope comes as the hand is drawn back, stroke by stroke, or hand over hand", () => {
+  const d = alone(driver()), dt = 0.02;
+  d.lie(-440, -20);
+  d.act("pq"); d.act("sq");
+  const line = d.moor.lines.pb, from = line.out, haul = new Hauling("pb", line.ran), id = tug("pb"), go = (seconds, each) => { for (let t = 0; t < seconds; t += dt) { each?.(); d.ctl[id] = haul.step(dt, line.ran); d.step(dt); } };
+  // Drawn back by a stroke, it comes in by what the arm is long and no more, and the scow follows.
+  haul.draw(ARM);
+  go(0.3); assert(haul.arm > 0 && haul.arm < ARM && d.ctl[id] > 1, `${haul.arm}`);
+  haul.draw(-ARM);
+  const won = from - line.out;
+  go(0.35); assert(haul.arm < 0.05 && !d.ctl[id] && abs(from - line.out - won) < 0.03, "while the hand goes forward the turns hold it");
+  // Whoever goes on like that wins something, and so does who only holds on.
+  const over = (each) => { const was = line.out; go(12, each); return was - line.out; };
+  let n = 0;
+  const steady = over(), strokes = over(() => haul.draw(n++ % 40 < 28 ? 0.05 : -0.14));
+  assert(steady > 1 && strokes > 1, `${steady} m by itself and ${strokes} m by strokes`);
+  // Let go, and it holds. With the turns off it runs out again.
+  d.ctl[id] = 0;
+  const held = line.out; for (let t = 0; t < 3; t += dt) d.step(dt);
+  near(line.out, held, 0.02, "it holds");
+  d.lie(-440, -20);
+  assert(d.act("pb") === true && d.act("sb") === true);
+  const before = line.out;
+  for (let t = 0; t < 5; t += dt) { d.vx = -0.4; d.step(dt); }
+  assert(line.out > before + 1, `and runs: ${line.out - before}`);
 });
 await check("a pile on the hook stays at the boom when the scow leaves it", () => {
   const d = driver();
@@ -389,7 +441,7 @@ await check("the crew goes on from whatever a visitor leaves behind", () => {
     const d = driver();
     for (let t = 0; t < at; t += 0.05) d.step(0.05);
     for (const id in d.crew) d.crew[id] = false;
-    Object.assign(d.ctl, { friction: 1, dogs: 0, damper: 0, throttle: 1, pq: 1, sq: 1 });
+    Object.assign(d.ctl, { friction: 1, dogs: 0, damper: 0, throttle: 1, pq: 0, sq: 0 });
     for (let t = 0; t < 3; t += 0.05) d.step(0.05);
     for (const id in d.crew) d.crew[id] = true;
     d.ctl.damper = 1;
@@ -476,14 +528,14 @@ function follow(v, so, { lag = 0.4, most = 1500 } = {}) {
         guide.use(want, true);
         holds = want;
       }
-    } else if (step && ["press", "slide", "call"].includes(step.act)) {
+    } else if (step && ["press", "slide"].includes(step.act)) {
       const q = thing(step.thing);
       guide.lead(q);
       assert(go(15, () => guide.there), `no way to ${q.id}`);
       assert(guide.close(q), `${q.id} is out of reach from ${q.at}`);
       wait(lag);
       if (guide.step?.thing !== q.id || guide.step.act === "wait") continue;
-      if (["slide", "call"].includes(q.kind)) { guide.use(q, true); place.works.ctl[q.id] = step.to; guide.use(q, false); } else assert(guide.use(q, true), `${q.id}: ${nodes.cabWord.textContent}`);
+      if (q.kind === "slide") { guide.use(q, true); place.works.ctl[q.id] = step.to; guide.use(q, false); } else assert(guide.use(q, true), `${q.id}: ${nodes.cabWord.textContent}`);
       wait(0.2);
     } else { if (step?.glass) when.pass(300); wait(0.1); } // a hand on the glass with the hours
   }
@@ -524,7 +576,7 @@ await check("the guide leads from a cold scow to a pile, and on to the next one"
   // Everything that belongs to it, in its order, and by one's own hand.
   const order = seen.map((s) => s.thing).filter((id, i, all) => id && all.indexOf(id) === i);
   const first = (id) => { assert(order.includes(id), `${id} is missing in ${order}`); return order.indexOf(id); };
-  const line = ["wheel", "damper", "wood", "match", "coal", "oil", "cup0", "cocks", "gauge", "main", "throttle", "fast", "take", "ring", "butt", "pitch", "dogs", "friction"].map(first);
+  const line = ["wheel", "damper", "wood", "match", "coal", "oil", "cup0", "cocks", "gauge", "main", "throttle", "take", "ring", "butt", "pitch", "dogs", "friction"].map(first);
   assert.deepEqual(line, [...line].sort((a, b) => a - b), order.join());
   assert.deepEqual([...new Set(seen.map((s) => s.part))].sort(), [0, 1, 2, 3, 4, 5], "all the parts up to the last");
   assert(Object.values(d.crew).every((on) => !on) && t < 900, `${t} s`);
@@ -563,15 +615,15 @@ await check("the guide also serves whoever is slow, or has some of the crew", ()
       if (step.glass) assert(d.pass(1e5) > 3600);
       if (want === holds) rest = t;
       else if (t - rest >= lag) { if (holds) d.ctl[holds] = 0; if ((holds = want)) d.ctl[want] = 1; rest = t; }
-      if (holds || !["press", "slide", "call"].includes(step.act) || t - since < 2.5) continue;
+      if (holds || !["press", "slide"].includes(step.act) || t - since < 2.5) continue;
       since = t;
       const id = step.thing, q = thing(id), act = (x) => assert.equal(d.act(x), true, `${x} at ${id}`);
       if (q.kind === "carry") hand = id;
-      else if (["slide", "call"].includes(q.kind)) d.ctl[id] = step.to;
+      else if (q.kind === "slide") d.ctl[id] = step.to;
       else if (id === "door") { if (hand) { act(hand); hand = null; d.ctl.door = 1; } else d.ctl.door ^= 1; }
       else if (id === "butt" || id === "ladder") { act(id === "butt" ? "band" : "ring"); hand = null; }
       else if (id.startsWith("cup")) { act(id); if (d.engine.oil > 0.9) hand = null; }
-      else if (["fast", "dogs", "take"].includes(id)) act(id);
+      else if (["dogs", "take"].includes(id) || LINES.includes(id)) act(id);
       else d.ctl[id] ^= 1;
     }
     assert.equal(d.done, done, `${lag} s, ${crewed}: ${last}`);
@@ -619,20 +671,21 @@ await check("a visitor who turns the guide off has everything in their own hands
   assert.deepEqual(seen, [0.25, 0.5, 0.75, 1, 0]);
   guide.pull(thing("throttle"), 0.4);
   near(d.ctl.throttle, 0.4, 1e-9, "or by as much as one pulls");
-  // The hands do for a line what one calls out, from any corner of the deck. While all four are fast nothing comes of it.
-  const line = thing("pb"), touch = (back, finger) => (guide.use(line), guide.pull(line, null, back, finger), guide.use(line, false), d.ctl.pb);
-  assert(!guide.use(line) && nodes.cabWord.textContent.includes("bell"));
-  assert(guide.close(line) && guide.close(thing("sq")) && !guide.close(thing(tug("pb"))));
-  assert.equal(touch(), 0);
-  hand("fast");
-  assert.deepEqual([touch(), touch(), touch(true), touch(true), touch()], [1, 0, -1, 0, 1]);
-  assert.deepEqual([touch(false, true), touch(false, true), touch(false, true)], [-1, 0, 1], "a finger goes round");
-  // Two hands share what is hauled, and whoever takes hold of a line comes on top.
-  assert.equal(d.men("pb"), 2);
-  d.ctl.sb = 1; guide.use(thing(tug("pb")));
-  assert.deepEqual(LINES.map((id) => d.men(id)), [0, 2, 1, 0]);
-  guide.use(thing(tug("pb")), false);
-  hand("fast"); assert(d.ctl.fast && LINES.every((id) => !d.ctl[id]), "made fast, all of them hold");
+  // One click throws the turns off the bitts, and the next one puts them on again, from any corner of the deck.
+  // While all four are fast nobody hauls.
+  const line = thing("pb"), rope = thing(tug("pb"));
+  assert(!guide.use(rope) && nodes.cabWord.textContent.includes("turns") && !d.ctl[tug("pb")]);
+  assert(guide.close(line) && guide.close(thing("sq")) && !guide.close(rope));
+  assert(hand("pb") && !d.ctl.pb && !d.ctl.fast && d.goes("pb") === -1 && d.goes("sb") === 0);
+  assert(hand("sq") && hand("pb") && d.ctl.pb && !d.ctl.fast, "one is loose still");
+  // Whoever takes hold of a rope hauls until they let go.
+  guide.lead(rope); go(10);
+  assert(hand(tug("pb")));
+  go(0.5); assert(d.men("pb") > 0 && d.goes("pb") === 1);
+  guide.use(rope, false);
+  assert(!d.men("pb") && d.goes("pb") === 0);
+  hand("sq"); assert(d.ctl.fast && LINES.every((id) => d.ctl[id]), "with the last one she is fast");
+  go(0.1); assert(nodes.cabWord.textContent.includes("fast"));
   // A man is called by his tag, and goes when one touches what he works.
   hand("tag-fire"); assert(d.crew.fire);
   hand("damper"); assert(!d.crew.fire && nodes.cabWord.textContent.includes("boiler"));

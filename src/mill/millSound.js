@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { PlacedVoice, airTop, dial, loader, makeChain, pause } from "../machinery/placedVoice.js";
+import { PlacedVoice, airTop, dial, loader, makeChain, pause, waters } from "../machinery/placedVoice.js";
 import { clamp } from "../maths.js";
 import { boiler, carriage, edger, main, planer, saw, slip, small, swing } from "./millPlan.js";
 import { outputs, still } from "./millVoice.js";
@@ -72,6 +72,7 @@ export function listen(mill, state = still(), held = false, cutting = false) {
     edging: mill.edgers.busy ? 0.85 * live : 0, swing: mill.swing.turns ?? 0, swinging: cutting ? live : 0,
     planer: mill.planers.turns ?? 0, planing: mill.planers.busy ? 0.85 * live : 0,
   });
+  waters(state, b.t, b.fire.glow, b.drawn / 0.5);
   // The lower saw reaches some half a metre up. What stands higher is for the upper one.
   const hard = 0.9 * clamp(saws.cutting ?? 0), deep = saws.depth ?? 0.4;
   state.cut = hard * clamp(0.45 + deep);

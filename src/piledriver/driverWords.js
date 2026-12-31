@@ -43,7 +43,7 @@ export const refusals = {
   stands: "This one stands on the ground already. Now the hammer.",
   over: "Every pile of this job is driven.",
   noneSlung: "There is no pile alongside. They lie in the boom, off the starboard side.",
-  madeFast: "All four lines are fast. Strike the bell first, and the hands stand by.",
+  madeFast: "All four lines are fast, and hold each other. Throw the turns off one that is in the way first: click its bitts.",
   notFast: "Make the scow fast first, or the pile stands where it likes.",
   offStake: "The leads do not stand over the stake. Bring her to the red flag.",
   noCan: "Oil goes in here. The can is on the shelf in the shelter.",
@@ -68,8 +68,8 @@ export function state(d, id) {
   if (id.startsWith("cup")) { const x = engine.cups[+id[3]]; return x < 0.15 ? "dry" : x < 0.6 ? "half full" : "full"; }
   const line = LINES.find((q) => q === id || tug(q) === id);
   if (line) {
-    const { out, pull } = d.moor.lines[line], pounds = round(pull / 4.448 / 10) * 10, way = d.men(line) || ctl[line];
-    return `${ctl.fast ? "fast" : way > 0 ? "hauled in" : way < 0 ? "let run" : "held"}, ${feet(out)} feet out, ${pounds < 10 ? "slack" : `${pounds.toLocaleString("en-US")} pounds on it`}`;
+    const { out, pull } = d.moor.lines[line], pounds = round(pull / 4.448 / 10) * 10, way = d.goes(line);
+    return `${way > 0 ? "coming in" : way < 0 ? "loose" : "fast"}, ${feet(out)} feet out, ${pounds < 10 ? "slack" : `${pounds.toLocaleString("en-US")} pounds on it`}`;
   }
   if (id === "take" || id === "butt") return `${d.slung} of ${ROOM} alongside`;
   return null;
@@ -82,7 +82,7 @@ export function warning(d) {
   if (engine.knock > 0.2) return "She is knocking! There is water in the cylinders. Shut the throttle, or open the cocks!";
   if (engine.oil < 0.08 && engine.turns > 0.4) return "She squeals. The oil cups are dry.";
   const tight = LINES.find((id) => d.moor.lines[id].pull > 0.75 * SLIPS);
-  if (tight) return `The ${lines[tight].name} sings! Slack it off!`;
+  if (tight) return `The ${lines[tight].name} sings! Throw off its turns!`;
   if (q && !q.passed && !q.split && q.hurt > 0.75) return "The head is broomed badly. Shorter falls, or it splits.";
   return "";
 }
