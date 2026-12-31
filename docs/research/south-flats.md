@@ -10,7 +10,7 @@ Five photographs show the flats south of the town, where the scene had little bu
 | FD | Asahel Curtis 3022, about 1901 | [University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1496) |
 | FE | Ambrose Kiehl, 1898 to 1916 | [University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/kiehl/id/569) |
 | FF | Webster & Stevens 6528, about 1903 | [University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6104) |
-| FG | Nobody named. “Tide Flats, May 1896” on the plate, but its shadows are [of March, or of September 1895](sundials/README.md), the left half of a panorama | [Seattle Now & Then, First Avenue South](https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/) |
+| FG | Nobody named. “Tide Flats, May 1896” on the plate, but its shadows are [of March, or of September 1895](https://github.com/bmander/seattle-1878/blob/main/docs/research/sundials/README.md), the left half of a panorama | [Seattle Now & Then, First Avenue South](https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/) |
 
 ## The cameras
 
