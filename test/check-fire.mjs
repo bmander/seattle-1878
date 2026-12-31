@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import { houseDay, packLife, yearOfDay } from "../src/later/days.js";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { burnt, burnTown, caught, falls, fire, middle } from "../src/later/fire.mjs";
-import { BEFORE, chronicle } from "../src/fireWatch.js";
 import { dated, lives } from "../src/lives.js";
 import { go } from "../src/timeline.js";
 import { ABLAZE, CALM, FIRE, LAST, SUMMER, alive, dayOf, hourAt, lifeWords, span, when, yearAt } from "../src/time.js";
@@ -23,9 +22,6 @@ await check("the places name their books and their hour", () => {
     assert(q.why && q.place && ["text", "order", "guess"].includes(q.known) && q.sources.every((s) => fire.books[s]), q.place);
     near(caught(...q.at), q.hour, 0.01, q.place);
   }
-  const hours = JSON.parse(readFileSync("data/later/fire-hours.json", "utf8"));
-  hours.forEach((q, i) => assert(q.text && q.sources.every((s) => fire.books[s]) && (!i || q.hour > hours[i - 1].hour), q.text));
-  assert(chronicle(12) === BEFORE && chronicle(16).includes("Colman") && chronicle(23) === hours.at(-1).text);
 });
 await check("what is told of single buildings comes true", () => {
   // Bagley and Grant: the walls of the Kenney Block at 4:40, the Occidental Hotel alight at 6:30, …
@@ -86,14 +82,13 @@ await check("the clock goes by the minute on this day only, and the date in thre
   assert.deepEqual(at(16)[0], ABLAZE);
   near(hourAt(when.clock), 16, 1e-6, "The hour");
   assert.deepEqual(at(23), [FIRE, FIRE]);
-  // As a show, at an even pace and never back.
+  // The hours go by, and everybody hears of each minute, never of one before.
   at(14.5);
-  when.to(DAY + 21.75 / 24, { lasts: 20 });
   let last = 0, heard = 0;
   const off = when.on(() => heard++), days = new Set();
-  for (let i = 0; when.gliding; i++) { assert(i < 1000), when.step(0.1); assert(when.clock >= last); last = when.clock; days.add(when.now); }
+  for (let h = 14.5; h <= 21.75; h += 1 / 60) { at(h); assert(when.clock >= last); last = when.clock; days.add(when.now); }
   off();
-  assert(heard > 150 && days.size === 2 && !ends.some((r) => r.end < FIRE && alive(r, when.clock)));
+  assert(heard > 400 && days.size === 2 && !ends.some((r) => r.end < FIRE && alive(r, when.clock)));
   // The days before and after have no such hours.
   when.to(DAY + 1 + 0.5);
   assert(when.now > FIRE && when.clock === when.now);
@@ -112,7 +107,9 @@ await check("a photograph of the fire keeps its moment", () => {
 });
 await check("a trip through the years stops before the fire and goes on through it", () => {
   for (const from of [SUMMER, LAST]) {
+    // The hour of the day stays as it is on a trip.
     when.set(from);
+    when.to(Math.floor(when.at) + 14 / 24);
     go(FIRE);
     let last = when.clock;
     for (let i = 0; when.now !== when.goal; i++) {
@@ -122,7 +119,7 @@ await check("a trip through the years stops before the fire and goes on through 
       assert(from === SUMMER ? when.clock >= last && when.clock <= CALM : when.clock <= last && when.clock >= CALM);
       last = when.clock;
     }
-    near(when.hour, 14.5, 0.02, "One comes before it begins");
+    assert(when.hour > 13 && when.hour < 14.75, "One comes before it begins");
     assert(ends.every((r) => alive(r, when.clock)));
   }
 });

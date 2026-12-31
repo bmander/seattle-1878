@@ -108,7 +108,6 @@ date 1889.43 as the end of all that burnt, and `python3 -m seattle.later` knows 
   fire and after it.
 * The cable cars on Front and on Yesler Avenue stop at the alarm. When the last car ran is a guess.
 * A building goes as a whole, at the hour of its middle. The long wharves and rows burned from one end.
-* No flames, no smoke and no blasting. The charges under the Colman Block are only in the words below
-  the scene.
+* No flames, no smoke and no blasting.
 * A few buildings outside the burnt ground have the fire as their last date because it is the middle of
   two maps. They go at 10:48 like before.

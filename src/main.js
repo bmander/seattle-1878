@@ -56,7 +56,6 @@ import { weatherGlass } from "./weatherGlass.js";
 import { weatherPanel } from "./weatherPanel.js";
 import { ribbon } from "./ribbon.js";
 import { dateline } from "./dateline.js";
-import { fireWatch } from "./fireWatch.js";
 import { off } from "./switches.js";
 import { WALK, evening, span, when } from "./time.js";
 import { REBUILT, START, START_HOUR } from "./years.js";
@@ -80,7 +79,7 @@ const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);
 // What stands on the page until the walk draws, see src/entry/. Only a few links leave it out.
 const entry = globalThis.overture, waiting = () => !!entry && !shown;
-let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, diary, telling, watchFire;
+let shown = false, comparison, behind, cameras, flight, inspector, wind, sounds, settings, game, face, years, hours, glass, diary, telling;
 let viewer,
   driver,
   later,
@@ -465,7 +464,6 @@ function frame(now) {
   viewer.hurried = !!light.other.value && (turning && daylight.hurried || when.now !== when.goal);
   hours.run(dt);
   telling(dt, hours.busy, hours.fine);
-  watchFire(!!pose.photo);
   let k = (x) => +keys.has(x);
   const turn = k("arrowleft") - k("arrowright"),
     f = k("w") + k("arrowup") - k("s") - k("arrowdown"),
@@ -1004,7 +1002,6 @@ async function init() {
   glass = weatherGlass();
   diary = weatherPanel();
   telling = dateline();
-  watchFire = fireWatch(() => hours.stop());
   // What stands above the footer asks for its height. The panel of some controls takes its place.
   const footer = document.querySelector("footer"), feet = new ResizeObserver(() => {
     const foot = [$("cab"), $("guide"), footer].find((q) => q.offsetHeight);

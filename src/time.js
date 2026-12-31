@@ -15,8 +15,7 @@ export const events = [
   { at: WALK, day: true, name: "The first scene", short: "1878", about: "1 May 1878, the evening of the first scene" },
   { at: 1884.6, name: "Map of 1884", short: "1884", about: "Sanborn map of August 1884" },
   { at: 1888.27, name: "Map of 1888", short: "1888", about: "Sanborn map of April 1888" },
-  // One comes just before it starts, so that it can be seen going through the town.
-  { at: FIRE, day: true, hour: 14.5, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
+  { at: FIRE, day: true, name: "Great Fire", short: "Fire", about: "The Great Fire of 6 June 1889" },
   { at: 1890.95, name: "Koch’s view", short: "Koch", about: "Augustus Koch’s view, about December 1890" },
   { at: MAPPED, name: "Map of 1893", short: "1893", about: "Sanborn map of 1893, the last source for the whole town" },
   { at: 1897 + 197.5 / 365, day: true, name: "Klondike gold", short: "1897", about: "The steamer Portland lands with gold from the Klondike, 17 July 1897" },
@@ -188,15 +187,13 @@ export const when = {
   },
   // Goes to a time like that of at: the whole part is the day, the rest its hour. With follows
   // only the goal goes there if it is some days away, and the date comes after it as on a trip.
-  // With lasts it takes so many seconds to get there, at an even pace.
-  to(at, { animate = false, follows = false, lasts = 0 } = {}) {
+  to(at, { animate = false, follows = false } = {}) {
     if (!known(at)) return;
     if (!leaves(Math.floor(Math.max(first, Math.min(last, at))))) return false;
     const from = this.at;
     moves++;
     glide = null;
     if (follows && !still() && (now !== goal || Math.abs(at - from) > 1.5)) return aim(at);
-    if (lasts && now === goal) return void (glide = { from, to: at, t: 0, long: lasts, even: true });
     if (!animate || still() || now !== goal || at === from) return turn(at);
     glide = { from, to: at, t: 0, long: Math.min(3.4, 0.8 + 1.7 * Math.abs(at - from)) };
   },
@@ -228,8 +225,8 @@ export const when = {
   // Takes a trip on by dt seconds.
   step(dt) {
     if (glide) {
-      const { from, to, long, even } = glide, t = Math.min(1, (glide.t += dt) / long);
-      turn(from + (to - from) * (even ? t : t * t * (3 - 2 * t)));
+      const { from, to, long } = glide, t = Math.min(1, (glide.t += dt) / long);
+      turn(from + (to - from) * t * t * (3 - 2 * t));
       if (t === 1) glide = null;
       return;
     }
