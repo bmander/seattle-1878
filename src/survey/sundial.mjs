@@ -137,10 +137,26 @@ export function solve(lay, { tries = 48, slack = 0.02, seed = 1, metres = 0, as 
   const top = max(...made.map((m) => m.top)), counts = made.map((m) => Math.exp((m.top - top) / 0.03)), all = counts.reduce((n, v) => n + v, 0);
   made.forEach(({ list }, t) => { for (const k of list) share[k] += counts[t] / list.length / all; });
   const middle = (list) => [list.reduce((n, k) => n + decOf(floor(k / columns)), 0) / list.length, list.reduce((n, k) => n + hourOf(k % columns), 0) / list.length];
-  const [dec, hour] = as ?? middle(whole.list), at = max(0, min(rows - 1, round((dec - decOf(0)) / DEC))) * columns + round((hour - FROM) / HOUR);
+  // The best suns may lie in several places of the sky, and between these none fits. So each place
+  // has its own middle, moved to the nearest sun in it. The largest comes first.
+  const places = (list) => {
+    const left = new Set(list), found = [];
+    for (const from of list) if (left.delete(from)) {
+      const one = [from];
+      for (const k of one) for (const dr of [-1, 0, 1]) for (const dc of [-3, -2, -1, 0, 1, 2, 3]) {
+        const c = (k % columns) + dc, next = k + dr * columns + dc;
+        if (c >= 0 && c < columns && left.delete(next)) one.push(next);
+      }
+      const [d, h] = middle(one), off = (k) => hypot((decOf(floor(k / columns)) - d) / DEC, (hourOf(k % columns) - h) / HOUR / 4), near = one.reduce((a, b) => (off(b) < off(a) ? b : a));
+      found.push({ share: one.length / list.length, sun: off(near) < 1 ? [d, h] : [decOf(floor(near / columns)), hourOf(near % columns)] });
+    }
+    return found.sort((a, b) => b.share - a.share);
+  };
+  const spots = places(whole.list), [dec, hour] = as ?? spots[0].sun, at = max(0, min(rows - 1, round((dec - decOf(0)) / DEC))) * columns + round((hour - FROM) / HOUR);
   return {
     dec, hour, agrees: as ? sum[at] : whole.top, top, worth: all, share,
-    strokes: strokes.map((_, i) => ({ agrees: plain[i][at], without: strokes.length > 1 ? middle(best(total(plain, i)).list) : null })),
+    others: as ? [] : spots.slice(1).filter((p) => p.share > 0.1).map((p) => p.sun),
+    strokes: strokes.map((_, i) => ({ agrees: plain[i][at], without: strokes.length > 1 ? places(best(total(plain, i)).list)[0].sun : null })),
   };
 }
 // The value of a coordinate of the cells, below which these shares of the tries lie.

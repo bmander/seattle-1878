@@ -32,6 +32,8 @@ Paint both sides of an edge of a shade, close to it but not on it. An edge that 
 
 From each spot the gnomon covers a part of the sky. The sun stood in it for a spot in the shade, and outside of it for a spot in the sun. The tool lays out the strokes and the gnomon 48 times with small errors and counts where the sun can be. `hour` and `days` hold two thirds of these tries, `at most` and `most` nine tenths. Hours are by the sun, with noon when it stands highest. The sun has every height twice a year, so there are two spans of days. Leaves, snow, buildings and the bounds in `taken` have to tell which.
 
+`OR AS WELL` names another sun that explains the strokes as well, or nearly. Then an edge is missing that tells the two apart, and a shadow that was not painted may do it.
+
 Look at the picture before believing the numbers: strokes, the shades of the model on the scan, these shades alone, and the sky with the hours across and the seasons up. The lines below the answer say how much of each stroke agrees and what comes out without it. If one stroke alone moves the answer far, look at it again.
 
 ## What it can and cannot tell

@@ -45,6 +45,15 @@ for (const [dec, hour] of [[17, 15.65], [-3, 13.8], [21.5, 17.8], [-20, 10.5], [
   const wrong = solve(() => ({ strokes, faces }), { tries: 1, as: [dec, hour - 2] });
   assert.ok(wrong.hour === hour - 2 && wrong.agrees < 0.9, `${what} is no better than one two hours before`);
 }
+// Two suns that explain as much are told as two, and never as a third one between them. Here a
+// post shades one spot in the morning and the other in the afternoon.
+{
+  const post = box(-0.2, 0, -0.2, 0.2, 4, 0.2), spot = (at) => ({ at, normal: [0, 1, 0], loose: 0 });
+  const away = (hour) => { const { alt, az } = sunWith(0, hour), d = way(alt, az), t = 2 / d[1]; return [-d[0] * t, 0.01, -d[2] * t]; };
+  const strokes = [{ shade: true, points: [spot(away(9)), spot(away(15))] }], found = solve(() => ({ strokes, faces: post }), { tries: 2 });
+  const suns = [[found.dec, found.hour], ...found.others].map((s) => s[1]);
+  assert.ok(suns.length > 1 && suns.some((h) => h < 11) && suns.some((h) => h > 13) && Math.abs(found.hour - 12) > 1, `Two suns came out as ${suns}`);
+}
 assert.equal(sky.cells.length, 3 * sky.rows * sky.columns);
 
 // The strokes of the photographs.
