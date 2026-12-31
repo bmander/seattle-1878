@@ -3,6 +3,7 @@ import { views as photos } from "./survey/controls.js";
 import { approach, during } from "./approach.js";
 import { townMap } from "./atlas/index.js";
 import { footprints, sites1878 } from "./footprints.js";
+import { STOP, again } from "./entry/again.js";
 import { buildingAt } from "./survey/buildings.js";
 import { asked } from "./asked.js";
 import { bytes, unpack, stream, extend, townOf } from "./city.js";
@@ -103,6 +104,7 @@ let viewer,
   grown = false,
   raised = false, // whether the town of 1878 stands
   furnished = false, // whether the engines and all else are there that follow the first picture
+  reload = null, // brings the ring of the entry back while much is loaded, once the entry is done
   looks = 0, // how often the walk has gone over what it needs around the eye
   watch;
 // The steps of the size in motion, see pace.js. A ride begins at the full size of
@@ -439,6 +441,8 @@ function frame(now) {
   if (pose.photo) behind.passed += gone;
   else when.pass(gone);
   if ($("atlas").open || $("spotList").open) {last=now; workplaces.hold(now); requestAnimationFrame(frame); return;}
+  // Without a graphics card every picture is late, which says nothing of what is loaded.
+  reload?.step(now, viewer.software ? 0 : now - last);
   const dt = clamp((now - last) * 0.001, 0, 0.35);
   last = now;
   // The date and the sky go by the same clock. A frame that hangs must not count as a slow one.
@@ -750,7 +754,7 @@ function reveal() {
   entry?.shows(canvas, keys);
   queueView();
 }
-const PATIENCE = 5000, STOP = 200, CALM = 5; // Milliseconds, and looks at the clock.
+const PATIENCE = 5000, CALM = 5; // Milliseconds, and looks at the clock.
 // Until the page has answered for half a second without a stop. Where each picture takes long, as
 // without a graphics card, it never does, and nobody waits for that for ever.
 async function quiet() {
@@ -787,7 +791,16 @@ async function arrive() {
   await Promise.race([sounds.start(), pause(PATIENCE)]);
   await quiet();
   document.querySelector("main").classList.remove("building");
-  entry?.done();
+  if (!entry) return;
+  entry.done();
+  reload = again({ show: entry.again, hide: entry.done, missing });
+}
+// What the walk still has to load of what shows at the date.
+function missing() {
+  const town = when.goal < FROM ? null : later, left = streamer.stats.waiting + (town?.left(Infinity) ?? 0), small = !!town && !town.settled(Infinity);
+  // As in arrive(): ships and cars need a next picture.
+  if (small && !left && reload.shown) invalidate();
+  return { pieces: left, small, card: viewer.left(), barred: !burnt.settled };
 }
 // The town with all its parts, ready for the scene.
 function* wholeTown(base, gone) {

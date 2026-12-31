@@ -11,7 +11,7 @@ export const STAGES = {
 };
 const names = Object.keys(STAGES), all = Object.values(STAGES).reduce((sum, [part]) => sum + part, 0);
 // The share that is done of something of which more can still turn up.
-const countdown = (most = 1) => (left) => 1 - left / (most = Math.max(most, left));
+export const countdown = (most = 1) => (left) => 1 - left / (most = Math.max(most, left));
 
 // tell(share, text) hears how far a visit is, whenever that changes. Neither the ring nor the
 // stages go back.

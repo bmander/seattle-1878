@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { again } from "../src/entry/again.js";
 import { downloads } from "../src/entry/downloads.js";
 import { HIGH, LETTER, WIDE } from "../src/entry/size.js";
 import { skyAt } from "../src/entry/sky.js";
@@ -179,6 +180,40 @@ for (const [file, size] of rows) {
   assert(Math.abs(stands - last()[0]) < 1e-9 && stands < 1, "The parts of the town are the whole of its stage");
   const share = told.map(([now]) => now);
   assert.deepEqual(share, share.toSorted((a, b) => a - b));
+}
+
+// The ring comes back for what is loaded later on, but not for the tiles of somebody on foot.
+{
+  let now = 0, words = null, share = 0, state;
+  const shares = [], ring = again({ show: (part, text) => (shares.push(share = part), (words = text)), hide: () => (words = null), missing: () => state });
+  const run = (ms, pieces, { small = false, card = 0, barred = false, gap = 16 } = {}) => {
+    state = { pieces, small, card, barred };
+    for (const end = now + ms; now < end;) ring.step(now += gap, gap);
+    return words;
+  };
+  assert.equal(run(5000, 2), null, "A walk goes on without it");
+  run(500, 0);
+  assert.equal(run(400, 30), null, "What is there at once needs no word");
+  run(500, 0);
+  assert.equal(run(900, 30), "Streets and houses, 30 to go", "A leap brings it back");
+  run(200, 10);
+  assert(share > 0.6);
+  const had = share;
+  run(200, 60);
+  assert.equal(share, had, "It does not go back when more turns up");
+  assert.equal(run(2000, 0, { card: 3 }), STAGES.card[1], "It stays for the graphics card");
+  assert.equal(run(200, 0, { small: true }), STAGES.rest[1], "and for the ships and cars");
+  assert.equal(run(200, 0), STAGES.rest[1]);
+  assert.equal(run(400, 0), null, "and goes once all is there");
+  assert(!ring.shown);
+  shares.length = 0;
+  run(300, 2);
+  assert.equal(run(900, 2, { gap: 300 }), "Streets and houses, 2 to go", "It comes for a single tile where the page stands still");
+  assert(shares[0] < 0.1, "Each time it begins anew");
+  assert.equal(run(1500, 0), null);
+  assert.equal(run(3000, 0, { card: 5, gap: 300 }), null, "Shaders alone do not bring it");
+  assert.equal(run(900, 0, { barred: true }), "Raising the houses of earlier years", "Whoever is held at the door of an earlier year hears why");
+  assert.equal(run(1500, 0), null);
 }
 
 // The plain sky of a link is that of its hour.
