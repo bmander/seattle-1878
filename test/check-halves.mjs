@@ -6,6 +6,7 @@ import { asked } from "../src/asked.js";
 import { prepareMethodist, stream, townOf } from "../src/city.js";
 import { eveningScore, townSounds } from "../src/evening.js";
 import { joined, numberOf, ownersOf } from "../src/halves.js";
+import { burnTown } from "../src/later/fire.mjs";
 import { lives } from "../src/lives.js";
 import { readMeshes } from "../src/meshes.js";
 import { LOWER, prepareMill } from "../src/mill.js";
@@ -21,7 +22,7 @@ import { headed, json, meshes, read } from "./kit/files.mjs";
 
 const city = unpack(read("dist/coast/index.gz")), { tileYears, ...index } = city;
 lives.load(city);
-const table = lives.uniforms.lives.value.image.data, until = (o) => table[2 * o + 1];
+const table = lives.years, until = (o) => table[2 * o + 1];
 // Enough of a page for the boards with the names of shops.
 const pen = new Proxy({}, { get: () => () => {}, set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => pen }), querySelector: () => null, getElementById: () => ({ checked: false }) };
@@ -93,8 +94,8 @@ await check("the church and the shops of the mill are whole again", () => {
   assert(!equal(before, list()), "The spire goes up");
 });
 await check("each tile is asked for while something of it stands", () => {
-  // A zero has no sign there.
-  assert.deepEqual(index, JSON.parse(JSON.stringify(json("public/coast/index.gz"))), "The index is that of the bake otherwise");
+  // A zero has no sign there. The build adds the hours of the great fire.
+  assert.deepEqual(index, JSON.parse(JSON.stringify(burnTown(json("public/coast/index.gz")))), "The index is that of the bake otherwise");
   const some = Object.keys(tileYears).filter((_, i) => i % 9 === 4);
   for (const id of some) {
     const owners = new Set();

@@ -26,6 +26,7 @@ import { laterMarks, leanPhotographs } from "./src/survey/lean.mjs";
 import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
+import { burnTown } from "./src/later/fire.mjs";
 import { gather, landmarks, lines, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
 import { lives } from "./src/lives.js";
@@ -151,7 +152,7 @@ for (const folder of ["books", "sound", "coast", "survey", "distance", "tower"])
 // The meshes of 1878 packed closer, see pack.mjs. Kept in build/ like the streets below.
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/pack.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22" });
-  const city = readJSONgz(baked), years = (lives.load(city), lives.uniforms.lives.value.image.data);
+  const city = burnTown(readJSONgz(baked)), years = (lives.load(city), lives.years);
   const files = meshFiles(readdirSync("public/coast").filter((f) => f.endsWith(".bin")).map((f) => "coast/" + f)), key = createHash("sha256").update(text).update(years).update(read(baked));
   for (const file of files) key.update(file).update(read("public/" + file));
   const name = "build/meshes/" + key.digest("hex").slice(0, 10);
