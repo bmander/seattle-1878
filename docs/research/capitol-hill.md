@@ -147,5 +147,6 @@ The boat house is not yet in JP. The boat works south of the club are not yet in
 - The plank walk of Lake View Avenue with its railing, the poles and the fence posts of JQ are not drawn.
 - The Green Lake cars run 1.3 m below the street for 15 m near x 384, y 1157. The simplified ground there came out 0.7 m higher with this bake, so the rails take the level in `carlines.json`, which is too low.
 - The ground between the houses of Franklin Street and the lake is known at one cottage only. The shore at the laundry and the car barn is a guess, and so is when the trestle of Eastlake Avenue was built.
+- The double house CA0038 stands up to 4 m in the slope at its uphill corner. LE keeps its ridge low, and the relief has rows only every 32 m there, too few for the cut that the house must have stood in.
 - The barrels on the roof of the laundry and the poles in LE are drawn roughly or not at all. So are the bare trees between the houses and the lake.
 - The rest of Capitol Hill, the Central district and Madison Street has no picture here, and its houses are as the maps give them.
