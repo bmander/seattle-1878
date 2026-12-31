@@ -1,0 +1,5 @@
+{"note": "Weak. The tower and the roof of the model lie 8 pixels off the scan, as much as a third of the shadow. The gable end was painted after the first run, which had it in the sun.",
+ "gnomon": ["QA0189"],
+ "piece": [900, 480, 1320, 800],
+ "shade": [{"at": [[1184, 525], [1211, 524], [1211, 575], [1197, 553], [1184, 541]], "on": "QA0189"}, {"on": "QA0189", "at": [[940, 664], [960, 662], [962, 690], [942, 692]]}],
+ "sun": [{"at": [[1150, 530], [1176, 526], [1176, 545], [1186, 556], [1160, 553]], "on": "QA0189"}, {"at": [[972, 660], [1070, 643], [1070, 650], [972, 668]], "on": "QA0189"}, {"at": [[1218, 533], [1272, 533], [1272, 536], [1218, 536]], "on": "QA0189"}]}

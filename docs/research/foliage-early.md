@@ -63,8 +63,8 @@ against the picture. The last column names the records.
 | R | 1880.0 | Nothing grows. The ground is bare earth | nothing to record |
 | O | 1880.0 | Nothing grows | nothing to record |
 | T | 1880.4 | Firs and trunks on the ridge, low brush | WA0022 |
-| AS | 1880.8 | Dark trees at the shore, forest on Beacon Hill | stood in the model |
-| AT | 1880.8 | Forest on Beacon Hill above the houses | stood in the model |
+| AS | 1880.55 | Dark trees at the shore, forest on Beacon Hill | stood in the model |
+| AT | 1880.55 | Forest on Beacon Hill above the houses | stood in the model |
 | N | 1880.9 | Nothing grows | nothing to record |
 | IB | 1881.0 | Logged slope north of Pike, thicket on the bluff | WA0074, WA0075 |
 | AL | 1881.7 | Two round trees by the Felker house and a broad dark mass beside it | WA0053, WA0054 |

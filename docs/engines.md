@@ -41,7 +41,7 @@ The sounds are not recordings. `src/engines/engineVoice.js` computes them in an 
 | --- | --- | --- |
 | `mines` | the high wharf, the yard, the trestle to Beacon Hill | W and AS. The way over the deck is a guess, for no photograph shows it |
 | `pier` | second track at the outer end of the high wharf | drawn there before, and we know no source for it. W and AQ show a single high track |
-| `siding`, `through`, `north` | the main deck | AS of October 1880 |
+| `siding`, `through`, `north` | the main deck | AS of the summer of 1880 |
 | `ladder` | from the siding back to the main line | guess |
 | `link` | from the through track to the north one | guess |
 | `low` | from the north track down the low deck | W and AQ show the low deck. Its joint with the north track is a guess |
@@ -50,7 +50,7 @@ The sounds are not recordings. `src/engines/engineVoice.js` computes them in an 
 
 The siding, the ladder and the main line make a run-round with room for five coal cars and more. The north track ends near the turntable. There it runs only two metres from the through track, as in AS, so a car on one shuts the other. The empties that stand there have to go before an engine can get to the table.
 
-**The turntable is a guess.** No source shows how the engines were turned at Seattle in 1878. It is 12 m across, enough for the *Denny*, and lies on the lumber deck where the engine house stood by October 1880. The cars that stand about are a guess too, and so are the stop blocks. Everything that we added has the owner `rails:yard` and goes in 1880, when AS shows the yard without it.
+**The turntable is a guess.** No source shows how the engines were turned at Seattle in 1878. It is 12 m across, enough for the *Denny*, and lies on the lumber deck where the engine house stood by the summer of 1880. The cars that stand about are a guess too, and so are the stop blocks. Everything that we added has the owner `rails:yard` and goes in 1880, when AS shows the yard without it.
 
 **What is left out.** The raised coal track beside the pool is drawn but belongs to no track of the list. AS and AQ show it, and no source tells whether it stood in 1878 or how it met the others. The outer end of the southern low track begins in 1880 only. The other rails of AS which cross ours have the owner `rails:king-later` and begin in 1880 as well.
 

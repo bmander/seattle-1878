@@ -1,0 +1,5 @@
+{"gnomon": [], "piece": [430, 100, 1250, 700],
+ "posts": [{"foot": [463, 612], "top": [471, 127], "wide": 0.3}],
+ "shade": [{"on": "ground", "at": [[520, 615], [600, 611]]}, {"on": "ground", "at": [[620, 610], [780, 604]]}, {"on": "ground", "at": [[800, 603], [1000, 602]]}],
+ "sun": [{"on": "ground", "at": [[540, 626], [700, 618]]}, {"on": "ground", "at": [[720, 617], [880, 612]]}, {"on": "ground", "at": [[540, 601], [700, 594]]}, {"on": "ground", "at": [[720, 593], [880, 590]]}],
+ "note": "Weak. The tip of the shadow is not sure, so hour and day trade against each other."}

@@ -1,4 +1,4 @@
-"""King Street and the railroad yard as Peiser saw them on 15 October 1880 (AS, AT)
+"""King Street and the railroad yard as Peiser saw them in the summer of 1880 (AS, AT)
 and about 1881 (AL). peninsula.py calls this for the buildings of its schedule that
 have a row here, and once at its end for what stands between them.
 

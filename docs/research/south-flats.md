@@ -10,7 +10,7 @@ Five photographs show the flats south of the town, where the scene had little bu
 | FD | Asahel Curtis 3022, about 1901 | [University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/curtis/id/1496) |
 | FE | Ambrose Kiehl, 1898 to 1916 | [University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/kiehl/id/569) |
 | FF | Webster & Stevens 6528, about 1903 | [University of Washington](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/6104) |
-| FG | Nobody named. “Tide Flats, May 1896” on the plate, the left half of a panorama | [Seattle Now & Then, First Avenue South](https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/) |
+| FG | Nobody named. “Tide Flats, May 1896” on the plate, but its shadows are [of March, or of September 1895](https://github.com/bmander/seattle-1878/blob/main/docs/research/sundials/README.md), the left half of a panorama | [Seattle Now & Then, First Avenue South](https://pauldorpat.com/2011/11/05/seattle-now-then-first-avenue-south/) |
 
 ## The cameras
 
@@ -89,7 +89,7 @@ The scene has the ground of today under this camera, and it hangs some 20 m over
 
 * **The brewery from the north, with its wagon and the men on the fence**, on [the page of Paul Dorpat](https://pauldorpat.com/2013/02/09/seattle-now-then-a-b50-crash-near-airport-way/). Its place moved by 70 m with small changes of what was assumed, so it has no letter. EN looks at the same buildings from the north, and could hold it.
 * **Asahel Curtis 3042 and 3043**, about 1902, from two trestles on the flats. There is a line of hills in them and nothing near by that the map has.
-* **The right half of the panorama of May 1896.** Only South School and a stack are certain in it, and the school comes out a fifth too large. The two long sheds beside the depot do not lie as on the map of 1893, so they had been changed by then.
+* **The right half of the panorama of FG.** Only South School and a stack are certain in it, and the school comes out a fifth too large. The two long sheds beside the depot do not lie as on the map of 1893, so they had been changed by then.
 * **The dredge Anaconda** on 29 July 1895, and Dorpat’s views of the flats of about 1902 and of the tents of 1889. None is fitted. The view of the tents looks south from Second and Cherry and has many buildings in it. Its brick hall with a gable and its block under scaffolds would have to be named first.
 
 ## Still open
