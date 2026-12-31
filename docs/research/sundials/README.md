@@ -2,7 +2,7 @@
 
 In December 2026 six sessions ran [the sundial](../../sundial.md) over the 213 photographs that had no strokes yet, by the rules in [BRIEF.md](BRIEF.md). Strokes were painted and committed before the first run. The logs `part-1.json` to `part-6.json` have each photograph with its verdict, its shadows, what speaks against it, and what was changed after the first run. The strokes are in `data/sundials/`. The sound answers are now in `data/chronology/cameras.json`, with their hours, and the table says what stood there before.
 
-12 are sound, 15 good for the hour only, 18 weak and 168 rejected. Most of those rejected have flat light, no shadow large enough, or a gnomon that the model lacks or has in another shape.
+12 are sound, 16 good for the hour only, 18 weak and 167 rejected. Most of those rejected have flat light, no shadow large enough, or a gnomon that the model lacks or has in another shape.
 
 ## Sound
 
@@ -31,6 +31,7 @@ Hours are by the sun, and the bounds hold nine tenths of the tries.
 | AK | 3:45 pm | 3:30 to 4:04 |
 | AQ | 1:05 pm | 12:22 to 1:54 |
 | BC | 2:36 pm | 2:22 to 2:50 |
+| CI | 6:26 pm, close to midsummer | by hand 6:18 to 6:36 |
 | CR | 3:03 pm | 2:56 to 3:12 |
 | ER | 12:09 pm | 11:58 to 12:14 |
 | J | 3:35 pm | 3:34 to 3:38, too narrow |
@@ -47,6 +48,7 @@ Hours are by the sun, and the bounds hold nine tenths of the tries.
 
 * **AS**, and with it AT of the same panorama. The library dates both October 15, 1880. The shadow of a stovepipe on its own roof puts the sun toward 263 to 267, and on that day it sets at 257. The trees are in full leaf. The day is wrong, and the shadows say nothing about the year. The record has the summer of 1880 now, and the bounds of the buildings and of the forest on Beacon Hill that rest on these two pictures moved with it.
 * **FG** is lettered May 1896. The shadows of the piles are too long for May: three piles by hand and the tool put the sun 34 to 42 degrees high, where it would stand 52 to 62. September 1895 or March 1896 would fit, both after the fill began on July 29, 1895. The record has March 1896 now, with the freight cars that are drawn after this picture.
+* **CI** is lettered 1884. The peak of a gable throws its shadow on the car stable, and gives an evening within some weeks of midsummer. The horsecar in the street began to run in September 1884, so it is the summer of 1885 or 1886. The sessions had rejected CI without a try, so others among the rejected may deserve a second look, CG first.
 * **DZ** is dated June 5, 1889 by the library. The tool does not confirm it and gives no other day. The wall of LK0005 is in the sun right up to its corner bay, under which a June sun should lay a deep shade. Either the date is wrong or the bay of the model stands out too far. Open.
 * **U**, weak, has a sun toward 262, where it never stands between September 23 and December 1, 1884. GV has the same shadow 45 minutes later. Open.
 * **JG** and **JH** have best dates in the winter, and both need a higher sun: JG in spring or late summer, JH in February, March or October.
