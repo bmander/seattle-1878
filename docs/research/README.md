@@ -17,6 +17,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 - [The coal wharf at Pike Street](pike-coal-wharf.md)
 - [Pike Street, its wharf and the houses up to the university, 1878 to 1881](pike-valley-1878.md)
 - [The Denny School, 1884 to 1902](denny-school.md)
+- [The brick Central School, 1889 to 1902](central-school-1889.md)
 - [Inside the Hotel Denny](hotel-denny.md)
 - [The hollow below the Denny Hotel, about 1892](denny-swale-1892.md)
 - [Belltown from the hill at Lenora, autumn 1882](belltown-1882.md)
@@ -46,6 +47,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## North of Lake Union
 
 - [Brooklyn, Latona and Ravenna, now the University District](brooklyn.md)
+- [The university campus, 1895 to 1903](university-campus.md)
 
 ## Before the town
 
@@ -165,6 +167,7 @@ These have no chapter in the scene, which opens them only beside the buildings o
 - [The Coppins Water Works and the view from its tower](coppins-water-works.md)
 - [The houses seen from the water tower, 1885 to 1895](water-tower.md)
 - [The house at Summit and Columbia, about 1893](summit-columbia.md)
+- [The row at Fifth and Madison, 1889](fifth-madison-row.md)
 - [The Yesler-Leary Building](yesler-leary.md)
 - [Mill Street and Front Street before the fire](mill-street.md)
 - [The first street car, the Occidental Hotel and the beer hall, 1884](first-street-car.md)
