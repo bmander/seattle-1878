@@ -19,6 +19,7 @@ import { unpack } from "../src/later/ground/pack.js";
 import { base } from "../src/later/ground/base.js";
 import { unpack as unpackKnown } from "../src/later/ground/known.js";
 import { plan as draw } from "../src/later/ground/plan.js";
+import { yearOfDay } from "../src/later/days.js";
 import { floors, standing, survey } from "../src/later/layout.js";
 import { Kit, Sink, raise } from "../src/later/town.js";
 import { lives } from "../src/lives.js";
@@ -145,7 +146,7 @@ await check("the houses of the later town", () => {
       const { position: p, index, life } = sink;
       for (let i = 0; i < sink.indices; i += 3) {
         const tri = [0, 1, 2].map((k) => { const j = 3 * index[i + k]; return [p[j], -p[j + 2], p[j + 1]]; });
-        const years = life[index[i]], start = 1850 + (years & 0xffff) / 1000, end = years >>> 16 > 65000 ? Infinity : 1850 + (years >>> 16) / 1000;
+        const years = life[index[i]], start = yearOfDay(years & 0xffff), end = yearOfDay(years >>> 16);
         for (const s of near([min(tri[0][0], tri[1][0], tri[2][0]), min(tri[0][1], tri[1][1], tri[2][1]), max(tri[0][0], tri[1][0], tri[2][0]), max(tri[0][1], tri[1][1], tri[2][1])])) finds.add(e.r.id, e.r.name, s, within(tri, s), start, end);
       }
     }

@@ -24,7 +24,7 @@ const record = records.find((r) => r.id === SITE.record);
   assert(record?.hollow && record.model === "telephone-exchange");
   assert.deepEqual(record.at, SITE.origin);
   assert.deepEqual(record.size, [house.l[1] - house.l[0], house.s[1] - house.s[0]].map((x) => round(x * 100) / 100));
-  assert(record.turn === 90 && record.floor === FLOOR && record.start === HOUSE[0] && record.gone[1] === HOUSE[1]);
+  assert(record.turn === 90 && record.floor === FLOOR && record.start === HOUSE[0] && record.end === HOUSE[1]);
   assert(HOUSE[0] < START && START < END && END < HOUSE[1]);
   assert(!records.some((r) => r.id === "CO0688"), "The draft of the house stands beside it");
 }

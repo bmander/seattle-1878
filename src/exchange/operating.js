@@ -334,8 +334,8 @@ export function operating({ viewer, terrain, pose, canvas, reducedMotion, sound,
       const its = stands(), far = distance(pose.x, pose.y, pose.z), here = its && !pose.photo && far < 90;
       near = false;
       if (model) model.group.visible = here && far < SEEN && model.ready;
-      if (!front && far < FRONT && lived(when.now)) front = exchangeFront(viewer.scene);
-      front?.show(when.now, its, !!model?.group.visible);
+      if (!front && far < FRONT && lived(when.clock)) front = exchangeFront(viewer.scene);
+      front?.show(when.clock, its, !!model?.group.visible);
       const heard = (t) => voices.update(exchange, model?.ready ? model : null, t, { far, seated: at === chair });
       if (!here) { part(); heard(dt); calls.end(); return false; }
       if (!model && far < BUILD) model = exchangeModel(viewer.scene, SITE);
