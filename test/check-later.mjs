@@ -10,6 +10,7 @@ import { Kit, Sink, raise, shell } from "../src/later/town.js";
 import { KINDS, ROOFS, STYLES, WALLS, footprint, frame, plan } from "../src/later/plan.js";
 import { mass, roofAt } from "../src/later/mass.js";
 import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
+import { packLife } from "../src/later/days.js";
 import { packYear } from "../src/later/ground/compact.js";
 import { landmark, landmarkNames, landmarksTwice } from "../src/later/landmarks/index.js";
 import "./kit/page.mjs";
@@ -125,6 +126,8 @@ function closed(r, list, e, name) {
   assert.throws(() => paint("mauve"), /mauve/);
   assert.throws(() => surface("velvet"), /velvet/);
   assert(packYear(-Infinity) === 0 && packYear(Infinity) > 65000 && packYear(1889.43) === 39430);
+  // The houses keep the same numbers but for the day of the fire, see check-fire.mjs.
+  assert(packLife(-Infinity) === 0 && packLife(Infinity) > 65000 && packLife(1878.5) === packYear(1878.5));
   // A record says in words what is wrong with it.
   const said = (r) => check({ id: "Q", kind: "dwelling", at: [0, 0], size: [5, 5], ...r }).join("; ");
   assert.equal(said({}), "");
@@ -138,7 +141,7 @@ function closed(r, list, e, name) {
 {
   // Picking and walking go by the date, on every side of a turned house and of a wedge.
   const { createLater } = await import("../src/later/index.js");
-  const heard = new Set(), when = { now: 1885, on: (fn) => (heard.add(fn), () => heard.delete(fn)) };
+  const heard = new Set(), when = { now: 1885, get clock() { return this.now; }, on: (fn) => (heard.add(fn), () => heard.delete(fn)) };
   const move = (year) => ((when.now = year), heard.forEach((fn) => fn(year)));
   const viewer = { scene: new T.Scene(), far: new T.Scene(), material: { uniforms: { visibility: { value: 0 }, seaPass: { value: 0 } } } };
   const terrain = { height: flat, valid: () => true, clear: () => true };

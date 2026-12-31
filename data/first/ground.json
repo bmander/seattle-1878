@@ -44,8 +44,8 @@
     "places": [[-304, -583, 6, -50.95, 0.055]]
   },
   "woods": {
-    "about": "The forest on the hill behind the town. Phelps draws its edge. When the rest was cut is a guess from photographs: AF of about 1860 has bare ground with stumps as far as Third Street, and AZ of 1869 only a few firs on the ridge.",
-    "places": [[-312, -508, 26], [-261, -429, 20], [-300, -286, 26], [-193, -445, 22]],
+    "about": "The forest on the hill behind the town. Phelps draws its edge. When the rest was cut is a guess from photographs: AF of about 1860 has bare ground with stumps as far as Third Street, and AZ of 1869 only a few firs on the ridge. The last of the places is the yard of the Moore house, where BO, BP and AR of 1872 show no stump.",
+    "places": [[-312, -508, 26], [-261, -429, 20], [-300, -286, 26], [-193, -445, 22], [-247, 411, 9]],
     "trails": [[-250, -590, -23, -603, 5], [-23, -603, 265, -640, 5], [-311, -470, -311, 740, 3.5]],
     "ground": 130, "tall": [26, 50],
     "kept": {

@@ -7,6 +7,7 @@ export const titles = {
   "alki": "Alki Point, 1851 to 1903",
   "seattle-cemetery": "The Seattle Cemetery, 1864 to 1884",
   "denny-hill-south": "Looking south from Denny Hill",
+  "moore-panorama-1872": "The panorama from the Moore house, about 1872",
   "judkins-1884": "Pike, Union and Third in Judkins’s panorama, 1884",
   "denny-winter": "Pike and Pine from Denny Hill, winter of 1886",
   "hill-houses": "House studies on the hill",
@@ -124,6 +125,7 @@ export function chapters(site) {
   if (id === "S441") add("madison-above-second");
   if (id === "S005") add("house-5");
   if (["S209","S429","S494","S496","S1034"].includes(id)) add("after-the-fire");
+  if (/^LE00(1[7-9]|2[0-5])$/.test(id) || ["S246", "S261", "S271", "S272", "S279"].includes(id)) add("moore-panorama-1872");
   if (id === "S274") add("stewart-124");
   if (["S273","S274","S439","S440"].includes(id)) add("front-and-stewart");
   if (id === "S001") add("brown-church");

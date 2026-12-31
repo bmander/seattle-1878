@@ -97,7 +97,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   }
   // Another one at the corner, right for the date.
   function home() {
-    const next = bicycleAt(when.goal), { at: [x, y], yaw, tilt } = rack(when.goal, next);
+    const next = bicycleAt(when.goal), { at: [x, y], yaw, tilt } = rack(when.clock === when.now ? when.goal : when.clock, next);
     if (next !== kind) {
       const { late } = guide;
       kind = next;
@@ -600,7 +600,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
   // Whoever walks does not walk through it.
   const { vehicles } = viewer.terrain;
   const fills = (x, y, room = 0.2) => { const s = (x - bike.x) * cos(bike.yaw) + (y - bike.y) * sin(bike.yaw), l = (y - bike.y) * cos(bike.yaw) - (x - bike.x) * sin(bike.yaw); const [rear, front] = kind.wheels; return holds([-rear.r, kind.base + front.r, -0.1, 0.1], s, l, room); };
-  viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || inRuin(when.now, x, y) && !inRuin(when.now, pose.x, pose.y) || hold === "none" && !bike.lies && !!model?.group.visible && fills(x, y) && !fills(pose.x, pose.y);
+  viewer.terrain.vehicles = (x, y) => vehicles?.(x, y) || inRuin(when.clock, x, y) && !inRuin(when.clock, pose.x, pose.y) || hold === "none" && !bike.lies && !!model?.group.visible && fills(x, y) && !fills(pose.x, pose.y);
 
   // The next envelope on the counter, in the light of the room.
   function envelope(room) {
@@ -663,7 +663,7 @@ export function messenger({ viewer, canvas, terrain, pose, reducedMotion, sound,
       let moved = false;
       if (near && !model) { model = bicycleModel(viewer.scene, kind); show(); moved = true; }
       if (model && model.group.visible !== near) { model.group.visible = near; moved = true; }
-      const wall = leansOn(when.now), wreck = wall.id === "ruin" && off(wall.x, wall.y) < SEEN;
+      const wall = leansOn(when.clock), wreck = wall.id === "ruin" && off(wall.x, wall.y) < SEEN;
       if (wreck) ruin ??= ruinModel(viewer.scene);
       const comes = wreck && !ruin.mesh.visible;
       if (ruin && ruin.mesh.visible !== wreck) { ruin.mesh.visible = wreck; moved = true; }
