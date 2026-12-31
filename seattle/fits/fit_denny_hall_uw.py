@@ -26,9 +26,8 @@ comes out of this too.
 
 FOLDER holds the scans of the University of Washington as seattle-4600.jpg, uwcampus-1438.jpg, seattle-4599.jpg and
 peiser-3.jpg."""
-import json
 import sys
-from math import cos, degrees, radians, sin
+from math import cos, radians, sin
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +36,8 @@ from scipy.optimize import least_squares
 from seattle.fits import fit_brooklyn as first
 from seattle.fits.fit_brooklyn_1908 import EDGES, WORDS as OLD
 from seattle.free_camera import entry, project, spread
-from seattle.paths import DATA, PUBLIC
+from seattle.paths import PUBLIC
+from seattle.tools import later_photographs
 
 # ---- how the hall stands in the scene
 SHEET = .0178                         # metres to a pixel of the sheet, as in src/later/styles.js
@@ -77,9 +77,9 @@ def tops(q):
     return np.array(rows+[(u0, v0, high), (u0, v1, high), (u1, v1, high), (u1, v0, high), (-1494, 589, 1026)], float)
 
 
-def from_belfry(ground):
+def from_belfry():
     """The camera of DL, its marks, the turn of the hall and the height of its floor."""
-    e = next(p for p in json.loads((DATA/'later/photographs.json').read_text())['photos'] if p['letter'] == 'DL')
+    e = next(p for p in later_photographs.stored() if p['letter'] == 'DL')
     marks = {m['name']: (np.array(m['xyz']), np.array(m['obs'])*SIZE_DL, np.array(next(b for a, b in HOUSES.items() if m['name'].startswith(a))))
              for m in e['marks'] if m['name'].startswith(tuple(HOUSES))}
     at, seen, good = (np.array([m[k] for m in marks.values()]) for k in range(3))
@@ -165,42 +165,46 @@ WORDS = dict(
 )
 
 
+def picture(scan, letter, size):
+    """Put the scan and its thumbnail into the walk. Gives the size that it has there."""
+    from PIL import Image
+    with Image.open(scan) as im:
+        im = im.convert('RGB').crop((0, 0, *size))
+        im.thumbnail((1500, 1500))
+        im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=88, optimize=True)
+        shown = im.size
+        im.thumbnail((248, 170))
+        im.save(PUBLIC/f'survey/thumb/{letter}.jpg', quality=78)
+    return shown
+
+
 def write(found, folder):
     """Pictures and entries of the walk."""
-    from PIL import Image
     rows = []
     for k, (n, words) in enumerate(WORDS.items()):
-        r, d, at, px = found[n]
+        r, _, at, px = found[n]
         size = PHOTOS[n]['size']
         collection, number = SCANS[n].split('-')
         picks = {}
-        for (place, _), a, b, e in zip(PHOTOS[n]['marks'], at, px, d):
+        for (place, _), a, b in zip(PHOTOS[n]['marks'], at, px):
             if not any(isinstance(c, str) for c in place):
                 picks[f'corner {len(picks)+1}'] = (tuple(scene(a)[0]), tuple(b))
         q = entry(n, camera(r.x[:7]), picks, size=size, source=f'{UW}{collection}/id/{number}', first=-16801-100*k, **words)
-        with Image.open(folder/f'{SCANS[n]}.jpg') as im:
-            im = im.convert('RGB').crop((0, 0, *size))
-            im.thumbnail((1500, 1500))
-            im.save(PUBLIC/f'survey/later/{n}.jpg', quality=88, optimize=True)
-            q['size'] = im.size
-            im.thumbnail((248, 170))
-            im.save(PUBLIC/f'survey/thumb/{n}.jpg', quality=78)
+        q['size'] = picture(folder/f'{SCANS[n]}.jpg', n, size)
         rows.append(q)
     save({q['letter']: q for q in rows})
 
 
 def save(rows):
-    path = DATA/'later/photographs.json'
-    photos = json.loads(path.read_text())['photos']
+    photos = later_photographs.stored()
     old = {q['letter'] for q in photos}
-    photos = [rows.get(q['letter'], q) for q in photos]+[q for n, q in rows.items() if n not in old]
-    path.write_text('{"photos": [\n'+',\n'.join('  '+json.dumps(q, ensure_ascii=False) for q in photos)+'\n]}\n')
+    later_photographs.write([rows.get(q['letter'], q) for q in photos]+[q for n, q in rows.items() if n not in old])
     print({n: q['rms'] for n, q in rows.items()}, 'errors at 900 wide')
 
 
 def main():
     ground = first.relief()
-    r, marks, near = from_belfry(ground)
+    r, marks, near = from_belfry()
     sd, p = spread(r), r.x[:7]
     print('DL', p.round(3).tolist(), '+-', sd[:3].round(1).tolist(), f'the chimneys are {np.sqrt(np.mean(near**2)):.1f} px off')
     for name, (at, pixel) in marks.items():

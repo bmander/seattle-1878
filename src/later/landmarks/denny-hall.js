@@ -18,27 +18,29 @@
 import { register } from "./index.js";
 import { SHEET } from "../styles.js";
 import { round } from "../build.js";
+import { along, span } from "./burnt-parts.js";
+import { disc } from "./court-house-parts.js";
 import { raised } from "./public-parts.js";
 
-const stone = "brick/canvas", base = "ashlar/canvas", cones = "slateroof/slate", pale = "plain/canvas", slates = "slateroof/slateroof", lead = "tinroof/tin", dark = "plain/brown", wood = "boards/brown", gutter = "plain/iron";
+const stone = "brick/canvas", cones = "slateroof/slate", pale = "plain/canvas", slates = "slateroof/slateroof", lead = "tinroof/tin", dark = "plain/brown", wood = "boards/brown", gutter = "plain/iron";
 const BACK = 1172, DEEP = 1222, END = 1494, MIDDLE = 586; // the links, the corner parts, half the front, the ridge
 const WING = [462, 2764], GROUND = -137, SECOND = 315, EAVE = 606;
 const CENTRE = -165, RECESS = -150, TURRET = { u: 671, v: -99, r: 183 }, APSE = { u: 1786, v: 583, r: 352 };
 const roofAt = (inside) => 634 + 0.964 * inside; // over a point so far inside the wall
+const insideAt = (z) => (z - 634) / 0.964;
 
 const P = (u, v, z) => (z === undefined ? [u * SHEET, (v - MIDDLE) * SHEET] : [u * SHEET, (v - MIDDLE) * SHEET, z * SHEET]);
 const m = (n) => n * SHEET;
-const bow = (c, r, from, to) => { // points of a round front, degrees from the way the front looks
-  const row = [];
-  for (const a of [].concat(from, to)) row.push([c.u + r * Math.sin((a * Math.PI) / 180), c.v - r * Math.cos((a * Math.PI) / 180)]);
-  return row;
-};
+// Points of a round front, degrees from the way the front looks.
+const bow = (c, r, angles) => angles.map((a) => [c.u + r * Math.sin((a * Math.PI) / 180), c.v - r * Math.cos((a * Math.PI) / 180)]);
 const arcs = (from, to, n) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 
 // The kit in the pixels of the sheet.
 function sheet(kit) {
   const face = (q) => kit.facade({ on: "brick", paint: "canvas", trim: "canvas", foot: "wall", lit: 0.04, bays: 0, window: "none", ...q });
   const plane = (points, skin) => kit.plane(points.map((p) => P(...p)), skin);
+  // A plane right of the axis for g = 1, or its mirror image for -1.
+  const mirrored = (g, points, skin = slates) => plane((g > 0 ? points : [...points].reverse()).map(([u, v, z]) => [g * u, v, z]), skin);
   const box = (a, b, skin, options) => kit.box(P(...a), P(...b), skin, options);
   const way = (path) => path.map((p) => P(...p));
   const band = (path, z0, z1, out, skin = pale, options = {}) => kit.band(way(path), m(z0), m(z1), m(out), skin, { closed: false, ...options });
@@ -46,18 +48,18 @@ function sheet(kit) {
   // The basement goes down into the ground.
   const low = (a, b, style = "none") => {
     const [p, r] = [P(...a), P(...b)], foot = [p, r].map((e) => Math.min(0, kit.ground(...e) - m(GROUND)) - 0.4);
-    kit.wall(p, r, m(-GROUND), face({ on: "ashlar", bays: style === "none" ? 0 : 1, window: style, top: style }), { from: m(GROUND), foot });
+    kit.wall(p, r, m(-GROUND), face({ on: "ashlar", bays: style === "none" ? 0 : 1, window: style }), { from: m(GROUND), foot });
   };
   // A wall of the basement and two floors. windows: [middle from a, basement, ground floor, upper floor, width of its piece].
-  const front = (a, b, windows, { top = EAVE, base = true, lower = true } = {}) => {
-    const long = Math.hypot(b[0] - a[0], b[1] - a[1]), on = (x) => [a[0] + ((b[0] - a[0]) * x) / long, a[1] + ((b[1] - a[1]) * x) / long];
+  const front = (a, b, windows, { top = EAVE, upper = false } = {}) => {
+    const long = span(a, b), on = (x) => along(a, b, x);
     const piece = (x0, x1, [, cellar = "none", first = "none", second = "none"]) => {
       if (x1 - x0 < 2) return;
       const [p, q] = [on(x0), on(x1)], none = first === "none" && second === "none";
-      if (base) low(p, q, cellar);
-      if (top <= SECOND + 60) return wall(p, q, 0, top, { bays: first === "none" ? 0 : 1, window: first, top: first });
-      if (lower) wall(p, q, 0, top, { bays: none ? 0 : 1, storeys: 2, first: m(SECOND), window: first, top: second });
-      else wall(p, q, SECOND, top, { bays: second === "none" ? 0 : 1, window: second, top: second });
+      if (!upper) low(p, q, cellar);
+      if (top <= SECOND + 60) return wall(p, q, 0, top, { bays: first === "none" ? 0 : 1, window: first });
+      if (!upper) wall(p, q, 0, top, { bays: none ? 0 : 1, storeys: 2, first: m(SECOND), window: first, top: second });
+      else wall(p, q, SECOND, top, { bays: second === "none" ? 0 : 1, window: second });
     };
     let x = 0;
     for (const w of windows) {
@@ -77,10 +79,10 @@ function sheet(kit) {
         plane(rows[i][0] < 1 && rows[i][1] < 1 ? [p[k], p[j], q[j]] : [p[k], p[j], q[j], q[k]], skin);
       }
   };
-  const turned = (u, v, rows, skin, sides = 8, turn) => kit.lathe(P(u, v), rows.map(([r, z]) => [m(r), m(z)]), { sides, skin, turn });
+  const turned = (u, v, rows, skin, sides = 8) => kit.lathe(P(u, v), rows.map(([r, z]) => [m(r), m(z)]), { sides, skin });
   const at = (u, v, turn, draw) => kit.at({ at: P(u, v), turn }, () => kit.at({ at: [0, m(MIDDLE)] }, draw));
   // A flight down to the ground from the edge at v, `half` to each side of u, its cheeks beyond it.
-  const flight = (u, v, half, { rise = 8.8, run = 17.5, cheek = 0, ends = false, rail = false } = {}) => {
+  const flight = (u, v, half, { rise = 8.8, run = 17.5, cheek = 0, ends = false } = {}) => {
     const g = (y) => kit.ground(...P(u, y)) / SHEET;
     let n = 1;
     while (n < 30 && -n * rise > g(v - (n - 1) * run) + rise * 0.6) n++;
@@ -104,10 +106,23 @@ function sheet(kit) {
           box([l - 5, end - 34, foot], [r + 5, end, z1 + 6], stone);
           kit.fine(() => box([l - 10, end - 39, z1 + 6], [r + 10, end + 5, z1 + 16], pale, { under: true }));
         }
-        if (rail) kit.fine(() => kit.beam(P(u + s * half, v, 60), P(u + s * half, end, z1 + 40), 0.05, 0.05, gutter));
       }
   };
-  return { kit, face, plane, box, band, wall, low, front, loft, turned, at, flight, way };
+  return { kit, face, plane, mirrored, box, band, wall, low, front, loft, turned, at, flight, way };
+}
+
+// One stone of a ring from r0 to r1, its face and its outer edge. q(step, radius, out) is a point of the ring.
+function voussoir(kit, q, a, b, r0, r1, out) {
+  kit.quad(q(b, r0, out), q(a, r0, out), q(a, r1, out), q(b, r1, out), stone);
+  kit.quad(q(b, r1, out), q(a, r1, out), q(a, r1, 0), q(b, r1, 0), pale);
+}
+// The slates behind a gable, from its wall at v into the big roof. The ridge is at top, w to each side the slope is at low. Lead
+// closes the sides, `side` from the middle and up to high.
+function saddle(s, v, w, top, low, side, high) {
+  s.plane([[0, insideAt(top), top], [0, v, top], [w, v, low], [w, insideAt(low), low]], slates);
+  s.plane([[0, v, top], [0, insideAt(top), top], [-w, insideAt(low), low], [-w, v, low]], slates);
+  s.plane([[side, v, 640], [side, insideAt(high), high], [side, v, high]], lead);
+  s.plane([[-side, insideAt(high), high], [-side, v, 640], [-side, v, high]], lead);
 }
 
 // ---- walls
@@ -125,7 +140,7 @@ function ends(s) {
       else s.front([-END, v1], [-END, v0], list.map(([x, ...w]) => [long - x, ...w]).reverse(), options);
     };
     run(0, a, [[145, ...HALL]]);
-    run(a, b, [[589 - a, "none", "none", "hallsmall", 134]], { base: false, lower: false });
+    run(a, b, [[589 - a, "none", "none", "hallsmall", 134]], { upper: true });
     run(b, DEEP, [[1019 - b, ...HALL]]);
   }
 }
@@ -133,9 +148,9 @@ function ends(s) {
 function turrets(s) {
   const { kit } = s, cuts = [-90, -76, -62, -25, -19, 19, 25, 62, 76, 90];
   for (const g of [-1, 1]) {
-    const c = { u: g * TURRET.u, v: TURRET.v }, path = bow(c, TURRET.r, cuts, []);
+    const c = { u: g * TURRET.u, v: TURRET.v }, path = bow(c, TURRET.r, cuts);
     for (let i = 1; i < cuts.length; i++) {
-      const long = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+      const long = span(path[i - 1], path[i]);
       s.front(path[i - 1], path[i], cuts[i] - cuts[i - 1] > 30 ? [[long / 2, ...HALL, long]] : []);
     }
     const out = c.u + g * TURRET.r;
@@ -155,7 +170,7 @@ function middle(s) {
   const arch = (x) => spring + crown * Math.sqrt(Math.max(0, 1 - (x / r) ** 2));
   s.wall([-W, CENTRE], [W, CENTRE], 303, EAVE, { bays: 0 });
   // The three windows on their own pieces, a hair before the plain wall.
-  for (const u of bays) s.wall([u - 104, CENTRE - 0.6], [u + 104, CENTRE - 0.6], SECOND, EAVE, { bays: 1, window: "hallthree", top: "hallthree" });
+  for (const u of bays) s.wall([u - 104, CENTRE - 0.6], [u + 104, CENTRE - 0.6], SECOND, EAVE, { bays: 1, window: "hallthree" });
   for (const g of [-1, 1]) {
     const slit = [[g < 0 ? 57 : 44, "hallcellar", "hallslit", "hallslithigh", 80]], a = [g < 0 ? -495 : W, RECESS], b = [g < 0 ? -W : 495, RECESS];
     s.front(a, b, slit);
@@ -181,7 +196,7 @@ function middle(s) {
   const shade = { porch: true, paint: "granite" }, inside = "plain/granite";
   s.plane([[-W, CENTRE, 0], [W, CENTRE, 0], [W, back, 0], [-W, back, 0]], inside);
   s.plane([[-W, back, 262], [W, back, 262], [W, CENTRE + thick, 262], [-W, CENTRE + thick, 262]], "deck/tin");
-  for (const u of bays) s.wall([u - 119.7, back], [u + 119.7, back], 0, 262, { ...shade, bays: 1, window: u ? "hallporch" : "halldoor", top: u ? "hallporch" : "halldoor" });
+  for (const u of bays) s.wall([u - 119.7, back], [u + 119.7, back], 0, 262, { ...shade, bays: 1, window: u ? "hallporch" : "halldoor" });
   s.wall([-W, back], [-359, back], 0, 262, shade);
   s.wall([359, back], [W, back], 0, 262, shade);
   s.plane([[-W + 6, CENTRE + thick, 0], [-W + 6, back, 0], [-W + 6, back, 262], [-W + 6, CENTRE + thick, 262]], "brick/granite");
@@ -215,8 +230,7 @@ function middle(s) {
       for (const [r0, r1, out] of [[r, r + 9, 4], [r + 9, 113, 2], [113, 120, 7]])
         for (let i = 0; i < 18; i++) {
           const [a, b] = [i, i + 1].map((k) => (Math.PI * k) / 18), q = (t, d, o) => p(m(u - d * Math.cos(t) + W), m(spring + (d - r + (r + (crown - r) * Math.sin(t))) * Math.sin(t)), m(o));
-          kit.quad(q(b, r0, out), q(a, r0, out), q(a, r1, out), q(b, r1, out), stone);
-          kit.quad(q(b, r1, out), q(a, r1, out), q(a, r1, 0), q(b, r1, 0), pale);
+          voussoir(kit, q, a, b, r0, r1, out);
         }
     }
   });
@@ -251,26 +265,20 @@ function lunette(s, u, v, z, r, ring, wreath) {
   const { kit } = s, p = kit.onWall(P(u - r, v), P(u + r, v), m(z)), n = 12;
   const q = (i, d, o) => p(m(r - d * Math.cos((Math.PI * i) / n)), m(d * Math.sin((Math.PI * i) / n)), m(o));
   for (let i = 0; i < n; i++) {
-    for (const [r0, r1, out] of [[r, r + 7, 5], [r + 7, ring - 6, 2], [ring - 6, ring, 8]]) {
-      kit.quad(q(i + 1, r0, out), q(i, r0, out), q(i, r1, out), q(i + 1, r1, out), stone);
-      kit.quad(q(i + 1, r1, out), q(i, r1, out), q(i, r1, 0), q(i + 1, r1, 0), pale);
-    }
+    for (const [r0, r1, out] of [[r, r + 7, 5], [r + 7, ring - 6, 2], [ring - 6, ring, 8]]) voussoir(kit, q, i, i + 1, r0, r1, out);
     kit.plane([p(m(r), 0, m(1)), q(i + 1, r, 1), q(i, r, 1)].reverse(), "plain/sandstone");
   }
   // Leaves either side of a wreath or a shield.
-  const disc = (d, o, skin) => kit.plane(Array.from({ length: 12 }, (_, i) => p(m(r + d * Math.cos((i * Math.PI) / 6)), m(r * 0.45 + d * Math.sin((i * Math.PI) / 6)), m(o))), skin);
-  disc(wreath, 5, pale);
-  disc(wreath * 0.72, 5.5, "plain/sandstone");
-  disc(wreath * 0.5, 7, pale);
+  for (const [size, out, skin] of [[1, 5, pale], [0.72, 5.5, "plain/sandstone"], [0.5, 7, pale]]) disc(kit, p, m(r), m(r * 0.45), m(wreath * size), m(out), skin, 12);
   for (const g of [-1, 1]) for (const [x, y, w, h] of [[0.52, 0.12, 0.2, 0.1], [0.68, 0.2, 0.12, 0.16], [0.5, 0.34, 0.1, 0.22], [0.42, 0.62, 0.12, 0.1]])
     kit.bar(p, m(r + g * x * r - (w * r) / 2), m(r + g * x * r + (w * r) / 2), m(y * r), m((y + h) * r), m(4), pale);
 }
 
 function gables(s, W) {
   const { kit } = s, v = CENTRE, thick = 42, peak = (u, half, low, cap, top) => [[u - half, low], [u - cap, top - 36], [u - cap, top], [u + cap, top], [u + cap, top - 36], [u + half, low]];
-  const side = { window: "hallgable", top: "hallgable" };
+  const side = { window: "hallgable" };
   slab(s, -W, -144, v, EAVE, 200, [[-W, 896], [-348, 896], [-348, 861], ...peak(-248, 91, 861, 22, 981), [-144, 861]], thick, side, [true, false]);
-  slab(s, -144, 144, v, EAVE, 230, [[-144, 886], [-133, 886], [-45, 1008], [-45, 1062], [-24, 1070], [-18, 1090], [0, 1097], [18, 1090], [24, 1070], [45, 1062], [45, 1008], [133, 886], [144, 886]], thick, { window: "hallgablethree", top: "hallgablethree" }, [false, false]);
+  slab(s, -144, 144, v, EAVE, 230, [[-144, 886], [-133, 886], [-45, 1008], [-45, 1062], [-24, 1070], [-18, 1090], [0, 1097], [18, 1090], [24, 1070], [45, 1062], [45, 1008], [133, 886], [144, 886]], thick, { window: "hallgablethree" }, [false, false]);
   slab(s, 144, W, v, EAVE, 200, [[144, 861], ...peak(248, 91, 861, 22, 981), [348, 861], [348, 896], [W, 896]], thick, side, [false, true]);
   kit.fine(() => {
     for (const u of [-352, -144, 144, 352]) shaft(s, u, v - 9, 612, 905, 958);
@@ -283,14 +291,12 @@ function gables(s, W) {
   // The roofs behind: one ridge in the middle and a lower one at each side.
   const f = v + thick;
   for (const g of [-1, 1]) {
-    const flip = (points) => s.plane((g > 0 ? points : [...points].reverse()).map(([u, y, z]) => [g * u, y, z]), slates);
-    flip([[0, 412, 1031], [0, f, 1031], [200, f, 831], [200, 204, 831]]);
-    flip([[200, 204, 831], [200, f, 831], [248, f, 878], [248, 253, 878]]);
-    flip([[248, 253, 878], [248, f, 878], [410, f, 726], [410, 95, 726]]);
-    const cheek = [[W, f, EAVE], [W, 100, EAVE + 6], [W, 105, 735], [W, f, 735]];
-    s.plane((g > 0 ? cheek : [...cheek].reverse()).map(([u, y, z]) => [g * u, y, z]), "tinroof/tin");
+    s.mirrored(g, [[0, 412, 1031], [0, f, 1031], [200, f, 831], [200, 204, 831]]);
+    s.mirrored(g, [[200, 204, 831], [200, f, 831], [248, f, 878], [248, 253, 878]]);
+    s.mirrored(g, [[248, 253, 878], [248, f, 878], [410, f, 726], [410, 95, 726]]);
+    s.mirrored(g, [[W, f, EAVE], [W, 100, EAVE + 6], [W, 105, 735], [W, f, 735]], lead);
     // The low slope between the gables and the turret.
-    flip([[W, RECESS - 22, EAVE + 7], [TURRET.u, RECESS - 22, EAVE + 7], [TURRET.u, 60, 692], [W, 60, 692]]);
+    s.mirrored(g, [[W, RECESS - 22, EAVE + 7], [TURRET.u, RECESS - 22, EAVE + 7], [TURRET.u, 60, 692], [W, 60, 692]]);
   }
 }
 
@@ -303,18 +309,18 @@ function apse(s, g) {
   if (west) {
     flat(-APSE.u, -END, a, [[long - 223, ...high], [long - 64, "none", "hallside"]]);
     flat(-END, -APSE.u, b, [[98, ...full], [232, ...high]]);
-    s.flight(-1558, a - 4, 48, { cheek: 22, ends: false });
+    s.flight(-1558, a - 4, 48, { cheek: 22 });
     kit.solid(m(-1640), m(a - 260 - MIDDLE), m(-END), m(a - MIDDLE));
   } else {
     flat(END, APSE.u, a, [[62, "hallcellar", "none"], [223, ...full]]);
     flat(APSE.u, END, b, [[long - 223, ...full], [long - 64, "hallapselow", "none"]]);
   }
-  const cuts = [-90, -83, -67, -59, -43, -35, -19, -8, 8, 19, 35, 43, 59, 67, 83, 90].map((t) => t + g * 90), path = bow(c, APSE.r, cuts, []);
+  const cuts = [-90, -83, -67, -59, -43, -35, -19, -8, 8, 19, 35, 43, 59, 67, 83, 90].map((t) => t + g * 90), path = bow(c, APSE.r, cuts);
   for (let i = 1; i < cuts.length; i++) {
-    const w = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]), window = cuts[i] - cuts[i - 1] === 16;
+    const w = span(path[i - 1], path[i]), window = cuts[i] - cuts[i - 1] === 16;
     s.front(path[i - 1], path[i], window ? [[w / 2, ...(west ? high : full), w]] : [], { top: T });
   }
-  const rim = [...(west ? [[-END, b]] : [[END, a]]), ...bow(c, APSE.r, arcs(-90, 90, 24).map((t) => t + g * 90), []), ...(west ? [[-END, a]] : [[END, b]])];
+  const rim = [...(west ? [[-END, b]] : [[END, a]]), ...bow(c, APSE.r, arcs(-90, 90, 24).map((t) => t + g * 90)), ...(west ? [[-END, a]] : [[END, b]])];
   s.band(rim, 303, 319, 18);
   s.band(rim, 353, 366, 8);
   kit.fine(() => {
@@ -323,13 +329,13 @@ function apse(s, g) {
     s.band(rim, 319, 325, 10);
     if (west) for (const t of cuts.slice(1).map((e, i) => (e - cuts[i] === 16 ? (e + cuts[i]) / 2 : null)).filter((e) => e !== null)) {
       // The sunk fields under the small lights.
-      const [p, q] = bow(c, APSE.r, [t - 6.3, t + 6.3], []), on = kit.onWall(P(...p), P(...q)), w = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      const [p, q] = bow(c, APSE.r, [t - 6.3, t + 6.3]), on = kit.onWall(P(...p), P(...q)), w = span(p, q);
       for (const [x0, x1, z0, z1] of [[0, w, 64, 70], [0, w, 162, 168], [0, 5, 70, 162], [w - 5, w, 70, 162]]) kit.bar(on, m(x0), m(x1), m(z0), m(z1), m(3), pale);
     }
   });
   // A flat roof of tin behind the rim, and on it a low roof of glass.
   kit.flat(s.way(rim), m(352), lead);
-  const eaves = bow(c, 262, arcs(-90, 90, 8).map((t) => t + g * 90), []).map((p) => [...p, 372]), top = [c.u, c.v, 456], wall = [g * END, c.v, 456];
+  const eaves = bow(c, 262, arcs(-90, 90, 8).map((t) => t + g * 90)).map((p) => [...p, 372]), top = [c.u, c.v, 456], wall = [g * END, c.v, 456];
   const [p0, p1] = [eaves[0], eaves.at(-1)];
   for (let i = 1; i < eaves.length; i++) s.plane([eaves[i - 1], eaves[i], top], i === (west ? eaves.length - 1 : 1) ? "glass/black" : lead);
   s.plane([[g * END, p0[1], 372], p0, top, wall], west ? lead : "glass/black");
@@ -367,14 +373,14 @@ function back(s) {
 
 // ---- courses. The low ones stop at the porch and at the doors of the wing.
 function courses(s) {
-  const { kit } = s, [w, end] = WING, ring = (g) => bow({ u: g * TURRET.u, v: TURRET.v }, TURRET.r, arcs(-90, 90, 16), []);
+  const { kit } = s, [w, end] = WING, ring = (g) => bow({ u: g * TURRET.u, v: TURRET.v }, TURRET.r, arcs(-90, 90, 16));
   const near = (g) => ring(g).filter(([u, v]) => v < RECESS || Math.abs(u) > TURRET.u);
   const right = [[394, RECESS], ...near(1), [854, 0], [END, 0], [END, DEEP], [899, DEEP], [899, BACK], [w, BACK]];
   const left = right.map(([u, v]) => [-u, v]).reverse(), door = BACK + 118;
   const lows = [right, [[w, door], [w, end], [-w, end], [-w, door]], left];
   const whole = [[-394, CENTRE], [394, CENTRE], ...right, [w, end], [-w, end], ...left];
   s.band(whole, 303, 319, 18, pale, { closed: true });
-  s.band(whole, 592, EAVE, 21, pale, { closed: true });
+  s.band(whole, 592, EAVE, 21, pale, { closed: true, top: false }); // under the gutter
   s.band(whole, EAVE, 613, 23, gutter, { closed: true });
   kit.fine(() => {
     for (const path of lows) {
@@ -386,8 +392,8 @@ function courses(s) {
     s.band(whole, 583, 592, 12, pale, { closed: true });
     // Small round arches on corbels under the eave of the middle and the turrets.
     for (const g of [-1, 1]) {
-      const c = { u: g * TURRET.u, v: TURRET.v }, face = near(g).map(([u, v]) => [c.u + (u - c.u) * 1.0, v]);
-      s.band(face, 568, 583, 8);
+      const c = { u: g * TURRET.u, v: TURRET.v };
+      s.band(near(g), 568, 583, 8);
       for (let i = 0; i < 22; i++) {
         const t = ((-88 + i * 8.2) * Math.PI) / 180, p = [c.u + TURRET.r * Math.sin(t), c.v - TURRET.r * Math.cos(t)];
         if (p[1] < RECESS || Math.abs(p[0]) > TURRET.u) s.at(p[0], p[1], (t * 180) / Math.PI, () => s.box([-7, -8, 545], [7, 2, 568], pale, { under: true, top: false }));
@@ -398,7 +404,7 @@ function courses(s) {
     // Pipes.
     for (const [a, b, x] of [[[END, 0], [END, DEEP], 252], [[END, 0], [END, DEEP], 902], [[w, BACK], [w, end], 217], [[w, BACK], [w, end], 1245], [[854, 0], [END, 0], 8]])
       for (const g of [1, -1]) {
-        const on = g > 0 ? kit.onWall(P(...a), P(...b)) : kit.onWall(P(-b[0], b[1]), P(-a[0], a[1])), long = Math.hypot(b[0] - a[0], b[1] - a[1]), at = m(g > 0 ? x : long - x);
+        const on = g > 0 ? kit.onWall(P(...a), P(...b)) : kit.onWall(P(-b[0], b[1]), P(-a[0], a[1])), long = span(a, b), at = m(g > 0 ? x : long - x);
         const low = Math.abs(a[0]) === END ? 366 : GROUND + 6;
         kit.bar(on, at - 0.055, at + 0.055, m(low), m(562), 0.13, gutter);
         kit.bar(on, at - 0.13, at + 0.13, m(562), m(585), 0.22, gutter);
@@ -416,12 +422,11 @@ function roofs(s) {
   const inner = 899 - o, mid = (E + inner) / 2, h = (E - inner) / 2, peak = z + 0.964 * h, D = DEEP + o;
   const W = w + o, V = end + o, ridge = z + 0.964 * W;
   for (const g of [1, -1]) {
-    const turn = (points) => s.plane((g > 0 ? points : [...points].reverse()).map(([u, v, y]) => [g * u, v, y]), slates);
-    turn([[E, F, z], [E, B, z], [R, MIDDLE, top]]);
-    turn([[E, B, z], [E, D, z], [mid, D - h, peak], [mid, B - h, peak]]);
-    turn([[E, D, z], [inner, D, z], [mid, D - h, peak]]);
-    turn([[inner, D, z], [inner, B, z], [mid, B - h, peak], [mid, D - h, peak]]);
-    turn([[W, B, z], [W, V, z], [0, V - W, ridge], [0, B - W, ridge]]);
+    s.mirrored(g, [[E, F, z], [E, B, z], [R, MIDDLE, top]]);
+    s.mirrored(g, [[E, B, z], [E, D, z], [mid, D - h, peak], [mid, B - h, peak]]);
+    s.mirrored(g, [[E, D, z], [inner, D, z], [mid, D - h, peak]]);
+    s.mirrored(g, [[inner, D, z], [inner, B, z], [mid, B - h, peak], [mid, D - h, peak]]);
+    s.mirrored(g, [[W, B, z], [W, V, z], [0, V - W, ridge], [0, B - W, ridge]]);
   }
   s.plane([[W, V, z], [-W, V, z], [0, V - W, ridge]], slates);
   s.kit.fine(() => {
@@ -455,9 +460,9 @@ function roofs(s) {
 }
 
 // A dormer of wood under a pointed roof, looking to the front, or a wide one looking back.
-function pointed(s, u, wide, style, { reach = 160, apex = 946 } = {}) {
-  const { kit } = s, h = wide / 2, top = 779;
-  s.wall([u - h, 0], [u + h, 0], 640, top, { on: "boards", paint: "brown", trim: "brown", bays: 1, window: style, top: style });
+function pointed(s, u, wide, style, { apex = 946 } = {}) {
+  const { kit } = s, h = wide / 2, top = 779, reach = 160;
+  s.wall([u - h, 0], [u + h, 0], 640, top, { on: "boards", paint: "brown", trim: "brown", bays: 1, window: style });
   s.plane([[u - h, 0, 610], [u + h, 0, 610], [u + h, 0, 640], [u - h, 0, 640]], dark);
   s.plane([[u + h, 0, 615], [u + h, reach, top], [u + h, 0, top]], wood);
   s.plane([[u - h, reach, top], [u - h, 0, 615], [u - h, 0, top]], wood);
@@ -473,14 +478,10 @@ function pointed(s, u, wide, style, { reach = 160, apex = 946 } = {}) {
 
 // A dormer of stone with a stepped gable, in a frame where v = 0 is the wall.
 function gothic(s) {
-  const { kit } = s, thick = 30, reach = 230;
-  slab(s, -112, 112, -6, EAVE, 200, [[-112, 612], [-94, 650], [-88, 700], [-88, 812], [-70, 812], [-22, 868], [-22, 903], [22, 903], [22, 868], [70, 812], [88, 812], [88, 700], [94, 650], [112, 612]], thick, { window: "halldormer", top: "halldormer" });
+  const { kit } = s, thick = 30;
+  slab(s, -112, 112, -6, EAVE, 200, [[-112, 612], [-94, 650], [-88, 700], [-88, 812], [-70, 812], [-22, 868], [-22, 903], [22, 903], [22, 868], [70, 812], [88, 812], [88, 700], [94, 650], [112, 612]], thick, { window: "halldormer" });
   // The roof behind it runs into the big one.
-  const v = thick - 6, at = (z) => (z - 634) / 0.964;
-  s.plane([[0, at(866), 866], [0, v, 866], [82, v, 788], [82, at(788), 788]], slates);
-  s.plane([[0, v, 866], [0, at(866), 866], [-82, at(788), 788], [-82, v, 788]], slates);
-  s.plane([[76, v, 640], [76, at(790), 790], [76, v, 790]], lead);
-  s.plane([[-76, at(790), 790], [-76, v, 640], [-76, v, 790]], lead);
+  saddle(s, thick - 6, 82, 866, 788, 76, 790);
   kit.fine(() => {
     for (const u of [-95, 95]) shaft(s, u, -12, 612, 822, 880, 10);
     ball(s, 0, 4, 930, 9, 30);
@@ -489,8 +490,7 @@ function gothic(s) {
     for (const [r0, r1, out] of [[50, 56, 5], [56, 80, 2], [80, 86, 7]])
       for (let i = 0; i < 12; i++) {
         const q = (k, r, o) => p(m(100 - r * Math.cos((Math.PI * k) / 12)), m(731 + r * Math.sin((Math.PI * k) / 12)), m(o));
-        kit.quad(q(i + 1, r0, out), q(i, r0, out), q(i, r1, out), q(i + 1, r1, out), stone);
-        kit.quad(q(i + 1, r1, out), q(i, r1, out), q(i, r1, 0), q(i + 1, r1, 0), pale);
+        voussoir(kit, q, i, i + 1, r0, r1, out);
       }
     s.box([-62, -14, 616], [62, -6, 625], pale, { under: true });
   });
@@ -507,7 +507,7 @@ function chimney(s, [u0, v0, u1, v1], z0, top) {
     s.band(path, top - 66, top - 60, 4, pale, { closed: true });
     s.box([u0 + 10, v0 + 10, top], [u1 - 10, v1 - 10, top + 1], "plain/black");
     path.forEach((a, i) => {
-      const b = path[(i + 1) % 4], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / 13), p = s.kit.onWall(P(...a), P(...b));
+      const b = path[(i + 1) % 4], long = span(a, b), n = Math.round(long / 13), p = s.kit.onWall(P(...a), P(...b));
       for (let k = 0; k < n; k++) s.kit.bar(p, m(((k + 0.25) * long) / n), m(((k + 0.75) * long) / n), m(top - 60), m(top - 48), m(6), pale, { top: false });
     });
   });
@@ -516,13 +516,9 @@ function chimney(s, [u0, v0, u1, v1], z0, top) {
 // The gable at each end with a chimney on both sides of it.
 function endGable(s) {
   const { kit } = s, thick = 40;
-  slab(s, -190, 190, -4, EAVE, 240, [[-190, 612], [-178, 660], [-171, 730], [-171, 905], [-100, 905], [-88, 868], [-28, 940], [-28, 980], [28, 980], [28, 940], [88, 868], [100, 905], [171, 905], [171, 730], [178, 660], [190, 612]], thick, { window: "hallend", top: "hallend" });
+  slab(s, -190, 190, -4, EAVE, 240, [[-190, 612], [-178, 660], [-171, 730], [-171, 905], [-100, 905], [-88, 868], [-28, 940], [-28, 980], [28, 980], [28, 940], [88, 868], [100, 905], [171, 905], [171, 730], [178, 660], [190, 612]], thick, { window: "hallend" });
   for (const g of [-1, 1]) chimney(s, g > 0 ? [93, -2, 171, 62] : [-171, -2, -93, 62], 640, 1106);
-  const at = (z) => (z - 634) / 0.964, v = 30;
-  s.plane([[0, at(938), 938], [0, v, 938], [120, v, 838], [120, at(838), 838]], slates);
-  s.plane([[0, v, 938], [0, at(938), 938], [-120, at(838), 838], [-120, v, 838]], slates);
-  s.plane([[112, v, 640], [112, at(842), 842], [112, v, 842]], lead);
-  s.plane([[-112, at(842), 842], [-112, v, 640], [-112, v, 842]], lead);
+  saddle(s, 30, 120, 938, 838, 112, 842);
   kit.fine(() => {
     for (const u of [-107, 107]) shaft(s, u, -11, 612, 862, 918, 11);
     ball(s, 0, 8, 1026, 11, 46);
@@ -564,11 +560,11 @@ function lantern(s) {
   // Eight sides with an open arch in each. One sees through them.
   const R = 82 / Math.cos(Math.PI / 8), ring = (r) => round([0, 0], r, 8).map(([u, v]) => [u, MIDDLE + v]), out = ring(R), inn = ring(R - 13), foot = 1291, spring = 1430, top = 1505;
   out.forEach((a, i) => {
-    const b = out[(i + 1) % 8], long = Math.hypot(b[0] - a[0], b[1] - a[1]), open = 21, mid = long / 2;
+    const b = out[(i + 1) % 8], long = span(a, b), open = 21, mid = long / 2;
     const on = (e, f, x, z) => [e[0] + ((f[0] - e[0]) * x) / long, e[1] + ((f[1] - e[1]) * x) / long, z];
     const head = (t) => [mid - open * Math.cos(t), spring + open * Math.sin(t)], n = 6;
     for (const [e, f, turned] of [[a, b, false], [inn[i], inn[(i + 1) % 8], true]]) {
-      const put = (points) => s.plane((turned ? [...points].reverse() : points).map(([x, z]) => on(e, f, x, z)), turned ? dark : dark);
+      const put = (points) => s.plane((turned ? [...points].reverse() : points).map(([x, z]) => on(e, f, x, z)), dark);
       put([[0, foot], [mid - open, foot], [mid - open, spring], [0, spring]]);
       put([[mid + open, foot], [long, foot], [long, spring], [mid + open, spring]]);
       put([[0, spring], [mid - open, spring], [mid - open, top], [0, top]]);

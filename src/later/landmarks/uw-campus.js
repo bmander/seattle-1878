@@ -11,12 +11,13 @@
 // Lengths come from seattle/fits/fit_campus_uw.py, which solves the cameras of the photographs over the outlines of the
 // buildings that stand today. The sides that no photograph shows are guesses. See docs/research/university-campus.md.
 import { register } from "./index.js";
+import { round } from "../build.js";
+import { span } from "./burnt-parts.js";
 import { corners, cresting, raised, volume } from "./public-parts.js";
 import { opening } from "./church-parts.js";
 
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const long = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const bare = (kit, on, paint, trim, more = {}) => kit.facade({ on, paint, trim, storeys: 1, bays: 0, window: "none", top: "none", foot: "stone", ...more });
 // A pointed or flat roof from the edge of a wall up to one point.
 const peak = (kit, path, z, tip, skin) => path.slice(1).forEach((p, i) => kit.plane([[...path[i], z], [...p, z], tip], skin));
@@ -60,7 +61,7 @@ function dormitory(raw, record, name) {
     for (const g of [-1, 1]) {
       const path = bay(g);
       path.slice(1).forEach((b, i) => {
-        const a = path[i], x = long(a, b) / 2;
+        const a = path[i], x = span(a, b) / 2;
         kit.wall(a, b, E, wall);
         set(a, b, [x], { wide: i === 1 ? h.wide : 0.75 });
       });
@@ -104,13 +105,13 @@ function dormitory(raw, record, name) {
     for (const [a, b] of [back, other]) {
       kit.wall(a, b, E, wall);
       belt([a, b]);
-      const l = long(a, b), n = clark ? 5 : 4;
+      const l = span(a, b), n = clark ? 5 : 4;
       set(a, b, range(n, (i) => ((i + 0.5) * l) / n));
     }
     kit.solid(-ww, D, ww, wd);
     const wing = [[ww, D], [ww, wd], [-ww, wd], [-ww, D]];
     wing.slice(1).forEach((b, i) => {
-      const a = wing[i], l = long(a, b), n = i === 1 ? 3 : Math.round(l / 3.2);
+      const a = wing[i], l = span(a, b), n = i === 1 ? 3 : Math.round(l / 3.2);
       kit.wall(a, b, E, wall);
       set(a, b, range(n, (k) => ((k + 0.5) * l) / n));
     });
@@ -172,22 +173,21 @@ function dormitory(raw, record, name) {
 
 // ---- the observatory
 // u and v from the middle of the round tower, front to the east.
-register("uw-observatory", (raw, record, plan) => {
+register("uw-observatory", (raw) => {
   const R = 2.85, S = -10.6, FRONT = -1.25, BACK = 4.75, C = 4.05, TOP = 5.35;
   return raw.at({ at: [3.85, -3.3] }, () => raised(raw, 1.4, [-4, -4], corners([S, FRONT, 2, BACK]), (kit) => {
     const wall = bare(kit, "ashlar", "sandstone", "sandstone", { foot: "wall" }), glass = { ring: 0, trim: "sandstone", sash: "brown", bars: [1, 2], lit: 0.1 }, stone = "ashlar/sandstone", dark = "plain/brown";
-    const flat = (path, z0, z1) => path.slice(1).forEach((b, i) => kit.wall(path[i], b, z1 - z0, wall, z0 ? { from: z0, foot: 0 } : {}));
     const eave = (path, z, out = 0.34) => kit.band(path, z - 0.24, z + 0.08, out, dark, { closed: false });
     const arched = (a, b, x, y, w, h) => {
       opening(kit, a, b, { x, y, w, h, head: "round", ...glass });
-      kit.arch(a, b, { at: x, foot: y + h - w / 2, wide: w, high: w / 2, thick: 0.2, out: 0.05, skin: stone });
+      kit.fine(() => kit.arch(a, b, { at: x, foot: y + h - w / 2, wide: w, high: w / 2, thick: 0.2, out: 0.05, skin: stone }));
     };
     // Eight sides, of which the wall takes in those behind.
     const e = R * Math.tan(Math.PI / 8), oct = [[-R, -e], [-e, -R], [e, -R], [R, -e], [R, e], [e, R]];
     // The room to the south.
     const u0 = -R, a = [S, FRONT], b = [u0, FRONT], room = [[u0, BACK], [S, BACK], a, b];
-    flat(room, 0, TOP);
-    flat([b, oct[0], ...oct.slice(1), [e, BACK], [u0, BACK]], 0, C + 0.1);
+    kit.walls(room, TOP, wall, { open: true });
+    kit.walls([b, ...oct, [e, BACK], [u0, BACK]], C + 0.1, wall, { open: true });
     kit.flat(corners([S, FRONT, u0, BACK]), TOP - 0.35, "tarroof/tar");
     kit.solid(S, FRONT, u0, BACK), kit.solid(-R, -R, R, R);
     eave(room, C);
@@ -195,11 +195,12 @@ register("uw-observatory", (raw, record, plan) => {
     kit.fine(() => kit.band([...room, ...oct, [e, BACK]], -0.12, 0.02, 0.1, stone, { closed: false }));
     arched([S, BACK], a, 3, 0.25, 1.35, 2.65);
     arched(a, b, 2.9, 0.3, 1.3, 2.6);
-    arched(oct[2], oct[3], long(oct[2], oct[3]) / 2, 0.05, 0.62, 2.45);
-    arched(oct[0], oct[1], long(oct[0], oct[1]) / 2, 0.05, 0.62, 2.45);
+    arched(oct[2], oct[3], span(oct[2], oct[3]) / 2, 0.05, 0.62, 2.45);
+    arched(oct[0], oct[1], span(oct[0], oct[1]) / 2, 0.05, 0.62, 2.45);
     // The door is deep in an arch, and its sill lies below the course of the windows.
-    opening(kit, a, b, { x: S * -1 + u0 - 1.05, y: -0.75, w: 1.15, h: 3.4, head: "round", ...glass, sill: false, bars: [1, 1], lit: 0 });
-    kit.arch(a, b, { at: S * -1 + u0 - 1.05, foot: 2.08, wide: 1.15, high: 0.575, thick: 0.3, out: 0.07, skin: stone });
+    const door = u0 - S - 1.05;
+    opening(kit, a, b, { x: door, y: -0.75, w: 1.15, h: 3.4, head: "round", ...glass, sill: false, bars: [1, 1], lit: 0 });
+    kit.fine(() => kit.arch(a, b, { at: door, foot: 2.08, wide: 1.15, high: 0.575, thick: 0.3, out: 0.07, skin: stone }));
     kit.steps([-R - 1.05, FRONT], [0, -1], { wide: 1.3, top: -0.75, skin: "ashlar/sandstone" });
     // The balcony over the octagon on brackets, with white balusters.
     const out = (k) => oct.map(([u, v]) => [u * k, v * k]), rim = out(1.24).slice(0, 5);
@@ -215,9 +216,9 @@ register("uw-observatory", (raw, record, plan) => {
       });
     });
     // The drum, its windows and the dome with its slit.
-    const r = 2.75, n = 24, ring = range(n + 1, (i) => [r * Math.sin((2 * Math.PI * (i - 0.5)) / n), -r * Math.cos((2 * Math.PI * (i - 0.5)) / n)]), DRUM = 8.1;
-    flat(ring, C, DRUM);
-    for (const i of [2, 8, 14, 20]) opening(kit, ring[i], ring[i + 1], { x: long(ring[0], ring[1]) / 2, y: 5.45, w: 0.7, h: 1.95, head: "round", ...glass });
+    const r = 2.75, ring = round([0, 0], r, 24), DRUM = 8.1;
+    kit.walls(ring, DRUM - C, wall, { from: C, foot: 0 });
+    for (const i of [2, 8, 14, 20]) opening(kit, ring[i], ring[i + 1], { x: span(ring[0], ring[1]) / 2, y: 5.45, w: 0.7, h: 1.95, head: "round", ...glass });
     kit.lathe([0, 0], [[r, DRUM - 0.1], [r + 0.38, DRUM + 0.05], [r + 0.38, DRUM + 0.3], [r, DRUM + 0.36]], { sides: 24, skin: dark });
     kit.dome([0, 0], r, DRUM + 0.3, 2.8, { sides: 24, rows: 7, skin: "tinroof/canvas" });
     kit.fine(() => range(8, (i) => {
@@ -226,15 +227,13 @@ register("uw-observatory", (raw, record, plan) => {
     }));
     // Behind, a room for the transit with a higher flat roof, and a low wing beyond it.
     const high = [-5.6, 2.2, 0.6, 7.4], low = [-7.6, 7.4, -0.6, 10.2], H = 6.5, L = 3.1;
-    flat([...corners(high), [high[0], high[1]]], 0, H);
-    kit.flat(corners(high), H, "tarroof/tar");
+    volume(kit, high, 0, H, wall, { roof: "flat" });
     kit.band(corners(high), H - 0.2, H + 0.12, 0.35, dark);
-    flat([...corners(low), [low[0], low[1]]], 0, L);
-    kit.flat(corners(low), L, "tarroof/tar");
+    volume(kit, low, 0, L, wall, { roof: "flat" });
     kit.band(corners(low), L - 0.2, L + 0.12, 0.35, dark);
     kit.solid(...high), kit.solid(...low);
     arched([low[2], low[3]], [low[0], low[3]], 3.5, 0.2, 0.65, 2.3);
-    arched([S, BACK].map((x, i) => (i ? x : u0 - 2.9)), [S, BACK], 2, 0.2, 0.65, 2.3);
+    arched([u0 - 2.9, BACK], [S, BACK], 2, 0.2, 0.65, 2.3);
   }));
 });
 
@@ -249,12 +248,9 @@ register("uw-gymnasium", (raw, record, plan) => {
     for (const [p, q] of [front, [[A, D], [-A, D]]]) {
       const w = kit.onWall(p, q);
       kit.wall(p, q, N, wall);
-      const face = (points, o) => { const f = points.map(([x, y]) => w(x, y, o)); kit.plane(f, "clapboard/" + paint); };
-      face([[0, N], [2 * A, N], [A + step, 13.7], [A - step, 13.7]], 0);
-      face([[A - step, 13.7], [A + step, 13.7], [A + step, 14.8], [A - step, 14.8]], 0);
-      const behind = [...shape].reverse().map(([x, y]) => w(x, y, -0.25)).reverse();
-      kit.plane([behind[0], behind[5], behind[4], behind[1]].reverse(), "boards/" + paint);
-      kit.plane([behind[1], behind[4], behind[3], behind[2]].reverse(), "boards/" + paint);
+      const part = (order, out, skin) => kit.plane(order.map((i) => w(...shape[i], out)), skin + "/" + paint);
+      part([5, 0, 1, 4], 0, "clapboard"), part([4, 1, 2, 3], 0, "clapboard");
+      part([1, 4, 5, 0], -0.25, "boards"), part([2, 3, 4, 1], -0.25, "boards");
       kit.fine(() => shape.slice(1).forEach(([x, y], i) => kit.beam(w(shape[i][0], shape[i][1], -0.1), w(x, y, -0.1), 0.4, 0.16, "plain/white")));
     }
     kit.solid(-A, -D, A, D);
@@ -289,7 +285,7 @@ register("uw-gymnasium", (raw, record, plan) => {
           for (const x of [1.95, 4.15]) opening(kit, s, t, { x, y: 1.85, w: 0.75, h: 1.95, ring: 0.12, trim: "white", bars: [1, 2], lit: 0.2 });
         } else {
           kit.band([p, q], z - 0.05, z + 0.25, 0.4, "plain/white", { closed: false });
-          for (const k of range(28, (j) => j)) if (k !== 13 && k !== 14) opening(kit, p, q, { x: 1.6 + (k * (n - 3.2)) / 27, y: 2.2, w: 0.7, h: 1.05, ring: 0.09, trim: "white", bars: [1, 2], lit: 0.15 });
+          for (let k = 0; k < 28; k++) if (k !== 13 && k !== 14) opening(kit, p, q, { x: 1.6 + (k * (n - 3.2)) / 27, y: 2.2, w: 0.7, h: 1.05, ring: 0.09, trim: "white", bars: [1, 2], lit: 0.15 });
           // The big door in the long side.
           kit.bar(kit.onWall(p, q), n / 2 - 1.7, n / 2 + 1.7, 0, 3.3, 0.06, "boards/brown");
         }
@@ -346,7 +342,7 @@ register("uw-assay", (raw, record, plan) => {
     volume(kit, big, 0, 4.2, wall, { roof: "gable", ridge: "in", rise: 3.2, over: 0.35 });
     volume(kit, link, 0, 2.5, { all: wall, left: null, right: null }, { roof: "flat" });
     for (const r of [small, big, link]) kit.solid(...r);
-    const [, s1, s2] = corners(small), [, b1, b2] = corners(big), sl = long(s1, s2), bl = long(b1, b2);
+    const [, s1, s2] = corners(small), [, b1, b2] = corners(big), bl = span(b1, b2);
     for (const x of [1.9, 4.8]) opening(kit, s1, s2, { x, y: 1, w: 0.8, h: 1.15, ...glass });
     kit.fine(() => kit.bar(kit.onWall(s1, s2), 6.3, 7.2, 0, 2.2, 0.05, "plain/white"));
     range(4, (i) => opening(kit, b1, b2, { x: ((i + 0.6) * bl) / 4.2, y: 0.95, w: 0.95, h: 2.7, ...glass, bars: [2, 4] }));
@@ -367,15 +363,15 @@ register("uw-science", (raw) => {
     const belt = (path) => {
       kit.band(path, -2.6, 0.12, 0.1, STONE, { closed: false });
       for (const z of [4.7, 9.25]) kit.band(path, z, z + 0.16, 0.06, STONE, { closed: false });
-      kit.band(path, E - 0.55, E - 0.1, 0.18, "plain/brown", { closed: false });
+      kit.band(path, E - 0.55, E - 0.1, 0.18, "plain/brown", { closed: false, top: false });
       kit.band(path, E - 0.1, E + 0.2, 0.75, "plain/brown", { closed: false });
     };
     const set = (a, b, xs, w = 1.45) => {
-      for (const x of xs) rows.forEach(([y, t], i) => opening(kit, a, b, { x, y, w, h: t - y, head: i === 1 ? "round" : "flat", ...glass, lit: 0.25 }));
+      for (const x of xs) rows.forEach(([y, t], i) => opening(kit, a, b, { x, y, w, h: t - y, head: i === 1 ? "round" : "flat", ...glass }));
       kit.fine(() => { for (const x of xs) kit.bar(kit.onWall(a, b), x - w / 2, x + w / 2, ...cellar, 0.13, "plain/black"); });
     };
     const side = (path, spec) => path.slice(1).forEach((b, i) => {
-      const a = path[i], l = long(a, b), n = spec(l, i);
+      const a = path[i], l = span(a, b), n = spec(l, i);
       kit.wall(a, b, E, wall);
       if (n) set(a, b, range(n, (k) => ((k + 0.5) * l) / n), l < 4 ? 1.55 : 1.3);
     });
@@ -390,7 +386,7 @@ register("uw-science", (raw) => {
       kit.solid(...(g < 0 ? [-CU - R * 0.9, CV - R, -H, CV + R] : [H, CV - R, CU + R * 0.9, CV + R]));
       const c = [g * CU, CV], tip = [...c, E + 2.6];
       peak(kit, path, E + 0.15, tip, slate);
-      kit.plane(g < 0 ? [[...path[0], E + 0.15], tip, [...path.at(-1), E + 0.15]].reverse() : [[...path[0], E + 0.15], tip, [...path.at(-1), E + 0.15]].reverse(), slate);
+      kit.plane([[...path.at(-1), E + 0.15], tip, [...path[0], E + 0.15]], slate);
       kit.cylinder(c, E + 1.9, E + 3.5, 1.35, 1.35, { sides: 16, skin: "plain/white" });
       kit.fine(() => {
         kit.lathe(c, [[1.35, E + 3.5], [1.75, E + 3.7], [1.75, E + 4], [0.1, E + 4.25]], { sides: 16, skin: "tinroof/tin" });
@@ -423,15 +419,14 @@ register("uw-science", (raw) => {
     kit.hip([-H, F, H, BACK], E + 0.15, 6.4, { over: 0.75, skin: slate, trim: "brown", ridge: "u" });
     kit.gable([-G, F, G, CV + 2], E, 8.2, { along: "v", over: 0.1, ends: [0.1, 0], skin: slate, trim: "sandstone" });
     kit.hip([-WW, BACK - 6, WW, END], E + 0.15, 5, { over: 0.6, skin: slate, trim: "brown" });
-    const pale = { ...wall };
-    for (const u of [-9.4, 9.4]) kit.dormer([u - 1.2, F + 2.3, u + 1.2, F + 5.4], "front", { z: E + 1.4, wide: 2.4, high: 1.6, rise: 1.5, deep: 3.4, facade: { ...pale, on: "shingles", paint: "shingle", bays: 1, window: "sash" } });
+    for (const u of [-9.4, 9.4]) kit.dormer([u - 1.2, F + 2.3, u + 1.2, F + 5.4], "front", { z: E + 1.4, wide: 2.4, high: 1.6, rise: 1.5, deep: 3.4, facade: { ...wall, on: "shingles", paint: "shingle", bays: 1, window: "sash" } });
     // The porch: arches on heavy piers, a balustrade over them and wide steps.
     const pw = 5.2, v = F - 3.6, top = 5, box = [[-pw, F], [-pw, v], [pw, v], [pw, F]], stone = "ashlar/sandstone", n = 3;
     kit.solid(-pw, v, pw, F);
     kit.flat(corners([-pw, v, pw, F]), 0.05, "deck/plank");
     kit.flat(corners([-pw, v, pw, F]), top, "tinroof/tin");
     box.slice(1).forEach((q, i) => {
-      const p = box[i], l = long(p, q), k = i === 1 ? n : 1, c = l / k, w = kit.onWall(p, q);
+      const p = box[i], l = span(p, q), k = i === 1 ? n : 1, c = l / k, w = kit.onWall(p, q);
       kit.wall(p, q, 0.05, bare(kit, "ashlar", "sandstone", "sandstone"));
       kit.band([p, q], -2.6, 0, 0.06, stone, { closed: false });
       range(k, (j) => {

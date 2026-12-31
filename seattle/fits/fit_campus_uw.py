@@ -24,8 +24,12 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
-from seattle.fits.fit_denny_hall_uw import UW, save
-from seattle.free_camera import axes, entry, project
+from seattle.fits import fit_brooklyn as first
+from seattle.fits.fit_denny_hall_uw import UW, picture, save
+from seattle.fits.fit_latona import put
+from seattle.free_camera import entry, project, rays
+from seattle.paths import DATA
+from seattle.tools import later_photographs
 
 F, G = -5.8, -5.5  # the front walls of Lewis Hall and Clark Hall
 PHOTOS = dict(
@@ -75,13 +79,6 @@ def solve(p):
     return r.x[:7], dict(zip(names, r.x[7:].round(2).tolist())), at, px, project(r.x[:7], at, p['size'])-px
 
 
-def hit(p, size, pixel, axis, value):
-    """Where the ray of a pixel meets a plane of the building. The windows were measured with this."""
-    d = np.array([(pixel[0]-size[0]/2)/p[6], (size[1]/2-pixel[1])/p[6], 1])@axes(p)
-    k = 'uvz'.index(axis)
-    return p[:3]+d*(value-p[k])/d[k]
-
-
 def scene(p, points, floor):
     u, v, z = np.atleast_2d(np.asarray(points, float)).T
     v, c, s = v+p.get('front', 0), cos(radians(p['turn'])), sin(radians(p['turn']))
@@ -110,9 +107,6 @@ WORDS = dict(
 
 
 def write(found, folder):
-    from PIL import Image
-
-    from seattle.paths import PUBLIC
     rows = {}
     for k, (letter, (n, words)) in enumerate(WORDS.items()):
         p, (cam, _, at, px, _) = PHOTOS[n], found[n]
@@ -120,12 +114,7 @@ def write(found, folder):
         picks = {f'corner {i+1}': (tuple(a), tuple(b)) for i, (a, b) in enumerate(zip(scene(p, at, FLOORS[n]), px))}
         collection, number = p['scan'].split('-')
         rows[letter] = entry(letter, eye, picks, size=p['size'], source=f'{UW}{collection}/id/{number}', first=-17201-100*k, **words)
-        with Image.open(folder/f"{p['scan']}.jpg") as im:
-            im = im.convert('RGB').crop((0, 0, *p['size']))
-            im.save(PUBLIC/f'survey/later/{letter}.jpg', quality=88, optimize=True)
-            rows[letter]['size'] = im.size
-            im.thumbnail((248, 170))
-            im.save(PUBLIC/f'survey/thumb/{letter}.jpg', quality=78)
+        rows[letter]['size'] = picture(folder/f"{p['scan']}.jpg", letter, p['size'])
     save(rows)
 
 
@@ -141,27 +130,19 @@ FIRS = dict(
 
 def firs():
     """Rows [x, y, height] of the firs of each picture."""
-    import json
-
-    from seattle.fits import fit_brooklyn as first
-    from seattle.free_camera import ray
-    from seattle.paths import DATA
     ground = first.relief()
-    photos = {q['letter']: q for q in json.loads((DATA/'later/photographs.json').read_text())['photos']}
+    photos = {q['letter']: q for q in later_photographs.stored()}
     rows = {}
     for letter, p in FIRS.items():
         q, rows[letter] = photos[letter], []
         turn, focal = np.array(q['axes']), p['size'][0]/2/np.tan(radians(q['fov'])/2)
-        for u, v, far in p['at']:
-            d = np.array([(u-p['size'][0]/2)/focal, (p['size'][1]/2-v)/focal, 1])@turn
+        tops = np.array(p['at'], float)
+        for d, far in zip(rays(turn, focal, np.divide(p['size'], 2), tops[:, :2]), tops[:, 2]):
             top = np.array(q['cam'])+d*far/np.hypot(*d[:2])
             rows[letter].append([round(float(c), 1) for c in (*top[:2], top[2]-ground(*top[:2]))])
-    path = DATA/'later/ground/yards-university.json'
-    made = [dict(id=f'G-university-firs-{letter.lower()}', kind='plants', sort='fir', at=at, built=[1859, 1878.42], gone=[1903.5, None],
+    put(DATA/'later/ground/yards-university.json', [dict(id=f'G-university-firs-{letter.lower()}', kind='plants', sort='fir', at=at, built=[1859, 1878.42], gone=[1903.5, None],
                  why=f'Tall firs of the old forest behind the building in photograph {letter}. Their direction and their tops are from the picture.',
-                 guessed='How far away they are, and with it how high', sources=[f'photograph {letter}']) for letter, at in rows.items()]
-    kept = [r for r in json.loads(path.read_text()) if not r['id'].startswith('G-university-firs-')]
-    path.write_text('[\n'+',\n'.join(json.dumps(r, ensure_ascii=False) for r in kept+made)+'\n]\n')
+                 guessed='How far away they are, and with it how high', sources=[f'photograph {letter}']) for letter, at in rows.items()])
     print(rows)
 
 

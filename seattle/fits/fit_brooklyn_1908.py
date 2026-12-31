@@ -28,7 +28,6 @@ pictures agree within 1.5 pixels and the deck stands 8.5 to 9 m over the lake. T
 The hill behind the bridge was tried as well and left out: as high as the walk has it, it misses DM by up to 27 pixels of 2000.
 """
 import json
-import re
 import sys
 from math import atan, cos, degrees, radians, sin
 
@@ -39,6 +38,7 @@ from scipy.optimize import least_squares
 from seattle import later
 from seattle.fits import fit_brooklyn as first
 from seattle.fits.fit_brooklyn import FENCE, GUESS, LAKE, SIZE, bridge, relief, shores
+from seattle.fits.fit_ocean_dock import photo, start
 from seattle.free_camera import entry, project, ray
 from seattle.paths import DATA
 
@@ -217,13 +217,9 @@ HIGHER, AT, ENDS = 2.4, 450, 950
 
 def placed():
     """The camera of DL as the walk has it. Its lens did not point at the middle of the picture, and SIZE is set for that."""
-    e = next(q for q in json.loads((DATA/'later/photographs.json').read_text())['photos'] if q['letter'] == 'DL')
-    right, up, ahead = np.array(e['axes'])
-    yaw, tilt = np.arctan2(ahead[1], ahead[0]), np.arcsin(ahead[2])
-    level = np.array([np.sin(yaw), -np.cos(yaw), 0])
-    roll = np.arctan2(right@np.cross(level, ahead), right@level)
+    e = photo('DL')
     SIZE['DL'] = tuple(2*np.array(e['centre'])*e['size'])
-    return np.array([*e['cam'], yaw, tilt, roll, e['size'][0]/2/np.tan(radians(e['fov'])/2)])
+    return start('DL')
 
 
 def seen_ground(p):
@@ -372,7 +368,8 @@ def save(found):
     index = {r['id']: r for r in rows}
     dates = {k: v for k, v in index['NS1217'].items() if k in ('built', 'gone', 'sources')}
     for name, h in found.items():
-        if name == 'VX0200':  # set by hand, since its line of sight meets the ground in the water
+        if h['gap'] > 3:  # its line of sight meets the ground in the water
+            print(name, 'keeps the place that it has')
             continue
         r, tied, near = index.get(name), name in ('NS1215', 'NS1216', 'NS1230'), h['far'] < 450
         if r is None:

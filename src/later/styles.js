@@ -75,7 +75,7 @@ export const GROUNDS = ["same", "shop", "blank", "door", "wagon", "arcade"];
 // hood 1 a cap of wood, 2 a stone lintel, 3 a ring of brick or stone.
 // kind 1 has iron shutters, 3 is a loading door, 4 has small coloured panes round the upper
 // sash, 5 is leaded. 6 has `across` casements under a transom of `up` lights, 7 a sash whose
-// rails meet in a broad band.
+// rails meet in a broad band. The sashes of these two are dark.
 const w = (w, h, sill, head, group, gap, casing, deep, across, up, hood, kind = 0) =>
   ({ w, h, sill, head, group, gap, casing, deep, across, up, hood, kind });
 // Metres to a pixel of the scan of the front elevation of Denny Hall. landmarks/denny-hall.js has
