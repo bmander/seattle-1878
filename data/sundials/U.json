@@ -1,3 +1,4 @@
-{"gnomon": [], "level": {"at": [-94.44, 355.45, -7.77], "rise": [0, -1.037]}, "posts": [{"foot": [891.5, 1120.5], "top": [889.5, 1056]}], "piece": [790, 1000, 960, 1240],
+{"note": "Weak. One stroke fewer gives declination +1.6 to +11.3. By hand the corner gives 4:44 to 5:15 pm and the peak of the tower 5:03 pm at declination 0. The back corner does not fit and may be misread. GV has the same shadow in the same place and gives 5:39 pm, so three quarters of an hour is the true error. What holds: late afternoon, sun near west, declination about 0 to +11",
+ "gnomon": [], "level": {"at": [-94.44, 355.45, -7.77], "rise": [0, -1.037]}, "posts": [{"foot": [891.5, 1120.5], "top": [889.5, 1056]}], "piece": [790, 1000, 960, 1240],
  "shade": [{"at": [[886, 1117], [845, 1090]], "on": "ground"}, {"at": [[845, 1090], [826, 1078]], "on": "ground"}],
  "sun": [{"at": [[824, 1084], [884, 1124], [878, 1130], [820, 1093]], "on": "ground"}, {"at": [[812, 1056], [822, 1054], [819, 1076], [809, 1076]], "on": "ground"}]}
