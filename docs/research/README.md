@@ -31,6 +31,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## The university and Union Street
 
 - [Gardens and houses between campus and the bay](campus-gardens.md)
+- [What the cupola saw, about 1872](from-the-cupola.md)
 - [The campus cottage in AB](campus-cottage.md)
 - [The home of Dexter Horton, about 1888](horton-home.md)
 - [Union Street north of the university](union-street.md)

@@ -25139,24 +25139,48 @@
      [
       [
        [
-        -122.33490835,
-        47.60690669
+        -122.33491003,
+        47.60690597
        ],
        [
-        -122.33486405,
-        47.60685966
+        -122.33486573,
+        47.60685894
        ],
        [
-        -122.33472496,
-        47.60691958
+        -122.3347659,
+        47.60690195
        ],
        [
-        -122.33476927,
-        47.60696662
+        -122.33481021,
+        47.60694898
        ],
        [
-        -122.33490835,
-        47.60690669
+        -122.33491003,
+        47.60690597
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -122.33485335,
+        47.60694958
+       ],
+       [
+        -122.33483478,
+        47.60692986
+       ],
+       [
+        -122.33479552,
+        47.60694677
+       ],
+       [
+        -122.3348141,
+        47.6069665
+       ],
+       [
+        -122.33485335,
+        47.60694958
        ]
       ]
      ]
@@ -25169,7 +25193,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "V",
-    "notes": "V, of 1877 to 1879, shows a long grey roof here with a white gable toward Third and a white north wall. A tree hides the lower front. The 1884 plan has a dwelling of this length on the lot. Glover draws a gabled house with a porch. Nearer houses hide the place in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Porch. Openings. Foot of the walls.",
+    "notes": "V, of 1877 to 1879, shows a long grey roof here with a white gable toward Third and a white north wall. A tree hides the lower front. The 1884 plan has a dwelling of this length on the lot. Glover draws a gabled house with a porch. BP and V give the east end of the high part. A low part with a porch goes on behind it. AB, whose edge runs just past the house, has nothing of it. BP, X, F and V put the foot of its walls at -12.9 to -13.3, on a level terrace above Third, and the ridge at -4.7. Nearer houses hide the place in Peterson’s view of 1878. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Porch. Openings. The low part behind.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
@@ -25236,7 +25260,7 @@
     "stage": "estimate",
     "control_ids": "",
     "views": "F",
-    "notes": "F, of June 1878, shows a small house with a hipped roof east of Third. A porch with a white rail runs along its west side and turns the south corner. Glover draws the same roof and porch. The plan of 1884 gives the place. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Low part behind. The porch round the corner is left out.",
+    "notes": "F, of June 1878, shows a small house with a hipped roof east of Third. A porch with a white rail runs along its west side and turns the south corner. Glover draws the same roof and porch. The plan of 1884 gives the place. F has the foot of the porch at -13.3, the rail 0.9 m high and the top of the roof at -9.8. Evidence: place from the 1884 map, size from the photograph, shape from the photograph. Guessed: Low part behind. The porch round the corner is left out.",
     "source": "https://www.loc.gov/item/75696660/"
    }
   },
