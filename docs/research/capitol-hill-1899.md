@@ -19,15 +19,13 @@ All are in the digital collections of the University of Washington.
 | [ww-swps 498](https://digitalcollections.lib.washington.edu/digital/collection/ww-swps/id/498) | September 8, 1899 | East Harrison Street, looking up the hill | the large houses on the brow |
 | [ww-swps 488](https://digitalcollections.lib.washington.edu/digital/collection/ww-swps/id/488), [450](https://digitalcollections.lib.washington.edu/digital/collection/ww-swps/id/450), [451](https://digitalcollections.lib.washington.edu/digital/collection/ww-swps/id/451) | January 19, 1900 | the mortar railway and the gangs on the slopes of the high reservoir | the date of the concrete |
 
-More pictures of the hill were found and not used yet:
+Two views over Lake Union that were found at the same time are in `capitol-hill.md` now, one solved and one not. More pictures of the hill were found and not used yet:
 
-- [imlsmohai 2708](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/2708), by A. J. McDonald, looks north over Lake Union from the hill in the 1890s, with houses in front.
-- [seattle 216](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/216) looks to Fremont about 1893 over roofs on the hill.
 - [imlsmohai 3232](https://digitalcollections.lib.washington.edu/digital/collection/imlsmohai/id/3232) has boys with bicycles above Portage Bay, about 1895, and [seattle 847](https://digitalcollections.lib.washington.edu/digital/collection/seattle/id/847) the road through the wood at Interlaken.
 
 ## The map of 1905 on the ground
 
-Fourteen sheets of the Sanborn map of 1905 are tied in `data/later/plans-1905.json`, under keys that end in `whole`. They draw this part of town to scale, streets too, so one tie serves a whole sheet. Sheets 262, 284 and 285 of volume 3 lie on the footprints of 8, 12 and 11 houses that were there in 1893 already, with a middle miss of 1.1 to 1.3 m. In volume 2, sheet 223 lies on 21 with 1.1 m. The sheets without old houses hang on their neighbours by the streets they share, and are good to 2 or 3 m. The ties in the file are corners worked out from this fit, so `plans_1905 ties` finds no misses there.
+Fourteen sheets of the Sanborn map of 1905 are tied in `data/later/plans-1905.json`, under keys that end in `whole`. They draw this part of town to scale, streets too, so one tie serves a whole sheet. Sheets 262, 284 and 285 of volume 3 lie on the footprints of 8, 12 and 11 houses that were there in 1893 already, with a middle miss of 1.1 to 1.3 m. In volume 2, sheet 223 lies on 21 with 1.1 m. The sheets without old houses hang on their neighbours by the streets they share, and are good to 2 or 3 m. The ties in the file are corners worked out from this fit, so `plans_1905 ties` finds no misses there. Sheet 329, at the laundry on Lake Union, was added for photograph LE in the same way.
 
 The low reservoir is a test from outside. Its bank still shows in the survey of the ground of today, and it lies within a few metres of the place that the sheets give.
 

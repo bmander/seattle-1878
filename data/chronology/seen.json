@@ -190,5 +190,6 @@
 "LB": {"there": ["LH0011"], "note": "Small houses at the left edge and two sheds at the right are not identified."},
 "LC": {"there": ["LH0012"], "note": "The school with both wings."},
 "LD": {"there": ["LH0012"], "note": "The school with both wings."},
-"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."}
+"KH": {"there": ["FH0448"], "note": "The house of the map of 1893 with the wings that were built on to its north side."},
+"LE": {"there": ["XE0015", "XE0016", "XE0017", "XE0018", "XE0019", "XE0020", "CA0033", "CA0044"], "note": "The view runs north over the end of Franklin Street to Lake Union. The long roof with a white gable at the lower edge is CA0044, and the gable to the right of it probably CA0107."}
 }
