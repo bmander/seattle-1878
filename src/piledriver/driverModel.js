@@ -6,10 +6,10 @@ import { engineMaterial, glowMaterial, plate, rect, shop } from "../machinery/wo
 import { chance, clamp } from "../maths.js";
 import { three } from "../mill/millParts.js";
 import { COCK, DAMPER, DOOR, FEED, fireDoor, fittings, GAUGE, GLASS, laid, MATCHES, matches, piping, PULL as CORD_END, pumpWheel, shell, stack, valveWheel, VALVE as LIFTS, WHISTLE, whistlePull } from "./driverBoiler.js";
-import { A, B, BENCH, BIN, bitts, bittsOf, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, GEAR, HEAD, HEAPS, HORN, HUT, LIFT, MAIN, PULL, RINGS, S, standBy, UP, VALVE_AT, WOOD, YOKE } from "./driverDeck.js";
+import { A, B, BENCH, BIN, bitts, bittsOf, both, CAN, CLOCK, COCKS, CORD, CR, CY, DR, E, GEAR, HEAD, HEAPS, HORN, HOUSE, LADDER, ladderAt, LIFT, MAIN, PULL, RINGS, S, standBy, UP, VALVE_AT, WOOD, YOKE } from "./driverDeck.js";
 import { VALVE } from "./driverEngine.js";
 import { bookOn, canOnShelf, carried, clockCase, clockDial, clockHand, cockRods, FLAME, lineEnd, ringPile, shovelIn, tally, tallyBoard, toggle, woodPile } from "./driverFixtures.js";
-import { coal, hut, tools, water as barrels } from "./driverGear.js";
+import { coal, house, tools, water as barrels } from "./driverGear.js";
 import { crankShaft, crosshead, cylinders, drum as loose, frame, lever, levers, mainShaft, ROD, rod, SLIDE, valveRod, valveStem } from "./driverHoist.js";
 import { bittShape, buoy, deck, heap, hull, lines, skiff, tail, turns } from "./driverHull.js";
 import { falls, leads, monkey, SLING, sling, trunk } from "./driverLeads.js";
@@ -91,7 +91,7 @@ export function driverModel(scene) {
   const ease = (node, axis, to) => { node.rotation[axis] += (to - node.rotation[axis]) * 0.3; };
   const jobs = [
     () => part(hull), () => part(deck), () => part(lines), () => part(leads, 8), () => part(falls, 8), () => part(shell), () => { part(stack, 8); const boat = put(drawn((b) => skiff(b, b), 8)); grab("skiff", boat, SKIFF, [2, 1.3, 0.8]); },
-    () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); }), () => { part(coal); part(barrels); }, () => part(hut, 6), () => part(tools),
+    () => part(fittings), () => part(piping), () => part(frame), () => part(cylinders), () => part((b, f) => { levers(b, f); cockRods(b); }), () => { part(coal); part(barrels); }, () => part(house, 6), () => part(tools),
     // Shafts. The drum turns with the hammer line, the rest with the engine.
     () => { crank = axle(CR, null, crankShaft()); shaft = axle(DR, null, mainShaft()); Object.assign(parts, { crank, shaft }); },
     () => {
@@ -156,9 +156,9 @@ export function driverModel(scene) {
       grab("oil", homes.oil, [CAN[0], CAN[1], CAN[2] + 0.12], [0.3, 0.26, 0.32]);
       grab("pitch", l, [DR.s - 0.08, -0.92, 0.62], [0.5, 0.5, 0.5]);
       CUPS.forEach((at, i) => grab(`cup${i}`, put(drawn((b) => b.turned("brass", at, [at[0], at[1], at[2] + 0.06], [[0, 0.02], [0.3, 0.036], [0.9, 0.038], [1, 0.026]], 14, 1), 7, at), fine), [at[0], at[1], at[2] + 0.03], [0.14, 0.14, 0.18]));
-      block([-0.6, 0, 0.35], [3.3, 0.7, 0.7]);
+      block([E - 0.6, 0, 0.35], [3.3, 0.7, 0.7]);
     },
-    // For the lines, the piles, and in the shelter.
+    // For the lines, the piles, and in the house.
     () => {
       loops = {};
       ends = {};
@@ -176,7 +176,7 @@ export function driverModel(scene) {
         ends[id] = { idle, now: idle.map((p) => p.clone()), lifted: 0, hand: null, outside: grabs.at(-1), bits: many(strand(0.017).mesh(metal, "piledriver").geometry, PIECES, scowGroup), marks: many(mark().mesh(metal, "piledriver").geometry, MARKS, scowGroup) };
       }
       grab("ring", put(ringPile(), fine), [...RINGS, 0.2], [0.5, 0.45, 0.45]);
-      grab("ladder", scowGroup, [S - 0.62, 0, 1.6], [0.2, 0.9, 1.9]);
+      grab("ladder", scowGroup, [ladderAt(1.5)[0], 0, 1.5], [0.45, 2 * LADDER.l, 1.9]);
       grab("book", put(bookOn("green", 1.35), fine), [BENCH[0], 1.35, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
       grab("account", put(bookOn("claret", 0.86), fine), [BENCH[0], 0.86, BENCH[1] + 0.05], [0.28, 0.34, 0.2]);
       put(tallyBoard(), fine);
@@ -186,7 +186,10 @@ export function driverModel(scene) {
       board = tally(metal);
       fine.add(board.head);
       for (const [id, { on, off, at }] of Object.entries(board.tags)) { fine.add(on, off); grab("tag-" + id, scowGroup, at, [board.wide, 0.08, 0.36], on); }
-      for (const l of HUT.l) block([(HUT.s[0] + HUT.s[1]) / 2, l, 1], [HUT.s[1] - HUT.s[0], 0.04, 2]);
+      // The walls. What the men do at a word one can call for through them, see driverControls.js.
+      const { s: [aft, fore], l: wide, eave, door: way, mouth } = HOUSE, mid = (aft + fore) / 2;
+      for (const l of both) block([mid, l * wide, eave / 2], [fore - aft, 0.04, eave]), block([fore, (l * (wide + mouth)) / 2, eave / 2], [0.04, wide - mouth, eave]);
+      for (const [l0, l1] of [[-wide, way[0]], [way[1], wide]]) block([aft, (l0 + l1) / 2, eave / 2], [0.04, l1 - l0, eave]);
     },
     // The lines from the corners on, and the casks where they end.
     () => {

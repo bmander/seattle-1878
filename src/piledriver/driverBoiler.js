@@ -3,7 +3,7 @@ import { chance } from "../maths.js";
 import { stick } from "../machinery/things.js";
 import { flange, globe, handWheel, nuts, roundOf } from "../mill/millParts.js";
 import { shop } from "../machinery/workshop.js";
-import { A, B, both, BUTTS, CY, MAIN, UP } from "./driverDeck.js";
+import { both, BUTTS, CY, HOUSE, LADDER, ladderAt, MAIN, roofAt, UP } from "./driverDeck.js";
 // The upright boiler with its fittings, its stack, and the small pump that feeds it. b is what one
 // sees from afar, f what only shows from nearby.
 const { cos, PI, sin } = Math;
@@ -125,9 +125,10 @@ export function stack(b, f) {
   b.turned("rust", at(z1), at(z1 + 0.16), [[0, 0.18], [1, 0.31]], 24).turned("rust", at(z1 + 0.46), at(z1 + 0.56), [[0, 0.315], [0.2, 0.315], [1, 0.06], [1, 0]], 24);
   for (let i = 0; i < 6; i++) b.ring("rust", at(z1 + 0.18 + 0.05 * i), [0, 0, 1], 0.31, 0.006, 24, 4);
   for (let i = 0; i < 24; i++) { const w = (i * PI) / 12; b.rod("rust", round(w, 0.31, z1 + 0.15), round(w, 0.31, z1 + 0.47), 0.005, 0.005, 4, 0); }
-  // A band with eyes, and three stays: two to the stern, and one to the braces of the leads.
+  // A band with eyes, and four stays: two to the roof astern, and two to the ladder of the leads, clear of the hammer line.
   b.turned("rust", at(4.62), at(4.68), [[0, 0.176], [0, 0.186], [1, 0.186], [1, 0.176]], 24);
-  for (const [w, end] of [[-2.28, [-A + 1.05, -B + 0.12, 0.13]], [2.13, [-A + 1.7, B - 0.12, 0.13]], [0, [3.72, 0, 6]]]) {
+  const [aft] = HOUSE.s, eave = HOUSE.l - 0.25, [ls, ll] = ladderAt(LADDER.stages[1]);
+  for (const [w, end] of [[-2.5, [aft + 0.3, -eave, roofAt(eave) + 0.05]], [2.5, [aft + 0.3, eave, roofAt(eave) + 0.05]], [-0.5, [ls - 0.1, -ll, LADDER.stages[1]]], [0.5, [ls - 0.1, ll, LADDER.stages[1]]]]) {
     const p = round(w, 0.2, 4.65);
     b.rod("iron", p, end, 0.006, 0.006, 4, 0);
     f.ring("rust", p, [0, 0, 1], 0.025, 0.007, 10, 5);

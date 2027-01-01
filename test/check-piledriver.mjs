@@ -8,7 +8,7 @@ import { coins, inventory } from "../src/inventory.js";
 import { psi } from "../src/mill/millEngine.js";
 import { Account, HOURS, PACE, rates, SHARE, TON, wage, wearing } from "../src/piledriver/account.js";
 import { ARM, Hauling } from "../src/piledriver/hauling.js";
-import { A, B, CR, DR, GEAR, S, stroll, UP, way, within } from "../src/piledriver/driverDeck.js";
+import { A, B, BACK, BUTTS, CR, CY, DR, E, GEAR, HOUSE, LADDER, ladderAt, roofAt, S, STOVE, stroll, UP, way, within } from "../src/piledriver/driverDeck.js";
 import { thing, things, tug } from "../src/piledriver/driverControls.js";
 import { DRUM, SHOVEL, HoistingEngine, UprightBoiler } from "../src/piledriver/driverEngine.js";
 import { bending } from "../src/piledriver/pitching.js";
@@ -658,7 +658,7 @@ await check("a visitor who turns the guide off has everything in their own hands
   go(0.3);
   assert(!guide.step && !guide.goal() && store["sea1878.guide.v1"] === "off");
   // Things that are not where they belong do nothing, and say why.
-  assert(!hand("cup0") && nodes.cabWord.textContent.includes("shelter"));
+  assert(!hand("cup0") && nodes.cabWord.textContent.includes("in the house"));
   assert(!hand("ladder") && !hand("butt"));
   hand("coal"); assert.equal(guide.hand, "coal");
   assert(!hand("door") && nodes.cabWord.textContent.includes("wood") && guide.hand === "coal" && d.ctl.door);
@@ -762,8 +762,8 @@ await check("on the deck everything stands clear of the places, and one gets to 
   }
   const near = ([s, l], far) => [...seen.values()].some(([a, b]) => hypot(a - s, b - l) < far);
   for (const { id, at } of things) { assert.equal(within(...at), 0, id); assert(near(at, 0.2), `no way to ${id}`); }
-  for (const [what, at, far] of [["the shelter", [-5.9, 1.2], 0.2], ["the starboard bow", [6, -1.6], 0.3], ["the port bow", [6.3, 1.6], 0.35], ["the stern", [-6.3, -0.5], 0.4], ["the hatch", [3.9, 1.2], 0.2], ["the coal", [-4.8, -1.8], 0.5]]) assert(near(at, far), `no way to ${what}`);
-  assert(!near([UP.s, 0], 0.5) && !near([0, 0], 0.4) && !near([S, 0], 0.3), "somebody walks through the boiler, the engine or the leads");
+  for (const [what, at, far] of [["the bench in the house", [-3.75, 1.2], 0.2], ["the walk to port", [-1.5, 2.75], 0.3], ["the walk to starboard", [-1.5, -2.75], 0.3], ["the starboard bow", [6, -1.6], 0.3], ["the port bow", [6.3, 1.6], 0.35], ["the stern", [-6.3, -0.5], 0.4], ["the hatch", [4.6, 1.2], 0.2], ["the coal", [-2.4, -1.4], 0.3]]) assert(near(at, far), `no way to ${what}`);
+  assert(!near([UP.s, 0], 0.5) && !near([E, 0], 0.6) && !near([S, 0], 0.3), "somebody walks through the boiler, the engine or the leads");
   // And from everywhere to everywhere there is a way that goes through nothing.
   const places = [start, ...things.map((q) => q.at)];
   for (const from of places) for (const to of places) {
@@ -775,27 +775,64 @@ await check("on the deck everything stands clear of the places, and one gets to 
     assert(hypot(here[0] - to[0], here[1] - to[1]) < 0.01);
   }
 });
+await check("the deck is laid out as the photographs of 1874 and about 1889 have it", () => {
+  // The house over boiler and engine takes about half of the scow, and one walks past it on both sides.
+  const [aft, fore] = HOUSE.s, part = (fore - aft) / (2 * A);
+  assert(part > 0.38 && part < 0.52, `${part}`);
+  assert(B - HOUSE.l > 0.6 && roofAt(HOUSE.l) > 2 && roofAt(0) < 2.9);
+  // The smoke box and the pipes come up through the gap in the roof, and the stove has a pipe of its own.
+  const { s, l } = HOUSE.gap;
+  assert(UP.s - UP.r > s[0] && UP.s + UP.r < s[1] && CY.s[0] < s[1] && UP.r < l);
+  assert(STOVE[0] > aft && STOVE[0] < s[0]);
+  for (const at of BUTTS) assert(at[0] > aft && at[0] < fore && abs(at[1]) < HOUSE.l, "the casks stand in the house");
+  // The winch is in the open between the house and the ladder, and its line goes up behind that.
+  assert(DR.s - GEAR.big > fore && DR.s + DR.r < LADDER.s);
+  for (let z = DR.z; z < LADDER.up[2]; z += 0.25) assert(DR.s + ((BACK[0] - DR.s) * (z - DR.z)) / (BACK[2] - DR.z) + DR.r < ladderAt(z)[0] + 0.1, `the line in the ladder at ${z}`);
+  // Its stages are as high as those of 1874, by their share of the leads.
+  [0.22, 0.4, 0.55, 0.73, 0.81].forEach((k, i) => near(LADDER.stages[i] / scow.tall, k, 0.02, `stage ${i}`));
+});
+await check("the walls of the house hide what is behind them, but not the bitts", async () => {
+  const { grasp } = await import("../src/machinery/grasp.js"), { driverModel } = await import("../src/piledriver/driverModel.js");
+  const model = driverModel(new T.Scene()), camera = new T.PerspectiveCamera(60, 1, 0.1, 400), heard = {};
+  while (model.grow());
+  model.group.updateMatrixWorld(true);
+  const sheet = { style: {}, addEventListener(type, f) { heard[type] = f; }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) };
+  const hand = grasp({ viewer: { camera }, canvas: sheet, model: () => model, find: thing, use() {}, pull() {}, look() {}, tell: () => ["", ""], invalidate() {} });
+  // What is in the middle of the picture for somebody at a place who looks at a thing.
+  const under = (at, id) => {
+    camera.position.copy(model.eye(at, EYE));
+    camera.lookAt(model.nearest(id, camera.position, 0));
+    camera.updateMatrixWorld();
+    heard.pointermove({ pointerId: 1, clientX: 50, clientY: 50, buttons: 0, pointerType: "mouse" });
+    return hand.at?.id ?? null;
+  };
+  const fire = thing("door").at;
+  assert.equal(under(fire, "door"), "door");
+  for (const id of ["sq", "pq"]) assert.equal(under(fire, id), id, `${id} through the wall`);
+  assert.equal(under(thing("oil").at, "oil"), "oil");
+  assert.equal(under([-0.55, 2.85], "oil"), null, "from the walk outside nobody reaches the shelf");
+});
 await check("a visitor walks about, and points at where to go", () => {
   const { place, pose, go } = visitor(), d = place.works;
   place.show("piledriver"); go(0.2);
   const at = () => [pose.x - d.x, pose.y - d.y], to = (s, l) => { for (let i = 0; i < 400 && hypot(s - at()[0], l - at()[1]) > 0.1; i++) { pose.yaw = Math.atan2(l - at()[1], s - at()[0]); place.walk(1, 0, 0.02); go(0.05); } return hypot(s - at()[0], l - at()[1]) < 0.15; };
-  assert(to(-4.4, -0.9) && to(-2.6, -1.8), at().join());
+  assert(to(-4.4, -0.3) && to(-2.5, -0.2) && to(-2.4, -1.3), at().join());
   assert(abs(pose.z + 1.67 - d.deck - EYE) < 0.1);
   assert(!place.key({ key: "arrowup", target: {} }, true), "the arrows walk");
   // Somebody points at the deck, and walks there. Overboard is no way.
   const aim = (s, l) => { const from = { x: pose.x, y: pose.z + 1.67, z: -pose.y }, v = new T.Vector3(d.x + s - from.x, d.deck - from.y, -(d.y + l) - from.z).normalize(); return place.spot({ origin: from, direction: v }); };
   assert.equal(aim(0, -5), null);
-  const goal = aim(-0.9, -2.1);
-  assert(goal && hypot(goal[0] + 0.9, goal[1] + 2.1) < 0.1, `${goal}`);
+  const goal = aim(1.6, -1.9);
+  assert(goal && hypot(goal[0] - 1.6, goal[1] + 1.9) < 0.1, `${goal}`);
   place.travel(goal); place.step(0.0005, 1e6); go(6); // a very short picture stops nobody
-  assert(hypot(at()[0] + 0.9, at()[1] + 2.1) < 0.15, at().join());
-  place.travel([0.5, 0]); go(6); // into the engine, and no farther than it
+  assert(hypot(at()[0] - 1.6, at()[1] + 1.9) < 0.15, at().join());
+  place.travel([E, 0]); go(6); // into the engine, and no farther than it
   assert(within(...at()) < 0.01);
   // A thing out of reach that one points at is a way as well, and one looks at it then.
   place.guide.lead(thing("throttle")); go(12);
   assert(place.guide.close(thing("throttle")));
-  const eye = place.model.eye(place.guide.seat, EYE).clone(), lever = place.model.nearest("throttle", eye, 0);
-  near(Math.atan2(eye.z - lever.z, lever.x - eye.x), pose.yaw, 0.1, "the eyes are on it");
+  const eye = place.model.eye(place.guide.seat, EYE).clone(), lever = place.model.nearest("throttle", eye, 0.6), off = Math.atan2(eye.z - lever.z, lever.x - eye.x) - pose.yaw;
+  near(Math.atan2(Math.sin(off), Math.cos(off)), 0, 0.05, "the eyes are on it");
   nodes.aboard.onclick();
   assert(!place.aboard);
 });

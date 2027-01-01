@@ -3,44 +3,44 @@ import { stick } from "../machinery/things.js";
 import { shop } from "../machinery/workshop.js";
 import { arms, flange, globe, nuts, oilCup, pedestal, roundOf, staves } from "../mill/millParts.js";
 import { cog } from "../mill/millTools.js";
-import { both, CR, CY, DR, GEAR, PULL, VALVE_AT, YOKE } from "./driverDeck.js";
+import { both, CR, CY, DR, E, GEAR, PULL, VALVE_AT, YOKE } from "./driverDeck.js";
 // The hoisting engine: two cylinders on one crank shaft, a pinion, the big wheel, and the drum
 // that runs loose until the friction takes hold of it. Static parts are drawn into b, and into f
 // what only shows from nearby. Parts that move have a shop of their own, about their pivot.
 const { cos, PI, sin } = Math;
 const FRAME = 0.42; // metres from the middle to the frame on either side
-export const SLIDE = { l: 0.34, arm: 0.035, phase: 2.0, long: CR.s + 1.25 }; // the eccentrics that work the valves, and how far they are ahead of the cranks
-export const ROD = CR.s + 1.37; // the length of a connecting rod
+export const SLIDE = { l: 0.34, arm: 0.035, phase: 2.0, long: CR.s - E + 1.25 }; // the eccentrics that work the valves, and how far they are ahead of the cranks
+export const ROD = CR.s - E + 1.37; // the length of a connecting rod
 const span = (l, a, b) => (l > 0 ? [a, b] : [-b, -a]);
 
 export function frame(b, f) {
   // Skids of oak on the deck, tied across and bolted down.
   for (const l of both) {
     b.shade = 0.8;
-    b.block("oak", [CY.s[0] - 0.2, 1.1], span(l, 0.31, 0.53), [0, 0.22], 0.015);
-    nuts(f, [-2.2, -1.2, 0.05, 0.98].map((s) => [s, l * 0.51, 0.22]), [0, 0, 1], 0.018, { end: 1.2 });
+    b.block("oak", [CY.s[0] - 0.2, E + 1.1], span(l, 0.31, 0.53), [0, 0.22], 0.015);
+    nuts(f, [-2.2, -1.2, 0.05, 0.98].map((s) => [E + s, l * 0.51, 0.22]), [0, 0, 1], 0.018, { end: 1.2 });
     b.shade = 1;
     // The side frames: a box of cast iron with panels, and a foot along it.
-    b.block("castGreen", [CY.s[0] - 0.1, 1.0], span(l, 0.32, 0.52), [0.22, 0.25], 0.008);
-    b.block("castGreen", [CY.s[0] - 0.08, 0.97], span(l, FRAME - 0.06, FRAME + 0.06), [0.24, 0.42], 0.016);
-    for (const [s0, s1] of [[-2.15, -1.45], [-1.38, -0.65], [-0.58, 0.15], [0.22, 0.9]]) b.moulding("castGreen", "l", l * (FRAME + 0.06), l, [[s0, 0.27], [s1, 0.27], [s1, 0.39], [s0, 0.39]], 0.014, 0.01);
-    f.stripe("gold", "l", l * (FRAME + 0.0605), l, [[-2.12, 0.29], [0.87, 0.29], [0.87, 0.37], [-2.12, 0.37]], 0.004);
+    b.block("castGreen", [CY.s[0] - 0.1, E + 1.0], span(l, 0.32, 0.52), [0.22, 0.25], 0.008);
+    b.block("castGreen", [CY.s[0] - 0.08, E + 0.97], span(l, FRAME - 0.06, FRAME + 0.06), [0.24, 0.42], 0.016);
+    for (const [s0, s1] of [[-2.15, -1.45], [-1.38, -0.65], [-0.58, 0.15], [0.22, 0.9]]) b.moulding("castGreen", "l", l * (FRAME + 0.06), l, [[E + s0, 0.27], [E + s1, 0.27], [E + s1, 0.39], [E + s0, 0.39]], 0.014, 0.01);
+    f.stripe("gold", "l", l * (FRAME + 0.0605), l, [[E - 2.12, 0.29], [E + 0.87, 0.29], [E + 0.87, 0.37], [E - 2.12, 0.37]], 0.004);
   }
   b.shade = 0.75;
-  for (const s of [CY.s[0] - 0.05, -0.35, 0.95]) b.block("oak", [s - 0.09, s + 0.09], [-0.32, 0.32], [0, 0.18], 0.012);
+  for (const s of [CY.s[0] - 0.05, E - 0.35, E + 0.95]) b.block("oak", [s - 0.09, s + 0.09], [-0.32, 0.32], [0, 0.18], 0.012);
   b.shade = 1;
-  b.block("castGreen", [CY.s[0] + 0.02, CY.s[0] + 0.14], [-0.38, 0.38], [0.25, 0.4], 0.012).block("castGreen", [0.76, 0.88], [-0.38, 0.38], [0.25, 0.4], 0.012);
+  b.block("castGreen", [CY.s[0] + 0.02, CY.s[0] + 0.14], [-0.38, 0.38], [0.25, 0.4], 0.012).block("castGreen", [E + 0.76, E + 0.88], [-0.38, 0.38], [0.25, 0.4], 0.012);
   // A drip pan between the frames, with what has run into it.
   b.shade = 0.7;
-  b.box("rust", [-1.05, 0.72], [-0.31, 0.31], [0.185, 0.19]).box("oiled", [-1.0, 0.68], [-0.27, 0.27], [0.19, 0.193]);
+  b.box("rust", [E - 1.05, E + 0.72], [-0.31, 0.31], [0.185, 0.19]).box("oiled", [E - 1.0, E + 0.68], [-0.27, 0.27], [0.19, 0.193]);
   b.shade = 1;
   for (const l of both) {
     pedestal(b, "castGreen", [CR.s, l * FRAME, CR.z], 0.036, 0.11, 0.42);
     pedestal(b, "castGreen", [DR.s, l * FRAME, DR.z], 0.041, 0.12, 0.42);
   }
   // The plate of the maker says nothing that we know, and so it is worn smooth.
-  b.block("brass", [-0.42, -0.12], [0.481, 0.487], [0.285, 0.375], 0.002);
-  f.studs("worn", [[-0.4, 0.3], [-0.14, 0.3], [-0.14, 0.36], [-0.4, 0.36]].map(([s, z]) => [s, 0.487, z]), [0, 1, 0], 0.006, 0.4);
+  b.block("brass", [E - 0.42, E - 0.12], [0.481, 0.487], [0.285, 0.375], 0.002);
+  f.studs("worn", [[-0.4, 0.3], [-0.14, 0.3], [-0.14, 0.36], [-0.4, 0.36]].map(([s, z]) => [E + s, 0.487, z]), [0, 1, 0], 0.006, 0.4);
 }
 
 export function cylinders(b, f) {
@@ -105,12 +105,12 @@ export function levers(b, f) {
   const wrap = Array.from({ length: 21 }, (_, i) => { const w = -0.5 + (i * 4.5) / 20; return [w, 0.318]; });
   b.surface("worn", wrap.map(([w, q]) => [-0.318, -0.262].map((l) => [DR.s + q * cos(w), l, DR.z + q * sin(w)])));
   const last = wrap.at(-1);
-  stick(b, "worn", [DR.s + 0.318 * cos(last[0]), -0.29, DR.z + 0.318 * sin(last[0])], [0.02, -0.29, 0.3], 0.05, 0.008, [1, 0, 0]);
-  b.rod("worn", [0.02, -0.29, 0.3], [0.02, 0.98, 0.3], 0.014, 0.014, 8);
-  stick(b, "worn", [0.02, 0.96, 0.3], [-0.3, 0.96, 0.17], 0.03, 0.014, [0, 1, 0]);
-  b.block("cast", [-0.42, -0.28], [0.9, 1.02], [0.155, 0.175], 0.006);
-  for (let i = 0; i < 4; i++) f.box("iron", [-0.4 + 0.032 * i, -0.39 + 0.032 * i], [0.905, 1.015], [0.175, 0.18]);
-  stick(b, "worn", [0.86, 0.1, 0.42], [0.73, 0.1, 0.8], 0.03, 0.022, [0, 1, 0]);
+  stick(b, "worn", [DR.s + 0.318 * cos(last[0]), -0.29, DR.z + 0.318 * sin(last[0])], [E + 0.02, -0.29, 0.3], 0.05, 0.008, [1, 0, 0]);
+  b.rod("worn", [E + 0.02, -0.29, 0.3], [E + 0.02, 0.98, 0.3], 0.014, 0.014, 8);
+  stick(b, "worn", [E + 0.02, 0.96, 0.3], [E - 0.3, 0.96, 0.17], 0.03, 0.014, [0, 1, 0]);
+  b.block("cast", [E - 0.42, E - 0.28], [0.9, 1.02], [0.155, 0.175], 0.006);
+  for (let i = 0; i < 4; i++) f.box("iron", [E - 0.4 + 0.032 * i, E - 0.39 + 0.032 * i], [0.905, 1.015], [0.175, 0.18]);
+  stick(b, "worn", [E + 0.86, 0.1, 0.42], [E + 0.73, 0.1, 0.8], 0.03, 0.022, [0, 1, 0]);
 }
 
 // --- Parts that turn or slide. ---

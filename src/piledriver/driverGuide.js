@@ -52,7 +52,7 @@ export class Guide {
   // Whatever comes next, a man of the crew has it.
   idle({ pile: q, crew }) {
     const part = !q ? PILES : q.passed || q.split ? NEXT : q.stands ? DRIVE : PITCH;
-    return { part, thing: null, act: "wait", title: "Nothing for you just now", text: `The ${crew.engine && (part === DRIVE || part === NEXT) ? "engineer" : "foreman"} has it in hand. Turn his tag at the shelter, or touch what he works, and it is yours.` };
+    return { part, thing: null, act: "wait", title: "Nothing for you just now", text: `The ${crew.engine && (part === DRIVE || part === NEXT) ? "engineer" : "foreman"} has it in hand. Turn his tag in the house, or touch what he works, and it is yours.` };
   }
 
   // --- The boiler. ---
@@ -68,7 +68,7 @@ export class Guide {
     }
     if (!fire.lit) {
       if (!ctl.damper) return { thing: "damper", act: press, title: "Open the damper", text: "Pull the ring under the stack.", why: "Without a draught the smoke comes out at the door." };
-      if (!fire.wood) return hand === "wood" ? { thing: "door", act: press, title: "Lay the fire", text: "Put the wood in at the fire door." } : { thing: "wood", act: press, title: "Fetch some wood", text: "Split wood lies by the rail. Take an armful.", why: "Coal does not catch from a match." };
+      if (!fire.wood) return hand === "wood" ? { thing: "door", act: press, title: "Lay the fire", text: "Put the wood in at the fire door." } : { thing: "wood", act: press, title: "Fetch some wood", text: "Split wood lies along the starboard wall. Take an armful.", why: "Coal does not catch from a match." };
       return hand === "match" ? { thing: "door", act: press, title: "Light it", text: "Hold the match to the wood." } : { thing: "match", act: press, title: "Take a match", text: "They are in the tin on the side of the boiler." };
     }
     this.stoke = fire.fuel < (boiler.raising ? (this.stoke ? 0.55 : 0.3) : this.stoke ? 0.6 : 0.32);
@@ -90,7 +90,7 @@ export class Guide {
     if (this.oiling) {
       const dry = engine.cups.findIndex((x) => x < 0.9);
       return hand === "oil" ? { thing: `cup${dry}`, act: press, title: "Oil the engine", text: ["The first cup is on the cylinder.", "The next is on the slide of the crosshead.", "The last is over the shaft of the drum, forward by the levers."][dry], live: `${dry} of 3 are full` }
-        : { thing: "oil", act: press, title: "Fetch the oil can", text: "It is on the shelf in the shelter, astern.", why: "The engine has three brass cups, and they are dry." };
+        : { thing: "oil", act: press, title: "Fetch the oil can", text: "It is on the shelf in the house, to port.", why: "The engine has three brass cups, and they are dry." };
     }
     if (wet && !ctl.cocks) return { thing: "cocks", act: press, title: "Open the drain cocks", text: "The small lever low down beside the cylinder.", why: "Steam has turned to water in there. Water does not give way, and a piston that runs against it takes the cylinder head off." };
     if (!d.steam) return this.wait(d);
@@ -168,14 +168,14 @@ export class Guide {
     if (!q.settled) return { part: PITCH, thing: null, act: "wait", title: "Let it sink", text: "The pile goes down to the bed of the bay, and on into the mud by its own weight." };
     if (!q.ring && !crew.lines && !q.blows) {
       if (!d.clear) return crew.engine ? null : { part: DRIVE, thing: "friction", act: "hold", title: "Lift the hammer off it", text: "Hold the friction lever until there is room for the ring." };
-      return hand === "ring" ? { part: PITCH, thing: "ladder", act: "press", title: "Send it aloft", text: "Give the ring to the hands at the rungs of the leads." } : { part: PITCH, thing: "ring", act: "press", title: "It has no ring", text: "Fetch one from the starboard bow.", why: "Without it the hammer splits the head." };
+      return hand === "ring" ? { part: PITCH, thing: "ladder", act: "press", title: "Send it aloft", text: "Give the ring to the hands at the ladder of the leads." } : { part: PITCH, thing: "ring", act: "press", title: "It has no ring", text: "Fetch one from the starboard bow.", why: "Without it the hammer splits the head." };
     }
     if (crew.engine) return null;
     if (ctl.dogs) return { part: DRIVE, thing: "dogs", act: "press", title: h.held ? "Drop the hammer on it" : "Draw the dogs", text: "Pull the cord, and the dogs let the hammer go.", why: h.held ? "Mind your fingers. It is a ton of iron." : "Set as they are, they would catch it on its way down." };
     const power = this.power(d, DRIVE, "For the hammer.");
     if (power) return power;
     const high = min(d.seat + LIFT, hammer.top - 0.45), up = h.z - d.seat, live = up > 0.3 ? `${feet(up)} over the pile` : q.blows ? `Blow ${q.blows}: ${inches(q.set)} in down, ${feet(q.d)} in the ground` : null, part = DRIVE, thing = "friction";
-    const over = q.blows > 11 && q.blows < 16 ? "Had enough of it? Turn the tag of the engineer at the shelter, and he goes on for three dollars a day." : q.good ? "It hardly moves. One more like that, and it will do." : q.blows > 2 ? "It will do when two blows in a row hardly move it." : "The engine never stops. The lever only takes hold of the drum.";
+    const over = q.blows > 11 && q.blows < 16 ? "Had enough of it? Turn the tag of the engineer in the house, and he goes on for three dollars a day." : q.good ? "It hardly moves. One more like that, and it will do." : q.blows > 2 ? "It will do when two blows in a row hardly move it." : "The engine never stops. The lever only takes hold of the drum.";
     // From where one lets go until it rests on the pile. A blow makes it jump a little.
     this.down = ctl.friction ? h.z >= high : h.z > d.seat + (this.down ? 0.12 : 0.6);
     if (!this.down)

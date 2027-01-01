@@ -46,9 +46,9 @@ export const refusals = {
   madeFast: "All four lines are fast, and hold each other. Throw the turns off one that is in the way first: click its bitts.",
   notFast: "Make the scow fast first, or the pile stands where it likes.",
   offStake: "The leads do not stand over the stake. Bring her to the red flag.",
-  noCan: "Oil goes in here. The can is on the shelf in the shelter.",
+  noCan: "Oil goes in here. The can is on the shelf in the house.",
   noRing: "An iron ring goes on here. They lie at the starboard bow.",
-  notYou: "The rungs are for the hands. They take a ring aloft for you, if you bring one.",
+  notYou: "The ladder is for the hands. They take a ring aloft for you, if you bring one.",
   unknown: "That does nothing.",
 };
 export const wrecks = {
