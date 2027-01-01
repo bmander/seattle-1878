@@ -114,7 +114,7 @@ The number of the handlings is Bagley's. That three of them fall on this line is
 What the scene does with the rest is partly a guess:
 
 - The rails, the bin, the wharf and its drum lie idle for a while. When the rails were lifted is not known. The scene has them until 1879 on Pike Street and until 1880 at the landing.
-- That the engine left at once is **supposed**. The title of her only photograph makes her number 3 of the new railroad, and the *Ant*, the other engine of the line, had been moved to it by then [8]. We did not find the day.
+- That the engine left at once is **supposed**. The title of her only photograph makes her number 3 of the new railroad, and the *Ant*, the other engine of the line, had been moved to it by then [8]. We did not find the day. The *Ant* herself is in the scene from March 1872 to September 1874, see [Drive the engines](engines.md#the-ant).
 - Glover’s print of 1878 still draws a train behind Pike and Fifth, and coal cars on the wharf. We follow the date of the last coal and leave the train out. The cars at the end of the wharf stay, out of use.
 
 **The wharf.** It came down in June 1877, eaten by shipworms. We did not find when it stood again, but coal went on coming over the lakes until January. The scene has it whole.

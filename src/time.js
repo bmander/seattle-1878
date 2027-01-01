@@ -10,6 +10,11 @@ export const evening = (year) => year >= 1877.5 && year < 1879.5;
 // and its cars are gone. See docs/lake-line.md.
 export const CLOSED = decimal("1878-01-30");
 export const hauls = (year) => evening(year) && year < CLOSED;
+// The Ant hauled on the lake railway from the day it opened until she was taken over the lakes to the new tracks at the
+// mines. That was in October 1874, and the day is not known. Between her last day and the time around the walk no train
+// is shown. Both are rounded as set() rounds a date, so that each is the first moment of its day.
+export const OPENED = ["1872-03-22", "1874-10-01"].map((day) => Math.round(decimal(day) * 1e4) / 1e4);
+export const opens = (year) => year >= OPENED[0] && year < OPENED[1];
 
 // The dates that decide most lives, and the marks on the slider.
 export const events = [

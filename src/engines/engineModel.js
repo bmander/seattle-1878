@@ -7,7 +7,7 @@ import { outside } from "./engineOutside.js";
 import { bellSwing, psi } from "./engines.js";
 import { whole } from "../spare.js";
 import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop.js";
-// The three engines, bolt by bolt. The A. A. Denny follows a photograph of about
+// The engines, bolt by bolt. The A. A. Denny follows a photograph of about
 // 1880, as far as one can read it: see docs/engines.md. The Bode follows the
 // photograph of her right side when she was new, and the Seattle common practice of the 1870s. Outside: engineOutside.js and engineBody.js. Wheels and rods: engineGear.js. Cab: engineCab.js.
 const { sin, cos, min, max, abs } = Math;
@@ -50,7 +50,7 @@ export function* assembled(spec) {
     } else if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2);
     if (look.tank_letters && !saddle) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);
     if (look.numeral && spans[0][1] - spans[0][0] > 0.25) sign(look.numeral, spans[0], W + 0.005, F + 0.5, 0.2, 0.6);
-    if (look.side) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
+    if (look.side && !look.side_high) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
     if (makers) label(makers, [plateAt, side * (e.R + 0.029), C], [-side, 0, 0], [0, 0, 1], 0.225, 0.225);
   }
   // A number on the front of the smokebox and on both sides of the sand dome.

@@ -397,22 +397,27 @@ class Shop {
   // A wheel on a cross axle, its face at l: a steel tyre with its flange, a rim,
   // oval arms, a hub, and a counterweight cast between the arms. Without arms it is
   // a plate wheel with a curved web.
-  wheel(paint, [s, l, z], r, side, { arms = 12, weight = 0, crank = 0, throw: arm = 0 } = {}) {
+  wheel(paint, [s, l, z], r, side, { arms = 12, holes = 0, weight = 0, crank = 0, throw: arm = 0 } = {}) {
     const wide = 0.1, a = l - (side * wide) / 2, b = l + (side * wide) / 2;
     const at = (x) => [s, x, z], spot = (w, q, x) => [s + q * cos(w), x, z + q * sin(w)];
     this.turned("worn", at(a), at(b), [[0, r - 0.02], [0, r + 0.02], [0.1, r + 0.028], [0.22, r + 0.024], [0.3, r + 0.002], [0.94, r - 0.006], [1, r - 0.014], [1, r - 0.034]], 44);
     const rim = r - 0.036, inner = r * (arms ? 0.83 : 0.8);
     this.turned(paint, at(a), at(b), [[0.04, inner], [0.04, r - 0.02], [0.97, r - 0.03], [0.97, rim], [0.93, rim - 0.004], [0.93, inner + 0.006], [0.88, inner], [0.04, inner]], 44);
-    if (!arms) {
+    if (holes) {
+      // A plate with square holes in place of spokes.
+      const open = Array.from({ length: holes }, (_, i) => { const w = crank + 0.62 + (i * 2 * PI) / holes, h = r * 0.09; return [0, 1, 2, 3].map((k) => { const q = w + PI / 4 + (k * PI) / 2; return [s + inner * 0.82 * cos(w) + h * Math.SQRT2 * cos(q), z + inner * 0.82 * sin(w) + h * Math.SQRT2 * sin(q)]; }); });
+      this.cut(paint, "l", [l - 0.02, l + 0.02], disc(s, z, inner + 0.012, 40), { holes: open });
+      this.turned(paint, at(l + side * 0.01), at(b + side * 0.02), [[0, r * 0.36], [0.85, r * 0.34], [1, r * 0.3], [1, 0]], 28);
+    } else if (!arms) {
       this.turned(paint, at(a), at(b), [[0.5, inner + 0.01], [0.62, inner * 0.86], [0.78, inner * 0.6], [0.8, inner * 0.38], [1.12, inner * 0.33], [1.14, 0]], 24);
       this.turned(paint, at(a), at(b), [[0.4, inner + 0.01], [0.42, inner * 0.6], [0.1, inner * 0.36], [0, 0]], 24);
       for (let i = 0; i < 6; i++) this.studs(paint, [spot((i * PI) / 3, inner * 0.62, l + side * 0.026)], [0, side, 0], 0.016, 0.4);
       return this;
     }
-    this.turned(paint, at(a), at(b + side * 0.028), [[0, r * 0.16], [0.1, r * 0.19], [0.9, r * 0.185], [1, r * 0.165], [1, r * 0.11]], 24, 0);
+    if (!holes) this.turned(paint, at(a), at(b + side * 0.028), [[0, r * 0.16], [0.1, r * 0.19], [0.9, r * 0.185], [1, r * 0.165], [1, r * 0.11]], 24, 0);
     this.turned("worn", at(b), at(b + side * 0.03), [[0, r * 0.11], [0.9, r * 0.11], [1, r * 0.095]], 18, 3);
     const n = this.coarse ? 4 : 8;
-    for (let i = 0; i < arms; i++) {
+    for (let i = 0; i < (holes ? 0 : arms); i++) {
       const w = ((i + 0.5) * 2 * PI) / arms, d = [cos(w), 0, sin(w)], e = [-sin(w), 0, cos(w)];
       const rings = [[0.15, 0.062, 0.042], [0.24, 0.05, 0.036], [0.7, 0.042, 0.03], [0.8, 0.052, 0.036], [0.86, 0.075, 0.042]].filter((_, i) => !this.coarse || i === 1 || i === 4).map(([q, x, y]) => Array.from({ length: n + 1 }, (_, j) => {
         const c = cos((j * 2 * PI) / n), k = sin((j * 2 * PI) / n);
