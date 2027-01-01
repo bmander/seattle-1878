@@ -46,8 +46,8 @@ const known = (files) => once("known", async () => {
   const name = knownFile((await list(files)).known);
   return unpackKnown(await file(name, files));
 });
-// What draws the houses, with the models of all landmarks. It is by far the largest piece of the
-// code, so it comes when houses are wanted, and the page has it only where it does the jobs itself.
+// What draws the houses. It comes when houses are wanted, and the page has it only where it does the
+// jobs itself. The model of a landmark comes with the first order for its house.
 let kit = null;
 const builders = () => once("builders", async () => {
   const town = await import("../later/town.js");
@@ -128,13 +128,18 @@ function* found(houses) {
   return houses;
 }
 // The shells of some squares: for each its arrays, null where nothing is drawn, and for each of
-// its houses where its triangles are and what one bumps into.
+// its houses where its triangles are and what one bumps into. `models` are the names of the models
+// that they have. A square for which one did not come is left out, to be ordered again. Those in `last`
+// will not be, and get a plain house of its kind instead. `soon` are the models of the next order.
 export async function shells(order, shared) {
-  const [houses, { shelling }] = await Promise.all([settle(order, shared), builders()]);
+  const [houses, { fetched, shelling }] = await Promise.all([settle(order, shared), builders()]), coming = fetched(order.models);
+  fetched(order.soon ?? []);
+  const missing = await coming;
   return (function* () {
     const { chunks } = yield* found(houses), made = [];
     for (const key of order.keys) {
       const { members } = chunks.get(key);
+      if (missing.size && !order.last?.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
       yield* shelling(kit, { members });
       yield;
       made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes })) });
@@ -142,14 +147,15 @@ export async function shells(order, shared) {
     return made;
   })();
 }
-// The detail of the houses that stand close together, for an eye that is near.
+// The detail of the houses that stand close together, for an eye that is near. A house whose model
+// does not come gets none, for its shell may be that of the model.
 export async function detail(order, shared) {
-  const [houses, { raise }] = await Promise.all([settle(order, shared), builders()]);
+  const [houses, { fetched, raise }] = await Promise.all([settle(order, shared), builders()]), missing = await fetched(order.models);
   return (function* () {
     const { members } = (yield* found(houses)).cells.get(order.key);
     kit.sink.reset();
     for (const e of members) {
-      raise(kit, e, true);
+      if (!missing.has(e.r.model)) raise(kit, e, true);
       yield;
     }
     return kit.sink.indices ? arraysOf(kit.sink) : null;

@@ -1,13 +1,14 @@
 // Records into triangles. No drawing here, so that the tests can run it. Where they stand is in
-// layout.js. This file brings the models of all landmarks, 2 MB, so the page does not import it:
-// it comes with the first order for houses, see src/crew/later.js.
+// layout.js. Only the crew draws, so the page does not import this file: it comes with the first
+// order for houses, see src/crew/later.js. The models of the landmarks are not in it. Whoever draws
+// houses in the walk asks fetched() for theirs first, or they get the plain house of their kind.
 import { Kit, Sink } from "./build.js";
 import { KINDS, footprint, plan } from "./plan.js";
 import { dwelling, tenement } from "./houses.js";
 import { block, store, warehouse } from "./blocks.js";
 import { boathouse, carbarn, depot, mill, outhouse, power, shed, stable, tank } from "./works.js";
 import { church, school } from "./civic.js";
-import { landmark } from "./landmarks/index.js";
+import { fetched, landmark } from "./landmarks/index.js";
 import { whole } from "../spare.js";
 
 const hotel = (kit, p) => (p.r.walls && p.r.walls !== "frame" ? block : tenement)(kit, p);
@@ -57,4 +58,4 @@ export function* shelling(kit, chunk) {
     e.tall = top;
   }
 }
-export { Kit, Sink };
+export { Kit, Sink, fetched };

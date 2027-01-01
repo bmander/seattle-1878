@@ -15,6 +15,7 @@ import { dragged, easedZoom, pictureSize, walkFov, wheeled, zoomed } from "../sr
 import { threshold } from "../src/places.js";
 import { GROWN, REBUILT, START, START_HOUR } from "../src/years.js";
 import { whole } from "../src/survey/controls.js";
+import { models, namesIn } from "../src/later/bundle.mjs";
 import { laterMarks, lean } from "../src/survey/lean.mjs";
 import { fill } from "../src/survey/marks.js";
 import { views } from "../src/survey/controls.js";
@@ -88,15 +89,25 @@ assert(pieces.every((file) => !/["/]viewer\.js/.test(code(file))), "No piece sta
 assert(!listed.some(([file]) => start.includes(file)));
 for (const inside of ["tending", "operating", "messenger", "visiting", "order", "millModel", "engineModel"]) assert(pieces.some((file) => file.includes(inside)) && !names.some((name) => name.includes(inside)) && !start.some((name) => name.includes(inside)), inside + " comes when somebody is near");
 assert(first.find(([file]) => file === "viewer.js")[1] < 800e3, "The viewer starts with less than half of its code");
-// What draws the later houses is the largest piece by far. The crew has it come with the first order
-// for houses. The page has the same job for itself, where no worker starts, and nothing else leads there.
+// What draws the later houses comes with the first order for houses. The page has the same job for
+// itself, where no worker starts, and nothing else leads there. Each file of models is a piece that
+// comes for its own houses only.
 {
   const later = (file) => [...code(file).matchAll(/\bimport\("\.\/([^"]+)"\)/g)].map(([, name]) => (name.startsWith("code/") ? name : "code/" + name));
-  const builders = pieces.filter((file) => code(file).includes("Two landmarks are called")), job = pieces.filter((file) => builders.some((piece) => later(file).includes(piece)));
-  assert(builders.length === 1 && statSync("dist/" + builders[0]).size > 1e6, "The builders are one piece: " + builders);
-  assert(job.length === 1 && /^code\/later-/.test(job[0]), "Only the job of the crew asks for them: " + job);
-  assert(["viewer.js", "crew.js", ...pieces].every((file) => !asks(file).includes(builders[0])), "No piece needs them to start");
-  assert(![...start, ...names].some((file) => file === builders[0] || file === job[0]), "The page fetches neither them nor the job ahead");
+  const list = pieces.filter((file) => code(file).includes("Two landmarks are called")), named = models().filter((file) => namesIn(file).length);
+  assert(list.length === 1, "The list of the models is in one piece: " + list);
+  const own = new Map(named.map((file) => [file, later(list[0]).find((piece) => piece.replace(/^code\/(.*)-\w{8}\.js$/, "$1.js") === file)]));
+  for (const [file, piece] of own) assert(piece, file + " is a piece of its own");
+  const apart = new Set(own.values()), rest = ["viewer.js", "crew.js", ...pieces].filter((file) => !apart.has(file));
+  assert(apart.size === named.length && later(list[0]).every((file) => apart.has(file)), "Nothing else is listed with the models");
+  for (const file of rest) for (const piece of asks(file)) assert(!apart.has(piece), `${file} starts without the models in ${piece}`);
+  // A file of models may take another for its parts, but never the most of them.
+  const along = (file, all = new Set()) => (asks(file).forEach((piece) => all.has(piece) || (all.add(piece), along(piece, all))), all);
+  for (const piece of apart) assert([...along(piece)].filter((file) => apart.has(file)).length <= 3, piece + " brings few others");
+  for (const piece of apart) assert(zipped(piece) < 80e3, `${piece} is small: ${zipped(piece)} bytes`);
+  const draws = pieces.filter((file) => /^code\/town-/.test(file) && asks(file).includes(list[0])), job = rest.filter((file) => later(file).some((piece) => draws.includes(piece)));
+  assert(draws.length === 1 && job.length === 1 && /^code\/later-/.test(job[0]), "Only the job of the crew asks for what draws the houses: " + job);
+  assert(![...start, ...names].some((file) => [list[0], draws[0], job[0]].includes(file) || apart.has(file)), "The page fetches nothing of it ahead");
 }
 // The page works out itself where a camera sees its marks. See src/survey/lean.mjs.
 for (const q of JSON.parse(readFileSync("data/later/photographs.json", "utf8")).photos) {

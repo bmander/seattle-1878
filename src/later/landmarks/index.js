@@ -2,7 +2,10 @@
 //
 // A file in this folder calls register(name, build) for each of its models. build.mjs
 // takes in every file of the folder, there is no list to keep. A record asks for a model
-// with "model": name.
+// with "model": name. In the walk each file is a piece of its own, which comes with the first
+// order for one of its houses, see fetched() below. So houses that stand together belong in one
+// file, and what several files share in one that registers nothing. Give the name as plain text
+// in the call, for the build reads it there.
 //
 //     import { register } from "./index.js";
 //     register("pioneer-building", (kit, record, plan) => {
@@ -38,3 +41,15 @@ export function register(name, build) {
 export const landmark = (name) => register.all?.get(name);
 export const landmarksTwice = () => register.twice ?? [];
 export const landmarkNames = () => [...(register.all?.keys() ?? [])];
+
+// Where the files are pieces of their own, build.mjs adds a line with apart() for each to this file:
+// the names of its models, and how to fetch it. Elsewhere it imports them all, and nothing is apart.
+export function apart(names, load) {
+  for (const name of names) (apart.all ??= new Map()).set(name, load);
+}
+// Fetches the models of these names, and those only. Gives the names of the ones that did not come.
+export async function fetched(names) {
+  const wanted = names.filter((name) => !landmark(name) && apart.all?.has(name)), loads = new Set(wanted.map((name) => apart.all.get(name)));
+  await Promise.all([...loads].map((load) => load().catch((error) => console.warn("A model did not come:", error.message))));
+  return new Set(wanted.filter((name) => !landmark(name)));
+}

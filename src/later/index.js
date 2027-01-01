@@ -47,8 +47,11 @@ async function loadRecords() {
 
 const DETAIL = 170, STEP = 20;
 const BATCH = 150; // Houses in one order for shells: some hundredths of a second.
+const SOON = 10; // Squares whose models the crew fetches while it makes those before them.
 const MARGIN = 40; // Metres by which houses may stand out of their square.
 const AGAIN = [2000, 8000, 30000]; // Milliseconds after which an order that failed is given once more, and again.
+// The models that these houses have, for the crew to fetch.
+const modelsOf = (members) => [...new Set(members.map((e) => e.r.model).filter(Boolean))];
 const spot = (x, y, size) => Math.floor(x / size) * 100003 + Math.floor(y / size);
 
 // Town and landscape are drawn one after the other with depths of their own. A square
@@ -227,7 +230,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         batch.push(c);
         houses += c.members.length;
       }
-      const asked = crew.call("later.shells", { ...order, keys: batch.map((c) => c.key) }, { rank: first.rank });
+      const last = batch.filter((c) => c.tries >= AGAIN.length).map((c) => c.key), soon = waiting.filter((c) => !c.ordered && c.due === first.due).slice(-SOON);
+      const asked = crew.call("later.shells", { ...order, keys: batch.map((c) => c.key), last, models: modelsOf(batch.flatMap((c) => c.members)), soon: modelsOf(soon.flatMap((c) => c.members)) }, { rank: first.rank });
       batches.set(batch, asked);
       asked.then(async (made) => {
         await drawn;
@@ -291,7 +295,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         cell.order.ahead(first);
         continue;
       }
-      const asked = (cell.order = crew.call("later.detail", { ...order, key: cell.key }, { rank: first }));
+      const asked = (cell.order = crew.call("later.detail", { ...order, key: cell.key, models: modelsOf(cell.members) }, { rank: first }));
       asked.catch((error) => {
         if (error.name === "AbortError") throw error;
         console.error("The detail of " + cell.key, error);

@@ -1,5 +1,5 @@
 // What build.mjs needs for the later town: every model in src/later/landmarks/ is taken
-// into the bundle, and all records become one file.
+// into the bundle or becomes a piece beside it, and all records become one file.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { burn } from "./fire.mjs";
@@ -10,16 +10,25 @@ import { KINDS, ROOFS, SIDES, STYLES, WALLS } from "./plan.js";
 const folder = "src/later/landmarks/";
 export const models = () => readdirSync(folder).filter((f) => f.endsWith(".js") && f !== "index.js").sort();
 // The names under which they register, for checking the records.
-export const modelNames = () => models().flatMap((f) => [...readFileSync(folder + f, "utf8").matchAll(/\bregister\(\s*["'`]([\w-]+)/g)].map((m) => m[1]));
-export const landmarks = {
+export const namesIn = (file) => [...readFileSync(folder + file, "utf8").matchAll(/\bregister\(\s*["'`]([\w-]+)/g)].map((m) => m[1]);
+export const modelNames = () => models().flatMap(namesIn);
+const including = (line) => ({
   name: "landmarks",
   setup(build) {
     build.onLoad({ filter: /landmarks[\\/]index\.js$/ }, ({ path }) => ({
-      contents: readFileSync(path, "utf8") + models().map((f) => `import "./${f}";\n`).join(""),
+      contents: readFileSync(path, "utf8") + models().map(line).join(""),
       loader: "js",
     }));
   },
-};
+});
+// All of them at once, for the tools of the build and the page that shows one model alone.
+export const landmarks = including((f) => `import "./${f}";\n`);
+// For the walk: each file is a piece that comes when one of its models is wanted, see fetched() in
+// landmarks/index.js. One without a model has parts for others and comes with them.
+export const landmarksApart = including((f) => {
+  const names = namesIn(f);
+  return names.length ? `apart(${JSON.stringify(names)}, () => import("./${f}"));\n` : "";
+});
 
 const number = Number.isFinite;
 const numbers = (n, m = n) => (v) => Array.isArray(v) && v.length >= n && v.length <= m && v.every(number);
