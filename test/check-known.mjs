@@ -15,6 +15,7 @@ import { planning } from "../src/later/ground/plan.js";
 import { rooms } from "../src/later/ground/room.js";
 import { reading } from "../src/later/index.js";
 import { arraysOf, cellsOf, floors, squares, standing, survey } from "../src/later/layout.js";
+import { apart, fetched, register } from "../src/later/landmarks/index.js";
 import { Kit, Sink, raise, shell } from "../src/later/town.js";
 import { LOWER } from "../src/mill.js";
 import { whole } from "../src/spare.js";
@@ -72,7 +73,7 @@ for (const { key, arrays, houses } of shells) {
   const chunk = byKey.get(key);
   shell(kit, chunk);
   assert.deepEqual(arrays, kit.sink.indices ? arraysOf(kit.sink) : null, "The houses of " + key);
-  assert.deepEqual(houses, chunk.members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes })), key);
+  assert.deepEqual(houses, chunk.members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: false })), key);
 }
 const cells = [...cellsOf(list).values()], some = cells.filter((c, i) => c.members[0].r.hollow || i % 12 === 5);
 for (const { key, members } of some) {
@@ -80,6 +81,40 @@ for (const { key, members } of some) {
   kit.sink.reset();
   for (const e of members) raise(kit, e, true);
   assert.deepEqual(arrays, kit.sink.indices ? arraysOf(kit.sink) : null, "The detail of " + key);
+}
+// The model of a house comes with the order for it. While it does not, its square is left out and the
+// others are made. At the last it is a plain house, without detail.
+{
+  const e = list.find((e) => e.r.model && e.chunk.members.every((o) => o === e || !o.r.model)), { model } = e.r, other = chunks.find((c) => c.members.every((o) => !o.r.model));
+  const keys = [e.chunk.key, other.key], ask = (more) => run("shells", { ...order, keys, models: [model], ...more }), warn = console.warn;
+  let loads = 0, there = false;
+  apart([model], async () => {
+    loads++;
+    if (!there) throw Error("no line");
+    register(model, (kit) => {
+      kit.box([-1, -1, 0], [1, 1, 7], "white");
+      kit.fine(() => kit.box([-1, -1, 7], [1, 1, 8], "white"));
+    });
+  });
+  console.warn = () => {};
+  assert.deepEqual((await ask()).map((made) => made.key), [other.key]);
+  const plain = (await ask({ last: [e.chunk.key] })).find((made) => made.key === e.chunk.key);
+  const before = shells.find((made) => made.key === e.chunk.key);
+  assert.deepEqual(plain, { ...before, houses: before.houses.map((house, i) => ({ ...house, plain: e.chunk.members[i] === e })) });
+  const cell = cells.find((c) => c.members.includes(e)), detail = async (more) => (await run("detail", { ...order, key: cell.key, models: [model], ...more }))?.index.length ?? 0;
+  assert(await detail() < await detail({ models: [] }), "No detail without the model");
+  console.warn = warn;
+  there = true;
+  // Ahead of its order, and then no more.
+  await ask({ models: [], soon: [model], keys: [other.key] });
+  const sofar = loads, own = await ask();
+  assert(own.length === 2 && loads === sofar, "The model is fetched once");
+  assert.notDeepEqual(own[0].houses, plain.houses, "It draws the house");
+  // The detail of the model does not go onto the plain house that stands by then.
+  assert(await detail({ plain: [model] }) < await detail());
+  // One that hangs holds nobody up.
+  apart(["never"], () => new Promise(() => {}));
+  assert.deepEqual([...await fetched(["never"], 20)], ["never"]);
 }
 
 // Some squares of the ground from all over the town, without their files.

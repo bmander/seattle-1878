@@ -27,7 +27,7 @@ import { chapters, titles, whole } from "./src/survey/chapters.js";
 import { pack as packGround } from "./src/later/ground/bake.js";
 import { bakeFirst } from "./src/first/bake.js";
 import { burnTown } from "./src/later/fire.mjs";
-import { gather, landmarks, lines, modelNames, packed } from "./src/later/bundle.mjs";
+import { gather, landmarks, landmarksApart, lines, modelNames, packed } from "./src/later/bundle.mjs";
 import { address } from "./src/bytes.js";
 import { lives } from "./src/lives.js";
 import { meshFiles, packTown } from "./src/pack.mjs";
@@ -104,7 +104,7 @@ const result = await build({
   metafile: true,
   target: "es2020",
   minify: true,
-  plugins: [landmarks, leanPhotographs],
+  plugins: [landmarksApart, leanPhotographs],
 });
 // What only some views need is in files of its own, in code/. The page fetches the later town
 // with its years, and the mill and the other houses with somebody near them.
