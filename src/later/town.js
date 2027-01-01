@@ -22,7 +22,7 @@ if (KINDS.some((k) => !BUILDERS[k])) throw Error("A kind without a builder");
 export function raise(kit, e, near) {
   const { r, q } = e;
   kit.near = near;
-  kit.begin({ id: r.id, x: q.x, y: q.y, z: e.floor, turn: q.turn, life: e.life, ground: e.ground, seed: e.seed });
+  kit.begin({ id: r.id, x: q.x, y: q.y, z: e.floor, turn: q.turn, life: e.life, ground: e.ground, seed: e.seed, wired: r.wired });
   // Heights of a model times this, where a photograph measures the cornice.
   kit.tall = r.tall ?? 1;
   const own = r.model && landmark(r.model);

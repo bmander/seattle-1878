@@ -3,6 +3,7 @@
 import * as T from "three";
 import { burning, burningGLSL, fires } from "../../burning.js";
 import { clearing } from "../../clearing.js";
+import { STREET } from "../customers.js";
 import { beam, headlamp } from "../../headlamp.js";
 import { grass } from "../../grass.js";
 import { light as hours } from "../../daylight.js";
@@ -297,6 +298,7 @@ void main(){
  if(!stood(dateAt(mid.xy),life)||(look.x>${P.tie - 1}.5&&look.x<${P.tie}.5&&away>${NEAR + 10}.))gl_Position=AWAY;
 }`;
 const timberFragment = `
+uniform float bulbs;
 varying vec3 local;
 varying vec2 paint;
 ${light}
@@ -337,6 +339,7 @@ void main(){
   col=n.z>.7?vec3(.047,.058,.086)*(.6+1.1*pow(1.-abs(v.z),3.))*(.8+.4*grit):vec3(.017,.012,.011)*(.6+.8*grit);
  }
  if(k==${P.lamp})shines=true,col=vec3(1.25,.72,.27)*(.75+.5*n.z*n.z);
+ if(k==${P.bulb})shines=true,col=vec3(.012)+vec3(2.4,1.95,1.35)*bulbs*vec3(1.,min(1.,.35+.65*bulbs),min(1.,bulbs));
  gl_FragColor=seen(col,n);
 }`;
 const wireVertex = `
@@ -451,7 +454,7 @@ void main(){
 }`;
 
 export function materials(world) {
-  const uniforms = { ...tide, ...headlamp, ...hours, ...clearing, burning, fires, visibility: world.visibility, crowns: world.crowns };
+  const uniforms = { bulbs: STREET, ...tide, ...headlamp, ...hours, ...clearing, burning, fires, visibility: world.visibility, crowns: world.crowns };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),
