@@ -130,7 +130,7 @@ export function inside(e) {
   // Oil cans keep warm on the shelf over the fire door.
   const can = [s(0.12), -0.13, doorZ - doorH - 0.045];
   // Where a hand carries things about, they are drawn by themselves.
-  if (look.bunker || look.tender) {
+  if (look.bunker || look.tender || look.woodbox) {
     b.turned("copper", can, [can[0], can[1], can[2] + 0.12], [[0, 0.042], [0.05, 0.044], [0.42, 0.042], [0.62, 0.02], [0.7, 0.012], [1, 0.007]], 18, 1);
     b.pipe("copper", [[can[0], can[1], can[2] + 0.115], [can[0] - 0.03, can[1], can[2] + 0.15], [can[0] - 0.1, can[1], can[2] + 0.2]], 0.004, { bend: 0.03 });
     b.pipe("copper", [[can[0] + 0.02, can[1], can[2] + 0.08], [can[0] + 0.07, can[1], can[2] + 0.08], [can[0] + 0.042, can[1], can[2] + 0.02]], 0.004, { bend: 0.03 });
@@ -200,7 +200,7 @@ export function scoopHere(e) {
 
 // What the crew moves. Each turns about its own pivot, and can be taken by its grab.
 export function controls(e, add, group, metal) {
-  const { spec, F, C, bh, Rb, cabBack, cabFront } = e, c = cabLines(e), grabs = [], moving = {};
+  const { spec, look, F, C, bh, Rb, cabBack, cabFront } = e, c = cabLines(e), grabs = [], moving = {};
   const { doorZ, doorW, doorH, glassL, glassZ, feedL, feedZ, throttleZ, hinge, reach } = c;
   const inCab = (at) => { const sh = shop(at); sh.open = 3; return sh; };
   const grab = (name, node, at, size) => {
@@ -300,12 +300,16 @@ export function controls(e, add, group, metal) {
   else if (!spec.byHand) grab("fuel", group, [cabBack + 0.02, 0, F + 0.35], [0.34, 0.8, 0.75]);
   else {
     // Some of the wood has come out at the gate, and lies ready to the hand. The matches are on the shelf at the door.
+    // Without a bunker the box in the cab has it all, and the hand goes to the top of it.
+    const box = look.woodbox, mid = box && [(box[0] + box[1]) / 2, (box[2] + box[3]) / 2];
     sh = inCab([cabBack, 0, F]);
-    for (let i = 0; i < 11; i++) { const row = i < 6 ? 0 : 1; sh.shade = 0.8 + 0.4 * Math.abs(sin(i * 37)); sh.billet([cabBack + 0.13 + 0.03 * sin(i * 5), (i - (row ? 8 : 2.5)) * 0.105, F + 0.055 + 0.093 * row], 0.44, 0.052 + 0.005 * sin(i * 11), 5 + (i % 2)); }
+    if (box) for (let i = 0; i < 4; i++) sh.billet([mid[0], box[2] + 0.1 + i * 0.13, F + 0.9 + 0.01 * (i % 2)], box[1] - box[0] - 0.05, 0.05 + 0.004 * sin(i * 11), 5 + (i % 2));
+    else     for (let i = 0; i < 11; i++) { const row = i < 6 ? 0 : 1; sh.shade = 0.8 + 0.4 * Math.abs(sin(i * 37)); sh.billet([cabBack + 0.13 + 0.03 * sin(i * 5), (i - (row ? 8 : 2.5)) * 0.105, F + 0.055 + 0.093 * row], 0.44, 0.052 + 0.005 * sin(i * 11), 5 + (i % 2)); }
     sh.shade = 1;
-    grab("fuel", put("fuel", sh), [cabBack + 0.08, 0, F + 0.35], [0.44, 0.8, 0.75]);
-    const box = [bh - 0.12, 0, doorZ - doorH - 0.045];
-    grab("match", put("match", tin(inCab(box), box)), [box[0], 0, box[2] + 0.05], [0.13, 0.14, 0.13]);
+    if (box) grab("fuel", put("fuel", sh), [mid[0], mid[1], F + 0.6], [box[1] - box[0], box[3] - box[2], 0.8]);
+    else grab("fuel", put("fuel", sh), [cabBack + 0.08, 0, F + 0.35], [0.44, 0.8, 0.75]);
+    const shelf = [bh - 0.12, 0, doorZ - doorH - 0.045];
+    grab("match", put("match", tin(inCab(shelf), shelf)), [shelf[0], 0, shelf[2] + 0.05], [0.13, 0.14, 0.13]);
   }
   grab("glass", group, [bh - 0.06, glassL, (glassZ[0] + glassZ[1]) / 2], [0.08, 0.1, 0.34]);
   grab("gauge", group, c.gauge, [0.1, 0.26, 0.26]);

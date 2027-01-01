@@ -34,7 +34,7 @@ function every(spec) {
     { id: "sand", name: "Sand lever", keys: ["G"], kind: "switch", does: "Runs sand on the rail in front of the drivers when they slip." },
     ...spec.feeds.map((f, i) => ({
       id: "feed" + i, name: f.name, keys: [f.key], kind: "switch", crew: true,
-      does: pump(f) ? "Feeds water to the boiler from the stroke of the crosshead. It does nothing while she stands." : "Feeds water to the boiler by a jet of live steam, moving or standing.",
+      does: pump(f) ? "Feeds water to the boiler as the wheels go round. It does nothing while she stands." : "Feeds water to the boiler by a jet of live steam, moving or standing.",
     })),
     { id: "blower", name: "Blower", keys: ["L"], kind: "switch", crew: true, does: "Sends a jet of steam up the stack to draw the fire while she stands." },
     { id: "damper", name: "Damper", keys: ["K"], kind: "switch", crew: true, does: "Lets air in under the grate. Shut it to hold her quiet." },
