@@ -320,7 +320,7 @@ await check("a loaded train that stops on the hill gets over it", () => {
 
 await check("the line closes on the day after the last coal", () => {
   const scene = new THREE.Scene(), town = trains(scene, place, () => null), train = town.find("bode"), { loco } = train, [x, y] = loco.line.at(loco.s - 2);
-  const others = town.list.filter((t) => t !== train);
+  const others = town.list.filter((t) => t.spec.line !== "lake"); // the Ant had gone long before
   const at = (date) => { when.set(decimal(date)); const changed = town.show(true, true); return [train.model.group.visible, train.cars.every((c) => c.visible), town.fills(x, y), Number.isFinite((town.nearest(x, y), train.far)), !train.gone, changed]; };
   assert.deepEqual(at("1877-10-18").slice(0, 5), [true, true, true, true, true]);
   assert.deepEqual(at("1878-01-29"), [true, true, true, true, true, false], "the last coal still comes");

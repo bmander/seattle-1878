@@ -170,7 +170,7 @@ export function* body(e) {
   yield;
   // --- Domes and stack. ---
   const { saddle } = look, under = saddle ? [saddle.r, saddle.z] : [e.road ? e.hull(look.dome[0]) : R, C], [domeS, domeW, domeH] = look.dome;
-  e.crown.dome = dome(b, e, domeS, domeW, domeH, look.dome_paint, ...under, !!look.tower);
+  e.crown.dome = dome(b, e, domeS, domeW, domeH, look.dome_paint, ...under, !!look.tower || look.low_dome);
   if (look.tower) {
     // A thick pipe stands on it and carries the whistle over the roof of the cab.
     const [q, high] = look.tower, z = e.crown.dome;
@@ -178,7 +178,7 @@ export function* body(e) {
     e.crown.dome = high;
   }
   if (look.sand) dome(b, e, look.sand[0], look.sand[1], look.sand[2], look.sand_paint ?? look.dome_paint, ...(saddle ? under : [R]));
-  const [kind, at, top, pipe, wide, lip, [neck, brim] = [0.47, 0.71]] = look.stack, foot = C + R + 0.02;
+  const [kind, at, top, pipe, wide, lip, [neck, brim] = [0.47, 0.71], slim] = look.stack, foot = C + R + 0.02;
   skirt(b, "black", e, at, pipe * 1.03, pipe * 1.65, foot + 0.09);
   b.turned(bogie ? "black" : "brass", [at, 0, foot + 0.07], [at, 0, foot + 0.12], [[0, pipe], [0.2, pipe + 0.02], [0.8, pipe + 0.02], [1, pipe]], 32);
   const inside = [[1, lip * 0.88], [0.93, lip * 0.76], [0.8, lip * 0.62], [0.8, 0]];
@@ -186,6 +186,9 @@ export function* body(e) {
     ? [[0, pipe], [0.84, pipe * 1.16], [0.845, wide * 0.93], [0.87, wide], [0.93, wide], [0.95, wide * 0.93], [1, wide * 0.93]]
     : kind === "balloon"
     ? [[0, pipe], [0.3, pipe], [0.33, pipe * 1.12], [0.345, pipe * 1.02], [0.44, pipe * 1.5], [0.56, wide * 0.68], [0.68, wide * 0.9], [0.76, wide * 0.985], [0.8, wide], [0.835, wide * 0.985], [0.89, wide * 0.86], [0.95, lip * 1.04], [0.97, lip * 1.07], [1, lip * 1.05]]
+    : kind === "funnel"
+    // A pipe that narrows as it rises to slim, and on it two cones that meet in a thin edge.
+    ? [[0, pipe], [neck, slim], [brim - 0.01, wide * 0.94], [brim - 0.008, wide], [brim + 0.002, wide], [brim + 0.006, wide * 0.94], [1, lip]]
     : [[0, pipe], [neck - 0.03, pipe], [neck - 0.025, pipe * 1.05], [neck, pipe * 1.05], [brim, wide * 0.985], [brim + 0.005, wide], [brim + 0.025, wide], [brim + 0.03, wide * 0.985], [0.95, lip], [0.955, lip * 1.07], [0.99, lip * 1.07], [1, lip]];
   b.turned("soot", [at, 0, foot], [at, 0, top], [...profile, ...inside], 40);
 
@@ -213,7 +216,7 @@ export function* body(e) {
     b.turned("black", [fill, 0, z + wide - 0.05], [fill, 0, z + wide + 0.2], [[0, 0.2], [0.3, 0.185], [0.35, 0.16], [0.52, 0.16], [0.54, 0.18], [0.7, 0.18], [0.8, 0.13], [1, 0.05]], 28, 3);
   }
   if (look.side) for (const side of both) {
-    const l = order(side * (R + 0.03), side * (W - 0.08)), z = [deck, deck + 0.8];
+    const l = order(side * (R + 0.03), side * (W - 0.08)), z = [deck, deck + (look.side_high ?? 0.8)];
     b.block(look.tank_paint, look.side, l, z, 0.03);
     b.block("black", [look.side[0] - 0.01, look.side[1] + 0.012], [l[0] - 0.012, l[1] + 0.012], [z[1] - 0.03, z[1] + 0.012], 0.012);
     b.turned("black", [look.side[1] - 0.28, side * (W - 0.31), z[1]], [look.side[1] - 0.28, side * (W - 0.31), z[1] + 0.09], [[0, 0.14], [0.65, 0.14], [0.67, 0.152], [0.84, 0.152], [1, 0.11]], 20, 3);
@@ -238,7 +241,12 @@ export function* body(e) {
   b.open = 3;
   b.cut("ash", "s", [r0 + 0.03, r1 - 0.03], [...arch(0.012), ...arch(0).reverse()]);
   b.open = 8;
-  for (const [s, way] of [[r0, 1], [r1, -1]]) b.cut(wood, "s", order(s + way * 0.002, s + way * 0.035), [...arch(0.014), ...arch(-0.05).reverse()], { bevel: 0.006 });
+  for (const [s, way] of [[r0, 1], [r1, -1]]) b.cut(wood, "s", order(s + way * 0.002, s + way * 0.035), [...arch(0.014), ...arch(-(look.lip ?? 0.05)).reverse()], { bevel: 0.006 });
+  if (look.vent) {
+    // A small square box on the roof, as the photograph of the Ant shows it. What it was for is not known.
+    const [s, l, half, high] = look.vent, z = e.roof(l) + 0.03;
+    b.block(wood, [s - half, s + half], [l - half, l + half], [z, z + high], 0.006).block("roof", [s - half - 0.012, s + half + 0.012], [l - half - 0.012, l + half + 0.012], [z + high, z + high + 0.016], 0.004);
+  }
   if (look.frieze) {
     // A deep board under the eaves all round. From the side it hides the little that the roof is arched.
     const z = eaves - look.frieze, out = W + e.over - 0.006;
@@ -459,7 +467,7 @@ export function trim(e) {
   }
   b.circle("worn", [stackS, 0, foot + 0.1], [0, 0, 1], pipe * 1.18, 10, 0.014, 0.8);
   // Whistle and safety valve on the crown of the dome.
-  const { whistle, valve } = fittings(e), k = bogie ? 1.35 : look.tower ? 0.78 : 1;
+  const { whistle, valve } = fittings(e), k = bogie ? 1.35 : look.tower || look.low_dome ? 0.78 : 1;
   b.rod("brass", whistle, [whistle[0], whistle[1], whistle[2] + 0.09 * k], 0.017 * k);
   b.turned("brass", [whistle[0], whistle[1], whistle[2] + 0.08 * k], [whistle[0], whistle[1], whistle[2] + 0.36 * k], [[0, 0.03 * k], [0.08, 0.044 * k], [0.16, 0.044 * k], [0.18, 0.014 * k], [0.28, 0.014 * k], [0.29, 0.04 * k], [0.88, 0.04 * k], [0.92, 0.03 * k], [0.94, 0.012], [0.97, 0.016], [1, 0]], 18);
   if (look.tower) {
@@ -523,7 +531,7 @@ export function trim(e) {
     }
   }
   if (look.side) for (const side of both) {
-    const [s0, s1] = look.side, l = side * (W - 0.08), z = [deck, deck + 0.8];
+    const [s0, s1] = look.side, l = side * (W - 0.08), z = [deck, deck + (look.side_high ?? 0.8)];
     b.moulding(look.tank_paint, "l", l, side, rect(s0 + 0.06, s1 - 0.06, z[0] + 0.08, z[1] - 0.1, 0.05), 0.024, 0.01);
     b.stripe("gold", "l", l + side * 0.003, side, rect(s0 + 0.12, s1 - 0.12, z[0] + 0.14, z[1] - 0.16, 0.035), 0.01);
     b.stripe("gold", "l", l + side * 0.003, side, rect(s0 + 0.03, s1 - 0.03, z[0] + 0.045, z[1] - 0.055, 0.03), 0.006);
@@ -651,6 +659,7 @@ function roofing(b, e) {
     const n = 14, arch = (lift) => Array.from({ length: n + 1 }, (_, i) => { const l = (W + e.over - 0.01) * (1 - (2 * i) / n); return [l, e.roof(l) + lift]; });
     b.cut("roof", "s", [s - 0.008, s + 0.008], [...arch(0.062), ...arch(0.045).reverse()]);
   }
+  if (look.vent) return;
   const m = (cabBack + cabFront) / 2 - 0.2, z = e.roof(0.3) + 0.04;
   b.block(e.wood, [m - 0.3, m + 0.3], [-0.34, 0.34], [z, z + 0.09], 0.01);
   b.block("roof", [m - 0.36, m + 0.26], [-0.39, 0.39], [z + 0.09, z + 0.115], 0.01);
