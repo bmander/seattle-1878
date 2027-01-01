@@ -1026,6 +1026,7 @@ async function init() {
       : city.inventory,
     (x, y) => terrain.height(x, y),
     (id) => later?.faces(id) ?? null,
+    (id) => later?.shape(id),
   );
   comparison = surveyUI(
     (q,fly) => {

@@ -8,7 +8,7 @@ import { surface, unpackFirst } from "../../first/surface.js";
 import { whole } from "../../spare.js";
 import { floors, standing } from "../layout.js";
 import { base } from "./base.js";
-import { measure, pack as packKnown } from "./known.js";
+import { measure, pack as packKnown, unpack as unpackKnown } from "./known.js";
 import { build, squares } from "./mesh.js";
 import { unpack } from "./pack.js";
 import { plan } from "./plan.js";
@@ -18,9 +18,9 @@ import { pack } from "./ready.js";
 const MANY = 2000;
 
 // The squares and the plan that they are made from, as the walk has them unless one asks for the
-// high grade of Mill Street.
-export function surveyed(ground) {
-  const { records, yards } = unpack(new Uint8Array(gunzipSync(ground))), { city, town } = town1878(LOWER), drawn = plan(records, base(town, city));
+// high grade of Mill Street. Measuring the old ground takes long, so give what known() has of it.
+export function surveyed(ground, measured) {
+  const { records, yards } = unpack(new Uint8Array(gunzipSync(ground))), { city, town } = town1878(LOWER), drawn = plan(records, base(town, city), measured);
   return { city, town, yards, plan: drawn, squares: [...squares(drawn, { yards }).values()] };
 }
 export function file(square, plan) {
@@ -37,6 +37,12 @@ export function* files(ground) {
 }
 // The file later/known.gz, unzipped. first is that of the first ground, buildings are all records.
 export function known(ground, first, buildings) {
-  const { city, town, yards, plan } = surveyed(ground), old = surface(unpackFirst(new Uint8Array(gunzipSync(first))));
-  return packKnown(whole(measure({ plan, yards, things: city.things, buildings, height: floors(town, standing(plan, old.height)) })));
+  const { city, yards, plan, height } = grounds(ground, first);
+  return packKnown(whole(measure({ plan, yards, things: city.things, buildings, height })));
+}
+// The same with the height of the ground under each house, as floors() in layout.js gives it. measures is the
+// file later/known.gz, where it is there already.
+export function grounds(ground, first, measures) {
+  const all = surveyed(ground, measures && unpackKnown(new Uint8Array(gunzipSync(measures))).measured), old = surface(unpackFirst(new Uint8Array(gunzipSync(first))));
+  return { ...all, height: floors(all.town, standing(all.plan, old.height)) };
 }

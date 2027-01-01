@@ -34,7 +34,7 @@ import { meshFiles, packTown } from "./src/pack.mjs";
 import { unpack as unpackTables } from "./src/tables.js";
 import { FIRST, REBUILT } from "./src/years.js";
 import { tilesFrom } from "./src/city.js";
-import { FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, HARRIS, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
+import { FAR_FILE, FIRST_FILES, GONE_FILE, LAND_FILE, LATER_FILES, MOON, HARRIS, OLD_MAPS, PICTURES, STARS, TOWN_FILES, WEATHER, gablesOf, knownFile, streetFile, streetsFrom, tileFile } from "./src/files.js";
 import { threshold } from "./src/places.js";
 import { FROM, SQUARE } from "./src/later/ground/plan.js";
 import { files as streetFiles, known } from "./src/later/ground/squares.mjs";
@@ -227,6 +227,21 @@ write(dir + LAND_FILE, first);
   copy(name, dir + "later/known.gz");
   streets.known = version;
   write(dir + "later/streets.json", JSON.stringify(streets));
+}
+
+// What the houses with a model are from afar, see src/later/rough.mjs. Kept in the same way.
+{
+  const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/rough.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
+  const key = createHash("sha256").update(text).update(ground).update(first).update(JSON.stringify(later.records));
+  for (const file of TOWN_FILES) key.update(read("public/" + file));
+  const name = "build/far/" + key.digest("hex").slice(0, 16);
+  if (!existsSync(name + ".gz")) {
+    console.log("Simplifying the landmarks for whoever is far away…");
+    mkdir("build/far", { recursive: true });
+    write(name + ".mjs", text);
+    write(name + ".gz", gzipSync((await import(pathToFileURL(name + ".mjs"))).file(later.records, ground, first, read(dir + "later/known.gz")), { level: 9 }));
+  }
+  copy(name + ".gz", dir + FAR_FILE);
 }
 
 // Which photographs show which building, for the panel of a building, which building stands at

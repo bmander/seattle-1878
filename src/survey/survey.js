@@ -132,7 +132,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     $("wipe").setAttribute("aria-pressed", split);
   }
   function trace() {
-    traced = tracer.version();
+    traced = tracer.version(subject);
     return tracer.trace(subject, q);
   }
   const setPath = (svg, lines) => { for (const path of svg.children) path.setAttribute("d", pathOf(lines, 1000)); };
@@ -269,7 +269,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   // outline of a later building that has just been cleared from the model.
   function retrace() {
     if (active) signpost();
-    if (!active || !subject || traced===tracer.version()) return;
+    if (!active || !subject || traced===tracer.version(subject)) return;
     const next = trace();
     if (!next) return;
     setOutline(next);

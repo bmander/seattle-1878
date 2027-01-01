@@ -204,13 +204,14 @@ export function silhouette(photo, faces, detail = 1000) {
 
 // Trace buildings from the resident meshes. The church towers and Mill Street
 // change with the photograph, so the faces are only kept until they do. A building of the
-// later town brings its own faces, or null as long as it is not drawn yet.
-export function outlines(meshes, inventory, ground, later = () => null) {
-  const version = () => meshes().map(({ geometry: g }) =>
-    [g.id, g.index.version, g.attributes.position.version]).join();
+// later town brings its own faces, or null as long as it is not drawn yet. `shape` is a number for how it
+// is drawn now, for from afar it is a simpler one.
+export function outlines(meshes, inventory, ground, later = () => null, shape = () => null) {
+  const version = (site) => [...meshes().map(({ geometry: g }) =>
+    [g.id, g.index.version, g.attributes.position.version]), site?.later?.id && shape(site.id)].join();
   let kept = {};
   function trace(site, photo, detail) {
-    const now = version();
+    const now = version(site);
     if (kept.site !== site || kept.now !== now)
       kept = { site, now, faces: site.later?.id ? later(site.id) : buildingFaces(site, inventory(), meshes(), ground) };
     if (!kept.faces) return (kept = {}), null;
