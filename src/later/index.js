@@ -295,7 +295,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         cell.order.ahead(first);
         continue;
       }
-      const asked = (cell.order = crew.call("later.detail", { ...order, key: cell.key, models: modelsOf(cell.members) }, { rank: first }));
+      const asked = (cell.order = crew.call("later.detail", { ...order, key: cell.key, models: modelsOf(cell.members), plain: modelsOf(cell.members.filter((e) => e.plain)) }, { rank: first }));
       asked.catch((error) => {
         if (error.name === "AbortError") throw error;
         console.error("The detail of " + cell.key, error);

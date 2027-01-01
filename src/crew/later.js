@@ -130,32 +130,33 @@ function* found(houses) {
 // The shells of some squares: for each its arrays, null where nothing is drawn, and for each of
 // its houses where its triangles are and what one bumps into. `models` are the names of the models
 // that they have. A square for which one did not come is left out, to be ordered again. Those in `last`
-// will not be, and get a plain house of its kind instead. `soon` are the models of the next order.
+// will not be, and get a plain house of its kind instead, marked as `plain`. `soon` are the models of the next order.
 export async function shells(order, shared) {
   const [houses, { fetched, shelling }] = await Promise.all([settle(order, shared), builders()]), coming = fetched(order.models);
-  fetched(order.soon ?? []);
+  fetched(order.soon);
   const missing = await coming;
   return (function* () {
     const { chunks } = yield* found(houses), made = [];
     for (const key of order.keys) {
       const { members } = chunks.get(key);
-      if (missing.size && !order.last?.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
+      if (!order.last?.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
       yield* shelling(kit, { members });
       yield;
-      made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes })) });
+      made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ r, first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: missing.has(r.model) })) });
     }
     return made;
   })();
 }
 // The detail of the houses that stand close together, for an eye that is near. A house whose model
-// does not come gets none, for its shell may be that of the model.
+// does not come gets none, for its shell is that of the model. Nor do those with a model in `plain`:
+// they have the shell of a plain house, and the model may have come since.
 export async function detail(order, shared) {
-  const [houses, { fetched, raise }] = await Promise.all([settle(order, shared), builders()]), missing = await fetched(order.models);
+  const [houses, { fetched, raise }] = await Promise.all([settle(order, shared), builders()]), bare = new Set([...await fetched(order.models), ...order.plain ?? []]);
   return (function* () {
     const { members } = (yield* found(houses)).cells.get(order.key);
     kit.sink.reset();
     for (const e of members) {
-      if (!missing.has(e.r.model)) raise(kit, e, true);
+      if (!bare.has(e.r.model)) raise(kit, e, true);
       yield;
     }
     return kit.sink.indices ? arraysOf(kit.sink) : null;

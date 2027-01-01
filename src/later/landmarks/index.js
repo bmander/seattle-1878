@@ -47,9 +47,16 @@ export const landmarkNames = () => [...(register.all?.keys() ?? [])];
 export function apart(names, load) {
   for (const name of names) (apart.all ??= new Map()).set(name, load);
 }
-// Fetches the models of these names, and those only. Gives the names of the ones that did not come.
-export async function fetched(names) {
+// Fetches the models of these names, and those only. Gives the names of the ones that did not come, or
+// not within so many milliseconds: other work of the crew waits behind this. A late one still comes,
+// and is there when it is asked for again.
+export async function fetched(names = [], patience = 30000) {
   const wanted = names.filter((name) => !landmark(name) && apart.all?.has(name)), loads = new Set(wanted.map((name) => apart.all.get(name)));
-  await Promise.all([...loads].map((load) => load().catch((error) => console.warn("A model did not come:", error.message))));
+  let timer;
+  await Promise.race([
+    Promise.all([...loads].map((load) => load().catch((error) => console.warn("A model did not come:", error.message)))),
+    new Promise((done) => (timer = setTimeout(done, patience))),
+  ]);
+  clearTimeout(timer);
   return new Set(wanted.filter((name) => !landmark(name)));
 }

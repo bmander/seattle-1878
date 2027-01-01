@@ -96,15 +96,15 @@ assert(first.find(([file]) => file === "viewer.js")[1] < 800e3, "The viewer star
   const later = (file) => [...code(file).matchAll(/\bimport\("\.\/([^"]+)"\)/g)].map(([, name]) => (name.startsWith("code/") ? name : "code/" + name));
   const list = pieces.filter((file) => code(file).includes("Two landmarks are called")), named = models().filter((file) => namesIn(file).length);
   assert(list.length === 1, "The list of the models is in one piece: " + list);
-  const own = new Map(named.map((file) => [file, later(list[0]).find((piece) => piece.replace(/^code\/(.*)-\w{8}\.js$/, "$1.js") === file)]));
-  for (const [file, piece] of own) assert(piece, file + " is a piece of its own");
-  const apart = new Set(own.values()), rest = ["viewer.js", "crew.js", ...pieces].filter((file) => !apart.has(file));
-  assert(apart.size === named.length && later(list[0]).every((file) => apart.has(file)), "Nothing else is listed with the models");
+  const own = later(list[0]), apart = new Set(own), rest = ["viewer.js", "crew.js", ...pieces].filter((file) => !apart.has(file));
+  assert.deepEqual(own.map((file) => file.replace(/^code\/(.*)-\w{8}\.js$/, "$1.js")).sort(), named, "Each file of models is a piece of its own, and nothing else is listed");
   for (const file of rest) for (const piece of asks(file)) assert(!apart.has(piece), `${file} starts without the models in ${piece}`);
   // A file of models may take another for its parts, but never the most of them.
   const along = (file, all = new Set()) => (asks(file).forEach((piece) => all.has(piece) || (all.add(piece), along(piece, all))), all);
-  for (const piece of apart) assert([...along(piece)].filter((file) => apart.has(file)).length <= 3, piece + " brings few others");
-  for (const piece of apart) assert(zipped(piece) < 80e3, `${piece} is small: ${zipped(piece)} bytes`);
+  for (const piece of apart) {
+    assert([...along(piece)].filter((file) => apart.has(file)).length <= 3, piece + " brings few others");
+    assert(zipped(piece) < 80e3, `${piece} is small: ${zipped(piece)} bytes`);
+  }
   const draws = pieces.filter((file) => /^code\/town-/.test(file) && asks(file).includes(list[0])), job = rest.filter((file) => later(file).some((piece) => draws.includes(piece)));
   assert(draws.length === 1 && job.length === 1 && /^code\/later-/.test(job[0]), "Only the job of the crew asks for what draws the houses: " + job);
   assert(![...start, ...names].some((file) => [list[0], draws[0], job[0]].includes(file) || apart.has(file)), "The page fetches nothing of it ahead");
