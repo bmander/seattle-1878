@@ -69,6 +69,7 @@ them and the ground.
 | `data/later/records/landmarks-cemeteries.json` | the graves of the Seattle Cemetery, 1864 to 1884, and the county building beside them. [seattle-cemetery.md](research/seattle-cemetery.md) says what is known and what is guessed |
 | `data/later/records/landmarks-south-seattle.json` | the sheds and the planing mill of Newell’s mill, the Bay View Brewery and the trestle of the South Canal, from photographs EK to EN and the Sanborn map of 1904 |
 | `data/later/records/landmarks-south-seattle-mill.json` | the lumber of Newell’s mill in photograph EK, and the box works, the piles and the broken wharf at Spokane Avenue in FF. [newell-mill.md](research/newell-mill.md) and [south-flats.md](research/south-flats.md) |
+| `data/later/records/landmarks-electric-light.json` | the first electric station, on Jackson Street in 1886. [electric-light.md](electric-light.md) says what is known of it |
 | `data/later/records/landmarks-docks.json` | the sheds, boathouses and floats between Marion and Columbia Street in 1885 and 1886, which no map shows |
 | `data/later/ground/<part>.json` | streets, walks, decks, piers, rails, clearings with their lives |
 | `data/later/traced/<year>.json` | footprints read off the 1888 and 1893 maps by `footprints.py` |
@@ -130,7 +131,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `floor` | elevation of the ground floor, otherwise from the ground under it |
 | `piles` | true: stands on piles over water or a gulch. A deck may have the metres between its inner rows instead of true, which are 6.4 otherwise. false on a rail: a track between the planks of a dock, without bents of its own |
 | `rails` | how a railway track passes a building: `through` it on its own level, `over` it, or `under` a part of it. `why` tells of the track. `node test/check-clearance.mjs` lets such a building stand in the way |
-| `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [telephone exchange](telephone-exchange.md), the [Hotel Denny](research/hotel-denny.md) and the [court house](research/king-county-court-house.md) |
+| `hollow` | true: its model has open doors and is drawn from outside only, because another model fills it from within. So far the [power house](power-house.md), the [first electric station](electric-light.md), the [telephone exchange](telephone-exchange.md), the [Hotel Denny](research/hotel-denny.md) and the [court house](research/king-county-court-house.md) |
 | `porch` | full, door, wrap, none. `balcony` true for an upper gallery |
 | `steps` | aside: without a porch, the steps go down beside the door and not toward the street. For a house above a cut |
 | `door` | left or right, the end of the front with the door of a dwelling, seen from the street |
@@ -142,6 +143,7 @@ Optional fields. Leave out whatever is ordinary, the generator has a default for
 | `chimneys` | number, or `[[u, v, height above the ridge], …]` |
 | `stack` | `[[u, v, wide, high above the floor, "brick" or "iron"], …]` |
 | `paint`, `trim` | white, cream, buff, grey, sage, olive, tan, brown, barn, slate, weathered, brick, pinkbrick, sandstone, granite. |
+| `wired` | the day from which its lamps are electric, one of the list in `src/later/wiring.js`. [electric-light.md](electric-light.md) says who had them |
 | `sign` | lettering read in a source |
 | `model` | name of a builder in `src/later/landmarks/`, for buildings that deserve their own |
 | `tall` | factor on all heights of the model above its floor, where a photograph gives a cornice higher or lower than the model has it |

@@ -7,7 +7,9 @@ import { light } from "../daylight.js";
 import { air } from "../horizon.js";
 import { beam, headlamp } from "../headlamp.js";
 import { ROOTS, SEA, tide, tideGLSL } from "../tide.js";
-import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, surface, windowStyle } from "./styles.js";
+import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, paint, surface, windowStyle } from "./styles.js";
+import { LIVE } from "./customers.js";
+import { MOST, PAINT, SERVICE, SURFACE } from "./wiring.js";
 
 const f = (v) => (Number.isInteger(v) ? v + "." : String(v));
 // The paints, and below them what each window is, a row for each four numbers. They lie in a texture and
@@ -48,15 +50,23 @@ attribute vec4 bays;
 attribute vec4 rest;
 attribute vec2 life;
 uniform float now;
+uniform float service[${MOST + 1}];
+uniform vec3 live[${MOST + 1}];
 varying vec3 at;
 varying vec4 wall;
 flat varying vec4 kind;
 flat varying vec4 plan;
 flat varying vec4 more;
+flat varying float power;
+flat varying vec3 grid;
 void main(){
  vec3 p=letDown(position);
  at=vec3(p.x,-p.z,p.y);
  wall=face*.01;if(wall.z<0.){wall.z=-wall.z-1.;wall.w=max(wall.w,0.);}kind=look;plan=bays;more=rest;
+ // The bits that the surface and the paint leave free tell when the electric light came, see wiring.js.
+ int surf=int(look.x+.5),tone=int(look.y+.5),began=surf/${SURFACE}+8*(tone/${PAINT});
+ kind.x=float(surf%${SURFACE});kind.y=float(tone%${PAINT});
+ power=began==0?0.:now>=service[began]?1.:.5;grid=live[began];
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  // What does not stand at the date has no place on the screen.
  if(now<life.x||now>=life.y)gl_Position=vec4(2.,2.,2.,1.);
@@ -198,6 +208,19 @@ const glazing = `
 // The light of the hour on the face at hand, see daylight.js, and the sun that reaches it.
 vec3 hour=vec3(1.);
 float sunlit=0.;
+// power is 1 when the lamps of the house are electric by now, and a half while they wait for the
+// current. A lamp of oil or gas is a small yellow flame.
+// Those of 1886 had sixteen candles each. People who had only known flames called their light a
+// clear white one, and so it is drawn, though on a photograph it would be yellow too.
+flat varying float power;
+#define current step(.75,power)
+const vec3 CLEAR=vec3(1.62,1.28,.86);
+// What the station sends just now, see customers.js: how bright a lamp is against what it should be, the
+// share of them that is whole, and the share of the people who have lit a flame since the current failed.
+flat varying vec3 grid;
+#define dead step(grid.x,.02)
+// A thread of carbon that gets too little turns red before it goes dark.
+vec3 carbon(float b){float c=min(1.,b);return CLEAR*b*vec3(1.,mix(.3,1.,pow(c,.45)),mix(.05,1.,pow(c,.7)));}
 // Old sash glass and the light behind it, after the windows of the town.
 vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  vec3 ray=reflect(-V,n);
@@ -212,6 +235,11 @@ vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
   // Late at night most of the rooms go dark, one after another.
   if(fract(phase*17.3)*.98>awake)lit=0.;
  }
+ float on=current;
+ if(on>.5){
+  if(dead>.5){on=0.;if(fract(phase*29.7)>=grid.z)lit=0.;}
+  else if(fract(phase*53.1)>grid.y)lit=0.;
+ }
  if(lit<.5){
   // Curtains and blinds show a little even in a dark room.
   float blind=smoothstep(.02,.05,uv.y-(.5+.62*fract(phase*7.3)));
@@ -225,8 +253,10 @@ vec3 glass(vec2 uv,vec3 n,vec3 V,float phase,float lit,float shop,float sharp){
  vec2 off=uv-vec2(.3+phase*.42,mix(.41+.23*phase,.8,shop));
  float bulb=1./(1.+dot(off,off)*12.);
  vec3 amber=mix(vec3(.208,.066,.019),vec3(.95,.581,.21),bulb);
+ // It reaches the corners of the room, and one lamp is like the other.
+ if(on>.5)amber=carbon(grid.x)*mix(.36,1.,bulb);
  amber*=mix(1.,mix(.75,fold*.53,sharp),curtain)*shade;
- return col+amber*(.44+.86*phase)*(.86+.2*noise(uv*vec2(5.,3.)+phase*5.))*lampLight;
+ return col+amber*mix(.44+.86*phase,.92+.16*phase,on)*(.86+.2*noise(uv*vec2(5.,3.)+phase*5.))*lampLight;
 }
 // Sash bars: across and up are the panes of one sash.
 float bars(vec2 p,float a,float h,vec2 panes,vec2 fw){
@@ -335,7 +365,18 @@ void main(){
   paint=mix(paint*(.88+.2*noise(at.xy*3.+at.z)),trim,smoothstep(.36,.62,ink));
  }else if(s==${S("lamp")}){
   // An open fire is as bright by day.
-  solid=0.;extra=paint.r>paint.g*2.5?vec3(1.7,.72,.17)*(.55+.45*noise(q*23.)):vec3(2.,1.58,.69)*.75*max(.12,lampLight);
+  solid=0.;extra=paint.r>paint.g*2.5?vec3(1.7,.72,.17)*(.55+.45*noise(q*23.)):power>.25&&power<.75?vec3(.02,.02,.018):(current>.5?carbon(grid.x)*1.5+vec3(.02)*dead:vec3(2.,1.58,.69)*.75)*max(.12,lampLight);
+ }else if(s==${S("lamplit")}){
+  // Indoors, by the lamps of the house.
+  paint*=.86+.24*noise(q*vec2(2.7,1.9)+seed);
+  if(int(kind.y+.5)==${paint("plank")}){
+   // Boards, each of its own tone, with a dark joint between them.
+   float board=q.x*4.6,fine=1.-smoothstep(.2,.7,fwidth(board));
+   paint*=mix(1.,(.84+.3*hash(vec2(floor(board),seed)))*(1.-.6*smoothstep(.45,.49,abs(fract(board)-.5))),fine);
+  }
+  float up=.62+.38*abs(n.z);
+  // One lantern, until the current comes.
+  extra=paint*up*(current*(1.-dead)>.5?carbon(grid.x)*.55:vec3(.13,.062,.02))*lampLight;
  }else if(s==${S("glass")}){
   // A plain pane, or a whole glazed wall with bars. The share of lit rooms counts.
   float bay=max(plan.x,1.),row=max(plan.y,1.);
@@ -476,7 +517,7 @@ void main(){
     float m=max(1.,floor(W/${f(SHOP)}+.5)),c=W/m,j=min(m-1.,floor(q.x/c)),x=q.x-(j+.5)*c;
     float half1=.5*c-.13,top=G-.62,bar=top-min(.75,.24*G);
     bool way=mark<15&&(int(j+.5)==mark||(m>4.5&&int(mod(j-float(mark)+9.,3.)+.5)==0));
-    float phase=hash(vec2(seed+j*3.,11.)),lit=step(hash(vec2(seed*3.+1.,5.)),min(1.,more.w/150.));
+    float phase=hash(vec2(seed+j*3.,11.)),lit=step(hash(vec2(seed*3.+1.,5.)),min(1.,more.w/150.+.3*current));
     vec3 t=vec3(-n.y,n.x,0.);
     vec2 slip=vec2(dot(V,t),V.z)/max(.12,dot(V,n));
     // The glass beside a door slants back to it, 1.25 m deep.
@@ -534,7 +575,8 @@ void main(){
     float lines=1.-smoothstep(.45,1.3,max(fw.x/cell,fw.y/room)*2.2);
     float phase=hash(vec2(seed+floor(phaseId*.5)*1.7,phaseId*.37+4.8));
     float chance=hash(vec2(phaseId*3.1+seed*1.3,seed*.7+floor(phaseId*.21)));
-    float share=more.w/255.,lit=step(chance,door||wagon?share*.4:arcade?min(1.,share*1.4):share);
+     // At a flat rate by the month nobody saved on lamps.
+     float share=more.w>.5?min(1.,more.w/255.+.25*current):0.,lit=step(chance,door||wagon?share*.4:arcade?min(1.,share*1.4):share);
     bool dark=hash(vec2(house,2.6))<.45||C.w>5.5;
     vec3 sash=dark?mix(vec3(.022,.03,.022),vec3(.1,.022,.018),step(.75,hash(vec2(house,9.)))):trim*.86;
     // Hoods and rings first, then the hole in the wall.
@@ -657,7 +699,7 @@ void main(){
      solid=1.-hole*open;extra=pane*hole*open;
     }
     if(lines<1.&&!gable&&!door&&!wagon&&!arcade&&cover>0.){
-     vec3 mean=mix(vec3(.007,.01,.017)*hour,vec3(.3,.14,.05),share*lampLight*awake*.75);
+     vec3 mean=mix(vec3(.007,.01,.017)*hour,mix(vec3(.3,.14,.05),mix(carbon(grid.x)*.5*grid.y,vec3(.3,.14,.05)*grid.z,dead),current),share*lampLight*awake*.75);
      paint=mix(mix(own*weather*.93,trim*.9,B.z>0.?.55*cover:.1),paint,lines);
      solid=mix(1.-.8*cover,solid,lines);extra=mix(mean*.8*cover,extra,lines);
     }
@@ -732,6 +774,8 @@ export function facade(uniforms = {}, screens = true) {
       visibility: { value: 0 },
       glyphs: { value: null },
       vocabulary: { value: vocabulary },
+      service: { value: SERVICE },
+      live: { value: LIVE },
       seaPass: { value: 0 },
       ...tide,
       ...headlamp,

@@ -9,7 +9,7 @@ import { M, SQUARE, between, drape, grid, middle, stilted, FROM } from "./plan.j
 
 const { min, max, abs, hypot, floor, ceil, round, PI, cos, sin } = Math;
 // Paints of timbers and posts.
-export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12, stone: 13, hedge: 14 };
+export const P = { wood: 0, pile: 1, iron: 2, pole: 3, tie: 4, rail: 5, lamp: 6, glass: 7, white: 8, fence: 9, stump: 10, steel: 11, bark: 12, stone: 13, hedge: 14, bulb: 15 };
 // Heights of the fences by their kind, see pack.js. The shader has them too.
 export const FENCES = { 2: 1.02, 3: 1.55, 4: 1.4, 5: 2.3, 6: 1.35, 7: 1.65, 8: 1.02, 9: 2.8 };
 const chance = (a, b, c = 0) => {
@@ -94,7 +94,10 @@ export function yearsOf({ zones, tracks, walls, fences, poles, lamps, yards }) {
 }
 
 // Poles of the telegraph and the telephone from 1883, of the electric light from 1886,
-// at the kerbs of the streets with shops, and those that the records have.
+// at the kerbs of the streets with shops, and those that the records have. The wires of the first
+// electric station went only along the streets whose record has a `current`. The other streets got
+// theirs from its rivals, whose franchise is of June 1886. LIGHT, half a year later, is a guess.
+const LIGHT = 1886.9;
 function* poles(plan) {
   const out = [];
   // Room for the cars of a railway, and for the pole.
@@ -104,7 +107,7 @@ function* poles(plan) {
     steam.add([p, q, start, end], [min(p[0], q[0]) - 2, min(p[1], q[1]) - 2, max(p[0], q[0]) + 2, max(p[1], q[1]) + 2]);
   });
   const clear = (x, y, start, end) => !steam.at(x, y).some(([p, q, from, to]) => from < end && to > start && gap(x, y, p, q) < 1.95);
-  const row = (way, side, gap, first, since, end, arms, kind, trade) => {
+  const row = (way, side, gap, first, since, end, arms, kind, trade, current) => {
     const n = floor((way.length - 6) / gap);
     if (n < 1) return;
     const rest = (way.length - n * gap) / 2;
@@ -113,7 +116,7 @@ function* poles(plan) {
       const s = rest + k * gap;
       const [x, y, u, v] = way.at(s);
       let a = x - v * side, b = y + u * side;
-      const shops = trade ? busy(trade, s) : way.start, start = max(way.start, since, way.record.wires ?? 0, shops ?? Infinity);
+      const own = current && s < (current.to ?? Infinity), shops = trade ? busy(trade, s) : way.start, start = max(way.start, own ? current.poles : since, way.record.wires ?? 0, shops ?? Infinity);
       if (!(start < end)) continue;
       // Where a railway crosses, a pole stands a few steps farther along the kerb.
       const step = clear(a, b, start, end) ? 0 : [2.5, -2.5, 5, -5, 8, -8].find((o) => clear(a + u * o, b + v * o, start, end));
@@ -122,6 +125,7 @@ function* poles(plan) {
       const found = plan.top(a, b, max(start, FROM) + 0.01);
       if (kind !== "own" && found?.zone.kind !== "walk") continue;
       const pole = { x: a, y: b, u, v, z: found?.z ?? plan.ground.bottom(a, b), start, end, arms, first, kind, high: kind === "trolley" ? 6.6 : 11 + 2.2 * chance(a, b), last };
+      if (own && k % current.every === 0) pole.bulb = max(start, current.lamps);
       if (last && hypot(last.x - a, last.y - b) > gap * 1.7) pole.last = null;
       last = pole;
       out.push(pole);
@@ -134,7 +138,7 @@ function* poles(plan) {
     const wired = min(way.end, way.record.unwired ?? Infinity);
     const kerb = (side) => (side > 0 ? way.half - way.walks[0] + 0.4 : -(way.half - way.walks[1] + 0.4));
     if (way.walks[0]) row(way, kerb(1), 38, 1883, 1883.4, wired, 5, "wire", trade);
-    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, 1886.22, wired, 3, "light", trade);
+    if (way.walks[1] && way.half > 8) row(way, kerb(-1), 34, 1886, LIGHT, wired, 3, "light", trade, way.record.current);
   }
   for (const way of plan.others) if (way.record.high) {
     // Poles that a photograph shows, one at each point of the line, each with its height.
@@ -730,6 +734,15 @@ export function* steps(square, plan, note) {
     const { x, y, u, v, z, start, end, arms, high: tall } = pole;
     if (!(end > start)) continue;
     post(x, y, z - 1.2, z + tall, 0.15, P.pole, start, end);
+    if (pole.bulb < end) {
+      // A lamp of the first electric street lights: a bare bulb under a shade, on an arm over the street.
+      const from = pole.bulb, q = (out, h) => [x - v * out, y + u * out, z + h], h = 4.9;
+      beam(q(0, h + 0.3), q(1.5, h + 0.3), 0.05, 0.05, P.iron, from, end, "mid");
+      beam(q(0, h - 0.5), q(0.8, h + 0.28), 0.035, 0.035, P.iron, from, end);
+      post(...q(1.5, 0).slice(0, 2), z + h + 0.16, z + h + 0.22, 0.27, P.white, from, end, "near");
+      post(...q(1.5, 0).slice(0, 2), z + h + 0.2, z + h + 0.3, 0.05, P.iron, from, end, "near");
+      post(...q(1.5, 0).slice(0, 2), z + h - 0.06, z + h + 0.16, 0.09, P.bulb, from, end);
+    }
     for (let i = 0; i < arms; i++) {
       const since = max(start, pole.first + 1.3 * i), h = armAt(pole, i), w = 1.35;
       if (since >= end) break;

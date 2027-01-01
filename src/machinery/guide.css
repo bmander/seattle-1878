@@ -151,6 +151,15 @@ main:has(#guide:not([hidden])) #aboard {
     transform: none;
   }
 }
+/* On foot the ruler with the years is there as well, and makes room for the card. */
+@media (min-width: 861px) and (max-width: 1640px) {
+  main:not(.aboard):has(#guide:not([hidden]) .step:not([hidden])) footer {
+    left: 384px;
+    right: 24px;
+    width: auto;
+    transform: none;
+  }
+}
 .photo #guide,
 .photo #guideEdge {
   display: none;
