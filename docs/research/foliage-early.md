@@ -25,8 +25,8 @@ against the picture. The last column names the records.
 | BI | 1869.5 | Denny Hill under dense forest, a lone fir on the bank at Spring Street | WA0038, edge of the hill |
 | BJ | 1869.5 | The firs of AZ from another side | WA0032 to WA0034 |
 | BA | 1872.0 | Fewer firs south of the university, the fir on the bank | WA0033, WA0038 |
-| AD | 1872.3 | Nothing grows. It looks past the place of the bare tree of AH | end of WA0047 |
-| AJ | 1872.5 | Nothing grows | end of WA0047 |
+| AD | 1872.05 | Nothing grows. It looks past the place of the bare tree of AH | end of WA0047 |
+| AJ | 1872.05 | Nothing grows | end of WA0047 |
 | P | 1872.5 | Brush and firs on the hill, crowns behind the Occidental that no foot fixes | nothing to record |
 | X | 1872.5 | The slope below the university is open grass. Forest behind the campus, burnt trunks, yards at Pike | WA0001, WA0002, WA0004 to WA0006, WA0016, WA0017, WA0034, WA0036 |
 | BP | 1872.7 | The southern half of the same view: gardens on Second, a cottage garden | WA0006 to WA0011, WA0016 |
