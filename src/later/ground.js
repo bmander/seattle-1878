@@ -23,9 +23,11 @@ import { FROM, planning, SQUARE } from "./ground/plan.js";
 import { crossing } from "./ground/names.js";
 import { dayOf } from "./ground/compact.js";
 import { living } from "./ground/living.js";
+import { P } from "./ground/mesh.js";
 import { materials } from "./ground/shader.js";
 import { walk } from "./ground/walk.js";
 import { drawable, spare, whole } from "../spare.js";
+import { hang, kindleLamps, unhang } from "../streetLight.js";
 import { spent } from "../passing.js";
 import { begin, clear, prepare } from "./begin.js";
 import { glance } from "./glance.js";
@@ -158,6 +160,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       instances("timber", unit, made.beams[where], names, sizes, looks.timber, square, sphere, reach);
       instances("posts", round, made.posts[where], names, sizes, looks.timber, square, sphere, posts);
     }
+    for (const where of ["near", "mid"]) hang(square, made.posts[where], P.bulb);
     instances("leaves", card, made.leaves, ["root", "sort", "life"], [4, 2, 2], looks.leaves, square, sphere, MID);
     if (made.wires.count) {
       const g = new T.BufferGeometry();
@@ -175,6 +178,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
       // The model of a timber is shared.
       m.geometry.dispose();
     }
+    unhang(square);
     group.remove(square.group);
     square.group = square.faces = square.index = null;
     patch(square.i, square.j, false);
@@ -194,6 +198,7 @@ export async function createGround({ viewer, city, terrain, when, invalidate, re
   function update() {
     clearing.today.value = when.now;
     const eye = viewer.camera.position, x = eye.x, y = -eye.z;
+    kindleLamps(when.now, eye);
     view.from(viewer.camera);
     wanted = [];
     for (const square of all) {

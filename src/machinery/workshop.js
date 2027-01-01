@@ -1,5 +1,6 @@
 import * as T from "three";
 import { beam, headlamp } from "../headlamp.js";
+import { streetGLSL, streetLight } from "../streetLight.js";
 import { light } from "../daylight.js";
 import { dusk } from "../horizon.js";
 import { noise } from "../smoke.js";
@@ -547,6 +548,7 @@ uniform vec3 lamp,fire;
 uniform float lampPower,firePower,flicker;
 ${beam}
 ${dusk}
+${streetGLSL}
 vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec3 v=normalize(cameraPosition-at);
  float edge=pow(1.-clamp(dot(n,v),0.,1.),3.);
@@ -559,6 +561,7 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
  vec3 b=fire-at;float e=dot(b,b);b/=sqrt(e);
  float h=firePower/(.1+e);
  col+=vec3(1.,.33,.07)*h*(paint.rgb*max(0.,dot(n,b)*.8+.2)+paint.a*.35*pow(max(0.,dot(normalize(b+v),n)),18.));
+ col+=paint.rgb*streetLight(at,n);
  if(headlight.w>0.)col+=beam(at,n)*(paint.rgb+paint.a*.35*pow(max(0.,dot(normalize(normalize(headlight.xyz-at)+v),n)),24.));
  return col;
 }
@@ -577,7 +580,7 @@ export function engineMaterial(uniforms, map = null, inside = 1, glass = false, 
     defines: { ...(glass ? { GLASS: 1 } : map && { DRAWN: 1 }), ...(lighting !== lantern && { MILL: 1 }) },
     // The alpha of the picture belongs to what stands behind the glass.
     ...(glass && { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }),
-    uniforms: { ...uniforms, ...headlamp, ...light, palette: { value: palette }, lift: uniforms.lift ?? { value: 0 }, drawn: { value: map }, inside: { value: inside } },
+    uniforms: { ...uniforms, ...headlamp, ...streetLight, ...light, palette: { value: palette }, lift: uniforms.lift ?? { value: 0 }, drawn: { value: map }, inside: { value: inside } },
     vertexShader: `${common}
 #if defined(DRAWN)||defined(GLASS)
 varying vec2 st;
