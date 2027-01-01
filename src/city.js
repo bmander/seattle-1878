@@ -434,6 +434,9 @@ export function extend(terrain, info, phase=0) {
   }
   // The coal wharf at Pike, as in coal_wharf.py, and the landing on Lake Union, as in bay.py.
   const coalWharf = (x, y) => onDeck(info.pike, x, y);
+  // Its planks begin on the fill of Front, some way inside the grid of the town. Their end is askew.
+  const coalHead = info.pike[0][0] + 1;
+  const coalTrack = (x, y) => x < coalHead && y > 265 && y < 345 && wharf("pike") ? coalWharf(x, y) : null;
   function onDeck(runs, x, y) {
     for (const [a, b, z, c, d, w, right, left] of runs) {
       const span = Math.hypot(c - a, d - b), dx = (c - a) / span, dy = (d - b) / span;
@@ -462,10 +465,8 @@ export function extend(terrain, info, phase=0) {
   function ground(x, y) {
     const planked = bridge(x, y);
     if (planked !== null) return planked;
-    if (x < -325 && y > 265 && y < 345) {
-      const deck = coalWharf(x, y);
-      if (deck !== null && wharf("pike")) return deck;
-    }
+    const coal = coalTrack(x, y);
+    if (coal !== null) return coal;
     if (x > 680 && y > 1680) {
       const deck = onDeck(info.pier, x, y);
       if (deck !== null && lives.alive(lives.number("rails:lake"))) return deck;
@@ -827,5 +828,5 @@ export function extend(terrain, info, phase=0) {
     }
     return true;
   }
-  return { height, valid, bay, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf, peninsula };
+  return { height, valid, bay, clear, built, vehicles: (x, y) => !!terrain.vehicles?.(x, y), local, onPier, millFloor, nearCreek, inGulch, outland, planks, coalWharf, coalTrack, peninsula };
 }
