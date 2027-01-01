@@ -13,6 +13,7 @@ import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
 import { packLife } from "../src/later/days.js";
 import { packYear } from "../src/later/ground/compact.js";
 import { landmark, landmarkNames, landmarksTwice } from "../src/later/landmarks/index.js";
+import { until } from "../src/spare.js";
 import "./kit/page.mjs";
 
 for (const file of models()) await import("../src/later/landmarks/" + file);
@@ -206,10 +207,7 @@ function closed(r, list, e, name) {
   }
   // Far houses are rough, and real near by or in a glass. Away again they are as before.
   {
-    const rough = sum(whole), full = async (what) => {
-      for (let i = 0; i < 400 && !what(); i++) await new Promise((done) => setTimeout(done, 5));
-      return what();
-    };
+    const rough = sum(whole), full = async (what) => (await until(what, 4000), what());
     move(1891);
     const go = (y, more = {}, pose = {}) => {
       Object.assign(camera, { zoom: 1, fov: 57, ...more }), camera.position.set(40, 2, -y), camera.lookAt(40, 2, -y - 1000 * Math.sign(-y)), camera.updateProjectionMatrix();

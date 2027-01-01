@@ -5,7 +5,8 @@
 // hotel, the large faces of the model itself do. A few, such as a pond full of logs, have nothing but thin
 // parts, and keep their model. npm run build finds out which, see rough.mjs, and
 // writes them to later/far.gz, with the chimneys of all models and with what one bumps into.
-import { headOf, joined } from "../repack.js";
+import { pack as packTables, unpack as unpackTables } from "../tables.js";
+import { CORNER } from "./build.js";
 import { SURFACES } from "./styles.js";
 import { raise, settle } from "./town.js";
 import { PAINT, SURFACE, packService } from "./wiring.js";
@@ -15,45 +16,50 @@ import { PAINT, SURFACE, packService } from "./wiring.js";
 export const THIN = [1.3, 0.6];
 const LOW = 200, WIDE = 2 ** 17; // The corners lie on a lattice of 10 cm, this many metres around the middle.
 
-// Takes what is thin out of a sink, from the corner v0 and the place i0 of the index on.
+const middle = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c)), parts = Object.entries(CORNER).map(([name, [, size]]) => [name, size]);
+
+// Takes what is thin out of a sink, from the corner v0 and the place i0 of the index on. Every house goes
+// through it, so it makes no lists for its corners and triangles.
 export function thin(sink, v0, i0, [size, edge] = THIN) {
-  const { position: p, index } = sink, n = sink.count - v0, root = new Int32Array(n).map((_, i) => i), at = new Map();
+  const { position: p, index } = sink, n = sink.count - v0, root = new Int32Array(n), at = new Map();
   const find = (i) => {
     while (root[i] !== i) i = root[i] = root[root[i]];
     return i;
   };
   // A part is what hangs together by its corners.
-  for (let i = 0; i < n; i++) {
-    const [x, z, y] = [0, 1, 2].map((k) => Math.round(p[3 * (v0 + i) + k] * 10)), key = ((x + WIDE / 2) * 4096 * WIDE + (y + WIDE / 2) * 4096) + z + LOW * 10, first = at.get(key);
-    if (first === undefined) at.set(key, i);
-    else root[find(i)] = find(first);
+  for (let i = 0, k = 3 * v0; i < n; i++, k += 3) {
+    const x = Math.round(p[k] * 10), z = Math.round(p[k + 1] * 10), y = Math.round(p[k + 2] * 10), key = ((x + WIDE / 2) * 4096 * WIDE + (y + WIDE / 2) * 4096) + z + LOW * 10, first = at.get(key);
+    if (first === undefined) at.set(key, i), (root[i] = i);
+    else root[i] = find(first);
   }
   for (let i = i0; i < sink.indices; i += 3) {
     const a = find(index[i] - v0);
     root[find(index[i + 1] - v0)] = a;
     root[find(index[i + 2] - v0)] = a;
   }
-  const box = new Float32Array(6 * n).fill(-Infinity), own = new Int32Array(n).fill(-1), corner = (i, k) => p[3 * index[i] + k];
-  for (let i = 0; i < n; i++) for (let k = 0, r = 6 * find(i); k < 3; k++) {
+  const box = new Float32Array(6 * n).fill(-Infinity), own = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) for (let k = 0, r = 6 * find(i); k < 3; k++, r++) {
     const v = p[3 * (v0 + i) + k];
-    box[r + k] = Math.max(box[r + k], v), box[r + 3 + k] = Math.max(box[r + 3 + k], -v);
+    if (v > box[r]) box[r] = v;
+    if (-v > box[r + 3]) box[r + 3] = -v;
   }
   let to = i0, count = v0;
   for (let i = i0; i < sink.indices; i += 3) {
-    const r = 6 * find(index[i] - v0), [, middle] = [0, 1, 2].map((k) => box[r + k] + box[r + 3 + k]).sort((a, b) => a - b);
-    if (middle < size) continue;
-    const [a, b, c, d, e, f] = [0, 1, 2].flatMap((k) => [corner(i + 1, k) - corner(i, k), corner(i + 2, k) - corner(i, k)]);
+    const r = 6 * find(index[i] - v0);
+    if (middle(box[r] + box[r + 3], box[r + 1] + box[r + 4], box[r + 2] + box[r + 5]) < size) continue;
+    const A = 3 * index[i], B = 3 * index[i + 1], C = 3 * index[i + 2];
+    const a = p[B] - p[A], c = p[B + 1] - p[A + 1], e = p[B + 2] - p[A + 2], b = p[C] - p[A], d = p[C + 1] - p[A + 1], f = p[C + 2] - p[A + 2];
     const area = Math.hypot(c * f - e * d, e * b - a * f, a * d - c * b), long = Math.max(Math.hypot(a, c, e), Math.hypot(b, d, f), Math.hypot(a - b, c - d, e - f));
     if (area < edge * long) continue;
-    for (let k = 0; k < 3; k++) index[to + k] = index[i + k];
+    index[to] = index[i], index[to + 1] = index[i + 1], index[to + 2] = index[i + 2];
     to += 3;
   }
   // The corners that are left move up. None moves over one that is still to come.
   for (let i = i0; i < to; i++) own[index[i] - v0] = 0;
-  for (let i = 0; i < n; i++) if (!own[i]) {
-    const from = v0 + i;
-    for (const [name, k] of [["position", 3], ["face", 4], ["look", 1], ["bays", 1], ["rest", 1], ["life", 1]]) sink[name].copyWithin(k * count, k * from, k * (from + 1));
-    own[i] = count++;
+  for (let i = 0; i < n; i++) if (!own[i]) own[i] = count++;
+  for (const [name, size] of parts) {
+    const list = sink[name];
+    for (let i = 0; i < n; i++) if (own[i] >= 0 && own[i] < v0 + i) for (let k = 0; k < size; k++) list[size * own[i] + k] = list[size * (v0 + i) + k];
   }
   for (let i = i0; i < to; i++) index[i] = own[index[i] - v0];
   sink.count = count, sink.indices = to;
@@ -74,7 +80,7 @@ export const common = (look) => (look & ~OWN) >>> 0;
 // The plain house of a record, in the paint of its model.
 export function plain(kit, e, paints) {
   const { sink } = kit, v0 = sink.count;
-  raise(kit, e, false, true);
+  raise(kit, { ...e, r: { ...e.r, model: undefined } }, false);
   if (paints) for (let i = v0; i < sink.count; i++) {
     const kind = kindOf(sink.look[i]), paint = paints[kind] ?? null;
     if (paint !== null) sink.look[i] = ((sink.look[i] & ~masks[kind]) | paint) >>> 0;
@@ -103,67 +109,45 @@ export function stand(kit, e, far) {
     for (const i of shape.index) sink.index[sink.indices++] = v0 + i;
     sink.count += n;
   }
-  const { x, y } = e.q;
-  return known ? { solids: known.solids, smokes: known.smokes.map(([a, b, z, ...rest]) => [x + a, y + b, e.floor + z, ...rest]) } : { solids: kit.solids, smokes: kit.smokes };
+  if (known) kit.solids = known.solids, kit.smokes = known.smokes.map(([x, y, z, ...rest]) => [e.q.x + x, e.q.y + y, e.floor + z, ...rest]);
 }
 
-// The file: a line of JSON, then all numbers of one kind together, first their low bytes. `houses` has
-// { id, wall, roof, solids, smokes, shape, model } for each record with a model. `model` is the name of one
-// that is drawn from afar as well, and then there is no shape. A part of a shape that stands for
-// other years than the house has its own `life`, and the others have 0.
-const LISTS = ["x", "z", "y", "s", "t", "wide", "high", "skin", "back"];
-export function pack(houses) {
-  const lists = Object.fromEntries(LISTS.map((name) => [name, []])), skins = new Map();
-  const head = houses.map(({ id, wall, roof, solids, smokes, shape, model }) => {
-    if (!shape) return [id, wall, roof, solids, smokes, ...(model ? [0, 0, model] : [])];
-    shape.look.forEach((look, i) => {
-      // Each corner says what it differs from the one before, and each place of the index how long ago its corner was new.
-      ["x", "z", "y"].forEach((name, k) => lists[name].push(shape.spot[3 * i + k] - (i && shape.spot[3 * (i - 1) + k])));
-      ["s", "t", "wide", "high"].forEach((name, k) => lists[name].push(shape.face[4 * i + k]));
+// The file, packed as in tables.js. `houses` has { id, wall, roof, solids, smokes, shape, model } for each
+// record with a model. `model` is the name of one that is drawn from afar as well, and then there is no
+// shape. A part of a shape that stands for other years than the house has its own `life`, and the others have 0.
+const PLACE = ["x", "z", "y"], FACE = ["s", "t", "wide", "high"];
+// size as in tables.js.
+export function pack(houses, size) {
+  const lists = Object.fromEntries([...PLACE, ...FACE, "skin", "back"].map((name) => [name, []])), skins = new Map();
+  const rows = houses.map(({ id, wall, roof, solids, smokes, shape, model }) => {
+    shape?.look.forEach((look, i) => {
+      PLACE.forEach((name, k) => lists[name].push(shape.spot[3 * i + k]));
+      FACE.forEach((name, k) => lists[name].push(shape.face[4 * i + k]));
       const skin = [look, shape.bays[i], shape.rest[i], shape.life[i]].join();
       if (!skins.has(skin)) skins.set(skin, skins.size);
       lists.skin.push(skins.get(skin));
     });
+    // Each place of the index says how long ago its corner was new, and a new one 0.
     let most = -1;
-    for (const i of shape.index) lists.back.push(i > most ? 0 : most - i + 1), (most = Math.max(most, i));
-    return [id, wall, roof, solids, smokes, shape.look.length, shape.index.length];
+    for (const i of shape?.index ?? []) lists.back.push(i > most ? 0 : most - i + 1), (most = Math.max(most, i));
+    return [id, wall, roof, solids, smokes, shape?.look.length ?? null, shape?.index.length ?? null, model];
   });
-  const parts = LISTS.map((name) => {
-    const list = Int16Array.from(lists[name]), n = list.length, out = new Uint8Array(2 * n);
-    if (list.some((v, i) => v !== lists[name][i])) throw Error("Too large a number for far.gz: " + name);
-    for (let i = 0; i < n; i++) out[i] = list[i] & 255, out[n + i] = list[i] >> 8;
-    return out;
-  });
-  return joined({ houses: head, skins: [...skins.keys()].map((text) => text.split(",").map(Number)) }, parts);
+  return packTables({ houses: rows, skins: [...skins.keys()].map((text) => text.split(",").map(Number)), ...lists }, size);
 }
 export function unpack(data) {
-  const { houses, skins } = headOf(data), corners = houses.reduce((sum, h) => sum + (h[5] ?? 0), 0), places = houses.reduce((sum, h) => sum + (h[6] ?? 0), 0), lists = {};
-  let at = data.indexOf(10) + 1;
-  for (const name of LISTS) {
-    const n = name === "back" ? places : corners;
-    if (at + 2 * n > data.length) throw Error("Incomplete shapes of the far houses");
-    const from = at;
-    lists[name] = Int16Array.from({ length: n }, (_, i) => data[from + i] | (data[from + n + i] << 8));
-    at += 2 * n;
-  }
-  const far = new Map();
+  const { houses, skins, skin, back, ...lists } = unpackTables(data), far = new Map();
   let v = 0, p = 0;
   for (const [id, wall, roof, solids, smokes, n, m, model] of houses) {
-    const house = { wall, roof, solids, smokes, shape: null, model: model ?? null };
+    const house = { wall, roof, solids, smokes, shape: null, model };
     far.set(id, house);
-    if (n === undefined || model) continue;
-    const shape = (house.shape = { spot: new Int16Array(3 * n), face: new Int16Array(4 * n), look: new Uint32Array(n), bays: new Uint32Array(n), rest: new Uint32Array(n), life: new Uint32Array(n), index: new Uint16Array(m) }), last = [0, 0, 0];
+    if (n === null) continue;
+    const shape = (house.shape = { spot: new Int16Array(3 * n), face: new Int16Array(4 * n), look: new Uint32Array(n), bays: new Uint32Array(n), rest: new Uint32Array(n), life: new Uint32Array(n), index: new Uint16Array(m) });
     for (let i = 0; i < n; i++, v++) {
-      ["x", "z", "y"].forEach((name, k) => (shape.spot[3 * i + k] = last[k] += lists[name][v]));
-      ["s", "t", "wide", "high"].forEach((name, k) => (shape.face[4 * i + k] = lists[name][v]));
-      [shape.look[i], shape.bays[i], shape.rest[i], shape.life[i]] = skins[lists.skin[v]];
+      PLACE.forEach((name, k) => (shape.spot[3 * i + k] = lists[name][v]));
+      FACE.forEach((name, k) => (shape.face[4 * i + k] = lists[name][v]));
+      [shape.look[i], shape.bays[i], shape.rest[i], shape.life[i]] = skins[skin[v]];
     }
-    for (let i = 0, most = -1; i < m; i++, p++) {
-      // A new corner is the next one, and has nothing.
-      const back = lists.back[p];
-      if (back < 0) throw Error("A corner that is not there yet");
-      shape.index[i] = back ? most - back + 1 : (most += 1);
-    }
+    for (let i = 0, most = -1; i < m; i++, p++) shape.index[i] = back[p] ? most - back[p] + 1 : (most += 1);
   }
   return far;
 }

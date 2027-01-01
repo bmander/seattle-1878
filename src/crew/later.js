@@ -55,7 +55,10 @@ const builders = () => once("builders", async () => {
   return { ...town, ...rough };
 });
 // What the houses with a model are from afar.
-const far = (shared) => once("far", async () => (await builders()).unpack(await file(FAR_FILE, had(shared))));
+const far = (shared) => once("far", async () => {
+  const [{ unpack }, data] = await Promise.all([builders(), file(FAR_FILE, had(shared))]);
+  return unpack(data);
+});
 const town1878 = (phase, files) => once("town " + phase, async () => {
   const [grounds, index, hill, shore, flats, point, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
   return { ...townFrom({ grounds, index, hill, shore, flats, point }, phase), first: surface(unpackFirst(first)).height };
@@ -144,8 +147,7 @@ function* drawn(houses, { keys, last = [] }, missing, shelling, draw) {
   }
   return made;
 }
-// Both take an order { keys, last, models, soon }. `models` are the names of the models that the houses
-// have, and `soon` those of the next order.
+// `models` are the names of the models that the houses have, and `soon` those of the next order.
 export async function shells(order, shared) {
   const [houses, { fetched, shelling }] = await Promise.all([settle(order, shared), builders()]), coming = fetched(order.models);
   fetched(order.soon);
@@ -175,6 +177,7 @@ export async function detail(order, shared) {
 }
 // Lays out the houses ahead of the first order for them, and has their builders come.
 export async function ahead(order, shared) {
+  far(shared).catch(() => {});
   const [houses] = await Promise.all([settle(order, shared), builders()]);
   return (function* () {
     yield* found(houses);

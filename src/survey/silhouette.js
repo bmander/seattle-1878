@@ -207,8 +207,8 @@ export function silhouette(photo, faces, detail = 1000) {
 // later town brings its own faces, or null as long as it is not drawn yet. `shape` is a number for how it
 // is drawn now, for from afar it is a simpler one.
 export function outlines(meshes, inventory, ground, later = () => null, shape = () => null) {
-  const version = (site) => [...meshes().map(({ geometry: g }) =>
-    [g.id, g.index.version, g.attributes.position.version]), site?.later?.id && shape(site.id)].join();
+  const version = (site) => site?.later?.id ? "later " + shape(site.id) : meshes().map(({ geometry: g }) =>
+    [g.id, g.index.version, g.attributes.position.version]).join();
   let kept = {};
   function trace(site, photo, detail) {
     const now = version(site);

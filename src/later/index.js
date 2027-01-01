@@ -16,6 +16,7 @@ import { glance } from "./glance.js";
 import { houseDay } from "./days.js";
 import { called, footprint } from "./plan.js";
 import { immobile, showing } from "../chunks.js";
+import { walkFov } from "../lens.js";
 import { faces } from "../sift.js";
 import { drawable, spare } from "../spare.js";
 import { span } from "../time.js";
@@ -50,7 +51,7 @@ async function loadRecords() {
 const DETAIL = 170, STEP = 20;
 // Within so many metres houses have their real shells, and as much farther as a lens enlarges. A metre is
 // two dots of the picture there, and what rough.js leaves out is hardly more.
-const FULL = 450, LENS = 57; // The lens of a wide window without a zoom, in degrees from top to bottom.
+const FULL = 450, LENS = walkFov(Infinity); // The lens of a wide window without a zoom.
 const LEAST = DETAIL + 80; // Detail needs the real shells, however wide the lens.
 const SLACK = 1.25; // So many times farther they go again, or one step back and forth would make them anew.
 const BATCH = 150; // Houses in one order for shells: some hundredths of a second.
@@ -190,16 +191,16 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   })());
   const byKey = new Map(chunks.map((c) => [c.key, c])), view = glance();
   let at = null, wanted = []; // Where the eye was when stream() last looked, and the cells of detail that are on their way.
-  let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN];
+  let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN], dated;
   const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
-  // The tests have no `laid`, and all houses as they are from near.
+  // The tests have no `laid`, and all houses as they are from near. `held` are the levels that wait to be ordered again.
   for (const c of chunks) Object.assign(c, { room: roomFrom([c.i, c.j], CELL, MARGIN), away: 0, near: !laid, tries: { full: 0, rough: 0 }, held: {} });
   // A square has a `rough` and a `full` piece, each undefined until it comes and null where nothing is
   // drawn. `piece` is the one that one sees, and its houses have their triangles there.
   const count = (piece, sign) => piece && ((stats.triangles += (sign * piece.index.length) / 3), (stats.vertices += sign * piece.geometry.attributes.position.count));
   function receive(chunk, level, { arrays, houses }) {
     const own = chunk.hollow ? outer : { skin, blind }, piece = arrays && pair(geometryFrom(arrays), own.skin, own.blind, group, far);
-    if (piece) piece.houses = houses;
+    if (piece) piece.houses = houses.map(({ first, count, tall, plain }) => ({ first, count, tall, plain }));
     chunk[level] = piece;
     count(piece, 1);
     // What one bumps into and the chimneys are the same in both, but not in a plain house that stands where
@@ -215,8 +216,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // Shows the real shells where they are wanted, and the rough ones elsewhere. What was there stays until
   // those have come.
   function show(c) {
-    const other = c.near ? c.full === undefined : c.rough !== undefined, piece = other ? c.rough : c.full;
-    if (!c.near && other && c.full !== undefined) c.full?.drop(), count(c.full, -1), (c.full = undefined);
+    const [best, other] = c.near ? [c.full, c.rough] : [c.rough, c.full], piece = best === undefined ? other : best;
+    if (!c.near && c.rough !== undefined && c.full !== undefined) c.full?.drop(), count(c.full, -1), (c.full = undefined);
     if (piece === c.piece) return;
     c.piece?.place("none");
     c.piece = piece;
@@ -233,16 +234,15 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // takes what is in the picture. A photograph is compared with the houses, so there it is all of them.
   const enlarges = ({ zoom, fov }) => (zoom * Math.tan((LENS * Math.PI) / 360)) / Math.tan((fov * Math.PI) / 360);
   function focus(camera, high, photo) {
-    const reach = photo ? Infinity : Math.max(LEAST, FULL * enlarges(camera)), bare = Math.min(FULL, reach), key = when.now + "," + when.goal;
+    const reach = photo || !laid ? Infinity : Math.max(LEAST, FULL * enlarges(camera));
+    date();
     for (const c of chunks) {
-      date(c, key);
       c.away = Math.hypot(apartFrom([c.i, c.j], CELL, ...eye), high) || 0;
-      if (!laid) continue;
-      const near = c.near ? c.away < SLACK * reach : c.due && c.away < reach && (c.away < bare || view.sees(c.room));
+      const near = c.near ? c.away < SLACK * reach : c.due && c.away < reach && (c.away < FULL || view.sees(c.room));
       if (near === c.near) continue;
       c.near = near;
       // What failed once may come now.
-      if (near && c.tries.full > AGAIN.length) c.tries.full = 0, c.held.full = false;
+      if (near && c.tries.full > AGAIN.length) c.tries.full = 0;
       show(c);
       if (open(c).length && !waiting.includes(c)) waiting.push(c);
     }
@@ -251,9 +251,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   // Then all others. Houses are quickly made and seen from afar. So those within two kilometres
   // come along with the streets within 250 metres.
   function rank() {
-    const key = when.now + "," + when.goal;
+    date();
     for (const c of waiting) {
-      date(c, key);
       // Nobody misses a rough shell where the real one still stands.
       c.idle = !c.due || (!c.near && c.piece !== undefined);
       c.rank = view.rank(c.away, c.room, !c.idle, 1 / 8);
@@ -262,8 +261,12 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     // What was ordered for another view or date moves on with the rest.
     for (const [batch, asked] of batches) asked.ahead(Math.min(...batch.map((c) => c.rank)));
   }
-  function date(c, key) {
-    if (c.dated !== key) (c.dated = key), (c.due = c.members.some((e) => stands(e) || standing(e, when.goal)));
+  // Which squares have a house that stands at the date or will where it goes.
+  function date() {
+    const key = when.now + "," + when.goal;
+    if (dated === key) return;
+    dated = key;
+    for (const c of chunks) c.due = c.members.some((e) => stands(e) || standing(e, when.goal));
   }
   // No more orders than the crew has hands for, so that the first of the next view need not wait.
   function pass() {
@@ -281,7 +284,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       }
       const keys = batch.map((c) => c.key), asked = crew.call(level === "rough" ? "later.rough" : "later.shells", {
         ...order, keys, last: batch.filter((c) => c.tries[level] >= AGAIN.length).map((c) => c.key),
-        models: modelsOf(batch.flatMap((c) => c.members)), soon: modelsOf(waiting.filter(alike).slice(-SOON).flatMap((c) => c.members)),
+        models: modelsOf(batch.flatMap((c) => c.members)), soon: level === "full" ? modelsOf(waiting.filter(alike).slice(-SOON).flatMap((c) => c.members)) : [],
       }, { rank: first.rank });
       batches.set(batch, asked);
       asked.then(async (made) => {
@@ -295,9 +298,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
           // A real shell that came too late is gone again.
           if (c[level] !== undefined || (level === "full" && !c.near)) continue;
           // What did not come is ordered again, for the line may only have been down.
-          c.held[level] = true;
           const wait = AGAIN[c.tries[level]++];
-          if (wait) setTimeout(() => ((c.held[level] = false), pass()), wait);
+          if (wait) (c.held[level] = true), setTimeout(() => ((c.held[level] = false), pass()), wait);
         }
         waiting = waiting.filter((c) => open(c).length);
         if (batch.some((c) => c.members.some(stands))) spare.show(invalidate, !waiting.some((c) => !c.idle));

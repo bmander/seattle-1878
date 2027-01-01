@@ -1,5 +1,6 @@
 // Finds out for build.mjs what the houses with a model are from afar, for rough.js: the plain house of
 // the record where that looks much like the model, else as few of the model's own faces as will do.
+import { deflateRawSync } from "node:zlib";
 import { grounds } from "./ground/squares.mjs";
 import { survey } from "./layout.js";
 import { Kit, Sink, raise } from "./town.js";
@@ -85,5 +86,6 @@ export function far(records, height) {
     return sink.indices > 3 * LONG ? { ...house, model: e.r.model } : { ...house, shape: shapeOf(sink, e, kit.life) };
   });
 }
+export const packed = (data) => deflateRawSync(data, { level: 6 }).length;
 // The file later/far.gz, unzipped. ground, first and measures are the files later/ground.gz, first/land.gz and later/known.gz.
-export const file = (records, ground, first, measures) => pack(far(records, grounds(ground, first, measures).height));
+export const file = (records, ground, first, measures) => pack(far(records, grounds(ground, first, measures).height), packed);

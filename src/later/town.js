@@ -21,14 +21,14 @@ if (KINDS.some((k) => !BUILDERS[k])) throw Error("A kind without a builder");
 // Sets the kit to one building, of which nothing is drawn yet.
 export const settle = (kit, { r, q, floor, life, ground, seed }) => kit.begin({ id: r.id, x: q.x, y: q.y, z: floor, turn: q.turn, life, ground, seed, wired: r.wired });
 // Draw one building into the sink of the kit. The first run gives the shell, a second
-// one with near the detail. With `plain` it is the house of its kind, whatever its model.
-export function raise(kit, e, near, plain = false) {
+// one with near the detail.
+export function raise(kit, e, near) {
   const { r, q } = e;
   kit.near = near;
   settle(kit, e);
   // Heights of a model times this, where a photograph measures the cornice.
   kit.tall = r.tall ?? 1;
-  const own = !plain && r.model && landmark(r.model);
+  const own = r.model && landmark(r.model);
   const p = plan(r, e.seed);
   try {
     if (own) own(kit, r, p);
@@ -45,17 +45,17 @@ export function raise(kit, e, near, plain = false) {
 // The shells of one square, alone in the sink. Each building knows its triangles. `draw` is how
 // one of them comes into the sink, see rough.js for another way.
 export const shell = (kit, chunk) => whole(shelling(kit, chunk));
-export function* shelling(kit, chunk, draw = (kit, e) => (raise(kit, e, false), kit)) {
+export function* shelling(kit, chunk, draw = (kit, e) => raise(kit, e, false)) {
   const { sink } = kit;
   sink.reset();
   for (const e of chunk.members) {
     yield;
     const at = sink.count;
     e.first = sink.indices;
-    const { solids, smokes } = draw(kit, e);
+    draw(kit, e);
     e.count = sink.indices - e.first;
-    e.solids = solids;
-    e.smokes = smokes;
+    e.solids = kit.solids;
+    e.smokes = kit.smokes;
     let top = 3;
     for (let i = at; i < sink.count; i++) top = Math.max(top, sink.position[3 * i + 1] - e.floor);
     e.tall = top;

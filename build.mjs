@@ -229,12 +229,10 @@ write(dir + LAND_FILE, first);
   write(dir + "later/streets.json", JSON.stringify(streets));
 }
 
-// What the houses with a model are from afar, see src/later/rough.mjs. Kept in the same way.
+// What the houses with a model are from afar, see src/later/rough.mjs. Kept in the same way, and made of the same files.
 {
   const { outputFiles: [{ text }] } = await build({ entryPoints: ["src/later/rough.mjs"], bundle: true, write: false, platform: "node", format: "esm", target: "node22", plugins: [landmarks] });
-  const key = createHash("sha256").update(text).update(ground).update(first).update(JSON.stringify(later.records));
-  for (const file of TOWN_FILES) key.update(read("public/" + file));
-  const name = "build/far/" + key.digest("hex").slice(0, 16);
+  const name = "build/far/" + createHash("sha256").update(text).update(streets.known).digest("hex").slice(0, 16);
   if (!existsSync(name + ".gz")) {
     console.log("Simplifying the landmarks for whoever is far away…");
     mkdir("build/far", { recursive: true });
