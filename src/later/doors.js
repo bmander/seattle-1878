@@ -8,6 +8,9 @@ import { distance as toExchange } from "../exchange/exchangeFloors.js";
 import { stands as exchangeStands, stations as chairs } from "../exchange/exchangePlan.js";
 import { SEEN, SITE, stands as trainStands } from "../express/expressDates.js";
 import { cover, spots, stands as hotelStands } from "../hotel/darkDoor.js";
+import { cover as gate, stands as lightStands } from "../lightworks/darkDoor.js";
+import { distance as toLight } from "../lightworks/lightFloors.js";
+import { COLD, stations as posts } from "../lightworks/lightPlan.js";
 import { distance as toHotel } from "../hotel/hotelFloors.js";
 import { covers, stands as powerStands } from "../power/darkDoors.js";
 import { distance as toPower } from "../power/powerFloors.js";
@@ -28,7 +31,7 @@ const LEANS = 130; // and that for a bicycle, in the years in which it is all th
 export function doors(driver) {
   const { viewer, pose } = driver, { scene } = viewer;
   const near = (stands, distance, reach = NEAR) => () => (stands(when.now) || stands(when.goal)) && distance(pose.x, pose.y, pose.z) < reach;
-  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene);
+  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene), lights = gate(scene);
   // Tells whether the picture has changed.
   const show = (dark, stands) => () => dark.visible !== (dark.visible = stands(when.now));
   return [
@@ -36,6 +39,11 @@ export function doors(driver) {
       name: "powerhouse", has: (id) => stations.some((s) => s.id === id),
       needed: near(powerStands, toPower), meanwhile: show(powers, powerStands),
       load: () => import("../power/tending.js"), make: ({ tending }) => ({ powerhouse: tending({ ...driver, dark: powers }) }),
+    },
+    {
+      name: "lightworks", has: (id) => id === COLD || posts.some((s) => s.id === id),
+      needed: near(lightStands, toLight), meanwhile: show(lights, lightStands),
+      load: () => import("../lightworks/running.js"), make: ({ running }) => ({ lightworks: running({ ...driver, dark: lights }) }),
     },
     {
       name: "exchange", has: (id) => chairs.some((s) => s.id === id),

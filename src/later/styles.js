@@ -48,11 +48,12 @@ export function paint(name) {
   return i;
 }
 
-// What a face is made of.
+// What a face is made of. "lamplit" is a plain face indoors, which has its light from the lamps of the
+// house and not from the sky.
 export const SURFACES = [
   "clapboard", "shingles", "scales", "boards", "brick", "ashlar", "rustic", "corrugated",
   "log", "plain", "roof", "tinroof", "tarroof", "slateroof", "deck", "timber",
-  "piles", "screen", "letters", "glass", "lamp", "castiron", "canvas", "crib", "rubble", "coal", "mat",
+  "piles", "screen", "letters", "glass", "lamp", "castiron", "canvas", "crib", "rubble", "coal", "mat", "lamplit",
 ];
 const surfaceIndex = Object.fromEntries(SURFACES.map((k, i) => [k, i]));
 export function surface(name) {
