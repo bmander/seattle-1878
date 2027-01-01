@@ -119,9 +119,9 @@ export const engines = [
     maker: "Fulton Iron Works, San Francisco",
     works: "September 1871",
     type: "0-4-0 side tank",
-    line: "lake", day: "1872-06-14", front: 60.6, limits: [2.5, 1898], wet: [], // on the landing, each car at its chute, looking to Pike
-    bore: 6 * inch, stroke: 12 * inch, drivers: 13 * inch,
-    mass: 6350, adhesive: 6350, braked: 6350, length: 4.6, // seven short tons
+    line: "lake", day: "1872-06-14", front: 60.4, limits: [2.5, 1898], wet: [], // on the landing, each car at its chute, looking to Pike
+    bore: 6 * inch, stroke: 12 * inch, drivers: 10 * inch,
+    mass: 6350, adhesive: 6350, braked: 6350, length: 4.42, // seven short tons
     pressure: 130 * psi, grate: 0.34, boiler: 520, tank: 220 * gallon, fuelLoad: 420, fuel: wood,
     feeds: [
       { kind: "pump", name: "Right pump", key: "I", stroke: 0.14 },
@@ -133,13 +133,14 @@ export const engines = [
     ends: ["the landing on Lake Union", "the head of the incline at Front Street"],
     cloth: "#3a3326",
     look: {
-      // Stack, cab and dome after the photograph of the opening. The crowd hides the rest of her, and that is a guess:
-      // see docs/engines.md.
-      floor: 0.47, deck: 0.7, back: 1.56, tall: 1.83, rise: 0.13, cab: [0.34, 1.64], half: 0.68, boiler: [1.13, 0.33, 3.34], smoke: 3.78, wagon: [0.04, 2.0, 2.1],
-      sunk: [0.355, 0.5, 1.26], step: [0.08, 0.28], windows: [[0.5, 0.86], [1.0, 1.36]], open: 0, sash: 1.74, lights: [[0.39, 0.62, 1.28]],
+      // Stack, cab and dome after the photograph of the opening. The crowd hides the rest of her there. Wheels, cylinders,
+      // tanks and pipes follow a picture of some fifty years later, that is most likely of her: see docs/engines.md.
+      floor: 0.47, deck: 0.7, back: 1.56, tall: 1.83, rise: 0.13, cab: [0.34, 1.64], half: 0.68, boiler: [1.05, 0.32, 3.55], smoke: 3.97, wagon: [0.04, 2.0, 2.1],
+      sunk: [0.355, 0.5, 1.26, 1.3], wells: [0.42, 0.58], step: [0.08, 0.28], windows: [[0.5, 0.86], [1.0, 1.36]], open: 0, sash: 1.74, lights: [[0.39, 0.62, 1.28]],
       eave: 0.045, hood: 0.05, brow: 0.05, lip: 0.11, vent: [1.2, -0.28, 0.06, 0.12], eye: [0.8, -0.14], near: 0.12, table: [0.66, 1.18, 0.4], woodbox: [0.39, 0.69, -0.62, -0.02],
-      stack: ["funnel", 3.5, 2.8, 0.185, 0.285, 0.11, [0.7, 0.845], 0.09], dome: [2.3, 0.19, 0.44], low_dome: true, bell: 2.86, bell_size: 0.62,
-      side: [1.78, 2.92], side_high: 0.5, axles: [2.94, 2.02], main: 1, arms: 9, cylinder: 3.5, boards: 4.2, frame: 1.6, tail: 0.24,
+      stack: ["funnel", 3.74, 2.8, 0.185, 0.285, 0.11, [0.719, 0.855], 0.09], dome: [2.7, 0.22, 0.55], low_dome: true, plain_dome: true, bell: 3.4, bell_size: 0.62,
+      side: [1.66, 3.15], side_low: 0.93, side_high: 0.43, chest: [3.56, 1.02], axles: [3.115, 1.6], main: 1, holes: 5, cylinder: 3.78, slope: 0.235, rod: 1.27, rails: [0.2, 0.5],
+      boards: 0, frame: 0.46, tail: 0.24,
       rim: "red", cab_paint: "walnut", tank_paint: "green", dome_paint: "jacket", cylinder_paint: "black", chest_lid: "black", heads: "iron",
     },
   },
