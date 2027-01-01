@@ -17,8 +17,8 @@ export const pours = (list) => list.map(({ at, way, area }) => `sum+=pour(p,d,${
 // lights: the share of lamp i, at the place l, that comes to p, where floors part them, and
 // more: what GLSL it needs for that. made: GLSL
 // for void made(paint, n, p, d, q, kind), which draws what the surfaces are made of. tint: the
-// colour of the flames. dust: how much of it lies about. A material with a map is lettering or a picture.
-export function painted({ shade, lanterns, inside, evening, swept, outside, fire = "", lights = "1.", more = "", made = "", tint = [1, 0.53, 0.2], dust = 1, bounce = 1, carry = 200 }) {
+// colour of the flames, and hue GLSL for what lamp i has instead of it, as a factor. dust: how much of it lies about. A material with a map is lettering or a picture.
+export function painted({ shade, lanterns, inside, evening, swept, outside, fire = "", lights = "1.", more = "", made = "", tint = [1, 0.53, 0.2], hue = "vec3(1.)", dust = 1, bounce = 1, carry = 200 }) {
   const { shadeVolume, shadeGlsl, castShade } = shadows(shade), N = lanterns.length;
   const glsl = `
 uniform mat4 hall;
@@ -64,7 +64,7 @@ vec3 light(vec4 paint,vec3 at,vec3 n,float open){
   float power=l.w*flicker*(.3+.7*smoothstep(.98,.8,abs(a.y)))*smoothstep(${f(carry)},${f(carry * 0.45)},q)*mix(1.,shadow.x,smoothstep(.02,.3,q));
   // What stands outside is lit through the panes alone.
   power*=mix(${outside},1.,in_)*(${lights});
-  vec3 tint=vec3(${tint.map(f)})*power/(.5+q);
+  vec3 tint=vec3(${tint.map(f)})*${hue}*power/(.5+q);
   lit+=power/(5.+q);
   sum+=tint*max(0.,dot(d,a)*.8+.2);
   gleam+=tint*pow(max(0.,dot(normalize(a+w),d)),gloss);

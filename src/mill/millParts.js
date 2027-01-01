@@ -93,6 +93,16 @@ export function fitter(kit, frame = kit.group) {
       grabs.push(mesh);
       return mesh;
     },
+    // A round shape that is never drawn itself, only the line of the guide about it.
+    ghost(at, axis, r, long) {
+      const mesh = new T.Mesh(new T.CylinderGeometry(r, r, long, 28), kit.metal);
+      mesh.position.copy(three(at));
+      mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), three(axis));
+      mesh.visible = false;
+      mesh.name = "moves";
+      frame.add(mesh);
+      return mesh;
+    },
     // What is only made when somebody comes near.
     later(name, make, parent = frame) { jobs.push(() => fine.push(put(make(), name, parent))); },
     // A point of this frame in the axes of the mill group.
