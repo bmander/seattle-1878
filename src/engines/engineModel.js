@@ -47,6 +47,12 @@ export function* assembled(spec) {
     if (look.saddle) sign(look.numeral, [cabFront + 0.35, look.boiler[2] - 0.4], tankFace(e) + 0.004, C - 0.035, 0.15, 0.3);
     label(makers, [plateAt, side * (e.R + 0.029), C], [-side, 0, 0], [0, 0, 1], 0.225, 0.225);
   }
+  // A number on the front of the smokebox and on both sides of the sand dome.
+  if (look.plate) {
+    const on = (at, right, high) => large.add(label(lettering(look.plate, 128, 128, { ...gilt, size: 0.8 }), at, right, [0, 0, 1], high, high));
+    on([look.smoke + 0.112, 0, C], [0, 1, 0], e.R * 0.44);
+    for (const side of both) on([look.sand[0], side * (look.sand[1] + 0.006), C + e.R + 0.03 + look.sand[2] * 0.33], [-side, 0, 0], 0.17);
+  }
   if (look.numeral) label(lettering(look.numeral, 128, 128, { ...gilt, size: 0.8 }), [look.smoke + 0.092, 0, C], [0, 1, 0], [0, 0, 1], e.R * 0.5, e.R * 0.5);
 
   // --- Things that give light. ---

@@ -178,12 +178,14 @@ const books = {
 const LOADED = { narrow: { length: 7.6, mass: 14500, tare: 5200 }, standard: { length: 9.6, mass: 24000, tare: 10000 } };
 const kinds = {
   mogul: `<p>A <em>mogul</em> of the coal road: six driving wheels, and a pair of small ones ahead that lead her into the curves. She runs on the narrow gauge of three feet, and draws her coal and water behind her in a tender.</p>`,
+  baldwin: `<p>A <em>consolidation</em> of the coal road, and her heaviest engine on the narrow gauge of three feet. Eight small driving wheels carry a long boiler, and a pair of smaller ones ahead lead her into the curves. She is made to draw coal slowly, and a great deal of it. Her coal and water come behind her in a tender.</p>`,
   forney: `<p>A <em>Forney</em>, made to run either way round without a turntable. Four driving wheels carry the boiler, and a truck behind carries the coal and water on the same frame. So she has no tender to look past when she backs.</p>`,
   consolidation: `<p>A <em>consolidation</em>, the heaviest engine about the town. Eight driving wheels under a long boiler, made for slow hard pulling. She starts what no other engine here can start.</p>`,
   american: `<p>An engine of the common <em>American</em> kind: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
 };
 const known = {
   mogul: `<p>The Columbia &amp; Puget Sound bought two narrow gauge moguls in 1889 that Brooks had built in 1881. ${link("https://en.wikipedia.org/wiki/List_of_White_Pass_and_Yukon_Route_locomotives_and_cars", "List of locomotives at Wikipedia")}. She is drawn as one of that kind.</p>`,
+  baldwin: `<p>No. 8 of the Columbia &amp; Puget Sound, Baldwin’s No. 7597 of May 1885. She went to the White Pass &amp; Yukon in 1898, and stands today at Dawson City. ${link("https://dawsonmuseum.ca/pages/klondike-mines-railway-locomotive-shelter", "Dawson City Museum")}. Her cylinders of 15 by 18 inches and driving wheels of 36½ inches are on record there. Her form follows ${link("https://atom.pnrarchive.org/index.php/columbia-and-puget-sound-railroad-steam-locomotive-number-8-at-seattle-washington-circa-1890", "a photograph of about 1890")}, whose caption says 1882. We follow the builder’s number.</p>`,
   forney: `<p>A photograph shows such an engine of the Seattle, Lake Shore &amp; Eastern about 1890: MOHAI, imlsmohai 8503.</p>`,
   consolidation: `<p>A photograph shows the <em>S. V. White</em> of the Seattle, Lake Shore &amp; Eastern at Interbay about 1890: MOHAI, imlsmohai 8532.</p>`,
   american: `<p>Engines of this kind drew the trains of the Northern Pacific in these years.</p>`,
@@ -191,7 +193,7 @@ const known = {
 const general = (spec) => {
   const small = spec.gauge === "narrow";
   return {
-    company: { mogul: "Columbia &amp; Puget Sound Railroad Company", american: "Northern Pacific Railroad Company" }[spec.model] ?? "Seattle, Lake Shore &amp; Eastern Railway Company",
+    company: { mogul: "Columbia &amp; Puget Sound Railroad Company", baldwin: "Columbia &amp; Puget Sound Railroad Company", american: "Northern Pacific Railroad Company" }[spec.model] ?? "Seattle, Lake Shore &amp; Eastern Railway Company",
     about: kinds[spec.model],
     drift: pullUp(spec, 10, { call: false }),
     start: () => [
@@ -228,7 +230,7 @@ const general = (spec) => {
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Ten seconds or so",
     known: known[spec.model],
-    guess: "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind, and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
+    guess: (spec.model === "baldwin" ? "Her weight on the wheels, her steam pressure, grate, tank, brakes and paint, the inside of her cab, and the day on which she came to Seattle" : "Her cylinders, wheels, weight, grate, tank and brakes") + " are our estimates from engines of her kind, and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
   };
 };
 

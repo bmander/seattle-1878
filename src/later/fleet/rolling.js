@@ -63,20 +63,23 @@ function engine(b, o, fine, sign) {
     b.rod("steel", [cyl - 0.3, l, r + 0.02], cross, 0.035, 0.035, 6).rod("steel", cross, [main[0], l, main[2]], 0.05, 0.05, 5);
     for (const z of [-0.12, 0.16]) b.box("steel", [cyl - 1.45, cyl - 0.36], [l - 0.04, l + 0.04], [r + z, r + z + 0.05]);
     // The running board.
-    b.box("wine", [S(o.cabStart), cyl + 0.4], [side * (g + 0.1), side * (o.wide / 2 - 0.05)].sort((p, q) => p - q), [axis - 0.32, axis - 0.27]);
+    const top = o.board ?? axis - 0.27;
+    b.box("wine", [S(o.cabStart), o.boards ? S(o.boards) : cyl + 0.4], [side * (g + 0.1), side * (o.wide / 2 - 0.05)].sort((p, q) => p - q), [top - 0.05, top]);
   }
   // Boiler, smokebox with its door, firebox.
-  const sides = fine ? 30 : 14;
-  b.turned("jacket", [fire, 0, axis], [S(o.front + o.smoke), 0, axis], [[0, R * 1.12], [0.34, R * 1.12], [0.5, R], [1, R]], sides);
+  // swell is how much wider the boiler is over the firebox.
+  const sides = fine ? 30 : 14, swell = o.swell ?? 1.12;
+  b.turned("jacket", [fire, 0, axis], [S(o.front + o.smoke), 0, axis], [[0, R * swell], [0.34, R * swell], [0.5, R], [1, R]], sides);
   b.turned("soot", [S(o.front + o.smoke), 0, axis], [front, 0, axis], [[0, R * 1.02], [0.94, R * 1.02], [1, R * 0.96], [1, 0]], sides);
   b.turned("black", [front, 0, axis], [front + 0.12, 0, axis], [[0, R * 0.78], [0.4, R * 0.74], [1, R * 0.2], [1, 0]], sides);
-  if (fine) for (const k of [0.25, 0.55, 0.8]) b.turned("brass", [mix(fire, S(o.front + o.smoke), k) - 0.03, 0, axis], [mix(fire, S(o.front + o.smoke), k) + 0.03, 0, axis], [[0, R * (k < 0.3 ? 1.13 : 1.04)], [1, R * (k < 0.3 ? 1.13 : 1.04)]], sides);
+  if (fine) for (const k of [0.25, 0.55, 0.8]) b.turned("brass", [mix(fire, S(o.front + o.smoke), k) - 0.03, 0, axis], [mix(fire, S(o.front + o.smoke), k) + 0.03, 0, axis], [[0, R * (k < 0.3 ? swell + 0.01 : 1.04)], [1, R * (k < 0.3 ? swell + 0.01 : 1.04)]], sides);
   b.box("frame", [S(o.cabStart + 0.5), S(o.firebox)], [-g + 0.05, g - 0.05], [r * 0.6, axis - R * 0.5]);
   b.box("black", [cyl - 0.35, cyl + 0.35], [-g - 0.1, g + 0.1], [r, axis - R * 0.6]);
   // Domes, bell, stack, lamp.
   const dome = (x, w, high, paint = "jacket") => b.turned(paint, [S(x), 0, axis + R * 0.86], [S(x), 0, axis + R + high], [[0, w * 1.3], [0.14, w * 1.05], [0.2, w], [0.74, w], [0.8, w * 1.06], [0.9, w * 0.8], [1, 0]], fine ? 20 : 10);
-  dome(o.sand, 0.26, 0.55, "black");
-  dome(o.steam, 0.34, 0.75);
+  const [sand, steam] = o.domes ?? [[0.26, 0.55], [0.34, 0.75]];
+  dome(o.sand, ...sand, "black");
+  dome(o.steam, ...steam);
   if (fine) {
     const s = S(o.bell), z = axis + R;
     for (const side of both) b.rod("iron", [s, side * 0.22, z - 0.1], [s, side * 0.16, z + 0.5], 0.025, 0.025, 5);
@@ -86,36 +89,39 @@ function engine(b, o, fine, sign) {
   }
   const sx = S(o.stackAt), foot = axis + R * 0.9, n = fine ? 22 : 11;
   if (stack === "diamond") b.turned("black", [sx, 0, foot], [sx, 0, o.top], [[0, 0.3], [0.1, 0.2], [0.42, 0.21], [0.66, 0.66], [0.72, 0.67], [1, 0.36], [1, 0.3], [0.9, 0.05]], n);
+  else if (stack === "cap") b.turned("black", [sx, 0, foot], [sx, 0, o.top], [[0, 0.24], [0.06, 0.2], [0.09, 0.165], [0.9, 0.175], [0.93, 0.21], [0.98, 0.26], [1, 0.26], [1, 0.17], [0.94, 0.03]], n);
   else b.turned("black", [sx, 0, foot], [sx, 0, o.top], [[0, 0.33], [0.12, 0.2], [0.9, 0.24], [0.91, 0.29], [1, 0.29], [1, 0.23], [0.94, 0.03]], n);
   const lamp = S(o.lamp), lz = axis + R * (o.lampLow ? 0.55 : 1.05);
   b.box("black", [lamp - 0.24, lamp + 0.24], [-0.28, 0.28], [lz, lz + 0.62]);
+  if (o.vent) b.turned("black", [lamp, 0, lz + 0.6], [lamp, 0, lz + 0.62 + o.vent], [[0, 0.2], [0.2, 0.12], [0.6, 0.12], [0.62, 0.17], [0.8, 0.17], [1, 0.12], [1, 0]], n);
   b.turned("brass", [lamp + 0.24, 0, lz + 0.3], [lamp + 0.29, 0, lz + 0.3], [[0, 0.26], [1, 0.26]], n);
   toned(b, 0.3, () => b.turned("lit", [lamp + 0.27, 0, lz + 0.3], [lamp + 0.28, 0, lz + 0.3], [[0, 0.23], [1, 0]], n));
   b.box("black", [front - 0.1, lamp + 0.2], [-0.22, 0.22], [lz - 0.06, lz]);
   // Pilot of slats, buffer beam.
   const bz = 0.95, bs = S(o.pilot);
-  b.box("red", [bs - 0.12, bs + 0.08], [-o.wide / 2 + 0.12, o.wide / 2 - 0.12], [bz - 0.15, bz + 0.13]);
+  b.box(o.slats ?? "red", [bs - 0.12, bs + 0.08], [-o.wide / 2 + 0.12, o.wide / 2 - 0.12], [bz - 0.15, bz + 0.13]);
   const slats = fine ? 9 : 5;
   if (!o.step) for (const side of both) for (let i = 0; i <= slats; i++) {
     const k = i / slats, l = side * (o.wide / 2 - 0.2) * k, tip = [h - (h - bs) * k * 0.92, l, 0.13];
     spar(b, o.slats ?? "red", tip, [bs + 0.08, l * 0.8, bz - 0.05], 0.04, 0.04, 4);
-    if (i) { const j = (i - 1) / slats; spar(b, "red", [h - (h - bs) * j * 0.92, side * (o.wide / 2 - 0.2) * j, 0.13], tip, 0.045, 0.045, 4); }
+    if (i) { const j = (i - 1) / slats; spar(b, o.slats ?? "red", [h - (h - bs) * j * 0.92, side * (o.wide / 2 - 0.2) * j, 0.13], tip, 0.045, 0.045, 4); }
   }
   else b.box("board", [bs + 0.1, bs + 0.42], [-1.1, 1.1], [0.3, 0.35]).box("iron", [bs + 0.04, bs + 0.14], [-0.9, -0.8], [0.3, bz]).box("iron", [bs + 0.04, bs + 0.14], [0.8, 0.9], [0.3, bz]);
   coupler(b, bs, 1, bz);
   // Cab.
-  const c0 = S(o.cabEnd), c1 = S(o.cabStart), w = o.wide / 2, floor = o.floor ?? 1.25, eave = o.eave;
+  const c0 = S(o.cabEnd), c1 = S(o.cabStart), w = o.wide / 2, floor = o.floor ?? 1.25, eave = o.eave, skirt = o.skirt ?? 0.35, hood = o.hood ?? 0.35;
   for (const side of both) {
     const l = [side * (w - 0.05), side * w].sort((p, q) => p - q);
-    b.cut(cab, "l", l, [[c0 + 0.02, floor - 0.35], [c1, floor - 0.35], [c1, eave], [c0 + 0.02, eave]], { holes: [[[c0 + 0.16, floor + 0.95], [(c0 + c1) / 2 - 0.05, floor + 0.95], [(c0 + c1) / 2 - 0.05, eave - 0.2], [c0 + 0.16, eave - 0.2]], [[(c0 + c1) / 2 + 0.08, floor + 0.95], [c1 - 0.14, floor + 0.95], [c1 - 0.14, eave - 0.2], [(c0 + c1) / 2 + 0.08, eave - 0.2]]] });
+    b.cut(cab, "l", l, [[c0 + 0.02, floor - skirt], [c1, floor - skirt], [c1, eave], [c0 + 0.02, eave]], { holes: [[[c0 + 0.16, floor + 0.95], [(c0 + c1) / 2 - 0.05, floor + 0.95], [(c0 + c1) / 2 - 0.05, eave - 0.2], [c0 + 0.16, eave - 0.2]], [[(c0 + c1) / 2 + 0.08, floor + 0.95], [c1 - 0.14, floor + 0.95], [c1 - 0.14, eave - 0.2], [(c0 + c1) / 2 + 0.08, eave - 0.2]]] });
   }
   b.box(cab, [c1 - 0.05, c1], [-w, w], [axis + R * 0.4, eave + 0.05]);
   for (const side of both) b.face("jacket", ...[[0.62, eave - 0.75], [0.95, eave - 0.75], [0.95, eave - 0.15], [0.62, eave - 0.15]].map(([l, z]) => [c1 + 0.01, side * w * l, z]));
   b.box("floor", [c0, c1], [-w, w], [floor - 0.06, floor]);
   b.box("soot", [c1 - 0.7, c1 - 0.05], [-0.55, 0.55], [floor, axis + R]);
-  const rim = arc(10, 0, PI, (a) => [-(w + 0.12) * cos(a), eave + 0.03 + 0.26 * sin(a)]);
-  b.surface("roof", [c0 - 0.35, c1 + 0.12].map((s) => rim.map(([l, z]) => [s, l, z])));
-  b.box(cab, [c0 - 0.35, c1 + 0.12], [-w - 0.12, w + 0.12], [eave - 0.03, eave + 0.03]);
+  const rim = arc(10, 0, PI, (a) => [-(w + 0.12) * cos(a), eave + 0.03 + (o.crown ?? 0.26) * sin(a)]);
+  if (o.leaf) for (const side of both) b.cut(cab, "l", [side * (w - 0.05), side * (w - 0.015)].sort((p, q) => p - q), [[c1, floor + 0.36], [c1 + o.leaf, floor + 0.36], [c1 + o.leaf, eave - 0.12], [c1, eave - 0.12]], { holes: [[[c1 + 0.05, floor + 1], [c1 + o.leaf - 0.05, floor + 1], [c1 + o.leaf - 0.05, eave - 0.2], [c1 + 0.05, eave - 0.2]]] });
+  b.surface("roof", [c0 - hood, c1 + 0.12].map((s) => rim.map(([l, z]) => [s, l, z])));
+  b.box(cab, [c0 - hood, c1 + 0.12], [-w - 0.12, w + 0.12], [eave - 0.03, eave + 0.03]);
   if (o.name) words(sign, o.name, (c0 + c1) / 2, w + 0.02, floor + 0.35, c1 - c0 - 0.2, 0.26, "#c8a04a");
   // A tank engine carries its water and coal behind the cab, on a truck of its own.
   if (o.tank) {
@@ -131,17 +137,23 @@ function engine(b, o, fine, sign) {
 }
 function tender(b, o, fine, sign) {
   const h = o.long / 2, g = gauges[o.gauge], w = o.wide / 2, z = 1.02;
-  for (const s of [-o.base / 2, o.base / 2]) truck(b, s, g, { r: o.r ?? 0.38, base: 1.35 }, fine);
+  for (const s of [-o.base / 2, o.base / 2]) truck(b, s, g, { r: o.r ?? 0.38, base: o.truck ?? 1.35 }, fine);
   b.box("frame", [-h + 0.2, h - 0.1], [-w, w], [z - 0.22, z]);
-  b.block(o.paint ?? "black", [-h + 0.35, h - 0.9], [-w + 0.06, w - 0.06], [z, z + o.high], 0.05);
-  for (const side of both) b.box(o.paint ?? "black", [h - 0.95, h - 0.2], [side * w - side * 0.5, side * (w - 0.06)].sort((p, q) => p - q), [z, z + o.high]);
+  b.block(o.paint ?? "black", [-h + (o.tail ?? 0.35), h - 0.9], [-w + 0.06, w - 0.06], [z, z + o.high], 0.05);
+  for (const side of both) b.box(o.paint ?? "black", [h - 0.95, h - (o.leg ?? 0.2)], [side * w - side * 0.5, side * (w - 0.06)].sort((p, q) => p - q), [z, z + o.high]);
   // The flare of the coal boards, and the coal.
   b.surface(o.paint ?? "black", [[z + o.high, 0.06], [z + o.high + 0.22, -0.08]].map(([y, i]) => [[h - 0.3, w - i], [-h + 0.35 + i, w - i], [-h + 0.35 + i, -w + i], [h - 0.3, -w + i]].map(([s, l]) => [s, l, y])));
   const random = randomSeries(17);
   b.surface(o.wood ? "bark" : "coal", Array.from({ length: 8 }, (_, i) => Array.from({ length: 6 }, (_, j) => [mix(-0.2, h - 0.35, i / 7), mix(-w + 0.14, w - 0.14, j / 5), z + o.high + 0.1 + 0.45 * sin((PI * j) / 5) * (0.4 + 0.6 * sin((PI * (i + 1)) / 9)) * (0.8 + 0.4 * random())])));
   b.rod("black", [-h + 0.9, 0, z + o.high], [-h + 0.9, 0, z + o.high + 0.16], 0.24, 0.24, 12);
   coupler(b, -h + 0.2, -1);
-  if (o.lettering) words(sign, o.lettering, -0.3, w - 0.03, z + o.high * 0.52, o.long - 1.9, 0.32, o.ink ?? "#c8a04a");
+  // Boxes for tools along the coal and across the back, and a line of gilt round the lettering.
+  if (o.boxes) {
+    for (const side of both) b.box("walnut", [h - 2.25, h - 0.8], [side * (w - 0.4), side * (w - 0.04)].sort((p, q) => p - q), [z + o.high + 0.18, z + o.high + 0.34]);
+    b.box("walnut", [-h + 0.45, -h + 1.15], [-w + 0.3, w - 0.3], [z + o.high, z + o.high + 0.42]);
+    if (fine) for (const side of both) b.stripe("gold", "l", side * (w - 0.056), side, [[-h + 0.77, z + 0.12], [h - 0.54, z + 0.12], [h - 0.54, z + o.high - 0.08], [-h + 0.77, z + o.high - 0.08]], 0.016);
+  }
+  if (o.lettering) words(sign, o.lettering, o.boxes ? 0.14 : -0.3, w - 0.03, z + o.high * 0.52, o.boxes ? 3.8 : o.long - 1.9, 0.32, o.ink ?? "#c8a04a");
 }
 
 // --- Freight cars ---
@@ -281,6 +293,9 @@ export const rolling = {
   // "A. A. Denny" of the Columbia & Puget Sound, MOHAI imlsmohai 5917.
   mogul: { draw: engine, look: "MOHAI imlsmohai 5917", gauge: "narrow", long: 8.6, base: 3, wide: 2.2, front: 1.95, smoke: 0.9, fire: 6.4, firebox: 5.6, cylinder: 2.35, boiler: 0.53, axis: 1.62, r: 0.5, drivers: [3.6, 4.85, 6.1], lead: [1.85], small: 0.32, pilot: 1.35, sand: 3.75, steam: 5, bell: 3.05, stackAt: 2.35, top: 3.6, lamp: 1.95, cabStart: 5.75, cabEnd: 7.7, eave: 2.9, floor: 1.1, cab: "walnut", stack: "diamond", name: "A. A. DENNY", wheels: "red" },
   "tender-narrow": { draw: tender, look: "MOHAI imlsmohai 5917", gauge: "narrow", long: 5.3, base: 2.7, wide: 2.05, high: 0.95, gap: 0.25, r: 0.33, lettering: "C. & P. S." },
+  // No. 8 of the Columbia & Puget Sound. Lengths and heights are scaled from her photograph by her wheels of 36.5 inches.
+  baldwin: { draw: engine, look: "PNRA WWAPC0106", gauge: "narrow", long: 8.95, base: 3.46, wide: 2.3, front: 1.38, smoke: 1.58, fire: 7.45, firebox: 5.65, cylinder: 2.6, boiler: 0.61, swell: 1.04, axis: 1.7, r: 0.4636, drivers: [3.76, 5, 5.97, 7.22], lead: [1.79], small: 0.305, pilot: 1.01, sand: 3.54, steam: 5.48, bell: 4.53, domes: [[0.33, 0.85], [0.37, 1]], stackAt: 2.53, top: 3.83, lamp: 1.55, vent: 0.38, cabStart: 6.99, cabEnd: 8.65, eave: 3.05, floor: 1.26, skirt: 0.06, hood: 0.8, crown: 0.16, leaf: 0.33, board: 1.27, boards: 3.31, cab: "olive", stack: "cap", slats: "black", wheels: "olive" },
+  "tender-baldwin": { draw: tender, look: "PNRA WWAPC0106", gauge: "narrow", long: 5.42, base: 2.86, wide: 2.2, high: 0.87, gap: 0.15, r: 0.33, truck: 1.13, leg: 0.12, tail: 0.2, boxes: true, lettering: "C.        &        P.        S.        R.        R." },
   american: { draw: engine, look: "build typical of the Northern Pacific in the eighties", gauge: "standard", long: 10.2, base: 5.2, wide: 2.7, front: 2.05, smoke: 1.15, fire: 7.9, firebox: 6.7, cylinder: 2.75, boiler: 0.66, axis: 2.1, r: 0.8, drivers: [5.3, 7.75], lead: [2.05, 3.65], small: 0.38, pilot: 1.55, sand: 4.4, steam: 6.1, bell: 3.5, stackAt: 2.7, top: 4.35, lamp: 2.05, cabStart: 7.15, cabEnd: 9.35, eave: 3.45, floor: 1.4, cab: "walnut", stack: "straight", wheels: "red" },
   "tender-np": { draw: tender, look: "build typical", gauge: "standard", long: 6.4, base: 3.4, wide: 2.6, high: 1.2, gap: 0.25, lettering: "NORTHERN PACIFIC" },
   coach: { draw: coach, look: "UW curtis 1201", gauge: "standard", long: 16.4, base: 11.4, wide: 2.85, paint: "wine", lettering: "NORTHERN PACIFIC" },

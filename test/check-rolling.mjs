@@ -1,4 +1,4 @@
-// Tests of the engines and cars of the later years as things that run: the four road engines, how
+// Tests of the engines and cars of the later years as things that run: the five road engines, how
 // they agree with the fleet that draws them from afar, how they pull, and what every car weighs.
 import assert from "node:assert/strict";
 import * as t from "three";
@@ -56,7 +56,7 @@ function outline(points, long) {
 }
 
 await check("specs are whole", () => {
-  assert.deepEqual(Object.keys(specs).sort(), ["american", "consolidation", "forney", "mogul"]);
+  assert.deepEqual(Object.keys(specs).sort(), ["american", "baldwin", "consolidation", "forney", "mogul"]);
   const keys = ["key", "name", "maker", "works", "type", "bore", "stroke", "drivers", "mass", "adhesive", "braked", "length", "pressure", "grate", "boiler", "tank", "fuelLoad", "fuel", "feeds", "brake", "tip", "whistle", "bell", "cloth", "look", "gauge", "model"];
   for (const spec of all) {
     for (const k of keys) assert(spec[k] !== undefined, `${spec.key} has no ${k}`);
@@ -256,7 +256,7 @@ await check("every car has its figures", () => {
     assert(heavy < (c.engine || c.tender ? 5000 : 3000), `${name} weighs ${heavy} kg a metre`);
   }
   assert.deepEqual(stocked.filter((n) => stock(n).engine).sort(), Object.keys(specs).sort());
-  assert.deepEqual(stocked.filter((n) => stock(n).tender).sort(), ["tender-narrow", "tender-np", "tender-slse"]);
+  assert.deepEqual(stocked.filter((n) => stock(n).tender).sort(), ["tender-baldwin", "tender-narrow", "tender-np", "tender-slse"]);
   assert(stock("coal-narrow").mass === stock("coal-narrow").laden && stock("gondola-slse").mass === stock("gondola-slse").tare);
   assert.equal(stock("steamer"), null);
   assert.equal(stock("constructor"), null);

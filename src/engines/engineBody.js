@@ -12,7 +12,7 @@ export function measures(spec) {
   const { look } = spec, { floor: F, back: bh, half: W } = look, [C, R, front] = look.boiler;
   // low is how much lower the cab is than usual, wagon how much wider the boiler is over the firebox, from where to where.
   const low = look.tall ? 2.02 - look.tall : 0, [more, from, to] = look.wagon ?? [0.05, look.waist ?? bh + 0.95];
-  const [cabBack, cabFront] = look.cab, deck = F - 0.06, eaves = F + 2.02 - low, ridge = F + 2.26 - low, over = 0.13;
+  const [cabBack, cabFront] = look.cab, deck = F - 0.06, eaves = F + 2.02 - low, ridge = F + 2.02 - low + (look.crown ?? 0.24), over = 0.13;
   const e = {
     spec, look, F, W, C, R, bh, front, cabBack, cabFront, deck, eaves, ridge, over, low,
     L: spec.length, r: spec.drivers, Rb: R + more, waist: look.waist ?? bh + 0.95,
@@ -31,10 +31,12 @@ export function measures(spec) {
   e.k = look.gauge ?? 1;
   e.board = look.board ?? deck;
   e.boards = look.boards ?? e.L - 0.36;
-  e.windows = look.windows.map(([a, b]) => arched(a, b, F + 1.0, F + 1.9 - low, 0.07));
+  e.windows = look.windows.map(([a, b]) => (look.square ? rect(a, b, F + 1.0, F + 1.9 - low, 0.012) : arched(a, b, F + 1.0, F + 1.9 - low, 0.07)));
   // Whoever has a tender behind her has no door. One comes in from the back.
   e.door = look.door ? arched(...look.door, deck + 0.001, F + 1.9 - low, 0.09) : null;
   e.spans = look.door ? [[cabBack + 0.05, look.door[0] - 0.09], [look.door[1] + 0.09, cabFront - 0.05]] : [[cabBack + 0.05, cabFront - 0.05]];
+  // panes is into how many panels the wall of a cab without doors is parted.
+  if (look.panes) e.spans = Array.from({ length: look.panes }, (_, i) => { const [a, c] = e.spans[0], wide = (c - a + 0.06) / look.panes; return [a + i * wide, a + (i + 1) * wide - 0.06]; });
   e.way = look.door ?? look.step;
   const [inner, sill] = look.peep ?? [0.17, 1.26];
   e.frontWindows = both.map((side) => arched(...order(side * inner, side * (W - 0.14)), F + sill, F + 1.86 - low, 0.06));
@@ -75,6 +77,15 @@ function skirt(b, paint, e, s, inner, outer, top, r = e.R) {
 }
 function dome(b, e, s, w, high, paint, r) {
   const trim = e.look.bands ?? "brass";
+  if (e.look.plain) {
+    // A plain drum in a polished casing: the base and the round top are bright, and a lid sits on that.
+    const z = e.C + r + 0.03, bright = "jacket";
+    skirt(b, bright, e, s, w * 1.04, w * 1.3, z, r);
+    b.turned(bright, [s, 0, z - 0.01], [s, 0, z + 0.05], [[0, w * 1.08], [0.5, w * 1.12], [1, w]], 36);
+    b.turned(paint, [s, 0, z], [s, 0, z + high], [[0.04, w], [0.6, w]], 36);
+    b.turned(bright, [s, 0, z], [s, 0, z + high], [[0.6, w], [0.605, w * 1.05], [0.63, w * 1.05], [0.65, w * 1.01], [0.71, w * 0.98], [0.77, w * 0.89], [0.82, w * 0.74], [0.86, w * 0.55], [0.88, w * 0.42], [0.93, w * 0.42], [0.935, w * 0.6], [0.965, w * 0.6], [1, w * 0.4], [1, 0]], 36);
+    return z + high;
+  }
   const z = e.C + r + 0.05;
   skirt(b, paint, e, s, w * 1.04, w * 1.34, z, r);
   b.turned(trim, [s, 0, z - 0.012], [s, 0, z + 0.034], [[0, w * 1.02], [0.15, w * 1.09], [0.5, w * 1.12], [0.85, w * 1.09], [1, w]], 36);
@@ -166,6 +177,9 @@ export function* body(e) {
   const inside = [[1, lip * 0.88], [0.93, lip * 0.76], [0.8, lip * 0.62], [0.8, 0]];
   const profile = kind === "straight"
     ? [[0, pipe], [0.84, pipe * 1.16], [0.845, wide * 0.93], [0.87, wide], [0.93, wide], [0.95, wide * 0.93], [1, wide * 0.93]]
+    : kind === "cap"
+    // A plain pipe under a cast cap, which flares out from a ring to a flat rim.
+    ? [[0, pipe], [0.9, pipe * 1.06], [0.902, pipe * 1.2], [0.915, pipe * 1.2], [0.92, pipe * 1.08], [0.935, pipe * 1.12], [0.965, wide * 0.92], [0.97, wide], [1, wide]]
     : kind === "balloon"
     ? [[0, pipe], [0.3, pipe], [0.33, pipe * 1.12], [0.345, pipe * 1.02], [0.44, pipe * 1.5], [0.56, wide * 0.68], [0.68, wide * 0.9], [0.76, wide * 0.985], [0.8, wide], [0.835, wide * 0.985], [0.89, wide * 0.86], [0.95, lip * 1.04], [0.97, lip * 1.07], [1, lip * 1.05]]
     : [[0, pipe], [0.44, pipe], [0.445, pipe * 1.05], [0.47, pipe * 1.05], [0.71, wide * 0.985], [0.715, wide], [0.735, wide], [0.74, wide * 0.985], [0.95, lip], [0.955, lip * 1.07], [0.99, lip * 1.07], [1, lip]];
@@ -239,9 +253,11 @@ export function* body(e) {
     b.block(wood, [cabBack, cabFront], order(side * W, side * (W + 0.05)), [eaves - 0.09, eaves - 0.03], 0.014);
     if (look.hood > 0.4) {
       // The roof reaches back over the coal on curved brackets.
-      const reach = look.hood - 0.08, curve = Array.from({ length: 9 }, (_, i) => { const a = (i * PI) / 16; return [cabBack - reach * (1 - cos(a)) * 1.0, eaves - 0.62 + 0.52 * sin(a)]; });
-      b.cut(wood, "l", order(side * (W - 0.05), side * (W - 0.005)), [[cabBack + 0.01, eaves - 0.03], [cabBack - reach, eaves - 0.03], ...curve.reverse(), [cabBack + 0.01, eaves - 0.62]], { bevel: 0.006 });
+      const reach = look.hood - 0.08, drop = look.bracket ?? 0.62, curve = Array.from({ length: 9 }, (_, i) => { const a = (i * PI) / 16; return [cabBack - reach * (1 - cos(a)) * 1.0, eaves - drop + (drop - 0.1) * sin(a)]; });
+      b.cut(wood, "l", order(side * (W - 0.05), side * (W - 0.005)), [[cabBack + 0.01, eaves - 0.03], [cabBack - reach, eaves - 0.03], ...curve.reverse(), [cabBack + 0.01, eaves - drop]], { bevel: 0.006 });
     }
+    // The door in the front of the cab stands open, along the boiler.
+    if (look.leaf) b.cut(wood, "l", order(side * (W - 0.05), side * (W - 0.015)), rect(cabFront, cabFront + look.leaf, F + 0.36, F + 1.9 - e.low), { holes: [rect(cabFront + 0.05, cabFront + look.leaf - 0.05, F + 1.0, F + 1.82 - e.low)], bevel: 0.005 });
   }
   return b;
 }
@@ -269,9 +285,9 @@ function bunker(b, e) {
 // The front of a road engine: the frames run on to a beam, with a deck over them, and under it either a
 // pilot of slats, whose toe is the foremost part of her, or a board on which a switchman stands.
 function frontEnd(b, e) {
-  const { look, W, k, r, L } = e, s = look.beam, half = W - 0.12, [z0, z1] = [0.8, 1.08];
+  const { look, W, k, r, L } = e, s = look.beam, half = W - 0.12, [z0, z1] = [0.8, 1.08], paint = look.pilot_paint ?? "red";
   b.open = 8;
-  b.block("red", [s - 0.12, s + 0.08], [-half, half], [z0, z1], 0.014);
+  b.block(paint, [s - 0.12, s + 0.08], [-half, half], [z0, z1], 0.014);
   for (const side of both) b.block("frame", [look.cylinder + 0.3, s - 0.1], order(side * 0.32 * k, side * 0.4 * k), [min(r + 0.02, z0), z1 - 0.12], 0.01);
   b.block("frame", [look.smoke + 0.04, s - 0.1], [-half * 0.62, half * 0.62], [z1 - 0.03, z1], 0.006);
   if (!look.pilot) {
@@ -285,13 +301,13 @@ function frontEnd(b, e) {
       b.along = "s";
       // A slat is a board that lies in the slope of the pilot.
       const at = (o, x, d) => [o[0] + d * 0.6, o[1] + x, o[2] + d], c = [[-w, 0.02], [w, 0.02], [w, -0.02], [-w, -0.02]];
-      c.forEach(([x, d], j) => { const [y, f] = c[(j + 1) % 4]; b.face("red", at(p, x, d), at(p, y, f), at(q, y, f), at(q, x, d)); });
-      b.face("red", ...c.map(([x, d]) => at(p, x, d)));
+      c.forEach(([x, d], j) => { const [y, f] = c[(j + 1) % 4]; b.face(paint, at(p, x, d), at(p, y, f), at(q, y, f), at(q, x, d)); });
+      b.face(paint, ...c.map(([x, d]) => at(p, x, d)));
     }
     b.shade = 1;
     b.along = null;
     b.pipe("iron", Array.from({ length: 5 }, (_, i) => toe(-1 + i / 2)), 0.03, { bend: 0.03 });
-    b.block("red", [s + 0.08, s + 0.15], [-wide * 0.94, wide * 0.94], [z0 - 0.02, z0 + 0.1], 0.012);
+    b.block(paint, [s + 0.08, s + 0.15], [-wide * 0.94, wide * 0.94], [z0 - 0.02, z0 + 0.1], 0.012);
   }
   // A beam behind, where cars couple to her tank.
   if (look.bunker) b.block("frame", [look.tail - 0.08, look.tail + 0.06], [-W + 0.1, W - 0.1], [0.74, 1.02], 0.012).block("frame", [look.tail, look.bunker[1]], [-0.3, 0.3], [look.trail, e.deck - 0.1], 0.01);
@@ -375,9 +391,10 @@ export function trim(e) {
   const plateS = front + (look.smoke - front) * 0.42;
   for (const side of both) b.turned("brass", [plateS, side * (R + 0.012), C], [plateS, side * (R + 0.03), C], [[0, 0.135], [0.7, 0.135], [1, 0.12], [0.8, 0.11], [0.8, 0]], 30);
   // Handrails on knobs.
-  const big = look.wagon ? Rb : R, railZ = C + big * 0.72, railL = big * 0.74 + 0.05;
+  const big = look.wagon ? Rb : R, [railUp, railL] = look.rail ?? [big * 0.72, big * 0.74 + 0.05], railZ = C + railUp;
   for (const side of both) {
     if (look.saddle) rail(b, "brass", [[cabFront + 0.12, side * (R + 0.29), C + 0.3], [front - 0.18, side * (R + 0.29), C + 0.3]], [0, side, 0], 0.012, 0.05);
+    else if (look.rail) rail(b, "steel", [[cabFront, side * railL, railZ], [look.smoke, side * railL, railZ]], [0, 0, 1], 0.014, railZ - e.shell(railL));
     else rail(b, "brass", [[cabFront, side * railL, railZ], [look.smoke - 0.06, side * railL, railZ]], [0, side * 0.72, 0.7], 0.013, 0.05 + big - R);
     if (look.saddle) rail(b, "brass", [[front + 0.06, side * (railL + 0.02), railZ], [look.smoke - 0.05, side * (railL + 0.02), railZ]], [0, side * 0.72, 0.7], 0.012, 0.05);
   }
@@ -463,6 +480,8 @@ function frontTrim(b, e) {
   coupler(b, s + 0.08, 1, 0.94, look.pilot ? 0.28 : 0.3);
   b.studs("worn", [-0.92, -0.7, -0.4, 0.4, 0.7, 0.92].flatMap((q) => [[s + 0.08, q * half, 0.86], [s + 0.08, q * half, 1.02]]), [1, 0, 0], 0.02, 0.7);
   for (const side of both) {
+    // Long braces from the side of the smokebox to the deck.
+    if (look.brace) { const [[s0, z0], [s1, z1]] = look.brace, l = Math.sqrt(max(0, (R + 0.02) ** 2 - (z0 - C) ** 2)); b.rod("steel", [s0, side * l, z0], [s1, side * half * 0.6, z1], 0.02, 0.02, 8).ball("steel", [s0, side * l, z0], 0.04, 8); }
     // Stays from the smokebox down to the beam, and a flag staff on either end of it.
     b.rod("worn", [look.smoke + 0.03, side * R * 0.62, C - R * 0.66], [s - 0.02, side * half * 0.5, 1.07], 0.02, 0.02, 8);
     b.turned("steel", [s - 0.02, side * (half - 0.09), 1.08], [s - 0.02, side * (half - 0.09), 1.62], [[0, 0.03], [0.06, 0.03], [0.08, 0.013], [0.93, 0.011]], 10).ball("brass", [s - 0.02, side * (half - 0.09), 1.63], 0.024, 6);
@@ -518,6 +537,11 @@ function sides(b, e) {
     if (e.door) b.moulding(trimmed, "l", l, side, grow(e.door, 0.032), 0.032, 0.013);
     for (const s of [cabBack, cabFront]) b.block(trimmed, order(s, s + (s === cabBack ? 0.045 : -0.045)), order(l, l + side * 0.014), [deck, eaves - 0.09], 0.006);
     for (const [a, c] of spans) {
+      if (look.panes) {
+        // One tall panel in each part of the wall, with a line round it.
+        b.moulding(trimmed, "l", l, side, rect(a + 0.03, c - 0.03, F + 0.1, F + 0.78), 0.026, 0.014).stripe("gold", "l", l + side * 0.003, side, rect(a + 0.07, c - 0.07, F + 0.14, F + 0.74, 0.02), 0.012);
+        continue;
+      }
       b.block(trimmed, [a - 0.02, c + 0.02], order(l, l + side * 0.04), [F + 0.93, F + 0.965], 0.01);
       b.moulding(trimmed, "l", l, side, rect(a + 0.03, c - 0.03, F + 0.27, F + 0.72), 0.026, 0.014);
       b.stripe("gold", "l", l + side * 0.003, side, rect(a + 0.075, c - 0.075, F + 0.315, F + 0.675, 0.022), 0.006);
@@ -548,8 +572,7 @@ function roofing(b, e) {
     b.cut("roof", "s", [s - 0.008, s + 0.008], [...arch(0.062), ...arch(0.045).reverse()]);
   }
   const m = (cabBack + cabFront) / 2 - 0.2, z = e.roof(0.3) + 0.04;
-  b.block(e.wood, [m - 0.3, m + 0.3], [-0.34, 0.34], [z, z + 0.09], 0.01);
-  b.block("roof", [m - 0.36, m + 0.26], [-0.39, 0.39], [z + 0.09, z + 0.115], 0.01);
+  if (!look.square) b.block(e.wood, [m - 0.3, m + 0.3], [-0.34, 0.34], [z, z + 0.09], 0.01).block("roof", [m - 0.36, m + 0.26], [-0.39, 0.39], [z + 0.09, z + 0.115], 0.01);
   for (const side of both) {
     const [d0, d1] = look.door ?? [look.windows[0][0], look.windows.at(-1)[1]];
     b.pipe("roof", [[d0 - 0.12, side * (W + e.over + 0.005), eaves + 0.005], [(d0 + d1) / 2, side * (W + e.over + 0.005), eaves + 0.045], [d1 + 0.12, side * (W + e.over + 0.005), eaves + 0.005]], 0.012, { bend: 0.1 });
