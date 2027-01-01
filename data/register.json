@@ -1546,7 +1546,7 @@
  },
  {
   "id": "S132",
-  "name": "Gabled house at Washington Street",
+  "name": "Stone & Burnett's building",
   "district": "Commercial Street",
   "stage": "control",
   "controls": [
@@ -1563,13 +1563,13 @@
    "AI",
    "AN"
   ],
-  "notes": "Long two-storey house, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two upper windows, and an awning. T shows its long roof from across the bay, which places it along the street. A brick building replaced it by the 1884 plan. Guessed: The awning in O, under deep snow, and in AN, which stops short of the shop next door. The scene follows N. Shop openings on the ground floor. North and rear walls. Depth, from the far end of the ridge in AN.",
+  "notes": "Shops below and rooms above, put up by the merchants Stone & Burnett in early 1872. Booth, Foss & Borst's Seattle Market, a butcher's, opened on the ground floor by 4 April. In September Dr. Lathrop had the front rooms upstairs, the dentist J. C. Grasse the middle and the photographer Moore the rear, over the bay. It was also called the Market Building and, in 1878, Burnett's Building, with mining engineers in Room 6. All this is from the Puget Sound Dispatch. Two storeys, gable to the street, with a flagpole at its peak. AN shows the shingled south slope, two front windows upstairs and an awning. T shows the long roof and the west gable with three windows from across the bay. J. H. Marshall's brick block replaced it in 1882. Guessed: The awning in O, under deep snow, and in AN, which stops short of the shop next door. The scene follows N. Shop openings on the ground floor, and all doors and windows at street level on the other sides. The seven upper windows on Washington Street, blurred in AB and up to a metre out. The upper windows on the south side, pale uprights in T. Only the one nearest the street is clear in AN. Depth of 30 m, between the west corner in T and the 100 feet that the newspaper gives for the plan.",
   "parts": [
    [
-    -441.84273,
-    -664.24482,
+    -442.66757,
+    -663.71935,
     9.017,
-    28.0,
+    29.956,
     1.00356
    ]
   ],

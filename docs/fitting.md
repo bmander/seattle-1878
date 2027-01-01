@@ -71,7 +71,7 @@ I moved 11 m, with its lens a fifth shorter. All its points are on the row of th
 
 | Site | Along the street, m | Photographs | Error, px | Cameras from neighbours, px |
 | --- | --- | --- | --- | --- |
-| S132 Gabled house | 103.9–112.9 ± 0.9 | T, AN, N, O | 1.7–2.3 | 2.0–2.7 |
+| S132 Stone & Burnett’s building | 103.9–112.9 ± 0.9 | T, AN, N, O | 1.1–2.3 | 2.0–2.7 |
 | S394 Furniture shop and beer hall | 116.4–130.7 ± 0.4 | AN, N, O | 2.7–4.3 | 2.8–4.6 |
 | S139 San Francisco Store | 130.7–139.4 ± 0.3 | AN, AJ, N, O | 1.5–2.3 | 1.8–2.8 |
 | S140 W. A. Jennings | 139.3–148.7 ± 0.3 | AN, N, O | 1.6–2.6 | 1.9–2.7 |
@@ -86,7 +86,7 @@ I moved 11 m, with its lens a fifth shorter. All its points are on the row of th
 - **Taken out.** S395 stood on ground that the map and photographs give to other buildings. S396 rested on point 221, a parapet of the 1860s that is gone in AN, N and O, and is now a question for review. S403 was a low shop north of the livery. AJ, N and O all show the wall of the clothing shop through that lot, so it is open ground.
 - **Raised buildings.** Some of these houses were jacked up in these years. Heights therefore rest on N and O where they show them, and the earlier photographs mostly settle shapes and widths. The San Francisco Store reads the same height within a few centimetres in AN, AJ, N and O. That suggests it was not raised between them.
 - **Weakest.** S394 combines three small structures, seen well only in AN. AL still puts the cornice of New England House about 5 px too high. The covered walk at the east corner in O is not modeled.
-- **Changing boards.** Boards and awnings are measured like walls, and each lists the photographs that show it. SAN FRANCISCO STORE hangs over the same shop on the west side in AN and O (1880). In N (1877–81) that shop reads MINER'S SUPPLIES, and the San Francisco Store board is across the street beside the Brunswick. In the same way FURNITURE in AN becomes BEER HALL in N. The scene follows N. L. A. Treen's board hangs in front of S394, not the gabled house. The outer edge of the awning on S132 is not measured in O, where deep snow covers it.
+- **Changing boards.** Boards and awnings are measured like walls, and each lists the photographs that show it. SAN FRANCISCO STORE hangs over the same shop on the west side in AN and O (1880). In N (1877–81) that shop reads MINER'S SUPPLIES, and the San Francisco Store board is across the street beside the Brunswick. In the same way FURNITURE in AN becomes BEER HALL in N. The scene follows N. L. A. Treen's board hangs in front of S394, not S132. The outer edge of the awning on S132 is not measured in O, where deep snow covers it.
 - **North of Washington.** The buildings between Mill and Washington are not fitted yet and stand too far south. The bank, S138, is as wide as on the 1884 map, 9.6 m, but the map puts it 4.3 m further north.
 
 BY moved into the north opening of the tower of the Central School. `python3 -m seattle.fits.fit_valley` solves it from corners of houses on the Sanborn map of 1888 and from the hills. See [the houses below the school](research/below-the-school.md).

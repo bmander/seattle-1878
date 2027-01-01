@@ -108,6 +108,7 @@ To add one, write `<id>.md` here, give the id a name in `src/survey/chapters.js`
 ## Commercial Street
 
 - [Commercial Street from Mill through Main](commercial-street.md)
+- [Stone & Burnett's building, 1872 to 1882](stone-burnett.md)
 - [Reading different road surfaces](commercial-road-surfaces.md)
 - [First five studies](commercial-first-studies.md)
 - [San Francisco Hotel grade](san-francisco-hotel.md)

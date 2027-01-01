@@ -57,6 +57,7 @@ export const titles = {
   "mill-early-gables": "Two earlier gables near Mill",
   "mill-capped-gable": "The capped gable and its yard",
   "commercial-street": "Commercial Street from Mill through Main",
+  "stone-burnett": "Stone & Burnett’s building, 1872 to 1882",
   "commercial-road-surfaces": "Reading different road surfaces",
   "commercial-first-studies": "First five studies",
   "san-francisco-hotel": "San Francisco Hotel grade",
@@ -151,6 +152,7 @@ export function chapters(site) {
   if (id === "S438") add("main-street-gable");
   if (id === "S437") add("soap-works-chimney","soap-works-trial-fit");
   if (["S434","S435","S436","S437","S438"].includes(id)) add("schoolhouse-roofs");
+  if (id === "S132") add("stone-burnett");
   if (district === "Commercial Street" || ["S104","S105","S384"].includes(id))
     add("commercial-street","commercial-road-surfaces");
   if (["S095","S098","S104","S144","S146","S147","S148","S149","S387","S388","S389","S390"].includes(id))

@@ -79,7 +79,6 @@ A deck went with the shed that stood on it, so the wharf had a hole of 145 m bef
 - The days of all the things that only T or AC shows. The two pictures are not dated to the year.
 - What the pile driver of T (VS0006) stood on, and its distance. Its height of 14 to 16 m follows the distance.
 - How far S391 on Commercial Street reaches back. Its depth was inferred before, and the white house behind it (PS0923) leaves less room.
-- S132 in Washington Street lacks two things that T shows, three windows in the upper west gable and a dark gallery along the south side upstairs. It belongs to another part.
 - Whether S1523, the easternmost of the stores, also burned.
 - How far the ballast (VS0005) reached down into the water.
 - The gap of 5 m between the photograph and the map of 1884 at the livery stable. The marks of AC stand further off, so it may be out by a metre or two there.
