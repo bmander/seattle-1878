@@ -4,7 +4,7 @@ import { drawing } from "./workshop.js";
 const { PI, cos, sin, min } = Math;
 
 const serif = "Georgia, 'Times New Roman', serif";
-export function lettering(words, wide, high, { ink = "#d8a742", ground = null, size = 0.74, shade = null, round = false, bow = 0, plain = false } = {}) {
+export function lettering(words, wide, high, { ink = "#d8a742", ground = null, size = 0.74, shade = null, round = false, bow = 0, plain = false, caps = false } = {}) {
   return drawing(wide, high, (c) => {
     if (ground) {
       c.fillStyle = ground;
@@ -47,7 +47,7 @@ export function lettering(words, wide, high, { ink = "#d8a742", ground = null, s
     c.textBaseline = "middle";
     rows.forEach((row, i) => {
       // plain is a leaning block letter without feet.
-      c.font = `${plain ? "italic " : ""}bold ${(high * size) / rows.length}px ${plain ? "Arial, Helvetica, sans-serif" : serif}`;
+      c.font = `${caps ? "small-caps " : ""}${plain ? "italic " : ""}bold ${(high * size) / rows.length}px ${plain ? "Arial, Helvetica, sans-serif" : serif}`;
       const y = (high * (i + 0.54)) / rows.length;
       if (shade) {
         // The painter's shadow, down and to the left.

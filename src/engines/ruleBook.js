@@ -225,6 +225,7 @@ const kinds = {
   baldwin: `<p>A <em>consolidation</em> of the coal road, and her heaviest engine on the narrow gauge of three feet. Eight small driving wheels carry a long boiler, and a pair of smaller ones ahead lead her into the curves. She is made to draw coal slowly, and a great deal of it. Her coal and water come behind her in a tender.</p>`,
   forney: `<p>A <em>Forney</em>, made to run either way round without a turntable. Four driving wheels carry the boiler, and a truck behind carries the coal and water on the same frame. So she has no tender to look past when she backs.</p>`,
   consolidation: `<p>A <em>consolidation</em>, the heaviest engine about the town. Eight driving wheels under a long boiler, made for slow hard pulling. She starts what no other engine here can start.</p>`,
+  gilman: `<p>The <em>D. H. Gilman</em>, an engine of the <em>American</em> kind and No. 2 of the road: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
   american: `<p>An engine of the common <em>American</em> kind: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
 };
 const known = {
@@ -232,6 +233,7 @@ const known = {
   baldwin: `<p>No. 8 of the Columbia &amp; Puget Sound, Baldwin’s No. 7597 of May 1885. She went to the White Pass &amp; Yukon in 1898, and stands today at Dawson City. ${link("https://dawsonmuseum.ca/pages/klondike-mines-railway-locomotive-shelter", "Dawson City Museum")}. Her cylinders of 15 by 18 inches and driving wheels of 36½ inches are on record there. Her form follows ${link("https://atom.pnrarchive.org/index.php/columbia-and-puget-sound-railroad-steam-locomotive-number-8-at-seattle-washington-circa-1890", "a photograph of about 1890")}, whose caption says 1882. We follow the builder’s number.</p>`,
   forney: `<p>A photograph shows such an engine of the Seattle, Lake Shore &amp; Eastern about 1890: MOHAI, imlsmohai 8503.</p>`,
   consolidation: `<p>A photograph shows the <em>S. V. White</em> of the Seattle, Lake Shore &amp; Eastern at Interbay about 1890: MOHAI, imlsmohai 8532.</p>`,
+  gilman: `<p>She was built by the Rhode Island Locomotive Works in 1887, named for Daniel Hunt Gilman of the railway, and later became No. 1146 of the Northern Pacific. She is drawn after ${link("https://atom.pnrarchive.org/index.php/seattle-lake-shore-eastern-railway-company-steam-locomotive-2-at-seattle-washington-circa-1892", "a photograph of about 1892")}. Her cylinders, driving wheels, steam pressure, grate and weight are those that later lists give for her class. The photograph shows a pump for air brakes, but here she is braked by hand. That she drew this train is our guess.</p>`,
   american: `<p>Engines of this kind drew the trains of the Northern Pacific in these years.</p>`,
 };
 const general = (spec) => {
@@ -274,7 +276,10 @@ const general = (spec) => {
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Ten seconds or so",
     known: known[spec.model],
-    guess: (spec.model === "baldwin" ? "Her weight on the wheels, her steam pressure, grate, tank, brakes and paint, the inside of her cab, and the day on which she came to Seattle" : "Her cylinders, wheels, weight, grate, tank and brakes") + " are our estimates from engines of her kind, and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
+    guess: ({
+      baldwin: "Her weight on the wheels, her steam pressure, grate, tank, brakes and paint, the inside of her cab, and the day on which she came to Seattle are our estimates from engines of her kind",
+      gilman: "Her tank, coal, tender and boiler water are our estimates",
+    }[spec.model] ?? "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind") + ", and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
   };
 };
 

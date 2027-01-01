@@ -41,10 +41,10 @@ function together(list) {
 // draws them, see src/crew/fleet.js.
 function maker(material, plain) {
   const shapes = new Map(), painted = new Map();
-  const paint = (words, wide, high, ink, bow) => {
-    const key = [words, wide, high, ink, bow].join();
+  const paint = (words, wide, high, ink, bow, caps) => {
+    const key = [words, wide, high, ink, bow, caps].join();
     if (!painted.has(key)) {
-      const tall = bow ? 160 : 64, map = lettering(words, min(1024, Math.round((tall * wide) / high)), tall, { ink, bow });
+      const tall = bow ? 160 : 64, map = lettering(words, min(1024, Math.round((tall * wide) / high)), tall, { ink, bow, caps });
       painted.set(key, engineMaterial(plain, map, 1));
     }
     return painted.get(key);
@@ -56,8 +56,8 @@ function maker(material, plain) {
     g.setAttribute("normal", new T.BufferAttribute(normal, 4, true));
     g.setAttribute("look", new T.BufferAttribute(look, 4));
     g.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), r);
-    return { geometry: g, signs: together(signs.map(({ text, wide, high, ink, bow, at, right, up }) => {
-      const mesh = plate(paint(text, wide, high, ink, bow), at, right, up, wide, high);
+    return { geometry: g, signs: together(signs.map(({ text, wide, high, ink, bow, caps, at, right, up }) => {
+      const mesh = plate(paint(text, wide, high, ink, bow, caps), at, right, up, wide, high);
       return [mesh.geometry, mesh.material];
     })) };
   }
