@@ -202,12 +202,14 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     if (piece) piece.houses = houses;
     chunk[level] = piece;
     count(piece, 1);
-    // What one bumps into and the chimneys are the same in both.
-    if (!chunk.placed) for (const [i, e] of chunk.members.entries()) {
+    // What one bumps into and the chimneys are the same in both, but not in a plain house that stands where
+    // a model did not come.
+    for (const [i, e] of chunk.members.entries()) {
+      if (e.placed || houses[i].plain) continue;
+      e.placed = true;
       for (const box of houses[i].solids) solid(e, ...box);
       for (const at of houses[i].smokes) smokes.add(at, () => stands(e));
     }
-    chunk.placed = true;
     show(chunk);
   }
   // Shows the real shells where they are wanted, and the rough ones elsewhere. What was there stays until
@@ -220,7 +222,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     c.piece = piece;
     c.box = piece?.geometry.boundingBox;
     if (piece) c.members.forEach((e, i) => Object.assign(e, piece.houses[i]));
-    at = null; // The detail comes after the real shells.
+    // The detail comes after the real shells.
+    if (piece && piece === c.full && c.members.some(stands)) at = null;
   }
   // Which of both a square still has to get, the one it needs most first. Near by it is rough only for as long
   // as the real shells fail to come. `tries` counts the orders that failed.
@@ -276,8 +279,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
         batch.push(c);
         houses += c.members.length;
       }
-      const keys = batch.map((c) => c.key), asked = level === "rough" ? crew.call("later.rough", { ...order, keys }, { rank: first.rank }) : crew.call("later.shells", {
-        ...order, keys, last: batch.filter((c) => c.tries.full >= AGAIN.length).map((c) => c.key),
+      const keys = batch.map((c) => c.key), asked = crew.call(level === "rough" ? "later.rough" : "later.shells", {
+        ...order, keys, last: batch.filter((c) => c.tries[level] >= AGAIN.length).map((c) => c.key),
         models: modelsOf(batch.flatMap((c) => c.members)), soon: modelsOf(waiting.filter(alike).slice(-SOON).flatMap((c) => c.members)),
       }, { rank: first.rank });
       batches.set(batch, asked);

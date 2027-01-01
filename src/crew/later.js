@@ -54,12 +54,8 @@ const builders = () => once("builders", async () => {
   kit = new town.Kit(new town.Sink(1 << 15));
   return { ...town, ...rough };
 });
-// The few models that are drawn from afar come with it. Without the file each house with a model is from afar the plain house of its kind.
-const far = (shared) => once("far", async () => {
-  const [{ fetched, unpack }, data] = await Promise.all([builders(), file(FAR_FILE, had(shared))]), shapes = unpack(data);
-  await fetched([...shapes.values()].map((house) => house.model).filter(Boolean));
-  return shapes;
-}).catch((error) => console.warn("The far houses are plain:", error.message));
+// What the houses with a model are from afar.
+const far = (shared) => once("far", async () => (await builders()).unpack(await file(FAR_FILE, had(shared))));
 const town1878 = (phase, files) => once("town " + phase, async () => {
   const [grounds, index, hill, shore, flats, point, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
   return { ...townFrom({ grounds, index, hill, shore, flats, point }, phase), first: surface(unpackFirst(first)).height };
@@ -133,40 +129,34 @@ function* found(houses) {
   houses.cells = cellsOf(list);
   return houses;
 }
-// What shells() gives of one square, with its houses drawn by `draw`, see shelling() in town.js.
-function* drawn(key, members, shelling, draw) {
-  yield* shelling(kit, { members }, draw);
-  yield;
-  return { key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes })) };
+// The shells of some squares, each house drawn by `draw`, see shelling() in town.js. For each square its
+// arrays, null where nothing is drawn, and for each of its houses where its triangles are and what one
+// bumps into. A square with a model that is `missing` is left out, to be ordered again. Those in `last`
+// will not be, and get a plain house of its kind instead, marked as `plain`.
+function* drawn(houses, { keys, last = [] }, missing, shelling, draw) {
+  const { chunks } = yield* found(houses), made = [];
+  for (const key of keys) {
+    const { members } = chunks.get(key);
+    if (!last.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
+    yield* shelling(kit, { members }, draw);
+    yield;
+    made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ r, first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: missing.has(r.model) })) });
+  }
+  return made;
 }
-// Some squares as they are from afar, see rough.js, in the same form as shells().
-export async function rough(order, shared) {
-  const [houses, { shelling, stand }, shapes] = await Promise.all([settle(order, shared), builders(), far(shared)]);
-  return (function* () {
-    const { chunks } = yield* found(houses), made = [];
-    for (const key of order.keys) made.push(yield* drawn(key, chunks.get(key).members, shelling, (kit, e) => stand(kit, e, shapes)));
-    return made;
-  })();
-}
-// The shells of some squares: for each its arrays, null where nothing is drawn, and for each of
-// its houses where its triangles are and what one bumps into. `models` are the names of the models
-// that they have. A square for which one did not come is left out, to be ordered again. Those in `last`
-// will not be, and get a plain house of its kind instead, marked as `plain`. `soon` are the models of the next order.
+// Both take an order { keys, last, models, soon }. `models` are the names of the models that the houses
+// have, and `soon` those of the next order.
 export async function shells(order, shared) {
   const [houses, { fetched, shelling }] = await Promise.all([settle(order, shared), builders()]), coming = fetched(order.models);
   fetched(order.soon);
-  const missing = await coming;
-  return (function* () {
-    const { chunks } = yield* found(houses), made = [];
-    for (const key of order.keys) {
-      const { members } = chunks.get(key);
-      if (!order.last?.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
-      const one = yield* drawn(key, members, shelling);
-      one.houses.forEach((house, i) => (house.plain = missing.has(members[i].r.model)));
-      made.push(one);
-    }
-    return made;
-  })();
+  return drawn(houses, order, await coming, shelling);
+}
+// The same as they are from afar, see rough.js. Only a few models are drawn there as well.
+export async function rough(order, shared) {
+  const { models = [] } = order, [houses, { fetched, shelling, stand }, shapes] = await Promise.all([settle(order, shared), builders(), models.length ? far(shared).catch((error) => console.warn("The far houses are plain for now:", error.message)) : null]);
+  const needed = new Set(shapes?.values().map((house) => house.model));
+  const missing = shapes ? await fetched(models.filter((name) => needed.has(name))) : new Set(models);
+  return drawn(houses, order, missing, shelling, (kit, e) => stand(kit, e, shapes));
 }
 // The detail of the houses that stand close together, for an eye that is near. A house whose model
 // does not come gets none, for its shell is that of the model. Nor do those with a model in `plain`:

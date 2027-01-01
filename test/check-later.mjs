@@ -185,9 +185,9 @@ function closed(r, list, e, name) {
   later.dispose();
   assert(!viewer.scene.children.length && !viewer.far.children.length && !heard.size);
   // A dropped line loses no houses.
-  const old = console.error, warn = console.warn, asked = [], town = async (lost) => {
+  const old = console.error, warn = console.warn, asked = [], town = async (lost, change = (made) => made) => {
     let failed = 0;
-    const own = createCrew({}), crew = { ...own, call: (...how) => (asked.push(how[0]), failed++ < lost ? Object.assign(Promise.reject(Error("no line")), { ahead() {}, cancel() {} }) : own.call(...how)) };
+    const own = createCrew({}), crew = { ...own, call: (...how) => (asked.push(how[0]), failed++ < lost ? Object.assign(Promise.reject(Error("no line")), { ahead() {}, cancel() {} }) : Object.assign(own.call(...how).then(change), { ahead() {}, cancel() {} })) };
     const later = await createLater({ viewer, city: {}, terrain, when, records, laid: { order: {}, crew, floors: null, awaits: () => false } });
     await later.ready;
     return later;
@@ -197,6 +197,13 @@ function closed(r, list, e, name) {
   const sum = (later) => later.stats.triangles;
   assert(sum(again) === sum(whole) && sum(whole) > 0 && sum(whole) < sum(later), "Houses are missing after an order that failed");
   again.dispose();
+  // A plain house in the place of a model has walls of its own, which do not stay.
+  move(1885);
+  for (const plain of [false, true]) {
+    const other = await town(0, (made) => (made.forEach(({ houses }) => houses.forEach((house) => Object.assign(house, { plain, solids: [[0, 200, 4, 4]] }))), made));
+    assert.equal([1, -1].some((way) => other.built(40 + 100 * way, 30 + 200 * Math.cos(Math.PI / 6))), !plain, "Walls beside a house" + (plain ? " that stands for a model" : ""));
+    other.dispose();
+  }
   // Far houses are rough, and real near by or in a glass. Away again they are as before.
   {
     const rough = sum(whole), full = async (what) => {
