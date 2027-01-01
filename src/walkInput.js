@@ -1,6 +1,8 @@
 // Pointer coordinates are CSS pixels, independent of screen density.
 const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 const slop = e => e.pointerType === "touch" ? 10 : 6;
+// Whether a tap makes a double tap with the last one. Phones need not synthesize dblclick.
+export const twice = (e, last) => e.timeStamp - last.timeStamp <= 450 && distance(e, last) <= 36;
 
 // In Game Mode crosshair() gives the point in the middle that the mouse stands for, see gameMode.js,
 // and aim() hears of it before the view turns.
@@ -98,9 +100,9 @@ export function walkInput(canvas, { enabled, hover, pan, zoom, setZoom, pick, tr
       mouseTarget = dest;
       return;
     }
-    // Phones need not synthesize dblclick. Both taps must hit walkable
-    // ground, and the second tap determines the actual landing.
-    if (dest && lastTap && e.timeStamp - lastTap.timeStamp <= 450 && distance(e, lastTap) <= 36) {
+    // Both taps must hit walkable ground, and the second tap determines
+    // the actual landing.
+    if (dest && lastTap && twice(e, lastTap)) {
       lastTap = null;
       travel(dest);
     } else {

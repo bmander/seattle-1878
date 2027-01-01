@@ -2,6 +2,7 @@ import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeo
 import { views as photos } from "./controls.js";
 import { loadMarks } from "./marks.js";
 import { pixelsOf } from "./pointing.js";
+import { twice } from "../walkInput.js";
 import { loadPrecision, quality } from "../precision/load.js";
 import { edges, pathOf } from "./silhouette.js";
 import { GROVE, SUBJECTS, markFraming, siteFraming, siteShown, subjectFraming } from "./framings.js";
@@ -77,6 +78,8 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
   let picked=-1,hole=false;
   // What stands at every place of the photograph, and what the pointer is on.
   let pixels=null,hinted=null;
+  // The last click or tap and the one before it, each with the ground that it hit.
+  let tap=null,tapBefore=null;
   const scan=$("original");
   async function loadPixels(photo) {
     pixels=null;
@@ -537,6 +540,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     spot = match;
     if (spot && active) details(false);
     hole = false;
+    tap = null;
     if (!active) {
       picked = -1;
       flew=fly;
@@ -725,6 +729,7 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     // A finger never holds quite still.
     if (drag.still && Math.hypot(e.clientX - drag.from[0], e.clientY - drag.from[1]) < (e.pointerType === "mouse" ? 4 : 9)) return;
     drag.still = false;
+    tap = null;
     if (drag.wipe) {
       $("mix").value = (1 - x) * 100;
       mix();
@@ -742,9 +747,25 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
         ((p.obs[1] - top) * scale - y) * frame.clientHeight,
       );
     const p = !$("pins").hidden && [...q.marks].sort((a, b) => d(a) - d(b))[0];
-    if (p && d(p) < 18) inspect(p.id);
-    else pick([x, y], touch ? 8 : 5);
+    tapBefore = tap;
+    tap = null;
+    // A mark brings its own crop, and the next click would hit something else.
+    if (p && d(p) < 18) return inspect(p.id);
+    // The panel of a building may move the picture, so the ground is looked up first.
+    const { clientX, clientY, timeStamp } = e, within = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+    tap = { clientX, clientY, timeStamp, touch, at: within ? desk.ground(q, clientX, clientY) : null };
+    if (touch && tapBefore?.touch && twice(e, tapBefore) && stepIn()) return;
+    pick([x, y], touch ? 8 : 5);
   };
+  // Twice on open ground leads into the picture, to where the first click went.
+  function stepIn() {
+    const at = tapBefore?.at;
+    tap = tapBefore = null;
+    if (at) desk.enter(q, lit ? hour() : null, at);
+    return !!at;
+  }
+  // The browser knows how fast a double click is for this mouse. Taps have been counted already.
+  port.ondblclick = () => void (tap && !tap.touch && stepIn());
   port.onpointerleave = () => drag || hint(null);
   new ResizeObserver(resize).observe(port);
   window.addEventListener(

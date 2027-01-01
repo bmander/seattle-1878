@@ -5,11 +5,12 @@ import fs from "node:fs";
 import * as t from "three";
 import { beacon } from "../src/beacon.js";
 import { toScene } from "../src/coords.js";
+import { landing, walkHit } from "../src/hop.js";
 import { evidence } from "../src/survey/buildings.js";
 import { photos } from "../src/survey/controls.js";
 import { initial as fitStart, camera as fitCamera, projection as fitProject } from "../src/survey/fitGeometry.js";
 import { blocked, funnels, labelPoint, makeHighlight, makeWires } from "../src/survey/funnels.js";
-import { frustum, photoLens, toWorld } from "../src/survey/photoGeometry.js";
+import { frustum, photoLens, projectPoint, toWorld } from "../src/survey/photoGeometry.js";
 import { buildingFaces, silhouette, outlines } from "../src/survey/silhouette.js";
 import { photosAtSpot, frameSpot, sightlineBlocked } from "../src/survey/spotPhotos.js";
 import { check, finish } from "./kit/check.mjs";
@@ -232,6 +233,31 @@ await check("the scans in the air", () => {
       }
     }
   }
+});
+// A double click on a photograph leads to the ground at that place of the scan, also where one has
+// zoomed in and the print does not fill the page.
+await check("the ground in a photograph", () => {
+  const camera=new t.PerspectiveCamera(60,1,.15,1800), width=1010, screenW=1280, screenH=760;
+  const scene=new t.Scene(), rect={left:0,top:0,width:screenW,height:screenH}, canvas={getBoundingClientRect:()=>rect};
+  scene.children=[campus,baseScene];
+  let found=0, blocked=0;
+  for(const letter of ["M","F","Z"]) for(const crop of [{left:0,top:0,scale:1},{left:.3,top:.45,scale:2}]) {
+    const q=photos.find(p=>p.letter===letter), box={x:131,y:47,width,screenW,screenH};
+    photoLens(camera,{...q,crop},box);
+    camera.updateMatrixWorld();
+    for(let u=.35;u<.8;u+=.1) for(let v=.5;v<.95;v+=.1) {
+      const x=box.x+(u-crop.left)*width*crop.scale, y=box.y+(v-crop.top)*width*crop.scale/q.aspect;
+      const at=landing(walkHit({scene,camera},canvas,x,y),world);
+      if(!at){blocked++;continue;}
+      found++;
+      const back=projectPoint(q,[...at,world.height(...at)]);
+      // The feet stand up to 0.28 m from the drawn ground, which shows more the nearer it is.
+      const far=Math.hypot(at[0]-q.cam[0],at[1]-q.cam[1]), slack=.3/far/Math.tan(q.fov*Math.PI/360)+1e-6;
+      assert(Math.abs(back[0]-u)<slack && Math.abs(back[1]-v)<slack*q.aspect,`${letter} ${u} ${v}: ${back}`);
+    }
+  }
+  assert(found>20 && blocked>20,`${found} on open ground, ${blocked} on walls`);
+  console.log(`Verified ${found} places to jump to in three photographs, and ${blocked} that walls or the sky hide`);
 });
 // The outline of a building on a scan that lists it.
 await check("the outlines of buildings", () => {
