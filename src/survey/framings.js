@@ -96,24 +96,23 @@ export function markFraming(q, { i, obs }) {
 
 // What has a name in the address but no mark. `at` has the photographs that show it, and
 // `line` stands in place of the measurements. Those with a `label` have a button that shows
-// them and goes `back` again, and open with half of the model. `fit` is the site that the
-// editor opens, and `noFit` says that there is none to edit.
+// them and goes `back` again, and open with half of the model.
 export const SUBJECTS = {
-  block31: { at: { S:[1610/1920,443/1483,3.15] }, noFit: true, street: true,
+  block31: { at: { S:[1610/1920,443/1483,3.15] }, street: true,
     line: "South of Columbia · Methodist church and neighbors" },
-  columbiaWalk: { at: { S:[1190/1920,535/1483,4.1] }, noFit: true, street: true,
+  columbiaWalk: { at: { S:[1190/1920,535/1483,4.1] }, street: true,
     line: "Columbia Street · Front to Third" },
-  columbia: { at: { S:[958/1920,485/1483,2.22] }, noFit: true, street: true,
+  columbia: { at: { S:[958/1920,485/1483,2.22] }, street: true,
     line: "Columbia Street · Front to Third" },
-  uppermain: { at: { AS:[312/2000,365/1362,6.1] }, noFit: true,
+  uppermain: { at: { AS:[312/2000,365/1362,6.1] },
     line: "Positions estimated from the 1880 print", label: "Houses above Main", back: "Full photograph" },
-  coveyard: { at: { AS:[761/2000,492/1362,8] }, noFit: true,
+  coveyard: { at: { AS:[761/2000,492/1362,8] },
     line: "Positions estimated from the 1880 print", label: "Shore sheds", back: "Full photograph" },
-  gasworks: { at: { AS:[1085/2000,454/1362,5.2], AU:[976/1500,429/967,7] }, noFit: true,
+  gasworks: { at: { AS:[1085/2000,454/1362,5.2], AU:[976/1500,429/967,7] },
     line: "S450 · approximate site, no surveyed corners", label: "Gas works on the beach", back: "Full photograph" },
-  millhill: { at: { K:[344/1200,687/993,10.8] }, noFit: true,
+  millhill: { at: { K:[344/1200,687/993,10.8] },
     line: "S449 · proposed site at South Seventh", label: "White gable up Mill Street", back: "Full Mill Street view" },
-  madison: { at: { F:[565/1600,345/905,10.2], AL:[158/1900,466/1278,12] }, fit: "S441",
+  madison: { at: { F:[565/1600,345/905,10.2], AL:[158/1900,466/1278,12] },
     line: "Madison above Second · estimated from F and AL" },
   // Its place comes from the fit of S437, so these go by that.
   stack: { at: { AB:mark(8,.018), AR:mark(10.5,.018) },

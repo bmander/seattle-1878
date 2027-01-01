@@ -2,7 +2,7 @@
 
 [Plummer residence](http://127.0.0.1:3000/fit.html?site=S432) · [Probable Plummer stable](http://127.0.0.1:3000/fit.html?site=S438) · [Probable soap factory](http://127.0.0.1:3000/fit.html?site=S437)
 
-Open a fit from the building register, from a photograph with **Fit building**, or by clicking the building itself while walking near it. The filmstrip shows photographs whose image bounds overlap the projected building. This test includes partial views and makes no judgment about intervening objects or dates. Curated views appear first. All 54 camera poses and lenses stay fixed.
+Open a fit from the building register, or by clicking the building itself while walking near it. The filmstrip shows photographs whose image bounds overlap the projected building. This test includes partial views and makes no judgment about intervening objects or dates. Curated views appear first. All 54 camera poses and lenses stay fixed.
 
 1. Compare two angles. Press **Frame** to enlarge a distant building or the zoom readout to see the whole plate. Drag empty space to pan. Press **G** to hide guides and **B** for a dashed outline of the original.
 2. Drag a mint point onto a feature you recognize. For crowded corners, select its name and use **Place pick**. Gold rings show measured locations. The other view updates as the building moves.
