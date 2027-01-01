@@ -1,4 +1,4 @@
-import {sites,initial,camera,coverage,projection,transform,world} from "./fitGeometry.js";
+import {sites,camera,coverage,projection,transform,world} from "./fitGeometry.js";
 import { views as photos } from "./controls.js";
 import { loadMarks } from "./marks.js";
 import { pixelsOf } from "./pointing.js";
@@ -14,11 +14,6 @@ import {views as baseStackViews} from "../../public/survey/chimney.json";
 const $ = (id) => document.getElementById(id);
 const link = (q) => q.localFit ? q.source : "https://viewfinder.bmander.com/world?sta=" + q.station + "&focus=" + q.photo;
 export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], tracer, desk) {
-  const owners = new Map();
-  for (const site of inventory) {
-    for (const c of site.controls) owners.set(c.id, site.id);
-  }
-  let suggestedFit;
   const stackViews={...baseStackViews};
   // Keep the original scan observations. Only update the predicted locations.
   for(const q of photos){
@@ -487,11 +482,6 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     wharfSite = id && inventory.find((s) => s.id === id && siteShown(s, q.letter));
     const p = q.marks.find((m) => m.id === id);
     selected = p?.id || null;
-    // A camera can cover several editable sites. A selected control
-    // should never send the walker to a different building's editor.
-    const fit = SUBJECTS[named]?.fit || owners.get(selected) || suggestedFit;
-    $("fitPhoto").hidden = !!wharfSite || !!SUBJECTS[named]?.noFit || !sites[fit];
-    if (sites[fit]) $("fitPhoto").href = "fit.html?site="+fit+"&photo="+q.letter;
     history.replaceState(null, "", address());
     $("feature").value = selected || "";
     $("pinsOn").checked = !!p;
@@ -556,13 +546,6 @@ export function surveyUI(show, back, dirty, nearSchool, fits={}, inventory=[], t
     setOutline(subject && trace());
     frameOutline = true;
     if (subject) $("outlineChoice").lastElementChild.textContent = "Outline " + subject.name;
-    const cam=camera(q);
-    const candidates=Object.keys(sites).filter(id=>coverage(sites[id],initial(sites[id]),cam));
-    const place=new URLSearchParams(location.search).get('place')||'';
-    suggestedFit=(id==='stack'&&candidates.includes('S437')?'S437':null)||
-      candidates.find(id=>place.startsWith(sites[id].walk))||
-      candidates.filter(id=>sites[id].picks?.[q.letter]).sort((a,b)=>
-        coverage(sites[b],initial(sites[b]),cam).span-coverage(sites[a],initial(sites[a]),cam).span)[0]||candidates[0];
     if ($("atlas").open) $("atlas").close();
     document.querySelector("main").classList.add("photo");
     frame.hidden = $("survey").hidden = false;
