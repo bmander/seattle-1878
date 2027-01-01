@@ -239,14 +239,16 @@ function step(at, yaw, year) {
 function under({ cam: [x, y] }) {
   return terrain.valid(x, y) ? [x, y] : footing?.(terrain, x, y) ?? [x, y];
 }
-// Out into the day of a photograph whose hour is known: to its camera, with its view.
-function enter(q, hour) {
-  walkAgain();
-  if (when.set(q.when.best, { exact: true }) === false) return;
-  atHour(hour);
-  const at = under(q);
+// Out into the day of a photograph: to its camera or to a spot in the picture, with its view. Without
+// an hour the light stays as it is.
+function enter(q, hour, spot = null) {
+  const year = q.when?.best ?? WALK;
+  walkAgain(year);
+  if (when.set(year, { exact: true }) === false) return;
+  if (hour !== null) atHour(hour);
+  const at = spot ?? under(q);
   if (!Number.isFinite(terrain.height(...at))) return;
-  stand({ at, look: [heading(q), q.tilt], lens: { least: Math.max(48, q.fov), tangent: 0 } });
+  stand({ at, look: [heading(q), q.tilt ?? 0], lens: { least: Math.max(48, q.fov), tangent: 0 } });
   flyTo(new Vector3(pose.x, pose.z + 1.67, -pose.y), true);
 }
 // The light and the leaves of the hour. A photograph has the hour of the scene and the leaves of May, or its own sun and leaves.
@@ -287,6 +289,12 @@ function glide(distance, edge) {
     };
   }
 }
+// What of the town of 1878 is at a point of the canvas, and what of the later one stands before it.
+function seen(x, y) {
+  const hit = walkHit(viewer, canvas, x, y), newer = (later ?? viewer.streets)?.pick?.(aim(viewer, canvas, x, y));
+  return { hit, front: newer && !(hit?.distance < newer.distance) ? newer : null };
+}
+const ground = ({ hit, front }) => landing(front ? front.face && front : hit, terrain);
 function hop(x, y) {
   const distance = Math.hypot(x - pose.x, y - pose.y);
   glide(distance);
@@ -658,12 +666,9 @@ function wire() {
       inspector.close();
       if (aboard()) return workplaces.vehicle.spot?.(aim(viewer, canvas, x, y).ray) ?? null;
       if (cameras.enter(x, y, touch)) return null;
-      const hit = walkHit(viewer, canvas, x, y);
+      const there = seen(x, y), { hit, front } = there;
       if (workplaces.pick(hit)) return null;
-      // A later building or deck may stand before the town of 1878.
-      const newer = (later ?? viewer.streets)?.pick?.(aim(viewer, canvas, x, y));
-      const front = newer && !(hit?.distance < newer.distance) ? newer : null;
-      const dest = landing(front ? front.face && front : hit, terrain);
+      const dest = ground(there);
       if (!dest) {
         const site = front ? front.site : buildingAt(hit, city, pose.earlyMill);
         if (site) inspector.show(site, x);
@@ -1053,6 +1058,8 @@ async function init() {
     {
       find: siteOf,
       enter,
+      // Where one can stand at a point of the picture, as the model has it there.
+      ground: (q, x, y) => flight || pose.photo !== q ? null : ground(seen(x, y)),
       // How high the camera stood over the ground of the date, 0 where that is not known.
       above(q) {
         const high = q.cam[2] - terrain.height(...under(q));
