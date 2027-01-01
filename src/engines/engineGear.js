@@ -1,4 +1,5 @@
 import { coupler } from "./engineBody.js";
+import * as T from "three";
 import { arched, bar, disc, rect, shop } from "../machinery/workshop.js";
 // Wheels, trucks, cylinders, rods and valve gear, and how they go round. Trucks
 // have a group of their own, so that they can turn under the engine. body() and gear() are made in
@@ -21,12 +22,20 @@ export function gearLines(e) {
 export function* gear(e, add, drive, trail, guide) {
   const { spec, look, r } = e, g = gearLines(e), { stroke, arm, bore, cyl, pin, long, mid: cz, stemZ, combo } = g;
   const wheelsets = [], follow = [];
+  // Cylinders that lie aslant point at the main axle. They, the guides and the main rods are drawn level, in a group that
+  // is turned about that axle. sx and sz are where its parts count from.
+  const slope = look.slope ?? 0, lean = slope ? new T.Group() : drive;
+  if (slope) {
+    lean.position.set(pin, r, 0);
+    lean.rotation.z = slope;
+    drive.add(lean);
+  }
   for (const [i, s] of look.axles.entries()) {
     const w = shop([s, 0, r]);
     w.open = 6;
     for (const side of both) {
       const crank = quarter(side), at = [s + arm * cos(crank), r + arm * sin(crank)], out = i === e.main ? 0.76 : 0.665;
-      w.wheel(look.rim, [s, side * 0.5, r], r, side, { arms: look.arms ?? 11, weight: i === e.main ? 0.72 : 0.5, crank, throw: arm });
+      w.wheel(look.rim, [s, side * 0.5, r], r, side, { arms: look.arms ?? 11, holes: look.holes, weight: i === e.main ? 0.72 : 0.5, crank, throw: arm });
       if (look.tyre) w.turned(look.tyre, [s, side * 0.552, r], [s, side * 0.556, r], [[0, r * 0.975], [1, r * 0.975], [1, r * 0.89], [0, r * 0.89]], 44);
       w.rod("steel", [at[0], side * 0.55, at[1]], [at[0], side * out, at[1]], 0.032);
       w.turned("worn", [at[0], side * (out - 0.005), at[1]], [at[0], side * (out + 0.02), at[1]], [[0, 0.046], [0.7, 0.046], [1, 0.036]], 6, 1);
@@ -60,7 +69,7 @@ export function* gear(e, add, drive, trail, guide) {
     add(rearTruck(e), "trailing", trail);
   }
   yield;
-  add(cylinders(e, g), "cylinders", drive);
+  add(cylinders(e, g), "cylinders", lean);
 
   yield;
   // Pins at rest: the left crank points ahead, the right one leads it by a quarter.
@@ -105,13 +114,13 @@ export function* gear(e, add, drive, trail, guide) {
       head.block("steel", [s - 0.03, s + 0.03], order(l - side * 0.02, o - side * 0.02), [cz - 0.055, cz - 0.005], 0.006).rod("steel", [s, l, cz - 0.03], [g.back - 0.3, l, cz - 0.03], 0.016);
     });
     if (look.walschaerts) head.cut("steel", "l", order(o + side * 0.03, o + side * 0.055), [[s - 0.03, cz + 0.03], [s - 0.03, cz - 0.05], [s + 0.0, cz - 0.13], [s + 0.04, cz - 0.13], [s + 0.05, cz - 0.05], [s + 0.05, cz + 0.03]], { bevel: 0.004 });
-    const parts = { side, couple: add(couple, "coupling" + side, drive), rod: add(rod, "main" + side, drive), head: add(head, "crosshead" + side, drive) };
+    const parts = { side, couple: add(couple, "coupling" + side, drive), rod: add(rod, "main" + side, lean), head: add(head, "crosshead" + side, lean) };
     const stem = shop([combo, 0, stemZ]);
     stem.open = 7;
     stem.rod("steel", [combo - 0.03, o, stemZ], [cyl - 0.1, o, stemZ], 0.014);
     if (look.walschaerts) stem.block("steel", [combo - 0.06, combo + 0.08], order(o - side * 0.028, o + side * 0.028), [stemZ - 0.026, stemZ + 0.026], 0.006);
     else stem.cut("steel", "l", order(o - side * 0.02, o + side * 0.02), disc(combo, stemZ, 0.036, 14), { bevel: 0.004 });
-    parts.stem = add(stem, "stem" + side, drive);
+    parts.stem = add(stem, "stem" + side, lean);
     if (look.walschaerts) walschaerts(e, g, side, parts, add, drive);
     else {
       // The eccentrics are out of sight between the frames. A rocker brings their motion out.
@@ -120,7 +129,7 @@ export function* gear(e, add, drive, trail, guide) {
       rocker.open = 7;
       rocker.cut("steel", "l", order(o - side * 0.05, o - side * 0.026), bar([combo, stemZ - drop], [combo, stemZ], 0.042, 0.032), { bevel: 0.004 });
       rocker.rod("iron", [combo, side * 0.36, stemZ - drop], [combo, o - side * 0.02, stemZ - drop], 0.03);
-      parts.rocker = add(rocker, "rocker" + side, drive);
+      parts.rocker = add(rocker, "rocker" + side, lean);
       parts.drop = drop;
     }
     return parts;
@@ -128,21 +137,21 @@ export function* gear(e, add, drive, trail, guide) {
   yield;
   const lift = look.walschaerts ? overBoiler(e, g, add, drive) : null;
 
-  const base = e.bogie ? drive.position.x : 0;
+  const base = e.bogie ? drive.position.x : 0, sx = slope ? pin : base, sz = slope ? r : 0;
   return (loco) => {
     const { theta, ctl } = loco;
     for (const w of wheelsets) w.rotation.z = -theta;
     for (const w of follow) w.rotation.z = -loco.s / (e.road ? small * e.k : TRUCK);
     for (const p of ways) {
-      const a = -theta + quarter(p.side), u = arm * cos(a), v = arm * sin(a);
-      p.couple.position.set(pin - base + u, r + v, 0);
-      p.rod.position.set(pin - base + u, r + v, 0);
+      const way = -theta + quarter(p.side), a = way - slope, u = arm * cos(a), v = arm * sin(a);
+      p.couple.position.set(pin - base + arm * cos(way), r + arm * sin(way), 0);
+      p.rod.position.set(pin - sx + u, r - sz + v, 0);
       const up = cz - r - v, ahead = sqrt(long * long - up * up);
       p.rod.rotation.z = atan2(up, ahead);
-      p.head.position.x = pin - base + u + ahead;
+      p.head.position.x = pin - sx + u + ahead;
       // The valve runs a quarter turn from its piston, less as the lever comes up.
       const rock = cos(a - PI / 2), slide = rock * 0.055 * ctl.reverse + 0.012 * cos(a);
-      p.stem.position.x = combo - base + slide;
+      p.stem.position.x = combo - sx + slide;
       if (p.rocker) p.rocker.rotation.z = -slide / p.drop;
       if (!p.link) continue;
       const swing = (rock * arm * 0.42) / p.foot;
@@ -247,11 +256,11 @@ function cylinders(e, g) {
     // The steam pipe bends up from the chest into the smokebox. The cylinders of the
     // bogie get theirs through the pivot of the truck, and none shows on the photograph of the Bode.
     const top = 2 * e.C - e.shell(0.4);
-    if (!e.bogie && !look.saddle) k.pipe("black", [[cyl, l - side * 0.06, z1 - 0.05], [cyl, side * 0.47, z1 + 0.05], [cyl, side * 0.36, max(top, z1 + 0.1)]], 0.07, { bend: 0.12 });
+    if (!e.bogie && !look.saddle && !look.slope) k.pipe("black", [[cyl, l - side * 0.06, z1 - 0.05], [cyl, side * 0.47, z1 + 0.05], [cyl, side * 0.36, max(top, z1 + 0.1)]], 0.07, { bend: 0.12 });
     k.block("black", [cyl - 0.17, cyl + 0.17], order(inner, l), [r - 0.08, r + bore * 0.8], 0.02);
     // Two bars guide the crosshead, held by a yoke that hangs from the frame.
     // A single one lies over it, and hangs at its end from the board.
-    const s0 = look.guide ? g.pin + g.long - g.arm - 0.08 : back - stroke - 0.26;
+    const s0 = look.guide ? g.pin + g.long - g.arm - 0.08 : look.slope ? g.pin + g.long - g.arm - 0.17 : back - stroke - 0.26;
     if (look.guide) {
       k.block("steel", [s0, back - 0.02], order(l - side * 0.034, l + side * 0.034), [r + 0.135, r + 0.185], 0.006);
       k.block("iron", [back - 0.09, back - 0.02], order(l - side * 0.036, l + side * 0.036), [r + 0.02, r + 0.15], 0.008);

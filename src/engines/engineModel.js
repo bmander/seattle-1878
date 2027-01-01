@@ -7,7 +7,7 @@ import { outside } from "./engineOutside.js";
 import { bellSwing, psi } from "./engines.js";
 import { whole } from "../spare.js";
 import { engineMaterial, glowMaterial, plate, shop } from "../machinery/workshop.js";
-// The three engines, bolt by bolt. The A. A. Denny follows a photograph of about
+// The engines, bolt by bolt. The A. A. Denny follows a photograph of about
 // 1880, as far as one can read it: see docs/engines.md. The Bode follows the
 // photograph of her right side when she was new, and the Seattle common practice of the 1870s. Outside: engineOutside.js and engineBody.js. Wheels and rods: engineGear.js. Cab: engineCab.js.
 const { sin, cos, min, max, abs } = Math;
@@ -52,10 +52,17 @@ export function* assembled(spec) {
     if (look.dome_number) label(lettering(look.dome_number, 128, 160, { ...gilt, size: 0.9 }), [look.sand[0], side * (look.sand[1] + 0.014), C + e.R + 0.36], [-side, 0, 0], [0, 0, 1], 0.2, 0.27);
     if (look.tank_letters && !saddle) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);
     if (look.numeral && spans[0][1] - spans[0][0] > 0.25) sign(look.numeral, spans[0], W + 0.005, F + 0.5, 0.2, 0.6);
-    if (look.side) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
+    if (look.side && !look.side_high) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
     if (makers) label(makers, [plateAt, side * (e.R + 0.029), C], [-side, 0, 0], [0, 0, 1], 0.225, 0.225);
   }
-  if (look.plate) large.add(label(lettering(look.plate, 128, 128, { ground: "#120f0d", ink: "#d8a742", size: 0.8, round: true }), [look.smoke + 0.114, 0, C], [0, 1, 0], [0, 0, 1], e.R * 0.52, e.R * 0.52));
+  // A number on the front of the smokebox and on both sides of the sand dome.
+  if (look.plate) {
+    const on = (at, right, high) => large.add(label(lettering(look.plate, 128, 128, { ...gilt, size: 0.8 }), at, right, [0, 0, 1], high, high));
+    on([look.smoke + 0.112, 0, C], [0, 1, 0], e.R * 0.44);
+    for (const side of both) on([look.sand[0], side * (look.sand[1] + 0.006), C + e.R + 0.03 + look.sand[2] * 0.33], [-side, 0, 0], 0.17);
+  }
+  // Or a round plate on the smokebox alone.
+  if (look.front_plate) large.add(label(lettering(look.front_plate, 128, 128, { ground: "#120f0d", ink: "#d8a742", size: 0.8, round: true }), [look.smoke + 0.114, 0, C], [0, 1, 0], [0, 0, 1], e.R * 0.52, e.R * 0.52));
   if (look.numeral) label(lettering(look.numeral, 128, 128, { ...gilt, size: 0.8 }), [look.smoke + 0.092, 0, C], [0, 1, 0], [0, 0, 1], e.R * 0.5, e.R * 0.5);
 
   // --- Things that give light. ---

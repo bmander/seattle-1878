@@ -8,17 +8,19 @@ import { lives } from "../lives.js";
 import { wrap } from "../maths.js";
 import { missed, spare, whole } from "../spare.js";
 import { kingStreet } from "../rails/kingStreet.js";
-import { evening, hauls, when } from "../time.js";
+import { evening, hauls, opens, when } from "../time.js";
 import { Yard } from "./yard.js";
 import { yardModel } from "./yardModel.js";
 import { thrown } from "../rails/words.js";
 
-// The three trains of 1878. The Bode has the railway to Lake Union to herself, with a yard at each end. The
+// The three trains of 1878, and the Ant of 1872. The Bode has the railway to Lake Union to herself, with a yard at
+// each end, and so had the Ant before her. Each goes with her own years. The
 // two engines of the coal road share one network of tracks, see src/rails/kingStreet.js.
 // An engine that nobody has come near is drawn by distant() of engineOutside.js. The engine with her cab
 // and all her bolts comes in time for those who walk up to her, and stays. Where she stands and what
 // steam she has never depends on that.
 const NEAR = 32; // metres within which a car is drawn bolt by bolt
+const runs = { bode: hauls, ant: opens }, there = (spec) => (runs[spec.key] ?? evening)(when.now); // whether an engine is in the town at the date
 const COMING = 260; // metres from which the engine herself is made. See test/check-near.mjs
 const { atan2, cos, hypot, max, min, sin } = Math;
 
@@ -49,8 +51,8 @@ const modelOf = (spec) => {
   return model;
 };
 
-// The train of the lake railway.
-function lakeTrain(scene, all, material, place, height, spec) {
+// A train of the lake railway. own() tells whether the switches and tables that show are those of this one.
+function lakeTrain(scene, all, material, place, height, spec, own) {
   const line = new Line(place.railways[spec.line]), loco = new Locomotive(spec, line);
   // The cars are filled and emptied, so their coal is a thing by itself.
   const yard = new Yard(place.railways, place.yards, spec), build = { ...spec.cars, load: false };
@@ -68,7 +70,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
   const works = yardModel(yard, material);
   // Not among the trains, since the tracks were there longer than these.
   scene.add(works.group);
-  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, man: null, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works, get gone() { return !hauls(when.now); } };
+  const train = { spec, paper: spec, build, line, loco, model: modelOf(spec), cars, trestle: 0, aboard: false, man: null, blocked: {}, far: 0, yaw: 0, points: [], loose: [], yard, works, get gone() { return !there(spec); } };
   train.model.group.userData.train = train;
   all.add(train.model.group);
   let fine = null, fineHeap = null, clock = 0;
@@ -157,7 +159,7 @@ function lakeTrain(scene, all, material, place, height, spec) {
       const { group } = train.model, runs = on && !train.gone, changed = group.visible !== runs;
       group.visible = runs;
       for (const car of cars) car.visible = runs;
-      works.group.visible = rails && lives.alive(lives.number("rails:pike"));
+      works.group.visible = rails && own() && lives.alive(lives.number("rails:pike"));
       return changed;
     },
     reach(x, y) {
@@ -176,6 +178,9 @@ function lakeTrain(scene, all, material, place, height, spec) {
     take: () => yard.take().map((event) => [...event, train]),
     step(dt, time) {
       if (train.gone) return false;
+      // Nobody runs the railway as a business with the Ant. The gangs at the bin and at the rope work unasked, for as
+      // long as somebody has the engine or the rope has the cars.
+      if (!spec.byHand) yard.crew.landing = yard.crew.hoist = train.aboard || loco.busy || yard.busy;
       let moved = yard.step(dt);
       if (works.show(time, dt)) moved = true;
       clock -= dt;
@@ -204,8 +209,27 @@ export function trains(scene, place, height, { ready = async () => {} } = {}) {
   all.name = "Trains";
   scene.add(all);
   const lake = specs.filter((s) => s.line === "lake"), rest = specs.filter((s) => s.line !== "lake");
-  const roads = [...lake.map((spec) => lakeTrain(scene, all, material, place, height, spec)), kingStreet({ scene, trains: all, material, height, place, engines: rest, model: modelOf })];
+  const now = () => lake.find(there) ?? lake[0];
+  const roads = [...lake.map((spec) => lakeTrain(scene, all, material, place, height, spec, () => now() === spec)), coalRoad(rest)];
   const list = specs.map((spec) => Object.assign(roads.flatMap((r) => r.list).find((t) => t.spec.key === spec.key), { coming: null, hurry: false })), of = (train) => roads.find((r) => r.list.includes(train));
+  // The two engines at King Street with their cars. They belong to the time around the walk alone, and before it
+  // nobody can see or touch any of that.
+  function coalRoad(engines) {
+    const king = kingStreet({ scene, trains: all, material, height, place, engines, model: modelOf }), here = () => evening(when.now), only = (what, not) => (...how) => (here() ? king[what](...how) : not);
+    for (const train of king.list) Object.defineProperty(train, "gone", { get: () => !here() });
+    return {
+      ...king, reach: only("reach", null), fills: only("fills", false), detail: only("detail", false), step: only("step", false),
+      show(on, rails) {
+        for (const car of king.cars) car.visible = here();
+        return king.show(on && here(), rails);
+      },
+      nearest(x, y) {
+        if (here()) return king.nearest(x, y);
+        for (const train of king.list) train.far = Infinity;
+        return { train: king.list[0], far: Infinity };
+      },
+    };
+  }
   const any = (what) => (...how) => { let found = false; for (const road of roads) if (road[what](...how)) found = true; return found; };
   const put = (train, ...how) => of(train).put(train, ...how);
   // Fetches and makes the engine herself, a slice at a time, and puts her where she was seen from
@@ -233,7 +257,7 @@ export function trains(scene, place, height, { ready = async () => {} } = {}) {
     },
     put, bounds: (train) => of(train).bounds(train), restart: (train, ...how) => of(train).restart(train, ...how),
     // Whether the trains are there at the date. They go with their year.
-    here: () => evening(when.now),
+    here: () => evening(when.now) || lake.some(there),
     // Whether any of it shows now. The tracks and what belongs to them were there longer.
     show(on, rails) {
       let changed = all.visible !== on;

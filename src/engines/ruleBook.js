@@ -101,6 +101,50 @@ const books = {
     known: `<p>The <em>Geo. C. Bode</em> was Baldwin’s No. 3603 of May 1874, an 0-6-0 tank engine with cylinders of 8 by 12 inches and 30 inch drivers. ${link(roster, "Roster of the Seattle Coal &amp; Transportation Co.")} The Pacific Northwest Railroad Archive has ${link("https://atom.pnrarchive.org/index.php/seattle-and-walla-walla-railroad-steam-locomotive-number-3-geo-c-bode-at-seattle-washington-in-1874", "a photograph of her right side")} when she was new. She is drawn after it: the tank with the name of the company, the cab with its almost flat roof, both domes, the stack, the guards over the wheels and the rods.</p>`,
     guess: "Her weight, the wood fire, the 400 gallons in her tank, her two pumps and the hand lever brake are our estimates. The photograph is black and white and shows neither her left side nor her back, so her colors, the inside of the cab with its low floor, the box of wood and the way in from behind are guesses too. It shows no headlamp, and she has none here. No source we found shows a yard at either end, or tells how the engine was turned, how the cars were filled at the lake, or what let them down the incline. The switches, both turntables, the bin and the rope are our guess at how the work could have been done. The last coal came over this road on January 29, 1878, and from the next day on she is not here. We have not found when she went to the new railroad. A photograph of Pike Street taken between 1877 and July 1879 shows no rails.",
   },
+  ant: {
+    company: "Seattle Coal &amp; Transportation Company",
+    about: `<p>The first engine of the road, and a very small one: four driving wheels, about seven tons, and all of it on the rails that she pulls by. Her water rides in a <em>side tank</em> on either hand, and here she burns cordwood. The two cones on her stack are there to catch the sparks. She came up from San Francisco by sea, and horses drew her to Pike Street.</p>`,
+    start: () => [
+      `Look at the gauge and the glass. You want 115 pounds or better and half a glass of water.`,
+      `Set the bell ringing, ${kbd("N")}. Look along the track.`,
+      `Johnson bar full forward, ${kbd("→")}. Open the cylinder cocks, ${kbd("C")}.`,
+      `Whistle two short, ${kbd("Space")} ${kbd("Space")}, or ${kbd("2")} does it for you. That is <em>off brakes</em>. The brakemen need some six seconds to let go.`,
+      `Ease off your own brake lever, ${kbd("V")}. She stands almost level, and will not stir until you give her steam.`,
+      `Open the throttle, ${kbd("↑")}, a little. Water spits from the cocks, then the steam blows white and dry.`,
+      `When she has gone ten or twelve yards, shut the cocks, ${kbd("C")}. If you hear knocking, open them again at once.`,
+      `<strong>The hill begins at the shore, a few yards ahead.</strong> Throttle wide open now, sand, ${kbd("G")}, and leave the bar in the corner until the grade eases, ${yards(180)} on. Then bring it back toward the middle, ${kbd("←")}, as she gathers speed.`,
+    ],
+    slip: `<p><strong>Slipping.</strong> All her weight is on the drivers, and her cylinders are small. On dry rail she holds. If the stack roars and she gets no faster, ease the throttle until the wheels bite, sand, ${kbd("G")}, and open again. The sand does not last for ever, so shut it off when she is over the hill.</p>`,
+    cutoff: `On the level, ten minutes of full throttle with the bar in the corner brings her down to about 90 pounds. With the bar a third of the way forward she runs a little faster and keeps better than 120.`,
+    stopping: ({ hill }) => `<p><strong>On the falls toward the lake the brakemen cannot stop her alone.</strong> Use your own lever as well, ${kbd("B")}. The two together stop her from 10 miles an hour on a fall of 1 in 20 in about ${hill(-0.05)}.</p>`,
+    ends: ({ ahead, yard }) => `<p><strong>The first switch on Pike Street</strong> is ${yards(ahead(yard.pike.loop[0]))} ahead of where she starts, and the head of the incline some eighty yards beyond it. Come along Pike at a trot, shut off early, and call for brakes with a hundred yards in hand. Touch the block above 6 miles an hour and you break her.</p>`,
+    fire: `<p>Open the door, ${kbd("O")}, put on an armful, ${kbd("F")}, and shut it. Running easy she wants <strong>an armful about every three or four minutes</strong>. Wood catches in seconds and is gone as fast. Four armfuls at once will choke her. Leave the door open and you lose steam.</p>`,
+    water: `<p><strong>Pumps.</strong> Both feeds are pumps, driven from the crossheads: right ${kbd("I")}, left ${kbd("J")}. <strong>They give nothing while she stands.</strong> So fill the boiler on the run, before you stop. On the level one pump gives several times what she uses. Watch that you do not overfill.</p>`,
+    glass: `Climbing at 1 in 16 it shows a fifth of a glass <em>more</em> than she has, and going down as much less.`,
+    empty: "With no feed at work, half a glass is gone within half an hour, and the plug soon after.",
+    road: ({ ahead, limit }) => `
+      <p>From the landing on Lake Union over the hill to Pike Street, with three cars of coal. Eight were made for her, and she can bring four over the hill. With five she gets over only at a crawl, and only with a good run.</p>
+      <ul><li><strong>The hill at the shore.</strong> It begins a few yards ahead. Bar in the corner, throttle wide open, sand, and touch none of them until the grade eases. If she stalls, back down and try again.</li>
+      <li><strong>The long climb.</strong> An easy half mile, then it stiffens bit by bit to 1 in 15, ${yards(ahead(1140))} ahead.</li>
+      <li><strong>The hump and the dip</strong>, ${yards(ahead(1300))} ahead. Shut off on the top of it, but do not brake more than you must.</li>
+      <li><strong>The climb to Fifth</strong> is the worst, 1 in 13 at the top. <strong>Run at it</strong>, with steam wide open and sand on the rail. Done right, she comes over at a walk.</li>
+      <li><strong>Pike Street.</strong> After Fifth shut off, and drift to the first switch.</li></ul>
+      <p>In the sharpest curve, at Fifth, she would leave the rails at about ${round(limit.mph)} miles an hour.</p>`,
+    yards: ({ yard }) => `
+      <p>Both ends of the road are laid out alike: a switch, a siding beside the line, a second switch, and the turntable. The slate under the gauges always has the next step on it.</p>
+      <ol><li><strong>Come in on the line</strong> and stop when the last car is past the first switch. ${kbd("Q")} pulls the pin, and the cars stay.</li>
+      <li><strong>Run on to the table.</strong> All of her has to stand on it. ${kbd("R")} turns it.</li>
+      <li><strong>Go round the cars.</strong> Throw the second switch for the siding, run down the siding, throw the first one, and run out past it. Throw it back for the line. ${kbd("T")} throws the next switch on the side that the Johnson bar points to. You can also climb down and throw it by hand. None moves under a train.</li>
+      <li><strong>Back up to the cars</strong> at a walk. They couple by themselves.</li></ol>
+      <p><strong>On Pike Street</strong> push the loaded cars back over the table to the head of the incline, pull the pin and draw off. The gang there makes the rope fast, lets them down to the bunker, and winds them up again empty.</p>
+      <p><strong>At Lake Union</strong> stand still with the cars under the bin. It hangs over ${feet(yard.lake.stage[1] - yard.lake.stage[0])} of the line between the switches, and the gang fills one car after another.</p>
+      <p><strong>Some of the cars.</strong> ${kbd("Z")} drops only the last one. If the hill is too much, take fewer and come back for the rest.</p>`,
+    stalls: ["She stalls on the hill", "Too little steam, no sand, or too many cars.", "Brakes on. Back down to where it is level and take the run again, wide open from the start, or leave a car."],
+    slipRow: ["The wheels spin and the stack roars", "The drivers have slipped.", `Ease the throttle, sand ${kbd("G")}, open gently.`],
+    knock: "Ten or twelve seconds",
+    known: `<p>The <em>Ant</em> was built by the Fulton Iron Works of San Francisco in September 1871, an 0-4-0 side tank engine of seven tons with cylinders of 6 by 12 inches. ${link("https://en.wikipedia.org/wiki/Mosquito_and_Coal_Creek_Railroad", "Wikipedia")} She came to Seattle by sea in November 1871, worked on the building of the line, and drew free excursions on the day it opened, 22 March 1872. ${link("https://pauldorpat.com/2010/08/28/seattle-now-then-2/", "Paul Dorpat")}, ${link("https://www.historylink.org/File/5412", "HistoryLink 5412")}. In October 1874 the new road from the mines to Lake Washington was done, and she was taken over there. ${link("https://www.historylink.org/File/23384", "HistoryLink 23384")}. One photograph shows her at Lake Union, from the front, with a crowd about her. ${link("https://digitalcollections.lib.washington.edu/digital/collection/prosch_washington/id/115", "University of Washington, Prosch album")}. Her stack with its two cones, the high round roof of her cab with the small box on it, the square front window and the dome follow that picture. Another one, from the 1920s, shows an old engine on show in a street. Her stack and her dome stand just as high and as far apart as on the first, so we take her for the <em>Ant</em>, with a later cab. Wheels, tanks, steam pipes and the slanting cylinders follow it.</p>`,
+    guess: "The crowd in the photograph of 1872 hides everything below the windows of the cab. That the engine of the 1920s is the same one is our reading. If it is another, then her wheels of 20 inches, the boiler, the tanks, the pipes and the cylinders are wrong. The rods, which are gone on that picture, the back and the inside of her cab, the wood fire, both pumps, the brake, the bell and all her colors are estimates. The gauge is given as three feet and as three feet six. This line is drawn with three feet. Another source gives her only two tons. We do not know how many cars she drew at a time. No source we found shows a yard at either end. The switches, both turntables, the bin and the rope are our guess. The day in October 1874 when she left is not known, and she is here to the end of September.",
+  },
   denny: {
     company: "Seattle &amp; Walla Walla Railroad Company",
     about: `<p>A <em>Mason bogie</em>. Boiler and cab ride on two trucks that swivel under her: six driving wheels ahead, four small ones behind under the coal and water. She came to us second-hand, she is strong, and she is <strong>top-heavy</strong>. Mind the curves.</p>`,
@@ -178,6 +222,7 @@ const books = {
 const LOADED = { narrow: { length: 7.6, mass: 14500, tare: 5200 }, standard: { length: 9.6, mass: 24000, tare: 10000 } };
 const kinds = {
   mogul: `<p>A <em>mogul</em> of the coal road: six driving wheels, and a pair of small ones ahead that lead her into the curves. She runs on the narrow gauge of three feet, and draws her coal and water behind her in a tender.</p>`,
+  baldwin: `<p>A <em>consolidation</em> of the coal road, and her heaviest engine on the narrow gauge of three feet. Eight small driving wheels carry a long boiler, and a pair of smaller ones ahead lead her into the curves. She is made to draw coal slowly, and a great deal of it. Her coal and water come behind her in a tender.</p>`,
   forney: `<p>A <em>Forney</em>, made to run either way round without a turntable. Four driving wheels carry the boiler, and a truck behind carries the coal and water on the same frame. So she has no tender to look past when she backs.</p>`,
   consolidation: `<p>A <em>consolidation</em>, the heaviest engine about the town. Eight driving wheels under a long boiler, made for slow hard pulling. She starts what no other engine here can start.</p>`,
   gilman: `<p>The <em>D. H. Gilman</em>, an engine of the <em>American</em> kind and No. 2 of the road: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
@@ -185,6 +230,7 @@ const kinds = {
 };
 const known = {
   mogul: `<p>The Columbia &amp; Puget Sound bought two narrow gauge moguls in 1889 that Brooks had built in 1881. ${link("https://en.wikipedia.org/wiki/List_of_White_Pass_and_Yukon_Route_locomotives_and_cars", "List of locomotives at Wikipedia")}. She is drawn as one of that kind.</p>`,
+  baldwin: `<p>No. 8 of the Columbia &amp; Puget Sound, Baldwin’s No. 7597 of May 1885. She went to the White Pass &amp; Yukon in 1898, and stands today at Dawson City. ${link("https://dawsonmuseum.ca/pages/klondike-mines-railway-locomotive-shelter", "Dawson City Museum")}. Her cylinders of 15 by 18 inches and driving wheels of 36½ inches are on record there. Her form follows ${link("https://atom.pnrarchive.org/index.php/columbia-and-puget-sound-railroad-steam-locomotive-number-8-at-seattle-washington-circa-1890", "a photograph of about 1890")}, whose caption says 1882. We follow the builder’s number.</p>`,
   forney: `<p>A photograph shows such an engine of the Seattle, Lake Shore &amp; Eastern about 1890: MOHAI, imlsmohai 8503.</p>`,
   consolidation: `<p>A photograph shows the <em>S. V. White</em> of the Seattle, Lake Shore &amp; Eastern at Interbay about 1890: MOHAI, imlsmohai 8532.</p>`,
   gilman: `<p>She was built by the Rhode Island Locomotive Works in 1887, named for Daniel Hunt Gilman of the railway, and later became No. 1146 of the Northern Pacific. She is drawn after ${link("https://atom.pnrarchive.org/index.php/seattle-lake-shore-eastern-railway-company-steam-locomotive-2-at-seattle-washington-circa-1892", "a photograph of about 1892")}. Her cylinders, driving wheels, steam pressure, grate and weight are those that later lists give for her class. The photograph shows a pump for air brakes, but here she is braked by hand. That she drew this train is our guess.</p>`,
@@ -193,7 +239,7 @@ const known = {
 const general = (spec) => {
   const small = spec.gauge === "narrow";
   return {
-    company: { mogul: "Columbia &amp; Puget Sound Railroad Company", american: "Northern Pacific Railroad Company" }[spec.model] ?? "Seattle, Lake Shore &amp; Eastern Railway Company",
+    company: { mogul: "Columbia &amp; Puget Sound Railroad Company", baldwin: "Columbia &amp; Puget Sound Railroad Company", american: "Northern Pacific Railroad Company" }[spec.model] ?? "Seattle, Lake Shore &amp; Eastern Railway Company",
     about: kinds[spec.model],
     drift: pullUp(spec, 10, { call: false }),
     start: () => [
@@ -230,7 +276,10 @@ const general = (spec) => {
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Ten seconds or so",
     known: known[spec.model],
-    guess: (spec.model === "gilman" ? "Her tank, coal, tender and boiler water are our estimates" : "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind") + ", and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
+    guess: ({
+      baldwin: "Her weight on the wheels, her steam pressure, grate, tank, brakes and paint, the inside of her cab, and the day on which she came to Seattle are our estimates from engines of her kind",
+      gilman: "Her tank, coal, tender and boiler water are our estimates",
+    }[spec.model] ?? "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind") + ", and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
   };
 };
 

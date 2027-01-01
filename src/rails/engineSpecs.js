@@ -9,6 +9,17 @@ import { rolling } from "../later/fleet/rolling.js";
 //   1881 (Wikipedia, List of White Pass and Yukon Route locomotives and cars). Lists of the Utah & Northern
 //   give such engines cylinders of 14 by 18 inches, wheels of 41 or 42 and 45,800 pounds. We have read
 //   those lists only as extracts in a search. The rest is an estimate.
+// baldwin: No. 8 of the Columbia & Puget Sound. Baldwin's No. 7597 of May 1885 stands at Dawson City. The museum
+//   there says that she began as No. 8 of this road, and so does the Wikipedia list named above, which has her sold to
+//   the White Pass & Yukon in 1898. The museum gives cylinders of 15 by 18 inches, driving wheels of 36.5 and leading
+//   wheels of 24, 100,000 pounds loaded and 150 pounds of steam (https://dawsonmuseum.ca/pages/klondike-mines-railway-locomotive-shelter,
+//   read by us as an extract in a search). We take the weight to be that of engine and tender together, and 130
+//   pounds of steam for her first years. The Pacific Northwest Railroad Archive says 1882 for Nos. 7 and 8 and "Grant 1885" for
+//   No. 9. But No. 9 is the engine of 1882: letters of the owners, cited in the same list, have her bought second hand
+//   in September 1887. So the two years seem to have changed places. We found neither the day on which No. 8 came
+//   to Seattle nor a works number of No. 7. The form is measured in photograph WWAPC0106 of that archive, right
+//   side, about 1890, and rounded out from WWAPC0101 and WWAPC0105, where No. 7 looks the same. The weights on wheels, grate, tank,
+//   coal, paint, the inside of the cab and all that the shadow under her hides are estimates.
 // consolidation: the photograph MOHAI imlsmohai 8532 shows her at Interbay about 1890. The Northern Pacific
 //   later had two consolidations of this road, built in Rhode Island in 1888 (Wikipedia, Northern
 //   Pacific Railway locomotives). That she is one of them is our guess. All figures are estimates.
@@ -54,6 +65,31 @@ export const specs = {
       pilot: true, beam: 7.25,
       rim: "red", cab_paint: "walnut", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black",
       letters: "A. A. DENNY", number: "C. & P. S.|R. R.",
+    },
+  },
+  baldwin: {
+    key: "baldwin", model: "baldwin", gauge: "narrow",
+    name: "Coal road No. 8",
+    maker: "Baldwin Locomotive Works, Philadelphia",
+    works: "No. 7597 of May 1885",
+    type: "2-8-0 with a tender",
+    bore: 15 * inch, stroke: 18 * inch, drivers: 18.25 * inch,
+    mass: 28100, adhesive: 24500, braked: 17270, length: 8.95,
+    pressure: 130 * psi, grate: 1.35, boiler: 2500, tank: 2000 * gallon, fuelLoad: 3600, fuel: coal(105, 9, 34),
+    feeds: injectors(1.2),
+    brake: "Hand wheel to the tender", tip: 1.75,
+    tender: tender("tender-baldwin", 6100, 17270),
+    whistle: { pitch: 370, bore: 1.2 }, bell: 820,
+    cloth: "#2c3a22",
+    look: {
+      road: true, tender: [0.6, 2.0],
+      floor: 1.26, tall: 1.79, back: 1.5, cab: [0.3, 1.96], half: 1.15, boiler: [1.7, 0.61, 5.99], wagon: [0.02, 3.3, 3.8], smoke: 7.57, waist: 3.3, board: 1.27, boards: 5.64,
+      step: [0.34, 0.74], windows: [[0.44, 1.04], [1.19, 1.79]], panes: 2, square: true, leaf: 0.33, crown: 0.14, bracket: 0.32, rail: [0.65, 0.46], open: 0, hood: 0.8, brow: 0.16, peep: [0.32, 1.22], dials: 1.33,
+      stack: ["cap", 6.42, 3.83, 0.165, 0.26, 0.2], dome: [3.47, 0.37, 0.96], sand: [5.41, 0.33, 0.8], sand_paint: "black", plain: true, bell: 4.42, bell_size: 1.15, lamp: [7.4, 0.36, 0.28, 0.68],
+      axles: [5.19, 3.95, 2.98, 1.73], main: 1, cylinder: 6.35, guides: [7.16], small: 0.305, fork: 1.3, unbraked: true,
+      pilot: true, beam: 7.94, tail: 0.12, brace: [[6.52, 1.73], [7.66, 1.08]],
+      rim: "olive", cab_paint: "olive", dome_paint: "black", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black", pilot_paint: "black",
+      plate: "8", number: "BALDWIN|1885",
     },
   },
   forney: {
@@ -125,9 +161,9 @@ export const specs = {
       step: [0.3, 0.7], windows: [[0.42, 1.06], [1.22, 1.86]], sash: 1.9, open: 0, hood: 0.9, brow: 0.12, peep: [0.62, 1.18], dials: 1.46, low: 0.96,
       stack: ["capped", 7.33, 4.59, 0.262, 0.46, 0.28], plain_domes: true, dome: [2.68, 0.4, 1.2], sand: [5.02, 0.355, 0.75], sand_paint: "jacket", bell: 6.3, bell_size: 1.5, lamp: [8.45, 0.48, 0.28, 0.78], lamp_up: 0.1,
       axles: [3.85, 1.23], main: 0, cylinder: 7.33, lift: 0.17, guides: [8.25, 6.4], small: 0.381, unbraked: true, pump: [2.78, -1.18, 1.62, 2.72],
-      pilot: true, beam: 8.95, staff: false, pilot_paint: "cream", slats: [9, 0.028], rail: [0.5, 3.07, 7.2], maker: 7.42, beam_paint: "black", brace: [[7.66, 2.05], [8.6, 1.08]],
+      pilot: true, beam: 8.95, staff: false, pilot_paint: "cream", slats: [9, 0.028], handrail: [0.5, 3.07, 7.2], maker: 7.42, beam_paint: "black", stays: [[7.66, 2.05], [8.6, 1.08]],
       rim: "iron", tyre: "white", bands: "jacket", cab_paint: "black", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", heads: "iron", hoops: "steel", lamp_paint: "black",
-      letters: "D. H. Gilman", letter_high: 0.35, caps: true, dome_number: "2", plate: "2", number: "RHODE|ISLAND",
+      letters: "D. H. Gilman", letter_high: 0.35, caps: true, dome_number: "2", front_plate: "2", number: "RHODE|ISLAND",
     },
   },
   american: {

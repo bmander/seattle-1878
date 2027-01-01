@@ -18,12 +18,12 @@ export function inside(e) {
   // --- Floor, walls and ceiling. ---
   for (let l = -W + 0.1; l < W - 0.1; l += 0.19) { b.shade = 0.8 + 0.35 * Math.abs(sin(l * 57)); b.box("floor", [look.tender ? look.tail ?? 0.26 : cabBack, cabFront - 0.05], [l, l + 0.184], [F - 0.05, F]); }
   b.shade = 1;
-  if (e.road) for (const s of look.axles) {
+  if (e.road || look.wells) for (const s of look.axles) {
     // Where the drivers stand up through the floor they have iron covers.
     const q = e.r + 0.05, up = F - e.r, a = Math.asin(Math.min(1, up / q));
     if (q < up || s + q * cos(a) < cabBack || s - q * cos(a) > cabFront) continue;
     const arc = Array.from({ length: 13 }, (_, i) => { const w = a + ((PI - 2 * a) * i) / 12; return [Math.min(cabFront - 0.05, s + q * cos(w)), e.r + q * sin(w)]; });
-    for (const side of both) b.cut("black", "l", order(side * 0.62, side * 0.88), arc, { bevel: 0.008 });
+    for (const side of both) b.cut("black", "l", order(...(look.wells ?? [0.62, 0.88]).map((l) => side * l)), arc, { bevel: 0.008 });
   }
   for (const side of both) {
     const l = side * (W - 0.045), [d0, d1] = look.door ?? [cabFront, cabFront];

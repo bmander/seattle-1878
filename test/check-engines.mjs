@@ -1,4 +1,4 @@
-// Tests of the three locomotives: the track, the machine, the voice, the cab
+// Tests of the locomotives: the track, the machine, the voice, the cab
 // and the manual. Every block runs, then the failures are listed together.
 import assert from "node:assert/strict";
 import * as t from "three";
@@ -18,7 +18,8 @@ import { json, meshes, read } from "./kit/files.mjs";
 const { abs, max, min, hypot, sin, cos, PI, sqrt } = Math;
 const { railways, yards } = json("public/coast/index.gz").place;
 // The Bode stands cold at the end of her line, with empty cars. Here she is halfway, at work with full ones.
-const engines = kept.map((e) => (e.key === "bode" ? { ...e, front: 1253, cars: { ...e.cars, load: true } } : e));
+// So is the Ant, whose place at the landing leaves her no road behind her.
+const engines = kept.map((e) => (e.key === "bode" ? { ...e, front: 1253, cars: { ...e.cars, load: true } } : e.key === "ant" ? { ...e, front: 700 } : e));
 const spec = Object.fromEntries(engines.map((e) => [e.key, e]));
 const lineOf = (e) => new Line(railways[e.line]);
 const make = (key, more) => Object.assign(new Locomotive(spec[key], lineOf(spec[key])), more);
@@ -686,7 +687,7 @@ await check("whistle and bell", () => {
     assert(loud[0] > -35 && loud[1] > loud[0] - 20, `${e.key} bell ${loud}`);
     for (let k = 1; k < 4; k++) assert(loud[k] < loud[k - 1] - 2, `${e.key} bell decays ${loud}`);
   }
-  assert.equal(new Set(engines.map((e) => e.whistle.pitch)).size, 3);
+  assert.equal(new Set(engines.map((e) => e.whistle.pitch)).size, engines.length);
 });
 
 // Steam comes on with a rush, not with a click: it starts small, and no step
@@ -802,7 +803,7 @@ await check("manual", async () => {
     assert(text.includes(e.name), e.key + " names its engine");
     books.push(text);
   }
-  assert.equal(new Set(books).size, 3 + later.length, "each engine has its own book");
+  assert.equal(new Set(books).size, engines.length + later.length, "each engine has its own book");
 });
 
 finish("Locomotives");

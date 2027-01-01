@@ -139,7 +139,7 @@ await check("an engine turns on every table and goes into the engine houses", ()
       // The table with nothing else about, and the longest engine of its gauge.
       const network = whole(networkOf(of, d, bed)), table = network.tables.find((t) => t.id === id);
       network.begin([], []);
-      const spec = specs[(gauge ?? network.tracks[table.spokes[0].track].gauge) === "narrow" ? "mogul" : "consolidation"];
+      const spec = specs[(gauge ?? network.tracks[table.spokes[0].track].gauge) === "narrow" ? "baldwin" : "consolidation"];
       const loco = new Locomotive(withTender(spec), new Line([[0, 0, 0], [50, 0, 0]]));
       const road = new Road(network, loco, { track: table.track, u: table.radius, way: 1 }), tell = (what) => trouble.push(`${id} in ${d}: ${what}`);
       const go = (way, far) => {
