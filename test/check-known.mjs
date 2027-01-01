@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { LATER_FILES, knownFile } from "../src/files.js";
+import { FAR_FILE, LATER_FILES, knownFile } from "../src/files.js";
 import { town1878 } from "../src/first/town1878.mjs";
 import { surface, unpackFirst } from "../src/first/surface.js";
 import { base } from "../src/later/ground/base.js";
@@ -16,7 +16,8 @@ import { rooms } from "../src/later/ground/room.js";
 import { reading } from "../src/later/index.js";
 import { arraysOf, cellsOf, floors, squares, standing, survey } from "../src/later/layout.js";
 import { apart, fetched, register } from "../src/later/landmarks/index.js";
-import { Kit, Sink, raise, shell } from "../src/later/town.js";
+import { stand, unpack as unpackFar } from "../src/later/rough.js";
+import { Kit, Sink, raise, shell, shelling } from "../src/later/town.js";
 import { LOWER } from "../src/mill.js";
 import { whole } from "../src/spare.js";
 
@@ -73,6 +74,24 @@ for (const { key, arrays, houses } of shells) {
   const chunk = byKey.get(key);
   shell(kit, chunk);
   assert.deepEqual(arrays, kit.sink.indices ? arraysOf(kit.sink) : null, "The houses of " + key);
+  assert.deepEqual(houses, chunk.members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: false })), key);
+}
+// The same from afar. Without far.gz a square with a model waits for the next order, and has plain houses after the last.
+const shapes = unpackFar(unzipped(FAR_FILE)), models = [...new Set(list.map((e) => e.r.model).filter(Boolean))], seen = { ...order, keys: chunks.map((c) => c.key), models }, warn = console.warn;
+{
+  const line = globalThis.fetch, own = (c) => c.members.some((e) => e.r.model);
+  globalThis.fetch = async (url) => (String(url).includes(FAR_FILE) ? new Response(null, { status: 404 }) : line(url)), (console.warn = () => {});
+  assert.deepEqual((await run("rough", seen)).map((c) => c.key), chunks.filter((c) => !own(c)).map((c) => c.key));
+  const some = chunks.filter(own).slice(0, 3).map((c) => c.key), made = await run("rough", { ...seen, keys: some, last: some });
+  assert(made.length === 3 && made.every(({ key, houses }) => houses.every((house, i) => house.plain === !!byKey.get(key).members[i].r.model)));
+  globalThis.fetch = line, (console.warn = warn);
+}
+const far = await run("rough", seen);
+assert.equal(far.length, chunks.length);
+for (const { key, arrays, houses } of far) {
+  const chunk = byKey.get(key);
+  whole(shelling(kit, chunk, (kit, e) => stand(kit, e, shapes)));
+  assert.deepEqual(arrays, kit.sink.indices ? arraysOf(kit.sink) : null, "The houses of " + key + " from afar");
   assert.deepEqual(houses, chunk.members.map(({ first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: false })), key);
 }
 const cells = [...cellsOf(list).values()], some = cells.filter((c, i) => c.members[0].r.hollow || i % 12 === 5);

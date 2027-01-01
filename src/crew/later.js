@@ -11,7 +11,7 @@
 //   later.plan     the plan of the streets
 //   later.houses   { records, height, floors } for surveying() in layout.js
 import { bytes, unzipped } from "../bytes.js";
-import { LAND_FILE, STREETS_FILE, TOWN_FILES, knownFile } from "../files.js";
+import { FAR_FILE, LAND_FILE, STREETS_FILE, TOWN_FILES, knownFile } from "../files.js";
 import { surface, unpackFirst } from "../first/surface.js";
 import { base } from "../later/ground/base.js";
 import { measure, unpack as unpackKnown } from "../later/ground/known.js";
@@ -50,9 +50,14 @@ const known = (files) => once("known", async () => {
 // jobs itself. The model of a landmark comes with the first order for its house.
 let kit = null;
 const builders = () => once("builders", async () => {
-  const town = await import("../later/town.js");
+  const [town, rough] = await Promise.all([import("../later/town.js"), import("../later/rough.js")]);
   kit = new town.Kit(new town.Sink(1 << 15));
-  return town;
+  return { ...town, ...rough };
+});
+// What the houses with a model are from afar.
+const far = (shared) => once("far", async () => {
+  const [{ unpack }, data] = await Promise.all([builders(), file(FAR_FILE, had(shared))]);
+  return unpack(data);
 });
 const town1878 = (phase, files) => once("town " + phase, async () => {
   const [grounds, index, hill, shore, flats, point, first] = await Promise.all([...TOWN_FILES, LAND_FILE].map((name) => file(name, files)));
@@ -127,25 +132,33 @@ function* found(houses) {
   houses.cells = cellsOf(list);
   return houses;
 }
-// The shells of some squares: for each its arrays, null where nothing is drawn, and for each of
-// its houses where its triangles are and what one bumps into. `models` are the names of the models
-// that they have. A square for which one did not come is left out, to be ordered again. Those in `last`
-// will not be, and get a plain house of its kind instead, marked as `plain`. `soon` are the models of the next order.
+// The shells of some squares, each house drawn by `draw`, see shelling() in town.js. For each square its
+// arrays, null where nothing is drawn, and for each of its houses where its triangles are and what one
+// bumps into. A square with a model that is `missing` is left out, to be ordered again. Those in `last`
+// will not be, and get a plain house of its kind instead, marked as `plain`.
+function* drawn(houses, { keys, last = [] }, missing, shelling, draw) {
+  const { chunks } = yield* found(houses), made = [];
+  for (const key of keys) {
+    const { members } = chunks.get(key);
+    if (!last.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
+    yield* shelling(kit, { members }, draw);
+    yield;
+    made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ r, first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: missing.has(r.model) })) });
+  }
+  return made;
+}
+// `models` are the names of the models that the houses have, and `soon` those of the next order.
 export async function shells(order, shared) {
   const [houses, { fetched, shelling }] = await Promise.all([settle(order, shared), builders()]), coming = fetched(order.models);
   fetched(order.soon);
-  const missing = await coming;
-  return (function* () {
-    const { chunks } = yield* found(houses), made = [];
-    for (const key of order.keys) {
-      const { members } = chunks.get(key);
-      if (!order.last?.includes(key) && members.some((e) => missing.has(e.r.model))) continue;
-      yield* shelling(kit, { members });
-      yield;
-      made.push({ key, arrays: kit.sink.indices ? arraysOf(kit.sink) : null, houses: members.map(({ r, first, count, tall, solids, smokes }) => ({ first, count, tall, solids, smokes, plain: missing.has(r.model) })) });
-    }
-    return made;
-  })();
+  return drawn(houses, order, await coming, shelling);
+}
+// The same as they are from afar, see rough.js. Only a few models are drawn there as well.
+export async function rough(order, shared) {
+  const { models = [] } = order, [houses, { fetched, shelling, stand }, shapes] = await Promise.all([settle(order, shared), builders(), models.length ? far(shared).catch((error) => console.warn("The far houses are plain for now:", error.message)) : null]);
+  const needed = new Set(shapes?.values().map((house) => house.model));
+  const missing = shapes ? await fetched(models.filter((name) => needed.has(name))) : new Set(models);
+  return drawn(houses, order, missing, shelling, (kit, e) => stand(kit, e, shapes));
 }
 // The detail of the houses that stand close together, for an eye that is near. A house whose model
 // does not come gets none, for its shell is that of the model. Nor do those with a model in `plain`:
@@ -164,6 +177,7 @@ export async function detail(order, shared) {
 }
 // Lays out the houses ahead of the first order for them, and has their builders come.
 export async function ahead(order, shared) {
+  far(shared).catch(() => {});
   const [houses] = await Promise.all([settle(order, shared), builders()]);
   return (function* () {
     yield* found(houses);

@@ -78,7 +78,9 @@ import { packLife } from "./days.js";
 import { glyph, plainText } from "./glyphs.js";
 import { packService, serviceOf } from "./wiring.js";
 
-// Triangles in growing arrays, as the attributes of facade.js want them.
+// What a corner has, as the attributes of facade.js want it: in which array, and how many numbers.
+export const CORNER = { position: [Float32Array, 3], face: [Int16Array, 4], look: [Uint32Array, 1], bays: [Uint32Array, 1], rest: [Uint32Array, 1], life: [Uint32Array, 1] };
+// Triangles in growing arrays.
 export class Sink {
   constructor(room = 4096) {
     this.count = 0;
@@ -92,17 +94,11 @@ export class Sink {
     this.count = this.indices = 0;
   }
   grow(room) {
-    const wider = (Type, old, n) => {
+    for (const [name, [Type, n]] of Object.entries(CORNER)) {
       const a = new Type(room * n);
-      if (old) a.set(old);
-      return a;
-    };
-    this.position = wider(Float32Array, this.position, 3);
-    this.face = wider(Int16Array, this.face, 4);
-    this.look = wider(Uint32Array, this.look, 1);
-    this.bays = wider(Uint32Array, this.bays, 1);
-    this.rest = wider(Uint32Array, this.rest, 1);
-    this.life = wider(Uint32Array, this.life, 1);
+      if (this[name]) a.set(this[name]);
+      this[name] = a;
+    }
     this.room = room;
   }
   growIndex(room) {

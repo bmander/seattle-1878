@@ -13,6 +13,7 @@ import { WINDOWS, openings, paint, surface } from "../src/later/styles.js";
 import { packLife } from "../src/later/days.js";
 import { packYear } from "../src/later/ground/compact.js";
 import { landmark, landmarkNames, landmarksTwice } from "../src/later/landmarks/index.js";
+import { until } from "../src/spare.js";
 import "./kit/page.mjs";
 
 for (const file of models()) await import("../src/later/landmarks/" + file);
@@ -185,14 +186,53 @@ function closed(r, list, e, name) {
   later.dispose();
   assert(!viewer.scene.children.length && !viewer.far.children.length && !heard.size);
   // A dropped line loses no houses.
-  let failed = 0;
-  const own = createCrew({}), crew = { ...own, call: (...how) => (failed++ ? own.call(...how) : Object.assign(Promise.reject(Error("no line")), { ahead() {}, cancel() {} })) }, old = console.error;
-  console.error = () => {};
-  const again = await createLater({ viewer, city: {}, terrain, when, records, laid: { order: {}, crew, floors: null, awaits: () => false } });
-  const { triangles } = await again.ready;
-  console.error = old;
-  assert(failed > 1 && triangles === (await later.ready).triangles && triangles > 0, "Houses are missing after an order that failed");
+  const old = console.error, warn = console.warn, asked = [], town = async (lost, change = (made) => made) => {
+    let failed = 0;
+    const own = createCrew({}), crew = { ...own, call: (...how) => (asked.push(how[0]), failed++ < lost ? Object.assign(Promise.reject(Error("no line")), { ahead() {}, cancel() {} }) : Object.assign(own.call(...how).then(change), { ahead() {}, cancel() {} })) };
+    const later = await createLater({ viewer, city: {}, terrain, when, records, laid: { order: {}, crew, floors: null, awaits: () => false } });
+    await later.ready;
+    return later;
+  };
+  console.error = console.warn = () => {};
+  const whole = await town(0), again = await town(1);
+  const sum = (later) => later.stats.triangles;
+  assert(sum(again) === sum(whole) && sum(whole) > 0 && sum(whole) < sum(later), "Houses are missing after an order that failed");
   again.dispose();
+  // A plain house in the place of a model has walls of its own, which do not stay.
+  move(1885);
+  for (const plain of [false, true]) {
+    const other = await town(0, (made) => (made.forEach(({ houses }) => houses.forEach((house) => Object.assign(house, { plain, solids: [[0, 200, 4, 4]] }))), made));
+    assert.equal([1, -1].some((way) => other.built(40 + 100 * way, 30 + 200 * Math.cos(Math.PI / 6))), !plain, "Walls beside a house" + (plain ? " that stands for a model" : ""));
+    other.dispose();
+  }
+  // Far houses are rough, and real near by or in a glass. Away again they are as before.
+  {
+    const rough = sum(whole), full = async (what) => (await until(what, 4000), what());
+    move(1891);
+    const go = (y, more = {}, pose = {}) => {
+      Object.assign(camera, { zoom: 1, fov: 57, ...more }), camera.position.set(40, 2, -y), camera.lookAt(40, 2, -y - 1000 * Math.sign(-y)), camera.updateProjectionMatrix();
+      const step = () => whole.update(pose, camera);
+      step();
+      return full(() => (step(), whole.settled(Infinity)));
+    };
+    asked.length = 0;
+    assert(await go(-1500) && sum(whole) === rough && !asked.length, "Nobody needs more from afar");
+    assert(await go(-1500, { zoom: 5 }) && sum(whole) > rough && asked.every((name) => name === "later.shells"), "A glass brings the real shells");
+    const near = sum(whole);
+    // Its walls and what the pointer finds are those of the house that one sees.
+    assert.equal(whole.pick({ ray: new T.Ray(new T.Vector3(40, 3, 100), new T.Vector3(0, 0, -1)), far: 300 }).record.id, "B");
+    assert(whole.faces("B").length > 0);
+    const shape = whole.shape("B");
+    assert(await go(-1500) && sum(whole) === rough && whole.shape("B") !== shape, "They go with the glass");
+    assert(await go(-1500, { fov: 10 }, { photo: {} }) && sum(whole) === near, "A photograph has the real shells");
+    assert(await go(-1500, { zoom: 5 }) && await go(-20) && sum(whole) >= near && asked.includes("later.detail"), "Detail near by");
+    // Nothing of a house is lost between the two.
+    camera.position.set(40, 2, 1500);
+    whole.update({}, camera);
+    assert(whole.faces("B").length > 0 && whole.drawn("B"));
+    whole.dispose();
+  }
+  console.error = old, console.warn = warn;
   console.log("Verified picking, walking and drawing of the later town by date.");
 }
 {

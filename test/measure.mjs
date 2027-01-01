@@ -148,7 +148,11 @@ async function cost(queries) {
   for (const query of queries) {
     await standAt(page, query);
     await page.waitForTimeout(400);
-    await page.waitForFunction(() => !study.streamer.stats.waiting && (study.when.now < 1879 || !study.later.left(400)), null, { timeout: 15000, polling: 100 }).catch(() => console.warn("NOT SETTLED"));
+    await page.waitForFunction(() => {
+      // The later town asks for what it needs with each picture.
+      study.draw(study.pose, 0, true, null, study.cameras);
+      return !study.streamer.stats.waiting && (study.when.now < 1879 || study.later.settled(400));
+    }, null, { timeout: 30000, polling: 100 }).catch(() => console.warn("NOT SETTLED"));
     const row = await page.evaluate(() => {
       const { viewer: v, pose, cameras } = study, gl = v.renderer.getContext(), one = new Uint8Array(4), FRAMES = 40;
       const turn = () => Array.from({ length: FRAMES }, (_, i) => {

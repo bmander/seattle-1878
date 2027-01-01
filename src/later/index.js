@@ -1,6 +1,8 @@
-// The town after 1878 in the scene. Every building has a shell that is made once and
-// lies in squares of 200 m, and detail that is made when the eye comes near. Neither is
-// made again when the date changes: the shader leaves out what does not stand.
+// The town after 1878 in the scene. Every building has a shell, which lies in squares of 200 m, and
+// detail that is made when the eye comes near. None of it is made again when the date changes: the
+// shader leaves out what does not stand.
+// A square far away is rough: its houses are simple shapes, see rough.js. It gets the real shells, and the
+// models of its landmarks, when somebody comes near or looks at it through a glass, see focus().
 // The crew makes both, see src/crew/later.js. The page hands them to the graphics card.
 import { hearths } from "../smoke.js";
 import * as T from "three";
@@ -14,6 +16,7 @@ import { glance } from "./glance.js";
 import { houseDay } from "./days.js";
 import { called, footprint } from "./plan.js";
 import { immobile, showing } from "../chunks.js";
+import { walkFov } from "../lens.js";
 import { faces } from "../sift.js";
 import { drawable, spare } from "../spare.js";
 import { span } from "../time.js";
@@ -46,6 +49,11 @@ async function loadRecords() {
 }
 
 const DETAIL = 170, STEP = 20;
+// Within so many metres houses have their real shells, and as much farther as a lens enlarges. A metre is
+// two dots of the picture there, and what rough.js leaves out is hardly more.
+const FULL = 450, LENS = walkFov(Infinity); // The lens of a wide window without a zoom.
+const LEAST = DETAIL + 80; // Detail needs the real shells, however wide the lens.
+const SLACK = 1.25; // So many times farther they go again, or one step back and forth would make them anew.
 const BATCH = 150; // Houses in one order for shells: some hundredths of a second.
 const SOON = 10; // Squares whose models the crew fetches while it makes those before them.
 const MARGIN = 40; // Metres by which houses may stand out of their square.
@@ -182,103 +190,147 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     return [yield* squaring(found), yield* celling(found)];
   })());
   const byKey = new Map(chunks.map((c) => [c.key, c])), view = glance();
-  let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN];
+  let at = null, wanted = []; // Where the eye was when stream() last looked, and the cells of detail that are on their way.
+  let waiting = [...chunks], batches = new Map(), gone = false, done, eye = [NaN, NaN], dated;
   const ready = new Promise((ok) => (done = ok)), stats = { buildings: found.length, triangles: 0, vertices: 0, chunks: chunks.length };
-  for (const c of chunks) c.room = roomFrom([c.i, c.j], CELL, MARGIN);
-  function shape(chunk, { arrays, houses }) {
-    chunk.members.forEach((e, i) => Object.assign(e, houses[i]));
-    chunk.piece = null;
-    if (arrays) {
-      const geometry = geometryFrom(arrays);
-      chunk.piece = chunk.hollow ? pair(geometry, outer.skin, outer.blind, group, far) : pair(geometry, skin, blind, group, far);
-      const { min, max } = geometry.boundingBox;
-      chunk.box = geometry.boundingBox;
-      chunk.min = min;
-      chunk.max = max;
-      stats.triangles += arrays.index.length / 3;
-      stats.vertices += arrays.position.length / 3;
+  // The tests have no `laid`, and all houses as they are from near. `held` are the levels that wait to be ordered again.
+  for (const c of chunks) Object.assign(c, { room: roomFrom([c.i, c.j], CELL, MARGIN), away: 0, near: !laid, tries: { full: 0, rough: 0 }, held: {} });
+  // A square has a `rough` and a `full` piece, each undefined until it comes and null where nothing is
+  // drawn. `piece` is the one that one sees, and its houses have their triangles there.
+  const count = (piece, sign) => piece && ((stats.triangles += (sign * piece.index.length) / 3), (stats.vertices += sign * piece.geometry.attributes.position.count));
+  function receive(chunk, level, { arrays, houses }) {
+    const own = chunk.hollow ? outer : { skin, blind }, piece = arrays && pair(geometryFrom(arrays), own.skin, own.blind, group, far);
+    if (piece) piece.houses = houses.map(({ first, count, tall, plain }) => ({ first, count, tall, plain }));
+    chunk[level] = piece;
+    count(piece, 1);
+    // What one bumps into and the chimneys are the same in both, but not in a plain house that stands where
+    // a model did not come.
+    for (const [i, e] of chunk.members.entries()) {
+      if (e.placed || houses[i].plain) continue;
+      e.placed = true;
+      for (const box of houses[i].solids) solid(e, ...box);
+      for (const at of houses[i].smokes) smokes.add(at, () => stands(e));
     }
-    for (const e of chunk.members) for (const box of e.solids) solid(e, ...box);
-    for (const e of chunk.members) for (const at of e.smokes) smokes.add(at, () => stands(e));
+    show(chunk);
+  }
+  // Shows the real shells where they are wanted, and the rough ones elsewhere. What was there stays until
+  // those have come.
+  function show(c) {
+    const [best, other] = c.near ? [c.full, c.rough] : [c.rough, c.full], piece = best === undefined ? other : best;
+    if (!c.near && c.rough !== undefined && c.full !== undefined) c.full?.drop(), count(c.full, -1), (c.full = undefined);
+    if (piece === c.piece) return;
+    c.piece?.place("none");
+    c.piece = piece;
+    c.box = piece?.geometry.boundingBox;
+    if (piece) c.members.forEach((e, i) => Object.assign(e, piece.houses[i]));
+    // The detail comes after the real shells.
+    if (piece && piece === c.full && c.members.some(stands)) at = null;
+  }
+  // Which of both a square still has to get, the one it needs most first. Near by it is rough only for as long
+  // as the real shells fail to come. `tries` counts the orders that failed.
+  const open = (c) => (!c.near ? ["rough"] : c.piece === undefined ? ["full", "rough"] : ["full"]).filter((level) => c[level] === undefined && c.tries[level] <= AGAIN.length);
+  const next = (c) => (c.ordered ? undefined : open(c).find((level) => !c.held[level]));
+  // Which squares one sees from near, by the eye and by the lens. Of those that only a lens brings near it
+  // takes what is in the picture. A photograph is compared with the houses, so there it is all of them.
+  const enlarges = ({ zoom, fov }) => (zoom * Math.tan((LENS * Math.PI) / 360)) / Math.tan((fov * Math.PI) / 360);
+  function focus(camera, high, photo) {
+    const reach = photo || !laid ? Infinity : Math.max(LEAST, FULL * enlarges(camera));
+    date();
+    for (const c of chunks) {
+      c.away = Math.hypot(apartFrom([c.i, c.j], CELL, ...eye), high) || 0;
+      const near = c.near ? c.away < SLACK * reach : c.due && c.away < reach && (c.away < FULL || view.sees(c.room));
+      if (near === c.near) continue;
+      c.near = near;
+      // What failed once may come now.
+      if (near && c.tries.full > AGAIN.length) c.tries.full = 0;
+      show(c);
+      if (open(c).length && !waiting.includes(c)) waiting.push(c);
+    }
   }
   // The last comes first, see glance.js: of the squares with a house that stands at the date.
   // Then all others. Houses are quickly made and seen from afar. So those within two kilometres
   // come along with the streets within 250 metres.
   function rank() {
-    const key = when.now + "," + when.goal;
+    date();
     for (const c of waiting) {
-      if (c.dated !== key) (c.dated = key), (c.due = c.members.some((e) => stands(e) || standing(e, when.goal)));
-      c.away = apartFrom([c.i, c.j], CELL, ...eye) || 0;
-      c.rank = view.rank(c.away, c.room, c.due, 1 / 8);
+      // Nobody misses a rough shell where the real one still stands.
+      c.idle = !c.due || (!c.near && c.piece !== undefined);
+      c.rank = view.rank(c.away, c.room, !c.idle, 1 / 8);
     }
     waiting.sort((a, b) => b.rank - a.rank);
     // What was ordered for another view or date moves on with the rest.
     for (const [batch, asked] of batches) asked.ahead(Math.min(...batch.map((c) => c.rank)));
   }
+  // Which squares have a house that stands at the date or will where it goes.
+  function date() {
+    const key = when.now + "," + when.goal;
+    if (dated === key) return;
+    dated = key;
+    for (const c of chunks) c.due = c.members.some((e) => stands(e) || standing(e, when.goal));
+  }
   // No more orders than the crew has hands for, so that the first of the next view need not wait.
   function pass() {
     while (!gone && batches.size < 2 * crew.hands) {
-      const first = waiting.findLast((c) => !c.ordered);
+      const first = waiting.findLast(next);
       if (!first) return;
-      if (!first.due && spare.moving) return void spare.later(pass);
-      const batch = [];
+      if (first.idle && spare.moving) return void spare.later(pass);
+      const batch = [], level = next(first), alike = (c) => c.idle === first.idle && next(c) === level;
       for (let k = waiting.length - 1, houses = 0; k >= 0 && houses < BATCH; k--) {
         const c = waiting[k];
-        if (c.ordered) continue;
-        if (c.due !== first.due) break;
+        if (!alike(c)) continue;
         c.ordered = true;
         batch.push(c);
         houses += c.members.length;
       }
-      const last = batch.filter((c) => c.tries >= AGAIN.length).map((c) => c.key), soon = waiting.filter((c) => !c.ordered && c.due === first.due).slice(-SOON);
-      const asked = crew.call("later.shells", { ...order, keys: batch.map((c) => c.key), last, models: modelsOf(batch.flatMap((c) => c.members)), soon: modelsOf(soon.flatMap((c) => c.members)) }, { rank: first.rank });
+      const keys = batch.map((c) => c.key), asked = crew.call(level === "rough" ? "later.rough" : "later.shells", {
+        ...order, keys, last: batch.filter((c) => c.tries[level] >= AGAIN.length).map((c) => c.key),
+        models: modelsOf(batch.flatMap((c) => c.members)), soon: level === "full" ? modelsOf(waiting.filter(alike).slice(-SOON).flatMap((c) => c.members)) : [],
+      }, { rank: first.rank });
       batches.set(batch, asked);
       asked.then(async (made) => {
         await drawn;
-        if (!gone) for (const one of made) shape(byKey.get(one.key), one);
-      }).catch((error) => gone || console.error("The houses of " + batch.map((c) => c.key).join(" "), error)).then(() => {
+        if (!gone) for (const one of made) receive(byKey.get(one.key), level, one);
+      }).catch((error) => gone || console.error("The houses of " + keys.join(" "), error)).then(() => {
         batches.delete(batch);
         if (gone) return;
-        // What did not come stays among those that wait, for the line may only have been down.
-        const lost = batch.filter((c) => c.piece === undefined && (c.tries ??= 0) < AGAIN.length);
-        if (lost.length) setTimeout(() => {
-          for (const c of lost) c.ordered = false;
-          pass();
-        }, AGAIN[lost[0].tries]);
-        for (const c of lost) c.tries++;
-        waiting = waiting.filter((c) => !batch.includes(c) || lost.includes(c));
-        if (batch.some((c) => c.members.some(stands))) spare.show(invalidate, !waiting.some((c) => c.due));
-        if (waiting.length) pass();
-        else done(stats);
+        for (const c of batch) {
+          c.ordered = false;
+          // A real shell that came too late is gone again.
+          if (c[level] !== undefined || (level === "full" && !c.near)) continue;
+          // What did not come is ordered again, for the line may only have been down.
+          const wait = AGAIN[c.tries[level]++];
+          if (wait) (c.held[level] = true), setTimeout(() => ((c.held[level] = false), pass()), wait);
+        }
+        waiting = waiting.filter((c) => open(c).length);
+        if (batch.some((c) => c.members.some(stands))) spare.show(invalidate, !waiting.some((c) => !c.idle));
+        if (!waiting.some((c) => c.piece === undefined)) done(stats);
+        pass();
       });
     }
   }
 
-  // Whether every house that stands at the date and so many metres from the eye is there, with
-  // the detail near by.
-  const settled = (reach) => !wanted.length && !left(reach);
-  // How many squares of such houses are still to come, for the ring of src/entry/.
-  function left(reach) {
-    rank();
-    return waiting.filter((c) => c.due && c.away < reach).length;
-  }
+  // Whether every house that stands at the date and so many metres from the eye is there, with its real
+  // shell and the detail where one is near.
+  const settled = (reach) => !!at && !wanted.length && !waiting.some((c) => c.due && c.away < reach && (c.near || c.piece === undefined));
+  // How many squares of such houses have nothing yet, for the ring of src/entry/.
+  const left = (reach) => waiting.filter((c) => c.due && c.away < reach && c.piece === undefined).length;
 
   // ---- detail near the eye
   const fine = new Map(), hollow = [...cells.values()].filter((c) => c.hollow);
   for (const c of cells.values()) c.room = roomFrom([c.i, c.j], NEAR, MARGIN);
   // How far a cell with its overhanging buildings is from the eye.
   const apart = (c, x, y) => apartFrom([c.i, c.j], NEAR, x, y);
+  const real = (c) => !!c.piece && c.piece === c.full;
   function refine(cell, arrays) {
     if (!arrays) return { place() {}, drop() {} };
     const geometry = geometryFrom(arrays);
     return cell.hollow ? pair(geometry, outer.lace, outer.blind, group, far) : pair(geometry, lace, blind, group, far);
   }
-  let at = null, wanted = []; // The cells that are on their way.
   function stream(x, y, high) {
     if (at && Math.hypot(x - at[0], y - at[1]) <= 6) return;
     at = [x, y];
     const near = new Set(), n = Math.ceil(DETAIL / NEAR) + 1, take = (cell) => {
-      if (cell && !fine.has(cell.key) && apart(cell, x, y) < DETAIL && cell.members.some(stands)) near.add(cell);
+      if (cell && !fine.has(cell.key) && apart(cell, x, y) < DETAIL && real(cell.members[0].chunk) && cell.members.some(stands)) near.add(cell);
     };
     if (high < DETAIL) {
       hollow.forEach(take);
@@ -312,6 +364,11 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     }
   }
   const stop = when.on(() => (at = null));
+  // How high a camera is over the ground.
+  function above({ position: { x, y, z } }) {
+    const floor = ground(x, -z);
+    return Number.isFinite(floor) ? y - floor : 0;
+  }
 
   // Called before every picture, with the camera as it will be.
   function update(pose, camera) {
@@ -320,20 +377,21 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
     now.value = Math.min(65534, houseDay(when.clock));
     eye = [x, y];
     view.from(camera);
+    const high = above(camera);
+    focus(camera, high, !!pose.photo);
     if (waiting.length) rank(), pass();
-    const floor = ground(x, y);
-    stream(x, y, Number.isFinite(floor) ? z - floor : 0);
+    stream(x, y, high);
     for (const c of chunks) {
       if (!c.piece) continue;
       if (c.seen !== when.clock) (c.seen = when.clock), (c.lives = c.members.some(stands)), (c.waits = true);
       // No house stands before the street and the ground under it.
       c.waits &&= c.lives && awaits(c.room);
       c.alive = c.lives && !c.waits;
-      const reach = Math.hypot(Math.max(0, c.min.x - x, x - c.max.x), Math.max(0, c.min.y - z, z - c.max.y), Math.max(0, c.min.z - back, back - c.max.z));
+      const { min, max } = c.box, reach = Math.hypot(Math.max(0, min.x - x, x - max.x), Math.max(0, min.y - z, z - max.y), Math.max(0, min.z - back, back - max.z));
       c.where = !c.alive ? "none" : joined ? "shared" : reach < 25 ? "town" : "far";
       c.piece.place(c.where);
     }
-    for (const piece of fine.values()) piece.place(piece.chunk.where ?? "none");
+    for (const piece of fine.values()) piece.place(real(piece.chunk) ? piece.chunk.where : "none");
   }
 
   // ---- what is under the pointer
@@ -377,6 +435,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   if (viewer.camera) {
     view.from(viewer.camera);
     eye = [viewer.camera.position.x, -viewer.camera.position.z];
+    focus(viewer.camera, above(viewer.camera), false);
   }
   rank();
   pass();
@@ -385,6 +444,8 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
   return {
     update, settled, left, pick, extend, group, records, ready, stats, built,
     faces: shellOf,
+    // A number for the shell that a building has now. It is another one from near than from afar.
+    shape: (id) => byId.get(id)?.chunk?.piece?.geometry.id,
     byId: (id) => byId.get(id)?.r,
     // Whether a building stands in the picture by now.
     drawn: (id) => !!byId.get(id)?.chunk?.alive,
@@ -398,7 +459,7 @@ export async function createLater({ viewer, city, terrain, when, invalidate = ()
       stop();
       for (const cell of wanted) cell.order.cancel();
       crew.lend("later.houses");
-      for (const c of chunks) c.piece?.drop();
+      for (const c of chunks) c.rough?.drop(), c.full?.drop();
       for (const piece of fine.values()) piece.drop();
       viewer.scene.remove(group);
       viewer.far.remove(far);

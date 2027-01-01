@@ -20,7 +20,9 @@ export const OLD_MAPS = "survey/maps.gz";
 export const HARRIS = "coast/harris.gz";
 // Only a visit to a later year waits for these.
 export const STREETS_FILE = "later/streets.json";
-export const LATER_FILES = ["later/ground.gz", "later/city.gz", STREETS_FILE];
+// What the houses with a model are from afar, see later/rough.js.
+export const FAR_FILE = "later/far.gz";
+export const LATER_FILES = ["later/ground.gz", "later/city.gz", FAR_FILE, STREETS_FILE];
 // What the build has worked out of them, see src/later/ground/known.js. Its version is in later/streets.json too.
 export const knownFile = (version) => "later/known.gz?v=" + version;
 // Streets that the build has made, in the squares of plan.js. later/streets.json has their
