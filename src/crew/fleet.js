@@ -13,7 +13,7 @@ export function draw({ name, more, fine }) {
   return {
     position: attributes.position.array, normal: attributes.normal.array, look: attributes.look.array,
     sphere: [center.x, center.y, center.z, radius],
-    signs: fine ? signs.map((sign) => ({ ...lying(sign, hull), text: sign.text, wide: sign.wide, high: sign.high, ink: sign.ink, bow: sign.bow })) : [],
+    signs: fine ? signs.map((sign) => ({ ...lying(sign, hull), text: sign.text, wide: sign.wide, high: sign.high, ink: sign.ink, bow: sign.bow, caps: sign.caps })) : [],
   };
 }
 // Where a painted name lies: its middle, and which way its lines and its letters run.

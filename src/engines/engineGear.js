@@ -13,12 +13,13 @@ const quarter = (side) => (side > 0 ? 0 : -PI / 2); // the right crank leads the
 export function gearLines(e) {
   const { spec, look, r } = e, stroke = spec.stroke, bore = spec.bore / 2 + 0.045, cyl = look.cylinder;
   const back = cyl - stroke / 2 - 0.09, pin = look.axles[e.main], long = look.rod ?? back - stroke / 2 - 0.12 - pin;
-  const stemZ = r + bore + 0.12, combo = look.combo ?? pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
-  return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, stemZ, combo, link };
+  // lift is how much higher the cylinders lie than the axles.
+  const mid = r + (look.lift ?? 0), stemZ = mid + bore + 0.12, combo = look.combo ?? pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
+  return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, mid, stemZ, combo, link };
 }
 
 export function* gear(e, add, drive, trail, guide) {
-  const { spec, look, r } = e, g = gearLines(e), { stroke, arm, bore, cyl, pin, long, stemZ, combo } = g;
+  const { spec, look, r } = e, g = gearLines(e), { stroke, arm, bore, cyl, pin, long, mid: cz, stemZ, combo } = g;
   const wheelsets = [], follow = [];
   for (const [i, s] of look.axles.entries()) {
     const w = shop([s, 0, r]);
@@ -26,6 +27,7 @@ export function* gear(e, add, drive, trail, guide) {
     for (const side of both) {
       const crank = quarter(side), at = [s + arm * cos(crank), r + arm * sin(crank)], out = i === e.main ? 0.76 : 0.665;
       w.wheel(look.rim, [s, side * 0.5, r], r, side, { arms: look.arms ?? 11, weight: i === e.main ? 0.72 : 0.5, crank, throw: arm });
+      if (look.tyre) w.turned(look.tyre, [s, side * 0.552, r], [s, side * 0.556, r], [[0, r * 0.975], [1, r * 0.975], [1, r * 0.89], [0, r * 0.89]], 44);
       w.rod("steel", [at[0], side * 0.55, at[1]], [at[0], side * out, at[1]], 0.032);
       w.turned("worn", [at[0], side * (out - 0.005), at[1]], [at[0], side * (out + 0.02), at[1]], [[0, 0.046], [0.7, 0.046], [1, 0.036]], 6, 1);
       if (look.walschaerts && i === e.main) {
@@ -89,20 +91,20 @@ export function* gear(e, add, drive, trail, guide) {
       rod.studs("worn", [-1, 1].map((k) => [s + f * (w + 0.055), c + side * 0.028, r + k * h * 0.55]), [0, side, 0], 0.013, 0.9);
       rod.turned("brass", [s, c, r + h - 0.004], [s, c, r + h + 0.06], [[0, 0.014], [0.25, 0.024], [0.8, 0.024], [1, 0.01]], 10, 3);
     }
-    const s = pin + long, head = shop([s, 0, r]);
+    const s = pin + long, head = shop([s, 0, cz]);
     head.open = 7;
     // The crosshead runs between two bars on brass gibs.
-    head.cut("steel", "l", order(o - side * 0.03, o + side * 0.03), [[s - 0.1, r - 0.07], [s + 0.06, r - 0.07], [s + 0.12, r - 0.03], [s + 0.12, r + 0.03], [s + 0.06, r + 0.07], [s - 0.1, r + 0.07]], { bevel: 0.008 });
-    if (look.guide) head.block("steel", [s - 0.075, s + 0.075], order(o - side * 0.05, o + side * 0.05), [r - 0.05, r + 0.21], 0.012);
-    else for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(r + k * 0.066, r + k * 0.084), 0.004);
-    head.turned("worn", [s, o + side * 0.028, r], [s, o + side * 0.052, r], [[0, 0.036], [0.8, 0.036], [1, 0.028]], 6, 3);
-    head.rod("steel", [s + 0.1, o, r], [cyl, o, r], 0.021).turned("steel", [s + 0.1, o, r], [s + 0.17, o, r], [[0, 0.038], [0.8, 0.034], [1, 0.022]], 14);
+    head.cut("steel", "l", order(o - side * 0.03, o + side * 0.03), [[s - 0.1, cz - 0.07], [s + 0.06, cz - 0.07], [s + 0.12, cz - 0.03], [s + 0.12, cz + 0.03], [s + 0.06, cz + 0.07], [s - 0.1, cz + 0.07]], { bevel: 0.008 });
+    if (look.guide) head.block("steel", [s - 0.075, s + 0.075], order(o - side * 0.05, o + side * 0.05), [cz - 0.05, cz + 0.21], 0.012);
+    else for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(cz + k * 0.066, cz + k * 0.084), 0.004);
+    head.turned("worn", [s, o + side * 0.028, cz], [s, o + side * 0.052, cz], [[0, 0.036], [0.8, 0.036], [1, 0.028]], 6, 3);
+    head.rod("steel", [s + 0.1, o, cz], [cyl, o, cz], 0.021).turned("steel", [s + 0.1, o, cz], [s + 0.17, o, cz], [[0, 0.038], [0.8, 0.034], [1, 0.022]], 14);
     spec.feeds.forEach((f, i) => {
       if (f.kind !== "pump" || look.saddle || (i ? 1 : -1) !== side) return;
       const l = side * (OUT - 0.1);
-      head.block("steel", [s - 0.03, s + 0.03], order(l - side * 0.02, o - side * 0.02), [r - 0.055, r - 0.005], 0.006).rod("steel", [s, l, r - 0.03], [g.back - 0.3, l, r - 0.03], 0.016);
+      head.block("steel", [s - 0.03, s + 0.03], order(l - side * 0.02, o - side * 0.02), [cz - 0.055, cz - 0.005], 0.006).rod("steel", [s, l, cz - 0.03], [g.back - 0.3, l, cz - 0.03], 0.016);
     });
-    if (look.walschaerts) head.cut("steel", "l", order(o + side * 0.03, o + side * 0.055), [[s - 0.03, r + 0.03], [s - 0.03, r - 0.05], [s + 0.0, r - 0.13], [s + 0.04, r - 0.13], [s + 0.05, r - 0.05], [s + 0.05, r + 0.03]], { bevel: 0.004 });
+    if (look.walschaerts) head.cut("steel", "l", order(o + side * 0.03, o + side * 0.055), [[s - 0.03, cz + 0.03], [s - 0.03, cz - 0.05], [s + 0.0, cz - 0.13], [s + 0.04, cz - 0.13], [s + 0.05, cz - 0.05], [s + 0.05, cz + 0.03]], { bevel: 0.004 });
     const parts = { side, couple: add(couple, "coupling" + side, drive), rod: add(rod, "main" + side, drive), head: add(head, "crosshead" + side, drive) };
     const stem = shop([combo, 0, stemZ]);
     stem.open = 7;
@@ -114,7 +116,7 @@ export function* gear(e, add, drive, trail, guide) {
     else {
       // The eccentrics are out of sight between the frames. A rocker brings their motion out.
       // Where a wheel stands in its way it hangs from above.
-      const drop = look.over ? -0.15 : stemZ - r - 0.1, rocker = shop([combo, 0, stemZ - drop]);
+      const drop = look.over ? -0.15 : stemZ - cz - 0.1, rocker = shop([combo, 0, stemZ - drop]);
       rocker.open = 7;
       rocker.cut("steel", "l", order(o - side * 0.05, o - side * 0.026), bar([combo, stemZ - drop], [combo, stemZ], 0.042, 0.032), { bevel: 0.004 });
       rocker.rod("iron", [combo, side * 0.36, stemZ - drop], [combo, o - side * 0.02, stemZ - drop], 0.03);
@@ -135,8 +137,8 @@ export function* gear(e, add, drive, trail, guide) {
       const a = -theta + quarter(p.side), u = arm * cos(a), v = arm * sin(a);
       p.couple.position.set(pin - base + u, r + v, 0);
       p.rod.position.set(pin - base + u, r + v, 0);
-      const ahead = sqrt(long * long - v * v);
-      p.rod.rotation.z = atan2(-v, ahead);
+      const up = cz - r - v, ahead = sqrt(long * long - up * up);
+      p.rod.rotation.z = atan2(up, ahead);
       p.head.position.x = pin - base + u + ahead;
       // The valve runs a quarter turn from its piston, less as the lever comes up.
       const rock = cos(a - PI / 2), slide = rock * 0.055 * ctl.reverse + 0.012 * cos(a);
@@ -223,12 +225,12 @@ function overBoiler(e, g, add, drive) {
 }
 
 function cylinders(e, g) {
-  const { spec, look, r, L } = e, { stroke, bore, cyl, back, front } = g, k = shop();
+  const { spec, look, L } = e, { stroke, bore, cyl, back, front, mid: r } = g, k = shop();
   k.open = 7;
   for (const side of both) {
     const l = side * OUT, inner = side * 0.34, ring = (s) => [s, l, r];
     k.turned(look.cylinder_paint, ring(back), ring(front), [[0, bore], [1, bore]], 36);
-    for (const s of [back + 0.05, front - 0.05]) k.turned("brass", ring(s - 0.014), ring(s + 0.014), [[0, bore], [0.2, bore + 0.006], [0.8, bore + 0.006], [1, bore]], 36);
+    for (const s of [back + 0.05, front - 0.05]) k.turned(look.hoops ?? "brass", ring(s - 0.014), ring(s + 0.014), [[0, bore], [0.2, bore + 0.006], [0.8, bore + 0.006], [1, bore]], 36);
     // Heads, with a ring of nuts, a stuffing box behind and a dished cover before.
     k.turned("iron", ring(back), ring(back - 0.05), [[0, bore + 0.014], [0.45, bore + 0.014], [0.5, bore * 0.94], [0.55, bore * 0.42], [1, bore * 0.4], [1, 0]], 36);
     k.turned(look.heads ?? "brass", ring(front), ring(front + 0.055), [[0, bore + 0.014], [0.4, bore + 0.014], [0.46, bore * 0.95], [0.5, bore * 0.7], [0.85, bore * 0.5], [1, bore * 0.2], [1, 0]], 36);

@@ -180,12 +180,14 @@ const kinds = {
   mogul: `<p>A <em>mogul</em> of the coal road: six driving wheels, and a pair of small ones ahead that lead her into the curves. She runs on the narrow gauge of three feet, and draws her coal and water behind her in a tender.</p>`,
   forney: `<p>A <em>Forney</em>, made to run either way round without a turntable. Four driving wheels carry the boiler, and a truck behind carries the coal and water on the same frame. So she has no tender to look past when she backs.</p>`,
   consolidation: `<p>A <em>consolidation</em>, the heaviest engine about the town. Eight driving wheels under a long boiler, made for slow hard pulling. She starts what no other engine here can start.</p>`,
+  gilman: `<p>The <em>D. H. Gilman</em>, an engine of the <em>American</em> kind and No. 2 of the road: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
   american: `<p>An engine of the common <em>American</em> kind: four high driving wheels and a four-wheeled truck ahead. She is made for passenger trains and does not like a heavy start.</p>`,
 };
 const known = {
   mogul: `<p>The Columbia &amp; Puget Sound bought two narrow gauge moguls in 1889 that Brooks had built in 1881. ${link("https://en.wikipedia.org/wiki/List_of_White_Pass_and_Yukon_Route_locomotives_and_cars", "List of locomotives at Wikipedia")}. She is drawn as one of that kind.</p>`,
   forney: `<p>A photograph shows such an engine of the Seattle, Lake Shore &amp; Eastern about 1890: MOHAI, imlsmohai 8503.</p>`,
   consolidation: `<p>A photograph shows the <em>S. V. White</em> of the Seattle, Lake Shore &amp; Eastern at Interbay about 1890: MOHAI, imlsmohai 8532.</p>`,
+  gilman: `<p>She was built by the Rhode Island Locomotive Works in 1887, named for Daniel Hunt Gilman of the railway, and later became No. 1146 of the Northern Pacific. She is drawn after ${link("https://atom.pnrarchive.org/index.php/seattle-lake-shore-eastern-railway-company-steam-locomotive-2-at-seattle-washington-circa-1892", "a photograph of about 1892")}. Her cylinders, driving wheels, steam pressure, grate and weight are those that later lists give for her class. The photograph shows a pump for air brakes, but here she is braked by hand. That she drew this train is our guess.</p>`,
   american: `<p>Engines of this kind drew the trains of the Northern Pacific in these years.</p>`,
 };
 const general = (spec) => {
@@ -228,7 +230,7 @@ const general = (spec) => {
     slipRow: ["The wheels spin and the stack roars", "The drivers have slipped: too much steam with the bar in the corner.", `Shut the throttle, sand ${kbd("G")}, open gently.`],
     knock: "Ten seconds or so",
     known: known[spec.model],
-    guess: "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind, and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
+    guess: (spec.model === "gilman" ? "Her tank, coal, tender and boiler water are our estimates" : "Her cylinders, wheels, weight, grate, tank and brakes are our estimates from engines of her kind") + ", and so are the weights of the cars. Where each car and engine stood on a given day is known only where a photograph shows it. The tracks follow old maps, but how they were joined, and which way each switch was thrown, is in many places our reading.",
   };
 };
 
