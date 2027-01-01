@@ -3,13 +3,13 @@
 import * as T from "three";
 import { burning, burningGLSL, fires } from "../../burning.js";
 import { clearing } from "../../clearing.js";
-import { STREET } from "../customers.js";
 import { beam, headlamp } from "../../headlamp.js";
 import { grass } from "../../grass.js";
 import { light as hours } from "../../daylight.js";
 import { air, dusk } from "../../horizon.js";
 import { cardGLSL } from "../../season.js";
 import { HERBS } from "../../herbs.js";
+import { streetGLSL, streetLight } from "../../streetLight.js";
 import { ROOTS, SEA, tide, tideGLSL } from "../../tide.js";
 import { M } from "./plan.js";
 import { P } from "./mesh.js";
@@ -44,7 +44,7 @@ vec4 place(vec3 p,float lift){
 }`;
 export const light = tideGLSL + `
 uniform float visibility;
-${air}${dusk}${grain}${beam}
+${air}${dusk}${grain}${beam}${streetGLSL}
 varying vec3 at;
 vec3 lit(vec3 paint,vec3 n,float grit){
  float sky=clamp(.50+.46*n.z-.08*n.x-.05*n.y,.09,1.);
@@ -54,13 +54,15 @@ bool shines=false; // a lamp, which owes nothing to the sky
 bool bare=false; // what snow slides off
 // Near by in the town the haze of its walls, farther off and outside the mist of the hills.
 vec4 seen(vec3 col,vec3 n){
- vec3 p=vec3(at.x,at.z,-at.y),to=vec3(n.x,n.z,-n.y);
+ vec3 p=vec3(at.x,at.z,-at.y),to=vec3(n.x,n.z,-n.y),paint=col;
  if(shines)col*=other>0.?max(.12,lampLight):1.;
  else if(other>0.){
   col=dried(col);
   if(!bare)col=snowed(col,p,to);
+  paint=col;
   col=held(col*hourOn(to,sunlitAt(p,to)));
  }
+ if(!shines)col+=min(paint*PAINT,vec3(.7))*streetLight(p,to);
  vec3 delta=p-cameraPosition;
  float depth=length(delta);
  if(headlight.w>0.)col+=min(col*PAINT,vec3(.7))*beam(p,to);
@@ -298,7 +300,6 @@ void main(){
  if(!stood(dateAt(mid.xy),life)||(look.x>${P.tie - 1}.5&&look.x<${P.tie}.5&&away>${NEAR + 10}.))gl_Position=AWAY;
 }`;
 const timberFragment = `
-uniform float bulbs;
 varying vec3 local;
 varying vec2 paint;
 ${light}
@@ -339,7 +340,7 @@ void main(){
   col=n.z>.7?vec3(.047,.058,.086)*(.6+1.1*pow(1.-abs(v.z),3.))*(.8+.4*grit):vec3(.017,.012,.011)*(.6+.8*grit);
  }
  if(k==${P.lamp})shines=true,col=vec3(1.25,.72,.27)*(.75+.5*n.z*n.z);
- if(k==${P.bulb})shines=true,col=vec3(.012)+vec3(2.4,1.95,1.35)*bulbs*vec3(1.,min(1.,.35+.65*bulbs),min(1.,bulbs));
+ if(k==${P.bulb})shines=true,col=vec3(.012)+vec3(2.4,1.95,1.35)*thread();
  gl_FragColor=seen(col,n);
 }`;
 const wireVertex = `
@@ -454,7 +455,7 @@ void main(){
 }`;
 
 export function materials(world) {
-  const uniforms = { bulbs: STREET, ...tide, ...headlamp, ...hours, ...clearing, burning, fires, visibility: world.visibility, crowns: world.crowns };
+  const uniforms = { ...streetLight, ...tide, ...headlamp, ...hours, ...clearing, burning, fires, visibility: world.visibility, crowns: world.crowns };
   const make = (vertexShader, fragmentShader, more) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: T.DoubleSide, ...more });
   return {
     faces: make(facesVertex, facesFragment),

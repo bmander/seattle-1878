@@ -11,6 +11,7 @@ import { developedGLSL } from "./iris.js";
 import { grain } from "./noise.js";
 import { cardGLSL, seasonGLSL } from "./season.js";
 import { roadway } from "./roads.js";
+import { streetGLSL } from "./streetLight.js";
 export const vertex = `
 attribute vec4 ink;
 attribute float owner;
@@ -132,9 +133,8 @@ ${cardGLSL}
 ${roadway}
 ${grass}
 ${wild}
-#ifdef HEADLAMP
 ${beam}
-#endif
+${streetGLSL}
 float bulb(vec3 p){return 1./(.6+dot(p,p)*2.);}
 float streak(vec3 refl,vec3 light){
  vec2 v=(refl.xy-light.xy)/vec2(1.,1.7);
@@ -770,6 +770,7 @@ void main(){
  if(k==52){
    col=vec3(.004,.009,.015)*(.46+.49*props.z/255.+.42*grit+.29*noise(seed*.76));
  }
+ vec3 unlit=max(vec3(0.),col-glow); // without the light of the hour
  if(other>0.){
   // The light of the hour, see daylight.js. Leaves have no side of their own, and count as
   // turned half to the light.
@@ -783,8 +784,10 @@ void main(){
    if(leaf)col=mix(col,SNOW*.6,.6*lying*smoothstep(.45,.8,grit));
    else if(k!=49&&k!=54&&k!=55)col=snowed(col,vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
   }
+  unlit=col;
   col=held(col*hourOn(to,sunlit))+glow*lampLight+glass*sunlit;
  }
+ if(streetLit>0)col+=min(unlit*PAINT,vec3(.7))*streetLight(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
  // On foot the farther town stands in the mist of the relief and the bay behind it.
  float far=beyond(depth,visibility);
  vec3 distant=vec3(0.);

@@ -5,6 +5,7 @@ import { roadStrips } from "./roads.js";
 import { streets } from "./streetField.js";
 import { whole as atOnce } from "./spare.js";
 import { headlamp } from "./headlamp.js";
+import { streetLight } from "./streetLight.js";
 import { horizon, wharfSkyline } from "./horizon.js";
 import { makeTerrain } from "./terrain.js";
 import { standing } from "./outskirts.js";
@@ -328,6 +329,7 @@ export function* paint(canvas) {
     defines: off("shader") ? { THOROUGH: 1 } : {},
     uniforms: {
       ...headlamp,
+      ...streetLight,
       ...light,
       ...lives.uniforms,
       ...clearing,

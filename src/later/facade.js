@@ -6,6 +6,7 @@ import * as T from "three";
 import { light } from "../daylight.js";
 import { air } from "../horizon.js";
 import { beam, headlamp } from "../headlamp.js";
+import { streetGLSL, streetLight } from "../streetLight.js";
 import { ROOTS, SEA, tide, tideGLSL } from "../tide.js";
 import { DOOR, PAINTS, SHOP, WAGON, WINDOWS, paint, surface, windowStyle } from "./styles.js";
 import { LIVE } from "./customers.js";
@@ -283,6 +284,7 @@ ${scene}
 ${tables}
 ${air}
 ${beam}
+${streetGLSL}
 ${pattern}
 ${skin}
 ${glazing}
@@ -731,6 +733,7 @@ void main(){
  if(roofed)col+=vec3(.004,.006,.011)*(.44+.73*noise(at.xy*.76))*max(0.,n.z);
  if(s==${S("deck")}&&n.z>.7)col+=vec3(.03,.039,.062)*smoothstep(.37,.9,noise(at.xy*.64))*(.4+grit)*.6;
  col=snowed(col,vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y)*solid);
+ vec3 unlit=col;
  col=held(col*hour)+extra;
  if(eye.y>60.){
   float slope=smoothstep(60.,240.,eye.y);
@@ -741,6 +744,7 @@ void main(){
  float rim=max(smoothstep(0.,110.,past)*smoothstep(280.,550.,depth),beyond(depth,visibility));
  // As in shaders.js: more light and clear air from the height of the print.
  float aloft=clearAir();
+ col+=min(unlit*PAINT,vec3(.7))*streetLight(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y));
  col*=clearLight();
  vec3 lamp=headlight.w>0.?min(col*PAINT,vec3(.7))*beam(vec3(at.x,at.z,-at.y),vec3(n.x,n.z,-n.y)):vec3(0.);
  if(rim>0.){
@@ -779,6 +783,7 @@ export function facade(uniforms = {}, screens = true) {
       seaPass: { value: 0 },
       ...tide,
       ...headlamp,
+      ...streetLight,
       ...light,
       ...uniforms,
     },
