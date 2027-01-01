@@ -13,6 +13,13 @@ import { rolling } from "../later/fleet/rolling.js";
 //   later had two consolidations of this road, built in Rhode Island in 1888 (Wikipedia, Northern
 //   Pacific Railway locomotives). That she is one of them is our guess. All figures are estimates.
 // forney: the photograph MOHAI imlsmohai 8503. Her builder is not known to us. All figures are estimates.
+// gilman: No. 2 "D. H. Gilman", after the photograph JMF21-05232.0 of the Pacific Northwest Railroad Archive, whose caption
+//   gives the builder, the year and her later number, Northern Pacific 1146 of class C-30. Extracts of lists of that class
+//   (Locobase 882 and a table of Northern Pacific engines, read in a search only) give Rhode Island works numbers 1779 and
+//   1780 of 1887 for two of its four engines, cylinders of 17 by 24 inches, wheels of 63, 150 pounds, a grate of 18 square feet, and 27
+//   tons on the drivers of 43 in all, taken here as short tons. Her lengths and heights are measured in that photograph from
+//   her drivers of 63 inches, within some 10 cm near the wheels and up to 30 at the tender. Boiler water, tank, coal and the weight of the tender are estimates.
+//   The photograph shows a pump for air brakes. It is drawn, but here she is braked by hand like the others.
 // american: the figures of the express, see docs/express.md, which are estimates too.
 const inch = 0.0254, gallon = 3.785, pound = 0.4536;
 const coal = (bed, charge, catches) => ({ name: "coal", heat: 21000, bed, charge, catches, word: "shovelful", smoke: 1 });
@@ -96,6 +103,31 @@ export const specs = {
       pilot: true, beam: 9.15,
       rim: "wine", cab_paint: "walnut", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", lamp_paint: "black",
       letters: "S. V. WHITE", number: "S. L. S. & E.|RY.",
+    },
+  },
+  gilman: {
+    key: "gilman", model: "gilman", gauge: "standard",
+    name: "D. H. Gilman",
+    maker: "Rhode Island Locomotive Works, Providence",
+    works: "No. 2 of the road, built in 1887",
+    type: "4-4-0 with a tender",
+    bore: 17 * inch, stroke: 24 * inch, drivers: 31.5 * inch,
+    mass: 86000 * pound, adhesive: 54000 * pound, braked: 24000, length: 10.68,
+    pressure: 150 * psi, grate: 1.67, boiler: 3100, tank: 2200 * gallon, fuelLoad: 4000, fuel: coal(120, 11, 40),
+    feeds: injectors(1.7),
+    brake: "Hand wheel to the tender", tip: 2.2,
+    tender: tender("tender-gilman", 10400, 22700),
+    whistle: { pitch: 349, bore: 1.2 }, bell: 720,
+    cloth: "#1f2b24",
+    look: {
+      gauge: 1.5, road: true, tender: [0.8, 2.25],
+      floor: 1.68, tall: 1.8, hem: 1.93, back: 1.7, cab: [0.3, 2.1], half: 1.32, boiler: [2.2, 0.72, 6.99], wagon: [0.02, 3.2, 3.7], smoke: 8.95, seam: 7.71, waist: 3.5, board: 1.93, boards: 7.03, board_edge: "cream",
+      step: [0.3, 0.7], windows: [[0.42, 1.06], [1.22, 1.86]], square: true, open: 0, hood: 0.9, brow: 0.12, peep: [0.62, 1.18], dials: 1.46, low: 0.96,
+      stack: ["capped", 7.33, 4.59, 0.262, 0.46, 0.28], plain_domes: true, dome: [2.68, 0.4, 1.2], sand: [5.02, 0.355, 0.75], sand_paint: "jacket", bell: 6.3, bell_size: 1.5, lamp: [8.45, 0.48, 0.28, 0.78], lamp_up: 0.1,
+      axles: [3.85, 1.23], main: 0, cylinder: 7.33, lift: 0.17, guides: [8.25, 6.4], small: 0.381, unbraked: true, pump: [2.78, -1.18, 1.62, 2.72],
+      pilot: true, beam: 8.95, staff: false, pilot_paint: "cream", slats: [9, 0.028], rail: [0.5, 3.07, 7.2], maker: 7.42, beam_paint: "black", brace: [[7.66, 2.05], [8.6, 1.08]],
+      rim: "iron", tyre: "white", bands: "jacket", cab_paint: "black", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", heads: "iron", lamp_paint: "black",
+      letters: "D. H. Gilman", caps: true, dome_number: "2", plate: "2", number: "RHODE|ISLAND",
     },
   },
   american: {

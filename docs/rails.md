@@ -65,3 +65,5 @@ The *Bode* has the railway to Lake Union to herself, with yards of her own where
 ## What is known and what is not
 
 Where the tracks lie comes from old maps, plats and photographs. The records name the source of each, and [the notes on the railways](research/railways.md) and [on the engine houses](research/engine-houses.md) tell more. How the tracks were joined is seldom to be read from a map of that scale, so many switches are our reading. Which way a switch was thrown, and which cars stood where on a given day, is known only from a photograph. The weights of cars and most figures of the engines are estimates by kind.
+
+No. 2 of the Seattle, Lake Shore & Eastern, the *D. H. Gilman*, is drawn after her photograph. [Her page](research/gilman.md) tells what is measured and what is guessed.

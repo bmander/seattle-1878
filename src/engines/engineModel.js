@@ -32,21 +32,24 @@ export function* assembled(spec) {
 
   yield;
   // --- Names and builder's plates. ---
-  const gilt = { shade: "#1a0f08" }, plateAt = look.boiler[2] + (look.smoke - look.boiler[2]) * 0.42;
+  const gilt = { shade: "#1a0f08" }, plateAt = look.maker ?? look.boiler[2] + (look.smoke - look.boiler[2]) * 0.42;
   const makers = lettering(look.number, 256, 256, { ground: "#8d6424", ink: "#1b1510", size: 0.44, round: true });
   const { spans } = e;
   for (const side of both) {
-    const sign = (words, [a, z], l, at, high, k = 0.86) => {
+    const sign = (words, [a, z], l, at, high, k = 0.86, caps = false) => {
       const wide = (z - a) * k, w = 512, h = Math.round((w * high) / wide);
-      large.add(label(lettering(words, w, h, { ...gilt, size: 0.8 }), [(a + z) / 2, side * l, at], [-side, 0, 0], [0, 0, 1], wide, high));
+      large.add(label(lettering(words, w, h, { ...gilt, size: 0.8, caps }), [(a + z) / 2, side * l, at], [-side, 0, 0], [0, 0, 1], wide, high));
     };
-    if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2);
+    if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2, 0.86, look.caps);
+    // Her number on the sand dome.
+    if (look.dome_number) label(lettering(look.dome_number, 128, 160, { ...gilt, size: 0.9 }), [look.sand[0], side * (look.sand[1] + 0.014), C + e.R + 0.36], [-side, 0, 0], [0, 0, 1], 0.2, 0.27);
     if (look.tank_letters) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);
     if (look.numeral && spans[0][1] - spans[0][0] > 0.25) sign(look.numeral, spans[0], W + 0.005, F + 0.5, 0.2, 0.6);
     if (look.side) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
     if (look.saddle) sign(look.numeral, [cabFront + 0.35, look.boiler[2] - 0.4], tankFace(e) + 0.004, C - 0.035, 0.15, 0.3);
     label(makers, [plateAt, side * (e.R + 0.029), C], [-side, 0, 0], [0, 0, 1], 0.225, 0.225);
   }
+  if (look.plate) large.add(label(lettering(look.plate, 128, 128, { ground: "#120f0d", ink: "#d8a742", size: 0.8, round: true }), [look.smoke + 0.114, 0, C], [0, 1, 0], [0, 0, 1], e.R * 0.52, e.R * 0.52));
   if (look.numeral) label(lettering(look.numeral, 128, 128, { ...gilt, size: 0.8 }), [look.smoke + 0.092, 0, C], [0, 1, 0], [0, 0, 1], e.R * 0.5, e.R * 0.5);
 
   // --- Things that give light. ---
@@ -62,7 +65,7 @@ export function* assembled(spec) {
   const places = {
     stack: v3(look.stack[1], 0, look.stack[2]), cab: v3(bh - 0.1, 0, doorZ), gear: v3(g.cyl * k - 0.8, 0, e.r), dome: v3(whistle[0], whistle[1], whistle[2] + 0.25),
     valve: v3(valve[0], valve[1], valve[2] + 0.2), headlamp: v3(lampAt + 0.05, 0, e.lamp.mid),
-    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s * k, side * 0.75 * k, e.r - (g.bore + 0.07) * k))),
+    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s * k, side * 0.75 * k, e.r + (look.lift ?? 0) - (g.bore + 0.07) * k))),
   };
   // What nobody sees from the next street. Most of it is made when somebody first
   // comes near, one part in each frame.
