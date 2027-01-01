@@ -31,7 +31,7 @@ import { Driver, ROOM } from "./driverWorks.js";
 // Working on the pile driver. In the morning it lies at its mooring off the lumber wharf at Seneca
 // Street, cold and with nobody aboard, and one is rowed out to it. There is no panel. One walks about
 // on the deck and works the things themselves, see machinery/grasp.js, and a guide shows which comes
-// next for as long as one wants it, see driverGuide.js. The tags at the shelter call a crew. Without a
+// next for as long as one wants it, see driverGuide.js. The tags in the house call a crew. Without a
 // visitor the work rests. Every pile that is accepted is paid for at once, and what is left of the
 // price goes into the inventory.
 const { abs, atan2, hypot, max, min, round } = Math;
@@ -270,7 +270,7 @@ export function pileDriving({ viewer, terrain, pose, canvas, reducedMotion, soun
     works.crew[trade] = false;
     drop(trade);
     const { name, crew } = station(trade);
-    say(`You have ${name} now, and save the wages of the ${crew}. His tag at the shelter calls him back.`, 6);
+    say(`You have ${name} now, and save the wages of the ${crew}. His tag in the house calls him back.`, 6);
   }
   const reading = ({ id }) => (id === "clock" ? oclock(when.hour) : state(works, id));
   // What a hand does to a thing. Answers whether anything came of it.

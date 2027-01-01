@@ -12,7 +12,7 @@ import { BENCH, BIN, CAN, CLOCK, COCKS, CORD, CY, DR,  RINGS, TALLY, WOOD } from
 // with the eye in the middle, ahead, to the left and up.
 export const at = (point, draw, open = 7) => { const b = shop(point); b.open = open; b.shade = 0.9; draw(b); return b; };
 
-// Split wood in two rows by the rail.
+// Split wood along the wall.
 export const woodPile = () => at([0, 0, 0], (b) => {
   const [s0, s1] = WOOD.s, [l0, l1] = WOOD.l;
   for (let row = 0; row < 5; row++) for (let i = 0; i < 9 - row; i++) {
@@ -58,14 +58,14 @@ export const lineEnd = () => at([DR.s, -0.79, DR.z], (b) => {
   for (let i = 0; i < 3; i++) b.ring("rope", [DR.s, -0.74 - i * 0.034, DR.z], [0, 1, 0.02], 0.131, 0.0165, 24, 6);
 });
 
-// The two books lie on the bench of the shelter.
+// The two books lie on the bench in the house.
 export const bookOn = (paint, l) => at([BENCH[0], l, BENCH[1]], (b) => {
   const [s, z] = BENCH;
   b.block("cream", [s - 0.1, s + 0.1], [l - 0.13, l + 0.13], [z + 0.006, z + 0.034], 0.002);
   for (const x of [z, z + 0.034]) b.block(paint, [s - 0.108, s + 0.108], [l - 0.138, l + 0.138], [x, x + 0.006], 0.002);
   b.block(paint, [s - 0.108, s + 0.108], [l + 0.13, l + 0.139], [z, z + 0.04], 0.002);
 });
-// The payroll: a board on the wall of the shelter, and a tag for each man of the crew.
+// The payroll: a board on the wall of the house, and a tag for each man of the crew.
 export function tally(metal) {
   const { s: [s0, s1], l, z: [z0, z1] } = TALLY, face = ([a, c], [e, g], map, out = 0) => plate(map, [(a + c) / 2, l - 0.014 - out, (e + g) / 2], [1, 0, 0], [0, 0, 1], c - a, g - e);
   const head = face([s0 + 0.02, s1 - 0.02], [z1 - 0.13, z1 - 0.015], lettered(metal, 620, 116, (c) => { c.fillStyle = "#2c2a27"; c.fillRect(0, 0, 620, 116); written(c, "ON THE PAYROLL", 310, 62, 60, "#e8dcc0"); }));

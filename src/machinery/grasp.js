@@ -41,7 +41,7 @@ export function onScreen(camera, { clientWidth: w = 1, clientHeight: h = 1 }, at
 }
 
 // model() gives { grabs, blocks }, or null while nobody can work there. grabs are boxes by the name of their
-// thing, with userData.light(on), if it lights up under the hand, and blocks hide what is behind them. find(id) gives the thing, or
+// thing, with userData.light(on), if it lights up under the hand, and blocks hide what is behind them, unless it is a thing with through. find(id) gives the thing, or
 // nothing if there is no use for it just now. use(thing, press) works it, pull(thing, more) moves a
 // slide by a share of its way, or by a notch without one, back with Shift, and draws at a line by [dx, dy] pixels, look(dx, dy) turns the head, and tell(thing) gives [state, what a click does].
 export function grasp({ viewer, canvas, model, find, use, pull, look, tell, invalidate }) {
@@ -53,8 +53,9 @@ export function grasp({ viewer, canvas, model, find, use, pull, look, tell, inva
     ray.near = 0;
     ray.far = LOOKS;
     const wall = ray.intersectObjects(blocks, false)[0]?.distance ?? Infinity;
-    const hits = ray.intersectObjects(grabs, false).filter((h) => h.distance < wall + 0.02 && find(h.object.name));
-    const best = meant(hits);
+    const hits = ray.intersectObjects(grabs, false).filter((h) => find(h.object.name)), open = hits.filter((h) => h.distance < wall + 0.02);
+    // Behind a wall there is only what somebody else works at a word.
+    const best = meant(open.length ? open : hits.filter((h) => find(h.object.name).through));
     if (!best) return null;
     const q = find(best.object.name);
     return { grab: best.object, thing: q, near: best.distance <= (q.reach ?? REACH) };
