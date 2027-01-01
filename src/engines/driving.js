@@ -95,7 +95,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     calls.ride(true, { timed: bare() });
     attend();
     mine(train)?.boards();
-    say(train.loco.wrecked ? "" : train.loco.firingUp ? "A cold boiler. There is wood in the bunker behind you, and water up to the middle of the glass." : `Welcome aboard. The rule book is on the table to your left. (U)`, 7);
+    say(train.loco.wrecked ? "" : train.loco.firingUp ? "A cold boiler. There is wood in the box behind you, and water up to the middle of the glass." : `Welcome aboard. The rule book is on the table to your left. (U)`, 7);
     if (train.loco.wrecked) mourn(train);
     api.changed();
   }
@@ -291,7 +291,7 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
     if (id.startsWith("feed")) {
       const i = +id[4], on = (ctl.feeds[i] = ctl.feeds[i] ? 0 : 1), feed = aboard.spec.feeds[i];
       voices.strike(aboard, "valve", 1);
-      if (on && feed.kind === "pump" && !loco.moving) say("The pump works from the crosshead. It feeds when she runs.");
+      if (on && feed.kind === "pump" && !loco.moving) say("The wheels work the pump. It feeds when she runs.");
       return;
     }
     if (id === "blower") ctl.blower = ctl.blower ? 0 : 1;
@@ -610,9 +610,10 @@ export function driving({ viewer, city, terrain, pose, canvas, reducedMotion, so
       if (aboard) {
         if (ride(dt)) moved = tool = true;
         if (aboard.loco.supply(dt)) say("The crew takes on water, fuel and sand while she stands here.", 6);
-        lampAt.copy(aboard.model.places.headlamp).applyMatrix4(aboard.model.group.matrixWorld);
+        const lamp = aboard.model.places.headlamp;
+        if (lamp) lampAt.copy(lamp).applyMatrix4(aboard.model.group.matrixWorld);
         forward.set(1, -0.06, 0).transformDirection(aboard.model.group.matrixWorld);
-        viewer.headlight(lampAt, forward, aboard.loco.ctl.lamp ? 1 : 0);
+        viewer.headlight(lampAt, forward, lamp && aboard.loco.ctl.lamp ? 1 : 0);
         // At a stand only the fire and the needles move. Spare the machine.
         if (!aboard.loco.busy && !aboard.yard.busy && !held.size && !grips.busy && !spaced && !tool && now < tick) moved = false;
       }
