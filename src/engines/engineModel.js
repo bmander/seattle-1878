@@ -47,7 +47,7 @@ export function* assembled(spec) {
       const [g0, g1] = saddle.line, z = 1.325, lean = Math.asin((z - saddle.z) / saddle.r);
       sign(look.tank_letters, [g0 + 0.09, g1 - 0.08], saddle.r * cos(lean) + 0.009, z, 0.19, 1.1, { plain: true, ink: "#e2cf9a" }, 1024, lean);
       sign(look.letters, [cabBack + 0.14, cabFront - 0.16], W + 0.005, F + 0.77, 0.19, 1);
-    } else if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2, 0.86, { caps: look.caps });
+    } else if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), look.letter_high ?? (e.road ? 0.26 : 0.2), look.letter_high ? 1 : 0.86, { caps: look.caps });
     // Her number on the sand dome.
     if (look.dome_number) label(lettering(look.dome_number, 128, 160, { ...gilt, size: 0.9 }), [look.sand[0], side * (look.sand[1] + 0.014), C + e.R + 0.36], [-side, 0, 0], [0, 0, 1], 0.2, 0.27);
     if (look.tank_letters && !saddle) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);

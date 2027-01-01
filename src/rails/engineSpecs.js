@@ -127,7 +127,7 @@ export const specs = {
       axles: [3.85, 1.23], main: 0, cylinder: 7.33, lift: 0.17, guides: [8.25, 6.4], small: 0.381, unbraked: true, pump: [2.78, -1.18, 1.62, 2.72],
       pilot: true, beam: 8.95, staff: false, pilot_paint: "cream", slats: [9, 0.028], rail: [0.5, 3.07, 7.2], maker: 7.42, beam_paint: "black", brace: [[7.66, 2.05], [8.6, 1.08]],
       rim: "iron", tyre: "white", bands: "jacket", cab_paint: "black", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", heads: "iron", hoops: "steel", lamp_paint: "black",
-      letters: "D. H. Gilman", caps: true, dome_number: "2", plate: "2", number: "RHODE|ISLAND",
+      letters: "D. H. Gilman", letter_high: 0.35, caps: true, dome_number: "2", plate: "2", number: "RHODE|ISLAND",
     },
   },
   american: {

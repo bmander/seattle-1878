@@ -79,12 +79,12 @@ function engine(b, o, fine, sign) {
   b.box("black", [cyl - 0.35, cyl + 0.35], [-g - 0.1, g + 0.1], [r, axis - R * 0.6]);
   // Domes, bell, stack, lamp.
   const dome = (x, w, high, paint = "jacket") => b.turned(paint, [S(x), 0, axis + R * 0.86], [S(x), 0, axis + R + high], [[0, w * 1.3], [0.14, w * 1.05], [0.2, w], [0.74, w], [0.8, w * 1.06], [0.9, w * 0.8], [1, 0]], fine ? 20 : 10);
-  if (o.domes) for (const [x, [w, high]] of [[o.sand, o.domes.sand], [o.steam, o.domes.steam]]) plainDome(b, S(x), axis, R, w, high, "jacket", fine ? 24 : 12);
+  if (o.domes) for (const [x, [w, high]] of [[o.sand, o.domes.sand], [o.steam, o.domes.steam]]) plainDome(b, S(x), axis, R, w, high, "jacket", fine ? 18 : 12);
   else {
     dome(o.sand, 0.26, 0.55, "black");
     dome(o.steam, 0.34, 0.75);
   }
-  if (o.pump) airPump(b, S(o.pump[0]), ...o.pump.slice(1), fine ? 16 : 8);
+  if (o.pump) airPump(b, S(o.pump[0]), ...o.pump.slice(1), fine ? 10 : 8);
   if (fine) {
     const s = S(o.bell), z = axis + R;
     for (const side of both) b.rod("iron", [s, side * 0.22, z - 0.1], [s, side * 0.16, z + 0.5], 0.025, 0.025, 5);
@@ -130,7 +130,7 @@ function engine(b, o, fine, sign) {
   const hood = c0 - (o.hood ?? 0.35);
   b.surface("roof", [hood, c1 + 0.12].map((s) => rim.map(([l, z]) => [s, l, z])));
   b.box(cab, [hood, c1 + 0.12], [-w - 0.12, w + 0.12], [eave - 0.03, eave + 0.03]);
-  if (o.name) words(sign, o.name, (c0 + c1) / 2, w + 0.02, o.hem ? o.hem + 0.27 : floor + 0.35, c1 - c0 - 0.2, 0.26, "#c8a04a", o.caps);
+  if (o.name) words(sign, o.name, (c0 + c1) / 2, w + 0.02, o.hem ? o.hem + 0.27 : floor + 0.35, c1 - c0 - 0.2, o.nameHigh ?? 0.26, "#c8a04a", o.caps);
   // Her number stands on the sand dome.
   if (o.numeral) words(sign, o.numeral, S(o.sand), o.domes.sand[0] + 0.012, axis + R + 0.36, 0.2, 0.27, "#c8a04a");
   // A tank engine carries its water and coal behind the cab, on a truck of its own.
@@ -302,7 +302,7 @@ export const rolling = {
   // No. 2 "D. H. Gilman" of the Seattle, Lake Shore & Eastern, measured in JMF21-05232.0 of the Pacific Northwest Railroad Archive.
   gilman: {
     draw: engine, look: "PNRA JMF21-05232.0", gauge: "standard", long: 10.68, base: 4.8, wide: 2.64, front: 1.73, smoke: 1.96, fire: 8.98, firebox: 7.18, cylinder: 3.35, lift: 0.17, boiler: 0.72, axis: 2.2, straight: true, r: 0.8, drivers: [6.83, 9.45], lead: [2.43, 4.28], small: 0.381, pilot: 1.73, rise: 0.13, rail: [0.5, 3.07, 3.48], beamPaint: "black", slats: "cream",
-    sand: 5.66, steam: 8, domes: { sand: [0.355, 0.75], steam: [0.4, 1.2] }, bell: 4.38, stackAt: 3.35, top: 4.59, lamp: 2.23, lampUp: 0.1, lampHigh: 0.78, pump: [7.9, -1.18, 1.62, 2.72], cabStart: 8.58, cabEnd: 10.38, hood: 0.9, eave: 3.48, floor: 1.68, hem: 1.93, board: "black", boards: 3.65, cab: "black", stack: "capped", bands: "jacket", tyre: "white", name: "D. H. Gilman", numeral: "2", caps: true,
+    sand: 5.66, steam: 8, domes: { sand: [0.355, 0.75], steam: [0.4, 1.2] }, bell: 4.38, stackAt: 3.35, top: 4.59, lamp: 2.23, lampUp: 0.1, lampHigh: 0.78, pump: [7.9, -1.18, 1.62, 2.72], cabStart: 8.58, cabEnd: 10.38, hood: 0.9, eave: 3.48, floor: 1.68, hem: 1.93, board: "black", boards: 3.65, cab: "black", stack: "capped", bands: "jacket", tyre: "white", name: "D. H. Gilman", nameHigh: 0.35, numeral: "2", caps: true,
   },
   "tender-gilman": { draw: tender, look: "PNRA JMF21-05232.0", gauge: "standard", long: 5.3, base: 2.65, truck: 1.1, shift: -0.2, tank: [0.5, 0.4], wide: 2.6, deck: 1.29, high: 1.03, gap: 0.1, tall: 0.6, lettering: "Seattle, Lake Shore & Eastern Ry.", caps: true },
   coach: { draw: coach, look: "UW curtis 1201", gauge: "standard", long: 16.4, base: 11.4, wide: 2.85, paint: "wine", lettering: "NORTHERN PACIFIC" },
