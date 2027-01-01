@@ -32,21 +32,7 @@ export function* assembled(spec) {
 
   yield;
   // --- Names and builder's plates. ---
-<<<<<<< HEAD
   const gilt = { shade: "#1a0f08" }, plateAt = look.maker ?? look.boiler[2] + (look.smoke - look.boiler[2]) * 0.42;
-  const makers = lettering(look.number, 256, 256, { ground: "#8d6424", ink: "#1b1510", size: 0.44, round: true });
-  const { spans } = e;
-  for (const side of both) {
-    const sign = (words, [a, z], l, at, high, k = 0.86, caps = false) => {
-      const wide = (z - a) * k, w = 512, h = Math.round((w * high) / wide);
-      large.add(label(lettering(words, w, h, { ...gilt, size: 0.8, caps }), [(a + z) / 2, side * l, at], [-side, 0, 0], [0, 0, 1], wide, high));
-    };
-    if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2, 0.86, look.caps);
-    // Her number on the sand dome.
-    if (look.dome_number) label(lettering(look.dome_number, 128, 160, { ...gilt, size: 0.9 }), [look.sand[0], side * (look.sand[1] + 0.014), C + e.R + 0.36], [-side, 0, 0], [0, 0, 1], 0.2, 0.27);
-    if (look.tank_letters) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);
-=======
-  const gilt = { shade: "#1a0f08" }, plateAt = look.boiler[2] + (look.smoke - look.boiler[2]) * 0.42;
   const makers = look.number && lettering(look.number, 256, 256, { ground: "#8d6424", ink: "#1b1510", size: 0.44, round: true });
   const { spans } = e;
   for (const side of both) {
@@ -61,9 +47,10 @@ export function* assembled(spec) {
       const [g0, g1] = saddle.line, z = 1.325, lean = Math.asin((z - saddle.z) / saddle.r);
       sign(look.tank_letters, [g0 + 0.09, g1 - 0.08], saddle.r * cos(lean) + 0.009, z, 0.19, 1.1, { plain: true, ink: "#e2cf9a" }, 1024, lean);
       sign(look.letters, [cabBack + 0.14, cabFront - 0.16], W + 0.005, F + 0.77, 0.19, 1);
-    } else if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2);
+    } else if (look.letters) sign(look.letters, [spans.at(-1)[0] + 0.06, spans.at(-1)[1] - 0.06], W + 0.005, F + (e.road ? 0.45 : 0.5), e.road ? 0.26 : 0.2, 0.86, { caps: look.caps });
+    // Her number on the sand dome.
+    if (look.dome_number) label(lettering(look.dome_number, 128, 160, { ...gilt, size: 0.9 }), [look.sand[0], side * (look.sand[1] + 0.014), C + e.R + 0.36], [-side, 0, 0], [0, 0, 1], 0.2, 0.27);
     if (look.tank_letters && !saddle) sign(look.tank_letters, look.bunker, W - 0.034, F + 0.42, 0.3);
->>>>>>> origin/main
     if (look.numeral && spans[0][1] - spans[0][0] > 0.25) sign(look.numeral, spans[0], W + 0.005, F + 0.5, 0.2, 0.6);
     if (look.side) sign("S. & W. W. R. R.", look.side, tankFace(e) + 0.004, F + 0.36, 0.2, 0.7);
     if (makers) label(makers, [plateAt, side * (e.R + 0.029), C], [-side, 0, 0], [0, 0, 1], 0.225, 0.225);
@@ -83,13 +70,8 @@ export function* assembled(spec) {
   const v3 = (s, l, z) => new T.Vector3(s, z, -l), g = gearLines(wheels), { whistle, valve } = fittings(e);
   const places = {
     stack: v3(look.stack[1], 0, look.stack[2]), cab: v3(bh - 0.1, 0, doorZ), gear: v3(g.cyl * k - 0.8, 0, e.r), dome: v3(whistle[0], whistle[1], whistle[2] + 0.25),
-<<<<<<< HEAD
-    valve: v3(valve[0], valve[1], valve[2] + 0.2), headlamp: v3(lampAt + 0.05, 0, e.lamp.mid),
-    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s * k, side * 0.75 * k, e.r + (look.lift ?? 0) - (g.bore + 0.07) * k))),
-=======
     valve: v3(valve[0], valve[1], valve[2] + 0.2), headlamp: e.lamp && v3(e.lamp.s + e.lamp.long / 2 + 0.05, 0, e.lamp.mid),
-    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s * k, side * 0.75 * k, e.r - (g.bore + 0.07) * k))),
->>>>>>> origin/main
+    cocks: both.flatMap((side) => [g.back + 0.05, g.front - 0.05].map((s) => v3(s * k, side * 0.75 * k, e.r + (look.lift ?? 0) - (g.bore + 0.07) * k))),
   };
   // What nobody sees from the next street. Most of it is made when somebody first
   // comes near, one part in each frame.

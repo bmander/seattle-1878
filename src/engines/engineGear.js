@@ -12,16 +12,10 @@ const quarter = (side) => (side > 0 ? 0 : -PI / 2); // the right crank leads the
 
 export function gearLines(e) {
   const { spec, look, r } = e, stroke = spec.stroke, bore = spec.bore / 2 + 0.045, cyl = look.cylinder;
-<<<<<<< HEAD
-  const back = cyl - stroke / 2 - 0.09, pin = look.axles[e.main], long = back - stroke / 2 - 0.12 - pin;
-  // lift is how much higher the cylinders lie than the axles.
-  const mid = r + (look.lift ?? 0), stemZ = mid + bore + 0.12, combo = pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
-  return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, mid, stemZ, combo, link };
-=======
   const back = cyl - stroke / 2 - 0.09, pin = look.axles[e.main], long = look.rod ?? back - stroke / 2 - 0.12 - pin;
-  const stemZ = r + bore + 0.12, combo = look.combo ?? pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
-  return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, stemZ, combo, link };
->>>>>>> origin/main
+  // lift is how much higher the cylinders lie than the axles.
+  const mid = r + (look.lift ?? 0), stemZ = mid + bore + 0.12, combo = look.combo ?? pin + long + 0.02, link = look.walschaerts ? look.walschaerts : 0;
+  return { stroke, arm: stroke / 2, bore, cyl, back, front: cyl + stroke / 2 + 0.09, pin, long, mid, stemZ, combo, link };
 }
 
 export function* gear(e, add, drive, trail, guide) {
@@ -100,18 +94,11 @@ export function* gear(e, add, drive, trail, guide) {
     const s = pin + long, head = shop([s, 0, cz]);
     head.open = 7;
     // The crosshead runs between two bars on brass gibs.
-<<<<<<< HEAD
     head.cut("steel", "l", order(o - side * 0.03, o + side * 0.03), [[s - 0.1, cz - 0.07], [s + 0.06, cz - 0.07], [s + 0.12, cz - 0.03], [s + 0.12, cz + 0.03], [s + 0.06, cz + 0.07], [s - 0.1, cz + 0.07]], { bevel: 0.008 });
-    for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(cz + k * 0.066, cz + k * 0.084), 0.004);
+    if (look.guide) head.block("steel", [s - 0.075, s + 0.075], order(o - side * 0.05, o + side * 0.05), [cz - 0.05, cz + 0.21], 0.012);
+    else for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(cz + k * 0.066, cz + k * 0.084), 0.004);
     head.turned("worn", [s, o + side * 0.028, cz], [s, o + side * 0.052, cz], [[0, 0.036], [0.8, 0.036], [1, 0.028]], 6, 3);
     head.rod("steel", [s + 0.1, o, cz], [cyl, o, cz], 0.021).turned("steel", [s + 0.1, o, cz], [s + 0.17, o, cz], [[0, 0.038], [0.8, 0.034], [1, 0.022]], 14);
-=======
-    head.cut("steel", "l", order(o - side * 0.03, o + side * 0.03), [[s - 0.1, r - 0.07], [s + 0.06, r - 0.07], [s + 0.12, r - 0.03], [s + 0.12, r + 0.03], [s + 0.06, r + 0.07], [s - 0.1, r + 0.07]], { bevel: 0.008 });
-    if (look.guide) head.block("steel", [s - 0.075, s + 0.075], order(o - side * 0.05, o + side * 0.05), [r - 0.05, r + 0.21], 0.012);
-    else for (const k of both) head.block("brass", [s - 0.12, s + 0.1], order(o - side * 0.038, o + side * 0.038), order(r + k * 0.066, r + k * 0.084), 0.004);
-    head.turned("worn", [s, o + side * 0.028, r], [s, o + side * 0.052, r], [[0, 0.036], [0.8, 0.036], [1, 0.028]], 6, 3);
-    head.rod("steel", [s + 0.1, o, r], [cyl, o, r], 0.021).turned("steel", [s + 0.1, o, r], [s + 0.17, o, r], [[0, 0.038], [0.8, 0.034], [1, 0.022]], 14);
->>>>>>> origin/main
     spec.feeds.forEach((f, i) => {
       if (f.kind !== "pump" || look.saddle || (i ? 1 : -1) !== side) return;
       const l = side * (OUT - 0.1);
@@ -243,7 +230,7 @@ function cylinders(e, g) {
   for (const side of both) {
     const l = side * OUT, inner = side * 0.34, ring = (s) => [s, l, r];
     k.turned(look.cylinder_paint, ring(back), ring(front), [[0, bore], [1, bore]], 36);
-    for (const s of [back + 0.05, front - 0.05]) k.turned(look.heads ? "steel" : "brass", ring(s - 0.014), ring(s + 0.014), [[0, bore], [0.2, bore + 0.006], [0.8, bore + 0.006], [1, bore]], 36);
+    for (const s of [back + 0.05, front - 0.05]) k.turned(look.hoops ?? "brass", ring(s - 0.014), ring(s + 0.014), [[0, bore], [0.2, bore + 0.006], [0.8, bore + 0.006], [1, bore]], 36);
     // Heads, with a ring of nuts, a stuffing box behind and a dished cover before.
     k.turned("iron", ring(back), ring(back - 0.05), [[0, bore + 0.014], [0.45, bore + 0.014], [0.5, bore * 0.94], [0.55, bore * 0.42], [1, bore * 0.4], [1, 0]], 36);
     k.turned(look.heads ?? "brass", ring(front), ring(front + 0.055), [[0, bore + 0.014], [0.4, bore + 0.014], [0.46, bore * 0.95], [0.5, bore * 0.7], [0.85, bore * 0.5], [1, bore * 0.2], [1, 0]], 36);

@@ -122,11 +122,11 @@ export const specs = {
     look: {
       gauge: 1.5, road: true, tender: [0.8, 2.25],
       floor: 1.68, tall: 1.8, hem: 1.93, back: 1.7, cab: [0.3, 2.1], half: 1.32, boiler: [2.2, 0.72, 6.99], wagon: [0.02, 3.2, 3.7], smoke: 8.95, seam: 7.71, waist: 3.5, board: 1.93, boards: 7.03, board_edge: "cream",
-      step: [0.3, 0.7], windows: [[0.42, 1.06], [1.22, 1.86]], square: true, open: 0, hood: 0.9, brow: 0.12, peep: [0.62, 1.18], dials: 1.46, low: 0.96,
+      step: [0.3, 0.7], windows: [[0.42, 1.06], [1.22, 1.86]], sash: 1.9, open: 0, hood: 0.9, brow: 0.12, peep: [0.62, 1.18], dials: 1.46, low: 0.96,
       stack: ["capped", 7.33, 4.59, 0.262, 0.46, 0.28], plain_domes: true, dome: [2.68, 0.4, 1.2], sand: [5.02, 0.355, 0.75], sand_paint: "jacket", bell: 6.3, bell_size: 1.5, lamp: [8.45, 0.48, 0.28, 0.78], lamp_up: 0.1,
       axles: [3.85, 1.23], main: 0, cylinder: 7.33, lift: 0.17, guides: [8.25, 6.4], small: 0.381, unbraked: true, pump: [2.78, -1.18, 1.62, 2.72],
       pilot: true, beam: 8.95, staff: false, pilot_paint: "cream", slats: [9, 0.028], rail: [0.5, 3.07, 7.2], maker: 7.42, beam_paint: "black", brace: [[7.66, 2.05], [8.6, 1.08]],
-      rim: "iron", tyre: "white", bands: "jacket", cab_paint: "black", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", heads: "iron", lamp_paint: "black",
+      rim: "iron", tyre: "white", bands: "jacket", cab_paint: "black", dome_paint: "jacket", cylinder_paint: "jacket", chest_paint: "black", heads: "iron", hoops: "steel", lamp_paint: "black",
       letters: "D. H. Gilman", caps: true, dome_number: "2", plate: "2", number: "RHODE|ISLAND",
     },
   },
