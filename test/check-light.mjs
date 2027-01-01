@@ -3,10 +3,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gather, modelNames } from "../src/later/bundle.mjs";
 import { houseDay } from "../src/later/days.js";
+import { STREET, lampsOn, shine, steady } from "../src/later/customers.js";
 import { facade } from "../src/later/facade.js";
+import { P } from "../src/later/ground/mesh.js";
 import { materials } from "../src/later/ground/shader.js";
 import { lifeOf } from "../src/later/plan.js";
 import { PAINTS, SURFACES } from "../src/later/styles.js";
+import { engineMaterial } from "../src/machinery/workshop.js";
+import { fragment } from "../src/shaders.js";
+import { MOST as LIT, hang, kindleLamps, streetLight, unhang } from "../src/streetLight.js";
 import { CURRENT, MOST, PAINT, SERVICE, SURFACE, packService, serviceIn, serviceOf } from "../src/later/wiring.js";
 
 // The number of a day fits beside every surface and paint, and leaves both as they are.
@@ -48,4 +53,31 @@ for (const { id, current } of streets) {
 // Whatever goes with the station is declared in every shader that asks for it.
 for (const [name, look] of Object.entries({ ...materials({}), facade: facade() })) for (const text of [look.vertexShader, look.fragmentShader]) for (const own of ["bulbs", "live", "service"])
   assert(!new RegExp(`\\b${own}\\b`).test(text.replace(/\/\/.*/g, "")) || new RegExp(`uniform \\w+ ${own}\\b`).test(text), `The shader of ${name} does not know ${own}`);
+// What stands or passes below a street lamp shows its light, and knows the lamps.
+for (const [name, text, uniforms] of [...Object.entries({ ...materials({}), facade: facade(), cars: engineMaterial({}) }).map(([name, look]) => [name, look.fragmentShader, look.uniforms]), ["the town", fragment]]) {
+  assert(/streetLight\(/.test(text.replace(/vec3 streetLight\(vec3 at,vec3 n\)/, "")), `No street lamp lights ${name}`);
+  if (uniforms) for (const own of Object.keys(streetLight)) assert.equal(uniforms[own], streetLight[own], `${name} has a ${own} of its own`);
+}
+// The lamps hang up with their square and go with it, light only in their years, and follow the switch.
+{
+  const eye = { x: 0, y: 0, z: 0 }, lit = () => streetLight.streetLit.value, posts = (rows) => ({ count: rows.length, lists: [rows.flatMap(([x]) => [x, 5, 4.9]), rows.flatMap(([x]) => [x, 5, 5.1]), [], rows.flatMap(([, paint]) => [paint, 7, 0, 0]), rows.flatMap(() => [1886.67, 1889.43])] });
+  const bulbs = (from, n) => posts(Array.from({ length: n }, (_, i) => [from + i, P.bulb])), here = {}, there = {};
+  hang(here, posts([[3, P.pole], [4, P.bulb], [6, P.lamp]]), P.bulb);
+  for (const [year, n] of [[1886.6, 0], [1886.7, 1], [1889.5, 0]]) { kindleLamps(year, eye); assert.equal(lit(), n, `${n} lamp in ${year}`); }
+  kindleLamps(1887, eye);
+  assert.deepEqual(streetLight.streetLamps.value[0].toArray(), [4, 5, -5]);
+  // Of more than the shaders have room for, those next to the eye.
+  hang(there, bulbs(10, LIT + 4), P.bulb);
+  kindleLamps(1887, eye);
+  assert.equal(lit(), LIT);
+  assert.deepEqual(streetLight.streetLamps.value.map(({ x }) => x), [4, ...Array.from({ length: LIT - 1 }, (_, i) => 10 + i)]);
+  unhang(there), unhang(here), kindleLamps(1887, eye);
+  assert.equal(lit(), 0);
+  assert.equal(streetLight.bulbs, STREET);
+  assert(lampsOn("streets", 1887) > 0);
+  shine((id) => (id === "streets" ? [0, 1, 1] : [1, 1, 0]));
+  assert.equal(streetLight.bulbs.value, 0, "The street lamps shine without current");
+  steady();
+  assert.equal(streetLight.bulbs.value, 1);
+}
 console.log(`${wired.length} houses with electric light of 1886, ${streets.length} streets with its wires`);

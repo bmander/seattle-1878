@@ -5,6 +5,7 @@
 //
 // The company had contracts for 250 lamps, and could feed 600. How many each house took, and that
 // there were three wires, are our guesses.
+import { STREET } from "../streetLight.js";
 import { CURRENT, MOST } from "./wiring.js";
 
 // For each day of CURRENT the wire on which the houses of that day hang, and their lamps.
@@ -17,7 +18,7 @@ export const lampsOn = (id, year) => (id === "streets" ? (year >= LAMPS.streetsF
 // Three numbers for each day: how bright the lamps are against what they should be, what share of them
 // is whole, and what share of the people has lit a flame, since there is no current.
 export const LIVE = new Float32Array(3 * (MOST + 1));
-export const STREET = { value: 1 };
+export { STREET };
 export function steady() {
   for (let i = 0; i <= MOST; i++) LIVE.set([1, 1, 0], 3 * i);
   STREET.value = 1;

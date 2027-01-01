@@ -4,6 +4,7 @@ import * as T from "three";
 import { clearing, early, firstGLSL } from "../clearing.js";
 import { grass } from "../grass.js";
 import { headlamp } from "../headlamp.js";
+import { streetLight } from "../streetLight.js";
 import { light as hours } from "../daylight.js";
 import { light, place } from "../later/ground/shader.js";
 import { tide } from "../tide.js";
@@ -126,7 +127,7 @@ export function* createFirst(bytes, viewer) {
   geometry.setIndex(order);
   geometry.computeBoundingSphere();
   const material = new T.ShaderMaterial({
-    uniforms: { ...tide, ...headlamp, ...hours, ...clearing, ...early, visibility: viewer.material.uniforms.visibility },
+    uniforms: { ...tide, ...headlamp, ...streetLight, ...hours, ...clearing, ...early, visibility: viewer.material.uniforms.visibility },
     vertexShader, fragmentShader, side: T.DoubleSide,
   });
   const mesh = new T.Mesh(geometry, material);

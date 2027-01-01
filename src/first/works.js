@@ -3,6 +3,7 @@
 import * as T from "three";
 import works from "../../data/first/works.json";
 import { headlamp } from "../headlamp.js";
+import { streetLight } from "../streetLight.js";
 import { light as hours } from "../daylight.js";
 import { clearing } from "../clearing.js";
 import { grass } from "../grass.js";
@@ -103,7 +104,7 @@ export function build(ground, viewer, trees = []) {
   for (const [name, list, size] of [["position", pos, 3], ["normal", normal, 3], ["life", life, 2], ["grain", grain, 3]]) geometry.setAttribute(name, new T.BufferAttribute(new Float32Array(list), size));
   geometry.computeBoundingSphere();
   const material = new T.ShaderMaterial({
-    uniforms: { ...tide, ...headlamp, ...hours, ...clearing, visibility: viewer.material.uniforms.visibility },
+    uniforms: { ...tide, ...headlamp, ...streetLight, ...hours, ...clearing, visibility: viewer.material.uniforms.visibility },
     side: T.DoubleSide,
     vertexShader: `
 attribute vec2 life;
