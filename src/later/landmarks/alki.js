@@ -7,7 +7,7 @@
 // scale. How deep it was, and its other sides, are guesses. The tent on its piles stands before it in
 // a picture of about 1900. The Stockade Hotel is measured on a
 // photograph of about 1905. docs/research/alki.md has the sources.
-import { barrel, chimney, door, pane, shakes, walls, wood } from "./first-cabins.js";
+import { barrel, chimney, door, fit, logFrame, pane, shakes, walls, wood } from "./first-cabins.js";
 import { register } from "./index.js";
 
 const pole = "timber/weathered", raw = "boards/tan", grey = "boards/weathered", dark = "plain/black", white = "plain/white";
@@ -46,7 +46,7 @@ register("split-cedar-house", (kit, record, { q: { w, d } }) => {
   c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], high, skin, { gable: i % 2 ? 0 : rise }));
   shakes(kit, w, d, high, rise), chimney(kit, [0, d / 2], [0, 1], high + rise + 0.5);
   const front = kit.onWall(c[0], c[1]), flank = side > 0 ? kit.onWall(c[1], c[2]) : kit.onWall(c[3], c[0]);
-  door(kit, front, w / 2 + side * w * 0.16), pane(kit, front, w / 2 - side * w * 0.24, 1.05), pane(kit, flank, d * 0.5, 1.05);
+  door(kit, front, w / 2 + side * w * 0.16, 1.85, 0.07), pane(kit, front, w / 2 - side * w * 0.24, 1.05, 0.55, 0.5, { out: 0.07 }), pane(kit, flank, d * 0.5, 1.05, 0.55, 0.5, { out: 0.07 });
   kit.fine(() => {
     // Boards rived with a froe have no two edges alike.
     c.forEach((a, i) => { const b = c[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = kit.onWall(a, b); for (let x = 0.2; x < l; x += kit.between(0.24, 0.4)) kit.bar(p, x, x + 0.05, 0, high - 0.02, 0.025, kit.chance(0.4) ? "plain/plank" : "plain/tan", { ends: false }); });
@@ -57,13 +57,13 @@ register("split-cedar-house", (kit, record, { q: { w, d } }) => {
 // A store of logs like Maynard's, with the words of its own record over the door.
 register("log-store", (kit, record, { q: { w, d } }) => {
   const high = 2.6, rise = w * 0.29;
-  walls(kit, w, d, high, rise), shakes(kit, w, d, high, rise), chimney(kit, [0, d / 2], [0, 1], high + rise + 0.5);
-  const front = kit.onWall([-w / 2, -d / 2], [w / 2, -d / 2]), right = kit.onWall([w / 2, -d / 2], [w / 2, d / 2]);
-  door(kit, front, w / 2, 1.9);
-  for (const s of [-1, 1]) pane(kit, front, w / 2 + s * w * 0.31, 0.95, 0.6, 0.6);
-  pane(kit, right, d * 0.6, 1.05);
+  const light = (x, y, wide = 0.6) => ({ x, y, w: wide, h: wide });
+  const holes = [[{ x: w / 2, y: 0, w: 0.95, h: 1.9, door: true }, light(w * 0.19, 0.95), light(w * 0.81, 0.95)], [light(d * 0.6, 1.05, 0.55)], [], []];
+  walls(kit, w, d, high, rise, holes), shakes(kit, w, d, high, rise), chimney(kit, [0, d / 2], [0, 1], high + rise + 0.5);
+  const front = kit.onWall([-w / 2, -d / 2], [w / 2, -d / 2]);
+  fit(kit, logFrame(kit, w, d, high, rise, holes), 0.13);
   kit.fine(() => {
-    if (record.sign) { kit.bar(front, w * 0.1, w * 0.9, 2.08, 2.44, 0.05, raw); kit.letters(record.sign, [-w * 0.37, -d / 2 - 0.07], [w * 0.37, -d / 2 - 0.07], 2.15, 0.22, { ink: "black", board: "tan" }); }
+    if (record.sign) { kit.bar(front, w * 0.1, w * 0.9, 2.08, 2.44, 0.15, raw); kit.letters(record.sign, [-w * 0.37, -d / 2 - 0.17], [w * 0.37, -d / 2 - 0.17], 2.15, 0.22, { ink: "black", board: "tan" }); }
     for (let i = 0; i < 4; i++) barrel(kit, [w / 2 + 0.55 + 0.6 * (i % 2), -d / 2 + 0.5 + 0.62 * Math.floor(i / 2)]);
     barrel(kit, [-w * 0.38, -d / 2 - 0.45]), wood(kit, -w / 2 - 1.4, -w / 2 - 0.5, d * 0.2);
   });
@@ -72,15 +72,15 @@ register("log-store", (kit, record, { q: { w, d } }) => {
 // A house or a store of the town of 1853, of boards set on end, without paint. The door is on the
 // side to the beach. How they looked is a guess, for the survey has only their blocks.
 register("town-of-boards", (kit, record, { q: { w, d } }) => {
-  const long = w > d, high = 2.7, span = Math.min(w, d), rise = span * 0.36, u = w / 2, v = d / 2, paint = record.paint ?? "tan";
+  const flat = { out: 0.07 }, long = w > d, high = 2.7, span = Math.min(w, d), rise = span * 0.36, u = w / 2, v = d / 2, paint = record.paint ?? "tan";
   const c = [[-u, -v], [u, -v], [u, v], [-u, v]], skin = kit.facade({ on: "boards", paint, trim: "tan", bays: 0, foot: "boards", lit: 0 });
   c.forEach((a, i) => kit.wall(a, c[(i + 1) % 4], high, skin, { gable: (i % 2 === 1) === long ? rise : 0 }));
   kit.gable([-u, -v, u, v], high, rise, { along: long ? "u" : "v", over: 0.3, skin: "shingles/grey", trim: "weathered", deep: 0.08 });
   const on = c.map((a, i) => kit.onWall(a, c[(i + 1) % 4])), n = Math.max(1, Math.round(w / 5.5)), way = Math.floor(n / 2);
   // Doors and panes along the front, panes along the other sides.
-  for (let i = 0; i < n; i++) { const x = ((i + 0.5) * w) / n; if (i === way || (n > 2 && i === 0)) door(kit, on[0], x, 1.95), n < 3 && pane(kit, on[0], x + w * 0.29, 1, 0.65, 0.85), n < 3 && pane(kit, on[0], x - w * 0.29, 1, 0.65, 0.85); else pane(kit, on[0], x, 1, 0.65, 0.85); }
-  for (const s of [1, 3]) { const m = Math.max(1, Math.round(d / 4)); for (let i = 0; i < m; i++) pane(kit, on[s], ((i + 0.5) * d) / m, 1, 0.65, 0.85); }
-  pane(kit, on[2], w * 0.3, 1, 0.65, 0.85), door(kit, on[2], w * 0.68, 1.9);
+  for (let i = 0; i < n; i++) { const x = ((i + 0.5) * w) / n; if (i === way || (n > 2 && i === 0)) door(kit, on[0], x, 1.95, 0.07), n < 3 && pane(kit, on[0], x + w * 0.29, 1, 0.65, 0.85, flat), n < 3 && pane(kit, on[0], x - w * 0.29, 1, 0.65, 0.85, flat); else pane(kit, on[0], x, 1, 0.65, 0.85, flat); }
+  for (const s of [1, 3]) { const m = Math.max(1, Math.round(d / 4)); for (let i = 0; i < m; i++) pane(kit, on[s], ((i + 0.5) * d) / m, 1, 0.65, 0.85, flat); }
+  pane(kit, on[2], w * 0.3, 1, 0.65, 0.85, flat), door(kit, on[2], w * 0.68, 1.9, 0.07);
   // An iron pipe through the roof.
   const at = long ? [u * 0.55, 0.5] : [0.5, v * 0.45];
   kit.cylinder(at, high, high + rise + 0.9, 0.09, 0.09, { sides: 8, skin: "plain/iron" });
