@@ -137,11 +137,6 @@ function build(kit, record, { w, d }, { raw = false, porch = false, straight = f
   if (kit.ground(behind, c[1] + 0.5) < -0.2) kit.steps([behind, c[1] + 0.02], [0, 1], { wide: 1, skin: "plank" });
 
   kit.fine(() => {
-    // Strips over the seams of the boards, on some.
-    if (raw && kit.chance(0.6)) for (const [q, long, gable] of [[p, w, !across], [right, d, across], [back, w, !across && deep === d], [left, d, across]]) for (let x = 0.3; x < long - 0.1; x += 0.3) {
-      const v = q === right ? x : q === left ? d - x : 0, inLean = deep < d && (q === back || v > deep), up = inLean ? low - 0.05 : high - 0.05 + (gable && !inLean ? rise * (1 - Math.abs((q === left ? x - (d - deep) : x) / ((across ? deep : w) / 2) - 1)) - 0.1 : 0);
-      kit.bar(q, x - 0.025, x + 0.025, 0, up, 0.024, "plain/weathered", { under: false });
-    }
     firewood(kit, side * (w / 2 + 0.75) - 0.35, side * (w / 2 + 0.75) + 0.35, d * 0.3);
     if (kit.chance(0.5)) barrel(kit, [-side * (w / 2 + 0.4), d * 0.25]);
   });
