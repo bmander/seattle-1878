@@ -103,9 +103,30 @@ So the model has the houses without a name as cabins and shanties, in `src/later
 | `cedar-house`, a frame under split boards four feet long | 7 | told of Alki and Olympia |
 | `slab-house`, slabs of the mill with their bark, set on end | 5 | a guess. Yesler burned his slabs and then built his wharf on them. That anybody lived behind them is not told |
 
-Which house was of which is chance, and so are the doors, windows, chimneys and stovepipes. **Twenty-one of logs or hewn timber is more than the texts allow if taken by the letter**: most of the houses are of the summer of 1853, when the mill ran, and Bagley has eight or ten of logs in all. A shanty of rough sawn boards may have been as common. Lumber was dear, though, and the mill sold most of it to ships, so the model leans to what cost only work. Houses with names, as those of Plummer, Mrs. Holgate, Latimer and the Blaines, and the hotel stay of sawn boards, as the "comparatively good" ones.
+Which house was of which is chance, and so are the doors, windows, chimneys and stovepipes. **Twenty-one of logs or hewn timber is more than the texts allow if taken by the letter**: most of the houses are of the summer of 1853, when the mill ran, and Bagley has eight or ten of logs in all. A shanty of rough sawn boards may have been as common. Lumber was dear, though, and the mill sold most of it to ships, so the model leans to what cost only work. Houses with names, as those of Plummer, Mrs. Holgate, Latimer and the Blaines, and the hotel are of sawn boards, as the "comparatively good" ones.
 
-The cabins of logs and of hewn timber, and Maynard's store, give way to plain frame houses of the same size between 1857 and 1859, FT0042 to FT0060, so that only the cookhouse is left of logs by 1860. The years are guesses.
+The cabins of logs and of hewn timber, and Maynard's store, give way to plain [frame houses](#the-frame-houses) of the same size between 1857 and 1859, FT0042 to FT0060, so that only the cookhouse is left of logs by 1860. The years are guesses.
+
+### The frame houses
+
+Most of these stand until 1862 to 1866, when the houses of the photographs follow. No picture of any of them is known. Their neighbours were photographed by Clark about 1859 (AE, AF, DE), by Sammis about 1865 (AV) and by Robinson a few years later (AG), and those pictures agree:
+
+- **White in front, bare behind.** The front has narrow clapboards and white paint. The sides and the back are mostly boards set on end, without paint. Harvey Scott, who came with the volunteers of 1856, remembered "from twelve to twenty houses, many of them whitewashed" (Bagley, page 75). Some houses are bare all over.
+- **Low roofs of shingles**, with the ridge along the street or away from it. Many shops, and the home of Yesler, hide it behind a false front that ends in a straight board.
+- **Sashes of twelve panes** in plain casings. Yesler's had dark shutters. There is no arched window and no carved trim among the small houses.
+- **Porches on square posts** under a roof that is nearly flat, as at the Yesler home and the Pioneer house. They have no rails.
+- **Small chimneys** of brick, or only a stovepipe.
+
+`src/later/landmarks/frame-houses.js` builds them in four kinds:
+
+| Model | Houses |
+|---|---|
+| `frame-house`, plain | FT0042, FT0045 to FT0048, FT0052, FT0056, FT0057 and FT0059, and those of Latimer, Plummer and Mrs. Holgate |
+| `porch-house` | FT0051 and FT0055, the house of the Blaines, and the hotel FT0014 with two floors |
+| `false-front-house` | FT0043, FT0044, FT0053 and the store FT0060 |
+| `board-house`, bare boards with a door of planks | FT0049, FT0050, FT0054 and FT0058, the board house of the Dennys, and the house by the marsh |
+
+Which house was of which kind is a guess, and so are its paint, its windows and its chimney. The green of the shutters is a guess too, for the pictures have only dark and light.
 
 ## Guesses
 
