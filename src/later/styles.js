@@ -39,6 +39,8 @@ export const PAINTS = {
   cattail: [0.4, 0.315, 0.175],
   // The mown bank before the Stetson and Post Block, near the colour of src/grass.js.
   turf: [0.115, 0.135, 0.07],
+  // Fir and cedar that an ax or a froe laid open within the year.
+  rived: [0.35, 0.275, 0.195],
 };
 export const paintNames = Object.keys(PAINTS);
 const paintIndex = Object.fromEntries(paintNames.map((k, i) => [k, i]));

@@ -83,13 +83,37 @@ Nobody is named for them. The first settlers of the county had claims farther up
 
 The blocks measure 9 to 14 m, more than a cabin of the time was likely to. The houses have two thirds of that. Their form, their years and the clearings in the woods around three of them are guesses.
 
+## What the houses were built of
+
+Nobody drew or photographed the houses of Commercial Street before about 1859, but for the cookhouse. What is told of them:
+
+- **Few were good.** Grant on the summer of 1855, as [Bagley](https://archive.org/details/historyofseattle01bagl) prints him on page 39: after the mill began, people built frame houses "with clapboards and white paint, and one-story or story and a half in height. Such comparatively good houses, however, were quite few, the rest were shanties or cabins."
+- **Logs before the mill, sawn lumber after it.** Bagley, page 23, has only "perhaps eight or ten" log cabins put up before the mill, of which Maynard's store and the cookhouse were large. "All of these but the cookhouse disappeared during the later '50s." Arthur Denny, [Pioneer Days](https://archive.org/details/pioneerdaysonpug00denn), chapter VI: when Yesler began to cut lumber "we built frame houses and vacated our log cabins as speedily as possible". That was in March 1853, and [Blaine](https://archive.org/details/historyofseattle01bagl) had 26 of 30 houses built in the six months before December.
+- **Round logs.** Emily Denny, who was a child in such a cabin, in [Blazing the Way](https://archive.org/details/blazingwayortrue00denn), page 64: "built usually of round logs of the Douglas fir, about six inches in diameter", with a door of thick hewn boards, cut across the middle on a slant so that the upper half opened by itself.
+- **How they were put up.** Bagley, pages 23 and 24, on the cabins of pioneers at large: about 16 feet square, notched at the corners, the gables of logs that grow shorter toward the ridge, shakes held by poles, moss or clay between the logs, one small window of glass, cotton cloth or oiled paper, and outside a chimney of stones or more often of sticks laid as a crib and plastered with clay.
+- **Hewn timber.** The cookhouse was "a dingy-looking hewed log building, about twenty-five feet square". Men of the town squared timbers for San Francisco from 1852 on, and in 1855 "a large amount of hewn timber on hand twelve inches square" went into the block house (Denny, chapter X).
+- **Split cedar.** When no straight logs were left near Alki the party split cedar for two houses. Olympia in 1851 had about a dozen "one-story frame cabins, covered with split cedar siding" (Emily Denny).
+
+So the model has the houses without a name as cabins and shanties, in `src/later/landmarks/first-houses.js`:
+
+| Model | Houses | What is known |
+|---|---|---|
+| `log-house`, round logs | 12 | the kind of Emily Denny and Bagley |
+| `hewn-house`, squared timbers with clay between, gables of split boards | 9 | as the front of the cookhouse |
+| `cedar-house`, a frame under split boards four feet long | 7 | told of Alki and Olympia |
+| `slab-house`, slabs of the mill with their bark, set on end | 5 | a guess. Yesler burned his slabs and then built his wharf on them. That anybody lived behind them is not told |
+
+Which house was of which is chance, and so are the doors, windows, chimneys and stovepipes. **Twenty-one of logs or hewn timber is more than the texts allow if taken by the letter**: most of the houses are of the summer of 1853, when the mill ran, and Bagley has eight or ten of logs in all. A shanty of rough sawn boards may have been as common. Lumber was dear, though, and the mill sold most of it to ships, so the model leans to what cost only work. Houses with names, as those of Plummer, Mrs. Holgate, Latimer and the Blaines, and the hotel stay of sawn boards, as the "comparatively good" ones.
+
+The cabins of logs and of hewn timber, and Maynard's store, give way to plain frame houses of the same size between 1857 and 1859, FT0042 to FT0060, so that only the cookhouse is left of logs by 1860. The years are guesses.
+
 ## Guesses
 
 - The height of the neck. That high tides covered it is told, how deep is not. A walker crosses it dry in the model.
 - The years between the few dates that the papers give for [the fill of the marsh](sawdust-fill.md). It also spreads from each building on it from the year in which that was built.
 - The edge of the forest. Phelps draws woods close behind the houses. AF has bare ground with stumps up to about Third Street and tall firs beyond, and AZ only scattered firs on the ridge. The forest falls between those pictures and is gone from the streets by 1871. `src/first/woods.js` has the curve. Its 7,000 firs are not trees that anybody recorded.
 - The streets, yards and fences of 1878 appear one to three years after the forest around them was cut.
-- The houses. Place and size come from the survey of 1854 where it draws them. Phelps gives a small mark for each of the later ones, so that their size is a guess. The shape, the paint and the use of all are guesses, and the years in which they came and went mostly so.
+- The houses. Place and size come from the survey of 1854 where it draws them. Phelps gives a small mark for each of the later ones, so that their size is a guess. What each was [built of](#what-the-houses-were-built-of), its shape and its use are guesses, and the years in which they came and went mostly so.
 - The course of the breastwork, about 500 m of the 1,100 m that are told. The plan has the rest on ground that we could not place.
 - The rigging, size and heading of the Decatur and the Brontes. Their anchorages are on the plan. Until 19 January the Decatur lay on the beach at Yesler's wharf for repair. The side of the wharf is a guess.
 
