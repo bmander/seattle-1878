@@ -36,6 +36,7 @@ const pages = () => bind([
   ["start", "From cold", steps([
     "Try the gauge cocks: two of the three should give water. Open the damper.",
     "Lay an armful of split wood on the grate, and light it with a match. Then slabs on it, until the grate is covered. Shut the fire door.",
+    "Keep the grate covered for an hour and a quarter. If you move the clock on, or read this book, the fireman does it for you.",
     "Take the oil can from the bench, and fill the cups.",
     "There is no gauge for the steam. Feel it at the lever of the safety valve. At fifty pounds open the cylinder cocks. If the crank stands on its dead centre, take hold of the fly wheel and turn it.",
     `Crack the throttle. Let her turn slowly until the cocks blow dry. Shut them, and open the throttle all the way. The two balls hold her at ${engine.rpm} turns, and the saw at ${round((engine.rpm * RATIO) / 10) * 10}.`,
@@ -60,6 +61,6 @@ const pages = () => bind([
   ["guessed", "What is guessed", `<p>No drawing, photograph or list of the machinery was found, and no catalogue of Hart &amp; Brown. Its bore and stroke, its form and its speed are ours. We chose what small American shops sold for a sawmill about 1850: one cylinder that lies, ${round(engine.bore / inch)} by ${round(engine.stroke / inch)} inches, a slide valve, a governor with two balls, and a heavy fly wheel whose belt turns the saw. The boiler with two flues in brick, ${round((2 * boiler.r) / inch)} inches wide and 14 feet long, was the common kind from Pittsburgh.</p>
     <p>A book of 1870, ${link("https://archive.org/details/cu31924017529748", "Craik’s Practical American Millwright")}, gives a saw of 48 inches fifteen horsepower, and 4,000 feet of lumber in twelve hours. Yesler’s mill is said to have sawn 10,000 feet a day and more, in two shifts. So its “twelve horsepower” may have been the size in the maker’s list, and it was driven harder. Ours gives about thirteen in the wood.</p>
     <p>The place of each machine, the floor and the shed are ours too. The survey of 1854 gives the shed ${round((2 * house.half) / foot)} by ${round((2 * house.long) / foot)} feet.</p>
-    <h4>Made easier</h4><p>Steam comes in a few minutes and not in an hour or two. Logs and boards are handled quicker than men could, so this mill saws more in a day than Yesler’s did. The crew is not drawn.</p>`],
+    <h4>Made easier</h4><p>Logs and boards are handled quicker than men could, so this mill saws more in a day than Yesler’s did. The crew is not drawn.</p><p>Steam takes its time. From cold water to fifty pounds is an hour and a quarter, worked out from a ton of water, the iron, the brick and the fire. Nobody wrote down how long it took at Yesler’s.</p>`],
 ]);
 export const firstBook = { key: "firstmill", cloth: "#4a3320", title: "How to run the first mill", pages };

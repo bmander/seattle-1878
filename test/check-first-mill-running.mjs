@@ -10,6 +10,7 @@ import { COLD, FLOOR, FULL, solids, stations } from "../src/firstmill/firstPlan.
 import { running } from "../src/firstmill/running.js";
 import { state } from "../src/firstmill/firstWords.js";
 import { when } from "../src/time.js";
+import { psi } from "../src/mill/millEngine.js";
 const { hypot } = Math;
 
 globalThis.document.querySelector = () => null;
@@ -84,7 +85,8 @@ run(1);
 assert(works.alone && !works.lit && works.boiler.pressure === 0 && /cold/.test(words()));
 let seconds = 0, did = 0;
 const start = now;
-while (!(works.feet > 0) && seconds < 900) {
+let moved = 0;
+while (!(works.feet > 0) && seconds < 7200) {
   const { step, goal } = guide;
   if (goal && step.act !== "wait") {
     if (guide.far(goal)) press("t");
@@ -92,10 +94,13 @@ while (!(works.feet > 0) && seconds < 900) {
     assert(press(" ", step.act === "hold" ? 0.8 : 0.4), `The hand does nothing at ${goal.id}`);
     did++;
   }
+  // While there is nothing to do one moves the clock on, ten minutes at a time.
+  else if (step.title === "Wait for steam" && works.boiler.fuel > 0.7) { when.pass(600); moved += 600; }
   run(1);
-  seconds = (now - start) / 1000;
+  seconds = (now - start) / 1000 + moved;
   assert(!works.wrecked, `${works.wrecked?.what} after ${seconds} s`);
 }
+assert(seconds > 3600 && moved >= 3000, `Steam after ${seconds} s, ${moved} of them by the clock`);
 assert(works.feet > 0 && works.alone && works.pile > 9, `No board after ${seconds} s: ${JSON.stringify(guide.step)}`);
 // With the board off one click sends the carriage home.
 if (works.passed) { place.pull(thing("lever"), null); assert.equal(works.ctl.lever, -1); }
@@ -112,11 +117,15 @@ assert(works.alone && !works.lit);
 guiding.set(true); run(0.2);
 assert.equal(guide.step.part, 0);
 for (const id of ["tag-fire", "tag-engine", "tag-saw", "tag-set"]) work(id);
-run(600);
+run(20);
+when.pass(5400);
+run(300);
+assert(works.boiler.pressure > 45 * psi);
+run(300);
 assert(works.well && works.feet > 0, "The crew does not saw after ten minutes");
 // Another year, and the mill is gone.
 when.set(1870);
 run(1);
 assert(!place.aboard && !place.model.group.visible);
 assert(calls.includes("changed") && drawn > 0 && hypot(...inside(...outside(1, 2))) > 1);
-console.log(`Verified the hands in the first mill: ${things.length} things, the tags of the crew, and a start from cold by the guide with ${did} touches to the first board in ${Math.round(seconds)} s`);
+console.log(`Verified the hands in the first mill: ${things.length} things, the tags of the crew, and a start from cold by the guide with ${did} touches to the first board in ${Math.round(seconds / 60)} minutes, ${moved / 60} of them by the clock`);

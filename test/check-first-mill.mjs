@@ -46,8 +46,9 @@ const said = (w) => { assert(!bad.test(alarm(w))); for (const { id } of things) 
   const w = new FirstWorks();
   w.cold();
   let t = 0;
-  for (; t < 1200 && !(w.feet > 0); t += 1 / 30) w.step(1 / 30);
+  for (; t < 7200 && !(w.feet > 0); t += 1 / 30) w.step(1 / 30);
   assert(w.feet > 0 && !w.wrecked, "The crew does not get the mill to work");
+  assert(t > 3600, `The crew has a board after ${t / 60} minutes, and the boiler cannot be hot by then`);
 
   const v = new FirstWorks(), guide = new Guide(), used = new Set(), went = new Set();
   v.cold(); alone(v);
@@ -77,16 +78,38 @@ const said = (w) => { assert(!bad.test(alarm(w))); for (const { id } of things) 
     assert(!v.wrecked, `Who follows the guide gets ${v.wrecked?.what} after ${seconds} s`);
     return seconds < most;
   };
-  while (!(v.feet > 0) && one(1500));
+  // A ton of water, the iron and the brick get hot in an hour and more.
+  const reached = {};
+  while (!(v.feet > 0) && one(7200)) for (const [what, there] of [["boils", v.boiler.t > 100], ["starts", v.boiler.pressure > 50 * psi]]) if (there) reached[what] ??= seconds / 60;
+  assert(reached.boils > 45 && reached.boils < 75 && reached.starts > reached.boils + 8 && reached.starts < 100, `It boils and starts after ${JSON.stringify(reached)} minutes`);
   assert(v.feet > 0, `No board after ${seconds} s: ${JSON.stringify(guide.next(v, hand))}`);
   const first = seconds;
-  assert(first > 120 && first < 700, `The first board takes ${first} s by the guide`);
+  assert(first > 3600 && first < 6600, `The first board takes ${first} s by the guide`);
   assert.equal(went.size, parts.length, `Only the chapters ${[...went]}`);
   for (const id of ["damper", "wood", "match", "slab", "door", "oil", "cups", "cocks", "bar", "throttle", "log", "dogs", "screws", "lever"]) assert(used.has(id), "The guide never shows the " + id);
   // And on for half an hour, log after log, with nobody else.
   while (one(first + 1800));
   assert(v.well && sawn >= 2 && used.has("pump"), `${sawn} logs in half an hour alone`);
-  console.log(`Verified two starts from cold: a board after ${Math.round(t)} s by the crew and ${Math.round(first)} s by the guide with one pair of hands, and ${sawn} logs in the half hour after that, ${hands} things to do`);
+  console.log(`Verified two starts from cold: fifty pounds after ${Math.round(reached.starts)} minutes, a board after ${Math.round(t / 60)} minutes by the crew and ${Math.round(first / 60)} by the guide with one pair of hands, and ${sawn} logs in the half hour after that, ${hands} things to do`);
+}
+// --- Time that nobody watches heats the boiler as well, and the fireman keeps the fire. ---
+{
+  const w = alone(new FirstWorks());
+  w.cold(); alone(w);
+  w.pass(7200);
+  assert.equal(w.boiler.t, 15, "A boiler without a fire gets warm");
+  w.ctl.damper = 1; w.act("wood"); w.act("match");
+  w.pass(1800);
+  assert(w.boiler.t > 35 && w.boiler.t < 75 && w.boiler.pressure === 0 && w.since === 1800, `${w.boiler.t} degrees after half an hour`);
+  said(w);
+  w.pass(3600);
+  assert(w.boiler.pressure > 50 * psi && w.lit && !w.engine.turns, `${w.boiler.pressure / psi} pounds after an hour and a half`);
+  for (let i = 0; i < 4; i++) { w.pass(1e9); assert(w.lit && !w.wrecked && w.boiler.pressure > 55 * psi && w.boiler.pressure < LIFTS, `${w.boiler.pressure / psi} pounds after a long while`); }
+  assert(!w.take().some(([type]) => type === "pop") && w.boiler.water > 0.4);
+  // A mill at work stays as it is.
+  const v = run(new FirstWorks(), 5), before = JSON.stringify([v.boiler, v.ctl, v.at]);
+  v.pass(3600);
+  assert.equal(JSON.stringify([v.boiler, v.ctl, v.at]), before);
 }
 // --- The saw, the screws and the dogs. ---
 {

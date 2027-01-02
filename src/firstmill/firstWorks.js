@@ -10,7 +10,7 @@ import { LOG, RATIO, carriage, engine, foot, inch, saw } from "./firstPlan.js";
 const { abs, max, min, sign, sqrt, PI } = Math;
 const TICK = 1 / 120, SLOW = 4; // seconds, and ticks for what goes slowly
 const PUMP = 0.15; // kg a second at full speed with the cock wide open
-const HASTE = 1.6; // degrees a second by which a cold boiler warms sooner than it would
+const WHILE = 1, LONGEST = 3 * 3600; // seconds of a step while time is passed over, and of all of it
 // The saw: a plate of 5/16 inch, its shaft and its pulley.
 const SPIN = 15, BELT = 620, SLIPS = 340; // kg m2, Nm for each radian a second of slip, and what the belt pulls at the most
 const CHIPS = 30e6, RUB = 900; // joules to tear a cubic metre of green fir to sawdust, and watts that the saw takes by itself
@@ -49,7 +49,7 @@ export class FirstWorks {
     if (!cold) this.boiler.damper = 1;
     this.lit = !cold;
     this.wood = 0; // split wood on the grate that has not burnt away
-    this.raising = cold; // until there is steam enough for the engine
+    this.since = 0; // seconds since the fire was lit
     this.engine.reset(!cold);
     // She stopped with her crank on its dead centre, and there is hardly any oil in the cups.
     if (cold) { this.engine.oil = 0.15; this.engine.theta = 0.08; }
@@ -149,13 +149,23 @@ export class FirstWorks {
   steam(dt, b, e) {
     const { ctl } = this, popped = b.popped, feed = PUMP * ctl.pump * min(1.2, abs(e.ratio)) * (b.water < 1.25 ? 1 : 0);
     this.feeding = feed;
-    // While nobody draws steam the pressure climbs twice as fast as it would, so that nobody waits long.
-    if (b.tick(e.steam < 0.003 && b.pressure < 66 * psi ? 2 * dt : dt, ctl, e.steam, feed)) { b.failed = true; this.wreck("crown"); }
+    if (b.tick(dt, ctl, e.steam, feed)) { b.failed = true; this.wreck("crown"); }
     if (b.popped && !popped) this.say("pop");
-    this.wood = max(0, this.wood - (this.lit ? dt / 80 : 0));
-    // Water in such a boiler wants an hour or two to become steam. Nobody waits that long here.
-    if (this.raising && b.pressure < 55 * psi) b.t += HASTE * min(1, b.burning / 0.02) * dt; else this.raising = false;
+    this.wood = max(0, this.wood - (this.lit ? dt / 300 : 0));
+    if (this.lit) this.since += dt;
     if (this.lit && b.fire < 0.02) { this.lit = false; b.glow = 0; this.say("out"); }
+  }
+  // Time that nobody has watched: the clock was moved on, or one has read the book. While the engine stands the fire
+  // burns on meanwhile, and the fireman keeps it. Nothing else of the mill goes on without somebody looking.
+  pass(seconds) {
+    const { boiler: b, engine: e, ctl } = this;
+    for (let left = min(LONGEST, seconds); left > 0 && this.lit && !this.wrecked && !e.omega && ctl.throttle < 0.03; left -= WHILE) {
+      const p = b.pressure / psi;
+      ctl.door = 0;
+      ctl.damper = p > 78 ? 0 : p < 74 ? 1 : ctl.damper;
+      if (b.fuel < 0.65 && p < 78) while (b.fuel < 0.9 && this.stock >= 1 && b.stoke() === true) { this.stock--; this.thrown += ARMFUL; }
+      this.steam(min(WHILE, left), b, e);
+    }
   }
   minds(dt) {
     for (const [k, make] of Object.entries(crews)) {
@@ -188,7 +198,7 @@ export class FirstWorks {
       if (this.lit) return "burning";
       if (!(boiler.fuel > 0.15)) return "noWood";
       if (!this.wood) return "green";
-      this.lit = true; boiler.light(); this.say("lit");
+      this.lit = true; this.since = 0; boiler.light(); this.say("lit");
       return true;
     }
     if (id === "slab") {

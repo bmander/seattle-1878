@@ -8,6 +8,10 @@ const FULL = 1000, GLASS = 300; // kg of water at the middle cock, and from just
 export const BED = 42, ARMFUL = 8; // kg of wood on a full grate, and in two arms
 const HEAT = 5600, BURNS = 0.046; // kJ in the water from a kg of wet slabs, and kg a second at the most
 export const LIFTS = 85 * psi, WORKS = 72 * psi;
+// What has to get hot before there is steam: a ton of water, 2,000 pounds of plates, heads and flues, and the
+// brick around them, of which the fire reaches the inner hand's breadth or so. That takes as long as it did.
+const WATER = 4.19, IRON = 420, BRICK = 3e5; // kJ for a degree in a kg of water, for one in all the iron, and for all the brick
+const SOAKS = 0.5, COOLS = 1 / 6e4; // the share of the heat that cold brick keeps, and how fast it cools, by the second
 const WOOD = 0.28; // of a full grate that an armful of split wood is worth
 
 export class SlabBoiler {
@@ -18,6 +22,7 @@ export class SlabBoiler {
     this.fuel = cold ? 0 : 0.75; // of a full grate, and how much of it is still green
     this.green = cold ? 0 : 0.05;
     this.glow = cold ? 0 : 0.75;
+    this.brick = cold ? 0 : 1; // how hot the walls are, as a share
     this.door = this.damper = 0; // how far they stand open
     this.burning = this.burnt = this.steamed = this.fed = 0;
     this.popped = this.failed = false;
@@ -39,8 +44,8 @@ export class SlabBoiler {
     const p = this.pressure, level = this.water;
     this.door += clamp(+door - this.door, -2.6 * dt, 2.6 * dt);
     this.damper += clamp(+damper - this.damper, -2 * dt, 2 * dt);
-    // Nothing but the height of the stack draws this fire.
-    const draft = (0.35 + 0.65 * this.glow) * (0.06 + 0.94 * this.damper) * (1 - 0.55 * this.door);
+    // Nothing but the height of the stack draws this fire, and little as long as brick and stack are cold.
+    const draft = (0.4 + 0.6 * min(1, 2 * this.brick)) * (0.35 + 0.65 * this.glow) * (0.06 + 0.94 * this.damper) * (1 - 0.55 * this.door);
     this.green = max(0, this.green - dt * (0.2 + draft) * 0.006);
     const thick = this.fuel > 1 ? max(0.35, 1 - 1.2 * (this.fuel - 1)) : min(1, this.fuel / 0.4);
     const lively = this.glow > 0.02 ? thick * (1 - 0.5 * clamp(this.green / max(0.05, this.fuel))) : 0;
@@ -54,8 +59,10 @@ export class SlabBoiler {
     let used = drawn + (this.popped ? 0.05 * (1 + 60 * max(0, p / LIFTS - 1.01)) : 0);
     if (this.failed) { used += 1.6 * clamp(p / 200); this.fuel = max(0, this.fuel - dt * 0.06); }
     // Flues that stand dry take up no heat.
-    const heat = this.burning * HEAT * clamp((level + 0.3) / 0.4) - 14 * (this.t / 160) ** 2 * (1 + this.door) - used * 2090 - feed * 4.2 * (this.t - 15);
-    this.t = clamp(this.t + (heat * dt) / (this.mass * 4.4), 12, 200);
+    const fire = this.burning * HEAT, kept = fire * SOAKS * (1 - this.brick);
+    this.brick = clamp(this.brick + (kept / BRICK - (fire ? 0 : this.brick * COOLS)) * dt);
+    const heat = (fire - kept) * clamp((level + 0.3) / 0.4) - 14 * (this.t / 160) ** 2 * (1 + this.door) - used * 2090 - feed * 4.2 * (this.t - 15);
+    this.t = clamp(this.t + (heat * dt) / (this.mass * WATER + IRON), 12, 200);
     this.mass = max(FULL * 0.5, this.mass + (feed - used) * dt);
     this.steamed += used * dt;
     this.fed += feed * dt;

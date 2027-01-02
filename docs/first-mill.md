@@ -41,7 +41,9 @@ Everything here follows what was usual for small American sawmills about 1850. N
 | The shed | The height, the floor on posts, the openings, the gangway, the slip for the logs, and the place of every machine |
 | Colours | Green for the engine and red for the hand wheels |
 
-Some things are made easier. Steam comes in a few minutes, not in an hour or two. Logs and boards are handled quicker than men could, so this mill saws more in a day than Yesler’s did. The crew works but is not drawn.
+Some things are made easier. Logs and boards are handled quicker than men could, so this mill saws more in a day than Yesler’s did. The crew works but is not drawn.
+
+Steam is not made easier. From a cold boiler to the fifty pounds that the engine wants takes an hour and a quarter, and the water begins to boil after 55 minutes or so. Nobody wrote down how long it took at Yesler’s. We worked it out: a ton of water, 2,000 pounds of iron and the inner part of the brick have to get hot, and the fire is weak until brick and stack are warm. It burns about 400 pounds of slabs on the way.
 
 ## Run the mill
 
@@ -53,12 +55,14 @@ N clears the mill for a start from cold, and the guide leads through it. G sends
 
 | | |
 | --- | --- |
-| Raise steam | Open the damper, lay split wood, light it, and cover the grate with slabs |
+| Raise steam | Open the damper, lay split wood, light it, and cover the grate with slabs. Then feed the fire for an hour and a quarter |
 | Start the engine | Fill the oil cups. Open the cocks, turn the wheel off its dead centre, and crack the throttle. When the cocks blow dry, shut them and open the throttle all the way |
 | Load a log | Roll one on to the carriage, drive in the dogs, and turn the screws |
 | Saw | Push the lever forward. Ease it if the saw slows down. Pull it back, and the carriage runs home |
 
-The first board comes after four or five minutes. The slabs go to the fire, and the boards to the pile.
+You need not wait for the steam. The mill goes by the clock of the town: move the hour on with the rule at the bottom, read the mill book, or leave the page open and come back. The fireman keeps the fire meanwhile, and holds the steam when it is there.
+
+With steam up, the first board comes after a few minutes. The slabs go to the fire, and the boards to the pile.
 
 Five things end the work: water in the cylinder, a bearing without oil, an engine that races, a boiler without water, and a log that nobody has dogged. Two buttons mend it. The pump for the boiler hangs on the engine, so no water comes in while she stands.
 

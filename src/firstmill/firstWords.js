@@ -55,9 +55,12 @@ export function events(w, type, d) {
 const share = (v) => (v < 0.03 ? "shut" : v > 0.97 ? "wide open" : `${round(v * 100)}% open`);
 // How many of the three gauge cocks give water.
 export const wet = (water) => [0.15, 0.45, 0.75].filter((level) => water > level).length;
+// How hot the boiler is, as a hand or an ear tells it, and then the steam.
+export const warmth = ({ t, pressure }) => (pressure >= psi ? `${round(pressure / psi)} pounds` : t < 30 ? "The boiler is cold" : t < 48 ? "The boiler is lukewarm" : t < 85 ? "The boiler is too hot to touch" : "The water sings");
 // What one sees of a thing, or null.
 export function state(w, id) {
   const { boiler: b, engine: e, ctl, crew, log } = w;
+  if (id === "trials" && b.pressure < psi) return ["nothing but air from all three! The water is under them", "water from the lowest, and no steam yet", "water from the two lower ones, and no steam yet", "water from all three"][wet(b.water)];
   if (id === "trials") return ["steam from all three! The water is under them", "water from the lowest, steam from the others", "water from the two lower ones, steam from the top", "water from all three"][wet(b.water)];
   if (id === "valve") return b.popped ? "it blows" : b.pressure < 2 * psi ? "it lies heavy, with nothing under it" : `it feels like ${round(b.pressure / psi)} pounds`;
   if (id === "pump") return share(ctl.pump) + (ctl.pump > 0.03 && e.ratio < 0.1 ? ", but the pump stands" : "");

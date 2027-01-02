@@ -37,6 +37,7 @@ export function running({ viewer, terrain, pose, canvas, reducedMotion, sound, a
   const works = new FirstWorks(), voices = firstSounds(sound), steam = engineSteam(viewer.scene), breathe = firstSteam(), guide = new Guide();
   const marks = guideMarks(viewer.scene), outline = guideOutline(viewer.scene), edge = guideEdge(), calls = offers(() => clock);
   let model = null, clock = 0, tick = 0, shown = 0, near = false, whole = false, away = Infinity;
+  let then = when.at, owed = 0; // the clock of the town at the last step, and seconds of it that the mill has not seen
   let on = false; // whether one is in the mill
   let mine = false; // whether the visitor has had a hand in it
   let hand = null, waits = null, spaced = null, step = null, greeted = false;
@@ -141,6 +142,8 @@ export function running({ viewer, terrain, pose, canvas, reducedMotion, sound, a
     carry(null);
     mine = greeted = true;
     works.cold();
+    then = when.at;
+    owed = 0;
     for (const id in trades) works.crew[id] = false;
     guide.reset();
     clearWreck();
@@ -377,6 +380,10 @@ export function running({ viewer, terrain, pose, canvas, reducedMotion, sound, a
       dark.visible = its && !model?.group.visible;
       if (!its || off > GONE) leave();
       const reading = !!document.querySelector("dialog[open]"), lively = its && !reading && (on || mine || (off < RUN && !reducedMotion.matches));
+      // The clock goes on while one reads, in a tab that nobody looks at, and when somebody moves it. The boiler goes by it.
+      owed = Math.max(0, owed + Math.max(0, when.at - then) * 86400 - (lively ? dt : 0));
+      then = when.at;
+      if (owed > 1) { if (mine && its) works.pass(owed); owed = 0; }
       if (lively) { works.step(dt); if (waits) cast(); hear(); }
       let moved = false;
       if (!here) {

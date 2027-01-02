@@ -2,7 +2,7 @@ import { clamp } from "../maths.js";
 import { psi } from "../mill/millEngine.js";
 import { LOG, RATIO, foot } from "./firstPlan.js";
 import { LEAST, SCREW, SPEED } from "./firstWorks.js";
-import { wet } from "./firstWords.js";
+import { warmth, wet } from "./firstWords.js";
 // What somebody at one's elbow would say in the first mill, from a cold boiler to boards on the pile, and for as
 // long as one saws. It looks at the works as they are and names one thing to do, as lightworks/lightGuide.js
 // does. No drawing: machinery/guide.js shows it.
@@ -107,8 +107,8 @@ export class Guide {
   // --- Nothing to do. ---
   rest(w) {
     const { boiler: b, engine: e, crew } = w, p = b.pressure / psi;
-    if (!crew.fire && e.ratio < 0.5 && p < ENOUGH) return { part: STEAM, thing: "valve", act: wait, title: "Wait for steam", text: "Lift the weight on the safety valve a little, and your hand tells you how hard it pushes. She wants fifty pounds.", why: "From cold water that takes an hour or two. Here it takes a few minutes.", live: `${round(p)} pounds` };
-    if (e.ratio < 0.8) return { thing: null, act: wait, title: "The crew is at it", text: `${crew.engine && p > 40 ? "The engineer starts the engine." : "Steam comes up."} It will not take long.` };
+    if (!crew.fire && e.ratio < 0.5 && p < ENOUGH) return { part: STEAM, thing: "valve", act: wait, title: "Wait for steam", text: "A ton of water, the iron and the brick have to get hot. That takes an hour and a quarter. The engine wants fifty pounds, and your hand feels them under the weight of the safety valve.", why: "The fire wants slabs every few minutes. If you would rather not wait, move the hour on with the rule below. The fireman keeps the fire meanwhile, and also while you read the book.", live: `${warmth(b)}${w.lit && w.since >= 60 ? `, ${round(w.since / 60)} min after the match` : ""}` };
+    if (e.ratio < 0.8) return { thing: null, act: wait, title: "The crew is at it", text: crew.engine && p > 40 ? "The engineer starts the engine. It will not take long." : "Steam comes up. From cold water that takes an hour and a quarter." };
     if (Object.values(crew).every(Boolean)) return { part: SAW, thing: "blade", act: wait, title: "The mill is at work", text: "Take the lever of the carriage, the screws or the throttle, and that trade is yours.", why: "Or let the crew go home, and start all of it yourself from a cold boiler." };
     return { thing: "blade", act: wait, title: "The others are at it", text: "Each of the crew does his part. Yours comes again soon.", live: w.feet ? `${round(w.feet)} board feet` : undefined };
   }
