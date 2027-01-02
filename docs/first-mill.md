@@ -25,7 +25,7 @@ You can walk into this first mill, from the spring of 1853 to the middle of 1868
 | No whistle | An old saw hung on the side of the cookhouse, and somebody struck it to call the men (Bagley, p. 223) |
 | The end | When the new mill was ready, the old engine and boiler drove Yesler’s grist mill until 1875. The boiler was still sound then, and went to the mill of Stetson & Post (Bagley, p. 230) |
 
-The figures of 12 horsepower and 48 inches stand in HistoryLink without a source of their own. They may come from John R. Finger, “Seattle’s First Sawmill, 1853-1869”, in *Forest History Newsletter* 15:4 of January 1972, which we have not read.
+The figures of 12 horsepower and 48 inches stand in HistoryLink without a source of their own. They may come from John R. Finger, “Seattle’s First Sawmill, 1853-1869”, in *Forest History Newsletter* 15:4 of January 1972. We could not read it: JSTOR and HathiTrust do not open it to us, and the society does not have it online. Anyone who can should look there first for the size of the cylinder.
 
 ## Our estimate
 
