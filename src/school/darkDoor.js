@@ -13,7 +13,7 @@ const [x, y] = tower;
 export const spots = {
   centralschool: [[-18.6, mid + 0.5, levels.first], -Math.PI / 2, 0],
   schoolclock: [[x - 2.6, y + 2.5, levels.clock], -2.2, 0.22],
-  schooltower: [[x, y - 0.55, levels.lookout], Math.PI, -0.16],
+  schooltower: [[x, y - 0.55, levels.lookout], Math.PI + 0.7, -0.16],
 };
 
 // Dark sheets in the four doors and under the hatch, while nothing is drawn within.
