@@ -18,6 +18,8 @@ export function walk(town, plan, ground, now, lies = () => true) {
       const z = plan.earth(x, y, year);
       if (z !== null && z > found.z) found = { zone: found.zone, z };
     }
+    // The coal wharf at Pike stood for two years after the hill below it was first drawn anew.
+    if (found && (town.coalTrack?.(x, y) ?? -Infinity) > found.z) found = null;
     // Track well above the ground is a bridge that one passes under.
     last = { x, y, year, found };
     return found;

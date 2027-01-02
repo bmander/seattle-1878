@@ -276,7 +276,7 @@ await check("no street end is steep across", () => {
 await check("the walk beyond the surveyed town", () => {
   const spots = [[400,-90,"First Hill","Near Eighth & Seneca"],[172,-230,"First Hill","Near Sixth & Madison"],[-420,1200,"Belltown","Near Second & Wall"],
     [140,-1700,"Beacon Hill","South-east of South Sixth & Main"],[281,1000,"Woods toward Lake Union","North-east of Fifth & Lenora"],
-    [-600,290,"Waterfront","South-west of Front & Pike"],[-400,296.3,"Waterfront","Near Front & Pike"],
+    [-580,289,"Waterfront","South-west of Front & Pike"],[-400,296.3,"Waterfront","Near Front & Pike"],
     [-588,-533,"Waterfront","West of Commercial & Washington"],[-462,-600,"Waterfront","Near Commercial & Washington"],
     [-333,-340,"Waterfront","Near Front & Marion"],[-462,-925,"South peninsula","Near South Second & King"],
     [-209,540,"Denny Hill","Near Second & Stewart"],[-30,-20,"University Hill","Near Fourth & Seneca"]];
@@ -364,7 +364,13 @@ await check("the walk beyond the surveyed town", () => {
   };
   feet(stitch(relief, map));
   feet(slope);
-  assert(world.clear(-325.4, 324.5, -401.4, 295.8) && world.clear(-401.4, 295.8, -439, 281.6) && world.clear(-439, 281.6, -608, 290.4), "The coal track is one walk from Front to its end");
+  // From Front Street onto the planks of the coal track and out over the bunker, also on a date before the town of 1878.
+  // Coal cars fill the outer end of the track until the railway is gone.
+  for (const [year, end] of [[1872.5232, -587], [1878.33, -587], [1880, -608]]) lives.during(year, () => {
+    const way = [[-309.3, 317.8], [-316, 322.2], [-325.6, 324.5], [-401.4, 295.8], [-439, 281.6], [end, 281.6 - (end + 439) * 9 / 172.5]];
+    way.slice(1).forEach((at, i) => assert(world.clear(...way[i], ...at), `The coal track is not one walk from Front to ${at} in ${year}`));
+    for (const x of [-591, -600, -608]) assert.equal(world.valid(x, 281.6 - (x + 439) * 9 / 172.5), year > 1879, `The coal cars at ${x} in ${year}`);
+  });
   assert(world.clear(-330, -318, -324, -316) && world.clear(-333, -323, -333, -334), "Way down to the beach at Marion");
   console.log("Verified the walk beyond the surveyed town,", houses, "buildings, step at its edge", worst.toFixed(3));
 });

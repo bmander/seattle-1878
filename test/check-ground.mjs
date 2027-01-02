@@ -12,6 +12,7 @@ import { base, SEA } from "../src/later/ground/base.js";
 import { pack, strewn } from "../src/later/ground/bake.js";
 import { span } from "../src/time.js";
 import { holds, area, split, carve } from "../src/later/ground/clip.js";
+import { lives as dated } from "../src/lives.js";
 import { ENDS } from "../src/later/ground/living.js";
 import { DUG, build, lives, squares } from "../src/later/ground/mesh.js";
 import { unpack } from "../src/later/ground/pack.js";
@@ -65,6 +66,14 @@ if (!sample) {
       assert(world.height(x, y) > town.height(x, y) + 9 && low > 2.5 && low < 8, `The fill at ${x}, ${y} lies ${low.toFixed(1)} m below Jefferson`);
     }
   }
+}
+// The hill below Front is drawn anew from the summer of 1878. The coal track goes on over it until the wharf is gone.
+if (!sample) {
+  const way = [[-309.3, 317.8], [-316, 322.2], [-325.6, 324.5], [-401.4, 295.8], [-439, 281.6], [-587, 289.3]];
+  for (year of [1878.33, 1879.5, 1880.8]) dated.during(year, () => way.slice(1).forEach((at, i) =>
+    assert(world.clear(...way[i], ...at), `The coal track breaks off before ${at} in ${year}`)));
+  year = 1881.5;
+  dated.during(year, () => assert(world.surface(-401.4, 295.8)?.zone.record.id === "Y-pike-hill" && world.height(-401.4, 295.8) < -40, "One walks on a track that is gone"));
 }
 // A record is there from its first day until its last.
 for (const zone of plan.zones.filter((_, i) => i % 7 === 0)) {

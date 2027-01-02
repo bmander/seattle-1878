@@ -731,7 +731,7 @@ def build(t, place):
         x, y, _ = f.p(long/2, 0, 0)
         t.rotate(x, y, atan2(f.d[1], f.d[0]))
         with t.owners.of('cars:pike'):
-            t.block(0, 0, long, wide)
+            t.block(x, y, long, wide)
         t.rotate()
     t.chunk()
     return record
