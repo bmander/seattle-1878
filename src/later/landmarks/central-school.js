@@ -28,6 +28,8 @@ const MN = 15.98, MS = 23.19, MW = -3.55, ME = 3.64;
 // Heights: the light courses, the eaves, the decks.
 const UP = 4.55, COURSES = [0.02, 1.3, 4.4, 5.88, 8.99], EAVE = 11.11, DECK = 15.35, INSET = 1.78, OVER = 0.42;
 const PEAVE = 14.72, PTOP = 21.4, PINSET = 3.34, SEAVE = 17.81, TBELT = 17, RECESS = 0.11;
+// The openings of the doors in the towers, in the porches to the north and to the south, and their height.
+const GATES = [[N, TN + 0.63], [S, MS - 0.63]].map(([a, b]) => [(a + b) / 2 - 0.92, (a + b) / 2 + 0.92]), GATE = 4.1;
 // The middle of the small gables over the threes, on both halves.
 const SMALL = 13.95, SOUTH = S + N; // u of the south half is SOUTH - u of the north half
 const BRICK = "brick/brick", DARK = "brick/darkbrick", STONE = "rustic/sandstone", LIGHT = "plain/sandstone";
@@ -74,38 +76,57 @@ function frame(kit, a, b) {
   const p = onto(kit, a, b), long = Math.abs(b[k] - a[k]);
   const spot = (x, out = 0) => p(x, 0, out).slice(0, 2);
   const piece = (x0, x1, z0, z1, f, out = 0, more = {}) => x1 - x0 > 0.01 && kit.wall(spot(x0, out), spot(x1, out), z1 - z0, f, { from: z0, foot: 0, ...more });
-  return { p, long, at: (c) => (c - a[k]) * way, spot, piece };
+  // Looks along the wall by x, up by y and out of it by o.
+  const face = (points, to, skin) => facing(kit, points, to && world(to), skin), world = ([x, y, o]) => (k ? [o * way, x * way, y] : [x * way, -o * way, y]);
+  return { p, long, at: (c) => (c - a[k]) * way, spot, piece, face };
+}
+// The house is hollow in the record, so a face is seen only from the side that it looks to. This one
+// looks the way that is given, or both ways where none is.
+function facing(kit, points, way, skin) {
+  const back = [points[1], points[0], ...points.slice(2).reverse()], n = [0, 0, 0];
+  points.forEach((a, i) => { const b = points[(i + 1) % points.length]; for (let j = 0; j < 3; j++) { const [g, h] = [(j + 1) % 3, (j + 2) % 3]; n[j] += (a[g] - b[g]) * (a[h] + b[h]); } });
+  const draw = (list) => (list.length === 4 ? kit.quad(...list, skin) : kit.plane(list, skin));
+  if (!way) return void (draw(points), draw(back));
+  draw(n[0] * way[0] + n[1] * way[1] + n[2] * way[2] > 0 ? points : back);
 }
 // The two lower floors between a and b. bays are [middle, sort below, sort above, {wide, top, plain}],
 // the middle on the axis that the wall runs along: a shallow recess between piers, with its windows,
 // panels of latticed brick under them and small corbels at its head.
-function side(kit, look, a, b, bays, high = EAVE, { base = true } = {}) {
+function side(kit, look, a, b, bays, high = EAVE, { base = true, from = 0 } = {}) {
   const f = frame(kit, a, b), list = bays.map(([c, ...rest]) => [f.at(c), ...rest]).sort((g, h) => g[0] - h[0]);
   let last = 0;
   for (const [x, low, up, { wide, top = 9.72, plain, sort = low || up || "one", under = true } = {}] of list) {
     const h = (wide ?? SPAN[sort] + (sort === "one" ? 1 : 0.62)) / 2, w = SPAN[sort] / 2 + 0.15;
-    f.piece(last, x - h, 0, high, look.blank);
-    f.piece(x - h, x - w, 0, top, look.blank, -RECESS);
-    f.piece(x + w, x + h, 0, top, look.blank, -RECESS);
-    f.piece(x - w, x + w, 0, top, look.bay(low || "", up || ""), -RECESS);
+    f.piece(last, x - h, from, high, look.blank);
+    f.piece(x - h, x - w, from, top, look.blank, -RECESS);
+    f.piece(x + w, x + h, from, top, look.blank, -RECESS);
+    f.piece(x - w, x + w, from, top, from ? look.one("central" + up) : look.bay(low || "", up || ""), -RECESS);
     f.piece(x - h, x + h, top, high, look.blank);
     last = x + h;
     kit.fine(() => {
       const q = (g, y, o = 0) => f.p(g, y, o - RECESS);
-      for (const e of [x - h, x + h]) kit.quad(f.p(e, 0, -RECESS), f.p(e, 0, 0), f.p(e, top, 0), f.p(e, top, -RECESS), BRICK);
+      for (const [e, o] of [[x - h, 0], [x + h, -RECESS]]) kit.quad(f.p(e, from, o), f.p(e, from, -RECESS - o), f.p(e, top, -RECESS - o), f.p(e, top, o), BRICK);
       kit.quad(q(x - h, top), q(x + h, top), f.p(x + h, top), f.p(x - h, top), BRICK);
       if (!plain) corbels(kit, q, x - h + 0.08, x + h - 0.08, top - 0.52, top, RECESS);
-      for (const c of places(sort)) for (const y of [0.28, 4.74]) panel(kit, q, x + c, y, y > 1 ? 0.86 : 0.86);
+      for (const c of places(sort)) for (const y of [0.28, 4.74]) if (y > from) panel(kit, q, x + c, y, y > 1 ? 0.86 : 0.86);
       // A blind window is a sunk panel with a sill.
-      for (const [is, y] of [[low, 1.4], [up, 5.95]]) if (!is) {
+      for (const [is, y] of [[low, 1.4], [up, 5.95]]) if (!is && y > from) {
         kit.quad(q(x - HALF, y, 0.01), q(x + HALF, y, 0.01), q(x + HALF, y + 2.8, 0.01), q(x - HALF, y + 2.8, 0.01), DARK);
         kit.bar(q, x - HALF - 0.1, x + HALF + 0.1, y - 0.16, y, 0.08, LIGHT);
       }
     });
     if (base && under && low !== "") cellar(kit, (g, y, o = 0) => f.p(g, y, o + 0.08), x, sort);
   }
-  f.piece(last, f.long, 0, high, look.blank);
+  f.piece(last, f.long, from, high, look.blank);
   return f;
+}
+// The two lower floors of a tower beside the block: a door in the porch, which is a real opening, and
+// one window over it.
+function flank(kit, look, a, b, window, gate) {
+  const f = side(kit, look, a, b, [[window, "", "one", { sort: "one", wide: 1.5, under: false }]], 9.2, { from: UP }), [g, h] = gate.map(f.at).sort((p, q) => p - q);
+  f.piece(0, g, 0, UP, look.blank);
+  f.piece(g, h, GATE, UP, look.blank);
+  f.piece(h, f.long, 0, UP, look.blank);
 }
 function panel(kit, q, x, y, high) {
   const c = HALF - 0.02;
@@ -117,7 +138,7 @@ function corbels(kit, p, x0, x1, z0, z1, out, { every = 0.29, skin = CORBEL } = 
   const n = Math.max(1, Math.round((x1 - x0) / every)), w = (x1 - x0) / n, mid = z0 + (z1 - z0) * 0.45;
   for (let i = 0; i < n; i++) {
     const x = x0 + (i + 0.5) * w;
-    kit.bar(p, x - w * 0.3, x + w * 0.3, mid, z1, out + 0.02, skin, { top: false });
+    kit.bar(p, x - w * 0.3, x + w * 0.3, mid, z1, out + 0.02, skin);
     kit.bar(p, x - w * 0.3, x + w * 0.02, z0, mid, out * 0.6, skin, { top: false });
   }
 }
@@ -150,8 +171,13 @@ function walls(kit, look) {
   for (const q of path) low = Math.min(low, kit.ground(...q) - 0.3);
   // The basement, a little wider than the walls, with a sloped course on its top.
   kit.band(path, low, -0.08, 0.08, STONE, { under: false, top: false });
-  kit.band(path, -0.08, 0.02, 0.08, LIGHT, { under: false, lift: 0.08 });
-  for (const z of COURSES) kit.band(path, z - 0.08, z + 0.08, 0.035, LIGHT, { under: false });
+  // The courses stop at the open doors, and the upper ones go all the way round.
+  const [[n0, n1], [s0, s1]] = GATES, q = path.length, runs = [
+    [[n1, TW], [N, TW], ...path.slice(0, 7), [s0, MW]], [[s1, MW], path[7], path[8], [s1, ME]], [[s0, ME], ...path.slice(9, q - 3), [n1, TE]], [[n0, TE], path[q - 3], path[q - 2], [n0, TW]],
+  ];
+  const course = (z0, z1, out, more) => { for (const run of z0 < GATE ? runs : [path]) kit.band(run, z0, z1, out, LIGHT, { closed: z0 >= GATE, under: false, ...more }); };
+  course(-0.08, 0.02, 0.08, { lift: 0.08 });
+  for (const z of COURSES) course(z - 0.08, z + 0.08, 0.035);
   // The long sides, half by half.
   for (const south of [false, true]) {
     const u = (c) => (south ? SOUTH - c : c);
@@ -233,7 +259,7 @@ function slopes(kit, low, z0, top, z1, skin = ROOF, sides = [0, 1, 2, 3]) {
 }
 // A railing of iron with a taller spike at each corner.
 function crest(kit, path, z, high = 0.8, { closed = true, posts = true } = {}) {
-  cresting(kit, path, z, high, { closed });
+  for (const way of [path, [...path].reverse()]) cresting(kit, way, z, high, { closed });
   kit.fine(() => {
     for (let i = 0; i < path.length - (closed ? 0 : 1); i++) {
       const a = path[i], b = path[(i + 1) % path.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(l / 0.95));
@@ -256,7 +282,7 @@ function roofs(kit) {
     row([[stops[3], out, z0], [low[2], out, z0], [top[2], deck, DECK], [stops[3], deck, DECK]]);
   }
   slopes(kit, low, z0, top, DECK, ROOF, [1, 3]);
-  kit.flat(corners(top), DECK, "tarroof/tar");
+  kit.flat(corners(top), DECK + 0.1, "tarroof/tar");
   kit.band(corners(top), DECK - 0.16, DECK + 0.1, 0.1, GUTTER);
   // The deck has its railing where no tower and no pavilion stands in the way.
   const [n, w, s, e] = top, z = DECK + 0.1;
@@ -307,7 +333,7 @@ function pavilion(kit, look, s) {
   // The roof: as steep on the inner side, which no photograph shows.
   const o = OVER + 0.05, low = [box[0] - o, box[1] - o, box[2] + o, box[3] + o], top = [box[0] + PINSET, box[1] + PINSET, box[2] - PINSET, box[3] - PINSET];
   slopes(kit, low, PEAVE + 0.2, top, PTOP);
-  kit.flat(corners(top), PTOP, "tarroof/tar");
+  kit.flat(corners(top), PTOP + 0.08, "tarroof/tar");
   kit.band(corners(top), PTOP - 0.16, PTOP + 0.08, 0.1, GUTTER);
   crest(kit, corners(top), PTOP + 0.08, 0.85);
   greatGable(kit, look, f, m);
@@ -327,24 +353,24 @@ function greatGable(kit, look, f, m) {
     kit.wall(f.spot(m + x0, OUT), f.spot(m + x1, OUT), x0 < 0 && x1 > 0 ? 5 : line(half) - low, x0 < 0 && x1 > 0 ? look.one("centralgreat") : look.blank, { from: low, foot: 0, top: top(x0, x1) });
   for (const s of [-1, 1]) {
     // The outer cheek, and the piers that taper down to the wall.
-    kit.quad(at(s * half, low), at(s * half, low, 0), at(s * half, foot, -0.4), at(s * half, foot), BRICK);
+    f.face([at(s * half, low), at(s * half, low, 0), at(s * half, foot, -0.4), at(s * half, foot)], [s, 0, 0], BRICK);
     const [g, h] = [s * half, s * 2.25];
-    kit.quad(at(g, 9.0, 0), at(h, 9.0, 0), at(h, low), at(g, low), BRICK);
-    for (const x of [g, h]) kit.plane([at(x, 9.0, 0), at(x, low), at(x, low, 0)], BRICK);
+    f.face([at(g, 9.0, 0), at(h, 9.0, 0), at(h, low), at(g, low)], [0, -1, 1], BRICK);
+    for (const [x, e] of [[g, s], [h, -s]]) f.face([at(x, 9.0, 0), at(x, low), at(x, low, 0)], [e, 0, 0], BRICK);
   }
   kit.quad(at(-2.25, low, 0), at(2.25, low, 0), at(2.25, low), at(-2.25, low), BRICK);
   // Roofs behind the slanting copings, back to the roof of the pavilion.
   for (const s of [-1, 1]) {
     const e = s * (half + 0.22), ze = foot - 0.1;
-    kit.plane([at(e, ze, OUT + 0.12), at(0, 18.95, OUT + 0.12), at(0, 18.95, -2.2), at(e, ze, -0.3)], ROOF);
+    f.face([at(e, ze, OUT + 0.12), at(0, 18.95, OUT + 0.12), at(0, 18.95, -2.2), at(e, ze, -0.3)], [s, 1, 0], ROOF);
     kit.beam(at(s * (half + 0.1), foot + 0.02, OUT - 0.02), at(s * neck, line(neck) + 0.12, OUT - 0.02), 0.44, 0.2, GUTTER);
   }
   // The block on its top, with a little roof of its own.
   for (const [x0, x1, y0, y1] of [[-0.62, 0.62, 17.4, 19.0]]) {
     const q = [[x0, OUT], [x1, OUT], [x1, -0.25], [x0, -0.25]];
     q.forEach(([x, o], i) => { const [x2, o2] = q[(i + 1) % 4]; kit.quad(at(x, y0, o), at(x2, y0, o2), at(x2, y1, o2), at(x, y1, o), BRICK); });
-    for (const o of [OUT, -0.25]) kit.plane([at(x0, y1, o), at(x1, y1, o), at(0, 19.72, o)], METAL);
-    for (const s of [-1, 1]) kit.plane([at(s * 0.9, 18.74, OUT + 0.14), at(0, 19.89, OUT + 0.14), at(0, 19.89, -0.4), at(s * 0.9, 18.74, -0.4)], GUTTER);
+    for (const o of [OUT, -0.25]) f.face([at(x0, y1, o), at(x1, y1, o), at(0, 19.72, o)], [0, 0, o - 0.2], METAL);
+    for (const s of [-1, 1]) f.face([at(s * 0.9, 18.74, OUT + 0.14), at(0, 19.89, OUT + 0.14), at(0, 19.89, -0.4), at(s * 0.9, 18.74, -0.4)], null, GUTTER);
   }
   kit.fine(() => {
     kit.finial(at(0, 0, 0.25).slice(0, 2), 19.8, 1.7, "iron");
@@ -379,8 +405,8 @@ function gablet(kit, look, at, s) {
   kit.wall(f.spot(m + 0.8, OUT), f.spot(m + half, OUT), 2.3, look.blank, { from: 9.2, foot: 0, top: [[half - 0.8, foot - 9.2], [0, line(0.8) - 9.2]] });
   kit.quad(p(-half, 9.2, 0), p(half, 9.2, 0), p(half, 9.2, OUT), p(-half, 9.2, OUT), LIGHT);
   for (const g of [-1, 1]) {
-    kit.quad(p(g * half, 9.2, 0), p(g * half, 9.2, OUT), p(g * half, foot, OUT), p(g * half, foot, -0.4), BRICK);
-    kit.plane([p(g * (half + 0.15), foot - 0.12, OUT + 0.12), p(0, 14.1, OUT + 0.12), p(0, 14.1, -1.25), p(g * (half + 0.15), foot - 0.12, -0.35)], ROOF);
+    f.face([p(g * half, 9.2, 0), p(g * half, 9.2, OUT), p(g * half, foot, OUT), p(g * half, foot, -0.4)], [g, 0, 0], BRICK);
+    f.face([p(g * (half + 0.15), foot - 0.12, OUT + 0.12), p(0, 14.1, OUT + 0.12), p(0, 14.1, -1.25), p(g * (half + 0.15), foot - 0.12, -0.35)], [g, 1, 0], ROOF);
     // The columns, from a corbel to a cone.
     const [u, w] = f.spot(m + g * 2.5, 0.12);
     kit.lathe([u, w], [[0.03, 8.85], [0.31, 10.2], [0.27, 10.48], [0.27, 11.75], [0.42, 12.0], [0.33, 12.12], [0.07, 13.7]], { sides: 8, skin: METAL });
@@ -407,7 +433,7 @@ function clockTower(kit, look) {
   const north = side(kit, look, [TN, TE], [TN, TW], [[mid[1], "three", "three", { wide: 4.3, top: 9.2, plain: true }]], 9.2);
   for (const v of [TW, TE]) {
     const ends = [[N, v], [TN, v]];
-    side(kit, look, ...(v < 0 ? [ends[1], ends[0]] : ends), [[-21.25, "", "one", { sort: "one", wide: 1.5, under: false }]], 9.2);
+    flank(kit, look, ...(v < 0 ? [ends[1], ends[0]] : ends), -21.25, GATES[0]);
   }
   // The third floor, whose windows are arched and nearly four metres high.
   c.forEach((a, i) => {
@@ -462,7 +488,9 @@ function clockTower(kit, look) {
   kit.band(corners(sq(0.5, 1.0)), 30.8, 31.0, 0.12, GUTTER);
   slopes(kit, sq(0.48, 0.98), 31.0, sq(0.32, 0.95), 31.9, "plain/slateroof");
   kit.band(corners(sq(0.32, 0.95)), 31.88, 32.07, 0.07, GUTTER);
-  kit.flat(corners(sq(0.32, 0.95)), 32.07, GUTTER);
+  // The top is a little platform with a railing of iron, as the photographs have it. A hatch in it is a guess.
+  const [l0, r0] = [mid[1] - 0.95, mid[1] + 0.95], [h0, h1] = [mid[1] - 0.85, mid[1] + 0.15];
+  for (const q of [[mid[0] - 0.32, l0, mid[0] - 0.27, r0], [mid[0] + 0.27, l0, mid[0] + 0.32, r0], [mid[0] - 0.27, l0, mid[0] + 0.27, h0], [mid[0] - 0.27, h1, mid[0] + 0.27, r0]]) kit.flat(corners(q), 32.07, GUTTER);
   crest(kit, corners(sq(0.32, 0.95)), 32.07, 1.0, { posts: false });
   for (const v of [-0.95, 0.95]) kit.fine(() => {
     kit.beam([mid[0], mid[1] + v, 32], [mid[0], mid[1] + v, 34.4], 0.05, 0.05, IRON, { ends: false });
@@ -494,10 +522,10 @@ function clockFace(kit, a, b) {
     const flat = (row) => kit.plane(s > 0 ? row : row.reverse(), METAL), q = (x, z, o = OUT) => p(s * x, z, o);
     flat([q(w, SILL), q(half, SILL), q(half, foot), q(w, line(w))]);
     for (let i = 1; i < 7; i++) flat([q(arc[i][0], arc[i][1]), q(arc[i - 1][0], arc[i - 1][1]), q(arc[i - 1][0], line(arc[i - 1][0])), q(arc[i][0], line(arc[i][0]))]);
-    kit.quad(q(w, SILL), q(w, SILL, IN), q(w, spring, IN), q(w, spring), CORBEL);
-    for (let i = 1; i < 7; i++) kit.quad(q(...arc[i - 1]), q(...arc[i - 1], IN), q(...arc[i], IN), q(...arc[i]), CORBEL);
-    kit.quad(q(half, SILL), q(half, SILL, 0), q(half, foot, -0.3), q(half, foot), METAL);
-    kit.plane([q(half + 0.12, foot - 0.12, OUT + 0.14), q(0, apex + 0.1, OUT + 0.14), q(0, apex + 0.1, -2.1), q(half + 0.12, foot - 0.12, -0.25)], ROOF);
+    f.face([q(w, SILL), q(w, SILL, IN), q(w, spring, IN), q(w, spring)], [-s, 0, 0], CORBEL);
+    for (let i = 1; i < 7; i++) f.face([q(...arc[i - 1]), q(...arc[i - 1], IN), q(...arc[i], IN), q(...arc[i])], [-s, -0.5, 0], CORBEL);
+    f.face([q(half, SILL), q(half, SILL, 0), q(half, foot, -0.3), q(half, foot)], [s, 0, 0], METAL);
+    f.face([q(half + 0.12, foot - 0.12, OUT + 0.14), q(0, apex + 0.1, OUT + 0.14), q(0, apex + 0.1, -2.1), q(half + 0.12, foot - 0.12, -0.25)], [s, 1, 0], ROOF);
     kit.fine(() => {
       kit.beam(q(half + 0.1, foot - 0.05, OUT + 0.08), q(0, apex + 0.08, OUT + 0.08), 0.42, 0.2, GUTTER);
       kit.bar(p, s * half - 0.22, s * half + 0.22, foot - 0.62, foot - 0.12, OUT + 0.18, METAL);
@@ -530,7 +558,7 @@ function clockFace(kit, a, b) {
     // A rosette over the dial, and the frieze of panels, brackets and balls.
     kit.plane(Array.from({ length: 12 }, (_, i) => p(0.26 * Math.cos((i * Math.PI) / 6), 22.25 + 0.26 * Math.sin((i * Math.PI) / 6), IN + 0.05)), CORBEL);
     for (const x of [-0.85, 0.85]) {
-      kit.bar(p, x - 0.62, x + 0.62, 17.12, 17.85, 0.03, "plain/brown", { under: false });
+      kit.bar(p, x - 0.62, x + 0.62, 17.12, 17.85, 0.03, "glass/slate", { under: false });
       for (const [x0, x1, z0, z1] of [[x - 0.7, x - 0.62, 17.05, 17.92], [x + 0.62, x + 0.7, 17.05, 17.92], [x - 0.7, x + 0.7, 17.85, 17.95]]) kit.bar(p, x0, x1, z0, z1, 0.09, METAL);
     }
     for (let i = 0; i < 8; i++) {
@@ -548,7 +576,7 @@ function southTower(kit, look) {
   side(kit, look, [MS, MW], [MS, ME], [[mid[1], "three", "three", { wide: 4.3, top: 9.2, plain: true }]], 9.2);
   for (const v of [MW, ME]) {
     const ends = [[S, v], [MS, v]];
-    side(kit, look, ...(v < 0 ? ends : ends.reverse()), [[20.95, "", "one", { sort: "one", wide: 1.5, under: false }]], 9.2);
+    flank(kit, look, ...(v < 0 ? ends : ends.reverse()), 20.95, GATES[1]);
   }
   c.forEach((a, i) => {
     const b = c[(i + 1) % 4], f = frame(kit, a, b), x = i === 1 ? f.at(mid[1]) : f.at(20.95), w = i === 1 ? 2.05 : 0.7;
@@ -576,8 +604,8 @@ function southTower(kit, look) {
     const line = (x) => eave + ((top - eave) * (half - Math.abs(x))) / half;
     kit.plane([[-half, v, 19.5], [half, v, 19.5], [half, v, eave], [0, v, top], [-half, v, eave]], METAL);
     for (const s of [-1, 1]) {
-      kit.plane([[s * half, v, 19.5], [s * half, v, eave], [s * half, deep(eave), eave]], METAL);
-      kit.plane([[s * (half + 0.18), v - 0.14, eave - 0.2], [0, v - 0.14, top + 0.08], [0, deep(top), top + 0.08], [s * (half + 0.18), deep(eave - 0.2), eave - 0.2]], ROOF);
+      facing(kit, [[s * half, v, 19.5], [s * half, v, eave], [s * half, deep(eave), eave]], [s, 0, 0], METAL);
+      facing(kit, [[s * (half + 0.18), v - 0.14, eave - 0.2], [0, v - 0.14, top + 0.08], [0, deep(top), top + 0.08], [s * (half + 0.18), deep(eave - 0.2), eave - 0.2]], [s, 0, 1], ROOF);
     }
     kit.plane([[-0.55, v - 0.02, 20.1], [0.55, v - 0.02, 20.1], [0.55, v - 0.02, 21.5], [0.32, v - 0.02, 22.05], [0, v - 0.02, 22.5], [-0.32, v - 0.02, 22.05], [-0.55, v - 0.02, 21.5]], "plain/brown");
     kit.fine(() => {
@@ -604,44 +632,39 @@ function southTower(kit, look) {
     kit.lathe(mid, [[0.04, 30.2], [0.15, 30.35], [0.04, 30.5]], { sides: 8, skin: IRON });
     for (const [u, v] of [[0.55, 0], [0, 0.55]]) kit.beam([mid[0] - u, mid[1] - v, 30.95], [mid[0] + u, mid[1] + v, 30.95], 0.04, 0.04, IRON);
     kit.beam([mid[0] - 0.5, mid[1] - 0.6, 31.7], [mid[0] + 0.5, mid[1] + 0.6, 31.7], 0.03, 0.06, "plain/gold");
-    kit.plane([[mid[0] - 0.5, mid[1] - 0.6, 31.5], [mid[0] - 0.5, mid[1] - 0.6, 31.92], [mid[0] - 0.18, mid[1] - 0.22, 31.7]], "plain/gold");
+    facing(kit, [[mid[0] - 0.5, mid[1] - 0.6, 31.5], [mid[0] - 0.5, mid[1] - 0.6, 31.92], [mid[0] - 0.18, mid[1] - 0.22, 31.7]], null, "plain/gold");
     kit.finial(mid, 32.3, 0.4, "gold");
   });
 }
 
 // ---- porches, stairs and stacks
 // A porch in the corner between a tower and the block, with an arch on carved columns and steps
-// between sloping cheeks. end is the outer wall of the tower, s the side.
+// between sloping cheeks. The doors stand open into the tower, see school/. end is the outer wall of
+// the tower, s the side.
 function porch(kit, end, s) {
   const north = end < 0, wall = north ? (s < 0 ? TW : TE) : s < 0 ? MW : ME, way = north ? 1 : -1, OUT = 0.9;
   const u0 = end + way * 0.63, u1 = north ? N : S, v = wall + s * OUT, m = (u0 + u1) / 2, long = Math.abs(u1 - u0);
-  const a = [s < 0 ? Math.min(u0, u1) : Math.max(u0, u1), v], b = [s < 0 ? Math.max(u0, u1) : Math.min(u0, u1), v], p = onto(kit, a, b), c = long / 2;
+  const a = [s < 0 ? Math.min(u0, u1) : Math.max(u0, u1), v], b = [s < 0 ? Math.max(u0, u1) : Math.min(u0, u1), v], f = frame(kit, a, b), { p } = f, c = long / 2;
   const half = 0.92, crown = 4.1, spring = 3.42, top = 5.14, arc = Array.from({ length: 9 }, (_, i) => { const t = Math.PI - (i * Math.PI) / 8; return [half * Math.cos(t), spring + (crown - spring) * Math.sin(t)]; });
   kit.solid(Math.min(u0, u1), Math.min(v, wall), Math.max(u0, u1), Math.max(v, wall));
   // The front with its arch, light stone over brick, and the cheek away from the block.
   for (const e of [-1, 1]) {
-    kit.quad(...[[c + e * half, 0], [c + (e * long) / 2, 0], [c + (e * long) / 2, 2.6], [c + e * half, 2.6]].map((q) => p(...q)), BRICK);
-    kit.quad(...[[c + e * half, 2.6], [c + (e * long) / 2, 2.6], [c + (e * long) / 2, top], [c + e * half, top]].map((q) => p(...q)), LIGHT);
-    kit.quad(p(c + e * half, 0), p(c + e * half, 0, -OUT), p(c + e * half, spring, -OUT), p(c + e * half, spring), BRICK);
+    f.face([[c + e * half, 0], [c + (e * long) / 2, 0], [c + (e * long) / 2, 2.6], [c + e * half, 2.6]].map((q) => p(...q)), [0, 0, 1], BRICK);
+    f.face([[c + e * half, 2.6], [c + (e * long) / 2, 2.6], [c + (e * long) / 2, top], [c + e * half, top]].map((q) => p(...q)), [0, 0, 1], LIGHT);
+    f.face([p(c + e * half, 0), p(c + e * half, 0, -OUT), p(c + e * half, spring, -OUT), p(c + e * half, spring)], [-e, 0, 0], BRICK);
   }
   for (let i = 1; i < 9; i++) {
     const [g, h] = [arc[i - 1], arc[i]];
     kit.quad(p(c + g[0], g[1]), p(c + h[0], h[1]), p(c + h[0], top), p(c + g[0], top), LIGHT);
     kit.quad(p(c + g[0], g[1], -OUT), p(c + h[0], h[1], -OUT), p(c + h[0], h[1]), p(c + g[0], g[1]), LIGHT);
   }
-  for (const u of [u0, u1]) kit.quad([u, wall, 0], [u, v, 0], [u, v, top], [u, wall, top], BRICK);
+  facing(kit, [[u0, wall, 0], [u0, v, 0], [u0, v, top], [u0, wall, top]], [-way, 0, 0], BRICK);
   const under = kit.ground(m, v) - 0.3, box = (g, z0, z1, skin, more) => kit.box([Math.min(u0, u1) - g, Math.min(v - (s < 0 ? g : 0), wall), z0], [Math.max(u0, u1) + (north ? 0 : g), Math.max(v + (s > 0 ? g : 0), wall), z1], skin, more);
   kit.box([Math.min(u0, u1), Math.min(v, wall), under], [Math.max(u0, u1), Math.max(v, wall), 0], STONE);
-  // The doors, set in the wall of the tower, with a light over them.
-  const d = (x, y, o = 0) => p(x, y, o - OUT);
-  kit.quad(d(c - half, 0, 0.05), d(c + half, 0, 0.05), d(c + half, crown, 0.05), d(c - half, crown, 0.05), "plain/brown");
   box(0.16, top - 0.16, top + 0.06, GUTTER, { under: true });
   box(0.02, top + 0.06, 5.6, LIGHT);
   kit.fine(() => {
     for (const e of [-1, 1]) {
-      kit.bar(d, c + e * 0.44 - 0.4, c + e * 0.44 + 0.4, 0.06, 2.6, 0.1, "plain/maroon", { under: false });
-      for (const [y0, y1, skin] of [[0.25, 0.95, "plain/brown"], [1.12, 2.45, "glass/slate"]]) kit.bar(d, c + e * 0.44 - 0.27, c + e * 0.44 + 0.27, y0, y1, 0.12, skin, { under: false });
-      kit.bar(d, c + e * 0.44 - 0.4, c + e * 0.44 + 0.4, 2.78, 3.75, 0.08, "glass/slate", { under: false });
       // A column with a carved capital, on a plinth.
       const [x, y] = p(c + e * (half + 0.2), 0, 0.14).slice(0, 2);
       kit.lathe([x, y], [[0.21, 0], [0.21, 0.22], [0.17, 0.3], [0.15, 0.38], [0.145, 2.42], [0.18, 2.48]], { sides: 10, skin: LIGHT });
@@ -666,9 +689,9 @@ function porch(kit, end, s) {
   kit.steps([m, v], [0, s], { wide: 2 * h, top: 0, skin: "ashlar/granite", sides: "ashlar/granite", tread: Math.max(0.28, RUN / Math.max(1, Math.floor(-foot / 0.18 + 1))) });
   for (const e of [-1, 1]) {
     const u = m + e * (h + 0.16), g = (d0, z, o) => [u + o, v + s * d0, z];
-    for (const o of [-0.16, 0.16]) kit.plane([g(0, foot - 0.3, o), g(RUN, foot - 0.3, o), g(RUN, foot + 0.32, o), g(0, 0.42, o)], STONE);
-    kit.quad(g(0, 0.42, -0.16), g(0, 0.42, 0.16), g(RUN, foot + 0.32, 0.16), g(RUN, foot + 0.32, -0.16), LIGHT);
-    kit.quad(g(RUN, foot - 0.3, -0.16), g(RUN, foot - 0.3, 0.16), g(RUN, foot + 0.32, 0.16), g(RUN, foot + 0.32, -0.16), STONE);
+    for (const o of [-0.16, 0.16]) facing(kit, [g(0, foot - 0.3, o), g(RUN, foot - 0.3, o), g(RUN, foot + 0.32, o), g(0, 0.42, o)], [o, 0, 0], STONE);
+    facing(kit, [g(0, 0.42, -0.16), g(0, 0.42, 0.16), g(RUN, foot + 0.32, 0.16), g(RUN, foot + 0.32, -0.16)], [0, 0, 1], LIGHT);
+    facing(kit, [g(RUN, foot - 0.3, -0.16), g(RUN, foot - 0.3, 0.16), g(RUN, foot + 0.32, 0.16), g(RUN, foot + 0.32, -0.16)], [0, s, 0], STONE);
     kit.solid(u - 0.2, Math.min(v, v + s * RUN), u + 0.2, Math.max(v, v + s * RUN));
   }
 }
@@ -681,24 +704,24 @@ function stair(kit, u, s) {
   for (const x of [l, r]) {
     // Closed at the sides to a coping that follows the steps.
     const out = (x === u1), g = (d, z) => [x, at(d), z];
-    kit.plane([g(LAND, foot - 0.3), g(END, foot - 0.3), g(END, slope(END) + 0.3), g(LAND, FLOOR + 0.28)], BOARD);
+    facing(kit, [g(LAND, foot - 0.3), g(END, foot - 0.3), g(END, slope(END) + 0.3), g(LAND, FLOOR + 0.28)], null, BOARD);
     if (out) {
       // The way into the basement, dark under the landing.
-      kit.quad(g(0, -0.2), g(LAND, -0.2), g(LAND, FLOOR + 0.28), g(0, FLOOR + 0.28), BOARD);
-      kit.quad(g(LAND - 0.12, low(LAND) - 0.2), g(LAND, low(LAND) - 0.2), g(LAND, -0.2), g(LAND - 0.12, -0.2), BOARD);
-      kit.quad([x - way * 0.35, at(0), low(0) - 0.2], [x - way * 0.35, at(LAND), low(LAND) - 0.2], [x - way * 0.35, at(LAND), -0.2], [x - way * 0.35, at(0), -0.2], BLACK);
+      facing(kit, [g(0, -0.2), g(LAND, -0.2), g(LAND, FLOOR + 0.28), g(0, FLOOR + 0.28)], null, BOARD);
+      facing(kit, [g(LAND - 0.12, low(LAND) - 0.2), g(LAND, low(LAND) - 0.2), g(LAND, -0.2), g(LAND - 0.12, -0.2)], [way, 0, 0], BOARD);
+      facing(kit, [[x - way * 0.35, at(0), low(0) - 0.2], [x - way * 0.35, at(LAND), low(LAND) - 0.2], [x - way * 0.35, at(LAND), -0.2], [x - way * 0.35, at(0), -0.2]], [way, 0, 0], BLACK);
     }
     kit.beam(g(0, FLOOR + 0.31), g(LAND, FLOOR + 0.31), 0.16, 0.07, LIGHT);
     kit.beam(g(LAND, FLOOR + 0.31), g(END + 0.05, slope(END) + 0.33), 0.16, 0.07, LIGHT);
   }
-  kit.quad([l, at(0), FLOOR], [r, at(0), FLOOR], [r, at(LAND), FLOOR], [l, at(LAND), FLOOR], "deck/plank");
-  kit.quad([l, at(LAND), FLOOR - 0.12], [r, at(LAND), FLOOR - 0.12], [r, at(END), foot], [l, at(END), foot], "deck/plank");
+  facing(kit, [[l, at(0), FLOOR], [r, at(0), FLOOR], [r, at(LAND), FLOOR], [l, at(LAND), FLOOR]], [0, 0, 1], "deck/plank");
+  facing(kit, [[l, at(LAND), FLOOR - 0.12], [r, at(LAND), FLOOR - 0.12], [r, at(END), foot], [l, at(END), foot]], [0, 0, 1], "deck/plank");
   kit.fine(() => {
     const n = Math.max(2, Math.round((FLOOR - foot) / 0.17)), run = (END - LAND) / n, rise = (FLOOR - foot) / n;
     for (let i = 0; i < n; i++) {
       const z = FLOOR - (i + 1) * rise, d = LAND + i * run;
-      kit.quad([l, at(d), z], [r, at(d), z], [r, at(d), z + rise], [l, at(d), z + rise], BOARD);
-      kit.quad([l, at(d), z], [r, at(d), z], [r, at(d + run + 0.03), z], [l, at(d + run + 0.03), z], "deck/plank");
+      facing(kit, [[l, at(d), z], [r, at(d), z], [r, at(d), z + rise], [l, at(d), z + rise]], [0, s, 0], BOARD);
+      facing(kit, [[l, at(d), z], [r, at(d), z], [r, at(d + run + 0.03), z], [l, at(d + run + 0.03), z]], [0, 0, 1], "deck/plank");
     }
   });
 }

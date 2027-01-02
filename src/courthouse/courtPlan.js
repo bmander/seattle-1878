@@ -10,7 +10,9 @@
 // West Shore of 30 November 1889 lists the rooms and has the main stair run up to the dome.
 // Guessed: the steps above the second floor, everything within the tower and the dome, the rooms
 // behind the doors and which door is whose. docs/research/king-county-court-house.md says it one by one.
-const { PI, cos, sin, hypot, floor } = Math;
+import { alongFlight, beside, encloses, flight, onFlight, treadAt } from "../machinery/storeys.js";
+const { PI, cos, sin, hypot } = Math;
+export { alongFlight, encloses, onFlight, treadAt };
 
 export const SITE = { record: "LH0004", at: [319.6, -839.7], turn: 268.9 };
 export const FLOOR = 31.54; // the basement storey, 0.3 above the lawn
@@ -49,9 +51,7 @@ export const pier = 0.46; // half of its width
 // The piers that one sees. The two at the back stand in the rooms behind the hall.
 export const piers = [[-2.26, -5.45], [2.26, -5.45], [-5.45, -2.26], [5.45, -2.26], [-5.45, 2.26], [5.45, 2.26]].map(([p, q]) => [tx + p, ty + q]);
 
-// --- The stairs. A flight goes up from the middle of its first riser at `from` along the
-// direction `way`. half is half its width, and its last riser leads onto the floor above. ---
-const flight = (from, way, half, z, top, n, tread) => ({ from, way, half, z, top, n, rise: (top - z) / n, tread, run: (n - 1) * tread });
+// --- The stairs, see machinery/storeys.js. ---
 const { door, offices, courts, tower: foot, bridge, gallery, clock, shelf, lookout } = levels;
 const [N, S, E, W] = [[-1, 0], [1, 0], [0, 1], [0, -1]];
 const at = (p, q) => [tx + p, ty + q];
@@ -80,9 +80,6 @@ export const flights = {
   dome: flight(at(-1.9, 2.66), W, 0.4, clock, shelf, 20, 0.24),
   ladder: flight(at(0, -1.04), E, 0.35, shelf, lookout, 15, 0.13),
 };
-export const alongFlight = ({ from, way }, x, y) => { const a = x - from[0], b = y - from[1]; return [a * way[0] + b * way[1], b * way[0] - a * way[1]]; };
-// A point of a flight from the way along it, across it to the left, and up from its foot.
-export const onFlight = ({ from, way, z }, s, c, h) => [from[0] + way[0] * s - way[1] * c, from[1] + way[1] * s + way[0] * c, z + h];
 
 // --- The tower. ---
 export const drum = { in: 4.85, out: 5.31, eye: { z: 21.5, r: 0.75 } }; // its walls, and the round windows in all eight
@@ -172,11 +169,7 @@ export const banisters = [
   ["first", 1], ["first", -1], ["firstNorth", 1], ["firstNorth", -1], ["firstSouth", 1], ["firstSouth", -1], ["second", 1], ["second", -1], ["secondNorth", 1], ["secondNorth", -1], ["secondSouth", 1], ["secondSouth", -1],
   ["west", 1], ["south", 1], ["east", 1], ["bridge", -1], ["bridge", 1], ["turn1", -1], ["turn2", -1], ["turn3", -1], ["turn4", -1], ["turn5", -1], ["dome", 1], ["dome", -1], ["ladder", 1], ["ladder", -1],
 ];
-for (const [name, side] of [...banisters, ["steps", 1], ["steps", -1], ["stairs", 1], ["stairs", -1]]) {
-  const f = flights[name];
-  // Bit by bit, since what stands beside a flight goes up with it.
-  for (let k = 0; k < f.n - 1; k++) { const z = f.z + (k + 1) * f.rise, [a, b] = [k, k + 1].map((i) => onFlight(f, i * f.tread, side * f.half, 0).slice(0, 2)); wall(a, b, z - 0.35, z + 1); }
-}
+for (const [name, side] of [...banisters, ["steps", 1], ["steps", -1], ["stairs", 1], ["stairs", -1]]) lines.push(...beside(flights[name], side));
 // The landings where the stairs part.
 for (const [z, path] of [[rests.first, landings.first], [rests.second, landings.second]]) wall(path[3], path[2], z - 0.1, z + 1);
 for (const s of [-1, 1]) fence([tx + s * 1.8, -3.4], [tx + s * 1.5, -3.4], rests.second);
@@ -218,10 +211,6 @@ export const gateSide = 5; // the side of the ring that looks west
 export const walls = lines;
 export const reach = { x: [wings[0][0] - 0.2, wings[1][1] + 0.2], y: [portico.y[0] - 0.5, 2.2] };
 export const near = (x, y) => (x > -9.6 && x < 9.9 && y > reach.y[0] && y < reach.y[1]) || (x > reach.x[0] && x < reach.x[1] && y > wing.y[0] - 0.2 && y < wing.y[1] + 0.2);
-export const encloses = (path, x, y) => { let odd = false; for (let i = 0, j = path.length - 1; i < path.length; j = i++) { const [a, b] = path[i], [c, d] = path[j]; if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) odd = !odd; } return odd; };
-// How high the step is at a place of a flight, or null beside it. A centimetre before and behind it
-// counts as the floor there, so that no gap is left between the two.
-export const treadAt = (f, x, y) => { const [s, c] = alongFlight(f, x, y); return s > -0.01 && s < f.run + 0.01 && Math.abs(c) <= f.half ? f.z + (s < 0 ? 0 : s > f.run ? f.n : floor(s / f.tread + 1e-6) + 1) * f.rise : null; };
 export const far = (x, y) => hypot(x - tx, y - ty);
 
 // Benches along the walls: the middle, the wall's y, the side to which one looks, and the floor.

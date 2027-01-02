@@ -69,7 +69,7 @@ export function lined(b, wall, [z0, z1], cuts = [], { dado = 1.25, crown = true,
   panels(x, to, z0 + dado);
 }
 // An arch between two piers, with the wall over it up to the ceiling.
-export function archway(b, p, q, z, { rise = 1.15, thick = 0.62, foot = 0.4, over = 0.3, paint = "plaster" } = {}) {
+export function archway(b, p, q, z, { rise = 1.15, thick = 0.62, foot = 0.4, over = 0.3, paint = "plaster", stone = true } = {}) {
   const w = side(p, q), n = 14, mid = w.long / 2, half = mid - foot, crown = z - over;
   const curve = Array.from({ length: n + 1 }, (_, i) => [mid - half * cos((i * PI) / n), crown - rise + rise * sin((i * PI) / n)]);
   for (const s of [-1, 1]) {
@@ -80,7 +80,7 @@ export function archway(b, p, q, z, { rise = 1.15, thick = 0.62, foot = 0.4, ove
   }
   // Its keystone.
   const key = (x, y, h) => w.put(mid + x, y, crown + h);
-  for (const s of [-1, 1]) { const y = s * (thick / 2 + 0.075), q = [key(-0.09, y, -0.05), key(0.09, y, -0.05), key(0.15, y, min(0.26, over - 0.02)), key(-0.15, y, min(0.26, over - 0.02))], back = (p) => { const n = w.put(0, 1, 0).map((v, i) => v - w.put(0, 0, 0)[i]); return p.map((v, i) => v - n[i] * s * 0.08); }; b.face("cream", ...q); for (let i = 0; i < 4; i++) b.face("cream", q[i], q[(i + 1) % 4], back(q[(i + 1) % 4]), back(q[i])); }
+  if (stone) for (const s of [-1, 1]) { const y = s * (thick / 2 + 0.075), q = [key(-0.09, y, -0.05), key(0.09, y, -0.05), key(0.15, y, min(0.26, over - 0.02)), key(-0.15, y, min(0.26, over - 0.02))], back = (p) => { const n = w.put(0, 1, 0).map((v, i) => v - w.put(0, 0, 0)[i]); return p.map((v, i) => v - n[i] * s * 0.08); }; b.face("cream", ...q); for (let i = 0; i < 4; i++) b.face("cream", q[i], q[(i + 1) % 4], back(q[(i + 1) % 4]), back(q[i])); }
   b.surface("cream", [-1, 1].map((s) => curve.map(([x, h]) => w.put(x, s * (thick / 2 + 0.04), h))));
 }
 // A square pier with a base and a capital.

@@ -3,8 +3,7 @@ import { buildEntry, buildFloors, buildStairs } from "./courtHalls.js";
 import { above, halls, paneMaterial } from "./courtPaint.js";
 import { angle, FLOOR, outside } from "./courtPlan.js";
 import { buildDome, buildLantern, buildShaft, buildStairHouse } from "./courtTower.js";
-import { shading, standing } from "../machinery/interior.js";
-import { light } from "../machinery/lamplit.js";
+import { rooms } from "../machinery/rooms.js";
 import { mixed, plate } from "../machinery/workshop.js";
 // The halls and the tower of the King County Court House, put together part by part when
 // somebody comes near.
@@ -27,42 +26,12 @@ function lettering(material, list, share, [wide, high]) {
 }
 
 export function courtModel(scene) {
-  const group = standing(scene, "King County Court House", outside(0, 0), FLOOR, angle), parts = {}, pane = paneMaterial(), dial = paneMaterial(true);
-  // Either has its own light and shadows.
-  const kits = [halls, above].map((paint) => {
-    const uniforms = paint.uniforms(), metal = paint.material(uniforms), own = new T.Group();
-    group.add(own);
-    const hang = (mesh) => (own.add(mesh), mesh), shade = shading(uniforms, () => paint.castShade(own, uniforms.shades.value, new Set()));
-    return {
-      paint, uniforms, group: own, shade, hang, glass: paint.material(uniforms, true), paper: (map) => paint.material(uniforms, false, map),
-      add: (shop, name) => hang(shop.mesh(metal, name)),
+  const pane = paneMaterial(), dial = paneMaterial(true);
+  return rooms(scene, {
+    name: "King County Court House", at: outside(0, 0), floor: FLOOR, angle, builders,
+    more: ({ hang }) => ({
       pane: (...at) => hang(plate(pane, ...at)), dial: (...at) => hang(plate(dial, ...at)),
       names: (paper, list, share) => hang(lettering(paper, list, share, [0.9, 0.0563 * 2])),
-    };
+    }),
   });
-  // One step at a time, so that no frame waits for the whole house.
-  let ready = false;
-  const work = (function* () {
-    for (const [i, [name, build, paint]] of builders.entries()) {
-      if (i) yield;
-      const made = build(kits.find((kit) => kit.paint === paint));
-      parts[name] = made?.next ? yield* made : made;
-      group.updateMatrixWorld(true);
-    }
-    ready = true;
-  })();
-  return {
-    group, parts,
-    get ready() { return ready; },
-    get shaded() { return kits.every((kit) => kit.uniforms.shaded.value === 1); },
-    grow() {
-      if (ready) return false;
-      work.next();
-      return true;
-    },
-    shade: (ms, dt) => ready && (kits.find((kit) => kit.uniforms.shaded.value < 1)?.shade(ms, dt) ?? false),
-    show(time) {
-      for (const { uniforms } of kits) light(uniforms, group.matrixWorld, time);
-    },
-  };
 }

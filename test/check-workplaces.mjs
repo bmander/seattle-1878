@@ -51,7 +51,7 @@ await check("what did not come is fetched again later", async () => {
   } finally { globalThis.setTimeout = wait, console.warn = warn; }
 });
 await check("the houses that one can go into", () => {
-  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, light, exchange, telegraph, hotel, phonograph, studio, courthouse] = all, express = all.at(-1);
+  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, light, exchange, telegraph, hotel, phonograph, studio, courthouse, centralschool] = all, express = all.at(-1);
   const sheets = [scene.getObjectByName("Dark doors"), scene.getObjectByName("Dark door of the hotel"), scene.getObjectByName("Dark lights of the tower")], shut = scene.getObjectByName("Dark door of the court house");
   const at = (year, x, y) => (when.set(year), Object.assign(pose, { x, y }), all.forEach((p) => p.meanwhile?.()), all.filter((p) => p.needed()).map((p) => p.name));
   assert.deepEqual(at(1893.33, -352, -600), [], "The opening needs none of them");
@@ -65,6 +65,9 @@ await check("the houses that one can go into", () => {
   assert(express.has("express") && !power.has("express"));
   assert.deepEqual([at(SAT, -555, -809), at(1864.2, -555, -809), at(1878.33, -555, -809)], [["studio"], [], []], "The gallery of Sammis");
   assert.deepEqual([[1892, true], [1891.2, true], [1890.5, false]].map(([year, there]) => [at(year, 319.6, -839.7).includes("courthouse"), shut.visible === there]), [[true, true], [false, true], [false, true]], "The court house is shut until the county moves in");
+  const doorway = scene.getObjectByName("Dark doors of the Central School");
+  assert.deepEqual([[1890.4, true], [1889.5, true], [1889, false]].map(([year, there]) => [at(year, 221.5, -278.7).includes("centralschool"), doorway.visible === there]), [[true, true], [false, true], [false, true]], "The Central School is shut until the autumn of 1889");
+  assert(["centralschool", "schoolclock", "schooltower"].every((id) => centralschool.has(id)) && !centralschool.has("clockroom") && !courthouse.has("schoolclock"));
   assert(["courthouse", "gallery", "clockroom", "cupola"].every((id) => courthouse.has(id)) && !courthouse.has("lobby") && !hotel.has("cupola"));
   assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && telegraph.has("telegraph") && !telegraph.has("exchange") && hotel.has("lobby") && !hotel.has("toString") && studio.has("portrait") && !studio.has("lobby") && phonograph.has("phonograph") && phonograph.has("victrola") && !phonograph.has("lobby"));
   assert.deepEqual([1886, 1886.8, 1888.1].map((year) => at(year, -490, -850).includes("lightworks")), [false, true, false], "The first electric station");
