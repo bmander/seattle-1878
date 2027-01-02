@@ -11,6 +11,9 @@ import { cover, spots, stands as hotelStands } from "../hotel/darkDoor.js";
 import { cover as gate, stands as lightStands } from "../lightworks/darkDoor.js";
 import { distance as toLight } from "../lightworks/lightFloors.js";
 import { COLD, stations as posts } from "../lightworks/lightPlan.js";
+import { cover as boards, stands as millStands } from "../firstmill/darkDoor.js";
+import { distance as toMill } from "../firstmill/firstFloors.js";
+import { COLD as UNLIT, stations as benches } from "../firstmill/firstPlan.js";
 import { distance as toHotel } from "../hotel/hotelFloors.js";
 import { covers, stands as powerStands } from "../power/darkDoors.js";
 import { distance as toPower } from "../power/powerFloors.js";
@@ -26,12 +29,13 @@ import { distance as toStudio } from "../studio/studioFloors.js";
 // the exchange, from 260 m.
 export const NEAR = 500;
 const ROOM = 160; // the same for the house with the tower, the gallery of Sammis and the court house, of which nothing is drawn from beyond 40 m
+const SHED = 300; // for the first mill, of which nothing is drawn from beyond 220 m
 const LEANS = 130; // and that for a bicycle, in the years in which it is all that is there
 
 export function doors(driver) {
   const { viewer, pose } = driver, { scene } = viewer;
   const near = (stands, distance, reach = NEAR) => () => (stands(when.now) || stands(when.goal)) && distance(pose.x, pose.y, pose.z) < reach;
-  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene), lights = gate(scene);
+  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene), lights = gate(scene), mills = boards(scene);
   // Tells whether the picture has changed.
   const show = (dark, stands) => () => dark.visible !== (dark.visible = stands(when.now));
   return [
@@ -44,6 +48,11 @@ export function doors(driver) {
       name: "lightworks", has: (id) => id === COLD || posts.some((s) => s.id === id),
       needed: near(lightStands, toLight), meanwhile: show(lights, lightStands),
       load: () => import("../lightworks/running.js"), make: ({ running }) => ({ lightworks: running({ ...driver, dark: lights }) }),
+    },
+    {
+      name: "firstmill", has: (id) => id === UNLIT || benches.some((s) => s.id === id),
+      needed: near(millStands, toMill, SHED), meanwhile: show(mills, millStands),
+      load: () => import("../firstmill/running.js"), make: ({ running }) => ({ firstmill: running({ ...driver, dark: mills }) }),
     },
     {
       name: "exchange", has: (id) => chairs.some((s) => s.id === id),

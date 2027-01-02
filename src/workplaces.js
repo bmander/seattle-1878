@@ -21,6 +21,7 @@ const order = [
   { name: "express", ride: true, rests: true },
   { name: "powerhouse", title: "The Power House" },
   { name: "lightworks", title: "The Electric Light Station" },
+  { name: "firstmill", title: "Yesler’s First Mill" },
   { name: "exchange", title: "The Telephone Exchange" },
   { name: "telegraph", ride: true, rests: true },
   { name: "hotel", title: "The Hotel Denny", rests: true },
