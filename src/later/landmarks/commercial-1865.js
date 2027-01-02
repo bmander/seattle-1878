@@ -25,7 +25,7 @@ export function door(kit, p, x0, x1, high, { glass = 0, leaf = "plain/white", tr
   if (glass) sash(kit, p, x0 + 0.12, x1 - 0.12, high - glass, high - 0.12, { trim: leaf, out: 0.045 });
 }
 // A false front, whose back shows over a lower roof behind it.
-function falseFront(kit, a, b, high, face, { cap, out = 0.3, thick = 0.14 }) {
+export function falseFront(kit, a, b, high, face, { cap, out = 0.3, thick = 0.14 }) {
   kit.wall(a, b, high, face);
   const back = "boards/weathered";
   kit.quad([b[0], b[1] + thick, 0], [a[0], a[1] + thick, 0], [a[0], a[1] + thick, high], [b[0], b[1] + thick, high], back);
