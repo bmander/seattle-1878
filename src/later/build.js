@@ -623,7 +623,7 @@ export class Kit {
       const [s, t] = ring[i], [g, h] = ring[(i + 1) % 4];
       this.quad(at(p, s, t), at(q, s, t), at(q, g, h), at(p, g, h), skin);
     }
-    if (ends) for (const o of [p, q]) this.quad(at(o, -1, -1), at(o, 1, -1), at(o, 1, 1), at(o, -1, 1), skin);
+    if (ends) for (const [o, s] of [[p, 1], [q, -1]]) this.quad(at(o, -s, -1), at(o, s, -1), at(o, s, 1), at(o, -s, 1), skin);
   }
   lathe(at, rows, { sides = 12, skin = "white", turn } = {}) {
     if (!this.on) return;
@@ -657,7 +657,7 @@ export class Kit {
       if (under) this.quad([...path[i], z0], [...path[j], z0], [...o[j], z0], [...o[i], z0], skin);
     }
     if (!closed)
-      for (const i of [0, n - 1]) this.quad([...path[i], z0], [...o[i], z0], [...o[i], z1], [...path[i], z1], skin);
+      for (const [g, h] of [[path[0], o[0]], [o[n - 1], path[n - 1]]]) this.quad([...g, z0], [...h, z0], [...h, z1], [...g, z1], skin);
   }
   cornice(path, z, { high = 0.9, out = 0.55, skin = "white", style = "bracket", every = 0.9, closed = true } = {}) {
     const mat = skin.includes("/") ? skin : "plain/" + skin;
@@ -800,18 +800,21 @@ export class Kit {
     const draw = () => {
       for (let i = 0; i < n; i++) {
         const z = top - (i + 1) * 0.18, x = i * tread;
-        this.quad(p(x, -h, z), p(x, h, z), p(x + tread + 0.03, h, z), p(x + tread + 0.03, -h, z), board);
+        this.quad(p(x, h, z), p(x, -h, z), p(x + tread + 0.03, -h, z), p(x + tread + 0.03, h, z), board);
         this.quad(p(x, -h, z), p(x, h, z), p(x, h, z + 0.18), p(x, -h, z + 0.18), on("plain", sides));
       }
       this.quad(p(end, -h, low), p(end, h, low), p(end, h, low + 0.18), p(end, -h, low + 0.18), on("plain", sides));
     };
     const flank = () => {
-      for (const q of [-h, h]) this.plane([p(0, q, solid ? this.ground(...at) - 0.2 : top - 0.55), p(end, q, low - 0.1), p(end, q, low + 0.18), p(0, q, top)], on(solid ? "ashlar" : "boards", sides));
+      for (const q of [-h, h]) {
+        const side = [p(0, q, solid ? this.ground(...at) - 0.2 : top - 0.55), p(end, q, low - 0.1), p(end, q, low + 0.18), p(0, q, top)];
+        this.plane(q < 0 ? side : [side[1], side[0], side[3], side[2]], on(solid ? "ashlar" : "boards", sides));
+      }
     };
     this.fine(draw);
     this.fine(flank);
     // From afar a high flight is one slope.
-    if (n > 7) this.quad(p(0, -h, top - 0.2), p(0, h, top - 0.2), p(end, h, low - 0.02), p(end, -h, low - 0.02), board);
+    if (n > 7) this.quad(p(0, h, top - 0.2), p(0, -h, top - 0.2), p(end, -h, low - 0.02), p(end, h, low - 0.02), board);
     if (rails || n > 5)
       this.fine(() => {
         for (const q of [-h, h]) {

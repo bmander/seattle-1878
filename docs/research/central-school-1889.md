@@ -57,6 +57,46 @@ Metres above the light course over the stone of the basement.
 
 The details of corbels, gables and porches follow a photograph of 1945 from the same corner.
 
+## Inside
+
+[Walk in](http://127.0.0.1:3000/?station=centralschool), or go straight to [the room behind the clocks](http://127.0.0.1:3000/?station=schoolclock) or [the top of the tower](http://127.0.0.1:3000/?station=schooltower). The doors of all four porches stand open from the autumn of 1889 on. One can walk the halls of the three floors and climb from the yard to a hatch in the railed platform on top of the clock tower, 33 metres up. The class rooms stay behind closed doors.
+
+We found the plan on two insurance maps. We found no plan by the architects, no description and no photograph of the inside. So the halls and the stairs up to the third floor are measured, and the way up the tower is a guess that fits between measured walls and heights.
+
+| Source | Gives | Does not give |
+|---|---|---|
+| Sanborn fire insurance map of Seattle, 1888 | The plan of the new house, marked "being built" | Stairs |
+| The same, 1893 | The inner walls, both stairs, doors, a hydrant with 50 feet of hose on each floor, two boilers in the basement, steam heat and gas light, three floors and four in the tower | Which floor a line belongs to, the use of a room, anything within the tower |
+| [The same, 1905, volume 2, sheet 172](https://tile.loc.gov/image-services/iiif/service:gmd:gmd428m:g4284m:g4284sm:g4284sm_g09315190502:09315_02_1905-0172/full/pct:50/0/default.jpg) | The same walls again, 12 inches of brick up to the third floor, and the wall with an opening between the hall and each tower | Which stair goes how far |
+| [Building for Learning](https://www.seattleschools.org/wp-content/uploads/2024/04/Building-for-Learning-2022-Central-II.pdf) and [HistoryLink](https://www.historylink.org/File/10482) | The grades on the two lower floors, the high school on the third | The rooms |
+
+### The plan
+
+Read off the maps, in metres. They are good to about half a metre here.
+
+| Part | Size |
+|---|---|
+| Hall on each floor, from tower to tower | 32 long, 6.4 wide between its walls |
+| Rooms on each floor | six: four in the corners, about 13 by 11, and one in each pavilion |
+| Rooms in the towers, open to the hall | 6.5 by 6.4 |
+| Opening between the hall and a tower | 3.2 wide |
+| North stair, along the west wall of the hall behind the clock tower | one straight flight, 7 long and 1.6 wide |
+| South stair, along the east wall behind the south tower | the same, turned about |
+
+The maps of 1888 and 1893 draw the walls of the pavilions through the hall, and that of 1905 leaves it open. Ours has a wide arch there. The map of 1893 lets the south stair run 2 m farther into the south tower than the wall of 1905 allows, so ours stands where the north stair does, turned about. Two doors are moved by half a metre to a metre to clear the stairs.
+
+### What is guessed inside
+
+* The heights of the second and third floor, 4.6 and 9.2 m over the porches. They follow the courses outside and the sills.
+* Floors of boards, a wainscot of matched boards, plaster, doors with a light over them, stairs of wood, lamps, benches and hooks. Schools of the time had them. The hose hangs where the map has the hydrant.
+* Which class had which room. No door has a name.
+* Four small oblongs, 3.7 by 1.8 m, that the map draws across the walls of the hall. They may be shafts for warm air. Ours has none.
+* Everything in the clock tower over the third floor. The stair goes up along the two walls that have no windows, to a floor at 15.9 m. There the low windows that ME shows under the dials are at the height of one's eyes.
+* The dials have no works behind them. ME and the later photographs show them without hands.
+* The stair in the middle of that room, the loft in the spire, the ladder and the hatch. The photographs do show a small platform with a railing of iron on the very top.
+
+`src/school/` has all this, and `test/check-central-school.mjs` climbs it.
+
 ## The yard and the streets
 
 `data/later/ground/yards-central-school-1889.json` has the ground. The yard is level, 1.7 m below the light course. ME, MF and MI put the brow of its bank in the same places, to a metre or two. It lies 8 m back from Madison Street at the stairs and curves away to Sixth. Below the bank ME has a wall of level planks with a cap, 1.5 to 2 m high, and a walk of planks. Three saplings stand along it 7.4 m apart, and a fourth across the street. MG and MH show them grown.
@@ -79,3 +119,4 @@ The details of corbels, gables and porches follow a photograph of 1945 from the 
 * The frame rooms of MG in the corner toward Sixth Street, the curved drive of MH and its low building behind the school are not in the model.
 * MG and MF show a bare bank at the corner of Sixth, so the wall of planks went between ME and MF. The scene keeps it.
 * No near photograph of the south side was found.
+* The plans of Boone and Meeker, or a description in the newspapers of the autumn of 1889, would settle the rooms and the tower.
