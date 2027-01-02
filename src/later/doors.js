@@ -22,20 +22,23 @@ import { inventory } from "../inventory.js";
 import { when } from "../time.js";
 import { covers as shades, stands as rowStands, leads as cylinders, eyepiece } from "../phonograph/darkDoors.js";
 import { distance as toTower } from "../phonograph/towerFloors.js";
+import { cover as closed, exists as schoolExists, spots as climbing, stands as schoolStands } from "../school/darkDoor.js";
+import { distance as toSchool } from "../school/schoolFloors.js";
+import { SITE as SCHOOL } from "../school/schoolPlan.js";
 import { cover as shut, spots as sittings, stands as studioStands } from "../studio/darkDoor.js";
 import { distance as toStudio } from "../studio/studioFloors.js";
 
 // Metres from which one is fetched. The farthest thing that any of them draws is the front of
 // the exchange, from 260 m.
 export const NEAR = 500;
-const ROOM = 160; // the same for the house with the tower, the gallery of Sammis and the court house, of which nothing is drawn from beyond 40 m
+const ROOM = 160; // the same for the house with the tower, the gallery of Sammis, the court house and the school, of which nothing is drawn from beyond 40 m
 const SHED = 300; // for the first mill, of which nothing is drawn from beyond 220 m
 const LEANS = 130; // and that for a bicycle, in the years in which it is all that is there
 
 export function doors(driver) {
   const { viewer, pose } = driver, { scene } = viewer;
   const near = (stands, distance, reach = NEAR) => () => (stands(when.now) || stands(when.goal)) && distance(pose.x, pose.y, pose.z) < reach;
-  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene), lights = gate(scene), mills = boards(scene);
+  const powers = covers(scene), hotels = cover(scene), towers = shades(scene), studios = shut(scene), courts = sheets(scene), schools = closed(scene), lights = gate(scene), mills = boards(scene);
   // Tells whether the picture has changed.
   const show = (dark, stands) => () => dark.visible !== (dark.visible = stands(when.now));
   return [
@@ -90,6 +93,12 @@ export function doors(driver) {
       needed: near(courtStands, toCourt, ROOM), // Its sheets are high up against the sky, so they wait for the walls.
       meanwhile: show(courts, (year) => courtExists(year) && (viewer.later?.drawn(COURT.record) ?? true)),
       load: () => import("../courthouse/visiting.js"), make: ({ visiting }) => ({ courthouse: visiting({ ...driver, dark: courts }) }),
+    },
+    {
+      name: "centralschool", has: (id) => Object.hasOwn(climbing, id),
+      needed: near(schoolStands, toSchool, ROOM),
+      meanwhile: show(schools, (year) => schoolExists(year) && (viewer.later?.drawn(SCHOOL.record) ?? true)),
+      load: () => import("../school/visiting.js"), make: ({ visiting }) => ({ centralschool: visiting({ ...driver, dark: schools }) }),
     },
     {
       // It wants the tracks of the ground and the cars of the fleet, see main.js.
