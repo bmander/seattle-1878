@@ -55,7 +55,7 @@ The survey draws 33 buildings in the town. Until it was used, the houses stood b
 | On the survey | In the model |
 |---|---|
 | Felker's house, an L with its long side to the north and a wing at the east end | S406, as it was. The wing of the survey is shorter, see [its page](felker-house.md) |
-| A block of 19 by 8 m north of Mill Street | Yesler's mill, FT0023, now of that size |
+| A block of 19 by 8 m north of Mill Street | [Yesler's mill](../first-mill.md), FT0023, now of that size |
 | Two blocks alone on the neck | the cookhouse, LE0009, which stays where the documents have it, and FT0008 |
 | Eight along the west side of Commercial Street from Washington to Jackson, and two behind them | FT0003 to FT0007, FT0026 to FT0030 |
 | Five along its east side, and six behind them in two lines | FT0013 to FT0017, FT0031 to FT0036 |

@@ -51,7 +51,7 @@ await check("what did not come is fetched again later", async () => {
   } finally { globalThis.setTimeout = wait, console.warn = warn; }
 });
 await check("the houses that one can go into", () => {
-  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, light, exchange, telegraph, hotel, phonograph, studio, courthouse, centralschool] = all, express = all.at(-1);
+  const scene = new T.Scene(), pose = { x: -352, y: -600, z: 5 }, all = doors({ viewer: { scene }, pose }), [power, light, sawyers, exchange, telegraph, hotel, phonograph, studio, courthouse, centralschool] = all, express = all.at(-1);
   const sheets = [scene.getObjectByName("Dark doors"), scene.getObjectByName("Dark door of the hotel"), scene.getObjectByName("Dark lights of the tower")], shut = scene.getObjectByName("Dark door of the court house");
   const at = (year, x, y) => (when.set(year), Object.assign(pose, { x, y }), all.forEach((p) => p.meanwhile?.()), all.filter((p) => p.needed()).map((p) => p.name));
   assert.deepEqual(at(1893.33, -352, -600), [], "The opening needs none of them");
@@ -72,6 +72,8 @@ await check("the houses that one can go into", () => {
   assert(power.has("boilers") && !exchange.has("boilers") && !power.has("lobby") && telegraph.has("telegraph") && !telegraph.has("exchange") && hotel.has("lobby") && !hotel.has("toString") && studio.has("portrait") && !studio.has("lobby") && phonograph.has("phonograph") && phonograph.has("victrola") && !phonograph.has("lobby"));
   assert.deepEqual([1886, 1886.8, 1888.1].map((year) => at(year, -490, -850).includes("lightworks")), [false, true, false], "The first electric station");
   assert(["lightcold", "lightboard", "lookout"].every((id) => light.has(id)) && !light.has("lobby") && !power.has("lookout") && !exchange.has("lightcold"));
+  assert.deepEqual([[1853, false], [1854.5, true], [1868.6, false]].map(([year, there]) => [at(year, -350, -560).includes("firstmill"), scene.getObjectByName("Dark doors of the first mill").visible === there]), [[false, true], [true, true], [false, true]], "Yesler’s first mill");
+  assert(["firstcold", "firstengine", "firstsaw"].every((id) => sawyers.has(id)) && !sawyers.has("lightcold") && !light.has("firstcold"));
   assert(NEAR > 260 + 100, "The front of the exchange is made at 260 m");
 });
 await check("the years of the mill", () => {

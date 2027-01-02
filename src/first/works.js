@@ -6,6 +6,8 @@ import { headlamp } from "../headlamp.js";
 import { streetLight } from "../streetLight.js";
 import { light as hours } from "../daylight.js";
 import { clearing } from "../clearing.js";
+import { inside } from "../firstmill/firstFloors.js";
+import { gangway } from "../firstmill/firstPlan.js";
 import { grass } from "../grass.js";
 import { light, place } from "../later/ground/shader.js";
 import { tide } from "../tide.js";
@@ -34,9 +36,11 @@ export function blocked(x, y, year) {
 }
 
 // Stumps of the trees that fell before the battle, for some years each. Who used the street had
-// those out of the way soon. How high and how long they stood is a guess.
+// those out of the way soon, and the gangway of the mill went over none. How high and how long they
+// stood is a guess.
+const under = (x, y) => { const [s, l] = inside(x, y); return s > gangway.s[0] - 1 && s < 0 && Math.abs(l) < gangway.half + 0.9; };
 export function stumps(trees) {
-  return trees.filter(([, , , h, end]) => h > 5 && end < 1856.2).map(([x, y, z, h, end]) => {
+  return trees.filter(([x, y, , h, end]) => h > 5 && end < 1856.2 && !under(x, y)).map(([x, y, z, h, end]) => {
     const [u, v] = local(x, y), luck = Math.abs(x * 3.7 + y * 1.3) % 1, street = Math.abs(u) < 7 && v < 4;
     return { at: [x, y, z], r: 0.3 + 0.013 * (h - 20) + 0.2 * luck, high: 0.7 + 0.8 * luck, start: end, end: end + (street ? 0.8 : 3 + 2.2 * luck) };
   });
